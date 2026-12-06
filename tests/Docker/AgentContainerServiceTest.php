@@ -9,7 +9,7 @@ use App\Docker\Dtos\Mount;
 use App\Drivers\AgentContainerService;
 use App\Drivers\Dtos\AgentRun;
 use App\Projects\Dtos\ProjectExport;
-use App\Projects\Dtos\ProjectMounts;
+use App\Projects\Dtos\ProjectMountConfiguration;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Docker\Fixtures\TestDriver;
@@ -121,17 +121,17 @@ final class AgentContainerServiceTest extends DockerTestCase
         return "mkdir -p {$folder}/orchard/.git {$folder}/books/.git {$checkouts} {$folder}/notes/.journal";
     }
 
-    private function projectIn(string $folder, string $name, bool $isWritable): ProjectMounts
+    private function projectIn(string $folder, string $name, bool $isWritable): ProjectMountConfiguration
     {
         $export = new ProjectExport((string) Str::ulid(), "/home/owner/{$name}", "{$folder}/{$name}");
 
-        return new ProjectMounts((string) Str::ulid(), $export, "/projects/{$name}", $isWritable);
+        return new ProjectMountConfiguration((string) Str::ulid(), $export, "/projects/{$name}", $isWritable);
     }
 
     /**
      * The mounts of the projects that Docker does not report on the container.
      *
-     * @param  list<ProjectMounts>  $projects
+     * @param  list<ProjectMountConfiguration>  $projects
      * @param  list<array<string, mixed>>  $reported
      * @return list<Mount>
      */

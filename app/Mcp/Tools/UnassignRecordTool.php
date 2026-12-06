@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Assignments\Commands\UnassignRecord\UnassignRecordCommand;
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Support\ToolArguments;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -16,7 +16,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive]
 #[Name('records_unassign')]
-#[Dispatches(UnassignRecordCommand::class)]
+#[DispatchesCommand(UnassignRecordCommand::class)]
 #[Description('Release a record from its current holder using the assignment reference you read.')]
 final class UnassignRecordTool extends AssignmentWriteTool
 {

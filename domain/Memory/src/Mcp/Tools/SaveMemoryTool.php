@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Support\ToolArguments;
 use Domain\Memory\Commands\SaveMemory\SaveMemoryCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -16,7 +16,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('memories_save')]
-#[Dispatches(SaveMemoryCommand::class)]
+#[DispatchesCommand(SaveMemoryCommand::class)]
 #[Description('Save a memory at a weight from 1 to 10.')]
 final class SaveMemoryTool extends MemoryWriteTool
 {

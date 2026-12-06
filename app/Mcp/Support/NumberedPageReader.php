@@ -24,7 +24,7 @@ final readonly class NumberedPageReader implements NumberedPageReaderContract
     public function __construct(
         private ResultBudget $budget,
         private RetainedPages $retained,
-        private ContinuationCodec $continuations,
+        private McpReadContinuationCodec $continuations,
     ) {}
 
     /**
@@ -43,7 +43,7 @@ final readonly class NumberedPageReader implements NumberedPageReaderContract
             $filters = $filtersOf($arguments);
             $page = $read(ToolArguments::fromPageFilters($filters));
 
-            $firstContinuation = new Continuation($tool, self::SELECTOR, $filters, 0);
+            $firstContinuation = new McpReadContinuation($tool, self::SELECTOR, $filters, 0);
             $entries = RetainedEntries::wholePage($page->cards);
 
             return $this->fit($firstContinuation, $page, $entries);
@@ -72,8 +72,11 @@ final readonly class NumberedPageReader implements NumberedPageReaderContract
      *
      * @param  RetainedEntries<array<string, mixed>>  $retainedCards
      */
-    private function fit(Continuation $continuation, ListedPage $page, RetainedEntries $retainedCards): ToolResult
-    {
+    private function fit(
+        McpReadContinuation $continuation,
+        ListedPage $page,
+        RetainedEntries $retainedCards,
+    ): ToolResult {
         $cards = $retainedCards->records;
         $count = count($cards);
 
@@ -101,14 +104,14 @@ final readonly class NumberedPageReader implements NumberedPageReaderContract
         );
     }
 
-    private function rest(Continuation $continuation, ListedPage $page, int $offset): NextAction
+    private function rest(McpReadContinuation $continuation, ListedPage $page, int $offset): NextAction
     {
         $retainedPageId = $continuation->retainedPageId ?? $this->retained->keep(
             array_map(strval(...), array_keys($page->cards)),
         );
 
         $cursor = $this->continuations->issue(
-            new Continuation(
+            new McpReadContinuation(
                 $continuation->tool,
                 self::SELECTOR,
                 $continuation->filters,

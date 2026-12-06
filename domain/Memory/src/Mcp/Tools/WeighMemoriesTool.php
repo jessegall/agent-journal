@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalWriteTool;
@@ -20,7 +20,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('memories_weigh')]
-#[Dispatches(WeighMemoriesCommand::class)]
+#[DispatchesCommand(WeighMemoriesCommand::class)]
 #[Description('Weigh your memories again in one call, each id with a weight from 0 to 10; a memory at 0 is removed at the next compaction.')]
 final class WeighMemoriesTool extends JournalWriteTool
 {

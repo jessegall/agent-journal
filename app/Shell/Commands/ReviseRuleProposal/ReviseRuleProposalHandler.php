@@ -10,14 +10,14 @@ use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\RuleProposal;
 use App\Shell\ProposalChecks;
-use App\Shell\RuleProposals;
+use App\Shell\ShellRuleProposalService;
 
 /**
  * Adds the author's next revision; the request the proposal answers starts collecting again from it.
  */
 final readonly class ReviseRuleProposalHandler implements CommandHandler
 {
-    public function __construct(private ProposalChecks $checks, private RuleProposals $proposals) {}
+    public function __construct(private ProposalChecks $checks, private ShellRuleProposalService $proposals) {}
 
     /**
      * @throws RuleProposalRefused

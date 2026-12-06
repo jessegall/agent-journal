@@ -7,7 +7,7 @@ namespace App\States\Declarations;
 use App\States\AgentState;
 use App\States\Behaviors\Behaviour;
 use App\States\Exceptions\BehaviourDeclarationUnreadable;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\ReflectedMethod;
 use PhpParser\Error;
@@ -26,7 +26,7 @@ final class BehaviourTypes
      */
     private array $byMethod = [];
 
-    public function __construct(private readonly ReflectorFactory $reflectors, private readonly Files $files) {}
+    public function __construct(private readonly ReflectorFactory $reflectors, private readonly FileService $files) {}
 
     /**
      * @param  class-string<AgentState>  $state

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\ClaimGatewayOperation;
 
-use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Sharing\Support\ClaimedGatewayOperation;
@@ -15,7 +15,7 @@ use App\Sharing\Support\ClaimedGatewayOperation;
  *
  * @extends Command<ClaimedGatewayOperation|null>
  */
-#[Entry(CommandEntry::ShareGateway)]
+#[CommandEntryAttribute(CommandEntry::ShareGateway)]
 final readonly class ClaimGatewayOperationCommand extends Command
 {
     public function __construct(

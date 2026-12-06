@@ -8,7 +8,7 @@ use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Exceptions\ToolArgumentInvalid;
-use App\Mcp\Support\Continuation;
+use App\Mcp\Support\McpReadContinuation;
 use App\Mcp\Support\TextChunk;
 use App\Mcp\Support\ToolArguments;
 use App\Support\MarkdownText;
@@ -19,8 +19,11 @@ final readonly class PublicationChunks
 
     public function __construct(private ContinuationCodecContract $continuations) {}
 
-    public function range(Continuation $position, MarkdownText $body, ToolArguments $arguments): Continuation
-    {
+    public function range(
+        McpReadContinuation $position,
+        MarkdownText $body,
+        ToolArguments $arguments,
+    ): McpReadContinuation {
         $section = $arguments->optionalString('section');
         $firstLine = $arguments->optionalWholeNumber('line_start');
         $lastLine = $arguments->optionalWholeNumber('line_end');
@@ -38,7 +41,7 @@ final readonly class PublicationChunks
             $lastLine = $selected->lastLine;
         }
 
-        return new Continuation(
+        return new McpReadContinuation(
             $position->tool,
             $position->selector,
             [...$position->filters, 'line_end' => $lastLine],
@@ -51,7 +54,7 @@ final readonly class PublicationChunks
     /**
      * @param  array<string, mixed>  $card
      */
-    public function page(string $text, Continuation $position, string $selectorName, array $card): ToolResult
+    public function page(string $text, McpReadContinuation $position, string $selectorName, array $card): ToolResult
     {
         $chunk = $this->chunk($text, $position);
 
@@ -67,7 +70,7 @@ final readonly class PublicationChunks
         ], $next);
     }
 
-    private function chunk(string $text, Continuation $position): TextChunk
+    private function chunk(string $text, McpReadContinuation $position): TextChunk
     {
         $lines = explode("\n", $text);
         $lastLine = $position->filters['line_end'] ?? count($lines);
@@ -93,13 +96,13 @@ final readonly class PublicationChunks
     /**
      * @return array{}|array{NextAction}
      */
-    private function next(TextChunk $chunk, Continuation $position, string $selectorName): array
+    private function next(TextChunk $chunk, McpReadContinuation $position, string $selectorName): array
     {
         if (! $chunk->hasMore) {
             return [];
         }
 
-        return [$this->continuations->link(new Continuation(
+        return [$this->continuations->link(new McpReadContinuation(
             $position->tool,
             $position->selector,
             $position->filters,

@@ -69,7 +69,7 @@ final readonly class RecordSearch implements RecordSearchContract
 
     public function __construct(
         private SearchSourceCatalogue $eligibility,
-        private SearchStates $states,
+        private SearchStateStore $states,
         private RecordRepository $records,
         private SearchDiagnostics $diagnostics,
         private Container $container,

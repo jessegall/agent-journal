@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalWriteTool;
@@ -21,7 +21,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(true)]
 #[Name('dock_remove')]
-#[Dispatches(UndockSourceCommand::class)]
+#[DispatchesCommand(UndockSourceCommand::class)]
 #[Description('Undock a entry from your conversation, named with the type and source id dock_list gave it; the record itself stays. Answers removed, or unavailable when nothing was there.')]
 final class DockRemoveTool extends JournalWriteTool
 {

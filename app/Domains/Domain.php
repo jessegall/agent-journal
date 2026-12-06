@@ -14,7 +14,7 @@ use App\Http\Navigation\Contracts\DraftBuilderProvider;
 use App\Mcp\Tools\JournalTool;
 use App\Scripts\Contracts\ScriptKeywordProvider;
 use App\Scripts\Contracts\ScriptObjectProvider;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use App\Support\Reflection\Reflector;
 use App\Support\SearchSource;
 
@@ -50,7 +50,7 @@ abstract class Domain
      * out
      * one by one. Empty exports are a domain nothing outside may use; there is no wildcard.
      */
-    abstract public function exports(): Exports;
+    abstract public function exports(): NamespaceExports;
 
     /**
      * The sources this domain offers to search, each with a local key the registry qualifies with the domain name;

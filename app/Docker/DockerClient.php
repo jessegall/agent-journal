@@ -15,7 +15,7 @@ use App\Docker\Dtos\ContainerSummary;
 use App\Docker\Dtos\ExecStart;
 use App\Docker\Dtos\ExecState;
 use App\Docker\Support\DockerLogText;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use GuzzleHttp\Handler\CurlMultiHandler;
 use GuzzleHttp\Psr7\BufferStream;
@@ -43,7 +43,7 @@ final readonly class DockerClient
 
     public function __construct(
         private Factory $http,
-        private Files $files,
+        private FileService $files,
         #[Config('journal.docker.socket')]
         private string $socket,
     ) {}

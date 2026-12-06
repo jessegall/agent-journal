@@ -6,7 +6,7 @@ namespace App\Projects\Project;
 
 use App\Projects\Dtos\ProjectExport;
 use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Container\Attributes\Config;
@@ -21,7 +21,7 @@ use PhpOption\Some;
 final readonly class ProjectExportCatalogue
 {
     public function __construct(
-        private Files $files,
+        private FileService $files,
         #[Config('project-exports.list')]
         private string $list,
         #[Config('project-exports.asked')]

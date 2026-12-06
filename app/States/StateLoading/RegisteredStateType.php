@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\States\StateLoading;
 
 use App\States\AgentState;
+use App\States\Attributes\StateTickGuard;
 use App\States\Attributes\StateType;
-use App\States\Attributes\Ticks;
 use App\States\Contracts\Work\DurableState;
 use App\States\Contracts\Work\WorkOccurrenceGuard;
 use App\States\Exceptions\StateTypeUnknown;
@@ -78,7 +78,7 @@ final readonly class RegisteredStateType
 
     public function isTicking(): bool
     {
-        return Reflector::of($this->stateClass)->hasAttribute(Ticks::class);
+        return Reflector::of($this->stateClass)->hasAttribute(StateTickGuard::class);
     }
 
     /**
@@ -94,6 +94,6 @@ final readonly class RegisteredStateType
             throw StateTypeUnknown::forTicking($this->key);
         }
 
-        return Reflector::of($this->stateClass)->attribute(Ticks::class)->guard;
+        return Reflector::of($this->stateClass)->attribute(StateTickGuard::class)->guard;
     }
 }

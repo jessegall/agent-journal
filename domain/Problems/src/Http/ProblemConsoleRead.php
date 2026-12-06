@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Problems\Http;
 
 use App\Actors\ActorReference;
-use App\Actors\Contracts\ActorLabels;
+use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Inboxes\Contracts\ProblemHandoff;
 use App\Messages\Models\MessageReadEntry;
-use App\Support\ActorNames;
+use App\Support\ActorNameRegistry;
 use App\Support\Eloquent\JournalBuilder;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Data\ProblemConsoleData;
@@ -39,7 +39,7 @@ final readonly class ProblemConsoleRead
     public function __construct(
         private ProblemAccess $access,
         private ProblemHandoff $handoff,
-        private ActorLabels $labels,
+        private ActorBatchLabelProvider $labels,
     ) {}
 
     /**
@@ -213,7 +213,7 @@ final readonly class ProblemConsoleRead
             ->all();
     }
 
-    private function recipient(ActorReference|null $recipient, ActorNames $names): string|null
+    private function recipient(ActorReference|null $recipient, ActorNameRegistry $names): string|null
     {
         if ($recipient === null) {
             return null;
@@ -249,7 +249,7 @@ final readonly class ProblemConsoleRead
      */
     private function itemOf(
         Problem $problem,
-        ActorNames $names,
+        ActorNameRegistry $names,
         array $read,
         bool $isHelpAvailable,
     ): ProblemListItemData {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Concerns\CreatesInSelectedProject;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
@@ -21,7 +21,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('rules_propose')]
-#[Dispatches(ProposeRuleCommand::class)]
+#[DispatchesCommand(ProposeRuleCommand::class)]
 #[Description('Propose a new or replacement rule for the journal owner to review.')]
 final class ProposeRuleTool extends JournalWriteTool
 {

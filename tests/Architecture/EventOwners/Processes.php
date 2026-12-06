@@ -103,7 +103,7 @@ return [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'builders' => [
-            'app/Shell/RuleApprovals.php',
+            'app/Shell/RuleProposalApprover.php',
         ],
     ],
     ProposedRuleRefused::class => [

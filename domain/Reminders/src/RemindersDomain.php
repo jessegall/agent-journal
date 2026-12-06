@@ -13,7 +13,7 @@ use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Skills\Contracts\SkillProvider;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use Domain\Reminders\Policies\ReminderPolicy;
 use Domain\Reminders\Support\Skills\RemindersSkill;
 
@@ -41,9 +41,9 @@ final class RemindersDomain extends Domain implements
         return [];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()
+        return NamespaceExports::make()
             ->build();
     }
 

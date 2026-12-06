@@ -6,7 +6,7 @@ namespace App\Http;
 
 use App\Installation\Dtos\InstallationProblemSnapshot;
 use App\Installation\Exceptions\InvalidInstallationSnapshot;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Exceptions\FileMissing;
 use App\Support\Files\Exceptions\FileUnreadable;
@@ -20,7 +20,7 @@ use Psr\Log\LoggerInterface;
  */
 final readonly class InstallationFaults
 {
-    public function __construct(private Files $files, private FilePath $faults, private LoggerInterface $log) {}
+    public function __construct(private FileService $files, private FilePath $faults, private LoggerInterface $log) {}
 
     public function read(CarbonImmutable $now): InstallationProblemSnapshot
     {

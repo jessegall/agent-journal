@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Commands\EnsureScenarioAccount;
 
-use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 
@@ -14,5 +14,5 @@ use App\Bus\Enums\CommandEntry;
  *
  * @extends Command<void>
  */
-#[Entry(CommandEntry::HostControl)]
+#[CommandEntryAttribute(CommandEntry::HostControl)]
 final readonly class EnsureScenarioAccountCommand extends Command {}

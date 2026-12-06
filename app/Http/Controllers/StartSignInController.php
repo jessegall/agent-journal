@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Accounts\Commands\StartSignIn\StartSignInCommand;
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Profiles\StartSignInRequest;
 use App\Http\Responses\PageActionResponses;
@@ -16,7 +16,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class StartSignInController
 {
-    #[Dispatches(StartSignInCommand::class)]
+    #[DispatchesCommand(StartSignInCommand::class)]
     public function __invoke(
         StartSignInRequest $request,
         CommandBus $commands,

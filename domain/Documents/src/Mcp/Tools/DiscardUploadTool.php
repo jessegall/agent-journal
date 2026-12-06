@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalWriteTool;
@@ -18,7 +18,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(true)]
 #[Name('uploads_discard')]
-#[Dispatches(DiscardUploadCommand::class)]
+#[DispatchesCommand(DiscardUploadCommand::class)]
 #[Description('Discard a private upload and its chunks.')]
 final class DiscardUploadTool extends JournalWriteTool
 {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalWriteTool;
@@ -19,7 +19,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[IsIdempotent]
 #[Name('dock_add')]
-#[Dispatches(DockSourceCommand::class)]
+#[DispatchesCommand(DockSourceCommand::class)]
 #[Description('Dock a record above your conversation, for both sides of it: give type and id, and chat (the inbox id of the chat) when you are in several chats. Answers added or present with the placement id.')]
 final class DockAddTool extends JournalWriteTool
 {

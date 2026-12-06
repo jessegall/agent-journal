@@ -7,7 +7,7 @@ namespace Domain\Documents\Repositories\Support;
 use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Exceptions\ToolArgumentInvalid;
-use App\Mcp\Support\Continuation;
+use App\Mcp\Support\McpReadContinuation;
 use App\Mcp\Support\ToolArguments;
 use App\Support\Data\RecordIdentity;
 use App\Support\MarkdownText;
@@ -68,7 +68,7 @@ final readonly class ReportReader implements ReportReaderContract
         Report $report,
         MarkdownText $body,
         string|null $cursor,
-        Continuation $position,
+        McpReadContinuation $position,
         ToolArguments $arguments,
         ReportReadCard $card,
     ): ToolResult {
@@ -79,10 +79,10 @@ final readonly class ReportReader implements ReportReaderContract
 
     private function range(
         string|null $cursor,
-        Continuation $position,
+        McpReadContinuation $position,
         MarkdownText $body,
         ToolArguments $arguments,
-    ): Continuation {
+    ): McpReadContinuation {
         if ($cursor !== null) {
             return $position;
         }
@@ -90,10 +90,10 @@ final readonly class ReportReader implements ReportReaderContract
         return $this->chunks->range($position, $body, $arguments);
     }
 
-    private function position(string|null $cursor, int|string $id, ToolArguments $arguments): Continuation
+    private function position(string|null $cursor, int|string $id, ToolArguments $arguments): McpReadContinuation
     {
         if ($cursor === null) {
-            return new Continuation(
+            return new McpReadContinuation(
                 self::TOOL,
                 (string) $id,
                 ['view' => $arguments->enumOr('view', PublicationView::Summary)->value],

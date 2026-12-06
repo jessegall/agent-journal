@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\Sequences\Resolvers;
 
-use App\Http\Navigation\Contracts\DraftBuilders;
+use App\Http\Navigation\Contracts\DraftBuilderRegistry;
 use App\Http\Pages\PageDataResolver;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -16,7 +16,7 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class SequenceCanDraftResolver extends PageDataResolver
 {
-    public function __construct(private readonly DraftBuilders $builders) {}
+    public function __construct(private readonly DraftBuilderRegistry $builders) {}
 
     protected function resolveValue(): bool
     {

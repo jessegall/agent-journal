@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Mcp;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalWriteTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 
-#[Dispatches(WriteNoteCommand::class)]
+#[DispatchesCommand(WriteNoteCommand::class)]
 final class DuplicateCommandTool extends JournalWriteTool
 {
     protected function writeSchema(JsonSchema $schema): array

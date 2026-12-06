@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Skills\Data\Conditions;
 
-use App\Skills\Conditions\AllOf;
-use App\Skills\Conditions\AnyOf;
-use App\Skills\Conditions\Everyone;
-use App\Skills\Conditions\Named;
-use App\Skills\Conditions\Not;
+use App\Skills\Conditions\AllSkillConditions;
+use App\Skills\Conditions\AnySkillCondition;
+use App\Skills\Conditions\EveryoneSkillCondition;
+use App\Skills\Conditions\NamedSkillCondition;
+use App\Skills\Conditions\NegatedSkillCondition;
 use Spatie\LaravelData\Attributes\PropertyForMorph;
 use Spatie\LaravelData\Contracts\PropertyMorphableData;
 use Spatie\LaravelData\Data;
@@ -33,10 +33,10 @@ abstract class StoredConditionData extends Data implements PropertyMorphableData
     public static function morph(array $properties): string
     {
         return match ($properties[self::MORPHED_BY]) {
-            Everyone::TYPE => EveryoneConditionData::class,
-            AllOf::TYPE, AnyOf::TYPE => ConditionGroupData::class,
-            Not::TYPE => NegatedConditionData::class,
-            Named::TYPE => NamedConditionData::class,
+            EveryoneSkillCondition::TYPE => EveryoneConditionData::class,
+            AllSkillConditions::TYPE, AnySkillCondition::TYPE => ConditionGroupData::class,
+            NegatedSkillCondition::TYPE => NegatedConditionData::class,
+            NamedSkillCondition::TYPE => NamedConditionData::class,
             default => KeyedConditionData::class,
         };
     }

@@ -30,7 +30,7 @@ use App\Shell\Enums\ShellClass;
 use App\Skills\Contracts\SkillConditionProvider;
 use App\Skills\Contracts\SkillProvider;
 use App\Skills\Dtos\SkillConditionDefinition;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use Domain\Rules\RulesDomain;
 use Tests\Fixtures\Modules\Cards\CardsDomain;
 use Tests\Fixtures\Modules\Notes\Api\NoteValue;
@@ -105,9 +105,9 @@ final class NotesDomain extends Domain implements
         return [CardsDomain::class, RulesDomain::class];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()
+        return NamespaceExports::make()
             ->events(NoteRemoved::class)
             ->contracts(NoteResolver::class)
             ->values(NoteValue::class)

@@ -13,8 +13,8 @@ use App\Bus\Exceptions\HandlerResultRefused;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
 use App\States\Decisions\ContextLine;
-use App\States\Decisions\Decision;
 use App\States\Decisions\MessageLine;
+use App\States\Decisions\StateReplyDecision;
 use Throwable;
 
 /**
@@ -41,7 +41,7 @@ final readonly class ResultFrame
             $piece instanceof AfterCommit => $this->acceptAfterCommit($piece, $slot),
             $piece instanceof Event => $this->acceptFact($piece, $piece, $slot),
             $piece instanceof AgentState => $this->acceptState($piece, $slot),
-            $piece instanceof Decision, $piece instanceof ContextLine, $piece instanceof MessageLine => $this->acceptControl($piece, $slot),
+            $piece instanceof StateReplyDecision, $piece instanceof ContextLine, $piece instanceof MessageLine => $this->acceptControl($piece, $slot),
             default => $this->acceptValue($piece, $slot),
         };
     }
@@ -134,7 +134,7 @@ final readonly class ResultFrame
         return null;
     }
 
-    private function acceptControl(Decision|ContextLine|MessageLine $control, ResultSlot $slot): null
+    private function acceptControl(StateReplyDecision|ContextLine|MessageLine $control, ResultSlot $slot): null
     {
         if (! $slot->acceptsControl()) {
             throw $this->refuse($control, 'a hook control is no deferred effect or business result');

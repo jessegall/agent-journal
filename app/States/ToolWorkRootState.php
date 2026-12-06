@@ -10,7 +10,7 @@ use App\Processes\Events\UnknownShellCommandAdmitted;
 use App\Skills\Commands\RecordSkillRead\RecordSkillReadCommand;
 use App\Skills\Events\SkillReadRequested;
 use App\States\Attributes\StateType;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\StartPayloads\ClassifyStart;
 use App\States\StartPayloads\OutputStart;
 use App\States\StartPayloads\SessionStart;
@@ -32,13 +32,13 @@ final class ToolWorkRootState extends SessionRootState
      * The agent loaded a skill whole, asked to or not: the read is recorded in its own name, which takes an asked skill
      * off its list and lets the activity marks show it.
      *
-     * @return Generator<int, RecordSkillReadCommand|Decision>
+     * @return Generator<int, RecordSkillReadCommand|StateReplyDecision>
      */
     public function onSkillLoaded(SkillLoaded $input): Generator
     {
         yield new RecordSkillReadCommand($this->target->sessionId, $input->skillKey, $input->evidence, null);
 
-        yield Decision::delegate();
+        yield StateReplyDecision::delegate();
     }
 
     // ----------[ Events ]----------

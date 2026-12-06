@@ -10,7 +10,7 @@ use App\Messages\Dtos\IncomingFile;
 use App\Messages\Models\Upload;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
-use App\Support\Files\Files;
+use App\Support\Files\FileService;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -31,7 +31,7 @@ final class StoreUploadTest extends TestCase
     public function test_the_sent_file_is_kept_in_the_uploads_root_folder_as_the_senders_upload(): void
     {
         $this->journal->owner();
-        $files = $this->app->make(Files::class);
+        $files = $this->app->make(FileService::class);
         $temporary = FilePath::in(RootFolder::Temporary, 'journal-upload-'.bin2hex(random_bytes(6)));
         $files->write($temporary, self::BYTES);
         $incoming = IncomingFile::from([

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Sharing;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommands;
 use App\Http\Requests\Sharing\ReadShareRequest;
@@ -21,7 +21,7 @@ use Illuminate\Http\Response;
  */
 final readonly class ReadShareController
 {
-    #[Dispatches(ReadShareCommand::class)]
+    #[DispatchesCommand(ReadShareCommand::class)]
     public function __invoke(
         ReadShareRequest $request,
         ReadPermitResolver $permit,

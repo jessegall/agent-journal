@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Agents;
 
 use App\Agents\Commands\ChangeAgentModel\ChangeAgentModelCommand;
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Agents\ChangeAgentModelRequest;
 use App\Http\Responses\PageActionResponses;
@@ -16,7 +16,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class ChangeAgentModelController
 {
-    #[Dispatches(ChangeAgentModelCommand::class)]
+    #[DispatchesCommand(ChangeAgentModelCommand::class)]
     public function __invoke(
         ChangeAgentModelRequest $request,
         string $agent,

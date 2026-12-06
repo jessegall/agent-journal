@@ -6,13 +6,13 @@ namespace App\Drivers\Hooks\CallStages;
 
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Contracts\HookInput;
-use App\Agents\Contracts\RunningTools;
+use App\Agents\Contracts\RunningToolTracker;
 use App\Agents\Models\AgentStackRecord;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Hooks\NativeHookObservation;
 use App\States\Data\StackTarget;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\HookReply;
 use App\Support\Inputs\Data\HookIdentity;
 use Closure;
@@ -43,7 +43,7 @@ final readonly class HookCallStage
     /**
      * Records the tool call this hook starts or finishes, with the decision the agent was shown.
      */
-    public function recordTool(RunningTools $tools, Decision $decision): void
+    public function recordTool(RunningToolTracker $tools, StateReplyDecision $decision): void
     {
         $this->input->recordTool($tools, $this->target, $decision);
     }

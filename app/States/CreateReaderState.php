@@ -15,7 +15,7 @@ use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\Decisions\ContextLine;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\ReaderStart;
 use Generator;
@@ -71,7 +71,7 @@ final class CreateReaderState extends AgentState implements FinishingState, Subj
     // ----------[ Hooks ]----------
 
     /**
-     * @return Generator<int, ContextLine|Decision>
+     * @return Generator<int, ContextLine|StateReplyDecision>
      */
     public function onToolFinished(ToolFinished $input): Generator
     {
@@ -83,7 +83,7 @@ final class CreateReaderState extends AgentState implements FinishingState, Subj
             yield new ContextLine($this->reminderText());
         }
 
-        yield Decision::delegate();
+        yield StateReplyDecision::delegate();
     }
 
     // ----------[ Events ]----------

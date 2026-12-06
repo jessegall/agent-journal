@@ -20,7 +20,7 @@ use Domain\Tasks\Exceptions\TaskWaitsUnmet;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Support\TaskGraphLock;
-use Domain\Tasks\Support\TaskHolders;
+use Domain\Tasks\Support\TaskHolderService;
 use Generator;
 use Illuminate\Contracts\Events\Dispatcher;
 
@@ -34,7 +34,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
 {
     public function __construct(
         private CommandFacts $facts,
-        private TaskHolders $holders,
+        private TaskHolderService $holders,
         private TaskWaitRepository $waits,
         private TaskGraphLock $graphLock,
         private CallerStackTargets $targets,

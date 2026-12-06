@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\ReleaseTurnDispatchClaims;
 
-use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 
@@ -14,5 +14,5 @@ use App\Bus\Enums\CommandEntry;
  *
  * @extends Command<null>
  */
-#[Entry(CommandEntry::DriverWorker)]
+#[CommandEntryAttribute(CommandEntry::DriverWorker)]
 final readonly class ReleaseTurnDispatchClaimsCommand extends Command {}

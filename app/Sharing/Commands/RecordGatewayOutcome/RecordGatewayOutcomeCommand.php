@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\RecordGatewayOutcome;
 
-use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Sharing\Enums\GatewayOutcome;
@@ -16,7 +16,7 @@ use App\Sharing\Support\Gateways\GatewayOperation;
  *
  * @extends Command<null>
  */
-#[Entry(CommandEntry::ShareGateway)]
+#[CommandEntryAttribute(CommandEntry::ShareGateway)]
 final readonly class RecordGatewayOutcomeCommand extends Command
 {
     public function __construct(

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks\Pipes\Answer;
 
-use App\Agents\Contracts\RunningTools;
+use App\Agents\Contracts\RunningToolTracker;
 use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\WalkedCall;
 
@@ -14,7 +14,7 @@ use App\Drivers\Hooks\CallStages\WalkedCall;
  */
 final readonly class RecordRunningTool implements Pipe
 {
-    public function __construct(private RunningTools $tools) {}
+    public function __construct(private RunningToolTracker $tools) {}
 
     public function handle(WalkedCall $walked): WalkedCall
     {

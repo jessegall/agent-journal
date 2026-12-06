@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\States\Support\StateLoading;
 
 use App\States\StateLoading\RegisteredStateType;
-use App\States\StateLoading\StateValues;
+use App\States\StateLoading\StatePropertyAccess;
 use App\Support\Reflection\DeclaredType;
 
 /**
@@ -37,6 +37,6 @@ final readonly class StateArguments
      */
     public function castValue(string $name, DeclaredType $declared): mixed
     {
-        return StateValues::cast($this->type, $name, $declared, $this->values[$name]);
+        return StatePropertyAccess::cast($this->type, $name, $declared, $this->values[$name]);
     }
 }

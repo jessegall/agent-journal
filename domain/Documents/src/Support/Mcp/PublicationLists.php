@@ -8,7 +8,7 @@ use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Exceptions\ToolArgumentInvalid;
-use App\Mcp\Support\Continuation;
+use App\Mcp\Support\McpReadContinuation;
 use App\Mcp\Support\Text\TextPreview;
 use App\Mcp\Support\ToolArguments;
 use Domain\Documents\Contracts\Documents\DocumentRepository;
@@ -47,7 +47,7 @@ final readonly class PublicationLists
         return $this->page($page->records, $page->hasNextPage, $position);
     }
 
-    private function filters(Continuation $position, AttentionFilter $attention): DocumentFilters
+    private function filters(McpReadContinuation $position, AttentionFilter $attention): DocumentFilters
     {
         return DocumentFilters::from([
             'attention' => $attention,
@@ -57,8 +57,11 @@ final readonly class PublicationLists
         ]);
     }
 
-    private function position(string $tool, ToolArguments $arguments, AttentionFilter|null $state = null): Continuation
-    {
+    private function position(
+        string $tool,
+        ToolArguments $arguments,
+        AttentionFilter|null $state = null,
+    ): McpReadContinuation {
         $cursor = $arguments->continuation();
 
         if ($cursor !== null) {
@@ -78,13 +81,13 @@ final readonly class PublicationLists
 
         $offset = $arguments->positiveIntegerOr('page', 1, 1_000_000);
 
-        return new Continuation($tool, self::SELECTOR, $filters, $offset);
+        return new McpReadContinuation($tool, self::SELECTOR, $filters, $offset);
     }
 
     /**
      * @param  list<PublicationCard>  $cards
      */
-    private function page(array $cards, bool $hasNext, Continuation $position): ToolResult
+    private function page(array $cards, bool $hasNext, McpReadContinuation $position): ToolResult
     {
         $entries = array_map(fn (PublicationCard $card) => [
             'id' => (int) $card->number,
@@ -101,14 +104,14 @@ final readonly class PublicationLists
     /**
      * @return array{}|array{NextAction}
      */
-    private function next(bool $hasNext, Continuation $position): array
+    private function next(bool $hasNext, McpReadContinuation $position): array
     {
         if (! $hasNext) {
             return [];
         }
 
         return [new NextAction($position->tool, [
-            'continuation' => $this->continuations->issue(new Continuation(
+            'continuation' => $this->continuations->issue(new McpReadContinuation(
                 $position->tool,
                 self::SELECTOR,
                 $position->filters,

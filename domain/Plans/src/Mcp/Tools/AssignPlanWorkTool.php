@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Support\ToolArguments;
 use Domain\Plans\Commands\AssignPlanWork\AssignPlanWorkCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -16,7 +16,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('plans_assign_work')]
-#[Dispatches(AssignPlanWorkCommand::class)]
+#[DispatchesCommand(AssignPlanWorkCommand::class)]
 #[Description('Give a plan or phase and all of its unfinished work to an eligible recipient.')]
 final class AssignPlanWorkTool extends PlanCascadeTool
 {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use Domain\Tasks\Commands\FinishTask\FinishTaskCommand;
@@ -20,7 +20,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('tasks_finish')]
-#[Dispatches(FinishTaskCommand::class)]
+#[DispatchesCommand(FinishTaskCommand::class)]
 #[Description('Finish your current task run with a result note.')]
 final class FinishTaskTool extends TaskWriteTool
 {

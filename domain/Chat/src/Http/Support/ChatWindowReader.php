@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Support;
 
 use App\Access\Models\User;
 use App\Actors\ActorReference;
-use App\Actors\Contracts\ActorLabels;
+use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRunningTool;
@@ -54,7 +54,7 @@ final readonly class ChatWindowReader
 {
     public function __construct(
         private CurrentActor $actors,
-        private ActorLabels $labels,
+        private ActorBatchLabelProvider $labels,
         private DockPageReader $dock,
         private InboxEligibility $eligibility,
         private MessageParticipants $participants,

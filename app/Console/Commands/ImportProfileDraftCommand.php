@@ -12,7 +12,7 @@ use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\ProfileKey;
 use App\Scripts\Data\ScriptSource;
 use App\Shell\Attributes\DecodesAnyJson;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Exceptions\FileMissing;
 use App\Support\Files\Exceptions\FileUnreadable;
 use Illuminate\Console\Command;
@@ -24,7 +24,7 @@ final class ImportProfileDraftCommand extends Command
 
     protected $description = 'Save script text and command definitions from local files into a shared draft';
 
-    public function handle(ConsoleOwner $owner, CommandBus $commands, Files $files): int
+    public function handle(ConsoleOwner $owner, CommandBus $commands, FileService $files): int
     {
         return $owner->within(function () use ($commands, $files): int {
             $profile = ProfileKey::fromString((string) $this->argument('profile'));
@@ -47,7 +47,7 @@ final class ImportProfileDraftCommand extends Command
         });
     }
 
-    private static function read(Files $files, string $path): string
+    private static function read(FileService $files, string $path): string
     {
         try {
             $contents = $files->readNamedAtMost($path, ScriptSource::BYTE_LIMIT + 1);
@@ -68,7 +68,7 @@ final class ImportProfileDraftCommand extends Command
      * @return array<string, mixed>
      */
     #[DecodesAnyJson]
-    private static function readCommands(Files $files, string $path): array
+    private static function readCommands(FileService $files, string $path): array
     {
         try {
             $contents = json_decode(self::read($files, $path), true, flags: JSON_THROW_ON_ERROR);

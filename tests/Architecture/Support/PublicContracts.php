@@ -6,7 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\Records\LinkAccess;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use App\Support\Reflection\ReflectedProperty;
 use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
@@ -63,7 +63,7 @@ final readonly class PublicContracts
      *
      * @return array<string, list<class-string>>
      */
-    private static function listsOf(Exports $exports): array
+    private static function listsOf(NamespaceExports $exports): array
     {
         return [
             'events' => $exports->events,

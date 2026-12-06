@@ -37,7 +37,7 @@ use App\Projects\Dtos\ProjectSelection;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
-use App\Sessions\AgentSessions;
+use App\Sessions\AgentSessionService;
 use App\Sessions\SessionTokenService;
 use App\Setups\Commands\ChooseSetupAction\ChooseSetupActionCommand;
 use App\Setups\Commands\ConfirmSetupFolder\ConfirmSetupFolderCommand;
@@ -47,7 +47,7 @@ use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
 use App\Setups\Models\SetupRun;
 use App\Setups\WelcomeSetup;
 use App\States\Data\StackTarget;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Time\Contracts\ServerClock;
@@ -412,7 +412,7 @@ final class TestJournal
         $this->installProfiles();
         $account = $this->testAccountOf($driver);
         $started = $this->requests->during(static fn () => null, function () use ($model, $driver, $account) {
-            $session = $this->app->make(AgentSessions::class)->reserve($model, DriverKey::fromString($driver), $account->id, 'haiku', 'low');
+            $session = $this->app->make(AgentSessionService::class)->reserve($model, DriverKey::fromString($driver), $account->id, 'haiku', 'low');
 
             return new StartedSession($session, $this->app->make(SessionTokenService::class)->newTokenFor($session));
         });
@@ -445,7 +445,7 @@ final class TestJournal
     {
         $account = $this->accountCalled($label);
         $file = basename($this->app->make(DriverService::class)->get($account->driver)->credentialsFile());
-        $this->app->make(Files::class)->write(FilePath::in(RootFolder::Accounts, "{$account->id}/{$file}"), '{}');
+        $this->app->make(FileService::class)->write(FilePath::in(RootFolder::Accounts, "{$account->id}/{$file}"), '{}');
 
         return $this;
     }
@@ -515,7 +515,7 @@ final class TestJournal
     {
         $list = TestStorage::temporaryFile('asked-exports', 'list');
         $lines = array_map(fn (string $id, string $path) => "{$id} {$path}\n", array_keys($folders), $folders);
-        $this->app->make(Files::class)->write(FilePath::in(RootFolder::Project, $list), implode('', $lines));
+        $this->app->make(FileService::class)->write(FilePath::in(RootFolder::Project, $list), implode('', $lines));
         $this->app['config']->set('project-exports.asked', $list);
 
         return $this;
@@ -610,7 +610,7 @@ final class TestJournal
     public function refuseRequestedFolders(string $reason): self
     {
         $refusal = TestStorage::temporaryFile('export-refusal', 'txt');
-        $this->app->make(Files::class)->write(FilePath::in(RootFolder::Project, $refusal), "{$reason}\n");
+        $this->app->make(FileService::class)->write(FilePath::in(RootFolder::Project, $refusal), "{$reason}\n");
         $this->app['config']->set('project-exports.refusal', $refusal);
 
         return $this;
@@ -625,7 +625,7 @@ final class TestJournal
     {
         $list = TestStorage::temporaryFile('project-exports', 'list');
         $lines = array_map(fn (string $id, string $path) => "{$id} {$path}", array_keys($folders), $folders);
-        $this->app->make(Files::class)->write(FilePath::in(RootFolder::Project, $list), implode("\n", $lines)."\n");
+        $this->app->make(FileService::class)->write(FilePath::in(RootFolder::Project, $list), implode("\n", $lines)."\n");
         $this->app['config']->set('project-exports.list', $list);
 
         return $this;

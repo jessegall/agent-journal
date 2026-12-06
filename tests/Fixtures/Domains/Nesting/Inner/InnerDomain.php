@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Domains\Nesting\Inner;
 
 use App\Domains\Domain;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 
 final class InnerDomain extends Domain
 {
@@ -19,9 +19,9 @@ final class InnerDomain extends Domain
         return [];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()
+        return NamespaceExports::make()
             ->build();
     }
 }

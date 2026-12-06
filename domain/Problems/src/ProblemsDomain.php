@@ -8,7 +8,7 @@ use App\Access\Contracts\PolicyProvider;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Domains\Domain;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use Domain\Problems\Policies\ProblemPolicy;
 
 /**
@@ -29,9 +29,9 @@ final class ProblemsDomain extends Domain implements PolicyProvider
         return [];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()->build();
+        return NamespaceExports::make()->build();
     }
 
     public function policies(): array

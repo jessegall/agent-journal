@@ -21,7 +21,7 @@ use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Contracts\HookResponder;
 use App\States\Contracts\Events\Event;
 use App\States\Decisions\Contracts\ReplyPiece;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\Inputs\Contracts\HookHandler;
 use Generator;
 
@@ -73,7 +73,7 @@ abstract class StateParticipant implements HookHandler, HookResponder
      */
     public function onSessionStarted(SessionStarted $input)
     {
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 
     /**
@@ -83,7 +83,7 @@ abstract class StateParticipant implements HookHandler, HookResponder
      */
     public function onPromptSubmitted(PromptSubmitted $input)
     {
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 
     /**
@@ -93,7 +93,7 @@ abstract class StateParticipant implements HookHandler, HookResponder
      */
     public function onShellCommandRequested(ShellCommandRequested $input)
     {
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 
     /**
@@ -103,7 +103,7 @@ abstract class StateParticipant implements HookHandler, HookResponder
      */
     public function onFileEditRequested(FileEditRequested $input)
     {
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 
     /**
@@ -113,7 +113,7 @@ abstract class StateParticipant implements HookHandler, HookResponder
      */
     public function onToolRequested(ToolRequested $input)
     {
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 
     /**
@@ -123,7 +123,7 @@ abstract class StateParticipant implements HookHandler, HookResponder
      */
     public function onStopRequested(StopRequested $input)
     {
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 
     /**
@@ -133,7 +133,7 @@ abstract class StateParticipant implements HookHandler, HookResponder
      */
     public function onContextCompacted(ContextCompacted $input)
     {
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 
     /**
@@ -143,7 +143,7 @@ abstract class StateParticipant implements HookHandler, HookResponder
      */
     public function onToolFinished(ToolFinished $input)
     {
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 
     /**
@@ -153,7 +153,7 @@ abstract class StateParticipant implements HookHandler, HookResponder
      */
     public function onSkillLoaded(SkillLoaded $input)
     {
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 
     /**
@@ -163,7 +163,7 @@ abstract class StateParticipant implements HookHandler, HookResponder
      */
     public function onAgentNarrated(AgentNarrated $input)
     {
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 
     /**
@@ -173,7 +173,7 @@ abstract class StateParticipant implements HookHandler, HookResponder
      */
     public function onStopFailed(StopFailed $input)
     {
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 
     /**
@@ -183,7 +183,7 @@ abstract class StateParticipant implements HookHandler, HookResponder
      */
     public function onSessionEnded(SessionEnded $input)
     {
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 
     /**
@@ -191,6 +191,6 @@ abstract class StateParticipant implements HookHandler, HookResponder
      */
     public function onTerminalWorkRequested(TerminalWorkRequested $input)
     {
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 }

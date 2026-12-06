@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\ProvisionLocalProject;
 
-use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 
@@ -14,7 +14,7 @@ use App\Bus\Enums\CommandEntry;
  *
  * @extends Command<null>
  */
-#[Entry(CommandEntry::HostControl)]
+#[CommandEntryAttribute(CommandEntry::HostControl)]
 final readonly class ProvisionLocalProjectCommand extends Command
 {
     public function __construct(

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
-use App\Support\ActorNames;
+use App\Support\ActorNameRegistry;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Dtos\TaskWaitLink;
 use Domain\Tasks\Enums\TaskStatus;
@@ -32,7 +32,7 @@ final class TaskWaitItemData extends Data
         public readonly string|Optional $skipReason = new Optional(),
     ) {}
 
-    public static function ofLink(TaskWaitLink $link, ActorNames $names): self
+    public static function ofLink(TaskWaitLink $link, ActorNameRegistry $names): self
     {
         $payloads = array_filter([
             'type' => $link->number === null ? TaskWaitTargetType::Removed : TaskWaitTargetType::Task,
@@ -48,7 +48,7 @@ final class TaskWaitItemData extends Data
         return self::from($payloads);
     }
 
-    private static function skippedBy(TaskWaitLink $link, ActorNames $names): string|null
+    private static function skippedBy(TaskWaitLink $link, ActorNameRegistry $names): string|null
     {
         if ($link->skippedBy === null) {
             return null;

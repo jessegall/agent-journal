@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Pages;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponses;
 use App\Processes\Readers\ProfileDraftReader;
@@ -23,7 +23,7 @@ final readonly class SaveDraftPageController
      */
     public const string SAVED_DRAFT = 'savedDraft';
 
-    #[Dispatches(SaveProfileDraftCommand::class)]
+    #[DispatchesCommand(SaveProfileDraftCommand::class)]
     public function __invoke(
         SaveProfileDraftPayload $call,
         CommandBus $commands,

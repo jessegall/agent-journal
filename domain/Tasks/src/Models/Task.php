@@ -13,7 +13,7 @@ use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\Numbered;
 use App\States\Contracts\Work\Focusable;
-use App\Support\ActorNames;
+use App\Support\ActorNameRegistry;
 use App\Support\Assign\AssignmentHolder;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
@@ -254,7 +254,7 @@ final class Task extends JournalModel implements
      */
     public function executionBy(
         ActorReference $runner,
-        ActorNames $labels,
+        ActorNameRegistry $labels,
         bool $isHeld,
         Option $focusingAgent,
     ): TaskExecution {

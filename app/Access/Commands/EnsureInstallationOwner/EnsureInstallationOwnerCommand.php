@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Access\Commands\EnsureInstallationOwner;
 
 use App\Access\Data\InstallationOwnerResult;
-use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
@@ -19,7 +19,7 @@ use SensitiveParameter;
  * @extends Command<InstallationOwnerResult>
  */
 #[ReadsOneSnapshot]
-#[Entry(CommandEntry::HostControl)]
+#[CommandEntryAttribute(CommandEntry::HostControl)]
 final readonly class EnsureInstallationOwnerCommand extends Command
 {
     public function __construct(

@@ -26,7 +26,7 @@ final readonly class HookReplyScan implements FileScan
 
     public function key(): string
     {
-        return 'hook-answers-1';
+        return 'hook-answers-2';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -50,7 +50,7 @@ final readonly class HookReplyScan implements FileScan
         if (
             $node instanceof Expr\StaticCall
             && $node->class instanceof Node\Name
-            && $node->class->getLast() === 'Decision'
+            && $node->class->getLast() === 'StateReplyDecision'
             && $node->name instanceof Node\Identifier
             && in_array($node->name->toString(), self::DECISIONS, true)
         ) {

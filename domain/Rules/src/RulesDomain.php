@@ -19,7 +19,7 @@ use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\StateProvider;
 use App\Skills\Contracts\SkillProvider;
 use App\States\AgentState;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use App\Support\SearchSource;
 use Domain\Rules\Commands\ApproveRule\ApproveRuleCommand;
 use Domain\Rules\Commands\DenyRule\DenyRuleCommand;
@@ -89,9 +89,9 @@ final class RulesDomain extends Domain implements
         return [];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()
+        return NamespaceExports::make()
             ->events(RuleApproved::class, RuleRefused::class, RuleRemoved::class)
             ->contracts(RuleRepository::class)
             ->values(

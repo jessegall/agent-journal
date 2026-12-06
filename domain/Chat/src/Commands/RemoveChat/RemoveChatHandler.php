@@ -12,7 +12,7 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
-use App\Support\Lifecycle\AgentLocks;
+use App\Support\Lifecycle\AgentLockService;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Jobs\FinishChatRemoval;
 use Domain\Chat\Support\ChatCatalogue;
@@ -24,7 +24,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
 {
     public function __construct(
         private ChatCatalogue $chats,
-        private AgentLocks $locks,
+        private AgentLockService $locks,
         private Dispatcher $jobs,
     ) {}
 

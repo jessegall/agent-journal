@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Sharing;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Http\Requests\Sharing\ApproveProposalRequest;
 use App\Http\Sharing\ShareOpener;
 use App\Sharing\Commands\ApproveShareRequest\ApproveShareRequestCommand;
@@ -15,7 +15,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class ApproveShareRequestController
 {
-    #[Dispatches(ApproveShareRequestCommand::class)]
+    #[DispatchesCommand(ApproveShareRequestCommand::class)]
     public function __invoke(ApproveProposalRequest $request, ShareOpener $shares): RedirectResponse
     {
         return $shares->approve($request->command());

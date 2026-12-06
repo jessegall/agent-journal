@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Boundary\EventCalls\Tasks;
 
 use App\Domains\Domain;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 
 final class TasksDomain extends Domain
 {
@@ -19,9 +19,9 @@ final class TasksDomain extends Domain
         return [];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()
+        return NamespaceExports::make()
             ->build();
     }
 }

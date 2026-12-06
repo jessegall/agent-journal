@@ -10,7 +10,7 @@ use App\Resolvers\Skills\DisabledSkillResolver;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\DisabledSkill;
-use App\Skills\SkillSwitches;
+use App\Skills\SwitchableSkillCheck;
 use App\Support\Eloquent\JournalBuilder;
 
 final readonly class DisableSkillHandler implements CommandHandler
@@ -19,7 +19,7 @@ final readonly class DisableSkillHandler implements CommandHandler
 
     public function handle(DisableSkillCommand $command): void
     {
-        $key = SkillSwitches::switchable($this->skills, SkillKey::fromString($command->skill));
+        $key = SwitchableSkillCheck::switchable($this->skills, SkillKey::fromString($command->skill));
 
         $disabled = DisabledSkillResolver::withScope(fn (JournalBuilder $query) => $query->ofSkill($key->key))
             ->optional()

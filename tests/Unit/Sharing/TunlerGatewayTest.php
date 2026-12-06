@@ -11,7 +11,7 @@ use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayEndpoint;
 use App\Sharing\Support\Gateways\GatewayOperation;
 use App\Sharing\Support\Gateways\TunlerGateway;
-use App\Sharing\Support\PublicAddresses;
+use App\Sharing\Support\PublicHostCheck;
 use Illuminate\Http\Client\Factory as HttpClient;
 use Illuminate\Http\Client\Request;
 use Illuminate\Process\Factory as Processes;
@@ -54,7 +54,7 @@ final class TunlerGatewayTest extends SharingTestCase
         $this->http = new HttpClient();
         $this->app->instance(HttpClient::class, $this->http);
 
-        $this->app->instance(PublicAddresses::class, new class extends PublicAddresses
+        $this->app->instance(PublicHostCheck::class, new class extends PublicHostCheck
         {
             public function isPublic(string $host): bool
             {

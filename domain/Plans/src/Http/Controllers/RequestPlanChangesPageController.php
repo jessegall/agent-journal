@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Controllers;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponses;
 use Domain\Plans\Commands\RequestPlanChanges\RequestPlanChangesCommand;
@@ -13,7 +13,7 @@ use Illuminate\Http\RedirectResponse;
 
 final readonly class RequestPlanChangesPageController
 {
-    #[Dispatches(RequestPlanChangesCommand::class)]
+    #[DispatchesCommand(RequestPlanChangesCommand::class)]
     public function __invoke(PlanReviewRequest $request, CommandBus $commands, PageActionResponses $responses): RedirectResponse
     {
         $commands->run(new RequestPlanChangesCommand(

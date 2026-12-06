@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Communication;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Controllers\Communication\Concerns\ResponsesMessageCommands;
 use App\Http\Requests\Communication\SendMessageRequest;
@@ -15,7 +15,7 @@ final readonly class SendMessageController
 {
     use ResponsesMessageCommands;
 
-    #[Dispatches(SendMessageCommand::class)]
+    #[DispatchesCommand(SendMessageCommand::class)]
     public function __invoke(SendMessageRequest $request, CommandBus $commands): JsonResponse
     {
         return $this->respondWithNewMessage($commands, $request->command());

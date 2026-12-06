@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Assignments\Commands\AssignRecordForCleanup;
 
-use App\Bus\Attributes\Effect;
-use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\CommandEffectAttribute;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
@@ -20,8 +20,8 @@ use App\Support\Data\RecordIdentity;
  * @extends Command<AssignmentResult>
  */
 #[ReadsOneSnapshot]
-#[Entry(CommandEntry::EngineCleanup)]
-#[Effect(CommandEffectType::AssignmentChange)]
+#[CommandEntryAttribute(CommandEntry::EngineCleanup)]
+#[CommandEffectAttribute(CommandEffectType::AssignmentChange)]
 final readonly class AssignRecordForCleanupCommand extends Command
 {
     public const string FILL_SCOPE = 'assignments.fill';

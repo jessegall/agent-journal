@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
@@ -20,7 +20,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[Name('tasks_block')]
 #[IsDestructive(false)]
-#[Dispatches(BlockTaskCommand::class)]
+#[DispatchesCommand(BlockTaskCommand::class)]
 #[Description('Block your current task run with the reason it must wait.')]
 final class BlockTaskTool extends TaskWriteTool
 {

@@ -20,16 +20,16 @@
         "App\\Access\\ShellAdmission::admit starts ProcessRun::query": 1,
         "App\\Access\\ShellAdmission::admitted starts ProcessRun::query": 1
     },
-    "Access/UserActors.php": {
-        "App\\Access\\UserActors::actor starts User::query": 1
+    "Access/UserActorLabelProvider.php": {
+        "App\\Access\\UserActorLabelProvider::namesOf starts User::query": 1
     },
-    "Access/UserAssignees.php": {
-        "App\\Access\\UserAssignees::names starts User::query": 1,
-        "App\\Access\\UserAssignees::requireEligible starts User::locked": 1,
-        "App\\Access\\UserAssignees::requireExclusive starts User::locked": 1
+    "Access/UserActorProvider.php": {
+        "App\\Access\\UserActorProvider::actor starts User::query": 1
     },
-    "Access/UserLabels.php": {
-        "App\\Access\\UserLabels::namesOf starts User::query": 1
+    "Access/UserAssigneeProvider.php": {
+        "App\\Access\\UserAssigneeProvider::names starts User::query": 1,
+        "App\\Access\\UserAssigneeProvider::requireEligible starts User::locked": 1,
+        "App\\Access\\UserAssigneeProvider::requireExclusive starts User::locked": 1
     },
     "Accounts/AccountList.php": {
         "App\\Accounts\\AccountList::addForm starts SignInAttempt::findShown": 1,
@@ -111,18 +111,18 @@
     "Actors/ActorInboxQuery.php": {
         "App\\Actors\\ActorInboxQuery::preferredFor starts Inbox::findById": 1
     },
-    "Actors/UserPresences.php": {
-        "App\\Actors\\UserPresences::freshCountAmong starts UserPresence::query": 1
+    "Actors/UserPresenceCounter.php": {
+        "App\\Actors\\UserPresenceCounter::freshCountAmong starts UserPresence::query": 1
     },
     "Agents/ActivityRetention.php": {
         "App\\Agents\\ActivityRetention::prune starts ActivityEntry::query": 1
     },
-    "Agents/AgentActors.php": {
-        "App\\Agents\\AgentActors::actor starts Agent::query": 1
+    "Agents/AgentActorProvider.php": {
+        "App\\Agents\\AgentActorProvider::actor starts Agent::query": 1
     },
-    "Agents/AgentAssignees.php": {
-        "App\\Agents\\AgentAssignees::eligible starts Agent::query": 1,
-        "App\\Agents\\AgentAssignees::names starts Agent::query": 1
+    "Agents/AgentAssigneeProvider.php": {
+        "App\\Agents\\AgentAssigneeProvider::eligible starts Agent::query": 1,
+        "App\\Agents\\AgentAssigneeProvider::names starts Agent::query": 1
     },
     "Agents/AgentCreationAccess.php": {
         "App\\Agents\\AgentCreationAccess::admitsPastProfile starts Agent::findWithId": 1
@@ -130,8 +130,8 @@
     "Agents/AgentInspection.php": {
         "App\\Agents\\AgentInspection::agentsSeenBy starts Agent::query": 2
     },
-    "Agents/AgentNotices.php": {
-        "App\\Agents\\AgentNotices::notify starts AgentSession::findLiveOf": 1
+    "Agents/AgentNoticeSender.php": {
+        "App\\Agents\\AgentNoticeSender::notify starts AgentSession::findLiveOf": 1
     },
     "Agents/AgentProjectAssignment.php": {
         "App\\Agents\\AgentProjectAssignment::assertUsable starts ProjectFolder::findLockedDestination": 1,
@@ -449,10 +449,10 @@
         "declares App\\Agents\\Models\\PendingAgentMessage::findLockedOfReceipt": 1,
         "declares App\\Agents\\Models\\PendingAgentMessage::findLockedWaitingFor": 1
     },
-    "Agents/RunningTools.php": {
-        "App\\Agents\\RunningTools::cleared starts AgentRunningTool::findLockedFor": 1,
-        "App\\Agents\\RunningTools::finished starts AgentRunningTool::findLockedFor": 1,
-        "App\\Agents\\RunningTools::started starts AgentRunningTool::findLockedFor": 1
+    "Agents/RunningToolTracker.php": {
+        "App\\Agents\\RunningToolTracker::cleared starts AgentRunningTool::findLockedFor": 1,
+        "App\\Agents\\RunningToolTracker::finished starts AgentRunningTool::findLockedFor": 1,
+        "App\\Agents\\RunningToolTracker::started starts AgentRunningTool::findLockedFor": 1
     },
     "Agents/States/EventDelivery/StateEventStacks.php": {
         "App\\Agents\\States\\EventDelivery\\StateEventStacks::assertOpen starts AgentStackRecord::findLockedAuthorizedFor": 1,
@@ -652,8 +652,8 @@
     "Http/Sharing/ShareStatusQuery.php": {
         "App\\Http\\Sharing\\ShareStatusQuery::isPubliclyShared starts Share::findLiveFor": 1
     },
-    "Http/View/Skills/SkillItems.php": {
-        "App\\Http\\View\\Skills\\SkillItems::all starts Profile::findListed": 1
+    "Http/View/Skills/SkillItemBuilder.php": {
+        "App\\Http\\View\\Skills\\SkillItemBuilder::all starts Profile::findListed": 1
     },
     "Inboxes/BuiltInInboxes.php": {
         "App\\Inboxes\\BuiltInInboxes::installNamed starts Inbox::findNamed": 1
@@ -661,19 +661,19 @@
     "Inboxes/Commands/LeaveInbox/LeaveInboxHandler.php": {
         "App\\Inboxes\\Commands\\LeaveInbox\\LeaveInboxHandler::handle starts InboxMember::findActive": 1
     },
-    "Inboxes/InboxAddresses.php": {
-        "App\\Inboxes\\InboxAddresses::changeMembers starts Inbox::findLockedById": 1,
-        "App\\Inboxes\\InboxAddresses::open starts Inbox::findLockedById": 1,
-        "App\\Inboxes\\InboxAddresses::open starts InboxMemberSet::findLocked": 1
-    },
-    "Inboxes/InboxAssignees.php": {
-        "App\\Inboxes\\InboxAssignees::eligible starts Inbox::query": 1,
-        "App\\Inboxes\\InboxAssignees::names starts Inbox::query": 1,
-        "App\\Inboxes\\InboxAssignees::requireEligible starts Inbox::findLockedAssignee": 1,
-        "App\\Inboxes\\InboxAssignees::requireExclusive starts Inbox::findLockedAssignee": 1
+    "Inboxes/InboxAssigneeProvider.php": {
+        "App\\Inboxes\\InboxAssigneeProvider::eligible starts Inbox::query": 1,
+        "App\\Inboxes\\InboxAssigneeProvider::names starts Inbox::query": 1,
+        "App\\Inboxes\\InboxAssigneeProvider::requireEligible starts Inbox::findLockedAssignee": 1,
+        "App\\Inboxes\\InboxAssigneeProvider::requireExclusive starts Inbox::findLockedAssignee": 1
     },
     "Inboxes/InboxDestinationProvider.php": {
         "App\\Inboxes\\InboxDestinationProvider::destinationsFor starts Inbox::findLockedAssignee": 1
+    },
+    "Inboxes/InboxMembershipService.php": {
+        "App\\Inboxes\\InboxMembershipService::changeMembers starts Inbox::findLockedById": 1,
+        "App\\Inboxes\\InboxMembershipService::open starts Inbox::findLockedById": 1,
+        "App\\Inboxes\\InboxMembershipService::open starts InboxMemberSet::findLocked": 1
     },
     "Inboxes/Models/Inbox.php": {
         "App\\Inboxes\\Models\\Inbox::addressedTo starts InboxMemberSet::query": 1,
@@ -1444,10 +1444,10 @@
     "Scripts/ScriptTemplates.php": {
         "App\\Scripts\\ScriptTemplates::sourceFor starts ScriptTemplate::query": 1
     },
-    "Sessions/AgentSessions.php": {
-        "App\\Sessions\\AgentSessions::reserve starts Profile::findByKey": 1,
-        "App\\Sessions\\AgentSessions::reserve starts ProfileRevision::findCurrentOf": 1,
-        "App\\Sessions\\AgentSessions::reserveStart starts AgentSession::query": 1
+    "Sessions/AgentSessionService.php": {
+        "App\\Sessions\\AgentSessionService::reserve starts Profile::findByKey": 1,
+        "App\\Sessions\\AgentSessionService::reserve starts ProfileRevision::findCurrentOf": 1,
+        "App\\Sessions\\AgentSessionService::reserveStart starts AgentSession::query": 1
     },
     "Sessions/Commands/CertifyPassedStops/CertifyPassedStopsHandler.php": {
         "App\\Sessions\\Commands\\CertifyPassedStops\\CertifyPassedStopsHandler::handle starts StopCheck::findPassedUncertified": 1
@@ -1895,9 +1895,9 @@
         "App\\Shell\\ProjectRules::activeRevisions starts ClassificationRule::query": 1,
         "App\\Shell\\ProjectRules::approvedBundles starts ModuleRuleBundle::query": 1
     },
-    "Shell/RuleApprovals.php": {
-        "App\\Shell\\RuleApprovals::assertReaders starts ReaderProof::query": 1,
-        "App\\Shell\\RuleApprovals::provesSameDeclaration starts RuleProposalRevision::query": 1
+    "Shell/RuleProposalApprover.php": {
+        "App\\Shell\\RuleProposalApprover::assertReaders starts ReaderProof::query": 1,
+        "App\\Shell\\RuleProposalApprover::provesSameDeclaration starts RuleProposalRevision::query": 1
     },
     "Shell/ShellRequestViews.php": {
         "App\\Shell\\ShellRequestViews::show starts ReaderRevision::query": 1,
@@ -2024,9 +2024,9 @@
         "App\\Support\\Eloquent\\Concerns\\HasNumber::numberHolder starts GlobalGroup::findJournal": 1,
         "App\\Support\\Eloquent\\Concerns\\HasNumber::numberedInJournal starts NumberGroup::query": 1
     },
-    "Support/Lifecycle/AgentLocks.php": {
-        "App\\Support\\Lifecycle\\AgentLocks::lockExclusive starts Agent::locked": 1,
-        "App\\Support\\Lifecycle\\AgentLocks::lockShared starts Agent::locked": 1
+    "Support/Lifecycle/AgentLockService.php": {
+        "App\\Support\\Lifecycle\\AgentLockService::lockExclusive starts Agent::locked": 1,
+        "App\\Support\\Lifecycle\\AgentLockService::lockShared starts Agent::locked": 1
     },
     "Support/ReceiptExpiry.php": {
         "App\\Support\\ReceiptExpiry::expirePastRetention starts ShellReceipt::findLockedPastRetention": 1
@@ -2646,8 +2646,8 @@
     "domain/Plans/src/Support/PlanChanges.php": {
         "Domain\\Plans\\Support\\PlanChanges::changesBetween starts Plan::findChangedBetween": 1
     },
-    "domain/Plans/src/Support/PlanRecords.php": {
-        "Domain\\Plans\\Support\\PlanRecords::readableRecords starts Plan::query": 1
+    "domain/Plans/src/Support/PlanRecordProvider.php": {
+        "Domain\\Plans\\Support\\PlanRecordProvider::readableRecords starts Plan::query": 1
     },
     "domain/Plans/src/Support/PlanShareProvider.php": {
         "Domain\\Plans\\Support\\PlanShareProvider::canDisclose starts Plan::query": 1,
@@ -2693,8 +2693,8 @@
         "Domain\\Problems\\Models\\ProblemChange::resolveLatestSequence starts ProblemChange::query": 1,
         "Domain\\Problems\\Models\\ProblemChange::resolveNextSequence starts ProblemChange::query": 1
     },
-    "domain/Problems/src/Support/InstallationProblems.php": {
-        "Domain\\Problems\\Support\\InstallationProblems::active starts Problem::query": 1
+    "domain/Problems/src/Support/InstallationProblemScanner.php": {
+        "Domain\\Problems\\Support\\InstallationProblemScanner::active starts Problem::query": 1
     },
     "domain/Problems/src/Support/ProblemChangePrune.php": {
         "Domain\\Problems\\Support\\ProblemChangePrune::prune starts ProblemChange::query": 1
@@ -3003,8 +3003,8 @@
         "Domain\\Tasks\\Repositories\\Support\\TaskProgressCounter::progressByGroup starts Task::query": 1,
         "Domain\\Tasks\\Repositories\\Support\\TaskProgressCounter::progressOfPlaced starts Task::query": 1
     },
-    "domain/Tasks/src/Repositories/Support/TaskRecords.php": {
-        "Domain\\Tasks\\Repositories\\Support\\TaskRecords::readableRecords starts Task::query": 1
+    "domain/Tasks/src/Repositories/Support/TaskRecordProvider.php": {
+        "Domain\\Tasks\\Repositories\\Support\\TaskRecordProvider::readableRecords starts Task::query": 1
     },
     "domain/Tasks/src/Repositories/Support/TaskVisibility.php": {
         "Domain\\Tasks\\Repositories\\Support\\TaskVisibility::foundTasks starts Task::query": 1,
@@ -3051,9 +3051,9 @@
         "Domain\\Tasks\\Support\\TaskGraphVersion::current starts Task::findForIds": 1,
         "Domain\\Tasks\\Support\\TaskGraphVersion::current starts TaskWait::findWithin": 1
     },
-    "domain/Tasks/src/Support/TaskHolders.php": {
-        "Domain\\Tasks\\Support\\TaskHolders::holdersOf starts AssignmentRecord::findForRecords": 1,
-        "Domain\\Tasks\\Support\\TaskHolders::isMemberOfHoldingInbox starts InboxMember::findActiveOf": 1
+    "domain/Tasks/src/Support/TaskHolderService.php": {
+        "Domain\\Tasks\\Support\\TaskHolderService::holdersOf starts AssignmentRecord::findForRecords": 1,
+        "Domain\\Tasks\\Support\\TaskHolderService::isMemberOfHoldingInbox starts InboxMember::findActiveOf": 1
     },
     "domain/Tasks/src/Support/TaskLogSearchProvider.php": {
         "Domain\\Tasks\\Support\\TaskLogSearchProvider::lines starts Task::query": 1,

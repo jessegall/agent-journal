@@ -9,7 +9,7 @@ use App\States\Contracts\Work\FinishingState;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\References\SubjectReference;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\Agents\Inputs\StopRequested;
 use Tests\Fixtures\Domains\Counting\Events\SubjectSeen;
 use Tests\Support\TestText;
@@ -38,9 +38,9 @@ final class CountFactsState extends AgentState implements FinishingState, Subjec
 
     // ----------[ Hooks ]----------
 
-    public function onStopRequested(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): StateReplyDecision
     {
-        return Decision::deny(TestText::of("Count {$this->subject} first."));
+        return StateReplyDecision::deny(TestText::of("Count {$this->subject} first."));
     }
 
     // ----------[ Events ]----------

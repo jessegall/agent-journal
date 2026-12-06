@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Support\ToolArguments;
 use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -16,7 +16,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(true)]
 #[Name('documents_edit')]
-#[Dispatches(EditDocumentCommand::class)]
+#[DispatchesCommand(EditDocumentCommand::class)]
 #[Description('Replace one section of an open edit using text or one sealed upload.')]
 final class EditDocumentTool extends DraftWriteTool
 {

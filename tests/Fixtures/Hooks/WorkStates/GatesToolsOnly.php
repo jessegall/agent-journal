@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Hooks\WorkStates;
 
 use App\States\AgentState;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\Agents\Inputs\FileEditRequested;
 use Tests\Support\TestText;
 
@@ -14,9 +14,9 @@ use Tests\Support\TestText;
  */
 final class GatesToolsOnly extends AgentState
 {
-    public function onFileEditRequested(FileEditRequested $input): Decision
+    public function onFileEditRequested(FileEditRequested $input): StateReplyDecision
     {
-        return Decision::deny(TestText::of('Edits wait.'));
+        return StateReplyDecision::deny(TestText::of('Edits wait.'));
     }
 
 }

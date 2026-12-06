@@ -11,7 +11,7 @@ use App\States\AgentState;
 use App\States\Behaviors\Behaviour;
 use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\Exceptions\HookReplyRefused;
 use App\States\HookReplyOrigin;
 use ArrayIterator;
@@ -30,9 +30,9 @@ final class HookReplyOriginTest extends TestCase
 
     public function test_a_returned_and_a_yielded_decision_give_the_same_reply(): void
     {
-        $returned = $this->reply(Decision::deny('no'));
+        $returned = $this->reply(StateReplyDecision::deny('no'));
         $yielded = $this->reply((function (): Generator {
-            yield Decision::deny('no');
+            yield StateReplyDecision::deny('no');
         })());
 
         $this->assertEquals($returned->decision(), $yielded->decision());
@@ -70,7 +70,7 @@ final class HookReplyOriginTest extends TestCase
         $line = new ContextLine('texts.line');
 
         $reply = $this->reply((function () use ($state, $line): Generator {
-            yield Decision::deny('no');
+            yield StateReplyDecision::deny('no');
 
             yield $state;
 
@@ -86,9 +86,9 @@ final class HookReplyOriginTest extends TestCase
     public function test_a_second_decision_is_refused(): void
     {
         $this->assertReplyRefused(fn () => $this->reply((function (): Generator {
-            yield Decision::delegate();
+            yield StateReplyDecision::delegate();
 
-            yield Decision::deny('no');
+            yield StateReplyDecision::deny('no');
         })()), HookReplyRefused::class);
     }
 
@@ -105,16 +105,16 @@ final class HookReplyOriginTest extends TestCase
 
     public function test_an_array_is_refused_returned_or_yielded(): void
     {
-        $this->assertReplyRefused(fn () => $this->reply([Decision::deny('no')]), HookReplyRefused::class);
+        $this->assertReplyRefused(fn () => $this->reply([StateReplyDecision::deny('no')]), HookReplyRefused::class);
         $this->assertReplyRefused(fn () => $this->reply((function (): Generator {
-            yield [Decision::deny('no')];
+            yield [StateReplyDecision::deny('no')];
         })()), HandlerResultRefused::class);
     }
 
     public function test_a_traversable_that_is_no_generator_is_refused(): void
     {
         $this->assertReplyRefused(
-            fn () => $this->reply(new ArrayIterator([new InboxOpened('inbox'), Decision::deny('no')])),
+            fn () => $this->reply(new ArrayIterator([new InboxOpened('inbox'), StateReplyDecision::deny('no')])),
             HookReplyRefused::class,
         );
     }

@@ -27,7 +27,7 @@ use App\Skills\CoreSkills;
 use App\Skills\SkillRegistry;
 use App\Support\Bootstrap\Psr4ClassNames;
 use App\Support\CommandRegistry;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Foundation\Application;
@@ -201,7 +201,7 @@ class DomainServiceProvider extends ServiceProvider
     {
         $this->app->singleton(
             DomainSwitches::class,
-            fn () => $registry->domainSwitches($this->app->make(Files::class)),
+            fn () => $registry->domainSwitches($this->app->make(FileService::class)),
         );
 
         $this->app->singleton(

@@ -9,7 +9,7 @@ use App\Settings\Commands\SaveSettings\SaveSettingsCommand;
 use App\Settings\Contracts\SettingsCatalogue;
 use App\Settings\Dtos\SubmittedSetting;
 use App\Settings\Exceptions\SettingsConflict;
-use App\Settings\SettingsValues;
+use App\Settings\SettingValuePresentation;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -88,7 +88,7 @@ final class SaveSettingsTest extends TestCase
         return $this->journal->asOwnerReading(function (): string {
             $general = $this->app->make(SettingsCatalogue::class)->owner('Core')->groups[0];
 
-            return SettingsValues::textOf($general->settings[0]);
+            return SettingValuePresentation::textOf($general->settings[0]);
         });
     }
 
@@ -102,7 +102,7 @@ final class SaveSettingsTest extends TestCase
         foreach ($this->app->make(SettingsCatalogue::class)->owner(self::REPORTING_OWNER)->groups as $group) {
             foreach ($group->settings as $setting) {
                 if ($setting->identity->key === self::INTERVAL_KEY) {
-                    return SettingsValues::textOf($setting);
+                    return SettingValuePresentation::textOf($setting);
                 }
             }
         }

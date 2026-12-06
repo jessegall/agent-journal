@@ -31,7 +31,7 @@ use App\Sharing\Support\SharedPageItem;
 use App\Support\Data\RecordIdentity;
 use App\Support\Reads\Contracts\ReadMeter;
 use App\Support\ShareContentRequest;
-use App\Support\ShareRecords;
+use App\Support\ShareRecordEligibility;
 use App\Support\ShareRelationRequest;
 use App\Support\ShareTargetRequest;
 
@@ -241,7 +241,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
         return $this->cursors->read($cursor, $location)->continuation;
     }
 
-    private function next(ShareRecords $page, ShareLocation $location): string|null
+    private function next(ShareRecordEligibility $page, ShareLocation $location): string|null
     {
         if ($page->continuation === null) {
             return null;

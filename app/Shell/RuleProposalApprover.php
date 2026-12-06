@@ -1,0 +1,181 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Shell;
+
+use App\Actors\ActorReference;
+use App\Actors\Contracts\AgentTextRenderer;
+use App\Bus\Results\ResultFrames;
+use App\Processes\Data\ProvenBranch;
+use App\Processes\Models\ReaderProof;
+use App\Shell\Data\ApprovalReceipt;
+use App\Shell\Data\ExitBranch;
+use App\Shell\Data\ReaderApproval;
+use App\Shell\Data\ShellRule;
+use App\Shell\Dtos\OwnerApproval;
+use App\Shell\Events\RuleActivated;
+use App\Shell\Exceptions\ApprovalRefused;
+use App\Shell\Exceptions\ClassificationRuleRefused;
+use App\Shell\Exceptions\RequestTransitionRefused;
+use App\Shell\Exceptions\RuleProposalRefused;
+use App\Shell\Exceptions\ShellRuleConflict;
+use App\Shell\Models\ClassificationRule;
+use App\Shell\Models\RuleProposal;
+use App\Shell\Models\RuleProposalRevision;
+use App\Shell\Models\RuleRevision;
+use App\Shell\Models\ShellRequest;
+
+/**
+ * An owner's approval of a proposal's current revision, all in the bus's one transaction: the exact revision, no conflict with Core, module or active project rules, a proof that binds
+ * this declaration and reader and covers every exit branch, then the immutable approved revision and the active
+ * pointer at the revision the owner expected. Approval grants no permission and starts nothing.
+ */
+final readonly class RuleProposalApprover
+{
+    public function __construct(
+        private ShellRuleRegistry $rules,
+        private ProjectRules $projectRules,
+        private ResultFrames $replies,
+        private AgentTextRenderer $texts,
+    ) {}
+
+    /**
+     * @throws RuleProposalRefused
+     * @throws ApprovalRefused
+     * @throws ClassificationRuleRefused
+     * @throws RequestTransitionRefused
+     */
+    public function approve(RuleProposal $proposal, OwnerApproval $approval, ActorReference $approver): ApprovalReceipt
+    {
+        $declaration = $this->reviewableDeclaration($proposal, $approval);
+        $classification = $this->classificationFor($proposal, $declaration, $approval);
+        $request = $proposal->shellRequest()->locked()->first();
+
+        $approved = RuleRevision::create($declaration, $proposal->project, $approver, $approval->readers, []);
+        $this->activateProposal($proposal, $classification, $approved, $approval);
+        $this->approveRequest($request, $declaration->payload);
+
+        $this->replies->afterCommit(RuleActivated::forRevision($approved, $approval->reason));
+
+        return ApprovalReceipt::of($approved);
+    }
+
+    /**
+     * The rule must fit beside Core's and modules' rules and the project's other active rules; its own earlier
+     * revision is the one it replaces.
+     *
+     * @throws ApprovalRefused
+     */
+    private function checkConflicts(ShellRule $rule): void
+    {
+        $revisions = $this->projectRules->activeRevisions();
+        $active = array_map(fn (RuleRevision $revision) => $revision->payload, $revisions);
+        $others = array_values(array_filter($active, fn (ShellRule $other) => ! $other->isSameRuleAs($rule)));
+
+        try {
+            $this->rules->withRules(...[...$others, $rule]);
+        } catch (ShellRuleConflict $conflict) {
+            throw ApprovalRefused::conflict($conflict, $this->texts);
+        }
+    }
+
+    /**
+     * @param  list<ReaderApproval>  $readers
+     *
+     * @throws ApprovalRefused
+     */
+    private function assertReaders(ShellRule $rule, RuleProposalRevision $declaration, array $readers): void
+    {
+        if (! $rule->hasContract()) {
+            if ($readers !== []) {
+                throw ApprovalRefused::readerWithoutContract($rule->id);
+            }
+
+            return;
+        }
+
+        if (count($readers) !== 1) {
+            throw ApprovalRefused::proofMissing($rule->id);
+        }
+
+        $proof = ReaderProof::query()
+            ->whereKey($readers[0]->proofId)
+            ->ofReaderRevision($readers[0]->readerRevisionId)
+            ->first();
+
+        if ($proof === null || ! $this->provesSameDeclaration($proof, $declaration)) {
+            throw ApprovalRefused::proofMismatch($readers[0]->proofId);
+        }
+
+        $covered = array_map(fn (ProvenBranch $branch) => $branch->status, $proof->proven_branches->items());
+        $admitted = array_map(fn (ExitBranch $branch) => $branch->status, $rule->contracts[0]->exits->branches);
+
+        if (array_diff($admitted, $covered) !== []) {
+            throw ApprovalRefused::branchesUnproven($proof->id);
+        }
+    }
+
+    /**
+     * A proof binds the declaration it was made for: this revision, or an earlier one with the same payload, as a
+     * restored declaration has.
+     */
+    private function provesSameDeclaration(ReaderProof $proof, RuleProposalRevision $declaration): bool
+    {
+        if ($proof->rule_proposal_revision_id === $declaration->id) {
+            return true;
+        }
+
+        $proven = RuleProposalRevision::query()->whereKey($proof->rule_proposal_revision_id)->sole();
+
+        return $proven->payload->digest() === $declaration->payload->digest();
+    }
+
+    private function reviewableDeclaration(RuleProposal $proposal, OwnerApproval $approval): RuleProposalRevision
+    {
+        $proposal->assertReviewable($approval->expectedRevision);
+        $proposal->loadMissing('project');
+        $declaration = $proposal->revisions()->numbered($proposal->current_revision)->sole();
+        $rule = $declaration->payload;
+        $this->checkConflicts($rule);
+        $this->assertReaders($rule, $declaration, $approval->readers);
+
+        return $declaration;
+    }
+
+    private function activateProposal(
+        RuleProposal $proposal,
+        ClassificationRule $classification,
+        RuleRevision $approved,
+        OwnerApproval $approval,
+    ): void {
+        $classification->activate($approved, $approval->expectedActiveRevision);
+        $proposal->approve();
+    }
+
+    private function approveRequest(ShellRequest|null $request, ShellRule $rule): void
+    {
+        if ($request === null) {
+            return;
+        }
+
+        if ($rule->hasContract()) {
+            $request->approve();
+
+            return;
+        }
+
+        $request->approveOrdinary();
+    }
+
+    private function classificationFor(
+        RuleProposal $proposal,
+        RuleProposalRevision $declaration,
+        OwnerApproval $approval,
+    ): ClassificationRule {
+        $classification = ClassificationRule::create($proposal->project, $declaration->payload);
+        $classification->assertExpectedRevision($approval->expectedActiveRevision);
+
+        return $classification;
+    }
+}

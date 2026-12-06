@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Concerns\CreatesInSelectedProject;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
@@ -21,7 +21,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('tasks_create')]
-#[Dispatches(CreateTaskCommand::class)]
+#[DispatchesCommand(CreateTaskCommand::class)]
 #[Description('Open a task with its title and brief.')]
 final class CreateTaskTool extends TaskWriteTool
 {

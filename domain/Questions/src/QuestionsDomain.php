@@ -9,7 +9,7 @@ use App\Domains\Domain;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Records\Contracts\BaseStateProvider;
 use App\Records\Contracts\StateProvider;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Dtos\QuestionNotificationKeys;
@@ -37,9 +37,9 @@ final class QuestionsDomain extends Domain implements BaseStateProvider, McpTool
         return [];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()
+        return NamespaceExports::make()
             ->commands(AnswerQuestionCommand::class)
             ->events(QuestionRequested::class, QuestionAnswered::class)
             ->contracts(QuestionSummaryReader::class)

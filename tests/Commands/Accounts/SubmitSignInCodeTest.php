@@ -14,7 +14,7 @@ use App\Accounts\Models\Account;
 use App\Accounts\Models\SignInAttempt;
 use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -81,6 +81,6 @@ final class SubmitSignInCodeTest extends TestCase
 
         $folder = FilePath::in(RootFolder::Accounts, $account->login_folder);
 
-        return $this->app->make(Files::class)->exists($folder->child($file));
+        return $this->app->make(FileService::class)->exists($folder->child($file));
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\States;
 
-use App\Access\Dtos\Operation;
+use App\Access\Dtos\AccessOperationDeclaration;
 use App\Accounts\Events\ProfileRevisionRevoked;
 use App\Agents\Data\AgentText;
 use App\Agents\Enums\StopPreparationStatus;
@@ -35,8 +35,8 @@ use App\States\Contracts\Work\BaseState;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\Data\StackTarget;
-use App\States\Decisions\Decision;
 use App\States\Decisions\MessageLine;
+use App\States\Decisions\StateReplyDecision;
 use App\States\Dtos\WorkReference;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\SessionStart;
@@ -111,12 +111,12 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
 
     // ----------[ Hooks ]----------
 
-    public function onToolRequested(ToolRequested $input): Decision
+    public function onToolRequested(ToolRequested $input): StateReplyDecision
     {
         return $this->decide([$input->operation]);
     }
 
-    public function onFileEditRequested(FileEditRequested $input): Decision
+    public function onFileEditRequested(FileEditRequested $input): StateReplyDecision
     {
         return $this->decide($input->changes->operations());
     }
@@ -125,7 +125,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
      * A delegate lets the agent stop, a message line lets it stop with that line, a deny refuses the stop; the stop's
      * attempt is opened, held or certified by the commands it answers with.
      *
-     * @return Generator<int, Decision|MessageLine|StopHoldState|Command<mixed>|Event>
+     * @return Generator<int, StateReplyDecision|MessageLine|StopHoldState|Command<mixed>|Event>
      */
     public function onStopRequested(StopRequested $input): Generator
     {
@@ -141,7 +141,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
         }
 
         if ($preparation->status === StopPreparationStatus::ReturnToActor) {
-            yield Decision::deny($preparation->message);
+            yield StateReplyDecision::deny($preparation->message);
         }
 
         if ($preparation->status === StopPreparationStatus::Held) {
@@ -191,16 +191,16 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
      * Passes the call when the frozen profile grants every operation of it, refuses it with the first refusal's reason
      * otherwise, and refuses everything once the revision was retired; a session with no profile frozen passes.
      *
-     * @param  list<Operation>  $operations
+     * @param  list<AccessOperationDeclaration>  $operations
      */
-    private function decide(array $operations): Decision
+    private function decide(array $operations): StateReplyDecision
     {
         if ($this->isRevoked) {
-            return Decision::deny(AgentText::of('core.access.revoked'));
+            return StateReplyDecision::deny(AgentText::of('core.access.revoked'));
         }
 
         if (! $this->policies->isFrozenFor($this->sessionId)) {
-            return Decision::delegate();
+            return StateReplyDecision::delegate();
         }
 
         $access = $this->policies->policyFor($this->sessionId)->access;
@@ -209,11 +209,11 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
             $decision = $access->decide($operation);
 
             if (! $decision->isAllowed) {
-                return Decision::deny(AgentText::of('core.access.refused', ['reason' => $decision->reason]));
+                return StateReplyDecision::deny(AgentText::of('core.access.refused', ['reason' => $decision->reason]));
             }
         }
 
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 
     /**
@@ -241,7 +241,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
      * The answers of the stop's final checks: its attempt is opened on its first call, and a retried stop reads what
      * the checks found.
      *
-     * @return list<Decision|MessageLine|StopHoldState|Command<mixed>|Event>
+     * @return list<StateReplyDecision|MessageLine|StopHoldState|Command<mixed>|Event>
      */
     private function finalChecks(HookIdentity $stop, StartPolicy $policy): array
     {
@@ -259,7 +259,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
     /**
      * The answers to what the checks of the stop's opened attempt found so far.
      *
-     * @return list<Decision|MessageLine|StopHoldState|Command<mixed>|Event>
+     * @return list<StateReplyDecision|MessageLine|StopHoldState|Command<mixed>|Event>
      */
     private function checkedReplies(StopCheck $attempt, HookIdentity $stop): array
     {
@@ -275,7 +275,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
             ],
             StopCheckStatus::Failed => $this->refuseOrHold($attempt, $stopOutcome->failureSummary()),
             StopCheckStatus::Unresolved => [
-                Decision::deny('core.stop.checks_unresolved'),
+                StateReplyDecision::deny('core.stop.checks_unresolved'),
             ],
         };
     }
@@ -283,17 +283,17 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
     /**
      * A passed stop starts the count of unchanged failures again.
      */
-    private function passed(): Decision
+    private function passed(): StateReplyDecision
     {
         $this->unchangedFailures->passStop();
 
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 
     /**
      * Refuses a failed stop, or holds the work once this failure is the last of a run of unchanged failures.
      *
-     * @return list<Decision|MessageLine|StopHoldState|Command<mixed>>
+     * @return list<StateReplyDecision|MessageLine|StopHoldState|Command<mixed>>
      */
     private function refuseOrHold(StopCheck $attempt, string $failureSummary): array
     {
@@ -303,7 +303,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
 
         if ($this->unchangedFailures->count < self::UNCHANGED_FAILURE_LIMIT) {
             return [
-                Decision::deny(AgentText::of('core.stop.refused', ['conditions' => $failureSummary])),
+                StateReplyDecision::deny(AgentText::of('core.stop.refused', ['conditions' => $failureSummary])),
             ];
         }
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Str;
@@ -21,7 +21,7 @@ final readonly class PageComponents
     public function __construct(
         private ClientDeclarations $declarations,
         private FileViewFinder $shellPages,
-        private Files $files,
+        private FileService $files,
         private string $root,
     ) {}
 

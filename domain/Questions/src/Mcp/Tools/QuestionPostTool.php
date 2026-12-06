@@ -6,7 +6,7 @@ namespace Domain\Questions\Mcp\Tools;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorTypes;
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
 use App\Mcp\Concerns\CreatesInSelectedProject;
 use App\Mcp\Support\ToolArguments;
@@ -23,7 +23,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('questions_post')]
-#[Dispatches(PostQuestionCommand::class)]
+#[DispatchesCommand(PostQuestionCommand::class)]
 #[Description('Ask an actor attached to an inbox a question: open, or a choice between two or more options.')]
 final class QuestionPostTool extends MessageWriteTool
 {

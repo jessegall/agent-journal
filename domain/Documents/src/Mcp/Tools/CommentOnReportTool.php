@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalWriteTool;
@@ -19,7 +19,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('reports_comment')]
-#[Dispatches(CommentOnReportCommand::class)]
+#[DispatchesCommand(CommentOnReportCommand::class)]
 #[Description('Add an attributed comment to a report.')]
 final class CommentOnReportTool extends JournalWriteTool
 {

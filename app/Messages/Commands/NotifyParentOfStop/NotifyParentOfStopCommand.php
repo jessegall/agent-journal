@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Messages\Commands\NotifyParentOfStop;
 
-use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
@@ -17,7 +17,7 @@ use App\Bus\Enums\CommandEntry;
  * @extends Command<string>
  */
 #[ReadsOneSnapshot]
-#[Entry(CommandEntry::DriverWorker)]
+#[CommandEntryAttribute(CommandEntry::DriverWorker)]
 final readonly class NotifyParentOfStopCommand extends Command
 {
     public function __construct(

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Bus\Results\AfterCommit;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use Tests\Architecture\Support\HandlerReplyTypeScan;
 use Tests\Fixtures\HandlerAnswerType\AfterCommitResultHandler;
 use Tests\Fixtures\HandlerAnswerType\CardDrawn;
@@ -40,7 +40,7 @@ final class HandlerReplyTypeTest extends TestCase
             [
                 [13, self::protocol(EventResultHandler::class, CardDrawn::class)],
                 [13, sprintf(HandlerReplyTypeScan::MESSAGE, WrongTypeHandler::class.'::handle', 'int', 'string')],
-                [14, self::protocol(DecisionResultHandler::class, Decision::class)],
+                [14, self::protocol(DecisionResultHandler::class, StateReplyDecision::class)],
                 [18, self::protocol(AfterCommitResultHandler::class, AfterCommit::class)],
             ],
             $found,

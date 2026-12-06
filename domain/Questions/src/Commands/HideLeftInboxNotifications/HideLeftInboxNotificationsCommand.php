@@ -6,7 +6,7 @@ namespace Domain\Questions\Commands\HideLeftInboxNotifications;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorIdentity;
-use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 
@@ -15,7 +15,7 @@ use App\Bus\Enums\CommandEntry;
  *
  * @extends Command<int>
  */
-#[Entry(CommandEntry::EngineCleanup)]
+#[CommandEntryAttribute(CommandEntry::EngineCleanup)]
 final readonly class HideLeftInboxNotificationsCommand extends Command
 {
     public const int BATCH = 200;

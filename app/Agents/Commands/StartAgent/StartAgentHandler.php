@@ -21,7 +21,7 @@ use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\DriverService;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\ProfileKey;
-use App\Sessions\AgentSessions;
+use App\Sessions\AgentSessionService;
 use App\Sessions\Contracts\ProfileRepository;
 use Generator;
 use PhpOption\None;
@@ -33,7 +33,7 @@ final readonly class StartAgentHandler implements CommandHandler
 {
     public function __construct(
         private DriverService $drivers,
-        private AgentSessions $sessions,
+        private AgentSessionService $sessions,
         private ProfileRepository $profiles,
         private AgentProfiles $agentProfiles,
         private AgentProjectAssignment $projects,

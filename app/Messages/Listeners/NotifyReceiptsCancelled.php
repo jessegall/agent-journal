@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Messages\Listeners;
 
 use App\Bus\Contracts\Events\Listener;
-use App\Http\Contracts\ProtectedViews;
+use App\Http\Contracts\ProtectedViewInvalidator;
 use App\Messages\Events\NotificationsCancelled;
 
 /**
@@ -14,7 +14,7 @@ use App\Messages\Events\NotificationsCancelled;
  */
 final readonly class NotifyReceiptsCancelled implements Listener
 {
-    public function __construct(private ProtectedViews $views) {}
+    public function __construct(private ProtectedViewInvalidator $views) {}
 
     /**
      * Signals the recipient's own view channel; only a signed-in browser joins one, so a recipient without a view

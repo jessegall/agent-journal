@@ -8,7 +8,7 @@ use App\Access\Contracts\FileAccessPolicy as FileAccessPolicyContract;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
-use App\Bus\FactCodecs;
+use App\Bus\FactCodecRegistry;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Skills\SkillRecipientResolver;
 use App\Resolvers\Skills\StoredSkillsResolver;
@@ -23,7 +23,7 @@ use App\Skills\Policies\SkillPolicy;
 use App\Skills\Repositories\SkillRepository;
 use App\Skills\Repositories\Support\SkillCatalogue;
 use App\Skills\SkillRegistry;
-use App\Skills\SkillTables;
+use App\Skills\SkillTablesExistenceCheck;
 use App\Skills\Support\Reads\Contracts\MarkdownExcerptReader;
 use App\Skills\Support\SkillReadCodec;
 use App\Support\Reads\ReadOnlyRange;
@@ -50,12 +50,12 @@ final class SkillsServiceProvider extends ServiceProvider
             $this->authenticatedSkillRecipient(...),
         );
 
-        $this->app->bind(SkillTables::class, $this->skillTables(...));
+        $this->app->bind(SkillTablesExistenceCheck::class, $this->skillTables(...));
 
         $this->app->scoped(SkillRepositoryContract::class, $this->skillRepository(...));
     }
 
-    public function boot(PolicyCatalogue $policies, FactCodecs $codecs): void
+    public function boot(PolicyCatalogue $policies, FactCodecRegistry $codecs): void
     {
         $codecs->register(SkillReadCodec::class);
 
@@ -99,11 +99,11 @@ final class SkillsServiceProvider extends ServiceProvider
         return SkillRecipientResolver::forSession($session)->resolve();
     }
 
-    private function skillTables(Application $app): SkillTables
+    private function skillTables(Application $app): SkillTablesExistenceCheck
     {
         $schema = $app->make(DatabaseManager::class)->connection()->getSchemaBuilder();
 
-        return new SkillTables(
+        return new SkillTablesExistenceCheck(
             $schema,
             [
                 'skills',

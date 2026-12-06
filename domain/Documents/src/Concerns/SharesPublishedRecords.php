@@ -10,7 +10,7 @@ use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
 use App\Support\ShareContentRequest;
 use App\Support\ShareRecordCard;
-use App\Support\ShareRecords;
+use App\Support\ShareRecordEligibility;
 use App\Support\ShareRelationRequest;
 use App\Support\ShareSelection;
 use App\Support\ShareTargetRequest;
@@ -37,7 +37,7 @@ trait SharesPublishedRecords
         )[0] ?? throw RecordUnavailable::forActor($selection->root);
     }
 
-    public function readTargets(ShareTargetRequest $read, ShareBudget $budget): ShareRecords
+    public function readTargets(ShareTargetRequest $read, ShareBudget $budget): ShareRecordEligibility
     {
         $cards = $this->publishedCards($read->targets, $budget);
         $eligible = array_map(fn (ShareRecordCard $card) => $card->record, $cards);
@@ -45,17 +45,17 @@ trait SharesPublishedRecords
         $unavailable = array_filter($read->targets, fn (RecordIdentity $target) => ! $this->isAmong($target, $eligible));
         $ineligible = array_values($unavailable);
 
-        return new ShareRecords($cards, $ineligible, null);
+        return new ShareRecordEligibility($cards, $ineligible, null);
     }
 
     /**
      * A page of the parent's comments, live: an excerpt of each, and its quote only while the exact quoted text is
      * still in the parent's published body.
      */
-    public function readRelated(ShareRelationRequest $read, ShareBudget $budget): ShareRecords
+    public function readRelated(ShareRelationRequest $read, ShareBudget $budget): ShareRecordEligibility
     {
         if ($read->relation !== Document::SHARED_COMMENTS) {
-            return new ShareRecords([], [], null);
+            return new ShareRecordEligibility([], [], null);
         }
 
         $page = $this->comments->pageOf($read->parent, $read->limit, $read->continuation);
@@ -77,7 +77,7 @@ trait SharesPublishedRecords
             );
         }
 
-        return new ShareRecords($cards, [], $page->next);
+        return new ShareRecordEligibility($cards, [], $page->next);
     }
 
     /**

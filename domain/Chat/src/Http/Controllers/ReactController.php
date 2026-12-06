@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponses;
 use Domain\Chat\Commands\React\ReactCommand;
@@ -16,7 +16,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class ReactController
 {
-    #[Dispatches(ReactCommand::class)]
+    #[DispatchesCommand(ReactCommand::class)]
     public function __invoke(ReactInput $input, CommandBus $commands, PageActionResponses $responses): RedirectResponse
     {
         $commands->run(new ReactCommand($input->messageId, $input->emoji));

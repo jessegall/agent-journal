@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use Domain\Plans\Commands\FinishPlan\FinishPlanCommand;
@@ -19,7 +19,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('plans_finish')]
-#[Dispatches(FinishPlanCommand::class)]
+#[DispatchesCommand(FinishPlanCommand::class)]
 #[Description('Finish a started plan when all its tasks have ended.')]
 final class FinishPlanTool extends PlanWriteTool
 {

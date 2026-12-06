@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use PHPUnit\Framework\TestCase;
 use Tests\Architecture\Support\ProjectRoots;
 use Tests\Architecture\Support\PublicContracts;
@@ -63,17 +63,17 @@ final class PublicContractRulesTest extends TestCase
     private function violationsOf(array $planExports): array
     {
         $owners = [
-            PublicOwner::core(Exports::everythingIn('App')),
+            PublicOwner::core(NamespaceExports::everythingIn('App')),
             new PublicOwner(
                 'Plans',
                 'Tests\Fixtures\PublicContracts\Plans',
                 // @phpstan-ignore argument.type (a name that does not exist is one of the cases judged)
-                Exports::make()->values(...$planExports)->build(),
+                NamespaceExports::make()->values(...$planExports)->build(),
             ),
             new PublicOwner(
                 'Tasks',
                 'Tests\Fixtures\PublicContracts\Tasks',
-                Exports::make()->values(TaskRecord::class)->build(),
+                NamespaceExports::make()->values(TaskRecord::class)->build(),
             ),
         ];
         $roots = ProjectRoots::fromComposer(dirname(__DIR__, 2).'/composer.json');

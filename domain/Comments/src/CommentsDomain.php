@@ -12,7 +12,7 @@ use App\Domains\Domain;
 use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\ShareRecordContributor;
 use App\Records\Dtos\ShareRecordDefinition;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\Commands\PostTextComment\PostTextCommentCommand;
@@ -58,9 +58,9 @@ final class CommentsDomain extends Domain implements
         ];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()
+        return NamespaceExports::make()
             ->commands(PostCommentCommand::class, PostTextCommentCommand::class)
             ->events(CommentPosted::class)
             ->contracts(CommentRepository::class, PublicCommentRepository::class)

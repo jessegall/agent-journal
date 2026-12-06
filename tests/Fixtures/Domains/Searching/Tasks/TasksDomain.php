@@ -9,7 +9,7 @@ use App\Search\Dtos\RefreshCandidates;
 use App\Search\Dtos\SearchBatch;
 use App\Search\Dtos\SearchQuery;
 use App\Domains\Domain;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use App\Support\SearchSource;
 use Tests\Fixtures\Search\OpenSearchAccess;
 
@@ -28,9 +28,9 @@ final class TasksDomain extends Domain
         return [];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()
+        return NamespaceExports::make()
             ->build();
     }
 

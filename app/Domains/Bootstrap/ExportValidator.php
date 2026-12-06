@@ -7,7 +7,7 @@ namespace App\Domains\Bootstrap;
 use App\Bus\Contracts\Command;
 use App\Domains\Exceptions\InvalidExports;
 use App\States\Contracts\Events\Event;
-use App\Support\Exports as DeclaredExports;
+use App\Support\NamespaceExports as DeclaredExports;
 use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use Throwable;

@@ -6,7 +6,7 @@ namespace App\Agents\Commands\ApplyAgentRestart;
 
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\AgentProjectAssignment;
-use App\Agents\Contracts\AgentNotices;
+use App\Agents\Contracts\AgentNoticeSender;
 use App\Agents\Data\AgentText;
 use App\Agents\Enums\RestartFailure;
 use App\Agents\Enums\RestartSetting;
@@ -21,7 +21,7 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
     public function __construct(
         private ProjectService $projects,
         private AgentProjectAssignment $assignment,
-        private AgentNotices $notices,
+        private AgentNoticeSender $notices,
         private AgentTextRenderer $texts,
     ) {}
 

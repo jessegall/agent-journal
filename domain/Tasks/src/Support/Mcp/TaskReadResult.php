@@ -7,7 +7,7 @@ namespace Domain\Tasks\Support\Mcp;
 use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Contracts\TextFieldPager as TextFieldPagerContract;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\Continuation;
+use App\Mcp\Support\McpReadContinuation;
 use App\Mcp\Support\ToolArguments;
 use App\Shell\Enums\ReadView;
 use App\Support\Reads\Data\ReadRequest;
@@ -75,7 +75,7 @@ final readonly class TaskReadResult
 
         [$line, $character] = $excerpt->startIn($text[TaskBriefLocation::FIELD], $task->revision);
 
-        $read = new Continuation(self::TOOL, $taskId, [], 1, revision: $task->revision);
+        $read = new McpReadContinuation(self::TOOL, $taskId, [], 1, revision: $task->revision);
         $position = $this->fields->startAt($read, $text, TaskBriefLocation::FIELD, $line, $character);
 
         return $this->fields->page($task->summaryFields(), $text, $position, 'task_id');
@@ -124,7 +124,7 @@ final readonly class TaskReadResult
             return ToolResult::succeeded([...$summary, ...$text]);
         }
 
-        $read = new Continuation(self::TOOL, $taskId, [], 1, revision: $task->revision);
+        $read = new McpReadContinuation(self::TOOL, $taskId, [], 1, revision: $task->revision);
         $position = $this->fields->start($read, $text);
 
         return $this->fields->page($summary, $text, $position, 'task_id');

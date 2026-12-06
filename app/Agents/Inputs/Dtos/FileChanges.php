@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Inputs\Dtos;
 
-use App\Access\Dtos\Operation;
+use App\Access\Dtos\AccessOperationDeclaration;
 use App\Agents\Exceptions\UnreadablePayload;
 use App\Support\Files\Enums\FileOperation;
 use Spatie\LaravelData\Dto;
@@ -56,7 +56,7 @@ final class FileChanges extends Dto
     /**
      * Every change as an operation, so a policy judges the whole edit before any part of it runs.
      *
-     * @return list<Operation>
+     * @return list<AccessOperationDeclaration>
      */
     public function operations(): array
     {

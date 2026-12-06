@@ -147,7 +147,7 @@ final readonly class DockPageReader
      *
      * @param  Collection<int, DockEntry>  $entries
      */
-    private function composed(Collection $entries, CardContext $context): DockCards
+    private function composed(Collection $entries, CardContext $context): DockCardRegistry
     {
         $sources = array_values($entries->map(fn (DockEntry $entry) => $entry->source)->all());
 
@@ -160,9 +160,9 @@ final readonly class DockPageReader
     /**
      * @param  list<DockIdentity>  $sources
      */
-    private function composedSources(array $sources, CardContext $context): DockCards
+    private function composedSources(array $sources, CardContext $context): DockCardRegistry
     {
-        $cards = new DockCards();
+        $cards = new DockCardRegistry();
 
         foreach (collect($sources)->groupBy(fn (DockIdentity $source) => $source->type) as $type => $ofType) {
             $dockType = (string) $type;

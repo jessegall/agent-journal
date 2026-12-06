@@ -23,7 +23,7 @@ use App\Records\Contracts\ShareRecordContributor;
 use App\Records\Contracts\StateProvider;
 use App\Records\Dtos\ShareRecordDefinition;
 use App\Skills\Contracts\SkillProvider;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use App\Support\SearchSource;
 use Domain\Plans\Commands\AssignPlanWork\AssignPlanWorkCommand;
 use Domain\Plans\Commands\ReassignPlanWork\ReassignPlanWorkCommand;
@@ -64,7 +64,7 @@ use Domain\Plans\Support\Plan\PlanSearchAccess;
 use Domain\Plans\Support\Plan\PlanSearchProvider;
 use Domain\Plans\Support\PlanAssignmentProvider;
 use Domain\Plans\Support\PlanDraftBuilder;
-use Domain\Plans\Support\PlanRecords;
+use Domain\Plans\Support\PlanRecordProvider;
 use Domain\Plans\Support\PlanShareProvider;
 use Domain\Plans\Support\Skills\PlanSkill;
 use Domain\Plans\Support\States\PlanRootState;
@@ -108,9 +108,9 @@ final class PlansDomain extends Domain implements
         ];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()
+        return NamespaceExports::make()
             ->events(
                 PlanStarted::class,
                 PlanFinished::class,
@@ -166,7 +166,7 @@ final class PlansDomain extends Domain implements
     public function linkRecords(): array
     {
         return [
-            Plan::linkType() => PlanRecords::class,
+            Plan::linkType() => PlanRecordProvider::class,
             Phase::linkType() => PhaseRecords::class,
         ];
     }

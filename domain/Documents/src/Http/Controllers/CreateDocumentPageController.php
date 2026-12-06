@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Controllers;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Http\Requests\CreateRecordRequest;
@@ -15,7 +15,7 @@ use Illuminate\Routing\Redirector;
 
 final readonly class CreateDocumentPageController
 {
-    #[Dispatches(CreateDocumentCommand::class)]
+    #[DispatchesCommand(CreateDocumentCommand::class)]
     public function __invoke(
         CreateRecordRequest $request,
         CommandBus $commands,

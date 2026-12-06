@@ -5,25 +5,31 @@ declare(strict_types=1);
 namespace App\Mcp\Contracts;
 
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\Continuation;
+use App\Mcp\Support\McpReadContinuation;
 
 interface TextFieldPager
 {
     /**
      * @param  array<string, string>  $text
      */
-    public function start(Continuation $record, array $text): Continuation;
+    public function start(McpReadContinuation $record, array $text): McpReadContinuation;
 
     /**
      * The position inside one named field, at a line and the character inside it, such as an excerpt search found.
      *
      * @param  array<string, string>  $text
      */
-    public function startAt(Continuation $record, array $text, string $field, int $line, int $character): Continuation;
+    public function startAt(
+        McpReadContinuation $record,
+        array $text,
+        string $field,
+        int $line,
+        int $character,
+    ): McpReadContinuation;
 
     /**
      * @param  array<string, mixed>  $summary
      * @param  array<string, string>  $text
      */
-    public function page(array $summary, array $text, Continuation $position, string $selectorName): ToolResult;
+    public function page(array $summary, array $text, McpReadContinuation $position, string $selectorName): ToolResult;
 }

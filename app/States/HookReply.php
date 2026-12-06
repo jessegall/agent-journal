@@ -10,7 +10,7 @@ use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\ContextBudget;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\Contracts\Events\Event;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\Dtos\ContextReceipt;
 use App\Support\Storage\Data\WalkStep;
 use PhpOption\Option;
@@ -24,7 +24,7 @@ final readonly class HookReply
     /**
      * The decision the walk itself gave, kept when a decider replaces it, such as a rewrite a driver cannot take.
      */
-    public Decision $walkedDecision;
+    public StateReplyDecision $walkedDecision;
 
     /**
      * @param  list<string>  $context
@@ -35,7 +35,7 @@ final readonly class HookReply
      * @param  list<string>  $optionalContext  the context lines that may be left out when the context has no room
      */
     public function __construct(
-        public Decision $decision,
+        public StateReplyDecision $decision,
         public array $context,
         public array $steps,
         public AgentStack $stack,
@@ -51,7 +51,7 @@ final readonly class HookReply
      * The same walk replied to by another decision on another stack, such as a refused rewrite on the stack from before
      * it.
      */
-    public function replacedBy(Decision $decision, AgentStack $stack): self
+    public function replacedBy(StateReplyDecision $decision, AgentStack $stack): self
     {
         return $this->decidedAs($decision, $stack);
     }
@@ -59,7 +59,7 @@ final readonly class HookReply
     /**
      * The decision shown for the tool call. Admitted calls display the line the agent or a state supplied.
      */
-    public function shownDecision(): Decision
+    public function shownDecision(): StateReplyDecision
     {
         if ($this->isRefused()) {
             return $this->decision;
@@ -199,7 +199,7 @@ final readonly class HookReply
         return $rewrite->withFollowingWalk($this)->decidedAs($this->decision, $stackBefore);
     }
 
-    private function decidedAs(Decision $decision, AgentStack $stack): self
+    private function decidedAs(StateReplyDecision $decision, AgentStack $stack): self
     {
         return clone ($this, ['decision' => $decision, 'stack' => $stack]);
     }

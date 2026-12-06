@@ -10,7 +10,7 @@ use App\Support\Data\RecordIdentity;
 use App\Support\ShareContentRequest;
 use App\Support\SharedContent;
 use App\Support\ShareRecordCard;
-use App\Support\ShareRecords;
+use App\Support\ShareRecordEligibility;
 use App\Support\ShareRelationRequest;
 use App\Support\ShareSelection;
 use App\Support\ShareTargetRequest;
@@ -42,12 +42,12 @@ interface ShareRecordProvider
     /**
      * The records the read names, within the budget.
      */
-    public function readTargets(ShareTargetRequest $read, ShareBudget $budget): ShareRecords;
+    public function readTargets(ShareTargetRequest $read, ShareBudget $budget): ShareRecordEligibility;
 
     /**
      * The records linked to the shared ones that the read asks for, within the budget.
      */
-    public function readRelated(ShareRelationRequest $read, ShareBudget $budget): ShareRecords;
+    public function readRelated(ShareRelationRequest $read, ShareBudget $budget): ShareRecordEligibility;
 
     /**
      * What a shared record shows to someone outside, within the budget.

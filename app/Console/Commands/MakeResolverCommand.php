@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
 use App\Support\Files\Enums\RootFolder;
@@ -28,7 +28,7 @@ final class MakeResolverCommand extends Command
 
     protected $description = 'Write the subject resolver of a model';
 
-    public function handle(Files $files): int
+    public function handle(FileService $files): int
     {
         $model = ltrim((string) $this->argument('model'), '\\');
 
@@ -58,7 +58,7 @@ final class MakeResolverCommand extends Command
      *
      * @param  class-string  $model
      */
-    private function resolverOf(Files $files, string $model): string
+    private function resolverOf(FileService $files, string $model): string
     {
         $stub = $files->read(FilePath::in(RootFolder::Project, self::STUB));
 

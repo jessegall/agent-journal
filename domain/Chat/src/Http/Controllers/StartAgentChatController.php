@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Agents\StartAgentRequest;
 use Domain\Chat\Commands\StartAgentChat\StartAgentChatCommand;
@@ -17,7 +17,7 @@ use Illuminate\Routing\Redirector;
  */
 final readonly class StartAgentChatController
 {
-    #[Dispatches(StartAgentChatCommand::class)]
+    #[DispatchesCommand(StartAgentChatCommand::class)]
     public function __invoke(StartAgentRequest $request, CommandBus $commands, Redirector $redirect): RedirectResponse
     {
         $inboxId = $commands->run(new StartAgentChatCommand($request->toData()));

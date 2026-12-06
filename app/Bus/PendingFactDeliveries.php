@@ -27,7 +27,7 @@ final readonly class PendingFactDeliveries
     public function __construct(
         private Transaction $transaction,
         private DurableSubscribers $subscribers,
-        private FactCodecs $codecs,
+        private FactCodecRegistry $codecs,
         private JournalCommands $journal,
     ) {}
 

@@ -12,9 +12,9 @@ use App\States\Contracts\Reply;
  */
 final readonly class Refused implements Reply
 {
-    public function __construct(private Reason $reason) {}
+    public function __construct(private DecisionReason $reason) {}
 
-    public function reason(): Reason
+    public function reason(): DecisionReason
     {
         return $this->reason;
     }

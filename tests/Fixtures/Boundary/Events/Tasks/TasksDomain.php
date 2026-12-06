@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Boundary\Events\Tasks;
 
 use App\Domains\Domain;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use Tests\Fixtures\Boundary\Events\Tasks\Events\TaskClaimed;
 use Tests\Fixtures\Boundary\Events\Tasks\Events\TaskClosed;
 
@@ -21,9 +21,9 @@ final class TasksDomain extends Domain
         return [];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()
+        return NamespaceExports::make()
             ->events(TaskClosed::class, TaskClaimed::class)
             ->build();
     }

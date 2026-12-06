@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\RequestKey;
 use App\Http\Responses\PageActionResponses;
@@ -18,7 +18,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class SendMessageController
 {
-    #[Dispatches(PostChatMessageCommand::class)]
+    #[DispatchesCommand(PostChatMessageCommand::class)]
     public function __invoke(
         MessageInput $input,
         CommandBus $commands,

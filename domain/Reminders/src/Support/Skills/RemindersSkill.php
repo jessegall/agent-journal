@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Support\Skills;
 
-use App\Skills\Conditions\Conditions;
+use App\Skills\Conditions\SkillConditionFactory;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Dtos\SkillSections;
@@ -31,7 +31,7 @@ final class RemindersSkill implements Skill
 
     public function condition(): SkillCondition
     {
-        return Conditions::dispatchesWork();
+        return SkillConditionFactory::dispatchesWork();
     }
 
     public function sections(): SkillSections

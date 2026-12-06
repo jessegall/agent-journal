@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
 use App\Mcp\Support\ToolArguments;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
@@ -17,7 +17,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('messages_send')]
-#[Dispatches(SendMessageCommand::class)]
+#[DispatchesCommand(SendMessageCommand::class)]
 #[Description('Send a message into an inbox you are attached to; name target_message_number to reply to that message of the inbox.')]
 final class MessageSendTool extends MessageWriteTool
 {

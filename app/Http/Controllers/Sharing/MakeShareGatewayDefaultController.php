@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Sharing;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Sharing\GatewayActionRequest;
 use App\Http\Responses\PageActionResponses;
@@ -16,7 +16,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class MakeShareGatewayDefaultController
 {
-    #[Dispatches(MakeShareGatewayDefaultCommand::class)]
+    #[DispatchesCommand(MakeShareGatewayDefaultCommand::class)]
     public function __invoke(
         GatewayActionRequest $request,
         CommandBus $commands,

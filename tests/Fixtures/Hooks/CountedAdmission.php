@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Hooks;
 
 use App\Access\Contracts\ShellAdmission;
-use App\Access\Dtos\Admission;
+use App\Access\Dtos\AccessAdmissionResult;
 use App\Processes\Enums\ShellDialect;
-use App\Access\Dtos\AdmissionRefusal;
+use App\Access\Dtos\AccessAdmissionResultRefusal;
 use App\Processes\Dtos\ExecutionContext;
 
 /**
@@ -22,7 +22,7 @@ final class CountedAdmission implements ShellAdmission
 
     public function __construct(private readonly ShellAdmission $admission) {}
 
-    public function admit(string $line, ShellDialect $dialect, ExecutionContext $context, string $requestKey): Admission
+    public function admit(string $line, ShellDialect $dialect, ExecutionContext $context, string $requestKey): AccessAdmissionResult
     {
         $this->lines[] = $line;
 

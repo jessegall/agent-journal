@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
 use App\Mcp\Support\ToolArguments;
 use App\Profiles\Commands\ReadScriptDraft\ReadScriptDraftCommand;
@@ -13,7 +13,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 
 #[Name('script_drafts_read')]
-#[Dispatches(ReadScriptDraftCommand::class)]
+#[DispatchesCommand(ReadScriptDraftCommand::class)]
 #[Description('Read the working script and its version for the bound profile.')]
 final class ReadScriptDraftTool extends ScriptTool
 {

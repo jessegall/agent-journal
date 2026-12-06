@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Messages;
 
 use App\Actors\ActorReference;
-use App\Actors\Contracts\ActorLabels;
+use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Messages\Models\Message;
 use App\Records\Contracts\ChangeSource;
 use App\Records\Dtos\RecordChange;
@@ -21,7 +21,7 @@ final readonly class MessageChanges implements ChangeSource
 
     public const int TEXT_LIMIT = 600;
 
-    public function __construct(private ActorLabels $labels) {}
+    public function __construct(private ActorBatchLabelProvider $labels) {}
 
     public function changesBetween(CarbonImmutable $from, CarbonImmutable $until): array
     {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Http\Requests\Processes\ApproveBundleRequest;
 use App\Http\Responses\Processes\ReviewResponses;
 use App\Shell\Commands\ApproveRuleBundle\ApproveRuleBundleCommand;
@@ -15,7 +15,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class ApproveBundlePageController
 {
-    #[Dispatches(ApproveRuleBundleCommand::class)]
+    #[DispatchesCommand(ApproveRuleBundleCommand::class)]
     public function __invoke(ApproveBundleRequest $form, ReviewResponses $review): RedirectResponse
     {
         return $review->run(new ApproveRuleBundleCommand($form->module(), $form->moduleVersion(), $form->digest()));

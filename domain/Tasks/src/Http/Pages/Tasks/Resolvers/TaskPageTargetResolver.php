@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http\Pages\Tasks\Resolvers;
 
 use App\Access\Contracts\CurrentAuthorizer;
-use App\Actors\Contracts\ActorLabels;
+use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Agents\Enums\AccessType;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Contracts\RecordHolderLabel;
@@ -41,7 +41,7 @@ final class TaskPageTargetResolver extends PageDataResolver
         private readonly RecordHolderLabel $holders,
         private readonly TaskWaitRepository $waits,
         private readonly CurrentAuthorizer $authorizer,
-        private readonly ActorLabels $labels,
+        private readonly ActorBatchLabelProvider $labels,
     ) {}
 
     protected function resolveValue(): TaskPageTargetData

@@ -19,11 +19,11 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Inboxes\Commands\EndActorInboxParticipation\EndActorInboxParticipationCommand;
-use App\Sessions\AgentSessions;
+use App\Sessions\AgentSessionService;
 use App\Sessions\Models\SessionSwitch;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
-use App\Support\Lifecycle\AgentLocks;
+use App\Support\Lifecycle\AgentLockService;
 use Carbon\CarbonImmutable;
 use Generator;
 
@@ -36,9 +36,9 @@ final readonly class RetireAgentHandler implements CommandHandler
 {
     public function __construct(
         private CurrentAuthorizer $authorizer,
-        private AgentLocks $lifecycle,
+        private AgentLockService $lifecycle,
         private AgentStopService $stops,
-        private AgentSessions $sessions,
+        private AgentSessionService $sessions,
         private AssignmentStorage $store,
     ) {}
 

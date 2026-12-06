@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Entries;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
 use App\Mcp\Tools\JournalTool;
 use App\Support\Reflection\Attributes;
@@ -15,7 +15,7 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\Str;
 
 /**
- * The commands an entry point declares it sends with #[Dispatches]: on a route's action method, or on a tool's class.
+ * The commands an entry point declares it sends with #[DispatchesCommand]: on a route's action method, or on a tool's class.
  */
 final readonly class DeclaredCommands
 {
@@ -34,7 +34,7 @@ final readonly class DeclaredCommands
         // Laravel names an invokable controller's action by the controller itself.
         $action = $route->getActionMethod() === $controller ? '__invoke' : $route->getActionMethod();
 
-        $declared = self::commandsOf(Reflector::of($controller)->method($action)->attributes(Dispatches::class));
+        $declared = self::commandsOf(Reflector::of($controller)->method($action)->attributes(DispatchesCommand::class));
 
         return [...$declared, ...self::ofMiddleware($route)];
     }
@@ -52,7 +52,7 @@ final readonly class DeclaredCommands
             $class = Str::before((string) $middleware, ':');
 
             if (Reflector::exists($class)) {
-                $commands = [...$commands, ...self::commandsOf(Reflector::of($class)->attributes(Dispatches::class))];
+                $commands = [...$commands, ...self::commandsOf(Reflector::of($class)->attributes(DispatchesCommand::class))];
             }
         }
 
@@ -65,15 +65,15 @@ final readonly class DeclaredCommands
      */
     public static function ofTool(string $tool): array
     {
-        return self::commandsOf(Reflector::of($tool)->attributes(Dispatches::class));
+        return self::commandsOf(Reflector::of($tool)->attributes(DispatchesCommand::class));
     }
 
     /**
-     * @param  Attributes<Dispatches>  $attributes
+     * @param  Attributes<DispatchesCommand>  $attributes
      * @return list<class-string<Command<mixed>>>
      */
     private static function commandsOf(Attributes $attributes): array
     {
-        return array_map(fn (Dispatches $dispatches) => $dispatches->command, iterator_to_array($attributes, false));
+        return array_map(fn (DispatchesCommand $dispatches) => $dispatches->command, iterator_to_array($attributes, false));
     }
 }

@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Support\Bootstrap;
 
 use App\States\Contracts\Events\Event;
-use App\Support\Bootstrap\Exceptions\MalformedExports;
-use App\Support\Exports;
+use App\Support\Bootstrap\Exceptions\MalformedNamespaceExports;
+use App\Support\NamespaceExports;
 use Throwable;
 
 /**
- * Builds an owner's Exports one list at a time. Each call returns a new builder, so a builder shared by two callers
+ * Builds an owner's NamespaceExports one list at a time. Each call returns a new builder, so a builder shared by two callers
  * gives two independent declarations.
  */
 final readonly class ExportBuilder
@@ -86,11 +86,11 @@ final readonly class ExportBuilder
     }
 
     /**
-     * @throws MalformedExports
+     * @throws MalformedNamespaceExports
      */
-    public function build(): Exports
+    public function build(): NamespaceExports
     {
-        return Exports::of($this);
+        return NamespaceExports::of($this);
     }
 
     /**
@@ -101,12 +101,12 @@ final readonly class ExportBuilder
      * @param  array<int|string, TName>  $names
      * @return list<TName>
      *
-     * @throws MalformedExports
+     * @throws MalformedNamespaceExports
      */
     private static function plainList(string $group, array $names): array
     {
         if (! array_is_list($names)) {
-            throw MalformedExports::keyedList($group);
+            throw MalformedNamespaceExports::keyedList($group);
         }
 
         return $names;

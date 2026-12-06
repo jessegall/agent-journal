@@ -6,7 +6,7 @@ namespace Tests\Unit\StateLoading;
 
 use App\States\Exceptions\StateValuesRefused;
 use App\States\StateLoading\RegisteredStateType;
-use App\States\StateLoading\StateValues;
+use App\States\StateLoading\StatePropertyAccess;
 use App\States\Support\StateLoading\StateBuilder;
 use Tests\Fixtures\Hooks\StateLoading\KeptValuesState;
 use Tests\Fixtures\Hooks\States\FinishedSubjects;
@@ -34,9 +34,9 @@ final class StateBuilderTest extends TestCase
         $state = $this->build(['subject' => 'a', 'number' => 3, 'bookcase' => 'closed', 'names' => ['x', 'y']]);
         $state->close();
 
-        $built = $this->build(StateValues::of($state));
+        $built = $this->build(StatePropertyAccess::of($state));
 
-        $this->assertSame(StateValues::of($state), StateValues::of($built));
+        $this->assertSame(StatePropertyAccess::of($state), StatePropertyAccess::of($built));
         $this->assertSame(BookcaseStatus::Closed, $built->bookcase());
         $this->assertTrue($built->isFinished());
     }
@@ -48,7 +48,7 @@ final class StateBuilderTest extends TestCase
         $this->assertSame($this->finished, $state->finished());
         $this->assertEqualsCanonicalizing(
             ['subject', 'number', 'bookcase', 'names', 'isOpen', 'counted'],
-            array_keys(StateValues::of($state)),
+            array_keys(StatePropertyAccess::of($state)),
         );
     }
 

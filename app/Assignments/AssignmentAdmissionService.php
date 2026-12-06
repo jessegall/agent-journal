@@ -8,7 +8,7 @@ use App\Access\Contracts\CleanupAdmission;
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Commands\AssignRecordForCleanup\AssignRecordForCleanupCommand;
-use App\Assignments\Contracts\AssigneeLocks;
+use App\Assignments\Contracts\AssigneeLockService;
 use App\Assignments\Contracts\AssignmentDestinationQuery;
 use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Policies\AssignmentPolicy;
@@ -27,7 +27,7 @@ final readonly class AssignmentAdmissionService
         private CurrentActor $actors,
         private CurrentAuthorizer $authorizer,
         private AssignmentProviders $providers,
-        private AssigneeLocks $locks,
+        private AssigneeLockService $locks,
         private AssignmentDestinationQuery $destinations,
         private CleanupAdmission $cleanup,
         private ProjectJoinValidatorContract $edges,

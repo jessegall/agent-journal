@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Setups;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Controllers\JournalController;
 use App\Http\Pages\Setups\SetupsPage;
@@ -16,7 +16,7 @@ use Inertia\Response;
  */
 final readonly class SetupsController extends JournalController
 {
-    #[Dispatches(OfferSetupsCommand::class)]
+    #[DispatchesCommand(OfferSetupsCommand::class)]
     public function __invoke(CommandBus $commands): Response
     {
         $commands->run(new OfferSetupsCommand());

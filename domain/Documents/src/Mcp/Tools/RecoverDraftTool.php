@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Support\ToolArguments;
 use Domain\Documents\Commands\RecoverDraft\RecoverDraftCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -16,7 +16,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('drafts_recover')]
-#[Dispatches(RecoverDraftCommand::class)]
+#[DispatchesCommand(RecoverDraftCommand::class)]
 #[Description('Open an authorized saved draft as a new private edit.')]
 final class RecoverDraftTool extends DraftWriteTool
 {

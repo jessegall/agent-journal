@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Processes\ProcessOutputCopy;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use Illuminate\Console\Command;
 
 /**
@@ -18,7 +18,7 @@ final class MigrateProcessOutputCommand extends Command
 
     protected $description = 'Copy the recorded output into the shared output volume and check every chunk';
 
-    public function handle(ProcessOutputCopy $copy, Files $files): int
+    public function handle(ProcessOutputCopy $copy, FileService $files): int
     {
         $faults = $copy->copyFrom($files->filePathOf((string) $this->argument('from')));
 

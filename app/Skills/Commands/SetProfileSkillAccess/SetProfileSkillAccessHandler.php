@@ -14,7 +14,7 @@ use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Models\ProfileSkill;
-use App\Skills\SkillSwitches;
+use App\Skills\SwitchableSkillCheck;
 use App\Support\Eloquent\JournalBuilder;
 
 final readonly class SetProfileSkillAccessHandler implements CommandHandler
@@ -23,7 +23,7 @@ final readonly class SetProfileSkillAccessHandler implements CommandHandler
 
     public function handle(SetProfileSkillAccessCommand $command): void
     {
-        $key = SkillSwitches::switchable($this->skills, SkillKey::fromString($command->skill));
+        $key = SwitchableSkillCheck::switchable($this->skills, SkillKey::fromString($command->skill));
         $profile = ProfileResolver::withScope(new ProfileKeyScope($command->profile))->locked()->one()->resolve();
         $actor = $this->actors->actor();
 

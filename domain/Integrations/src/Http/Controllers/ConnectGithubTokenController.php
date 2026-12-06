@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Controllers;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponses;
 use Domain\Integrations\Commands\ConnectGithubAccount\ConnectGithubAccountCommand;
@@ -27,7 +27,7 @@ final readonly class ConnectGithubTokenController
         private CurrentActor $actors,
     ) {}
 
-    #[Dispatches(ConnectGithubAccountCommand::class)]
+    #[DispatchesCommand(ConnectGithubAccountCommand::class)]
     public function __invoke(GithubTokenRequest $request, PageActionResponses $responses): RedirectResponse
     {
         $credential = $this->githubCredentials->connect(

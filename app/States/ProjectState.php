@@ -25,7 +25,7 @@ use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Data\ProjectAdmission;
 use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\ProjectStart;
 use App\Support\Data\RecordIdentity;
@@ -97,17 +97,17 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
 
     // ----------[ Hooks ]----------
 
-    public function onSessionStarted(SessionStarted $input): ContextLine|Decision
+    public function onSessionStarted(SessionStarted $input): ContextLine|StateReplyDecision
     {
         return $this->arrival();
     }
 
-    public function onPromptSubmitted(PromptSubmitted $input): ContextLine|Decision
+    public function onPromptSubmitted(PromptSubmitted $input): ContextLine|StateReplyDecision
     {
         return $this->arrival();
     }
 
-    public function onContextCompacted(ContextCompacted $input): ContextLine|Decision
+    public function onContextCompacted(ContextCompacted $input): ContextLine|StateReplyDecision
     {
         $this->lastNotifiedRevision = null;
 
@@ -192,10 +192,10 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
     /**
      * The folder, as a line the next reply carries, until a reply held it at this revision.
      */
-    private function arrival(): ContextLine|Decision
+    private function arrival(): ContextLine|StateReplyDecision
     {
         if ($this->lastNotifiedRevision === $this->revision()) {
-            return Decision::delegate();
+            return StateReplyDecision::delegate();
         }
 
         $folder = $this->admission === null ? $this->folder : $this->admission->folder;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Domains\DomainRegistry;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use Tests\Architecture\Support\BoundaryReport;
 use Tests\Architecture\Support\ProjectRoots;
 use Tests\Architecture\Support\PublicContracts;
@@ -22,7 +22,7 @@ final class PublicContractTest extends TestCase
     public function test_every_export_is_publishable_and_shows_nothing_private(): void
     {
         $owners = [
-            PublicOwner::core(Exports::everythingIn('App')),
+            PublicOwner::core(NamespaceExports::everythingIn('App')),
             ...array_map(PublicOwner::fromDomain(...), $this->app->make(DomainRegistry::class)->all()),
         ];
 

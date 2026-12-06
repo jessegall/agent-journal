@@ -7,7 +7,7 @@ namespace App\Drivers;
 use App\Docker\Contracts\DockerImage;
 use App\Docker\Dtos\DockerfileImage;
 use App\Drivers\Contracts\ContainerDriver;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
@@ -24,7 +24,7 @@ final readonly class AgentImageService
     public const string DRIVER_MARKER = '/^# driver$/m';
 
     public function __construct(
-        private Files $files,
+        private FileService $files,
         #[Config('journal.docker.agent_base')]
         private string $base,
     ) {}

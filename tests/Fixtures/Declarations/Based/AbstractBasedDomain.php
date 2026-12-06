@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Declarations\Based;
 
 use App\Domains\Domain;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 
 abstract class AbstractBasedDomain extends Domain
 {
@@ -14,9 +14,9 @@ abstract class AbstractBasedDomain extends Domain
         return [];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()
+        return NamespaceExports::make()
             ->build();
     }
 }

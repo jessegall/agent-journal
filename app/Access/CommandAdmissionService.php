@@ -1,0 +1,88 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Access;
+
+use App\Access\Dtos\AccessDecision;
+use App\Access\Dtos\StartProfileAuthority;
+use App\Actors\Contracts\AgentTextRenderer;
+use App\Actors\Contracts\CurrentActor;
+use App\Agents\Data\AgentText;
+use App\Bus\Attributes\Authorize;
+use App\Bus\Contracts\Command;
+use App\Bus\Contracts\CommandAdmission;
+use App\Bus\CreationAccesses;
+use App\Bus\Dtos\CommandDecision;
+use App\Bus\Dtos\EffectiveCommand;
+use App\Profiles\Enums\AccessRuleType;
+use App\Sessions\Contracts\CurrentSession;
+use App\States\Engine\Enums\RefusalCode;
+use App\Support\CommandRegistry;
+
+/**
+ * Whether the acting actor's profile admits an application command: the one decision stack admission, ask answers and
+ * MCP discovery all read. An actor without a start profile is not limited by one.
+ */
+final readonly class CommandAdmissionService implements CommandAdmission
+{
+    public function __construct(
+        private CurrentActor $actors,
+        private CommandRegistry $commands,
+        private CurrentSession $session,
+        private AgentTextRenderer $texts,
+        private CreationAccesses $creationAccesses,
+    ) {}
+
+    /**
+     * The bus's admission of a command run in a session: a command its profile does not admit is refused in words.
+     */
+    public function assess(EffectiveCommand $command): CommandDecision
+    {
+        $authorize = $command->authorize;
+
+        if ($this->session->hasSession() && $authorize !== null) {
+            $decision = $this->admitsDeclared($command->command::class, $authorize);
+
+            if (! $decision->isAllowed) {
+                return CommandDecision::refuse(RefusalCode::Forbidden, $this->texts->render($decision->reason));
+            }
+        }
+
+        return CommandDecision::allow();
+    }
+
+    /**
+     * @param  class-string<Command<mixed>>  $command
+     */
+    public function admits(string $command): AccessDecision
+    {
+        return $this->commands->applicationAuthorizeOf($command)->map(
+            fn (Authorize $authorize) => $this->admitsDeclared($command, $authorize),
+        )->getOrCall(fn () => self::notApplicationCommand($command));
+    }
+
+    private static function notApplicationCommand(string $command): AccessDecision
+    {
+        $agentText = AgentText::of('core.access.no_application_command', ['command' => $command]);
+
+        return AccessDecision::refused(AccessRuleType::NotGranted, $agentText);
+    }
+
+    /**
+     * @param  class-string<Command<mixed>>  $command
+     */
+    public function admitsDeclared(string $command, Authorize $authorize): AccessDecision
+    {
+        if ($this->creationAccesses->admitsPastProfile($command, $authorize)) {
+            return AccessDecision::allowed(AccessRuleType::ScopeGrant, AgentText::of('core.subagents.dispatch_set_on'));
+        }
+
+        return $this->actors->startProfileAuthority()->map(
+            fn (StartProfileAuthority $authority) => $authority->profile->authorization->admits($command, $authorize),
+        )->getOrCall(fn () => AccessDecision::allowed(
+            AccessRuleType::ScopeGrant,
+            AgentText::of('core.access.no_profile_limits_actor'),
+        ));
+    }
+}

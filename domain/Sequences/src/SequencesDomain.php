@@ -16,7 +16,7 @@ use App\Http\Navigation\Enums\Icon;
 use App\Records\Contracts\BaseStateProvider;
 use App\Records\Contracts\StateProvider;
 use App\Skills\Contracts\SkillProvider;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use Domain\Sequences\Events\SequenceStarted;
 use Domain\Sequences\Policies\SequencePolicy;
 use Domain\Sequences\Policies\SequenceRunPolicy;
@@ -72,9 +72,9 @@ final class SequencesDomain extends Domain implements
         return [NavigationItem::link('index', 'Sequences', 'sequences.index', Icon::Sequence, position: 40)];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()
+        return NamespaceExports::make()
             ->events(SequenceStarted::class)
             ->build();
     }

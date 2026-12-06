@@ -6,7 +6,7 @@ namespace Tests\Unit\Sharing;
 
 use App\Http\Responses\Sharing\SharingAssets;
 use App\Sharing\Exceptions\SharedAddressMissing;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Carbon\CarbonImmutable;
@@ -46,7 +46,7 @@ final class SharingAssetsTest extends SharingTestCase
 
         $this->assertSame('text/css', $assets->fileResponse('assets/reader-1.css')->headers->get('Content-Type'));
         $this->assertSame('assets/reader-1.css', $assets->stylesheet());
-        $this->assertSame(1, $this->app->make(Files::class)->readCount($this->manifest()));
+        $this->assertSame(1, $this->app->make(FileService::class)->readCount($this->manifest()));
 
         $this->build('assets/reader-two.css');
 

@@ -19,7 +19,7 @@ use App\Settings\Data\StringChoiceValueData;
 use App\Settings\Dtos\SettingReference;
 use App\Settings\Dtos\SubmittedSetting;
 use App\Settings\Enums\SettingType;
-use App\Settings\SettingsValues;
+use App\Settings\SettingValuePresentation;
 use Generator;
 
 /**
@@ -58,7 +58,7 @@ final readonly class SaveSettingsHandler implements CommandHandler
         $changed = [];
 
         foreach ($this->catalogue->owner($owner)->groups as $group) {
-            foreach (array_filter($group->settings, SettingsValues::isEditable(...)) as $setting) {
+            foreach (array_filter($group->settings, SettingValuePresentation::isEditable(...)) as $setting) {
                 if ($this->isChangedBy($setting, $sent)) {
                     $changed[] = $setting;
                 }
@@ -92,7 +92,7 @@ final readonly class SaveSettingsHandler implements CommandHandler
     {
         $key = $setting->identity->key;
 
-        return array_key_exists($key, $values) && $values[$key] !== SettingsValues::textOf($setting);
+        return array_key_exists($key, $values) && $values[$key] !== SettingValuePresentation::textOf($setting);
     }
 
     /**

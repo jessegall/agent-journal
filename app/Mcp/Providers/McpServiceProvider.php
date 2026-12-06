@@ -13,10 +13,10 @@ use App\Mcp\Contracts\McpCall as McpCallContract;
 use App\Mcp\Contracts\NumberedPageReader as NumberedPageReaderContract;
 use App\Mcp\Contracts\TextFieldPager as TextFieldPagerContract;
 use App\Mcp\Models\RetainedPage;
-use App\Mcp\Support\ContinuationCodec;
 use App\Mcp\Support\JobPermissionReader;
 use App\Mcp\Support\McpCall;
 use App\Mcp\Support\McpCatalogue;
+use App\Mcp\Support\McpReadContinuationCodec;
 use App\Mcp\Support\NumberedPageReader;
 use App\Mcp\Support\TextFieldPager;
 use Illuminate\Cache\RateLimiter;
@@ -40,7 +40,7 @@ final class McpServiceProvider extends ServiceProvider
     {
         $this->app->bind(JobPermissionReaderContract::class, JobPermissionReader::class);
         $this->app->bind(TextFieldPagerContract::class, TextFieldPager::class);
-        $this->app->bind(ContinuationCodecContract::class, ContinuationCodec::class);
+        $this->app->bind(ContinuationCodecContract::class, McpReadContinuationCodec::class);
         $this->app->bind(McpCallContract::class, McpCall::class);
         $this->app->bind(NumberedPageReaderContract::class, NumberedPageReader::class);
         $this->app->bind(JournalToolNames::class, McpCatalogue::class);

@@ -10,7 +10,7 @@ use App\Search\Enums\SearchSurface;
 use App\Search\Exceptions\SearchHandleRefused;
 use App\Search\Exceptions\SearchRestartRequired;
 use App\Search\Exceptions\SearchStateFull;
-use App\Search\SearchStates;
+use App\Search\SearchStateStore;
 use Tests\TestCase;
 
 /**
@@ -25,7 +25,7 @@ final class SearchStatesTest extends TestCase
 
     public function test_another_agents_handle_is_refused_while_the_owner_resumes(): void
     {
-        $states = $this->app->make(SearchStates::class);
+        $states = $this->app->make(SearchStateStore::class);
         $handle = $states->start(self::owner(self::OWNER_ID), 'first-state');
 
         try {
@@ -42,7 +42,7 @@ final class SearchStatesTest extends TestCase
     {
         $this->app->make('config')->set('cache.stores.array.serialize', true);
         $this->app->make('cache')->forgetDriver('array');
-        $states = $this->app->make(SearchStates::class);
+        $states = $this->app->make(SearchStateStore::class);
         $owner = self::owner(self::OWNER_ID);
         $handle = $states->start($owner, 'first-state');
 
@@ -55,7 +55,7 @@ final class SearchStatesTest extends TestCase
 
     public function test_a_changed_handle_is_refused(): void
     {
-        $states = $this->app->make(SearchStates::class);
+        $states = $this->app->make(SearchStateStore::class);
         $handle = $states->start(self::owner(self::OWNER_ID), 'state');
 
         $this->expectException(SearchHandleRefused::class);
@@ -67,7 +67,7 @@ final class SearchStatesTest extends TestCase
 
     public function test_a_handle_from_another_surface_or_session_is_refused(): void
     {
-        $states = $this->app->make(SearchStates::class);
+        $states = $this->app->make(SearchStateStore::class);
         $handle = $states->start(self::owner(self::OWNER_ID), 'state');
         $agent = ActorReference::forAgent(self::OWNER_ID);
         $palette = new SearchOwner('session', $agent, 'all', 'search', SearchSurface::Palette);
@@ -79,7 +79,7 @@ final class SearchStatesTest extends TestCase
 
     public function test_a_retained_position_replays_the_same_page(): void
     {
-        $states = $this->app->make(SearchStates::class);
+        $states = $this->app->make(SearchStateStore::class);
         $owner = self::owner(self::OWNER_ID);
         $handle = $states->start($owner, 'first-state');
 
@@ -94,11 +94,11 @@ final class SearchStatesTest extends TestCase
 
     public function test_an_evicted_unexpired_search_replies_restart_and_a_ninth_search_sets_the_oldest_aside(): void
     {
-        $states = $this->app->make(SearchStates::class);
+        $states = $this->app->make(SearchStateStore::class);
         $owner = self::owner(self::OWNER_ID);
         $oldest = $states->start($owner, 'state-0');
 
-        foreach (range(1, SearchStates::ACTIVE_SEARCH_LIMIT) as $index) {
+        foreach (range(1, SearchStateStore::ACTIVE_SEARCH_LIMIT) as $index) {
             $states->start($owner, "state-{$index}");
         }
 
@@ -115,11 +115,11 @@ final class SearchStatesTest extends TestCase
 
     public function test_an_expired_search_replies_restart(): void
     {
-        $states = $this->app->make(SearchStates::class);
+        $states = $this->app->make(SearchStateStore::class);
         $owner = self::owner(self::OWNER_ID);
         $handle = $states->start($owner, 'state');
 
-        $this->travel(SearchStates::LIFETIME_SECONDS + 1)->seconds();
+        $this->travel(SearchStateStore::LIFETIME_SECONDS + 1)->seconds();
 
         $this->expectException(SearchRestartRequired::class);
         $states->resume($owner, $handle);
@@ -127,16 +127,16 @@ final class SearchStatesTest extends TestCase
 
     public function test_state_over_64_kib_is_refused_before_it_is_stored(): void
     {
-        $states = $this->app->make(SearchStates::class);
+        $states = $this->app->make(SearchStateStore::class);
 
         $this->expectException(SearchStateFull::class);
 
-        $states->start(self::owner(self::OWNER_ID), str_repeat('x', SearchStates::STATE_BYTE_LIMIT));
+        $states->start(self::owner(self::OWNER_ID), str_repeat('x', SearchStateStore::STATE_BYTE_LIMIT));
     }
 
     public function test_a_handle_made_under_one_project_selection_is_refused_under_another(): void
     {
-        $states = $this->app->make(SearchStates::class);
+        $states = $this->app->make(SearchStateStore::class);
         $handle = $states->start(self::owner(self::OWNER_ID, 'project-a'), 'state');
 
         $this->assertNotSame($handle, $states->start(self::owner(self::OWNER_ID, 'project-b'), 'state'));

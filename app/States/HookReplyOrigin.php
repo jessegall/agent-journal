@@ -15,8 +15,8 @@ use App\States\Behaviors\Behaviour;
 use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
-use App\States\Decisions\Decision;
 use App\States\Decisions\MessageLine;
+use App\States\Decisions\StateReplyDecision;
 use App\States\Exceptions\HookReplyRefused;
 use Closure;
 use Generator;
@@ -29,7 +29,7 @@ use PhpOption\Option;
  */
 final class HookReplyOrigin implements ResultOrigin
 {
-    private Decision|null $decision = null;
+    private StateReplyDecision|null $decision = null;
 
     /**
      * @var list<ContextLine|MessageLine>
@@ -97,9 +97,9 @@ final class HookReplyOrigin implements ResultOrigin
     /**
      * @throws HookReplyRefused
      */
-    public function recordControl(Decision|ContextLine|MessageLine $control): void
+    public function recordControl(StateReplyDecision|ContextLine|MessageLine $control): void
     {
-        if (! $control instanceof Decision) {
+        if (! $control instanceof StateReplyDecision) {
             $this->lines[] = $control;
 
             return;
@@ -162,7 +162,7 @@ final class HookReplyOrigin implements ResultOrigin
     /**
      * The hook's one decision; none when it gave none, which the walk reads as delegating.
      *
-     * @return Option<Decision>
+     * @return Option<StateReplyDecision>
      */
     public function decision(): Option
     {

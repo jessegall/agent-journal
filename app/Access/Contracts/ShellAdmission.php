@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access\Contracts;
 
-use App\Access\Dtos\Admission;
+use App\Access\Dtos\AccessAdmissionResult;
 use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
 
@@ -24,5 +24,5 @@ interface ShellAdmission
         ShellDialect $dialect,
         ExecutionContext $context,
         string $requestKey,
-    ): Admission;
+    ): AccessAdmissionResult;
 }

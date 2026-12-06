@@ -17,8 +17,8 @@ use App\States\Concerns\NamesReplyMethod;
 use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
-use App\States\Decisions\Decision;
 use App\States\Decisions\MessageLine;
+use App\States\Decisions\StateReplyDecision;
 use App\States\Exceptions\StateReplyRefused;
 use Closure;
 
@@ -91,9 +91,9 @@ final class KeptReplyOrigin implements ResultOrigin
     /**
      * @throws StateReplyRefused
      */
-    public function recordControl(Decision|ContextLine|MessageLine $control): void
+    public function recordControl(StateReplyDecision|ContextLine|MessageLine $control): void
     {
-        if ($control instanceof Decision && $control->replyType() === ReplyType::Delegate) {
+        if ($control instanceof StateReplyDecision && $control->replyType() === ReplyType::Delegate) {
             return;
         }
 

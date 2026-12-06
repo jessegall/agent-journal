@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\ReadShare;
 
-use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
@@ -18,7 +18,7 @@ use App\Sharing\Support\SharedPage;
  * @extends Command<SharedPage>
  */
 #[ReadsOneSnapshot]
-#[Entry(CommandEntry::ShareGateway)]
+#[CommandEntryAttribute(CommandEntry::ShareGateway)]
 final readonly class ReadShareCommand extends Command
 {
     public function __construct(

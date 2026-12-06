@@ -9,8 +9,8 @@ use App\Assignments\Contracts\AssigneeRepository;
 use App\Assignments\CursorPage;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\Continuation;
-use App\Mcp\Support\ContinuationCodec;
+use App\Mcp\Support\McpReadContinuation;
+use App\Mcp\Support\McpReadContinuationCodec;
 use App\Mcp\Support\ToolArguments;
 use App\Support\Assign\AssigneeName;
 use App\Support\IdListPage;
@@ -31,7 +31,7 @@ final class AssigneesListTool extends JournalReadTool
 
     public function __construct(
         private readonly AssigneeRepository $assignees,
-        private readonly ContinuationCodec $continuations,
+        private readonly McpReadContinuationCodec $continuations,
         private readonly ActorTypes $actorTypes,
     ) {}
 
@@ -81,7 +81,7 @@ final class AssigneesListTool extends JournalReadTool
         return [new NextAction($this->name(), [
             'type' => $type,
             'continuation' => $this->continuations->issue(
-                new Continuation(
+                new McpReadContinuation(
                     $this->name(),
                     $type,
                     ['after_id' => $page->nextAfterId, 'limit' => $filters['limit']],

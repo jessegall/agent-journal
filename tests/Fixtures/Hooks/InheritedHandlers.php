@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks;
 
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\Agents\Inputs\StopRequested;
 use Domain\Tasks\Events\TaskStarted as Started;
 
@@ -13,9 +13,9 @@ use Domain\Tasks\Events\TaskStarted as Started;
  */
 trait InheritedHandlers
 {
-    public function onStopRequested(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): StateReplyDecision
     {
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 
     public function onTaskStarted(Started $event): void {}

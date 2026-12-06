@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Domains\Ledger;
 
 use App\Mcp\Contracts\McpToolProvider;
 use App\Domains\Domain;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use Tests\Fixtures\Domains\Ledger\Mcp\LedgerReadTool;
 
 /**
@@ -24,9 +24,9 @@ final class LedgerDomain extends Domain implements McpToolProvider
         return [];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()->build();
+        return NamespaceExports::make()->build();
     }
 
     public function mcpTools(): array

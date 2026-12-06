@@ -7,7 +7,7 @@ namespace Domain\Memory\Support\Mcp;
 use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Contracts\TextFieldPager as TextFieldPagerContract;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\Continuation;
+use App\Mcp\Support\McpReadContinuation;
 use Domain\Memory\Contracts\MemoryRepository;
 
 final readonly class MemoryReadResult
@@ -44,7 +44,7 @@ final readonly class MemoryReadResult
             return ToolResult::succeeded([...$summary, ...$text]);
         }
 
-        $position = $this->fields->start(new Continuation(
+        $position = $this->fields->start(new McpReadContinuation(
             self::TOOL,
             $id,
             [],

@@ -19,7 +19,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Repositories\Support\TaskFinder;
 use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
-use Domain\Tasks\Support\TaskHolders;
+use Domain\Tasks\Support\TaskHolderService;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Domain\Tasks\Tests\TestCase;
 use Illuminate\Support\Str;
@@ -128,7 +128,7 @@ final class ResumeTaskRunTest extends TestCase
 
     private function holderOf(Task $task): ActorReference|null
     {
-        return $this->app->make(TaskHolders::class)->holderOf($task)->getOrElse(null);
+        return $this->app->make(TaskHolderService::class)->holderOf($task)->getOrElse(null);
     }
 
     private function started(string $name): AgentSession

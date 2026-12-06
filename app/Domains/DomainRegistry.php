@@ -24,7 +24,7 @@ use App\Skills\Dtos\SkillConditionDefinition;
 use App\Skills\Dtos\SkillOwner;
 use App\Support\ClientDeclarations;
 use App\Support\CommandRegistry;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\SearchSource;
 
 /**
@@ -239,7 +239,7 @@ final readonly class DomainRegistry
      *
      * @throws SettingDeclarationInvalid
      */
-    public function domainSwitches(Files $files): DomainSwitches
+    public function domainSwitches(FileService $files): DomainSwitches
     {
         $groups = [];
 

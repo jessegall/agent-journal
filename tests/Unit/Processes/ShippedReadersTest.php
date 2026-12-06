@@ -12,7 +12,7 @@ use App\Shell\Dtos\ProofSample;
 use App\Shell\Dtos\ShippedReader;
 use App\Shell\Dtos\ToolVersions;
 use App\Shell\Enums\Outcome;
-use App\Shell\Rules\ShippedReaders;
+use App\Shell\Rules\ShippedReaderCatalogue;
 use Tests\TestCase;
 
 /**
@@ -23,7 +23,7 @@ final class ShippedReadersTest extends TestCase
 {
     public function test_each_sample_reads_as_the_branch_it_proves(): void
     {
-        foreach (new ShippedReaders()->all() as $reader) {
+        foreach (new ShippedReaderCatalogue()->all() as $reader) {
             foreach ($reader->samples() as $sample) {
                 $this->assertSampleReadsAsItsBranch($reader, $sample);
             }
@@ -32,7 +32,7 @@ final class ShippedReadersTest extends TestCase
 
     public function test_a_reader_is_bound_to_the_version_it_was_proven_on(): void
     {
-        $readers = new ShippedReaders();
+        $readers = new ShippedReaderCatalogue();
 
         $this->assertSame('2.3.6', $readers->forInstalled('phpstan', '2.3.6')?->version);
         $this->assertNull($readers->forInstalled('phpstan', '2.3.7'));
@@ -42,7 +42,7 @@ final class ShippedReadersTest extends TestCase
     {
         $installed = ToolVersions::ofProject(base_path());
 
-        foreach (new ShippedReaders()->all() as $reader) {
+        foreach (new ShippedReaderCatalogue()->all() as $reader) {
             if (str_ends_with($reader->versionSource, 'binary') || ! $installed->names($reader->versionSource)) {
                 continue;
             }

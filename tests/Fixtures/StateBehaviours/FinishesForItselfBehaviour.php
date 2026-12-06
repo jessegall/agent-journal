@@ -7,7 +7,7 @@ namespace Tests\Fixtures\StateBehaviours;
 use App\Agents\Inputs\StopRequested;
 use App\States\Behaviors\Behaviour;
 use App\States\Contracts\Work\FinishingState;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 
 final class FinishesForItselfBehaviour extends Behaviour
 {
@@ -15,14 +15,14 @@ final class FinishesForItselfBehaviour extends Behaviour
 
     public function __construct(private readonly FinishingState $owner) {}
 
-    public function onStopRequested(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): StateReplyDecision
     {
         $this->stops++;
 
         if ($this->owner->isFinished()) {
-            return Decision::delegate();
+            return StateReplyDecision::delegate();
         }
 
-        return Decision::deny('Still working');
+        return StateReplyDecision::deny('Still working');
     }
 }

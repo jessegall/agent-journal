@@ -8,7 +8,7 @@ use App\Access\Contracts\ReadGrant;
 use App\Access\Dtos\StartProfileAuthority;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Contracts\JobPermissionReader as JobPermissionReaderContract;
 use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Tools\JournalReadTool;
@@ -55,7 +55,7 @@ final readonly class JobPermissionReader implements JobPermissionReaderContract
         )->getOrElse(DiscoveryProfile::Agent->value);
     }
 
-    private function allowsCommand(StartProfileAuthority $authority, Dispatches $write): bool
+    private function allowsCommand(StartProfileAuthority $authority, DispatchesCommand $write): bool
     {
         return $this->commands->applicationAuthorizeOf($write->command)->map(
             fn (Authorize $authorize) => $authority->admits($write->command, $authorize),

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Mcp;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalWriteTool;
@@ -19,7 +19,7 @@ use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 #[Name('write_note')]
 #[IsDestructive(false)]
 #[Description('Write a note.')]
-#[Dispatches(WriteNoteCommand::class)]
+#[DispatchesCommand(WriteNoteCommand::class)]
 final class WriteNoteTool extends JournalWriteTool
 {
     protected function writeSchema(JsonSchema $schema): array

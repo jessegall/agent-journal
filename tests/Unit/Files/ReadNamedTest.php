@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Files;
 
 use App\Skills\Navigation\Exceptions\FolderClosed;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Enums\RootFolder;
 use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\TestCase;
@@ -59,8 +59,8 @@ final class ReadNamedTest extends TestCase
         $this->files()->readNamed("{$this->project}/storage/app/private/accounts/a/.credentials.json");
     }
 
-    private function files(): Files
+    private function files(): FileService
     {
-        return $this->app->make(Files::class);
+        return $this->app->make(FileService::class);
     }
 }

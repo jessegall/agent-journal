@@ -8,7 +8,7 @@ use App\Docker\Contracts\DockerService as Docker;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\Mount;
 use App\Projects\Project\ProjectFolderService;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
@@ -37,7 +37,7 @@ final readonly class AgentUserService
 
     public function __construct(
         private Docker $docker,
-        private Files $files,
+        private FileService $files,
         private ProjectFolderService $folders,
         #[Config('journal.accounts.root')]
         private string $accounts,

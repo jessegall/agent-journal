@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Sharing;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Http\Requests\Sharing\CreateShareRequest;
 use App\Http\Sharing\ShareOpener;
 use App\Sharing\Commands\CreateShare\CreateShareCommand;
@@ -15,7 +15,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class CreateShareController
 {
-    #[Dispatches(CreateShareCommand::class)]
+    #[DispatchesCommand(CreateShareCommand::class)]
     public function __invoke(CreateShareRequest $request, ShareOpener $shares): RedirectResponse
     {
         return $shares->create($request->command());

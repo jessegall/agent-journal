@@ -9,7 +9,7 @@ use App\Sharing\Enums\GatewayAddressCheck;
 use App\Sharing\Exceptions\GatewayOpenFailed;
 use App\Sharing\Exceptions\TunlerStatusUnreadable;
 use App\Shell\Attributes\OutsideTheRootFolders;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Enums\RootFolderExemption;
 use Illuminate\Container\Attributes\Config;
@@ -47,7 +47,7 @@ final readonly class TunlerGateway implements ShareGateway
         private string $configFolder,
         #[Config('journal.sharing.tunler.subdomain')]
         private string|null $subdomain,
-        private Files $files,
+        private FileService $files,
     ) {}
 
     #[OutsideTheRootFolders(RootFolderExemption::GatewayBinary)]

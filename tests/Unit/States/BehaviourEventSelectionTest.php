@@ -15,7 +15,7 @@ use App\States\Declarations\StateEvents;
 use App\States\Declarations\StateMethods;
 use App\States\Frames\Frame;
 use App\States\StateMethodSelector;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Reflection\Reflector;
 use Carbon\CarbonImmutable;
 use Tests\Fixtures\StateBehaviours\InboxBehaviour;
@@ -26,7 +26,7 @@ final class BehaviourEventSelectionTest extends TestCase
 {
     public function test_the_inherited_declaration_indexes_a_behaviour_only_listener_once(): void
     {
-        $files = $this->app->make(Files::class);
+        $files = $this->app->make(FileService::class);
         $types = new BehaviourTypes(Reflector::factory(), $files);
         $state = InheritedInboxBehaviourState::class;
         $event = new InboxOpened('inbox');

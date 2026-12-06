@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Communication;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Communication\MarkNotificationReadRequest;
 use App\Http\Responses\PageActionResponses;
@@ -16,7 +16,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class MarkNotificationReadController
 {
-    #[Dispatches(MarkNotificationReadCommand::class)]
+    #[DispatchesCommand(MarkNotificationReadCommand::class)]
     public function __invoke(
         MarkNotificationReadRequest $request,
         CommandBus $commands,

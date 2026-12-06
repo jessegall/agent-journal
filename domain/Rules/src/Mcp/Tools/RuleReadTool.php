@@ -7,7 +7,7 @@ namespace Domain\Rules\Mcp\Tools;
 use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Contracts\TextFieldPager as TextFieldPagerContract;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\Continuation;
+use App\Mcp\Support\McpReadContinuation;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
 use App\Support\Reads\Data\ReadRequest;
@@ -74,7 +74,7 @@ final class RuleReadTool extends JournalReadTool
             return ToolResult::succeeded([...$card, ...$text]);
         }
 
-        $position = $this->fields->start(new Continuation($this->name(), $rule->id, [], 1), $text);
+        $position = $this->fields->start(new McpReadContinuation($this->name(), $rule->id, [], 1), $text);
 
         return $this->fields->page($card, $text, $position, 'rule_id');
     }

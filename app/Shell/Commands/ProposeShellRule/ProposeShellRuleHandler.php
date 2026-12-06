@@ -11,7 +11,7 @@ use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\ShellRequest;
 use App\Shell\ProposalChecks;
-use App\Shell\RuleProposals;
+use App\Shell\ShellRuleProposalService;
 
 /**
  * Opens the proposal and its first revision in the request's project, and moves the request on once the proposal is
@@ -23,7 +23,7 @@ final readonly class ProposeShellRuleHandler implements CommandHandler
     public function __construct(
         private ProcessAdministration $administration,
         private ProposalChecks $checks,
-        private RuleProposals $proposals,
+        private ShellRuleProposalService $proposals,
     ) {}
 
     /**

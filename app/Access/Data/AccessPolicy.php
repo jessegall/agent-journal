@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Access\Data;
 
 use App\Access\Dtos\AccessDecision;
-use App\Access\Dtos\Operation;
+use App\Access\Dtos\AccessOperationDeclaration;
 use App\Agents\Data\AgentText;
 use App\Profiles\Data\HostAccess;
 use App\Profiles\Enums\AccessRuleType;
@@ -59,7 +59,7 @@ final class AccessPolicy extends Data
         return self::from(['paths' => $paths, 'destinations' => [], 'processes' => $processes]);
     }
 
-    public function allows(Operation $operation): bool
+    public function allows(AccessOperationDeclaration $operation): bool
     {
         return $this->decide($operation)->isAllowed;
     }
@@ -68,7 +68,7 @@ final class AccessPolicy extends Data
      * Decides one host operation: an explicit denial, a protected path or an operand that cannot be judged refuses
      * first, an exact grant allows, and otherwise every operand must lie in a scope permitting every access needed.
      */
-    public function decide(Operation $operation): AccessDecision
+    public function decide(AccessOperationDeclaration $operation): AccessDecision
     {
         if (in_array($operation->name, $this->denials, true)) {
             $agentText = AgentText::of('core.access.policy_denies', ['operation' => $operation->name]);
@@ -213,7 +213,7 @@ final class AccessPolicy extends Data
         return array_any($wider, fn (HostAccess $held) => $held->contains($scope));
     }
 
-    private function hasUnknownResource(Operation $operation): bool
+    private function hasUnknownResource(AccessOperationDeclaration $operation): bool
     {
         return array_any(
             $operation->resources,

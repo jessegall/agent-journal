@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponses;
 use Domain\Integrations\Commands\DisconnectGithubAccount\DisconnectGithubAccountCommand;
@@ -15,7 +15,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class DisconnectGithubController
 {
-    #[Dispatches(DisconnectGithubAccountCommand::class)]
+    #[DispatchesCommand(DisconnectGithubAccountCommand::class)]
     public function __invoke(CommandBus $commands, PageActionResponses $responses): RedirectResponse
     {
         $commands->run(new DisconnectGithubAccountCommand());

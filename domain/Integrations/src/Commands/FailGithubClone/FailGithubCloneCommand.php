@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\FailGithubClone;
 
-use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 
@@ -13,7 +13,7 @@ use App\Bus\Enums\CommandEntry;
  *
  * @extends Command<null>
  */
-#[Entry(CommandEntry::DriverWorker)]
+#[CommandEntryAttribute(CommandEntry::DriverWorker)]
 final readonly class FailGithubCloneCommand extends Command
 {
     /**

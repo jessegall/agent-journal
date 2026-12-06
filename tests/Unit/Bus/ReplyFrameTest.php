@@ -14,7 +14,7 @@ use App\Bus\Results\ResultWork;
 use App\Inboxes\Events\InboxOpened;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use Generator;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -158,14 +158,14 @@ final class ReplyFrameTest extends TestCase
 
     public function test_a_hook_decision_is_recorded_when_yielded_and_refused_as_deferred_work(): void
     {
-        $decision = Decision::allow();
+        $decision = StateReplyDecision::allow();
 
         $this->drive((function () use ($decision): Generator {
             yield $decision;
         })());
-        $deferred = $this->refusal(HandlerResult::of('result')->then(Decision::allow()));
+        $deferred = $this->refusal(HandlerResult::of('result')->then(StateReplyDecision::allow()));
 
-        $this->assertSame([[$decision], Decision::class], [$this->origin->controls, $deferred->pieceType]);
+        $this->assertSame([[$decision], StateReplyDecision::class], [$this->origin->controls, $deferred->pieceType]);
     }
 
     public function test_a_yielded_state_is_queued_for_its_push(): void

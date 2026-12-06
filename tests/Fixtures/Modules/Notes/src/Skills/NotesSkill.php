@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Skills;
 
-use App\Skills\Conditions\Conditions;
+use App\Skills\Conditions\SkillConditionFactory;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Dtos\SkillSections;
@@ -32,7 +32,7 @@ final class NotesSkill implements Skill
 
     public function condition(): SkillCondition
     {
-        return Conditions::everyone();
+        return SkillConditionFactory::everyone();
     }
 
     public function sections(): SkillSections

@@ -7,7 +7,7 @@ namespace Tests\Architecture\Support\EntryPoints;
 use App\Mcp\Support\McpCatalogue;
 use App\Mcp\Tools\JournalTool;
 use App\Mcp\Tools\JournalWriteTool;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Reflection\Reflector;
@@ -39,7 +39,7 @@ final readonly class EntryTestFiles
         private RouteEntries $routes,
         private Router $router,
         private McpCatalogue $tools,
-        private Files $files,
+        private FileService $files,
     ) {}
 
     /**

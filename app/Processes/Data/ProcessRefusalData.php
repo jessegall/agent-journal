@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
-use App\Access\Dtos\AdmissionRefusal;
+use App\Access\Dtos\AccessAdmissionResultRefusal;
 use App\Actors\Contracts\AgentTextRenderer;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
@@ -21,7 +21,7 @@ final class ProcessRefusalData extends Data
         public readonly string|null $requestId,
     ) {}
 
-    public static function fromAdmissionRefusal(AdmissionRefusal $refusal, AgentTextRenderer $texts): self
+    public static function fromAdmissionRefusal(AccessAdmissionResultRefusal $refusal, AgentTextRenderer $texts): self
     {
         return self::from([
             'code' => $refusal->code->value,

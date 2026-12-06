@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Tests\Unit\Files;
 
 use App\Skills\Navigation\Exceptions\LinkLeavesRootFolder;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\TestCase;
 
 /**
- * A link's target is read inside its root folder and refused when it leads out, and a link re-pointed while one Files
+ * A link's target is read inside its root folder and refused when it leads out, and a link re-pointed while one FileService
  * instance lives on is followed to its new target at the next read (story 40).
  */
 final class LocalFilesLinkTest extends TestCase
@@ -76,8 +76,8 @@ final class LocalFilesLinkTest extends TestCase
         $this->assertSame(self::SECOND_GENERATION, $files->read($skill));
     }
 
-    private function files(): Files
+    private function files(): FileService
     {
-        return $this->app->make(Files::class);
+        return $this->app->make(FileService::class);
     }
 }

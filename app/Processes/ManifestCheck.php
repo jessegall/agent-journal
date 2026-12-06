@@ -7,7 +7,7 @@ namespace App\Processes;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Models\OutputChunk;
 use App\Processes\Models\SegmentRun;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Collection;
@@ -20,7 +20,7 @@ use PhpOption\Option;
  */
 final readonly class ManifestCheck
 {
-    public function __construct(private Files $files) {}
+    public function __construct(private FileService $files) {}
 
     /**
      * Whether the segment captured its whole output and every stored piece of it still holds.

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Support\Exceptions\ClientManifestInvalid;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use Illuminate\Contracts\View\Factory;
 use Throwable;
@@ -30,7 +30,7 @@ final readonly class ClientManifest
     public function __construct(
         private ClientDeclarations $declarations,
         private Factory $views,
-        private Files $files,
+        private FileService $files,
     ) {}
 
     /**

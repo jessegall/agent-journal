@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Projects;
 
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Container\Attributes\Config;
@@ -22,7 +22,7 @@ final readonly class MachineMark
     private const string PLAIN_PATH = '#^/[A-Za-z0-9._/-]+$#';
 
     public function __construct(
-        private Files $files,
+        private FileService $files,
         #[Config('project-exports.machine_id')]
         private string $machineId,
         #[Config('project-exports.installation_root')]

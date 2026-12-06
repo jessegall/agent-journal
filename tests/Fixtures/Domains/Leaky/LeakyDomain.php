@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Domains\Leaky;
 
 use App\Actors\Contracts\Actor;
 use App\Domains\Domain;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 
 final class LeakyDomain extends Domain
 {
@@ -20,9 +20,9 @@ final class LeakyDomain extends Domain
         return [];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()
+        return NamespaceExports::make()
             ->contracts(Actor::class)
             ->build();
     }

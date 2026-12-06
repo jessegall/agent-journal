@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\ClientDeclarations\Bookcase;
 
 use App\Domains\Domain;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 
 /**
  * A fixture domain for page props; the tests declare its pages and sections themselves.
@@ -22,9 +22,9 @@ final class BookcaseDomain extends Domain
         return [];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()
+        return NamespaceExports::make()
             ->build();
     }
 }

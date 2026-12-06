@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Commands\RefreshSkills;
 
-use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Skills\Data\RefreshResult;
@@ -15,5 +15,5 @@ use App\Skills\Data\RefreshResult;
  *
  * @extends Command<RefreshResult>
  */
-#[Entry(CommandEntry::SkillRefresh)]
+#[CommandEntryAttribute(CommandEntry::SkillRefresh)]
 final readonly class RefreshSkillsCommand extends Command {}

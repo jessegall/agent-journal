@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Http\Controllers;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponses;
 use Domain\Problems\Commands\RequestProblemHelp\RequestProblemHelpCommand;
@@ -16,7 +16,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class RequestProblemHelpController
 {
-    #[Dispatches(RequestProblemHelpCommand::class)]
+    #[DispatchesCommand(RequestProblemHelpCommand::class)]
     public function __invoke(
         RequestProblemHelpRequest $request,
         CommandBus $commands,

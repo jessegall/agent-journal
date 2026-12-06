@@ -9,14 +9,14 @@ use App\Processes\Models\ReaderProof;
 use App\Processes\Models\ReaderRevision;
 use App\Shell\Data\ApprovalReceipt;
 use App\Shell\Models\RuleProposal;
-use App\Shell\RuleApprovals;
+use App\Shell\RuleProposalApprover;
 
 /**
  * Approves the request's proposal once its reader and the proof of that reader belong to the request.
  */
 final readonly class ApproveProvenReaderHandler implements CommandHandler
 {
-    public function __construct(private RuleApprovals $approvals) {}
+    public function __construct(private RuleProposalApprover $approvals) {}
 
     public function handle(ApproveProvenReaderCommand $command): ApprovalReceipt
     {

@@ -9,7 +9,7 @@ use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\ProcessOutputCopy;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Facades\File;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -43,7 +43,7 @@ final class ProcessOutputCopyTest extends TestCase
         $changed = "{$run->id}/{$this->journal->segmentOf('Read', 1)->id}/stdout/".str_pad('6', 20, '0', STR_PAD_LEFT).'.chunk';
         File::put("{$old}/{$changed}", 'WORLD');
 
-        $faults = $this->app->make(ProcessOutputCopy::class)->copyFrom($this->app->make(Files::class)->filePathOf($old));
+        $faults = $this->app->make(ProcessOutputCopy::class)->copyFrom($this->app->make(FileService::class)->filePathOf($old));
 
         $this->assertCount(1, $faults);
         $this->assertStringContainsString($changed, $faults[0]);

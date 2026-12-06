@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Bus\Pipes;
 
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\CommandEffectAttribute;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
-use App\Bus\Attributes\Effect;
-use App\Bus\Attributes\Entry;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command as BaseCommand;
@@ -35,11 +35,11 @@ final readonly class ReadCommandHandlers implements Pipe
 {
     private const array SINGLE_ATTRIBUTES = [
         ReadsOneSnapshot::class,
-        Effect::class,
+        CommandEffectAttribute::class,
         RequiresRequestKey::class,
         RetainedActorRequestKey::class,
         Authorize::class,
-        Entry::class,
+        CommandEntryAttribute::class,
     ];
 
     public function handle(CommandDeclarations $declarations): CommandDeclarations

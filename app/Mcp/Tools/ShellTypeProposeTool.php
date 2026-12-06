@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ProposalReceived;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
@@ -20,7 +20,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
  */
 #[Name(self::NAME)]
 #[IsDestructive(false)]
-#[Dispatches(ProposeRuleDeclarationCommand::class)]
+#[DispatchesCommand(ProposeRuleDeclarationCommand::class)]
 #[Description(
     'Propose the command type a held command request waits on, for the owner to approve: a declaration file as JSON text, {"declarations": [one declaration with its request_id, evidence, examples and rule]}.',
 )]

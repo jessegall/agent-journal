@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalWriteTool;
@@ -18,7 +18,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('reminders_finish')]
-#[Dispatches(FinishReminderCommand::class)]
+#[DispatchesCommand(FinishReminderCommand::class)]
 #[Description('Mark one of your open reminders done.')]
 final class FinishReminderTool extends JournalWriteTool
 {

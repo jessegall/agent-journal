@@ -12,8 +12,8 @@ use App\States\AgentState;
 use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
-use App\States\Decisions\Decision;
 use App\States\Decisions\MessageLine;
+use App\States\Decisions\StateReplyDecision;
 use Closure;
 
 /**
@@ -68,7 +68,7 @@ final readonly class HandlerResultOrigin implements ResultOrigin
         throw HandlerResultRefused::at($this->method, null, 'only a hook or a moment pushes a state');
     }
 
-    public function recordControl(Decision|ContextLine|MessageLine $control): void
+    public function recordControl(StateReplyDecision|ContextLine|MessageLine $control): void
     {
         throw HandlerResultRefused::at($this->method, $control, 'only a hook gives a hook control');
     }

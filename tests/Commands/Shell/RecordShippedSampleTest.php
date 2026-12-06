@@ -9,7 +9,7 @@ use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
 use App\Shell\Commands\RecordShippedSample\RecordShippedSampleCommand;
 use App\Shell\Enums\RequestPauseReason;
-use App\Shell\Rules\ShippedReaders;
+use App\Shell\Rules\ShippedReaderCatalogue;
 use App\Shell\ShellRuleRegistry;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -25,7 +25,7 @@ final class RecordShippedSampleTest extends TestCase
 
     public function test_the_sample_is_recorded_as_one_piece_of_a_sample_run(): void
     {
-        $reader = new ShippedReaders()->all()[0];
+        $reader = new ShippedReaderCatalogue()->all()[0];
         $core = $reader->coreRuleIn($this->app->make(ShellRuleRegistry::class));
         $digest = hash('sha256', $reader->invocation);
         $this->journal->owner();

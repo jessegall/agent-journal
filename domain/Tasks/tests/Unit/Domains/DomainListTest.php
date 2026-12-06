@@ -7,7 +7,7 @@ namespace Domain\Tasks\Tests\Unit\Domains;
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
 use App\Providers\DomainEventServiceProvider;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use Domain\Comments\CommentsDomain;
 use Domain\Tasks\TasksDomain;
 use Tests\TestCase;
@@ -65,7 +65,7 @@ final class DomainListTest extends TestCase
 
     public function test_a_domain_switch_says_whether_it_hides_pages_or_only_agent_tools(): void
     {
-        $switches = $this->app->make(DomainRegistry::class)->domainSwitches($this->app->make(Files::class));
+        $switches = $this->app->make(DomainRegistry::class)->domainSwitches($this->app->make(FileService::class));
         $hintOf = fn (string $domain) => $switches->of($domain)->get()->description();
 
         $this->assertSame(

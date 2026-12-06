@@ -6,7 +6,7 @@ namespace App\Profiles\Data;
 
 use App\Access\Contracts\Policy;
 use App\Access\Dtos\AccessDecision;
-use App\Access\Dtos\Operation;
+use App\Access\Dtos\AccessOperationDeclaration;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
@@ -48,7 +48,7 @@ final class ProfileSnapshot extends Data
         return $this->start->access->processes;
     }
 
-    public function allowsOperation(Operation $operation): bool
+    public function allowsOperation(AccessOperationDeclaration $operation): bool
     {
         return $this->start->allowsOperation($operation);
     }

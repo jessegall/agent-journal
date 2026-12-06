@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Domains\StraySkills;
 
 use App\Skills\Contracts\SkillProvider;
 use App\Domains\Domain;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use Tests\Fixtures\Modules\Notes\Skills\NotesSkill;
 
 /**
@@ -24,9 +24,9 @@ final class StraySkillsDomain extends Domain implements SkillProvider
         return [];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()
+        return NamespaceExports::make()
             ->build();
     }
 

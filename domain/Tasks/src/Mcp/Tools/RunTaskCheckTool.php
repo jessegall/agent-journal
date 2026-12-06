@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use Domain\Tasks\Commands\RunTaskCheck\RunTaskCheckCommand;
@@ -18,7 +18,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('tasks_run_check')]
-#[Dispatches(RunTaskCheckCommand::class)]
+#[DispatchesCommand(RunTaskCheckCommand::class)]
 #[Description('Record that a process run you opened checks your current task run; its result becomes the proof.')]
 final class RunTaskCheckTool extends TaskWriteTool
 {

@@ -11,7 +11,7 @@ use App\Settings\Contracts\SettingCommands as SettingCommandsContract;
 use App\Settings\CoreSettings;
 use App\Settings\Setting\SettingCommands;
 use App\Settings\Setting\SettingRegistry;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
 use Tests\Fixtures\Domains\Reviews\Settings\ReviewSettings;
@@ -52,7 +52,7 @@ trait UsesReviewsSettings
             LedgerDomain::class,
             NotesDomain::class,
         ]);
-        $switches = $domains->domainSwitches($this->app->make(Files::class));
+        $switches = $domains->domainSwitches($this->app->make(FileService::class));
         $this->app->instance(DomainSwitches::class, $switches);
         $this->holdSettings($domains->settingDeclarations(new CoreSettings($switches->groups())));
     }

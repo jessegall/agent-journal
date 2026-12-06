@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Support\ToolArguments;
 use Domain\Plans\Commands\UnassignPlanWork\UnassignPlanWorkCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -16,7 +16,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive]
 #[Name('plans_unassign_work')]
-#[Dispatches(UnassignPlanWorkCommand::class)]
+#[DispatchesCommand(UnassignPlanWorkCommand::class)]
 #[Description('Release a plan or phase and its unfinished work using the root assignment reference you read.')]
 final class UnassignPlanWorkTool extends PlanCascadeTool
 {

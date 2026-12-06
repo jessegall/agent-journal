@@ -20,7 +20,7 @@ use App\Profiles\Data\ProfileBase;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
-use App\Sessions\AgentSessions;
+use App\Sessions\AgentSessionService;
 use App\Sessions\SessionTokenService;
 use App\Skills\SessionSkillService;
 use Generator;
@@ -30,7 +30,7 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
 {
     public function __construct(
         private DriverService $drivers,
-        private AgentSessions $sessions,
+        private AgentSessionService $sessions,
         private SessionTokenService $tokens,
         private SessionSkillService $skills,
     ) {}

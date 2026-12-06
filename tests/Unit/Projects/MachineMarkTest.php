@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Projects;
 
 use App\Http\Projects\MachineMark;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Tests\TestCase;
@@ -22,13 +22,13 @@ final class MachineMarkTest extends TestCase
 
     private const string MACHINE_ID = '0f3c5d1a9b2e7c4d8a6f1e0b3c9d2a7e';
 
-    private Files $files;
+    private FileService $files;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->files = $this->app->make(Files::class);
+        $this->files = $this->app->make(FileService::class);
 
         foreach ([self::ID_FILE, self::ROOT_FILE] as $path) {
             $file = FilePath::in(RootFolder::Project, $path);

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\DeliverWaitingQuestionAnswers;
 
-use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 
@@ -14,7 +14,7 @@ use App\Bus\Enums\CommandEntry;
  *
  * @extends Command<int>
  */
-#[Entry(CommandEntry::EngineCleanup)]
+#[CommandEntryAttribute(CommandEntry::EngineCleanup)]
 final readonly class DeliverWaitingQuestionAnswersCommand extends Command
 {
     public const int BATCH = 50;

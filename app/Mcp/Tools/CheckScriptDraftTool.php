@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
 use App\Mcp\Support\ToolArguments;
 use App\Profiles\Commands\CheckScriptDraft\CheckScriptDraftCommand;
@@ -13,7 +13,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 
 #[Name('script_drafts_check')]
-#[Dispatches(CheckScriptDraftCommand::class)]
+#[DispatchesCommand(CheckScriptDraftCommand::class)]
 #[Description('Check the exact working version of the script for the bound profile.')]
 final class CheckScriptDraftTool extends ScriptTool
 {

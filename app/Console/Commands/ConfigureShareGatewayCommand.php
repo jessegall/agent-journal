@@ -8,7 +8,7 @@ use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
 use App\Console\Concerns\ReadsOptionalOption;
 use App\Sharing\Commands\ConfigureShareGateway\ConfigureShareGatewayCommand as ConfigureShareGateway;
-use App\Sharing\Support\Gateways\GatewaySecrets;
+use App\Sharing\Support\Gateways\GatewaySecretStore;
 use Illuminate\Console\Command;
 
 /**
@@ -24,7 +24,7 @@ final class ConfigureShareGatewayCommand extends Command
 
     protected $description = 'Configure a share gateway; secrets are asked for at a hidden prompt';
 
-    public function handle(ConsoleOwner $owner, GatewaySecrets $secrets, CommandBus $commands): int
+    public function handle(ConsoleOwner $owner, GatewaySecretStore $secrets, CommandBus $commands): int
     {
         $requestKey = $this->optionalOption('request-key');
 

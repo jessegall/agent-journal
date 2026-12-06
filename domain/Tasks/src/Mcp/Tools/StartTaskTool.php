@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
@@ -18,7 +18,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[Name('tasks_start')]
 #[IsDestructive(false)]
-#[Dispatches(StartTaskCommand::class)]
+#[DispatchesCommand(StartTaskCommand::class)]
 #[Description('Begin a task run and return its run number.')]
 final class StartTaskTool extends TaskWriteTool
 {

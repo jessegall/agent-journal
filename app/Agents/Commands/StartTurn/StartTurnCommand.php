@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\StartTurn;
 
-use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Sessions\Data\TurnRequest;
@@ -17,7 +17,7 @@ use App\Sessions\Enums\TurnAdmission;
  *
  * @extends Command<TurnAdmission>
  */
-#[Entry(CommandEntry::DriverWorker)]
+#[CommandEntryAttribute(CommandEntry::DriverWorker)]
 final readonly class StartTurnCommand extends Command
 {
     public function __construct(public TurnRequest $request) {}

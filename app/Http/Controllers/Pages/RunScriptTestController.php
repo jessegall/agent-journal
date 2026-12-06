@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Pages;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Scripts\RunScriptTestRequest;
 use App\Http\Responses\PageActionResponses;
@@ -14,7 +14,7 @@ use Illuminate\Http\RedirectResponse;
 
 final readonly class RunScriptTestController
 {
-    #[Dispatches(RunScriptTestCommand::class)]
+    #[DispatchesCommand(RunScriptTestCommand::class)]
     public function __invoke(
         string $profile,
         RunScriptTestRequest $request,

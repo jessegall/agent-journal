@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
 use App\Mcp\Support\ToolArguments;
 use App\Messages\Commands\ReadUnreadMessages\ReadUnreadMessagesCommand;
@@ -17,7 +17,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('messages_read_unread')]
-#[Dispatches(ReadUnreadMessagesCommand::class)]
+#[DispatchesCommand(ReadUnreadMessagesCommand::class)]
 #[Description('Read every message of your inboxes you have not read yet, oldest first.')]
 final class MessageReadUnreadTool extends MessageWriteTool
 {

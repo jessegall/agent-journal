@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
 use App\Mcp\Resources\JournalResource;
 use App\Mcp\Tools\JournalReadTool;
@@ -127,7 +127,7 @@ final class McpToolRulesTest extends TestCase
             $tool = Reflector::find($class)
                 ->filter(fn (Reflector $type) => $type->isSubclassOf(JournalReadTool::class));
 
-            if ($tool->isDefined() && count($tool->get()->attributes(Dispatches::class)) > 0) {
+            if ($tool->isDefined() && count($tool->get()->attributes(DispatchesCommand::class)) > 0) {
                 $declaring[] = $class;
             }
         }
@@ -164,7 +164,7 @@ final class McpToolRulesTest extends TestCase
         $this->assertInstanceOf(ClassMethod::class, $node);
         $this->assertIsArray($node->stmts);
 
-        $declared = $type->attributes(Dispatches::class);
+        $declared = $type->attributes(DispatchesCommand::class);
 
         if (count($declared) !== 1) {
             return ["{$type->name()} must declare exactly one Dispatches."];

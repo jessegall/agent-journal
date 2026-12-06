@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Tasks\Repositories\Support;
 
 use App\Actors\ActorReference;
-use App\Actors\Contracts\ActorLabels;
+use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\States\Contracts\Work\AgentFocusStore;
-use App\Support\ActorNames;
+use App\Support\ActorNameRegistry;
 use Domain\Tasks\Data\TaskExecution;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
-use Domain\Tasks\Support\TaskHolders;
+use Domain\Tasks\Support\TaskHolderService;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -21,8 +21,8 @@ use PhpOption\Option;
 final readonly class TaskExecutionReader
 {
     public function __construct(
-        private ActorLabels $labels,
-        private TaskHolders $holders,
+        private ActorBatchLabelProvider $labels,
+        private TaskHolderService $holders,
         private AgentFocusStore $focuses,
     ) {}
 
@@ -56,7 +56,7 @@ final readonly class TaskExecutionReader
     private static function executionOf(
         Task $task,
         ActorReference $runner,
-        ActorNames $labels,
+        ActorNameRegistry $labels,
         bool $isHeld,
         array $focusingAgents,
     ): TaskExecution {
@@ -72,7 +72,7 @@ final readonly class TaskExecutionReader
     private function execution(
         ActorReference|null $runner,
         Task $task,
-        ActorNames $labels,
+        ActorNameRegistry $labels,
         array $holders,
         array $focusingAgents,
     ): TaskExecution|null {
@@ -87,7 +87,7 @@ final readonly class TaskExecutionReader
      * @param  array<string, ActorReference>  $runners
      * @param  array<string, ActorReference>  $focusingAgents
      */
-    private function labelsOf(array $runners, array $focusingAgents): ActorNames
+    private function labelsOf(array $runners, array $focusingAgents): ActorNameRegistry
     {
         $actors = [
             ...array_values($runners),
@@ -106,7 +106,7 @@ final readonly class TaskExecutionReader
      */
     private function executionsFor(
         Collection $tasks,
-        ActorNames $labels,
+        ActorNameRegistry $labels,
         array $holders,
         array $runners,
         array $focusingAgents,

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\StopRevokedSessions;
 
-use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Profiles\ProfileKey;
@@ -15,7 +15,7 @@ use App\Profiles\ProfileKey;
  *
  * @extends Command<int>
  */
-#[Entry(CommandEntry::DriverWorker)]
+#[CommandEntryAttribute(CommandEntry::DriverWorker)]
 final readonly class StopRevokedSessionsCommand extends Command
 {
     public function __construct(

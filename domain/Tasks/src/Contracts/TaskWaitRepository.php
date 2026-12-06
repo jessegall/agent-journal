@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Contracts;
 
-use Domain\Tasks\Dtos\TaskWaits;
+use Domain\Tasks\Dtos\TaskWaitRelationships;
 use Domain\Tasks\Exceptions\TaskMissing;
 
 /**
@@ -16,7 +16,7 @@ interface TaskWaitRepository
     /**
      * @throws TaskMissing
      */
-    public function waitsOf(string $taskId): TaskWaits;
+    public function waitsOf(string $taskId): TaskWaitRelationships;
 
     /**
      * The given tasks that wait on any task, read in one query, so a list can offer their prerequisites.

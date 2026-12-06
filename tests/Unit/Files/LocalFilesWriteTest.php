@@ -8,7 +8,7 @@ use App\Agents\Exceptions\FileUnwritable;
 use App\Processes\Exceptions\FileExists;
 use App\Skills\Navigation\Exceptions\FolderClosed;
 use App\Skills\Navigation\Exceptions\LinkLeavesRootFolder;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
 use App\Support\Files\Enums\RootFolder;
@@ -157,9 +157,9 @@ final class LocalFilesWriteTest extends TestCase
         }
     }
 
-    private function files(): Files
+    private function files(): FileService
     {
-        return $this->app->make(Files::class);
+        return $this->app->make(FileService::class);
     }
 
     private function path(string $relative): FilePath

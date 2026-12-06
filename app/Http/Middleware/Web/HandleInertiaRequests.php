@@ -8,7 +8,7 @@ use App\Http\Pages\AppContext\AppContextData;
 use App\Http\Pages\Resolvers\UserResolver;
 use App\Http\Responses\PrivateResponseHeaders;
 use App\Http\Sharing\PanelReadProps;
-use App\Http\Sharing\ShellValueSources;
+use App\Http\Sharing\ShellPropsBuilder;
 use Closure;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -31,7 +31,7 @@ class HandleInertiaRequests extends Middleware
 
     public function __construct(
         private readonly PanelReadProps $panelReads,
-        private readonly ShellValueSources $shellProps,
+        private readonly ShellPropsBuilder $shellProps,
         private readonly UserResolver $users,
         private readonly ResponseFactory $inertia,
     ) {}

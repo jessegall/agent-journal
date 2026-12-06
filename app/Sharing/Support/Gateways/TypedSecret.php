@@ -18,7 +18,7 @@ final readonly class TypedSecret
     /**
      * Keeps what the owner typed under the secret's name; a blank field leaves the stored secret as it is.
      */
-    public function storeIn(GatewaySecrets $secrets): void
+    public function storeIn(GatewaySecretStore $secrets): void
     {
         if ($this->secretText === '') {
             return;

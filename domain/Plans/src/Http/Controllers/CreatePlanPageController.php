@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Controllers;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Http\Requests\CreatePlanRequest;
@@ -18,7 +18,7 @@ use Illuminate\Routing\Redirector;
  */
 final readonly class CreatePlanPageController
 {
-    #[Dispatches(CreatePlanCommand::class)]
+    #[DispatchesCommand(CreatePlanCommand::class)]
     public function __invoke(
         CreatePlanRequest $request,
         CommandBus $commands,

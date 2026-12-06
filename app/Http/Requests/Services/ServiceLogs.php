@@ -10,7 +10,7 @@ use App\Http\InstallationFaults;
 use App\Http\Requests\Services\Data\ServiceLogData;
 use App\Http\Requests\Services\Data\ServiceLogInput;
 use App\Http\Requests\Services\Enums\ServiceGroup;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Carbon\CarbonImmutable;
@@ -34,7 +34,7 @@ final readonly class ServiceLogs
     public function __construct(
         private InstallationFaults $faults,
         private DockerService $docker,
-        private Files $files,
+        private FileService $files,
         #[Config('journal.installation.service_logs')]
         private string $serviceLogs,
     ) {}

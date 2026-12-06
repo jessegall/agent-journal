@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Controllers;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use Domain\Sequences\Commands\ChangeSequence\ChangeSequenceCommand;
 use Domain\Sequences\Http\Requests\SaveSequenceRequest;
@@ -14,7 +14,7 @@ use Illuminate\Routing\Redirector;
 
 final readonly class ChangeSequenceController
 {
-    #[Dispatches(ChangeSequenceCommand::class)]
+    #[DispatchesCommand(ChangeSequenceCommand::class)]
     public function __invoke(
         SaveSequenceRequest $request,
         SequenceRequest $address,

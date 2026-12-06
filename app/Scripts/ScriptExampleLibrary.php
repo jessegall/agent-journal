@@ -6,13 +6,13 @@ namespace App\Scripts;
 
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Scripts\Data\ScriptExample;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 
 final readonly class ScriptExampleLibrary
 {
-    public function __construct(private Files $files) {}
+    public function __construct(private FileService $files) {}
 
     /**
      * @return list<ScriptExample>

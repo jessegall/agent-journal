@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Pages;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Scripts\SaveScriptTemplateRequest;
 use App\Http\Responses\PageActionResponses;
@@ -13,7 +13,7 @@ use Illuminate\Http\RedirectResponse;
 
 final readonly class SaveScriptTemplateController
 {
-    #[Dispatches(SaveScriptTemplateCommand::class)]
+    #[DispatchesCommand(SaveScriptTemplateCommand::class)]
     public function __invoke(
         SaveScriptTemplateRequest $request,
         CommandBus $commands,

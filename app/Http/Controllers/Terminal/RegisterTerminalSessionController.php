@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Terminal;
 
 use App\Agents\Commands\RegisterTerminalSession\RegisterTerminalSessionCommand;
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
 use App\Http\Requests\Terminal\RegisterTerminalSessionRequest;
@@ -16,7 +16,7 @@ use Illuminate\Http\JsonResponse;
  */
 final readonly class RegisterTerminalSessionController
 {
-    #[Dispatches(RegisterTerminalSessionCommand::class)]
+    #[DispatchesCommand(RegisterTerminalSessionCommand::class)]
     public function __invoke(RegisterTerminalSessionRequest $request, JournalCommands $commands): JsonResponse
     {
         $registration = new RegisterTerminalSessionCommand(

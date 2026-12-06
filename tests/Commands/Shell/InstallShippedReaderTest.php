@@ -7,7 +7,7 @@ namespace Tests\Commands\Shell;
 use App\Shell\Commands\InstallShippedReader\InstallShippedReaderCommand;
 use App\Shell\Enums\ProposalStatus;
 use App\Shell\Models\RuleProposal;
-use App\Shell\Rules\ShippedReaders;
+use App\Shell\Rules\ShippedReaderCatalogue;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -23,7 +23,7 @@ final class InstallShippedReaderTest extends TestCase
 
     public function test_a_shipped_reader_is_approved_once(): void
     {
-        $reader = new ShippedReaders()->all()[0];
+        $reader = new ShippedReaderCatalogue()->all()[0];
         $this->journal->owner();
         $this->localProject();
 

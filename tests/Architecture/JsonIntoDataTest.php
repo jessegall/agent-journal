@@ -53,7 +53,7 @@ final class JsonIntoDataTest extends TestCase
             $relative = substr($path, strlen(base_path()) + 1);
 
             // The Files area decodes a file as it reads it, behind the Files contract.
-            if ($relative === 'app/Support/Files/Files.php') {
+            if ($relative === 'app/Support/Files/FileService.php') {
                 continue;
             }
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Controllers;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponses;
 use Domain\Documents\Commands\SaveDocumentDraft\SaveDocumentDraftCommand;
@@ -16,7 +16,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class SaveDraftPageController
 {
-    #[Dispatches(SaveDocumentDraftCommand::class)]
+    #[DispatchesCommand(SaveDocumentDraftCommand::class)]
     public function __invoke(DraftPageRequest $request, CommandBus $commands, PageActionResponses $responses): RedirectResponse
     {
         $edit = $request->toData();

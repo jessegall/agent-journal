@@ -9,7 +9,7 @@ use App\States\Contracts\Work\FinishingState;
 use App\States\Engine\Contracts\Work\TickableState;
 use App\States\Engine\Ticks\TickContext;
 use App\States\AgentState;
-use App\States\Attributes\Ticks;
+use App\States\Attributes\StateTickGuard;
 use App\States\References\SubjectReference;
 use App\States\Engine\Support\Ticks\TickCommands;
 use Tests\Fixtures\Hooks\States\FinishedSubjects;
@@ -17,7 +17,7 @@ use Tests\Fixtures\Hooks\States\FinishedSubjects;
 /**
  * A ticking state about one subject that asks for nothing, finished once the test has finished that subject.
  */
-#[Ticks(guard: ScriptedOccurrenceGuard::class)]
+#[StateTickGuard(guard: ScriptedOccurrenceGuard::class)]
 final class TickState extends AgentState implements TickableState, FinishingState, SubjectState
 {
     public function __construct(private readonly string $subject, private readonly FinishedSubjects $hasFinished) {}

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Assignments\Commands\ReassignRecord\ReassignRecordCommand;
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Support\ToolArguments;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -16,7 +16,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive]
 #[Name('records_reassign')]
-#[Dispatches(ReassignRecordCommand::class)]
+#[DispatchesCommand(ReassignRecordCommand::class)]
 #[Description('Move a record to another recipient using the assignment reference you read.')]
 final class ReassignRecordTool extends AssignmentWriteTool
 {

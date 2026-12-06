@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Sequences\Http\Pages\Sequences\Runs;
 
 use App\Actors\ActorReference;
-use App\Actors\Contracts\ActorLabels;
+use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Actors\Contracts\ActorVisibility;
 use App\Actors\Exceptions\InvalidActorText;
 use App\Http\Attributes\Resolver;
@@ -15,7 +15,7 @@ use App\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageLinkData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
-use App\Support\ActorNames;
+use App\Support\ActorNameRegistry;
 use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Http\Pages\Sequences\Runs\Resolvers\SequenceRunItemResolver;
 use Domain\Sequences\Http\Pages\Sequences\Runs\Resolvers\SequenceRunResolver;
@@ -58,8 +58,8 @@ final class SequenceRunsPage extends ListPageLayout
         public readonly SequenceRunReader $runs,
         #[Hidden, FromContainer(ActorVisibility::class)]
         public readonly ActorVisibility $visibility,
-        #[Hidden, FromContainer(ActorLabels::class)]
-        public readonly ActorLabels $labels,
+        #[Hidden, FromContainer(ActorBatchLabelProvider::class)]
+        public readonly ActorBatchLabelProvider $labels,
         #[Hidden, FromContainer(SequenceRunResolver::class)]
         public readonly SequenceRunResolver $requested,
     ) {}
@@ -163,7 +163,7 @@ final class SequenceRunsPage extends ListPageLayout
         }
     }
 
-    private function followerLinkOf(ActorReference $each, ActorNames $names): PageLinkData
+    private function followerLinkOf(ActorReference $each, ActorNameRegistry $names): PageLinkData
     {
         $name = $names->nameOf($each) ?? $each->text();
         $href = route('sequences.runs', [self::FOLLOWER_PARAMETER => $each->text()], false);

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use Domain\Plans\Commands\AddPhaseTasks\AddPhaseTasksCommand;
@@ -17,7 +17,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('phases_add_tasks')]
-#[Dispatches(AddPhaseTasksCommand::class)]
+#[DispatchesCommand(AddPhaseTasksCommand::class)]
 #[Description('Append tasks in order to a phase at the revision you read.')]
 final class AddPhaseTasksTool extends PlanWriteTool
 {

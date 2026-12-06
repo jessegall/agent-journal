@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use Domain\Tasks\Commands\FocusTask\FocusTaskCommand;
@@ -18,7 +18,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[Name('tasks_focus')]
 #[IsDestructive(false)]
-#[Dispatches(FocusTaskCommand::class)]
+#[DispatchesCommand(FocusTaskCommand::class)]
 #[Description('Put one of your started tasks in focus: its work comes back on top and is the work in hand again.')]
 final class FocusTaskTool extends TaskWriteTool
 {

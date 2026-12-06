@@ -21,21 +21,21 @@ use App\Actors\Contracts\ActorProviderRegistration;
 use App\Agents\Activity\Contracts\ActivityLog as ActivityLogContract;
 use App\Agents\ActivityLog;
 use App\Agents\ActivityRetention;
-use App\Agents\AgentActors;
-use App\Agents\AgentAssignees;
+use App\Agents\AgentActorProvider;
+use App\Agents\AgentAssigneeProvider;
 use App\Agents\AgentCatalogue;
 use App\Agents\AgentContext;
 use App\Agents\AgentSessionCounter;
 use App\Agents\AgentStopService;
 use App\Agents\AgentVisibility;
-use App\Agents\Contracts\RunningTools as RunningToolsContract;
+use App\Agents\Contracts\RunningToolTracker as RunningToolsContract;
 use App\Agents\Enums\AccessType;
 use App\Agents\Models\Agent;
 use App\Agents\Policies\ActivityPolicy;
 use App\Agents\Policies\AgentPolicy;
 use App\Agents\Repositories\AgentRepository;
 use App\Agents\RequestSession;
-use App\Agents\RunningTools;
+use App\Agents\RunningToolTracker;
 use App\Agents\TurnStartService;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
@@ -82,7 +82,7 @@ final class AgentsServiceProvider extends ServiceProvider
 
         $this->app->scoped(ActorAttentionContract::class, ActorAttention::class);
         $this->app->scoped(AgentContext::class, AgentContextMissing::throwing()->forRequest());
-        $this->app->scoped(AgentAssignees::class);
+        $this->app->scoped(AgentAssigneeProvider::class);
         $this->app->bind(AgentAuthorityContract::class, AgentAuthority::class);
 
         $this->bindSessionAdmission();
@@ -166,7 +166,7 @@ final class AgentsServiceProvider extends ServiceProvider
         $this->app->bind(ActivityLogContract::class, ActivityLog::class);
         $this->app->bind(ReadGrantContract::class, ReadGrant::class);
         $this->app->bind(AgentRepositoryContract::class, AgentRepository::class);
-        $this->app->bind(RunningToolsContract::class, RunningTools::class);
+        $this->app->bind(RunningToolsContract::class, RunningToolTracker::class);
     }
 
     private function bindSessionContext(): void
@@ -218,13 +218,13 @@ final class AgentsServiceProvider extends ServiceProvider
 
     private function registerAgentActors(ActorProviderRegistration $actors): void
     {
-        $actors->register(Agent::class, AgentActors::class);
+        $actors->register(Agent::class, AgentActorProvider::class);
         $actors->registerLabels(Agent::class, AgentRepository::class);
         $actors->registerVisibility(Agent::class, AgentVisibility::class);
     }
 
     private function registerAgentAssignments(AssignmentRegistration $assignments): void
     {
-        $assignments->registerAssignees(new AssigneeDefinition(Agent::storedType(), AgentAssignees::class));
+        $assignments->registerAssignees(new AssigneeDefinition(Agent::storedType(), AgentAssigneeProvider::class));
     }
 }

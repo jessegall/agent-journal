@@ -7,7 +7,7 @@ namespace Tests\Unit\Http;
 use App\Http\Enums\InstallationUpdateStep;
 use App\Http\Exceptions\InstallationUpdateInvalid;
 use App\Http\InstallationUpdates;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use JsonException;
@@ -20,13 +20,13 @@ final class InstallationUpdatesTest extends TestCase
 {
     private const string UPDATE = 'storage/framework/testing/installation-updates-test/update.json';
 
-    private Files $files;
+    private FileService $files;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->files = $this->app->make(Files::class);
+        $this->files = $this->app->make(FileService::class);
         $file = FilePath::in(RootFolder::Project, self::UPDATE);
 
         if ($this->files->exists($file)) {

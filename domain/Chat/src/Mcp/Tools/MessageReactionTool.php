@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\MessageWriteTool;
 use Domain\Chat\Commands\React\ReactCommand;
@@ -17,7 +17,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[Name(self::NAME)]
 #[IsIdempotent(false)]
 #[IsDestructive(false)]
-#[Dispatches(ReactCommand::class)]
+#[DispatchesCommand(ReactCommand::class)]
 #[Description('React to a message with one emoji: a reply to it whose whole body is that emoji.')]
 final class MessageReactionTool extends MessageWriteTool
 {

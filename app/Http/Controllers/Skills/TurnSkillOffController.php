@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Skills;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponses;
 use App\Skills\Commands\DisableSkill\DisableSkillCommand;
@@ -15,7 +15,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class TurnSkillOffController
 {
-    #[Dispatches(DisableSkillCommand::class)]
+    #[DispatchesCommand(DisableSkillCommand::class)]
     public function __invoke(string $skill, CommandBus $commands, PageActionResponses $responses): RedirectResponse
     {
         $commands->run(new DisableSkillCommand($skill));

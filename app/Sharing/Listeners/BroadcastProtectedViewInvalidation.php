@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Listeners;
 
 use App\Bus\Contracts\Events\Listener;
-use App\Http\Contracts\ProtectedViews;
+use App\Http\Contracts\ProtectedViewInvalidator;
 use App\Messages\Contracts\AdmittedRecipients;
 use App\Sharing\Events\ShareRevoked;
 
@@ -17,7 +17,7 @@ final readonly class BroadcastProtectedViewInvalidation implements Listener
 {
     public function __construct(
         private AdmittedRecipients $recipients,
-        private ProtectedViews $views,
+        private ProtectedViewInvalidator $views,
     ) {}
 
     public function handle(ShareRevoked $fact): void

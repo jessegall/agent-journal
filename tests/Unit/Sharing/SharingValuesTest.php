@@ -24,7 +24,7 @@ use App\Support\Data\RecordIdentity;
 use App\Support\ShareContentRequest;
 use App\Support\SharedContent;
 use App\Support\ShareRecordCard;
-use App\Support\ShareRecords;
+use App\Support\ShareRecordEligibility;
 use App\Support\ShareRelationRequest;
 use App\Support\ShareSelection;
 use App\Support\ShareTargetRequest;
@@ -78,8 +78,8 @@ final class SharingValuesTest extends TestCase
 
     public function test_a_page_of_records_has_more_only_with_a_continuation_and_problems_mean_not_ready(): void
     {
-        $this->assertTrue(new ShareRecords([], [], 'next')->hasMore());
-        $this->assertFalse(new ShareRecords([], [], null)->hasMore());
+        $this->assertTrue(new ShareRecordEligibility([], [], 'next')->hasMore());
+        $this->assertFalse(new ShareRecordEligibility([], [], null)->hasMore());
         $this->assertTrue(GatewaySetupCheck::passed()->isComplete());
         $this->assertFalse(new GatewaySetupCheck(['The tunler program is not installed.'])->isComplete());
         $this->assertTrue(GatewayHealth::healthy()->isHealthy());
@@ -96,7 +96,7 @@ final class SharingValuesTest extends TestCase
             ShareRelationSet::class,
             ShareRecordDefinition::class,
             ShareRecordCard::class,
-            ShareRecords::class,
+            ShareRecordEligibility::class,
             ShareCandidates::class,
             ShareLinkedCandidate::class,
             ShareSelection::class,

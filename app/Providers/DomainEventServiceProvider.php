@@ -22,7 +22,7 @@ use App\States\Engine\Enums\ListenerLane;
 use App\States\StateListenerDeclarations;
 use App\States\StateTypes;
 use App\Support\Bootstrap\CoreListenerFolders;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Registration\ListenerRegistration;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -159,7 +159,7 @@ final class DomainEventServiceProvider extends EventServiceProvider
         $ownership = $this->listenerOwnership();
         $reflectors = $this->app->make(ReflectorFactory::class);
 
-        $files = $this->app->make(Files::class);
+        $files = $this->app->make(FileService::class);
         $behaviours = new BehaviourTypes($reflectors, $files);
         $declarations = new StateListenerDeclarations($ownership, $reflectors, $behaviours);
         $snapshot = $this->app->make(StateTypes::class)->registrationSnapshot();

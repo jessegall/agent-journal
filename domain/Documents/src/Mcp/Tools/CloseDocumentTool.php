@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalWriteTool;
@@ -19,7 +19,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('documents_close')]
-#[Dispatches(CloseDocumentCommand::class)]
+#[DispatchesCommand(CloseDocumentCommand::class)]
 #[Description('Close an edit and publish a revision if its text changed.')]
 final class CloseDocumentTool extends JournalWriteTool
 {

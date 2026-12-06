@@ -11,7 +11,7 @@ use App\Domains\Domain;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use Domain\Integrations\Policies\IntegrationPolicy;
 
 /**
@@ -37,9 +37,9 @@ final class IntegrationsDomain extends Domain implements NavigationProvider, Pol
         return [];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()->build();
+        return NamespaceExports::make()->build();
     }
 
     public function policies(): array

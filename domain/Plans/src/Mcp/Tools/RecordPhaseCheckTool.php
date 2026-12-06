@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use Domain\Plans\Commands\RecordPhaseCheck\RecordPhaseCheckCommand;
@@ -17,7 +17,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('phases_record_check')]
-#[Dispatches(RecordPhaseCheckCommand::class)]
+#[DispatchesCommand(RecordPhaseCheckCommand::class)]
 #[Description(
     "Record that a test or check you ran at a phase's end proves the phase: the phase and the result receipt its run "
     .'answered.',

@@ -19,7 +19,7 @@ use App\States\Behaviors\Behaviour;
 use App\States\Contracts\FrameFactory;
 use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\Exceptions\InvalidHookReply;
 use App\States\Frames\Frame;
 use App\States\HookReply;
@@ -33,22 +33,22 @@ final class FrameHookReceiversTest extends TestCase
 {
     public const string SIBLING_LINE = 'sibling line';
 
-    /** @return iterable<string, array{Decision, Decision, ReplyType}> */
+    /** @return iterable<string, array{StateReplyDecision, StateReplyDecision, ReplyType}> */
     public static function decisions(): iterable
     {
-        yield 'state allows' => [Decision::allow(), Decision::deny('sibling'), ReplyType::Allow];
+        yield 'state allows' => [StateReplyDecision::allow(), StateReplyDecision::deny('sibling'), ReplyType::Allow];
 
-        yield 'state denies' => [Decision::deny('state'), Decision::allow(), ReplyType::Deny];
+        yield 'state denies' => [StateReplyDecision::deny('state'), StateReplyDecision::allow(), ReplyType::Deny];
 
-        yield 'behavior alone decides' => [Decision::delegate(), Decision::allow(), ReplyType::Allow];
+        yield 'behavior alone decides' => [StateReplyDecision::delegate(), StateReplyDecision::allow(), ReplyType::Allow];
 
-        yield 'frame allow supersedes sibling rewrite' => [Decision::rewrite('ls'), Decision::allow(), ReplyType::Allow];
+        yield 'frame allow supersedes sibling rewrite' => [StateReplyDecision::rewrite('ls'), StateReplyDecision::allow(), ReplyType::Allow];
     }
 
     #[DataProvider('decisions')]
     public function test_a_frame_runs_siblings_in_order_before_a_winner_stops_the_walk(
-        Decision $stateDecision,
-        Decision $behaviourDecision,
+        StateReplyDecision $stateDecision,
+        StateReplyDecision $behaviourDecision,
         ReplyType $expected,
     ): void {
         $state = $this->state($stateDecision, $behaviourDecision);
@@ -62,9 +62,9 @@ final class FrameHookReceiversTest extends TestCase
 
     public function test_a_lower_allow_keeps_a_higher_rewrite_and_a_lower_denial_overrides_it(): void
     {
-        $rewrite = $this->state(Decision::rewrite('ls'), Decision::delegate());
-        $allow = $this->state(Decision::allow(), Decision::delegate());
-        $deny = $this->state(Decision::deny('lower'), Decision::delegate());
+        $rewrite = $this->state(StateReplyDecision::rewrite('ls'), StateReplyDecision::delegate());
+        $allow = $this->state(StateReplyDecision::allow(), StateReplyDecision::delegate());
+        $deny = $this->state(StateReplyDecision::deny('lower'), StateReplyDecision::delegate());
 
         $allowed = $this->reply($this->shellHook(), $allow, $rewrite);
         $refused = $this->reply($this->shellHook(), $deny, $rewrite);
@@ -78,7 +78,7 @@ final class FrameHookReceiversTest extends TestCase
         $hook = new HookIdentity('agent', 'session', 'hook', 'digest');
         $prompt = new PromptDetails('prompt', 'Continue', null);
         $input = new PromptSubmitted($hook, $prompt);
-        $state = $this->state(Decision::allow(), Decision::rewrite('ls'));
+        $state = $this->state(StateReplyDecision::allow(), StateReplyDecision::rewrite('ls'));
 
         $this->expectException(InvalidHookReply::class);
 
@@ -88,7 +88,7 @@ final class FrameHookReceiversTest extends TestCase
     private function reply(HookInput $input, AgentState ...$states): HookReply
     {
         $enteredAt = CarbonImmutable::now();
-        $bottom = $this->state(Decision::deny('bottom'), Decision::delegate());
+        $bottom = $this->state(StateReplyDecision::deny('bottom'), StateReplyDecision::delegate());
         $frames = [new Frame('root', 'root', $bottom, $enteredAt, isBottom: true)];
 
         foreach ($states as $index => $state) {
@@ -113,19 +113,19 @@ final class FrameHookReceiversTest extends TestCase
         return new ShellCommandRequested($hook, $shell, '/');
     }
 
-    private function state(Decision $state, Decision $behaviour): AgentState
+    private function state(StateReplyDecision $state, StateReplyDecision $behaviour): AgentState
     {
         return new class($state, $behaviour) extends AgentState
         {
-            public function __construct(private Decision $state, private Decision $behaviour) {}
+            public function __construct(private StateReplyDecision $state, private StateReplyDecision $behaviour) {}
 
             public function behaviours(): array
             {
                 return [new class($this->behaviour) extends Behaviour
                 {
-                    public function __construct(private Decision $decision) {}
+                    public function __construct(private StateReplyDecision $decision) {}
 
-                    /** @return Generator<int, ContextLine|Decision> */
+                    /** @return Generator<int, ContextLine|StateReplyDecision> */
                     public function onShellCommandRequested(ShellCommandRequested $input): Generator
                     {
                         yield $this->decision;
@@ -133,19 +133,19 @@ final class FrameHookReceiversTest extends TestCase
                         yield new ContextLine(FrameHookReceiversTest::SIBLING_LINE);
                     }
 
-                    public function onPromptSubmitted(PromptSubmitted $input): Decision
+                    public function onPromptSubmitted(PromptSubmitted $input): StateReplyDecision
                     {
                         return $this->decision;
                     }
                 }];
             }
 
-            public function onShellCommandRequested(ShellCommandRequested $input): Decision
+            public function onShellCommandRequested(ShellCommandRequested $input): StateReplyDecision
             {
                 return $this->state;
             }
 
-            public function onPromptSubmitted(PromptSubmitted $input): Decision
+            public function onPromptSubmitted(PromptSubmitted $input): StateReplyDecision
             {
                 return $this->state;
             }

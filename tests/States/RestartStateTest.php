@@ -25,7 +25,7 @@ use App\States\Behaviors\PreventsToolUse;
 use App\States\RestartState;
 use App\States\StartPayloads\RestartStart;
 use App\States\StateLoading\RegisteredStateType;
-use App\States\StateLoading\StateValues;
+use App\States\StateLoading\StatePropertyAccess;
 use App\States\Support\StateLoading\StateBuilder;
 use App\Support\Inputs\Data\DriverToolInput;
 use App\Support\Inputs\Data\HookIdentity;
@@ -98,7 +98,7 @@ final class RestartStateTest extends TestCase
         $finished = new ToolFinished($first, $tool);
         $type = RegisteredStateType::named(RestartState::TYPE, RestartState::class, 1);
         $builder = $this->app->make(StateBuilder::class);
-        $stored = StateValues::of($this->restartState());
+        $stored = StatePropertyAccess::of($this->restartState());
         $stored['passedCalls'] = ['same-id:first-digest'];
         $stored['ranCalls'] = ['same-id:first-digest', 'second:input', 'third:input', 'fourth:input'];
 

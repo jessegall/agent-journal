@@ -6,7 +6,7 @@ namespace Tests\Fixtures\StateSections;
 
 use App\States\Contracts\Work\InstructingState;
 use App\States\AgentState;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\Agents\Inputs\SessionStarted;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\Data\AgentText;
@@ -24,13 +24,13 @@ final class MisplacedState extends AgentState implements InstructingState
         return AgentText::of('core.skills.read_now', ['skills' => 'none']);
     }
 
-    public function onStopRequested(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): StateReplyDecision
     {
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 
-    public function onSessionStarted(SessionStarted $input): Decision
+    public function onSessionStarted(SessionStarted $input): StateReplyDecision
     {
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 }

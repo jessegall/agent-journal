@@ -11,7 +11,7 @@ use App\States\Contracts\Work\FinishingState;
 use App\States\AgentState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\References\SubjectReference;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\Agents\Inputs\StopRequested;
 use App\Support\Data\RecordIdentity;
 use App\Agents\Data\AgentText;
@@ -56,10 +56,10 @@ final class InMemoryTaskState extends AgentState implements UniqueSubjectState, 
 
     // ----------[ Hooks ]----------
 
-    public function onStopRequested(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): StateReplyDecision
     {
         $text = "Task {$this->number} still needs work: finish it or record why it is blocked.";
 
-        return Decision::deny(TestText::of($text));
+        return StateReplyDecision::deny(TestText::of($text));
     }
 }

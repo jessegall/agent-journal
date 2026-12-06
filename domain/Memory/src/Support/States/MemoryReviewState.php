@@ -23,7 +23,7 @@ use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\Contracts\Work\WaitingState;
 use App\States\Decisions\ContextLine;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\SessionStart;
 use App\Support\Inputs\Data\HookIdentity;
@@ -126,7 +126,7 @@ final class MemoryReviewState extends AgentState implements BaseState, Instructi
     }
 
     /**
-     * @return Generator<int, ContextLine|Decision>
+     * @return Generator<int, ContextLine|StateReplyDecision>
      */
     public function onToolFinished(ToolFinished $input): Generator
     {
@@ -142,11 +142,11 @@ final class MemoryReviewState extends AgentState implements BaseState, Instructi
             yield new ContextLine($this->weighText());
         }
 
-        yield Decision::delegate();
+        yield StateReplyDecision::delegate();
     }
 
     /**
-     * @return Generator<int, ContextLine|Decision>
+     * @return Generator<int, ContextLine|StateReplyDecision>
      */
     public function onPromptSubmitted(PromptSubmitted $input): Generator
     {
@@ -158,31 +158,31 @@ final class MemoryReviewState extends AgentState implements BaseState, Instructi
             yield new ContextLine($this->weighText());
         }
 
-        yield Decision::delegate();
+        yield StateReplyDecision::delegate();
     }
 
-    public function onStopRequested(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): StateReplyDecision
     {
         $this->observe($input->identity());
 
         if (! $this->isWaitingOnAgent() || $input->stop->isAfterRefusedStop) {
-            return Decision::delegate();
+            return StateReplyDecision::delegate();
         }
 
-        return Decision::deny($this->actNowText());
+        return StateReplyDecision::deny($this->actNowText());
     }
 
     /**
      * A compaction empties the context, so the marks start again.
      */
-    public function onContextCompacted(ContextCompacted $input): Decision
+    public function onContextCompacted(ContextCompacted $input): StateReplyDecision
     {
         $this->weighedMark = 0;
         $this->openMark = 0;
         $this->percent = 0;
         $this->isAnnounced = false;
 
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 
     // ----------[ Events ]----------

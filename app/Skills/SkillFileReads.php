@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Skills;
 
 use App\Processes\Dtos\ShellCommand;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 
@@ -20,7 +20,7 @@ final readonly class SkillFileReads
      */
     private const string SKILL_FILE = '#/([a-z0-9][a-z0-9-]*)/SKILL\.md$#';
 
-    public function __construct(private Files $files) {}
+    public function __construct(private FileService $files) {}
 
     /**
      * The key of the skill the line printed whole from the session's handed skills under this folder, or null.

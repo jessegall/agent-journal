@@ -6,7 +6,7 @@ namespace App\Profiles\Data;
 
 use App\Access\Data\AccessPolicy;
 use App\Access\Dtos\AccessDecision;
-use App\Access\Dtos\Operation;
+use App\Access\Dtos\AccessOperationDeclaration;
 use App\Agents\Enums\ExecutionModeType;
 use App\Drivers\DriverKey;
 use App\Processes\Data\ExecutionBudgets;
@@ -109,12 +109,12 @@ final class ProfileStartPolicy extends Data
         return $this->provenance->configurationDigest;
     }
 
-    public function allowsOperation(Operation $operation): bool
+    public function allowsOperation(AccessOperationDeclaration $operation): bool
     {
         return $this->access->allows($operation);
     }
 
-    public function decide(Operation $operation): AccessDecision
+    public function decide(AccessOperationDeclaration $operation): AccessDecision
     {
         return $this->access->decide($operation);
     }

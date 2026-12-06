@@ -24,7 +24,7 @@ use App\States\Contracts\Work\UniqueState;
 use App\States\Contracts\Work\WaitingState;
 use App\States\Data\PendingSkillRead;
 use App\States\Data\PendingSkillReads;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\SessionStart;
 
@@ -115,11 +115,11 @@ final class ReadSkillState extends AgentState implements FinishingState, Instruc
 
     // ----------[ Hooks ]----------
 
-    public function onToolFinished(ToolFinished $input): Decision
+    public function onToolFinished(ToolFinished $input): StateReplyDecision
     {
         $this->toolUses++;
 
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 
     // ----------[ Events ]----------

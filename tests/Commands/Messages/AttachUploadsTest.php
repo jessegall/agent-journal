@@ -11,7 +11,7 @@ use App\Messages\Exceptions\UploadUnavailable;
 use App\Messages\Models\Upload;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
-use App\Support\Files\Files;
+use App\Support\Files\FileService;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -64,7 +64,7 @@ final class AttachUploadsTest extends TestCase
 
     private function incomingFile(): IncomingFile
     {
-        $files = $this->app->make(Files::class);
+        $files = $this->app->make(FileService::class);
         $temporary = FilePath::in(RootFolder::Temporary, 'journal-upload-'.bin2hex(random_bytes(6)));
         $files->write($temporary, 'notes');
 

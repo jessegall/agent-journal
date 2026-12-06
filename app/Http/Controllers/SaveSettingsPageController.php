@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Settings\SaveSettingsRequest;
 use App\Http\Responses\PageActionResponses;
@@ -17,7 +17,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class SaveSettingsPageController
 {
-    #[Dispatches(SaveSettingsCommand::class)]
+    #[DispatchesCommand(SaveSettingsCommand::class)]
     public function __invoke(
         SaveSettingsRequest $request,
         CommandBus $commands,

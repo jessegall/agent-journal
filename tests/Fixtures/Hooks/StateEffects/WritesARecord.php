@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Hooks\StateEffects;
 
 use App\States\AgentState;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\Agents\Inputs\StopRequested;
 use Illuminate\Database\Eloquent\Model;
 
@@ -16,11 +16,11 @@ final class WritesARecord extends AgentState
 {
     public function __construct(private readonly Model $record) {}
 
-    public function onStopRequested(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): StateReplyDecision
     {
         $this->record->save();
 
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Data\Conditions;
 
-use App\Skills\Conditions\Named;
+use App\Skills\Conditions\NamedSkillCondition;
 
 /**
  * A stored condition a domain registered by its key, with the parameters that domain's own Data reads.
@@ -19,6 +19,6 @@ final class NamedConditionData extends StoredConditionData
         public readonly string $key,
         public readonly array $parameters,
     ) {
-        $this->type = Named::TYPE;
+        $this->type = NamedSkillCondition::TYPE;
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Exceptions\RootFolderUnavailable;
 use Illuminate\Container\Attributes\Config;
@@ -19,7 +19,7 @@ use PhpOption\Some;
 final readonly class OutputDiskCapacity
 {
     public function __construct(
-        private Files $files,
+        private FileService $files,
         #[Config('journal.processes.minimum_free_bytes')]
         private int $minimumFreeBytes,
     ) {}

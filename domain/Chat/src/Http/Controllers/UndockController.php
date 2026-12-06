@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use Domain\Chat\Commands\UndockSource\UndockSourceCommand;
 use Domain\Chat\Data\UndockInput;
@@ -17,7 +17,7 @@ final readonly class UndockController
     /**
      * Undocks the entry from the chat the inbox names; the source itself stays as it is.
      */
-    #[Dispatches(UndockSourceCommand::class)]
+    #[DispatchesCommand(UndockSourceCommand::class)]
     public function __invoke(
         UndockInput $input,
         CommandBus $commands,

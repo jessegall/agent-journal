@@ -7,7 +7,7 @@ namespace Domain\Documents\Support\Mcp;
 use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\Continuation;
+use App\Mcp\Support\McpReadContinuation;
 use App\Mcp\Support\Text\TextPreview;
 use App\Support\Data\RecordIdentity;
 use App\Support\IdListPage;
@@ -29,7 +29,7 @@ final readonly class PublicationPages
     public function summary(
         MarkdownText $body,
         string $abstract,
-        Continuation $position,
+        McpReadContinuation $position,
         string $key,
         DocumentReadCard|ReportReadCard $card,
     ): ToolResult {
@@ -57,7 +57,7 @@ final readonly class PublicationPages
 
     public function comments(
         RecordIdentity $record,
-        Continuation $position,
+        McpReadContinuation $position,
         string $key,
         DocumentReadCard|ReportReadCard $card,
     ): ToolResult {
@@ -84,7 +84,7 @@ final readonly class PublicationPages
             return $commentPage;
         }
 
-        return ToolResult::succeeded($commentPage->responseFields, [$this->continuations->link(new Continuation(
+        return ToolResult::succeeded($commentPage->responseFields, [$this->continuations->link(new McpReadContinuation(
             $position->tool,
             $position->selector,
             [...$position->filters, 'after_comment' => $page->nextAfter],
@@ -97,13 +97,13 @@ final readonly class PublicationPages
      * @param  list<string>  $outline
      * @return array{}|array{NextAction}
      */
-    private function actions(int $next, array $outline, Continuation $position, string $key): array
+    private function actions(int $next, array $outline, McpReadContinuation $position, string $key): array
     {
         if ($next > count($outline)) {
             return [];
         }
 
-        return [$this->continuations->link(new Continuation(
+        return [$this->continuations->link(new McpReadContinuation(
             $position->tool,
             $position->selector,
             $position->filters,

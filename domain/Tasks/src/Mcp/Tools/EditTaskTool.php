@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use Domain\Tasks\Commands\EditTask\EditTaskCommand;
@@ -19,7 +19,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[Name('tasks_edit')]
 #[IsDestructive(false)]
-#[Dispatches(EditTaskCommand::class)]
+#[DispatchesCommand(EditTaskCommand::class)]
 #[Description('Change the title or brief of a task at the revision you read.')]
 final class EditTaskTool extends TaskWriteTool
 {

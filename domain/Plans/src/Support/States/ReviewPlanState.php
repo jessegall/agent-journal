@@ -15,7 +15,7 @@ use App\States\Contracts\Work\InstructingState;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Contracts\Work\WaitingState;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\References\SubjectReference;
 use App\Support\Data\RecordIdentity;
 use Domain\Plans\Events\PlanEvent;
@@ -78,9 +78,9 @@ final class ReviewPlanState extends AgentState implements DurableState, Finishin
     /**
      * The review holds every stop until it is decided or cancelled.
      */
-    public function onStopRequested(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): StateReplyDecision
     {
-        return Decision::deny($this->reviewText());
+        return StateReplyDecision::deny($this->reviewText());
     }
 
     // ----------[ Events ]----------

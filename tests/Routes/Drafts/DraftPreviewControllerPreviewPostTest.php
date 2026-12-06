@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Drafts;
 
-use App\Http\Navigation\Support\DraftBuilders;
+use App\Http\Navigation\Support\DraftBuilderRegistry;
 use Tests\Fixtures\ClientDeclarations\StubDraftBuilder;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -26,7 +26,7 @@ final class DraftPreviewControllerPreviewPostTest extends RouteEntryTestCase
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner();
-        $this->app->make(DraftBuilders::class)->register('note', StubDraftBuilder::class);
+        $this->app->make(DraftBuilderRegistry::class)->register('note', StubDraftBuilder::class);
 
         return RouteCall::as(Caller::User)->payload(['noun' => 'note', 'replies' => ['a', 'b', 'c']])->headers(['Accept' => 'application/json']);
     }

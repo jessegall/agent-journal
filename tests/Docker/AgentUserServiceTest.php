@@ -8,7 +8,7 @@ use App\Accounts\AgentUserService;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\Mount;
 use App\Projects\Project\ProjectFolderService;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
 use App\Support\Files\Enums\RootFolder;
@@ -27,7 +27,7 @@ final class AgentUserServiceTest extends DockerTestCase
     public function a_private_folder_handed_to_the_user_found_is_writable_by_the_agents(): void
     {
         config()->set('journal.accounts.agent_user');
-        $files = $this->app->make(Files::class);
+        $files = $this->app->make(FileService::class);
         $record = FilePath::in(RootFolder::Accounts, 'agent-user');
 
         if ($files->exists($record)) {

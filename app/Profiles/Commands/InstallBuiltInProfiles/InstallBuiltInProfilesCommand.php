@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Commands\InstallBuiltInProfiles;
 
-use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Profiles\Data\ProfileActivation;
@@ -14,5 +14,5 @@ use App\Profiles\Data\ProfileActivation;
  *
  * @extends Command<ProfileActivation>
  */
-#[Entry(CommandEntry::HostControl)]
+#[CommandEntryAttribute(CommandEntry::HostControl)]
 final readonly class InstallBuiltInProfilesCommand extends Command {}

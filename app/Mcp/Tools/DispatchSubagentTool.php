@@ -8,7 +8,7 @@ use App\Agents\Commands\DispatchSubagent\DispatchSubagentCommand;
 use App\Agents\Data\DispatchedAgentData;
 use App\Agents\Dtos\AgentDispatch;
 use App\Agents\Dtos\AgentStart;
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
@@ -21,7 +21,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('dispatch_subagent')]
-#[Dispatches(DispatchSubagentCommand::class)]
+#[DispatchesCommand(DispatchSubagentCommand::class)]
 #[Description('Dispatch a child agent: it starts like any agent on the driver, account, model, effort and profile you name, and the brief is the first message in the inbox you share with it. Reply and follow up there; you are told once when it stops. Keep request_key when retrying.')]
 final class DispatchSubagentTool extends JournalWriteTool
 {

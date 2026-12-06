@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Links;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Links\LinkRecordsRequest;
 use App\Http\Resolvers\Links\LinkSourceResolver;
@@ -15,7 +15,7 @@ use Illuminate\Http\RedirectResponse;
 
 final readonly class LinkRecordsController
 {
-    #[Dispatches(LinkRecordsCommand::class)]
+    #[DispatchesCommand(LinkRecordsCommand::class)]
     public function __invoke(
         LinkRecordsRequest $request,
         CommandBus $commands,

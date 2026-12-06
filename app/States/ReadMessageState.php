@@ -26,7 +26,7 @@ use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Contracts\Work\WaitingState;
 use App\States\Data\ReplyBudget;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\InboxReading;
 use App\States\StartPayloads\ReplyMessageStart;
@@ -123,11 +123,11 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
 
     // ----------[ Hooks ]----------
 
-    public function onToolFinished(ToolFinished $input): Decision
+    public function onToolFinished(ToolFinished $input): StateReplyDecision
     {
         $this->toolUses++;
 
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 
     // ----------[ Events ]----------

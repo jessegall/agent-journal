@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Hooks;
 
 use App\Access\Data\ResourceRequest;
-use App\Access\Dtos\Operation;
+use App\Access\Dtos\AccessOperationDeclaration;
 use App\Agents\Dtos\ShownShellLine;
 use App\Agents\Dtos\ToolLine;
 use App\Agents\Enums\AccessType;
@@ -90,7 +90,7 @@ final class ToolLineTest extends TestCase
     private static function operation(string $name, string $target): ToolLine
     {
         return ToolLine::operation(
-            new Operation('claude', $name, [AccessType::Read], [ResourceRequest::path($target)], [], 1),
+            new AccessOperationDeclaration('claude', $name, [AccessType::Read], [ResourceRequest::path($target)], [], 1),
         );
     }
 }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Agents;
 
 use App\Agents\Commands\StopAgent\StopAgentCommand;
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponses;
 use Illuminate\Http\RedirectResponse;
@@ -15,7 +15,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class StopAgentController
 {
-    #[Dispatches(StopAgentCommand::class)]
+    #[DispatchesCommand(StopAgentCommand::class)]
     public function __invoke(string $agent, CommandBus $commands, PageActionResponses $responses): RedirectResponse
     {
         $commands->run(new StopAgentCommand($agent));

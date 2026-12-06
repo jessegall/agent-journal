@@ -6,7 +6,7 @@ namespace Tests\Unit\Files;
 
 use App\Skills\Navigation\Exceptions\FolderClosed;
 use App\Skills\Navigation\Exceptions\LinkLeavesRootFolder;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Dtos\FolderEntry;
@@ -96,8 +96,8 @@ final class PrivateRootFoldersAuditTest extends TestCase
         $this->fail('No refusal was thrown.');
     }
 
-    private function files(): Files
+    private function files(): FileService
     {
-        return $this->app->make(Files::class);
+        return $this->app->make(FileService::class);
     }
 }

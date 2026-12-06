@@ -222,7 +222,7 @@ return [
         'migrated' => false,
         'builders' => [
             'app/Actors/ActorAttention.php',
-            'app/Agents/AgentNotices.php',
+            'app/Agents/AgentNoticeSender.php',
             'app/Scripts/States/ProfileScriptState.php',
         ],
     ],

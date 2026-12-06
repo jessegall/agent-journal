@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\StateReturns;
 
 use App\States\AgentState;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\Agents\Inputs\ContextCompacted;
 use App\Agents\Inputs\SessionEnded;
 use App\Agents\Inputs\SessionStarted;
@@ -36,7 +36,7 @@ final class ArrayReplyState extends AgentState
 
     public function onContextCompacted(ContextCompacted $input): Generator
     {
-        yield Decision::delegate();
+        yield StateReplyDecision::delegate();
     }
 
     public function onSessionEnded(SessionEnded $input): Generator
@@ -44,17 +44,17 @@ final class ArrayReplyState extends AgentState
         yield from $this->replies();
     }
 
-    public function onToolFinished(ToolFinished $input): Decision
+    public function onToolFinished(ToolFinished $input): StateReplyDecision
     {
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 
     /**
-     * @return Generator<int, Decision>
+     * @return Generator<int, StateReplyDecision>
      */
     private function replies(): Generator
     {
-        yield Decision::delegate();
+        yield StateReplyDecision::delegate();
     }
 
     public function isWaitingOnAgent(): bool

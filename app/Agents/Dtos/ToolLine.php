@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Dtos;
 
-use App\Access\Dtos\Operation;
+use App\Access\Dtos\AccessOperationDeclaration;
 use App\Agents\Inputs\Dtos\FileChanges;
 use Spatie\LaravelData\Dto;
 
@@ -53,7 +53,7 @@ final class ToolLine extends Dto
     /**
      * Any other native tool call, named by its tool and the first resource it acts on.
      */
-    public static function operation(Operation $operation): self
+    public static function operation(AccessOperationDeclaration $operation): self
     {
         $namePieces = explode(':', $operation->name, 2);
         $name = end($namePieces);

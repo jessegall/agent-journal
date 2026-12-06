@@ -15,7 +15,7 @@ use App\Records\Contracts\BaseStateProvider;
 use App\Records\Contracts\StateProvider;
 use App\Skills\Contracts\SkillProvider;
 use App\States\AgentState;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use App\Support\SearchSource;
 use Domain\Memory\Contracts\MemoryRepository;
 use Domain\Memory\Dtos\MemoryCard;
@@ -77,9 +77,9 @@ final class MemoryDomain extends Domain implements
         return [];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()
+        return NamespaceExports::make()
             ->events(MemorySaved::class, MemoryRevised::class, MemoryWeighed::class)
             ->contracts(MemoryRepository::class, MemoryEvent::class)
             ->values(MemoryPage::class, MemoryCard::class)

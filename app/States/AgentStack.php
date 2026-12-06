@@ -21,8 +21,8 @@ use App\States\Contracts\Work\WaitingState;
 use App\States\Contracts\Work\WorkHold;
 use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
-use App\States\Decisions\Decision;
 use App\States\Decisions\MessageLine;
+use App\States\Decisions\StateReplyDecision;
 use App\States\Declarations\StateMethods;
 use App\States\Dtos\ContextReceipt;
 use App\States\Exceptions\BottomStateCannotFinish;
@@ -421,7 +421,7 @@ final readonly class AgentStack implements HookResponder
                     $this->target,
                 );
 
-                $decision = $replied->decision()->getOrCall(Decision::delegate(...));
+                $decision = $replied->decision()->getOrCall(StateReplyDecision::delegate(...));
                 $type = $decision->replyType();
 
                 if (! $input->accepts($type)) {
@@ -481,7 +481,7 @@ final readonly class AgentStack implements HookResponder
             break;
         }
 
-        return new HookReply($highest ?? Decision::allow(), $context, $steps, $stack, $messages, [
+        return new HookReply($highest ?? StateReplyDecision::allow(), $context, $steps, $stack, $messages, [
             ...$effects,
             ...$stack->lifecycleEffectsSince($before),
         ], $receipts, $optional);

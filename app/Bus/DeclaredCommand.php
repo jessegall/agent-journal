@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\CommandEffectAttribute;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
-use App\Bus\Attributes\Effect;
-use App\Bus\Attributes\Entry;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\ReceiptPartition;
 use App\Bus\Attributes\RetainedActorRequestKey;
@@ -20,7 +20,7 @@ use App\Support\Reflection\Reflector;
 
 /**
  * One command an owner lists, with the handler of its name, and what its attributes declare: an application
- * command declares at most one Authorize and no Entry, a trusted command one non-application Entry and no Authorize.
+ * command declares at most one Authorize and no CommandEntryAttribute, a trusted command one non-application CommandEntryAttribute and no Authorize.
  */
 final readonly class DeclaredCommand
 {
@@ -50,10 +50,10 @@ final readonly class DeclaredCommand
     {
         $declaration = Reflector::of($command);
         $authorizations = $declaration->attributes(Authorize::class);
-        $entries = $declaration->attributes(Entry::class);
+        $entries = $declaration->attributes(CommandEntryAttribute::class);
 
         $entry = $entries->first()
-            ->map(fn (Entry $declared) => $declared->entry)
+            ->map(fn (CommandEntryAttribute $declared) => $declared->entry)
             ->getOrElse(CommandEntry::Application);
 
         $fault = match (true) {
@@ -79,8 +79,8 @@ final readonly class DeclaredCommand
 
     public function effect(): CommandEffectType
     {
-        return $this->reflect($this->command)->attributes(Effect::class)->first()
-            ->map(fn (Effect $declared) => $declared->type)
+        return $this->reflect($this->command)->attributes(CommandEffectAttribute::class)->first()
+            ->map(fn (CommandEffectAttribute $declared) => $declared->type)
             ->getOrElse(CommandEffectType::StateChange);
     }
 

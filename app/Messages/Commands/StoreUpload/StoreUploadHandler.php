@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Messages\Models\Upload;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
-use App\Support\Files\Files;
+use App\Support\Files\FileService;
 use Illuminate\Support\Str;
 
 /**
@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
  */
 final readonly class StoreUploadHandler implements CommandHandler
 {
-    public function __construct(private Files $files) {}
+    public function __construct(private FileService $files) {}
 
     public function handle(StoreUploadCommand $command): string
     {

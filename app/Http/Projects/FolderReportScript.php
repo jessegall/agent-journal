@@ -7,7 +7,7 @@ namespace App\Http\Projects;
 use App\Http\Exceptions\ConnectionAddressMissing;
 use App\Http\Handover\OneTimeCode;
 use App\Projects\Models\ProjectExportAttempt;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Contracts\Routing\UrlGenerator;
@@ -31,7 +31,7 @@ final readonly class FolderReportScript
         private Factory $views,
         private MachineMark $mark,
         private UrlGenerator $urls,
-        private Files $files,
+        private FileService $files,
         private OneTimeCode $codes,
     ) {}
 

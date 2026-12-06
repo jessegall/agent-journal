@@ -10,7 +10,7 @@ use App\Projects\Dtos\ProjectSelection;
 use App\Projects\Models\Project;
 use App\Shell\Commands\InstallShippedReader\InstallShippedReaderCommand;
 use App\Shell\Dtos\ToolVersions;
-use App\Shell\Rules\ShippedReaders;
+use App\Shell\Rules\ShippedReaderCatalogue;
 
 /**
  * Installs the readers Core ships for the project's installed tools, one install per tool at the version its reader
@@ -19,7 +19,7 @@ use App\Shell\Rules\ShippedReaders;
 final readonly class ShippedReaderInstaller
 {
     public function __construct(
-        private ShippedReaders $readers,
+        private ShippedReaderCatalogue $readers,
         private CommandBus $commands,
         private CurrentProject $projects,
     ) {}

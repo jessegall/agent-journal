@@ -11,7 +11,7 @@ use App\Sessions\Events\SessionSkillsHanded;
 use App\Skills\Dtos\SectionDraft;
 use App\Skills\Dtos\SkillDraft;
 use App\Skills\SessionSkillService;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Tests\Support\CommitsHookRecords;
@@ -64,7 +64,7 @@ final class SessionSkillServiceTest extends TestCase
         $this->assertContains(self::KEY, $handed->skill_keys);
         $this->assertSame(
             $generation?->entry(self::KEY)?->markdown,
-            $this->app->make(Files::class)->read($folder->child(self::KEY.'/SKILL.md')),
+            $this->app->make(FileService::class)->read($folder->child(self::KEY.'/SKILL.md')),
         );
     }
 
@@ -84,7 +84,7 @@ final class SessionSkillServiceTest extends TestCase
         $this->assertSame($newer?->id, AgentSession::findById($session->id)->skill_generation_id);
         $this->assertSame(
             $newer?->entry('user-release-notes')?->markdown,
-            $this->app->make(Files::class)->read($folder->child('user-release-notes/SKILL.md')),
+            $this->app->make(FileService::class)->read($folder->child('user-release-notes/SKILL.md')),
         );
     }
 
@@ -108,7 +108,7 @@ final class SessionSkillServiceTest extends TestCase
 
         $this->assertNull(AgentSession::findById($session->id)->skill_generation_id);
         $this->assertEquals(FilePath::in(RootFolder::SessionSkills, $session->id), $folder);
-        $this->assertTrue($this->app->make(Files::class)->isFolder($folder));
+        $this->assertTrue($this->app->make(FileService::class)->isFolder($folder));
     }
 
     public function test_an_ended_sessions_folder_is_removed(): void
@@ -118,7 +118,7 @@ final class SessionSkillServiceTest extends TestCase
 
         $this->service()->remove($session->id);
 
-        $this->assertFalse($this->app->make(Files::class)->isFolder($folder));
+        $this->assertFalse($this->app->make(FileService::class)->isFolder($folder));
     }
 
     private function service(): SessionSkillService

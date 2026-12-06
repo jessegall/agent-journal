@@ -7,7 +7,7 @@ namespace Domain\Documents\Http\Controllers;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponses;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
@@ -21,7 +21,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class RequestDocumentFeedbackPageController
 {
-    #[Dispatches(StartChatCommand::class)]
+    #[DispatchesCommand(StartChatCommand::class)]
     public function __invoke(
         DocumentFeedbackRequest $request,
         FeedbackAgentResolver $feedbackAgent,

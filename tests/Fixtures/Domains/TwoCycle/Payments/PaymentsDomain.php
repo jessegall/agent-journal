@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Domains\TwoCycle\Payments;
 
 use App\Domains\Domain;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use Tests\Fixtures\Domains\TwoCycle\Orders\OrdersDomain;
 
 final class PaymentsDomain extends Domain
@@ -20,9 +20,9 @@ final class PaymentsDomain extends Domain
         return [OrdersDomain::class];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()
+        return NamespaceExports::make()
             ->build();
     }
 }

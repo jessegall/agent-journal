@@ -7,7 +7,7 @@ namespace App\Console\Commands;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommands;
 use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
-use App\Skills\SkillTables;
+use App\Skills\SkillTablesExistenceCheck;
 use Illuminate\Console\Command;
 
 /**
@@ -19,7 +19,7 @@ final class SkillRefreshCommand extends Command
 
     protected $description = 'Check and render every skill as one generation';
 
-    public function handle(SkillTables $tables, JournalCommands $dispatchers): int
+    public function handle(SkillTablesExistenceCheck $tables, JournalCommands $dispatchers): int
     {
         if (! $tables->exist()) {
             $this->error('The skills tables do not exist yet: run php artisan migrate first. Nothing was changed.');

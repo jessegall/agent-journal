@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Settings\SwitchSettingsGroupRequest;
 use App\Http\Responses\PageActionResponses;
@@ -19,8 +19,8 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class SwitchSettingsGroupPageController
 {
-    #[Dispatches(EnableSettingGroupCommand::class)]
-    #[Dispatches(DisableSettingGroupCommand::class)]
+    #[DispatchesCommand(EnableSettingGroupCommand::class)]
+    #[DispatchesCommand(DisableSettingGroupCommand::class)]
     public function __invoke(
         SwitchSettingsGroupRequest $request,
         CommandBus $commands,

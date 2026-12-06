@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Domains\Flyers;
 use App\Records\Contracts\ShareRecordContributor;
 use App\Records\Dtos\ShareRecordDefinition;
 use App\Domains\Domain;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use Tests\Fixtures\Domains\Pamphlets\PamphletShareProvider;
 
 /**
@@ -25,9 +25,9 @@ final class FlyersDomain extends Domain implements ShareRecordContributor
         return [];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()->build();
+        return NamespaceExports::make()->build();
     }
 
     public function shareRecords(): array

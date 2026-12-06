@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Inboxes\Commands\LeaveInbox;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Inboxes\InboxAddresses;
+use App\Inboxes\InboxMembershipService;
 use App\Inboxes\Models\InboxMember;
 use App\Support\Time\Contracts\ServerClock;
 
@@ -15,7 +15,7 @@ use App\Support\Time\Contracts\ServerClock;
  */
 final readonly class LeaveInboxHandler implements CommandHandler
 {
-    public function __construct(private ServerClock $clock, private InboxAddresses $addresses) {}
+    public function __construct(private ServerClock $clock, private InboxMembershipService $addresses) {}
 
     public function handle(LeaveInboxCommand $command): void
     {

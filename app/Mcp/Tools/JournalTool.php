@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Contracts\JobPermissionReader;
 use App\Mcp\Exceptions\ToolArgumentUnknown;
 use App\Mcp\Support\ToolArguments;
@@ -66,11 +66,11 @@ abstract class JournalTool extends Tool
     }
 
     /**
-     * @return Option<Dispatches>
+     * @return Option<DispatchesCommand>
      */
     final public function writeDeclaration(): Option
     {
-        return Reflector::of($this)->attributes(Dispatches::class)->first();
+        return Reflector::of($this)->attributes(DispatchesCommand::class)->first();
     }
 
     /**

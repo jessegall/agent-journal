@@ -15,7 +15,7 @@ use App\Shell\Exceptions\ApprovalRefused;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleRevision;
 use App\Shell\ProposalChecks;
-use App\Shell\RuleProposals;
+use App\Shell\ShellRuleProposalService;
 use Generator;
 
 #[AtomicChildren('Saving the rule includes its approval.')]
@@ -24,7 +24,7 @@ final readonly class SaveShellRuleHandler implements CommandHandler
     public function __construct(
         private ProposalChecks $checks,
         private SelectedProject $projects,
-        private RuleProposals $proposals,
+        private ShellRuleProposalService $proposals,
     ) {}
 
     /**

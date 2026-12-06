@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Agents;
 
 use App\Agents\Commands\RetireAgent\RetireAgentCommand;
 use App\Assignments\Data\AssignmentResultData;
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Agents\RetireAgentRequest;
 use App\Support\AssignmentHolders;
@@ -17,7 +17,7 @@ use Illuminate\Http\JsonResponse;
  */
 final readonly class RetireAgentController
 {
-    #[Dispatches(RetireAgentCommand::class)]
+    #[DispatchesCommand(RetireAgentCommand::class)]
     public function __invoke(RetireAgentRequest $request, CommandBus $commands): JsonResponse
     {
         $change = $commands->run(new RetireAgentCommand($request->agentId()));

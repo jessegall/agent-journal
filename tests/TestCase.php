@@ -14,7 +14,7 @@ use App\Domains\Domain;
 use App\Domains\DomainRegistry;
 use App\Processes\OutputRecorder;
 use App\Projects\Models\Project;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Enums\RootFolder;
 use Database\Seeders\DatabaseSeeder;
 use GuzzleHttp\Promise\PromiseInterface;
@@ -164,7 +164,7 @@ abstract class TestCase extends BaseTestCase
         $managed = TestStorage::temporaryFile('managed', 'list');
         config(['project-exports.managed' => $managed]);
 
-        $this->app->forgetInstance(Files::class);
+        $this->app->forgetInstance(FileService::class);
         Storage::forgetDisk(OutputRecorder::DISK);
     }
 

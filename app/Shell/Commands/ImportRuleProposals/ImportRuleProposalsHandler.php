@@ -15,7 +15,7 @@ use App\Shell\Dtos\DeclaredProposal;
 use App\Shell\Exceptions\DeclarationInvalid;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\ProposalChecks;
-use App\Shell\RuleProposals;
+use App\Shell\ShellRuleProposalService;
 
 /**
  * Reads every declaration of the file first and stores nothing when one is refused; then opens one proposal per
@@ -27,7 +27,7 @@ final readonly class ImportRuleProposalsHandler implements CommandHandler
         private RuleDeclarations $declarations,
         private ProposalChecks $checks,
         private SelectedProject $projects,
-        private RuleProposals $proposals,
+        private ShellRuleProposalService $proposals,
     ) {}
 
     /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Reads\Contracts;
 
-use App\Support\Reads\Dtos\Measurement;
+use App\Support\Reads\Dtos\ReadCountMeasurement;
 use App\Support\Reads\Dtos\ReadCounts;
 
 /**
@@ -19,9 +19,9 @@ interface ReadMeter
      * @template TValue
      *
      * @param  callable(): TValue  $work
-     * @return Measurement<TValue>
+     * @return ReadCountMeasurement<TValue>
      */
-    public function measure(string $label, callable $work): Measurement;
+    public function measure(string $label, callable $work): ReadCountMeasurement;
 
     /**
      * What the innermost open measurement has read so far; empty counts when none is open.

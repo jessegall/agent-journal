@@ -8,7 +8,7 @@ use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Exceptions\ToolArgumentInvalid;
-use App\Mcp\Support\Continuation;
+use App\Mcp\Support\McpReadContinuation;
 use App\Mcp\Support\Text\TextPreview;
 use App\Mcp\Support\ToolArguments;
 use App\Support\Data\RecordIdentity;
@@ -54,7 +54,7 @@ final readonly class DocumentReader implements DocumentReaderContract
         return $this->presentRevision($document, $revision, $position, $arguments);
     }
 
-    private function firstRead(string $selector, int $current, ToolArguments $arguments): Continuation
+    private function firstRead(string $selector, int $current, ToolArguments $arguments): McpReadContinuation
     {
         $requestedRevision = $arguments->optionalWholeNumber('revision');
 
@@ -62,7 +62,7 @@ final readonly class DocumentReader implements DocumentReaderContract
             throw ToolArgumentInvalid::for('revision', 'a positive revision number');
         }
 
-        return new Continuation(
+        return new McpReadContinuation(
             self::TOOL,
             $selector,
             [
@@ -76,7 +76,7 @@ final readonly class DocumentReader implements DocumentReaderContract
 
     private function body(
         DocumentRevision $revision,
-        Continuation $position,
+        McpReadContinuation $position,
         ToolArguments $arguments,
         DocumentReadCard $card,
     ): ToolResult {
@@ -85,14 +85,17 @@ final readonly class DocumentReader implements DocumentReaderContract
         return $this->chunks->page($revision->body, $bodyPosition, self::KEY, $card->toArray());
     }
 
-    private function summary(DocumentRevision $revision, Continuation $position, DocumentReadCard $card): ToolResult
-    {
+    private function summary(
+        DocumentRevision $revision,
+        McpReadContinuation $position,
+        DocumentReadCard $card,
+    ): ToolResult {
         $text = MarkdownText::body($revision->body);
 
         return $this->pages->summary($text, $revision->abstract, $position, self::KEY, $card);
     }
 
-    private function revisions(Document $document, Continuation $position, DocumentReadCard $card): ToolResult
+    private function revisions(Document $document, McpReadContinuation $position, DocumentReadCard $card): ToolResult
     {
         $matching = $document->revisions()->sharedPublished()->orderBy('number')
             ->where('number', '>=', $position->offset)->limit(self::REVISIONS + 1)->get();
@@ -113,8 +116,11 @@ final readonly class DocumentReader implements DocumentReaderContract
         ], $next);
     }
 
-    private function revision(Continuation $position, DocumentRevision $current, Document $document): DocumentRevision
-    {
+    private function revision(
+        McpReadContinuation $position,
+        DocumentRevision $current,
+        Document $document,
+    ): DocumentRevision {
         if ($position->revision === $current->number) {
             return $current;
         }
@@ -124,9 +130,9 @@ final readonly class DocumentReader implements DocumentReaderContract
 
     private function bodyPosition(
         ToolArguments $arguments,
-        Continuation $position,
+        McpReadContinuation $position,
         DocumentRevision $revision,
-    ): Continuation {
+    ): McpReadContinuation {
         if ($arguments->continuation() !== null) {
             return $position;
         }
@@ -143,13 +149,13 @@ final readonly class DocumentReader implements DocumentReaderContract
         DocumentRevision|null $last,
         Collection $matching,
         Collection $page,
-        Continuation $position,
+        McpReadContinuation $position,
     ): array {
         if ($last === null || $matching->count() <= $page->count()) {
             return [];
         }
 
-        return [$this->continuations->link(new Continuation(
+        return [$this->continuations->link(new McpReadContinuation(
             $position->tool,
             $position->selector,
             $position->filters,
@@ -163,7 +169,7 @@ final readonly class DocumentReader implements DocumentReaderContract
         int|string $id,
         DocumentRevision $current,
         ToolArguments $arguments,
-    ): Continuation {
+    ): McpReadContinuation {
         if ($cursor === null) {
             return $this->firstRead((string) $id, $current->number, $arguments);
         }
@@ -174,7 +180,7 @@ final readonly class DocumentReader implements DocumentReaderContract
     private function presentRevision(
         Document $document,
         DocumentRevision $revision,
-        Continuation $position,
+        McpReadContinuation $position,
         ToolArguments $arguments,
     ): ToolResult {
         $view = PublicationView::from($position->filters['view']);

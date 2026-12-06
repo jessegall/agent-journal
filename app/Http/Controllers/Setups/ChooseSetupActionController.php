@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Setups;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Setups\SetupActionRequest;
 use App\Http\Responses\PageActionResponses;
@@ -16,7 +16,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class ChooseSetupActionController
 {
-    #[Dispatches(ChooseSetupActionCommand::class)]
+    #[DispatchesCommand(ChooseSetupActionCommand::class)]
     public function __invoke(
         string $run,
         string $choice,

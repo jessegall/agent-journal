@@ -6,7 +6,7 @@ namespace App\States\Behaviors;
 
 use App\Agents\Data\AgentText;
 use App\Agents\Inputs\StopRequested;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use Closure;
 
 final class RefusesStop extends Behaviour
@@ -23,12 +23,12 @@ final class RefusesStop extends Behaviour
 
     // ----------[ Hooks ]----------
 
-    public function onStopRequested(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): StateReplyDecision
     {
         if (($this->releases)($input)) {
-            return Decision::delegate();
+            return StateReplyDecision::delegate();
         }
 
-        return Decision::deny($this->reminder);
+        return StateReplyDecision::deny($this->reminder);
     }
 }

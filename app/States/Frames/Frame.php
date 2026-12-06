@@ -14,7 +14,7 @@ use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Engine\Enums\NoSubject;
 use App\States\Exceptions\InvalidBehaviourList;
 use App\States\References\SubjectReference;
-use App\States\StateLoading\StateValues;
+use App\States\StateLoading\StatePropertyAccess;
 use App\States\StateParticipant;
 use App\Support\Storage\FrameRecord;
 use Carbon\CarbonImmutable;
@@ -53,7 +53,7 @@ final readonly class Frame
 
     public function record(): FrameRecord
     {
-        $values = StateValues::of($this->state);
+        $values = StatePropertyAccess::of($this->state);
 
         return new FrameRecord(
             $this->id,

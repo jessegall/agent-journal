@@ -6,7 +6,7 @@ namespace App\States\Pipes;
 
 use App\Bus\Contracts\Pipe;
 use App\States\Exceptions\StateValuesRefused;
-use App\States\StateLoading\StateValues;
+use App\States\StateLoading\StatePropertyAccess;
 use App\States\Support\StateLoading\StateArguments;
 
 /**
@@ -21,8 +21,8 @@ final readonly class ConvertPropertyValues implements Pipe
     {
         $given = [];
 
-        foreach (StateValues::dataProperties($arguments->type->stateClass) as $property) {
-            $name = StateValues::storedNameOf($property);
+        foreach (StatePropertyAccess::dataProperties($arguments->type->stateClass) as $property) {
+            $name = StatePropertyAccess::storedNameOf($property);
 
             if (array_key_exists($name, $arguments->values)) {
                 $given[$property->name()] = $arguments->castValue($name, $property->type()->get());

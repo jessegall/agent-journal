@@ -19,7 +19,10 @@ final class PendingFactWriter
      */
     private array $written = [];
 
-    public function __construct(private readonly DurableSubscribers $subscribers, private readonly FactCodecs $codecs) {}
+    public function __construct(
+        private readonly DurableSubscribers $subscribers,
+        private readonly FactCodecRegistry $codecs,
+    ) {}
 
     public function record(Event $event): void
     {

@@ -15,8 +15,8 @@ use App\Actors\Contracts\ActorInboxQuery as ActorInboxResolverContract;
 use App\Actors\Contracts\ActorTypes;
 use App\Actors\Contracts\DefaultInboxProvisioner as DefaultInboxProvisionerContract;
 use App\Actors\DefaultInboxProvisioner;
-use App\Agents\AgentNotices;
-use App\Agents\Contracts\AgentNotices as AgentNoticesContract;
+use App\Agents\AgentNoticeSender;
+use App\Agents\Contracts\AgentNoticeSender as AgentNoticesContract;
 use App\Agents\Enums\AccessType;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentDestinationQuery as AssignmentDestinationResolverContract;
@@ -28,7 +28,7 @@ use App\Console\Commands\InstallInboxesCommand;
 use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
 use App\Inboxes\Contracts\InboxMemberRoutes;
 use App\Inboxes\Contracts\InboxRepository as InboxRepositoryContract;
-use App\Inboxes\InboxAssignees;
+use App\Inboxes\InboxAssigneeProvider;
 use App\Inboxes\InboxDestinationProvider;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Repositories\InboxRepository;
@@ -67,7 +67,7 @@ final class CommunicationServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->bind(AgentNoticesContract::class, AgentNotices::class);
+        $this->app->bind(AgentNoticesContract::class, AgentNoticeSender::class);
         $this->app->bind(NotificationDeliveryContract::class, NotificationDelivery::class);
         $this->bindInboxAccess();
         $this->bindDestinationsAndNotifications();
@@ -98,7 +98,7 @@ final class CommunicationServiceProvider extends ServiceProvider
         $this->commands([InstallInboxesCommand::class]);
         $this->registerDestinations($destinations, $actorTypes);
 
-        $assignments->registerAssignees(new AssigneeDefinition(Inbox::ASSIGNEE_TYPE, InboxAssignees::class));
+        $assignments->registerAssignees(new AssigneeDefinition(Inbox::ASSIGNEE_TYPE, InboxAssigneeProvider::class));
 
         $this->callAfterResolving(Schedule::class, $this->scheduleNotificationMaintenance(...));
 

@@ -10,7 +10,7 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Agents\VisibleAgentsResolver;
 use App\Resolvers\Skills\SkillRecipientResolver;
-use App\Skills\Conditions\Everyone;
+use App\Skills\Conditions\EveryoneSkillCondition;
 use App\Skills\Data\SkillAgentSelection;
 use App\Skills\Data\SkillRecipient;
 use App\Skills\Dtos\ExcludedSkill;
@@ -44,7 +44,7 @@ final readonly class SkillPreview
 
         return [
             'key' => $skill->key->key,
-            'audience' => $skill->condition instanceof Everyone
+            'audience' => $skill->condition instanceof EveryoneSkillCondition
                 ? 'everyone in the authorized installation scope'
                 : 'agents whose condition matches',
             'condition' => $skill->condition->toArray(),

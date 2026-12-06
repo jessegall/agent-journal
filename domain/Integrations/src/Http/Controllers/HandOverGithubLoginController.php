@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\JournalCommands;
 use App\Http\Responses\PlainTextResponse;
 use Domain\Integrations\Commands\HandOverGithubLogin\HandOverGithubLoginCommand;
@@ -24,7 +24,7 @@ final readonly class HandOverGithubLoginController
 {
     public function __construct(private GithubCredentialService $githubCredentials) {}
 
-    #[Dispatches(HandOverGithubLoginCommand::class)]
+    #[DispatchesCommand(HandOverGithubLoginCommand::class)]
     public function __invoke(
         HandOverGithubLoginRequest $request,
         HandoverCodeDigestResolver $codeDigest,

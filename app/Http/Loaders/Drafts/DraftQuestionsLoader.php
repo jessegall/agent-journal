@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Loaders\Drafts;
 
 use App\Http\Drafts\Data\DraftQuestionsInput;
-use App\Http\Navigation\Support\DraftBuilders;
+use App\Http\Navigation\Support\DraftBuilderRegistry;
 use App\Messages\Data\DraftQuestionsData;
 
 /**
@@ -13,7 +13,7 @@ use App\Messages\Data\DraftQuestionsData;
  */
 final readonly class DraftQuestionsLoader
 {
-    public function __construct(private DraftBuilders $builders) {}
+    public function __construct(private DraftBuilderRegistry $builders) {}
 
     public function __invoke(DraftQuestionsInput $input): DraftQuestionsData
     {

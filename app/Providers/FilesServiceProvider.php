@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Support\Bootstrap\Psr4ClassNames;
-use App\Support\Files\Contracts\Files as FilesContract;
-use App\Support\Files\Files;
+use App\Support\Files\Contracts\FileService as FilesContract;
+use App\Support\Files\FileService;
 use App\Support\ProjectCode;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Core's file funnel: one Files for the life of the application, shared by the boot and every request, so they
+ * Core's file funnel: one FileService for the life of the application, shared by the boot and every request, so they
  * share one content cache and one read flag.
  */
 final class FilesServiceProvider extends ServiceProvider
@@ -27,7 +27,7 @@ final class FilesServiceProvider extends ServiceProvider
             fn (Application $app) => $this->projectCode($app),
         );
 
-        $this->app->singleton(FilesContract::class, Files::class);
+        $this->app->singleton(FilesContract::class, FileService::class);
     }
 
     private function projectCode(Application $app): ProjectCode

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\MessageWriteTool;
@@ -18,7 +18,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('questions_read')]
-#[Dispatches(ReadQuestionCommand::class)]
+#[DispatchesCommand(ReadQuestionCommand::class)]
 #[Description('Read a question you asked or were asked, with its answer once it has one.')]
 final class QuestionReadTool extends MessageWriteTool
 {

@@ -73,7 +73,7 @@ return [
         'role' => EventRole::Projection,
         'migrated' => false,
         'builders' => [
-            'app/Http/ProtectedViews.php',
+            'app/Http/ProtectedViewInvalidator.php',
         ],
     ],
     RunningCommandChanged::class => [

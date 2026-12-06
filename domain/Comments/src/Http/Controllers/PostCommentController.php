@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http\Controllers;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponses;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
@@ -24,8 +24,8 @@ final readonly class PostCommentController
      */
     public const string POSTED_COMMENT = 'postedCommentId';
 
-    #[Dispatches(PostCommentCommand::class)]
-    #[Dispatches(PostTextCommentCommand::class)]
+    #[DispatchesCommand(PostCommentCommand::class)]
+    #[DispatchesCommand(PostTextCommentCommand::class)]
     public function __invoke(
         PostCommentRequest $request,
         CommandBus $commands,

@@ -23,7 +23,7 @@ final readonly class ProblemScan
     private const int CHUNK_LIMIT = 100;
 
     public function __construct(
-        private InstallationProblems $installation,
+        private InstallationProblemScanner $installation,
         private ProblemScanContexts $contexts,
         private JournalCommands $commands,
         private ExceptionHandler $exceptions,

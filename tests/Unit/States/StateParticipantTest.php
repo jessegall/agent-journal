@@ -8,7 +8,7 @@ use App\Agents\Inputs\AgentNarrated;
 use App\Agents\Inputs\StopFailed;
 use App\States\Behaviors\Behaviour;
 use App\States\Data\StackTarget;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\Declarations\StateMethods;
 use App\States\RootState;
 use App\States\StartPayloads\SessionStart;
@@ -23,8 +23,8 @@ final class StateParticipantTest extends TestCase
         $behaviour = new class extends Behaviour {};
         $hook = new HookIdentity('agent', 'session', 'hook', 'digest');
 
-        self::assertEquals(Decision::delegate(), $behaviour->onAgentNarrated(new AgentNarrated($hook, 'A line')));
-        self::assertEquals(Decision::delegate(), $behaviour->onStopFailed(new StopFailed($hook, 'A failure')));
+        self::assertEquals(StateReplyDecision::delegate(), $behaviour->onAgentNarrated(new AgentNarrated($hook, 'A line')));
+        self::assertEquals(StateReplyDecision::delegate(), $behaviour->onStopFailed(new StopFailed($hook, 'A failure')));
     }
 
     public function test_only_overridden_hooks_are_selected_for_the_root(): void

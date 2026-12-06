@@ -11,7 +11,7 @@ use App\Drivers\AgentImageService;
 use App\Drivers\Claude\ClaudeDriver;
 use App\Drivers\Claude\ClaudeSignIn;
 use App\Drivers\Contracts\ContainerSignIn;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
@@ -41,7 +41,7 @@ final class ClaudeSignInTest extends DockerTestCase
 
     protected function tearDown(): void
     {
-        $this->app->make(Files::class)->deleteFolder($this->replies->parent(), Depth::levels(2));
+        $this->app->make(FileService::class)->deleteFolder($this->replies->parent(), Depth::levels(2));
 
         parent::tearDown();
     }
@@ -49,7 +49,7 @@ final class ClaudeSignInTest extends DockerTestCase
     #[Test]
     public function the_pasted_code_reaches_the_login_and_the_login_ends(): void
     {
-        $files = $this->app->make(Files::class);
+        $files = $this->app->make(FileService::class);
         $this->replies = FilePath::in(RootFolder::Accounts, 'sign-ins/test-'.Str::lower(Str::random(8)).'/answer');
         $files->makeFolder($this->replies, Permissions::Shared);
 

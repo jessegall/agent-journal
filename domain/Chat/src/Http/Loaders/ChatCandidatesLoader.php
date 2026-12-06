@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Loaders;
 
 use App\Access\Models\User;
 use App\Actors\ActorReference;
-use App\Actors\Contracts\ActorLabels;
+use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Models\InboxMember;
 use Domain\Chat\Data\ChatCandidatesData;
@@ -24,7 +24,7 @@ final readonly class ChatCandidatesLoader
     public function __construct(
         private ChatCatalogue $chats,
         private InboxEligibility $eligibility,
-        private ActorLabels $labels,
+        private ActorBatchLabelProvider $labels,
     ) {}
 
     public function __invoke(ChatInput $input): ChatCandidatesData

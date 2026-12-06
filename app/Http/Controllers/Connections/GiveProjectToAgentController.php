@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Connections;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Connections\GiveProjectToAgentRequest;
 use App\Http\Responses\PageActionResponses;
@@ -16,7 +16,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class GiveProjectToAgentController
 {
-    #[Dispatches(GiveProjectToAgentCommand::class)]
+    #[DispatchesCommand(GiveProjectToAgentCommand::class)]
     public function __invoke(
         string $project,
         string $agent,

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Unit\Skills;
 
-use App\Skills\Conditions\Everyone;
+use App\Skills\Conditions\EveryoneSkillCondition;
 use Domain\Chat\Support\Skills\ChatSkill;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\Assertions\AssertsShippedSkillFiles;
@@ -28,6 +28,6 @@ final class ChatSkillFileTest extends TestCase
 
     public function test_every_agent_is_handed_it(): void
     {
-        $this->assertInstanceOf(Everyone::class, new ChatSkill()->condition());
+        $this->assertInstanceOf(EveryoneSkillCondition::class, new ChatSkill()->condition());
     }
 }

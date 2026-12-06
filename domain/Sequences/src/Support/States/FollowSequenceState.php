@@ -15,7 +15,7 @@ use App\States\Contracts\Work\InstructingState;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Contracts\Work\WaitingState;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\References\SubjectReference;
 use App\Support\Data\RecordIdentity;
 use Domain\Sequences\Contracts\SequenceRunEvent;
@@ -85,9 +85,9 @@ final class FollowSequenceState extends AgentState implements DurableState, Fini
 
     // ----------[ Hooks ]----------
 
-    public function onStopRequested(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): StateReplyDecision
     {
-        return Decision::deny($this->stepText());
+        return StateReplyDecision::deny($this->stepText());
     }
 
     // ----------[ Events ]----------

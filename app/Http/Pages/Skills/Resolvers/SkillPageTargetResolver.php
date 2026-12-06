@@ -6,7 +6,7 @@ namespace App\Http\Pages\Skills\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Skills\SkillsRequest;
-use App\Http\View\Skills\SkillItems;
+use App\Http\View\Skills\SkillItemBuilder;
 use App\Http\View\Skills\SkillPageTargetData;
 use App\Http\View\Skills\SkillProfileAccess;
 use App\Profiles\Models\Profile;
@@ -30,7 +30,7 @@ final class SkillPageTargetResolver extends PageDataResolver
     public function __construct(
         private readonly SkillsRequest $request,
         private readonly SkillRepository $catalogue,
-        private readonly SkillItems $records,
+        private readonly SkillItemBuilder $records,
     ) {}
 
     protected function resolveValue(): SkillPageTargetData
@@ -60,7 +60,7 @@ final class SkillPageTargetResolver extends PageDataResolver
 
                 return new SkillProfileAccess($resource->key, $resource->label, $access);
             },
-            Profile::findListed(SkillItems::PROFILES),
+            Profile::findListed(SkillItemBuilder::PROFILES),
         );
     }
 }

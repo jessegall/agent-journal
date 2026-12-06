@@ -18,7 +18,7 @@ use App\Skills\Navigation\Exceptions\LinkLeavesRootFolder;
 use App\Skills\Navigation\Exceptions\LinkLoop;
 use App\Skills\Support\Reads\Contracts\MarkdownExcerptReader;
 use App\Skills\Support\Reads\Data\MarkdownExcerpt;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Exceptions\FileMissing;
 use App\Support\Files\Exceptions\FileUnreadable;
 use App\Support\MarkdownText;
@@ -31,7 +31,7 @@ use Illuminate\Support\Str;
  */
 final readonly class FileMarkdownExcerptReader implements MarkdownExcerptReader
 {
-    public function __construct(private Files $files) {}
+    public function __construct(private FileService $files) {}
 
     /**
      * The part's Markdown: the whole body without its front matter, or the subtree under its heading path without

@@ -10,8 +10,8 @@ use App\Bus\Results\AfterCommit;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
 use App\States\Decisions\ContextLine;
-use App\States\Decisions\Decision;
 use App\States\Decisions\MessageLine;
+use App\States\Decisions\StateReplyDecision;
 use PHPStan\Analyser\Scope;
 use PHPStan\Type\ObjectType;
 use PHPStan\Type\Type;
@@ -26,7 +26,7 @@ final class HandlerReplyPieces
         Event::class,
         AfterCommit::class,
         AgentState::class,
-        Decision::class,
+        StateReplyDecision::class,
         ContextLine::class,
         MessageLine::class,
     ];

@@ -6,7 +6,7 @@ namespace Tests\Machinery\Drafts;
 
 use App\Http\Drafts\Data\DraftQuestionsInput;
 use App\Http\Loaders\Drafts\DraftQuestionsLoader;
-use App\Http\Navigation\Support\DraftBuilders;
+use App\Http\Navigation\Support\DraftBuilderRegistry;
 use App\Messages\Data\DraftQuestionsData;
 use App\Support\Exceptions\DraftBuilderMissing;
 use Tests\Fixtures\ClientDeclarations\StubDraftBuilder;
@@ -24,7 +24,7 @@ final class DraftQuestionsLoaderTest extends TestCase
 
     public function test_the_builders_questions_are_its_reply(): void
     {
-        $this->app->make(DraftBuilders::class)->register('note', StubDraftBuilder::class);
+        $this->app->make(DraftBuilderRegistry::class)->register('note', StubDraftBuilder::class);
 
         $reply = $this->read('note');
 

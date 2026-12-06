@@ -11,7 +11,7 @@ use App\States\Contracts\Events\Event;
 use App\States\AgentState;
 use App\States\Decisions\ContextLine;
 use App\States\Decisions\MessageLine;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\Data\StackTarget;
 use Closure;
 
@@ -34,7 +34,7 @@ final class MockOrigin implements ResultOrigin
     public array $allowed = [];
 
     /**
-     * @var list<Decision|ContextLine|MessageLine>
+     * @var list<StateReplyDecision|ContextLine|MessageLine>
      */
     public array $controls = [];
 
@@ -72,7 +72,7 @@ final class MockOrigin implements ResultOrigin
         return new StackTarget('agent', 'session');
     }
 
-    public function recordControl(Decision|ContextLine|MessageLine $control): void
+    public function recordControl(StateReplyDecision|ContextLine|MessageLine $control): void
     {
         $this->controls[] = $control;
     }

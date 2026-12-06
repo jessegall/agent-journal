@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Ui;
 
-use App\Http\Navigation\Support\DraftBuilders;
+use App\Http\Navigation\Support\DraftBuilderRegistry;
 use App\Support\Exceptions\DraftBuilderMissing;
 use App\Support\Exceptions\DraftBuilderRepeated;
 use Tests\Fixtures\ClientDeclarations\StubDraftBuilder;
@@ -17,7 +17,7 @@ final class DraftBuilderRegistryTest extends TestCase
 {
     public function test_with_no_builder_registered_no_noun_offers_guided_creation(): void
     {
-        $builders = new DraftBuilders($this->app);
+        $builders = new DraftBuilderRegistry($this->app);
 
         $this->assertFalse($builders->offersGuided('task'));
         $this->assertThrows(fn () => $builders->builderFor('task'), DraftBuilderMissing::class);
@@ -26,7 +26,7 @@ final class DraftBuilderRegistryTest extends TestCase
     public function test_a_registered_builder_drafts_from_replies_and_a_noun_takes_only_one(): void
     {
         $title = 'Ship it';
-        $builders = new DraftBuilders($this->app);
+        $builders = new DraftBuilderRegistry($this->app);
         $builders->register('task', StubDraftBuilder::class);
 
         $draft = $builders->builderFor('task')->draft([$title, 'Soon', 'Yes']);

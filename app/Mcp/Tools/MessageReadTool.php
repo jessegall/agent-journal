@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
 use App\Mcp\Support\ToolArguments;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
@@ -17,7 +17,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('messages_read')]
-#[Dispatches(ReadMessageCommand::class)]
+#[DispatchesCommand(ReadMessageCommand::class)]
 #[Description('Read one message of an inbox you are attached to; reading it is what lets you answer it.')]
 final class MessageReadTool extends MessageWriteTool
 {

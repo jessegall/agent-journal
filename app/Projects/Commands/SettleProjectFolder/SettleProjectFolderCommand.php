@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\SettleProjectFolder;
 
-use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Projects\Data\ProjectFolderReceiptData;
@@ -16,7 +16,7 @@ use App\Projects\Data\ProjectFolderReceiptData;
  *
  * @extends Command<null>
  */
-#[Entry(CommandEntry::DriverWorker)]
+#[CommandEntryAttribute(CommandEntry::DriverWorker)]
 final readonly class SettleProjectFolderCommand extends Command
 {
     public function __construct(public ProjectFolderReceiptData $receipt) {}

@@ -8,7 +8,7 @@ use App\Bus\Contracts\Command;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\DurableState;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\Data\AgentText;
 use Generator;
@@ -47,9 +47,9 @@ final class WriteNoteState extends AgentState implements DurableState
         return [new WatchesRemovedNotes($this)];
     }
 
-    public function onStopRequested(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): StateReplyDecision
     {
-        return Decision::deny(AgentText::of('tests.said', ['text' => 'Finish the note first.']));
+        return StateReplyDecision::deny(AgentText::of('tests.said', ['text' => 'Finish the note first.']));
     }
 
     /**

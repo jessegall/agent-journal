@@ -7,7 +7,7 @@ namespace App\Http;
 use App\Http\Data\InstallationUpdateData;
 use App\Http\Data\InstallationUpdateNoticeData;
 use App\Http\Exceptions\InstallationUpdateInvalid;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Container\Attributes\Config;
@@ -25,7 +25,7 @@ use ValueError;
 final readonly class InstallationUpdates
 {
     public function __construct(
-        private Files $files,
+        private FileService $files,
         #[Config('journal.installation.update')]
         private string $update,
     ) {}

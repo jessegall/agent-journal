@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\HandOverGithubLogin;
 
-use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use Domain\Integrations\Dtos\VerifiedCredential;
@@ -16,7 +16,7 @@ use Domain\Integrations\Dtos\VerifiedCredential;
  *
  * @extends Command<string>
  */
-#[Entry(CommandEntry::GithubHandover)]
+#[CommandEntryAttribute(CommandEntry::GithubHandover)]
 final readonly class HandOverGithubLoginCommand extends Command
 {
     public function __construct(public string $codeDigest, public VerifiedCredential $credential) {}

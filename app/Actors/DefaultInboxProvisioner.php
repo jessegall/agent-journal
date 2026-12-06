@@ -8,7 +8,7 @@ use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\DefaultInboxHolder;
 use App\Actors\Contracts\DefaultInboxProvisioner as DefaultInboxProvisionerContract;
 use App\Inboxes\Dtos\InboxMembers;
-use App\Inboxes\InboxAddresses;
+use App\Inboxes\InboxMembershipService;
 
 /**
  * Gives every newly admitted actor an ordinary inbox of its own, which the actor names as its default, in the caller's
@@ -16,7 +16,7 @@ use App\Inboxes\InboxAddresses;
  */
 final readonly class DefaultInboxProvisioner implements DefaultInboxProvisionerContract
 {
-    public function __construct(private InboxAddresses $addresses) {}
+    public function __construct(private InboxMembershipService $addresses) {}
 
     public function provision(Actor&DefaultInboxHolder $actor, string $label): void
     {

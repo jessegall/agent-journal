@@ -7,7 +7,7 @@ namespace App\Assignments\Commands\AssignRecord;
 use App\Agents\Enums\AccessType;
 use App\Assignments\Policies\AssignmentPolicy;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\Effect;
+use App\Bus\Attributes\CommandEffectAttribute;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command;
@@ -24,7 +24,7 @@ use App\Support\Data\RecordIdentity;
  */
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Effect(CommandEffectType::AssignmentChange)]
+#[CommandEffectAttribute(CommandEffectType::AssignmentChange)]
 #[Authorize(AssignmentPolicy::class, AccessType::Create)]
 final readonly class AssignRecordCommand extends Command
 {

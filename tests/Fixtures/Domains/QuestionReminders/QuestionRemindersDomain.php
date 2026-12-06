@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandProvider;
 use App\Domains\Concerns\HasStates;
 use App\Records\Contracts\StateProvider;
 use App\Domains\Domain;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use Tests\Fixtures\Domains\QuestionReminders\Commands\SendQuestionReminder\SendQuestionReminderCommand;
 use Tests\Fixtures\Domains\QuestionReminders\States\AwaitReplyState;
 
@@ -30,9 +30,9 @@ final class QuestionRemindersDomain extends Domain implements CommandProvider, S
         return [];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()->build();
+        return NamespaceExports::make()->build();
     }
 
     public function states(): array

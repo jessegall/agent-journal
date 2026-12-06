@@ -7,7 +7,7 @@ namespace App\Support;
 use App\Bus\Contracts\Events\FactStaging;
 use App\Bus\DurableSubscribers;
 use App\Bus\EventUnit;
-use App\Bus\FactCodecs;
+use App\Bus\FactCodecRegistry;
 use App\Bus\PendingFactWriter;
 use App\Bus\Results\ResultWork;
 use App\Support\Exceptions\OverlappingTransactionOwner;
@@ -38,7 +38,7 @@ final class ActiveEventUnits
     public function __construct(
         private readonly FactStaging $staging,
         private readonly DurableSubscribers $subscribers,
-        private readonly FactCodecs $codecs,
+        private readonly FactCodecRegistry $codecs,
     ) {}
 
     /**

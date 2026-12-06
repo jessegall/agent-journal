@@ -14,8 +14,8 @@ use App\States\Concerns\NamesReplyMethod;
 use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
-use App\States\Decisions\Decision;
 use App\States\Decisions\MessageLine;
+use App\States\Decisions\StateReplyDecision;
 use Closure;
 
 /**
@@ -54,7 +54,7 @@ final readonly class MomentReplyOrigin implements ResultOrigin
         return $this->target;
     }
 
-    public function recordControl(Decision|ContextLine|MessageLine $control): void
+    public function recordControl(StateReplyDecision|ContextLine|MessageLine $control): void
     {
         throw HandlerResultRefused::at($this->method(), $control, 'a lifecycle moment answers no hook');
     }

@@ -23,7 +23,7 @@ use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\Contracts\Work\WaitingState;
 use App\States\Decisions\ContextLine;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\ClassifyStart;
 use App\States\StartPayloads\ReaderStart;
@@ -105,7 +105,7 @@ final class ClassifyShellCommandState extends AgentState implements FinishingSta
     // ----------[ Hooks ]----------
 
     /**
-     * @return Generator<int, ContextLine|Decision>
+     * @return Generator<int, ContextLine|StateReplyDecision>
      */
     public function onToolFinished(ToolFinished $input): Generator
     {
@@ -117,11 +117,11 @@ final class ClassifyShellCommandState extends AgentState implements FinishingSta
             yield new ContextLine($this->classifyText());
         }
 
-        yield Decision::delegate();
+        yield StateReplyDecision::delegate();
     }
 
     /**
-     * @return Generator<int, ContextLine|Decision>
+     * @return Generator<int, ContextLine|StateReplyDecision>
      */
     public function onPromptSubmitted(PromptSubmitted $input): Generator
     {
@@ -131,7 +131,7 @@ final class ClassifyShellCommandState extends AgentState implements FinishingSta
             yield new ContextLine($this->classifyText());
         }
 
-        yield Decision::delegate();
+        yield StateReplyDecision::delegate();
     }
 
     // ----------[ Events ]----------

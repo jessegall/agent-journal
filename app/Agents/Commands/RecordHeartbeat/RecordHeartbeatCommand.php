@@ -7,7 +7,7 @@ namespace App\Agents\Commands\RecordHeartbeat;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\Effect;
+use App\Bus\Attributes\CommandEffectAttribute;
 use App\Bus\Command;
 use App\States\Engine\Enums\CommandEffectType;
 
@@ -16,7 +16,7 @@ use App\States\Engine\Enums\CommandEffectType;
  *
  * @extends Command<null>
  */
-#[Effect(CommandEffectType::Recovery)]
+#[CommandEffectAttribute(CommandEffectType::Recovery)]
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
 final readonly class RecordHeartbeatCommand extends Command
 {

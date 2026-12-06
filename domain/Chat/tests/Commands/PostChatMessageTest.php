@@ -9,7 +9,7 @@ use App\Messages\Models\Message;
 use App\Messages\Models\Upload;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
-use App\Support\Files\Files;
+use App\Support\Files\FileService;
 use Domain\Chat\Commands\PostChatMessage\PostChatMessageCommand;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
@@ -33,7 +33,7 @@ final class PostChatMessageTest extends TestCase
     public function test_the_message_is_sent_carrying_each_attached_file(): void
     {
         $inbox = $this->journal->owner()->inboxCalled('Owner');
-        $files = $this->app->make(Files::class);
+        $files = $this->app->make(FileService::class);
 
         $messageId = $this->journal->actAs('Owner')->run(new PostChatMessageCommand(
             $inbox->id,
@@ -62,7 +62,7 @@ final class PostChatMessageTest extends TestCase
         $this->assertSame(0, Upload::query()->acrossActors()->count());
     }
 
-    private function incomingFile(Files $files, string $name): IncomingFile
+    private function incomingFile(FileService $files, string $name): IncomingFile
     {
         $temporary = FilePath::in(RootFolder::Temporary, 'journal-upload-'.bin2hex(random_bytes(6)));
         $files->write($temporary, self::BYTES);

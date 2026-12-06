@@ -7,7 +7,7 @@ namespace Domain\Documents\Mcp\Tools;
 use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Contracts\TextFieldPager as TextFieldPagerContract;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\Continuation;
+use App\Mcp\Support\McpReadContinuation;
 use App\Mcp\Support\ToolArguments;
 use Domain\Documents\Contracts\Drafts\DraftReader;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -60,10 +60,10 @@ final class ReadRetainedDraftTool extends PublicationReadTool
     /**
      * @param  array{body: string, reason: string}  $text
      */
-    private function position(string|null $cursor, string $id, array $text): Continuation
+    private function position(string|null $cursor, string $id, array $text): McpReadContinuation
     {
         if ($cursor === null) {
-            return $this->fields->start(new Continuation($this->name(), $id, [], 1), $text);
+            return $this->fields->start(new McpReadContinuation($this->name(), $id, [], 1), $text);
         }
 
         return $this->continuations->open($cursor, $this->name(), $id);

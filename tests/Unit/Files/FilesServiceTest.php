@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Files;
 
-use App\Support\Files\Contracts\Files as FilesContract;
+use App\Support\Files\Contracts\FileService as FilesContract;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Exceptions\RootFolderUnavailable;
-use App\Support\Files\Files;
+use App\Support\Files\FileService;
 use App\Support\ProjectCode;
 use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\TestCase;
 
 /**
- * The application holds one Files, shared by every class that asks for it; a test points a root folder at
+ * The application holds one FileService, shared by every class that asks for it; a test points a root folder at
  * a folder of its own, and a root folder without a folder on the host fails only when it is used.
  */
 final class FilesServiceTest extends TestCase
@@ -25,7 +25,7 @@ final class FilesServiceTest extends TestCase
     {
         $files = $this->app->make(FilesContract::class);
 
-        $this->assertInstanceOf(Files::class, $files);
+        $this->assertInstanceOf(FileService::class, $files);
         $this->assertSame($files, $this->app->make(FilesContract::class));
     }
 

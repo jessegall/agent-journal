@@ -77,7 +77,7 @@ final readonly class DeclaredSearch
 
         if ($page->hasMore()) {
             $next[] = new NextAction(self::TOOL, ['continuation' => $this->continuations->issue(
-                new Continuation(self::TOOL, self::DISCOVERY_SELECTOR, [
+                new McpReadContinuation(self::TOOL, self::DISCOVERY_SELECTOR, [
                     'prefix' => $prefix,
                     'limit' => $limit,
                     'after' => $page->nextAfter,

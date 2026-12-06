@@ -12,7 +12,7 @@ use App\States\Declarations\StateMethods;
 use App\States\StateCatalog\StateTypeRegistry;
 use App\States\StateListenerDeclarations;
 use App\States\StateLoading\RegisteredStateType;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use Domain\Plans\PlansDomain;
 use Tests\Fixtures\Hooks\Declarations\OwnerlessState;
@@ -40,7 +40,7 @@ final class StateListenerOwnerTest extends TestCase
         $this->expectExceptionMessage(OwnerlessState::class.'@onPlanProgressChanged');
 
         $reflectors = new CatalogueReflectorFactory();
-        $behaviours = new BehaviourTypes($reflectors, $this->app->make(Files::class));
+        $behaviours = new BehaviourTypes($reflectors, $this->app->make(FileService::class));
         new StateListenerDeclarations($ownership, $reflectors, $behaviours)->declarations($types, new StateMethods());
     }
 }

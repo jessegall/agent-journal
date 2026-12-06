@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http;
 
 use App\Http\Contracts\InstalledVersion as InstalledVersionContract;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Contracts\Cache\Repository as Cache;
@@ -28,7 +28,7 @@ final readonly class InstalledVersion implements InstalledVersionContract
     private const int CHECKOUT_SECONDS = 60;
 
     public function __construct(
-        private Files $files,
+        private FileService $files,
         private ProcessFactory $process,
         private Cache $cache,
     ) {}

@@ -25,7 +25,7 @@ final readonly class McpOperationReader
 
     public function __construct(
         private OperationRepository $operations,
-        private ContinuationCodec $continuations,
+        private McpReadContinuationCodec $continuations,
         private ResultBudget $budget,
     ) {}
 
@@ -123,7 +123,7 @@ final readonly class McpOperationReader
         return [new NextAction(self::TOOL, [
             'request_key' => $operation->requestKey,
             'continuation' => $this->continuations->issue(
-                new Continuation(self::TOOL, $operation->requestKey, [], $next),
+                new McpReadContinuation(self::TOOL, $operation->requestKey, [], $next),
             ),
         ])];
     }

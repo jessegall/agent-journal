@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Skills\Shipped;
 
 use App\Profiles\Data\ProfileBase;
-use App\Skills\Conditions\Conditions;
+use App\Skills\Conditions\SkillConditionFactory;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Dtos\SkillSections;
@@ -29,7 +29,7 @@ final class ScriptEditorSkill implements Skill
 
     public function condition(): SkillCondition
     {
-        return Conditions::profileBases(ProfileBase::scriptEditor());
+        return SkillConditionFactory::profileBases(ProfileBase::scriptEditor());
     }
 
     public function sections(): SkillSections

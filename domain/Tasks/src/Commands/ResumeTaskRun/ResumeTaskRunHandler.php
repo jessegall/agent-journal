@@ -15,14 +15,14 @@ use Domain\Tasks\Exceptions\TaskRunStale;
 use Domain\Tasks\Exceptions\TaskRunTaken;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
-use Domain\Tasks\Support\TaskHolders;
+use Domain\Tasks\Support\TaskHolderService;
 use Generator;
 use Illuminate\Contracts\Events\Dispatcher;
 
 final readonly class ResumeTaskRunHandler extends TaskCommandHandler
 {
     public function __construct(
-        private TaskHolders $holders,
+        private TaskHolderService $holders,
         private CallerStackTargets $targets,
         private Dispatcher $events,
     ) {}

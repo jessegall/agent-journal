@@ -12,7 +12,7 @@ use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\RuleRevision;
-use App\Shell\RuleProposals;
+use App\Shell\ShellRuleProposalService;
 
 /**
  * Proposes the declaration an earlier approved revision was approved from, with its examples, so the owner reviews and
@@ -20,7 +20,7 @@ use App\Shell\RuleProposals;
  */
 final readonly class RestoreShellRuleHandler implements CommandHandler
 {
-    public function __construct(private RuleProposals $proposals) {}
+    public function __construct(private ShellRuleProposalService $proposals) {}
 
     /**
      * @throws ClassificationRuleRefused

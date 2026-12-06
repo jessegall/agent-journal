@@ -31,7 +31,7 @@ use App\Scripts\ScriptMomentExecution;
 use App\States\AgentStack;
 use App\States\Contracts\FrameFactory;
 use App\States\Data\StackTarget;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\HookReply;
 use App\Support\Inputs\Data\HookIdentity;
 use Closure;
@@ -147,7 +147,7 @@ final readonly class ScriptTestDriver implements HookResponder
                 }
 
                 $stack = new AgentStack([], $this->frames, $target);
-                $decision = Decision::allow();
+                $decision = StateReplyDecision::allow();
 
                 if ($input instanceof StopRequested && $compiled->handles('STOP')) {
                     $trigger = 'STOP';
@@ -174,7 +174,7 @@ final readonly class ScriptTestDriver implements HookResponder
 
                     if ($stopped) {
                         $reason = AgentText::of('core.scripts.rehearsal_stop', ['reason' => (string) $result->evidence]);
-                        $decision = Decision::deny($reason);
+                        $decision = StateReplyDecision::deny($reason);
                     }
                 }
 

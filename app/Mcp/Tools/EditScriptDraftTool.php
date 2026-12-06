@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
 use App\Mcp\Support\ToolArguments;
 use App\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
@@ -14,7 +14,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 
 #[Name('script_drafts_edit')]
-#[Dispatches(EditScriptDraftCommand::class)]
+#[DispatchesCommand(EditScriptDraftCommand::class)]
 #[Description('Replace the specified UTF-8 byte range in the working script.')]
 final class EditScriptDraftTool extends ScriptTool
 {

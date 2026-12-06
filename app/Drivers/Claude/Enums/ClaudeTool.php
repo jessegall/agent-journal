@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Claude\Enums;
 
 use App\Access\Data\ResourceRequest;
-use App\Access\Dtos\Operation;
+use App\Access\Dtos\AccessOperationDeclaration;
 use App\Agents\Enums\AccessType;
 use App\Drivers\Exceptions\UnsupportedHook;
 use App\Profiles\Enums\ResourceType;
@@ -120,7 +120,7 @@ enum ClaudeTool: string
      * The operation a read, search or web call declares: what it needs where. A shell command and a file edit are
      * judged by their own inputs; the journal's discovery tools and the driver's own task list reach no resource.
      */
-    public function operation(DriverToolInput $input): Operation
+    public function operation(DriverToolInput $input): AccessOperationDeclaration
     {
         [$access, $type, $target] = match ($this) {
             self::Read => [
@@ -156,7 +156,7 @@ enum ClaudeTool: string
 
         $name = sprintf('claude:%s', $this->value);
 
-        return new Operation(
+        return new AccessOperationDeclaration(
             self::SURFACE,
             $name,
             $access,

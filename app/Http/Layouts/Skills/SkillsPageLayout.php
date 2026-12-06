@@ -12,7 +12,7 @@ use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\Skills\SkillShowPage;
 use App\Http\View\Skills\SkillItem;
-use App\Http\View\Skills\SkillItems;
+use App\Http\View\Skills\SkillItemBuilder;
 use App\Http\View\Skills\SkillSearch;
 use App\Skills\Enums\SkillStateFilter;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -39,8 +39,8 @@ abstract class SkillsPageLayout extends ListPageLayout
      * The skills page, with what it reads the skills from.
      */
     public function __construct(
-        #[Hidden, FromContainer(SkillItems::class)]
-        public readonly SkillItems $skills,
+        #[Hidden, FromContainer(SkillItemBuilder::class)]
+        public readonly SkillItemBuilder $skills,
     ) {}
 
     public function component(): string

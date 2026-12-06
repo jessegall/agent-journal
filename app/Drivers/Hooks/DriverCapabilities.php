@@ -9,7 +9,7 @@ use App\Drivers\Exceptions\UnsupportedHook;
 use App\Drivers\Hooks\Contracts\HookResponder;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\States\AgentStack;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\HookReply;
 
 /**
@@ -41,7 +41,7 @@ final readonly class DriverCapabilities implements HookResponder
         }
 
         $agentText = AgentText::of('core.drivers.rewrite_refused', ['line' => $reply->decision->replacementLine()]);
-        $deny = Decision::deny($agentText);
+        $deny = StateReplyDecision::deny($agentText);
 
         return $reply->replacedBy($deny, $stackBefore);
     }

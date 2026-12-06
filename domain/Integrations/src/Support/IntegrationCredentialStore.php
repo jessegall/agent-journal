@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support;
 
 use App\Actors\ActorReference;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
 use App\Support\Files\Enums\RootFolder;
@@ -26,7 +26,7 @@ final readonly class IntegrationCredentialStore
     private const string KEY_ID = 'k2';
 
     public function __construct(
-        private Files $files,
+        private FileService $files,
         #[SensitiveParameter]
         #[Config('journal.integrations.credentials_key')]
         private string|null $credentialsKey,

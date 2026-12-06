@@ -17,7 +17,7 @@ use App\States\Contracts\Work\InstructingState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\Contracts\Work\WaitingState;
 use App\States\Contracts\Work\WorkState;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\References\SubjectReference;
 use App\Support\Data\RecordIdentity;
 use Domain\Tasks\Commands\ClearTaskFocus\ClearTaskFocusCommand;
@@ -106,28 +106,28 @@ final class WorkOnTasksState extends AgentState implements DurableState, Finishi
 
     // ----------[ Hooks ]----------
 
-    public function onStopRequested(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): StateReplyDecision
     {
         $agentId = $input->hook->agentId;
 
         if (! $this->tasks->isAnyHeldBy($agentId)) {
             $this->hasEnded = true;
 
-            return Decision::delegate();
+            return StateReplyDecision::delegate();
         }
 
         $this->tasks = $this->tasks->heldBy($agentId);
 
-        return Decision::deny(AgentText::of('tasks.unfinished', ['task' => $this->tasks->focused()->number]));
+        return StateReplyDecision::deny(AgentText::of('tasks.unfinished', ['task' => $this->tasks->focused()->number]));
     }
 
-    public function onToolFinished(ToolFinished $input): Decision|AgentState
+    public function onToolFinished(ToolFinished $input): StateReplyDecision|AgentState
     {
         $focused = $this->tasks->focused();
         $focused->countToolUse();
 
         if (! $focused->isLogDue()) {
-            return Decision::delegate();
+            return StateReplyDecision::delegate();
         }
 
         $focused->restartLogCount();

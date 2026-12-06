@@ -42,17 +42,17 @@ final class EventUnit
     /**
      * The facts held back from the listener run until their operation ends, by the command depth whose scope holds them.
      *
-     * @var array<int, list<Occurrence>>
+     * @var array<int, list<EventOccurrence>>
      */
     private array $held = [];
 
     /**
-     * @var list<Occurrence>
+     * @var list<EventOccurrence>
      */
     private array $pending = [];
 
     /**
-     * @var list<Occurrence>
+     * @var list<EventOccurrence>
      */
     private array $batch = [];
 
@@ -117,7 +117,7 @@ final class EventUnit
         }
 
         foreach ($this->open->takeRaisedEvents() as $event) {
-            $occurrence = new Occurrence($event, $this->cause, $this->staging?->stage($event));
+            $occurrence = new EventOccurrence($event, $this->cause, $this->staging?->stage($event));
             $this->pendingFacts?->record($event);
 
             if (array_key_exists($this->openDepth, $this->held)) {
@@ -136,7 +136,7 @@ final class EventUnit
     public function stage(Event $event): void
     {
         $this->closeSlot();
-        $this->pending[] = new Occurrence($event, $this->cause, $this->staging?->stage($event));
+        $this->pending[] = new EventOccurrence($event, $this->cause, $this->staging?->stage($event));
         $this->pendingFacts?->record($event);
     }
 
@@ -204,7 +204,7 @@ final class EventUnit
      *
      * @throws EventUnitRefused
      */
-    public function takePending(): Occurrence
+    public function takePending(): EventOccurrence
     {
         return array_shift($this->pending) ?? throw EventUnitRefused::nothingPending();
     }
@@ -214,7 +214,7 @@ final class EventUnit
      *
      * @param  callable(): void  $work
      */
-    public function takeFact(Occurrence $occurrence, callable $work): void
+    public function takeFact(EventOccurrence $occurrence, callable $work): void
     {
         $this->cause = $occurrence->chainWithItself();
 
@@ -259,13 +259,13 @@ final class EventUnit
      */
     public function batch(): array
     {
-        return array_map(fn (Occurrence $occurrence) => $occurrence->event, $this->batch);
+        return array_map(fn (EventOccurrence $occurrence) => $occurrence->event, $this->batch);
     }
 
     /**
      * The taken facts in their order, each with the delivery context staged for it.
      *
-     * @return list<Occurrence>
+     * @return list<EventOccurrence>
      */
     public function stagedBatch(): array
     {

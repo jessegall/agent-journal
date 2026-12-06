@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\CertifyPassedStops;
 
-use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 
@@ -14,7 +14,7 @@ use App\Bus\Enums\CommandEntry;
  *
  * @extends Command<null>
  */
-#[Entry(CommandEntry::EngineCleanup)]
+#[CommandEntryAttribute(CommandEntry::EngineCleanup)]
 final readonly class CertifyPassedStopsCommand extends Command
 {
     /**

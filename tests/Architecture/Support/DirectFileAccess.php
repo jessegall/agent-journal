@@ -26,7 +26,7 @@ final readonly class DirectFileAccess
         'app/Support/Files/ClosedFolders.php',
         'app/Support/ProjectCode.php',
         'app/Support/Files/FileContents.php',
-        'app/Support/Files/Files.php',
+        'app/Support/Files/FileService.php',
         'app/Support/Files/FileWriter.php',
         'app/Support/Files/FolderWalker.php',
         'app/Support/Files/PathConfinement.php',
@@ -150,7 +150,7 @@ final readonly class DirectFileAccess
         $waiting = count($sites) - $exempt;
 
         return <<<TEXT
-        # The direct file access sites outside the Files area: {$waiting} still waiting to move to App\\Support\\Files\\Contracts\\Files,
+        # The direct file access sites outside the Files area: {$waiting} still waiting to move to App\\Support\\Files\\Contracts\\FileService,
         # and {$exempt} exempt. One line per file and form, without line numbers. A task that moves a site removes its own
         # lines here, in the same task; the waiting part only shrinks. An 'exempt' line names a method marked
         # #[OutsideTheRootFolders(RootFolderExemption::...)], for a reason the user settled.

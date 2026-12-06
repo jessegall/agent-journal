@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Http\Requests\Processes\ReviewRequest;
 use App\Http\Responses\Processes\ReviewResponses;
 use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
@@ -15,7 +15,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class ApproveProposalPageController
 {
-    #[Dispatches(ApproveRuleProposalCommand::class)]
+    #[DispatchesCommand(ApproveRuleProposalCommand::class)]
     public function __invoke(ReviewRequest $form, string $proposal, ReviewResponses $review): RedirectResponse
     {
         return $review->run(new ApproveRuleProposalCommand($proposal, $form->toData()->approval()));

@@ -24,7 +24,7 @@ use Domain\Problems\Http\ProblemConsoleRead;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Models\ProblemChange;
 use Domain\Problems\Models\ProblemIgnore;
-use Domain\Problems\Support\InstallationProblems;
+use Domain\Problems\Support\InstallationProblemScanner;
 use Domain\Problems\Tests\TestCase;
 use Illuminate\Http\Request;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -77,9 +77,9 @@ final class ProblemConsoleReadTest extends TestCase
         $errors = $this->read()->console($this->owner, $this->problemViewOf(['problemSeverity' => 'error']));
         $ignored = $this->read()->console($this->owner, $this->problemViewOf(['problemSection' => 'ignored']));
 
-        $this->assertSame([InstallationProblems::sourceOf('web')], array_map(fn ($record) => $record->source, $errors->items));
+        $this->assertSame([InstallationProblemScanner::sourceOf('web')], array_map(fn ($record) => $record->source, $errors->items));
         $this->assertSame(ProblemSection::Ignored, $ignored->section);
-        $this->assertSame([InstallationProblems::sourceOf('reverb')], array_map(fn ($record) => $record->source, $ignored->items));
+        $this->assertSame([InstallationProblemScanner::sourceOf('reverb')], array_map(fn ($record) => $record->source, $ignored->items));
     }
 
     public function test_pages_hold_25_records_newest_first_and_a_cursor_is_bound_to_its_list(): void
@@ -172,7 +172,7 @@ final class ProblemConsoleReadTest extends TestCase
         return Problem::create(new ProblemObservation(
             new ProblemSubject(ProblemType::InstallationService, $service),
             $severity,
-            InstallationProblems::sourceOf($service),
+            InstallationProblemScanner::sourceOf($service),
             $since ?? CarbonImmutable::parse('2026-11-28 14:40:00'),
             "The updater could not bring back {$service} after 5 tries",
             ProblemReason::Stopped,

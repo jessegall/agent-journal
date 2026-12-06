@@ -17,9 +17,9 @@ use Domain\Chat\Enums\ElementType;
 use Domain\Chat\Enums\StateMark;
 use Domain\Chat\Exceptions\ElementMapInvalid;
 use Domain\Chat\Support\Cards\Button;
+use Domain\Chat\Support\Cards\CollapsibleCardSection;
 use Domain\Chat\Support\Cards\ConsoleOutput;
 use Domain\Chat\Support\Cards\CountedProgress;
-use Domain\Chat\Support\Cards\Disclosure;
 use Domain\Chat\Support\Cards\Duration;
 use Domain\Chat\Support\Cards\Group;
 use Domain\Chat\Support\Cards\IndeterminateProgress;
@@ -117,7 +117,7 @@ final class ElementMap
         $this->element(Stack::class, ElementType::Stack);
         $this->element(Inline::class, ElementType::Inline, $alignment);
         $this->element(Group::class, ElementType::Group, $label);
-        $this->element(Disclosure::class, ElementType::Disclosure, $title, $initial);
+        $this->element(CollapsibleCardSection::class, ElementType::Disclosure, $title, $initial);
     }
 
     private function mapStatus(TextField $label): void

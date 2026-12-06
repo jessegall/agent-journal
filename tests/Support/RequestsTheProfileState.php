@@ -12,8 +12,8 @@ use App\Sessions\States\ProfileState;
 use App\States\Contracts\Events\Event as JournalEvent;
 use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
-use App\States\Decisions\Decision;
 use App\States\Decisions\MessageLine;
+use App\States\Decisions\StateReplyDecision;
 use App\States\HookReplyOrigin;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
@@ -67,7 +67,7 @@ trait RequestsTheProfileState
 
     private function typeOf(HookReplyOrigin $reply): ReplyType
     {
-        $type = $reply->decision()->map(fn (Decision $decision) => $decision->replyType())->getOrElse(ReplyType::Delegate);
+        $type = $reply->decision()->map(fn (StateReplyDecision $decision) => $decision->replyType())->getOrElse(ReplyType::Delegate);
 
         return $type === ReplyType::Delegate ? ReplyType::Allow : $type;
     }

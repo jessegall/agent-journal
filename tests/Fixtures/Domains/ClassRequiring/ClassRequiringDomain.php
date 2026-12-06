@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Domains\ClassRequiring;
 
 use App\Domains\Domain;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use Tests\Fixtures\Domains\Tasks\TaskList;
 
 final class ClassRequiringDomain extends Domain
@@ -21,9 +21,9 @@ final class ClassRequiringDomain extends Domain
         return [TaskList::class];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()
+        return NamespaceExports::make()
             ->build();
     }
 }

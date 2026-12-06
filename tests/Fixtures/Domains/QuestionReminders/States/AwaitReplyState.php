@@ -9,7 +9,7 @@ use App\States\Engine\Contracts\Work\TickableState;
 use App\States\Engine\Ticks\TickContext;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
-use App\States\Attributes\Ticks;
+use App\States\Attributes\StateTickGuard;
 use App\States\Engine\Support\Ticks\TickCommands;
 use Tests\Fixtures\Domains\QuestionReminders\Commands\SendQuestionReminder\SendQuestionReminderCommand;
 use Tests\Fixtures\Domains\QuestionReminders\Events\QuestionAnswered;
@@ -19,7 +19,7 @@ use Tests\Fixtures\Domains\QuestionReminders\Events\QuestionAnswered;
  * reminder's handler rechecks the question under its lock, so a second tick or a late answer sends nothing more.
  */
 #[StateType('question_reminders.awaiting', schemaVersion: 1)]
-#[Ticks(guard: AwaitReplyGuard::class)]
+#[StateTickGuard(guard: AwaitReplyGuard::class)]
 final class AwaitReplyState extends AgentState implements TickableState, FinishingState
 {
     public const int REMIND_AFTER_SECONDS = 60;

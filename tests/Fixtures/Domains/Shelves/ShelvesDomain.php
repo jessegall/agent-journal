@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Domains\Shelves;
 
 use App\Domains\Domain;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use Domain\Comments\CommentsDomain;
 
 final class ShelvesDomain extends Domain
@@ -20,9 +20,9 @@ final class ShelvesDomain extends Domain
         return [CommentsDomain::class];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()
+        return NamespaceExports::make()
             ->build();
     }
 }

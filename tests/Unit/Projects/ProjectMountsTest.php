@@ -7,7 +7,7 @@ namespace Tests\Unit\Projects;
 use App\Docker\Dtos\Mount;
 use App\Docker\Enums\MountType;
 use App\Projects\Dtos\ProjectExport;
-use App\Projects\Dtos\ProjectMounts;
+use App\Projects\Dtos\ProjectMountConfiguration;
 use Tests\TestCase;
 
 /**
@@ -20,7 +20,7 @@ final class ProjectMountsTest extends TestCase
     public function test_the_export_is_mounted_at_its_folder_with_its_journal_folder_masked(): void
     {
         $export = new ProjectExport('orchard', '/srv/orchard', '/srv/journal/project-exports/orchard');
-        $mounts = new ProjectMounts('01m7y41pesrb3jvbxmhd5ssfer', $export, '/projects/orchard', isWritable: false);
+        $mounts = new ProjectMountConfiguration('01m7y41pesrb3jvbxmhd5ssfer', $export, '/projects/orchard', isWritable: false);
 
         $this->assertSame('/projects/orchard', $mounts->workingFolder());
         $this->assertEquals(
@@ -53,7 +53,7 @@ final class ProjectMountsTest extends TestCase
     {
         $export = new ProjectExport('orchard', '/srv/orchard', '/srv/journal/project-exports/orchard');
         $checkout = '.journal/worktrees/environment-1/agent-1';
-        $mounts = new ProjectMounts('01m7y41pesrb3jvbxmhd5ssfer', $export, '/projects/orchard', isWritable: true)
+        $mounts = new ProjectMountConfiguration('01m7y41pesrb3jvbxmhd5ssfer', $export, '/projects/orchard', isWritable: true)
             ->inCheckout($checkout);
 
         $this->assertSame('/projects/orchard', $mounts->workingFolder());

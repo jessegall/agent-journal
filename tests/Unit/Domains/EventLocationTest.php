@@ -6,7 +6,7 @@ namespace Tests\Unit\Domains;
 
 use App\Domains\Bootstrap\ExportValidator;
 use App\States\Contracts\Events\Event;
-use App\Support\Exports as ExportList;
+use App\Support\NamespaceExports as ExportList;
 use App\Support\Reflection\Reflector;
 use Tests\Fixtures\ExportedEvents\Api\Events\DraftSaved;
 use Tests\Fixtures\ExportedEvents\Support\ReportPrepared;

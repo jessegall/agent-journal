@@ -6,7 +6,7 @@ namespace App\Mcp\Console;
 
 use App\Agents\Exceptions\FileUnwritable;
 use App\Mcp\Support\ContractSnapshot;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Console\Command;
@@ -15,7 +15,7 @@ use Symfony\Component\Console\Attribute\AsCommand;
 #[AsCommand(name: 'mcp:contract', description: 'Write the published MCP contract snapshot')]
 final class ContractSnapshotCommand extends Command
 {
-    public function handle(ContractSnapshot $snapshot, Files $files): int
+    public function handle(ContractSnapshot $snapshot, FileService $files): int
     {
         try {
             $files->write(FilePath::in(RootFolder::Project, ContractSnapshot::PATH), $snapshot->render());

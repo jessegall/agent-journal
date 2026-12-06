@@ -14,7 +14,7 @@ use App\CorePages;
 use App\Domains\DomainRegistry;
 use App\Http\Contracts\InstalledVersion as InstalledVersionContract;
 use App\Http\Contracts\LivePageProps as LivePagePropsContract;
-use App\Http\Contracts\ProtectedViews as ProtectedViewsContract;
+use App\Http\Contracts\ProtectedViewInvalidator as ProtectedViewsContract;
 use App\Http\InstallationChanges;
 use App\Http\InstallationFaults;
 use App\Http\InstalledVersion;
@@ -23,15 +23,15 @@ use App\Http\Navigation\AddressRoutes;
 use App\Http\Navigation\Contracts\AddressRoutes as AddressRoutesContract;
 use App\Http\Navigation\Contracts\ClientOwnerAvailability as ClientOwnerAvailabilityContract;
 use App\Http\Navigation\Contracts\DeclaredPages as DeclaredPagesContract;
-use App\Http\Navigation\Contracts\DraftBuilders as DraftProducersContract;
-use App\Http\Navigation\Contracts\NavigationRecords as NavigationRecordsContract;
-use App\Http\Navigation\Contracts\RecordMenus as RecordMenusContract;
+use App\Http\Navigation\Contracts\DraftBuilderRegistry as DraftProducersContract;
+use App\Http\Navigation\Contracts\NavigationBuilder as NavigationRecordsContract;
+use App\Http\Navigation\Contracts\RecordMenuBuilder as RecordMenusContract;
 use App\Http\Navigation\DeclaredPages;
 use App\Http\Navigation\Support\ClientOwnerAvailability;
-use App\Http\Navigation\Support\DraftBuilders;
-use App\Http\Navigation\Support\NavigationRecords;
-use App\Http\Navigation\Support\RecordMenus;
-use App\Http\ProtectedViews;
+use App\Http\Navigation\Support\DraftBuilderRegistry;
+use App\Http\Navigation\Support\NavigationBuilder;
+use App\Http\Navigation\Support\RecordMenuBuilder;
+use App\Http\ProtectedViewInvalidator;
 use App\Http\Responses\PageActionResponses;
 use App\Http\Sharing\ShellPropsRegistry;
 use App\Http\Sharing\WebReadProps;
@@ -44,7 +44,7 @@ use App\Settings\Contracts\SettingsAccessPolicy;
 use App\Settings\OwnerSettingsAccess;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\Support\ClientDeclarations;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\PageChangeBroadcastLog;
@@ -253,7 +253,7 @@ final class WebServiceProvider extends ServiceProvider
 
     private function installationFaults(): InstallationFaults
     {
-        $files = $this->app->make(Files::class);
+        $files = $this->app->make(FileService::class);
         $path = FilePath::in(RootFolder::Project, (string) config('journal.installation.faults'));
         $logger = $this->app->make(LoggerInterface::class);
 
@@ -267,7 +267,7 @@ final class WebServiceProvider extends ServiceProvider
         $extensions = $app['config']->get('inertia.pages.extensions');
         $finder = new FileViewFinder($app['files'], $paths, $extensions);
 
-        return new PageComponents($declarations, $finder, $app->make(Files::class), $app->basePath());
+        return new PageComponents($declarations, $finder, $app->make(FileService::class), $app->basePath());
     }
 
     /**
@@ -286,12 +286,12 @@ final class WebServiceProvider extends ServiceProvider
 
     private function bindPageReads(): void
     {
-        $this->app->bind(NavigationRecordsContract::class, NavigationRecords::class);
-        $this->app->bind(RecordMenusContract::class, RecordMenus::class);
-        $this->app->singleton(DraftBuilders::class);
-        $this->app->alias(DraftBuilders::class, DraftProducersContract::class);
+        $this->app->bind(NavigationRecordsContract::class, NavigationBuilder::class);
+        $this->app->bind(RecordMenusContract::class, RecordMenuBuilder::class);
+        $this->app->singleton(DraftBuilderRegistry::class);
+        $this->app->alias(DraftBuilderRegistry::class, DraftProducersContract::class);
         $this->app->bind(InstalledVersionContract::class, InstalledVersion::class);
-        $this->app->bind(ProtectedViewsContract::class, ProtectedViews::class);
+        $this->app->bind(ProtectedViewsContract::class, ProtectedViewInvalidator::class);
         $this->app->bind(LivePagePropsContract::class, LivePageProps::class);
     }
 

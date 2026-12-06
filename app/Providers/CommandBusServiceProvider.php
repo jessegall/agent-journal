@@ -29,7 +29,7 @@ use App\Bus\CurrentTransaction;
 use App\Bus\DispatcherFactStaging;
 use App\Bus\EventUnitCapture;
 use App\Bus\EventUnitLifecycle;
-use App\Bus\FactCodecs;
+use App\Bus\FactCodecRegistry;
 use App\Bus\JournalCommands;
 use App\Bus\LaravelCommandBus;
 use App\Bus\MiddlewareRunner;
@@ -139,7 +139,7 @@ final class CommandBusServiceProvider extends ServiceProvider
         $this->app->bindIf(FactStaging::class, DispatcherFactStaging::class);
         $this->app->singleton(OutsideCommandAllowance::class);
         $this->app->singleton(OuterTransactionOwner::class);
-        $this->app->singleton(FactCodecs::class);
+        $this->app->singleton(FactCodecRegistry::class);
         $this->app->scoped(ActiveEventUnits::class);
         $this->app->bind(RecordCapture::class, EventUnitCapture::class);
         $this->app->bind(CommandFacts::class, EventUnitLifecycle::class);

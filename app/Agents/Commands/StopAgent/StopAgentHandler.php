@@ -8,15 +8,15 @@ use App\Agents\AgentStopService;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
-use App\Sessions\AgentSessions;
-use App\Support\Lifecycle\AgentLocks;
+use App\Sessions\AgentSessionService;
+use App\Support\Lifecycle\AgentLockService;
 
 final readonly class StopAgentHandler implements CommandHandler
 {
     public function __construct(
         private AgentStopService $stops,
-        private AgentLocks $lifecycle,
-        private AgentSessions $sessions,
+        private AgentLockService $lifecycle,
+        private AgentSessionService $sessions,
     ) {}
 
     /**

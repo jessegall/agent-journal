@@ -17,7 +17,7 @@ use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
 use App\Sessions\Enums\StartUnavailableReason;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Database\Eloquent\Builder;
@@ -37,7 +37,7 @@ final readonly class AccountList
 
     private const int ADD_FORM_ACCOUNTS = 100;
 
-    public function __construct(private DriverService $drivers, private Files $files) {}
+    public function __construct(private DriverService $drivers, private FileService $files) {}
 
     /**
      * Every account by label, for the Accounts page to page.

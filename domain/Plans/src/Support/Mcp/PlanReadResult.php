@@ -8,7 +8,7 @@ use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Contracts\TextFieldPager as TextFieldPagerContract;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\Continuation;
+use App\Mcp\Support\McpReadContinuation;
 use App\Mcp\Support\ToolArguments;
 use App\Shell\Enums\ReadView;
 use Domain\Plans\Contracts\PlanRepository;
@@ -43,15 +43,15 @@ final readonly class PlanReadResult
         return $this->readFrom($planId, $position);
     }
 
-    private function first(string $planId, ReadView $view): Continuation
+    private function first(string $planId, ReadView $view): McpReadContinuation
     {
-        return new Continuation(self::TOOL, $planId, ['view' => $view->value, 'phase_offset' => 0], 0);
+        return new McpReadContinuation(self::TOOL, $planId, ['view' => $view->value, 'phase_offset' => 0], 0);
     }
 
     /**
      * @param  array<string, string>  $text
      */
-    private function phases(PlanDetails $plan, Continuation $position, array $text): ToolResult
+    private function phases(PlanDetails $plan, McpReadContinuation $position, array $text): ToolResult
     {
         $phases = $this->shownPhases($position, $plan);
 
@@ -61,7 +61,7 @@ final readonly class PlanReadResult
         $inline = strlen(json_encode($text, JSON_THROW_ON_ERROR)) <= self::INLINE_TEXT_BYTES;
 
         if ($next === null && ! $inline) {
-            $next = $this->fields->start(new Continuation(
+            $next = $this->fields->start(new McpReadContinuation(
                 self::TOOL,
                 $plan->id,
                 ['view' => ReadView::Context->value],
@@ -87,10 +87,10 @@ final readonly class PlanReadResult
 
     private function nextPhases(
         PlanDetails $plan,
-        Continuation $position,
+        McpReadContinuation $position,
         int $phase,
         int $count,
-    ): Continuation|null {
+    ): McpReadContinuation|null {
         $hasMorePhases = $phase < $count;
         $taskOffset = $hasMorePhases ? $position->offset : $plan->nextTaskOffset;
 
@@ -98,7 +98,7 @@ final readonly class PlanReadResult
             return null;
         }
 
-        return new Continuation(
+        return new McpReadContinuation(
             self::TOOL,
             $plan->id,
             [...$position->filters, 'phase_offset' => $hasMorePhases ? $phase : 0],
@@ -171,7 +171,7 @@ final readonly class PlanReadResult
     /**
      * @return list<PhaseDetails>
      */
-    private function shownPhases(Continuation $position, PlanDetails $plan): array
+    private function shownPhases(McpReadContinuation $position, PlanDetails $plan): array
     {
         if ($position->offset === 0) {
             return $plan->phases;
@@ -183,7 +183,7 @@ final readonly class PlanReadResult
     /**
      * @return array{}|array{NextAction}
      */
-    private function nextActions(Continuation|null $next): array
+    private function nextActions(McpReadContinuation|null $next): array
     {
         if ($next === null) {
             return [];
@@ -192,7 +192,7 @@ final readonly class PlanReadResult
         return [$this->continuations->link($next, 'plan_id')];
     }
 
-    private function position(string|null $cursor, string $planId, ToolArguments $arguments): Continuation
+    private function position(string|null $cursor, string $planId, ToolArguments $arguments): McpReadContinuation
     {
         if ($cursor === null) {
             return $this->first($planId, $arguments->enumOr('view', ReadView::Summary));
@@ -201,7 +201,7 @@ final readonly class PlanReadResult
         return $this->continuations->open($cursor, self::TOOL, $planId);
     }
 
-    private function readFrom(string $planId, Continuation $position): ToolResult
+    private function readFrom(string $planId, McpReadContinuation $position): ToolResult
     {
         $view = ReadView::from($position->filters['view']);
         $isTextContinuation = isset($position->filters['text_digest']);

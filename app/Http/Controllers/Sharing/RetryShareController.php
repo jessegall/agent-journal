@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Sharing;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Sharing\ShareActionRequest;
 use App\Http\Responses\PageActionResponses;
@@ -16,7 +16,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class RetryShareController
 {
-    #[Dispatches(RetryShareCommand::class)]
+    #[DispatchesCommand(RetryShareCommand::class)]
     public function __invoke(ShareActionRequest $request, CommandBus $commands, PageActionResponses $responses): RedirectResponse
     {
         $commands->run(new RetryShareCommand($request->shareId(), $request->requestKey()));

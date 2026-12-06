@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponses;
 use Domain\Integrations\Commands\ImportGithubRepository\ImportGithubRepositoryCommand;
@@ -16,7 +16,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class ImportGithubRepositoryController
 {
-    #[Dispatches(ImportGithubRepositoryCommand::class)]
+    #[DispatchesCommand(ImportGithubRepositoryCommand::class)]
     public function __invoke(
         ImportGithubRepositoryRequest $request,
         CommandBus $commands,

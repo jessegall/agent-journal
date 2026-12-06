@@ -6,7 +6,7 @@ namespace Tests\Fixtures\HookResponders;
 
 use App\Agents\Data\AgentText;
 use App\Drivers\Hooks\Contracts\HookResponder;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 
 /**
  * A refusal a trait gives for the responders that use it, which the hook answer test admits.
@@ -15,8 +15,8 @@ use App\States\Decisions\Decision;
  */
 trait RequiresResponder
 {
-    public function refuse(): Decision
+    public function refuse(): StateReplyDecision
     {
-        return Decision::deny(AgentText::of('core.stop.refused', ['conditions' => '']));
+        return StateReplyDecision::deny(AgentText::of('core.stop.refused', ['conditions' => '']));
     }
 }

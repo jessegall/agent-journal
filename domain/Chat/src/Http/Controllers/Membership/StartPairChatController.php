@@ -7,7 +7,7 @@ namespace Domain\Chat\Http\Controllers\Membership;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Data\StartPairInput;
@@ -21,7 +21,7 @@ use Illuminate\Routing\Redirector;
  */
 final readonly class StartPairChatController
 {
-    #[Dispatches(StartChatCommand::class)]
+    #[DispatchesCommand(StartChatCommand::class)]
     public function __invoke(
         StartPairInput $input,
         ChatAgents $agents,

@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Drivers\Hooks;
 
 use App\Agents\Contracts\HookInput;
-use App\Agents\Contracts\RunningTools;
+use App\Agents\Contracts\RunningToolTracker;
 use App\Drivers\Hooks\Contracts\HookResponder;
 use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\Data\StackTarget;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\Inputs\Contracts\HookHandler;
 use App\Support\Inputs\Data\HookIdentity;
 use PhpOption\None;
@@ -75,9 +75,9 @@ final readonly class NativeHookObservation implements HookInput, HookResponder
         return $type->fitsEveryHook();
     }
 
-    public function replyBy(HookHandler $state): Decision
+    public function replyBy(HookHandler $state): StateReplyDecision
     {
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 
     public function leavesAgentIdle(ReplyType $type): bool
@@ -93,5 +93,5 @@ final readonly class NativeHookObservation implements HookInput, HookResponder
         return None::create();
     }
 
-    public function recordTool(RunningTools $tools, StackTarget $target, Decision $decision): void {}
+    public function recordTool(RunningToolTracker $tools, StackTarget $target, StateReplyDecision $decision): void {}
 }

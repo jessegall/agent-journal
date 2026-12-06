@@ -23,7 +23,7 @@ use App\Actors\ActorProviderRegistry;
 use App\Actors\ActorReference;
 use App\Actors\ActorStore;
 use App\Actors\Contracts\ActiveActorCounterRegistry as ActiveActorCounterRegistryContract;
-use App\Actors\Contracts\ActorLabels;
+use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Actors\Contracts\ActorProviderRegistration;
 use App\Actors\Contracts\ActorRepository;
 use App\Actors\Contracts\ActorRunner;
@@ -33,9 +33,9 @@ use App\Actors\Contracts\CurrentActor;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\PresenceWindow;
 use App\Actors\SystemActor;
-use App\Actors\SystemActors;
-use App\Actors\UserPresences;
-use App\Agents\Status\Contracts\UserPresences as UserPresencesContract;
+use App\Actors\SystemActorProvider;
+use App\Actors\UserPresenceCounter;
+use App\Agents\Status\Contracts\UserPresenceCounter as UserPresencesContract;
 use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
 use App\Inboxes\InboxMemberPolicyRegistry;
 use App\Providers\Concerns\LoadsCoreRoutes;
@@ -71,7 +71,7 @@ final class ActorsServiceProvider extends ServiceProvider
         AuthorizerProviderRegistry $authorizers,
         ActorTypes $types,
     ): void {
-        $actors->register(SystemActor::class, SystemActors::class);
+        $actors->register(SystemActor::class, SystemActorProvider::class);
         $actors->registerVisibility(SystemActor::class, JournalVisibility::class);
         $authorizers->register(SystemActor::class, SystemAuthorizerProvider::class);
         $this->app->booted(fn () => $authorizers->requireEveryType($types));
@@ -109,7 +109,7 @@ final class ActorsServiceProvider extends ServiceProvider
         $this->app->bind(ServerClockContract::class, ServerClock::class);
         $this->app->singleton(ActiveActorCounterRegistry::class);
         $this->app->bind(ActiveActorCounterRegistryContract::class, ActiveActorCounterRegistry::class);
-        $this->app->bind(UserPresencesContract::class, UserPresences::class);
+        $this->app->bind(UserPresencesContract::class, UserPresenceCounter::class);
     }
 
     private function bindActorProviders(): void
@@ -117,7 +117,7 @@ final class ActorsServiceProvider extends ServiceProvider
         $this->app->singleton(ActorProviderRegistry::class);
         $this->app->alias(ActorProviderRegistry::class, ActorRepository::class);
         $this->app->alias(ActorProviderRegistry::class, ActorProviderRegistration::class);
-        $this->app->alias(ActorProviderRegistry::class, ActorLabels::class);
+        $this->app->alias(ActorProviderRegistry::class, ActorBatchLabelProvider::class);
         $this->app->alias(ActorProviderRegistry::class, ActorVisibility::class);
         $this->app->alias(ActorProviderRegistry::class, ActorStackSessions::class);
         $this->app->alias(ActorProviderRegistry::class, ActorTypes::class);

@@ -9,7 +9,7 @@ use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Scripts\Data\ScriptScenario;
 use App\Scripts\Data\ScriptScenarioStep;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 
@@ -21,7 +21,7 @@ final readonly class ScriptRecordings
         'stop_hook_active' => true,
     ];
 
-    public function __construct(private Files $files, private DriverAdapterRegistry $adapters) {}
+    public function __construct(private FileService $files, private DriverAdapterRegistry $adapters) {}
 
     /**
      * @return array<string, array<string, string>>

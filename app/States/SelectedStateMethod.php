@@ -11,7 +11,7 @@ use App\Drivers\Hooks\Enums\ReplyType;
 use App\Drivers\Hooks\NativeHookObservation;
 use App\Scripts\Contracts\ScriptedMoments;
 use App\States\Contracts\Events\Event;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\Declarations\StateMethod;
 use App\States\Exceptions\StateReplyRefused;
 use App\States\Frames\Frame;
@@ -75,7 +75,7 @@ final readonly class SelectedStateMethod
      * The step of a walk this selection took: the frame and method it chose, how the state answered and how many
      * lines it added.
      */
-    public function walkStep(Decision $decision, int $lineCount, AgentTextRenderer $texts): WalkStep
+    public function walkStep(StateReplyDecision $decision, int $lineCount, AgentTextRenderer $texts): WalkStep
     {
         $stateType = $this->frame->typeKey();
         $reply = $decision->replyType();
@@ -92,7 +92,7 @@ final readonly class SelectedStateMethod
         );
     }
 
-    private function denialReason(Decision $decision, AgentTextRenderer $texts): string|null
+    private function denialReason(StateReplyDecision $decision, AgentTextRenderer $texts): string|null
     {
         if ($decision->replyType() !== ReplyType::Deny) {
             return null;

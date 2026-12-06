@@ -8,14 +8,14 @@ use App\States\Contracts\Work\SubjectState;
 use App\States\Engine\Contracts\Work\TickableState;
 use App\States\Engine\Ticks\TickContext;
 use App\States\AgentState;
-use App\States\Attributes\Ticks;
+use App\States\Attributes\StateTickGuard;
 use App\States\References\SubjectReference;
 use App\States\Engine\Support\Ticks\TickCommands;
 
 /**
  * A ticking state whose tick answers what the test's script says for its subject.
  */
-#[Ticks(guard: ScriptedOccurrenceGuard::class)]
+#[StateTickGuard(guard: ScriptedOccurrenceGuard::class)]
 final class ScriptedTickState extends AgentState implements TickableState, SubjectState
 {
     public function __construct(private readonly string $subject, private readonly TickScript $script) {}

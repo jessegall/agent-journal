@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Installation;
 
 use App\Http\InstallationFaults;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
 use App\Support\Files\Enums\RootFolder;
@@ -22,14 +22,14 @@ final class InstallationFaultsTest extends TestCase
 {
     private FilePath $faults;
 
-    private Files $files;
+    private FileService $files;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->faults = FilePath::in(RootFolder::Temporary, 'installation-faults-test/faults.json');
-        $this->files = $this->app->make(Files::class);
+        $this->files = $this->app->make(FileService::class);
 
         if (! $this->files->isFolder($this->faults->parent())) {
             $this->files->makeFolder($this->faults->parent(), Permissions::Shared);

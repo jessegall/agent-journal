@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Console\Commands\Support;
 
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 
@@ -16,7 +16,7 @@ final readonly class DraftTokens
 {
     private const string FILE = 'journal-document-drafts.json';
 
-    public function __construct(private Files $files) {}
+    public function __construct(private FileService $files) {}
 
     /**
      * @return array{token: string, version: int}|null

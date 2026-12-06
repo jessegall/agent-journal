@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
@@ -18,7 +18,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[Name('plans_start')]
 #[IsDestructive(false)]
-#[Dispatches(StartPlanCommand::class)]
+#[DispatchesCommand(StartPlanCommand::class)]
 #[Description('Start a plan that is ready to run.')]
 final class StartPlanTool extends PlanWriteTool
 {

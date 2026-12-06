@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Controllers\Membership;
 
 use App\Actors\ActorReference;
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponses;
 use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
@@ -18,7 +18,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class AddParticipantController
 {
-    #[Dispatches(JoinInboxCommand::class)]
+    #[DispatchesCommand(JoinInboxCommand::class)]
     public function __invoke(
         ParticipantInput $input,
         ChatCatalogue $chats,

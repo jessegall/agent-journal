@@ -7,7 +7,7 @@ namespace Domain\Chat\Http\Controllers\Membership;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponses;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
@@ -21,7 +21,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class CloseChatController
 {
-    #[Dispatches(LeaveInboxCommand::class)]
+    #[DispatchesCommand(LeaveInboxCommand::class)]
     public function __invoke(
         ChatInput $input,
         ChatCatalogue $chats,

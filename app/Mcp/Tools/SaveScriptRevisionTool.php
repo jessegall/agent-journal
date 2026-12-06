@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
 use App\Mcp\Support\ToolArguments;
 use App\Profiles\Commands\SaveScriptRevision\SaveScriptRevisionCommand;
@@ -13,7 +13,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 
 #[Name('script_revisions_save')]
-#[Dispatches(SaveScriptRevisionCommand::class)]
+#[DispatchesCommand(SaveScriptRevisionCommand::class)]
 #[Description('Save the checked working script as one numbered revision with the owner’s approval.')]
 final class SaveScriptRevisionTool extends ScriptTool
 {

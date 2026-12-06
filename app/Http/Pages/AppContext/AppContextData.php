@@ -22,7 +22,7 @@ use App\Http\Dtos\LiveListeners;
 use App\Http\Enums\PageData;
 use App\Http\Enums\ViewerType;
 use App\Http\InstallationUpdates;
-use App\Http\Navigation\Contracts\NavigationRecords;
+use App\Http\Navigation\Contracts\NavigationBuilder;
 use App\Http\Navigation\Data\NavigationCountsData;
 use App\Http\Navigation\Data\NavigationData;
 use App\Http\Pages\ListPage\Data\PageActionData;
@@ -116,8 +116,8 @@ final class AppContextData extends Data
         public readonly Option $user,
         #[Hidden, FromContainer(CurrentActor::class)]
         public readonly CurrentActor $actors,
-        #[Hidden, FromContainer(NavigationRecords::class)]
-        public readonly NavigationRecords $navigationRecords,
+        #[Hidden, FromContainer(NavigationBuilder::class)]
+        public readonly NavigationBuilder $navigationRecords,
         #[Hidden, FromContainer(SharePolicy::class)]
         public readonly SharePolicy $sharing,
         #[Hidden, FromContainer(AppContext::class)]

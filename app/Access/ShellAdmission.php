@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Access;
 
 use App\Access\Contracts\ShellAdmission as ShellAdmissionContract;
-use App\Access\Dtos\Admission;
-use App\Access\Dtos\AdmissionRefusal;
+use App\Access\Dtos\AccessAdmissionResult;
+use App\Access\Dtos\AccessAdmissionResultRefusal;
 use App\Access\Dtos\AdmittedRun;
 use App\Access\Dtos\ClassFact;
 use App\Access\Exceptions\ClassificationUnavailable;
@@ -86,7 +86,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         ShellDialect $dialect,
         ExecutionContext $context,
         string $requestKey,
-    ): Admission {
+    ): AccessAdmissionResult {
         $tree = $this->syntax->parse($line, $dialect);
 
         $admitting = $context;
@@ -124,7 +124,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         ShellTree $tree,
         Classification $classification,
         ActorReference $actor,
-    ): AdmissionRefusal|null {
+    ): AccessAdmissionResultRefusal|null {
         $unknown = $this->unknownRefusal($tree, $classification);
 
         if ($unknown !== null) {
@@ -182,7 +182,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
      * The refusal of a segment whose full output an agent in scratch would keep, which needs a project, or none: a segment
      * no rule knows runs, as an unknown command its agent classifies afterwards.
      */
-    private function unknownRefusal(ShellTree $tree, Classification $classification): AdmissionRefusal|null
+    private function unknownRefusal(ShellTree $tree, Classification $classification): AccessAdmissionResultRefusal|null
     {
         foreach ($classification->segments as $segment) {
             if ($segment->outputRequirement() === OutputRequirement::Full
@@ -204,7 +204,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         ShellTree $tree,
         Classification $classification,
         ActorReference $actor,
-    ): AdmissionRefusal|null {
+    ): AccessAdmissionResultRefusal|null {
         $permissions = $this->permissions->forActor($actor);
 
         foreach ($classification->segments as $segment) {
@@ -238,7 +238,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         ShellTree $tree,
         SegmentClassification $segment,
         AgentText $reason,
-    ): AdmissionRefusal {
+    ): AccessAdmissionResultRefusal {
         return $this->segmentRefusal($code, $tree, $segment, $reason, AgentText::of('core.shell.choose_project'));
     }
 
@@ -247,7 +247,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         ShellTree $tree,
         Classification $classification,
         SegmentClassification $segment,
-    ): AdmissionRefusal|null {
+    ): AccessAdmissionResultRefusal|null {
         $argv = $classification->argvOf($segment);
         $classes = $classification->classesOf($segment);
 
@@ -385,7 +385,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         ExecutionContext $context,
         ActorReference $actor,
         string $requestKey,
-    ): Admission {
+    ): AccessAdmissionResult {
         $plan = ExecutionPlan::ofLine($tree);
         $this->openReaderRequests($tree, $classification, $context);
         $policy = $this->permissions->forActor($actor);
@@ -405,7 +405,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
 
         $run = $this->runOf($stored, $plan, $tree, $actor, array_values(array_unique($references)));
 
-        return Admission::allowed($run, $stored->id);
+        return AccessAdmissionResult::allowed($run, $stored->id);
     }
 
     /**
@@ -418,7 +418,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         string $line,
         ExecutionContext $context,
         ActorReference $actor,
-    ): Admission {
+    ): AccessAdmissionResult {
         $isSameCall = hash_equals($earlier->source_digest, hash('sha256', $line))
             && $earlier->dialect === $tree->dialect
             && $earlier->working_folder === $context->workingFolder;
@@ -442,7 +442,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
 
         $run = $this->runOf($earlier, $earlier->plan, $tree, $actor, []);
 
-        return Admission::allowed($run, $earlier->id);
+        return AccessAdmissionResult::allowed($run, $earlier->id);
     }
 
     /**
@@ -483,8 +483,8 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         ShellTree $tree,
         AgentText $reason,
         AgentText $correction,
-    ): AdmissionRefusal {
-        return AdmissionRefusal::of($code, $tree->root, $tree->source, $reason, $correction);
+    ): AccessAdmissionResultRefusal {
+        return AccessAdmissionResultRefusal::of($code, $tree->root, $tree->source, $reason, $correction);
     }
 
     private function segmentRefusal(
@@ -493,10 +493,10 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         SegmentClassification $segment,
         AgentText $reason,
         AgentText $correction,
-    ): AdmissionRefusal {
+    ): AccessAdmissionResultRefusal {
         $source = $tree->textOf($segment->nodeIn($tree)->range);
 
-        return AdmissionRefusal::of($code, $segment->node, $source, $reason, $correction);
+        return AccessAdmissionResultRefusal::of($code, $segment->node, $source, $reason, $correction);
     }
 
     private function refused(
@@ -504,23 +504,23 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         ShellTree $tree,
         AgentText $reason,
         AgentText $correction,
-    ): Admission {
-        return Admission::refused($this->refusal($code, $tree, $reason, $correction));
+    ): AccessAdmissionResult {
+        return AccessAdmissionResult::refused($this->refusal($code, $tree, $reason, $correction));
     }
 
     private function failed(
         AdmissionRefusalCode $code,
         ShellTree $tree,
         ClassificationUnavailable|ShellRuleConflict $failure,
-    ): Admission {
-        return Admission::refused($this->unreadable($code, $tree, $failure));
+    ): AccessAdmissionResult {
+        return AccessAdmissionResult::refused($this->unreadable($code, $tree, $failure));
     }
 
     private function unreadable(
         AdmissionRefusalCode $code,
         ShellTree $tree,
         ClassificationUnavailable|ShellRuleConflict $failure,
-    ): AdmissionRefusal {
+    ): AccessAdmissionResultRefusal {
         return $this->refusal($code, $tree, $failure->reason, AgentText::of('core.shell.retry_when_readable'));
     }
 
@@ -534,7 +534,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         ExecutionContext $admitting,
         ActorReference $actor,
         string $requestKey,
-    ): Admission {
+    ): AccessAdmissionResult {
         try {
             // Made here, inside the try: making the classifier reads the project rules, and an unreadable rule store
             // refuses the line instead of failing the admission itself.
@@ -547,7 +547,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         }
 
         if ($refusal !== null) {
-            return Admission::refused($refusal);
+            return AccessAdmissionResult::refused($refusal);
         }
 
         return $this->admitted($tree, $classification, $admitting, $actor, $requestKey);

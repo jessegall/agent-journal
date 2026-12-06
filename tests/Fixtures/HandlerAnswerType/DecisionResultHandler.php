@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Fixtures\HandlerAnswerType;
 
 use App\Bus\Contracts\CommandHandler;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 
 final class DecisionResultHandler implements CommandHandler
 {
-    public function handle(CardCommand $command): Decision
+    public function handle(CardCommand $command): StateReplyDecision
     {
-        return Decision::allow();
+        return StateReplyDecision::allow();
     }
 }

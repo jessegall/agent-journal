@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponses;
 use App\Projects\Commands\ChangeAgentProjects\ChangeAgentProjectsCommand;
@@ -13,7 +13,7 @@ use Illuminate\Http\RedirectResponse;
 
 final readonly class ChangeAgentProjectsController
 {
-    #[Dispatches(ChangeAgentProjectsCommand::class)]
+    #[DispatchesCommand(ChangeAgentProjectsCommand::class)]
     public function __invoke(
         ChangeAgentProjectsRequest $request,
         string $agent,

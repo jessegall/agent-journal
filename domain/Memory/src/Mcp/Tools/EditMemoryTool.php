@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Support\ToolArguments;
 use Domain\Memory\Commands\EditMemory\EditMemoryCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -16,7 +16,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('memories_edit')]
-#[Dispatches(EditMemoryCommand::class)]
+#[DispatchesCommand(EditMemoryCommand::class)]
 #[Description('Edit your memory at the revision you read.')]
 final class EditMemoryTool extends MemoryWriteTool
 {

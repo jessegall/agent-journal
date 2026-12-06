@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Commands\ReconcileProblem;
 
-use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use Domain\Problems\Data\ProblemSubject;
@@ -16,7 +16,7 @@ use Domain\Problems\Support\ProblemScanContext;
  *
  * @extends Command<null>
  */
-#[Entry(CommandEntry::EngineCleanup)]
+#[CommandEntryAttribute(CommandEntry::EngineCleanup)]
 final readonly class ReconcileProblemCommand extends Command
 {
     public function __construct(

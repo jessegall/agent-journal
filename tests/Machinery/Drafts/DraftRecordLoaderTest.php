@@ -6,7 +6,7 @@ namespace Tests\Machinery\Drafts;
 
 use App\Http\Drafts\Data\DraftRepliesInput;
 use App\Http\Loaders\Drafts\DraftRecordLoader;
-use App\Http\Navigation\Support\DraftBuilders;
+use App\Http\Navigation\Support\DraftBuilderRegistry;
 use Illuminate\Validation\ValidationException;
 use Tests\Fixtures\ClientDeclarations\StubDraftBuilder;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -26,7 +26,7 @@ final class DraftRecordLoaderTest extends TestCase
     {
         parent::setUp();
 
-        $this->app->make(DraftBuilders::class)->register('note', StubDraftBuilder::class);
+        $this->app->make(DraftBuilderRegistry::class)->register('note', StubDraftBuilder::class);
     }
 
     public function test_three_accented_replies_of_2000_characters_draft_a_record(): void

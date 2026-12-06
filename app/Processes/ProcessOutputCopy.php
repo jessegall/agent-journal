@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes;
 
 use App\Processes\Models\OutputChunk;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
 use App\Support\Files\Enums\RootFolder;
@@ -17,7 +17,7 @@ use App\Support\Files\Enums\RootFolder;
  */
 final readonly class ProcessOutputCopy
 {
-    public function __construct(private Files $files) {}
+    public function __construct(private FileService $files) {}
 
     /**
      * Copies each chunk missing from the root from the old folder, then checks every chunk; the faults it found.

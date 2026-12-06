@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\ReopenSharedGateways;
 
-use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 
@@ -14,7 +14,7 @@ use App\Bus\Enums\CommandEntry;
  *
  * @extends Command<int>
  */
-#[Entry(CommandEntry::ShareGateway)]
+#[CommandEntryAttribute(CommandEntry::ShareGateway)]
 final readonly class ReopenSharedGatewaysCommand extends Command
 {
     public function __construct(public string $runId) {}

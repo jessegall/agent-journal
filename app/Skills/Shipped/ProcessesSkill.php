@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Shipped;
 
-use App\Skills\Conditions\Conditions;
+use App\Skills\Conditions\SkillConditionFactory;
 use App\Skills\Contracts\MandatorySkill;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Dtos\SkillSections;
@@ -32,7 +32,7 @@ final class ProcessesSkill implements MandatorySkill
 
     public function condition(): SkillCondition
     {
-        return Conditions::everyone();
+        return SkillConditionFactory::everyone();
     }
 
     public function sections(): SkillSections

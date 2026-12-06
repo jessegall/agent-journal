@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Domains\Stateless;
 
 use App\Domains\Concerns\HasStates;
 use App\Domains\Domain;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 
 /**
  * A fixture domain that uses the states trait without declaring states.
@@ -25,8 +25,8 @@ final class StatelessDomain extends Domain
         return [];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()->build();
+        return NamespaceExports::make()->build();
     }
 }

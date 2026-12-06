@@ -7,7 +7,7 @@ namespace Domain\Tasks\Tests\Unit\Hooks;
 use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\Declarations\StateMethods;
 use App\States\Exceptions\InvalidStateClass;
 use App\States\Exceptions\InvalidStateMethod;
@@ -107,7 +107,7 @@ final class StateMethodsTest extends TestCase
                     return false;
                 }
 
-                public function onTaskStarted(TaskStarted $event): Decision|null
+                public function onTaskStarted(TaskStarted $event): StateReplyDecision|null
                 {
                     return null;
                 }
@@ -124,11 +124,11 @@ final class StateMethodsTest extends TestCase
                 }
 
                 /**
-                 * @return list<Decision>
+                 * @return list<StateReplyDecision>
                  */
                 public function onTaskStarted(TaskStarted $event): array
                 {
-                    return [Decision::delegate()];
+                    return [StateReplyDecision::delegate()];
                 }
             },
             '::onTaskStarted must declare several answers as a Generator',
@@ -144,9 +144,9 @@ final class StateMethodsTest extends TestCase
                 return false;
             }
 
-            public function onTaskStarted(TaskStarted $event): UnlinkRecordsCommand|Decision
+            public function onTaskStarted(TaskStarted $event): UnlinkRecordsCommand|StateReplyDecision
             {
-                return Decision::delegate();
+                return StateReplyDecision::delegate();
             }
         };
 
@@ -162,9 +162,9 @@ final class StateMethodsTest extends TestCase
                 return false;
             }
 
-            public function onTaskStarted(TaskStarted $event): AgentState|Decision
+            public function onTaskStarted(TaskStarted $event): AgentState|StateReplyDecision
             {
-                return Decision::delegate();
+                return StateReplyDecision::delegate();
             }
         };
 
@@ -176,7 +176,7 @@ final class StateMethodsTest extends TestCase
     {
         $input = HookInputs::of($hook);
 
-        $this->assertEquals(Decision::delegate(), $input->replyBy(new class extends AgentState
+        $this->assertEquals(StateReplyDecision::delegate(), $input->replyBy(new class extends AgentState
         {
             public function isWaitingOnAgent(): bool
             {

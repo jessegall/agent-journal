@@ -13,7 +13,7 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLogEntry;
 use Domain\Tasks\Models\TaskRun;
-use Domain\Tasks\Support\TaskHolders;
+use Domain\Tasks\Support\TaskHolderService;
 use Domain\Tasks\Models\TaskStartWait;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\FixtureAliases;
@@ -153,7 +153,7 @@ final class TaskFixtures
     public function assertStarted(string $task, string $holderName): self
     {
         $this->currentRunOf($task);
-        $holder = $this->journal->service(TaskHolders::class)->holderOf($this->taskCalled($task));
+        $holder = $this->journal->service(TaskHolderService::class)->holderOf($this->taskCalled($task));
 
         Assert::assertSame($this->journal->agentCalled($holderName)->id, $holder->get()->id, "{$holderName} does not hold {$task}.");
 

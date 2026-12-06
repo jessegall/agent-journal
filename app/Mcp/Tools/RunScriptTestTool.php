@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
 use App\Mcp\Support\ToolArguments;
 use App\Scripts\Commands\RunScriptTest\RunScriptTestCommand;
@@ -14,7 +14,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 
 #[Name('script_tests_run')]
-#[Dispatches(RunScriptTestCommand::class)]
+#[DispatchesCommand(RunScriptTestCommand::class)]
 #[Description('Rehearse the current working script against the selected recorded hook or exported event.')]
 final class RunScriptTestTool extends ScriptTool
 {

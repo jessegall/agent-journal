@@ -6,7 +6,7 @@ namespace Tests\Architecture;
 
 use App\Domains\Bootstrappers\MorphAliasesBootstrapper;
 use App\Domains\DomainRegistry;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use Tests\Architecture\Support\BindingRules;
 use Tests\Architecture\Support\BoundaryChecker;
 use Tests\Architecture\Support\BoundaryReport;
@@ -122,7 +122,7 @@ final class RegisteredModuleTest extends TestCase
     private function publicOwners(): array
     {
         return [
-            PublicOwner::core(Exports::everythingIn('App')),
+            PublicOwner::core(NamespaceExports::everythingIn('App')),
             ...array_map(PublicOwner::fromDomain(...), $this->registry()->all()),
         ];
     }

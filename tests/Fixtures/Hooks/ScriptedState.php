@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Hooks;
 
 use App\States\Contracts\Work\FinishingState;
 use App\States\AgentState;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\Agents\Inputs\ContextCompacted;
 use App\Agents\Inputs\FileEditRequested;
 use App\Agents\Inputs\PromptSubmitted;
@@ -28,11 +28,11 @@ final class ScriptedState extends AgentState implements FinishingState
     /**
      * The decision it answers every hook with; a restored one passes every hook on.
      */
-    private Decision|null $decision = null;
+    private StateReplyDecision|null $decision = null;
 
     private bool $hasFinished = false;
 
-    public function __construct(Decision $decision, bool $hasFinished = false)
+    public function __construct(StateReplyDecision $decision, bool $hasFinished = false)
     {
         $this->decision = $decision;
         $this->hasFinished = $hasFinished;
@@ -40,7 +40,7 @@ final class ScriptedState extends AgentState implements FinishingState
 
     public static function passing(): self
     {
-        return new self(Decision::delegate());
+        return new self(StateReplyDecision::delegate());
     }
 
     public function isFinished(): bool
@@ -49,55 +49,55 @@ final class ScriptedState extends AgentState implements FinishingState
     }
 
 
-    public function onSessionStarted(SessionStarted $input): Decision
+    public function onSessionStarted(SessionStarted $input): StateReplyDecision
     {
         return $this->reply();
     }
 
-    public function onPromptSubmitted(PromptSubmitted $input): Decision
+    public function onPromptSubmitted(PromptSubmitted $input): StateReplyDecision
     {
         return $this->reply();
     }
 
-    public function onShellCommandRequested(ShellCommandRequested $input): Decision
+    public function onShellCommandRequested(ShellCommandRequested $input): StateReplyDecision
     {
         return $this->reply();
     }
 
-    public function onFileEditRequested(FileEditRequested $input): Decision
+    public function onFileEditRequested(FileEditRequested $input): StateReplyDecision
     {
         return $this->reply();
     }
 
-    public function onToolRequested(ToolRequested $input): Decision
+    public function onToolRequested(ToolRequested $input): StateReplyDecision
     {
         return $this->reply();
     }
 
-    public function onStopRequested(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): StateReplyDecision
     {
         return $this->reply();
     }
 
-    public function onContextCompacted(ContextCompacted $input): Decision
+    public function onContextCompacted(ContextCompacted $input): StateReplyDecision
     {
         return $this->reply();
     }
 
-    public function onToolFinished(ToolFinished $input): Decision
+    public function onToolFinished(ToolFinished $input): StateReplyDecision
     {
         return $this->reply();
     }
 
-    public function onSessionEnded(SessionEnded $input): Decision
+    public function onSessionEnded(SessionEnded $input): StateReplyDecision
     {
         return $this->reply();
     }
 
-    private function reply(): Decision
+    private function reply(): StateReplyDecision
     {
         $this->requestedCount++;
 
-        return $this->decision ?? Decision::delegate();
+        return $this->decision ?? StateReplyDecision::delegate();
     }
 }

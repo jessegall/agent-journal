@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Skills;
 
-use App\Skills\Conditions\Conditions;
+use App\Skills\Conditions\SkillConditionFactory;
 use App\Skills\Contracts\MandatorySkill;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Dtos\SkillSections;
@@ -31,7 +31,7 @@ final class ChatSkill implements MandatorySkill
 
     public function condition(): SkillCondition
     {
-        return Conditions::everyone();
+        return SkillConditionFactory::everyone();
     }
 
     public function sections(): SkillSections

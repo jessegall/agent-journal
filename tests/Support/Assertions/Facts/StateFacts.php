@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Assertions\Facts;
 
 use App\States\AgentStack;
-use App\States\StateLoading\StateValues;
+use App\States\StateLoading\StatePropertyAccess;
 use Tests\Support\Assertions\Contracts\Facts;
 
 /**
@@ -19,7 +19,7 @@ final readonly class StateFacts implements Facts
     {
         foreach ($this->stack->frames() as $frame) {
             if ($frame->id === $this->frameId) {
-                return StateValues::of($frame->state);
+                return StatePropertyAccess::of($frame->state);
             }
         }
 

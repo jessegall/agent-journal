@@ -11,7 +11,7 @@ use App\Support\Files\Exceptions\FileJsonInvalid;
 use App\Support\Files\Exceptions\FileMissing;
 use App\Support\Files\Exceptions\FileReadReentered;
 use App\Support\Files\Exceptions\FileUnreadable;
-use App\Support\Files\Files;
+use App\Support\Files\FileService;
 use App\Support\Reflection\Reflector;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -19,7 +19,7 @@ use Illuminate\Filesystem\Filesystem;
 use Tests\TestCase;
 
 /**
- * Files reads a project file once while it is unchanged, reads a private file fresh every time, refuses a
+ * FileService reads a project file once while it is unchanged, reads a private file fresh every time, refuses a
  * read started inside a read, and names every failure.
  */
 final class LocalFilesTest extends TestCase
@@ -30,7 +30,7 @@ final class LocalFilesTest extends TestCase
 
     private string $folder;
 
-    private Files $files;
+    private FileService $files;
 
     protected function setUp(): void
     {
@@ -46,7 +46,7 @@ final class LocalFilesTest extends TestCase
             'journal.accounts.root' => "{$this->folder}/accounts",
         ]);
         CarbonImmutable::setTestNow(CarbonImmutable::now()->addMinute());
-        $this->files = $this->app->make(Files::class);
+        $this->files = $this->app->make(FileService::class);
     }
 
     protected function tearDown(): void
@@ -264,12 +264,12 @@ final class LocalFilesTest extends TestCase
     }
 
     /**
-     * Runs code while Files holds its read flag for a file, as a listener fired during a read would.
+     * Runs code while FileService holds its read flag for a file, as a listener fired during a read would.
      *
      * @param  Closure(): mixed  $work
      */
     private function whileReading(FilePath $file, Closure $work): mixed
     {
-        return Reflector::of(Files::class)->method('whileReading')->invokeOn($this->files, $file, $work);
+        return Reflector::of(FileService::class)->method('whileReading')->invokeOn($this->files, $file, $work);
     }
 }

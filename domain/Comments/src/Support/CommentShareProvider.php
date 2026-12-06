@@ -12,7 +12,7 @@ use App\Support\Data\RecordIdentity;
 use App\Support\ShareContentRequest;
 use App\Support\SharedContent;
 use App\Support\ShareRecordCard;
-use App\Support\ShareRecords;
+use App\Support\ShareRecordEligibility;
 use App\Support\ShareRelationRequest;
 use App\Support\ShareSelection;
 use App\Support\ShareTargetRequest;
@@ -48,14 +48,14 @@ final readonly class CommentShareProvider implements ShareRecordProvider
         throw RecordUnavailable::forActor($selection->root);
     }
 
-    public function readTargets(ShareTargetRequest $read, ShareBudget $budget): ShareRecords
+    public function readTargets(ShareTargetRequest $read, ShareBudget $budget): ShareRecordEligibility
     {
-        return new ShareRecords([], $read->targets, null);
+        return new ShareRecordEligibility([], $read->targets, null);
     }
 
-    public function readRelated(ShareRelationRequest $read, ShareBudget $budget): ShareRecords
+    public function readRelated(ShareRelationRequest $read, ShareBudget $budget): ShareRecordEligibility
     {
-        return new ShareRecords([], [], null);
+        return new ShareRecordEligibility([], [], null);
     }
 
     /**

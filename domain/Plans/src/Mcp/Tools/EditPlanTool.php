@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use Domain\Plans\Commands\EditPlan\EditPlanCommand;
@@ -19,7 +19,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[Name('plans_edit')]
 #[IsDestructive(false)]
-#[Dispatches(EditPlanCommand::class)]
+#[DispatchesCommand(EditPlanCommand::class)]
 #[Description('Change a plan at the revision you read.')]
 final class EditPlanTool extends PlanWriteTool
 {

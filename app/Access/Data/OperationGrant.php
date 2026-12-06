@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access\Data;
 
-use App\Access\Dtos\Operation;
+use App\Access\Dtos\AccessOperationDeclaration;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
@@ -26,7 +26,7 @@ final class OperationGrant extends Data
         public readonly array $resources,
     ) {}
 
-    public function covers(Operation $operation): bool
+    public function covers(AccessOperationDeclaration $operation): bool
     {
         if ($operation->name !== $this->operation) {
             return false;
@@ -35,7 +35,7 @@ final class OperationGrant extends Data
         return $this->resources === [] || $this->coversEveryResource($operation);
     }
 
-    private function coversEveryResource(Operation $operation): bool
+    private function coversEveryResource(AccessOperationDeclaration $operation): bool
     {
         return array_all(
             $operation->resources,

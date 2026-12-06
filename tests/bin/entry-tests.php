@@ -11,7 +11,7 @@ declare(strict_types=1);
  */
 
 use App\Mcp\Support\McpCatalogue;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
 use App\Support\Files\Enums\RootFolder;
@@ -29,7 +29,7 @@ require __DIR__.'/../../vendor/autoload.php';
 $app = require __DIR__.'/../../bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
-$files = $app->make(Files::class);
+$files = $app->make(FileService::class);
 $mode = $argv[1] ?? '';
 $router = $app->make(Router::class);
 $expected = new EntryTestFiles(

@@ -8,7 +8,7 @@ use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Profiles\ProfilesRequest;
 use App\Http\View\Profiles\GivenSkill;
 use App\Http\View\Profiles\ProfileSkills;
-use App\Http\View\Skills\SkillItems;
+use App\Http\View\Skills\SkillItemBuilder;
 use App\Profiles\Models\Profile;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Models\ProfileSkill;
@@ -22,7 +22,10 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class ProfileSkillsResolver extends PageDataResolver
 {
-    public function __construct(private readonly ProfilesRequest $request, private readonly SkillItems $skillItems) {}
+    public function __construct(
+        private readonly ProfilesRequest $request,
+        private readonly SkillItemBuilder $skillItems,
+    ) {}
 
     protected function resolveValue(): ProfileSkills
     {

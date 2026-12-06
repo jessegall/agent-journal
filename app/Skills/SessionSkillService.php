@@ -12,7 +12,7 @@ use App\Resolvers\Skills\SkillRecipientResolver;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillEntry;
 use App\Skills\Models\SkillGeneration;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
@@ -26,7 +26,7 @@ use App\Support\Files\Enums\RootFolder;
 final readonly class SessionSkillService
 {
     public function __construct(
-        private Files $files,
+        private FileService $files,
         private SkillRepository $skills,
         private SkillSelection $selection,
         private DriverService $drivers,

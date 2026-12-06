@@ -12,18 +12,18 @@ use App\Drivers\DriverKey;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\ProfileKey;
 use App\Shell\Attributes\DecodesAnyJson;
-use App\Skills\Conditions\AllOf;
-use App\Skills\Conditions\AnyOf;
-use App\Skills\Conditions\Drivers;
-use App\Skills\Conditions\Environments;
-use App\Skills\Conditions\Everyone;
-use App\Skills\Conditions\Grants;
-use App\Skills\Conditions\Named;
-use App\Skills\Conditions\Not;
-use App\Skills\Conditions\ProfileBases;
-use App\Skills\Conditions\Profiles;
-use App\Skills\Conditions\Providers;
+use App\Skills\Conditions\AllSkillConditions;
+use App\Skills\Conditions\AnySkillCondition;
+use App\Skills\Conditions\EveryoneSkillCondition;
+use App\Skills\Conditions\NamedSkillCondition;
+use App\Skills\Conditions\NegatedSkillCondition;
 use App\Skills\Conditions\RegisteredCondition;
+use App\Skills\Conditions\SkillDriverCondition;
+use App\Skills\Conditions\SkillEnvironmentCondition;
+use App\Skills\Conditions\SkillGrantCondition;
+use App\Skills\Conditions\SkillProfileBaseCondition;
+use App\Skills\Conditions\SkillProfileCondition;
+use App\Skills\Conditions\SkillProviderCondition;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Data\ProviderKey;
 use App\Skills\Dtos\AccessRequirement;
@@ -154,27 +154,29 @@ final readonly class ConditionTree
         $node = ConditionNode::read($wire, $path);
 
         return match ($node->type) {
-            Everyone::TYPE => $this->leaf($node, Everyone::VERSION, fn () => new Everyone()),
-            Grants::TYPE => $this->keyed($node, Grants::VERSION, fn (array $keys) => $this->grantsOf($keys, $node)),
-            Profiles::TYPE => $this->keyed($node, Profiles::VERSION, fn (array $keys) => new Profiles(
-                array_map(ProfileKey::fromString(...), $keys),
-            )),
-            ProfileBases::TYPE => $this->keyed($node, ProfileBases::VERSION, fn (array $keys) => new ProfileBases(
-                array_map($this->baseOf(...), $keys),
-            )),
-            Drivers::TYPE => $this->keyed($node, Drivers::VERSION, fn (array $keys) => new Drivers(
-                array_map(DriverKey::fromString(...), $keys),
-            )),
-            Providers::TYPE => $this->keyed($node, Providers::VERSION, fn (array $keys) => new Providers(
-                array_map(ProviderKey::fromString(...), $keys),
-            )),
-            Environments::TYPE => $this->keyed($node, Environments::VERSION, fn (array $keys) => new Environments(
-                $this->environmentKeys($keys, $node->path),
-            )),
-            Named::TYPE => $this->named($node),
-            AllOf::TYPE => new AllOf($this->children($node, AllOf::VERSION, 'needs at least one condition')),
-            AnyOf::TYPE => new AnyOf($this->children($node, AnyOf::VERSION, 'needs at least one condition')),
-            Not::TYPE => new Not($this->onlyChild($node)),
+            EveryoneSkillCondition::TYPE => $this->leaf($node, EveryoneSkillCondition::VERSION, $this->everyone(...)),
+            SkillGrantCondition::TYPE => $this->keyed(
+                $node,
+                SkillGrantCondition::VERSION,
+                fn (array $keys) => $this->grantsOf($keys, $node),
+            ),
+            SkillProfileCondition::TYPE => $this->keyed($node, SkillProfileCondition::VERSION, $this->profilesOf(...)),
+            SkillProfileBaseCondition::TYPE => $this->keyed(
+                $node,
+                SkillProfileBaseCondition::VERSION,
+                $this->profileBasesOf(...),
+            ),
+            SkillDriverCondition::TYPE => $this->keyed($node, SkillDriverCondition::VERSION, $this->driversOf(...)),
+            SkillProviderCondition::TYPE => $this->keyed($node, SkillProviderCondition::VERSION, $this->providersOf(...)),
+            SkillEnvironmentCondition::TYPE => $this->keyed(
+                $node,
+                SkillEnvironmentCondition::VERSION,
+                fn (array $keys) => new SkillEnvironmentCondition($this->environmentKeys($keys, $node->path)),
+            ),
+            NamedSkillCondition::TYPE => $this->named($node),
+            AllSkillConditions::TYPE => new AllSkillConditions($this->conditionsUnder($node, AllSkillConditions::VERSION)),
+            AnySkillCondition::TYPE => new AnySkillCondition($this->conditionsUnder($node, AnySkillCondition::VERSION)),
+            NegatedSkillCondition::TYPE => new NegatedSkillCondition($this->onlyChild($node)),
             default => throw SkillConditionInvalid::field($node->at('type'), "names the unknown type {$node->type}"),
         };
     }
@@ -280,7 +282,7 @@ final readonly class ConditionTree
         }
 
         if (! $this->registry->has($key)) {
-            return new Named($key, $node->version, $parameters);
+            return new NamedSkillCondition($key, $node->version, $parameters);
         }
 
         $definition = $this->registry->definition($key);
@@ -340,7 +342,7 @@ final readonly class ConditionTree
      */
     private function onlyChild(ConditionNode $node): SkillCondition
     {
-        $children = $this->children($node, Not::VERSION, 'needs exactly one condition');
+        $children = $this->children($node, NegatedSkillCondition::VERSION, 'needs exactly one condition');
 
         if (count($children) !== 1) {
             throw SkillConditionInvalid::field($node->at('children'), 'needs exactly one condition');
@@ -391,9 +393,9 @@ final readonly class ConditionTree
     /**
      * @param  list<string>  $keys
      */
-    private function grantsOf(array $keys, ConditionNode $node): Grants
+    private function grantsOf(array $keys, ConditionNode $node): SkillGrantCondition
     {
-        return new Grants(
+        return new SkillGrantCondition(
             array_map(fn (string $key) => $this->requirementOf($key, $node), $keys),
         );
     }
@@ -403,5 +405,52 @@ final readonly class ConditionTree
         $profileKey = ProfileKey::fromString($key);
 
         return ProfileBase::of($profileKey);
+    }
+
+    private function everyone(): EveryoneSkillCondition
+    {
+        return new EveryoneSkillCondition();
+    }
+
+    /**
+     * @param  list<string>  $keys
+     */
+    private function profilesOf(array $keys): SkillProfileCondition
+    {
+        return new SkillProfileCondition(array_map(ProfileKey::fromString(...), $keys));
+    }
+
+    /**
+     * @param  list<string>  $keys
+     */
+    private function profileBasesOf(array $keys): SkillProfileBaseCondition
+    {
+        return new SkillProfileBaseCondition(array_map($this->baseOf(...), $keys));
+    }
+
+    /**
+     * @param  list<string>  $keys
+     */
+    private function driversOf(array $keys): SkillDriverCondition
+    {
+        return new SkillDriverCondition(array_map(DriverKey::fromString(...), $keys));
+    }
+
+    /**
+     * @param  list<string>  $keys
+     */
+    private function providersOf(array $keys): SkillProviderCondition
+    {
+        return new SkillProviderCondition(array_map(ProviderKey::fromString(...), $keys));
+    }
+
+    /**
+     * @return list<SkillCondition>
+     *
+     * @throws SkillConditionInvalid
+     */
+    private function conditionsUnder(ConditionNode $node, int $version): array
+    {
+        return $this->children($node, $version, 'needs at least one condition');
     }
 }

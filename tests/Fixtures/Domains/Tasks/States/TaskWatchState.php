@@ -10,7 +10,7 @@ use App\States\Attributes\StateType;
 use App\States\Contracts\Work\DurableState;
 use App\States\Decisions\ContextLine;
 use App\States\References\SubjectReference;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\Agents\Inputs\StopRequested;
 use Domain\Tasks\Events\TaskCancelled;
 use Domain\Tasks\Events\TaskFinished;
@@ -36,19 +36,19 @@ class TaskWatchState extends AgentState implements DurableState, SubjectState
         return new ContextLine(TestText::of("Watch {$this->runNumber} is active."));
     }
 
-    public function onTaskFinished(TaskFinished $event): RecordTaskFinishedCommand|Decision
+    public function onTaskFinished(TaskFinished $event): RecordTaskFinishedCommand|StateReplyDecision
     {
         if ($event->taskId !== $this->taskId) {
-            return Decision::delegate();
+            return StateReplyDecision::delegate();
         }
 
         return new RecordTaskFinishedCommand($event->taskId, $this->runNumber);
     }
 
-    public function onTaskCancelled(TaskCancelled $event): RecordTaskCancelledCommand|Decision
+    public function onTaskCancelled(TaskCancelled $event): RecordTaskCancelledCommand|StateReplyDecision
     {
         if ($event->taskId !== $this->taskId) {
-            return Decision::delegate();
+            return StateReplyDecision::delegate();
         }
 
         return new RecordTaskCancelledCommand($event->taskId, $this->runNumber);

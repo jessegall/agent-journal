@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Sharing;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Http\Requests\Sharing\RefreshShareScopeRequest;
 use App\Http\Sharing\ShareOpener;
 use App\Sharing\Commands\RefreshShareScope\RefreshShareScopeCommand;
@@ -15,7 +15,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class RefreshShareScopeController
 {
-    #[Dispatches(RefreshShareScopeCommand::class)]
+    #[DispatchesCommand(RefreshShareScopeCommand::class)]
     public function __invoke(RefreshShareScopeRequest $request, ShareOpener $shares): RedirectResponse
     {
         return $shares->refreshScope($request->command());

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Sharing\Api;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Records\Contracts\RecordRepository;
 use App\Sharing\Commands\RequestShare\RequestShareCommand;
@@ -17,7 +17,7 @@ use App\Support\RecordReference;
  */
 final readonly class RequestShareController
 {
-    #[Dispatches(RequestShareCommand::class)]
+    #[DispatchesCommand(RequestShareCommand::class)]
     public function __invoke(
         RequestSharePayload $call,
         RecordRepository $records,

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalWriteTool;
@@ -21,7 +21,7 @@ use PhpOption\None;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('documents_create')]
-#[Dispatches(CreateDocumentCommand::class)]
+#[DispatchesCommand(CreateDocumentCommand::class)]
 #[Description('Publish a document from text or one sealed upload.')]
 final class CreateDocumentTool extends JournalWriteTool
 {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Concerns\CreatesInSelectedProject;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
@@ -21,7 +21,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('plans_create')]
-#[Dispatches(CreatePlanCommand::class)]
+#[DispatchesCommand(CreatePlanCommand::class)]
 #[Description('Create a plan with a title, brief, and type.')]
 final class CreatePlanTool extends PlanWriteTool
 {

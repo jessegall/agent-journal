@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use Domain\Plans\Commands\AddPhase\AddPhaseCommand;
@@ -18,7 +18,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('phases_create')]
-#[Dispatches(AddPhaseCommand::class)]
+#[DispatchesCommand(AddPhaseCommand::class)]
 #[Description('Add a phase after the last phase of a plan.')]
 final class CreatePhaseTool extends PlanWriteTool
 {

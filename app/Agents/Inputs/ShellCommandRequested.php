@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Inputs;
 
 use App\Agents\Contracts\HookInput;
-use App\Agents\Contracts\RunningTools;
+use App\Agents\Contracts\RunningToolTracker;
 use App\Agents\Dtos\ToolLine;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Enums\ReplyType;
@@ -14,7 +14,7 @@ use App\States\AgentState;
 use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
 use App\States\Decisions\Contracts\ReplyPiece;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\Inputs\Contracts\HookHandler;
 use App\Support\Inputs\Data\HookIdentity;
 use Generator;
@@ -81,7 +81,7 @@ final readonly class ShellCommandRequested implements HookInput
         return None::create();
     }
 
-    public function recordTool(RunningTools $tools, StackTarget $target, Decision $decision): void
+    public function recordTool(RunningToolTracker $tools, StackTarget $target, StateReplyDecision $decision): void
     {
         if ($decision->replyType() === ReplyType::Deny) {
             return;
@@ -92,7 +92,7 @@ final readonly class ShellCommandRequested implements HookInput
         $tools->started($target, $line);
     }
 
-    private function line(Decision $decision): ToolLine
+    private function line(StateReplyDecision $decision): ToolLine
     {
         if ($decision->replyType() === ReplyType::Rewrite) {
             return ToolLine::rewritten($decision->replacementLine());

@@ -35,7 +35,7 @@ use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\Data\ClaimedTurn;
 use App\States\Data\StackTarget;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\RestartStart;
 use App\States\StartPayloads\SessionStart;
@@ -123,7 +123,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
      * The driver hands in a prompt while a turn runs: whether it is that turn's own is checked against its digest. A
      * prompt typed in a terminal session with no turn running opens the turn it starts.
      *
-     * @return Generator<int, AcceptTurnPromptCommand|OpenObservedTurnCommand|Decision>
+     * @return Generator<int, AcceptTurnPromptCommand|OpenObservedTurnCommand|StateReplyDecision>
      */
     public function onPromptSubmitted(PromptSubmitted $input): Generator
     {
@@ -133,16 +133,16 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
             yield $this->observedTurnOf($input->prompt->text, []);
         }
 
-        yield Decision::delegate();
+        yield StateReplyDecision::delegate();
     }
 
     /**
-     * @return Generator<int, OpenObservedTurnCommand|OfferTurnWorkCommand|Decision>
+     * @return Generator<int, OpenObservedTurnCommand|OfferTurnWorkCommand|StateReplyDecision>
      */
     public function onTerminalWorkRequested(TerminalWorkRequested $input): Generator
     {
         if (! $this->hasWaitingTerminalWork()) {
-            yield Decision::delegate();
+            yield StateReplyDecision::delegate();
 
             return;
         }
@@ -156,7 +156,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
 
         yield $this->offerWorkFor($turn->request->id, $offered);
 
-        yield Decision::deny(AgentText::of('core.messages.terminal_wake', ['work' => $work]));
+        yield StateReplyDecision::deny(AgentText::of('core.messages.terminal_wake', ['work' => $work]));
     }
 
     /**
@@ -164,7 +164,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
      * turn, in the agent's own name, which a hook moment carries and a fact does not. A terminal session's turn takes
      * the work waiting for it by refusing the stop with its text, and closes when none waits.
      *
-     * @return Generator<int, ShareClosingWordsCommand|OfferTurnWorkCommand|CloseTerminalTurnCommand|Decision>
+     * @return Generator<int, ShareClosingWordsCommand|OfferTurnWorkCommand|CloseTerminalTurnCommand|StateReplyDecision>
      */
     public function onStopRequested(StopRequested $input): Generator
     {
@@ -177,7 +177,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         }
 
         if (! $this->isTerminalSession || $this->claimed === null) {
-            yield Decision::delegate();
+            yield StateReplyDecision::delegate();
 
             return;
         }
@@ -185,7 +185,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         if ($this->pending === []) {
             yield new CloseTerminalTurnCommand($this->agentId, $this->sessionId, $this->claimed->turnId());
 
-            yield Decision::delegate();
+            yield StateReplyDecision::delegate();
 
             return;
         }
@@ -195,7 +195,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         yield $this->continueWith($this->claimed, $offered);
         $work = $this->promptFor($offered);
 
-        yield Decision::deny(AgentText::of('core.stop.work_waiting', ['work' => $work]));
+        yield StateReplyDecision::deny(AgentText::of('core.stop.work_waiting', ['work' => $work]));
     }
 
     // ----------[ Events ]----------

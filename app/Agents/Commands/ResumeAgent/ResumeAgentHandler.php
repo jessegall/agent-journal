@@ -7,7 +7,7 @@ namespace App\Agents\Commands\ResumeAgent;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
-use App\Sessions\AgentSessions;
+use App\Sessions\AgentSessionService;
 use App\Sessions\Data\TurnRequest;
 
 /**
@@ -16,7 +16,7 @@ use App\Sessions\Data\TurnRequest;
  */
 final readonly class ResumeAgentHandler implements CommandHandler
 {
-    public function __construct(private AgentSessions $sessions) {}
+    public function __construct(private AgentSessionService $sessions) {}
 
     public function handle(ResumeAgentCommand $command): TurnRequest
     {

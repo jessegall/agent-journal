@@ -11,7 +11,7 @@ use App\Domains\Exceptions\AmbiguousDomainRoot;
 use App\Domains\Exceptions\InvalidExports;
 use App\States\Contracts\Events\Event;
 use App\Support\Bootstrap\ExportBuilder;
-use App\Support\Exports as DeclaredExports;
+use App\Support\NamespaceExports as DeclaredExports;
 use Domain\Tasks\Contracts\TaskVisibility as TaskVisibilityContract;
 use Domain\Tasks\Dtos\TaskSummary;
 use Domain\Tasks\Events\TaskFinished;

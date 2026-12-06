@@ -8,17 +8,17 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Project\ProjectService;
-use App\Sessions\AgentSessions;
+use App\Sessions\AgentSessionService;
 use App\Sessions\Models\SessionSwitch;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionTokenService;
-use App\Support\Lifecycle\AgentLocks;
+use App\Support\Lifecycle\AgentLockService;
 
 final readonly class FinishSessionStopHandler implements CommandHandler
 {
     public function __construct(
-        private AgentLocks $lifecycle,
-        private AgentSessions $sessions,
+        private AgentLockService $lifecycle,
+        private AgentSessionService $sessions,
         private ProjectService $projects,
         private SessionTokenService $tokens,
     ) {}

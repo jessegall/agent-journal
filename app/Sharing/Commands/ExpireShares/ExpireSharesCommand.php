@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\ExpireShares;
 
-use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Sharing\Support\ShareExpiry;
@@ -15,5 +15,5 @@ use App\Sharing\Support\ShareExpiry;
  *
  * @extends Command<ShareExpiry>
  */
-#[Entry(CommandEntry::ShareGateway)]
+#[CommandEntryAttribute(CommandEntry::ShareGateway)]
 final readonly class ExpireSharesCommand extends Command {}

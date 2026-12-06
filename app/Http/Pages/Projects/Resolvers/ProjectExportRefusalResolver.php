@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Projects\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Container\Attributes\Config;
@@ -20,7 +20,7 @@ use Illuminate\Container\Attributes\Scoped;
 final class ProjectExportRefusalResolver extends PageDataResolver
 {
     public function __construct(
-        private readonly Files $files,
+        private readonly FileService $files,
         #[Config('project-exports.refusal')]
         private readonly string $refusal,
     ) {}

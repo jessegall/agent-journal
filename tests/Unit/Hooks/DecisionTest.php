@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Unit\Hooks;
 
 use App\Drivers\Hooks\Enums\ReplyType;
-use App\States\Decisions\Decision;
 use App\States\Decisions\Exceptions\NoRefusalReason;
 use App\States\Decisions\Exceptions\NoReplacementLine;
 use App\States\Decisions\Refused;
+use App\States\Decisions\StateReplyDecision;
 use Tests\Support\TestText;
 use Tests\TestCase;
 
@@ -18,16 +18,16 @@ final class DecisionTest extends TestCase
 
     public function test_each_named_constructor_gives_its_reply(): void
     {
-        $this->assertSame(ReplyType::Allow, Decision::allow()->replyType());
-        $this->assertSame(ReplyType::Delegate, Decision::delegate()->replyType());
-        $this->assertSame(ReplyType::Deny, Decision::deny(TestText::of(self::REASON))->replyType());
-        $this->assertSame(ReplyType::Rewrite, Decision::rewrite('npm test')->replyType());
+        $this->assertSame(ReplyType::Allow, StateReplyDecision::allow()->replyType());
+        $this->assertSame(ReplyType::Delegate, StateReplyDecision::delegate()->replyType());
+        $this->assertSame(ReplyType::Deny, StateReplyDecision::deny(TestText::of(self::REASON))->replyType());
+        $this->assertSame(ReplyType::Rewrite, StateReplyDecision::rewrite('npm test')->replyType());
     }
 
     public function test_a_denial_carries_its_reason(): void
     {
         $reason = TestText::of(self::REASON);
-        $refused = Decision::deny($reason)->reply;
+        $refused = StateReplyDecision::deny($reason)->reply;
 
         $this->assertInstanceOf(Refused::class, $refused);
         $this->assertSame($reason, $refused->reason()->text);
@@ -35,7 +35,7 @@ final class DecisionTest extends TestCase
 
     public function test_a_registered_text_key_becomes_the_denial_reason(): void
     {
-        $decision = Decision::deny('core.messages.closing_words_offer');
+        $decision = StateReplyDecision::deny('core.messages.closing_words_offer');
 
         $this->assertSame('core.messages.closing_words_offer', $decision->refusalReason()->key);
         $this->assertSame([], $decision->refusalReason()->values);
@@ -45,13 +45,13 @@ final class DecisionTest extends TestCase
     {
         $this->expectException(NoRefusalReason::class);
 
-        Decision::rewrite('ls')->refusalReason();
+        StateReplyDecision::rewrite('ls')->refusalReason();
     }
 
     public function test_a_denial_has_no_replacement_line(): void
     {
         $this->expectException(NoReplacementLine::class);
 
-        Decision::deny(TestText::of(self::REASON))->replacementLine();
+        StateReplyDecision::deny(TestText::of(self::REASON))->replacementLine();
     }
 }

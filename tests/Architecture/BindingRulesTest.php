@@ -11,7 +11,7 @@ use App\Assignments\Contracts\AssignmentRegistration;
 use App\Domains\DomainRegistry;
 use App\Processes\Contracts\ShellCommandParser as ShellCommandParserContract;
 use App\Processes\ShellCommandParser;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use Tests\Architecture\Support\BindingRules;
 use Tests\Architecture\Support\BoundaryReport;
 use Tests\Architecture\Support\NamesUsedAnywhere;
@@ -70,7 +70,7 @@ final class BindingRulesTest extends TestCase
     public function test_every_stated_binding_of_the_app_is_sound(): void
     {
         $owners = [
-            PublicOwner::core(Exports::everythingIn('App')),
+            PublicOwner::core(NamespaceExports::everythingIn('App')),
             ...array_map(PublicOwner::fromDomain(...), $this->app->make(DomainRegistry::class)->all()),
         ];
 
@@ -86,9 +86,9 @@ final class BindingRulesTest extends TestCase
     {
         $fixtures = base_path('tests/Fixtures/Bindings');
         $owners = [
-            PublicOwner::core(Exports::everythingIn('App')),
-            new PublicOwner('Plans', 'Tests\Fixtures\Bindings\Plans', Exports::make()->build()),
-            new PublicOwner('Tasks', 'Tests\Fixtures\Bindings\Tasks', Exports::make()->build()),
+            PublicOwner::core(NamespaceExports::everythingIn('App')),
+            new PublicOwner('Plans', 'Tests\Fixtures\Bindings\Plans', NamespaceExports::make()->build()),
+            new PublicOwner('Tasks', 'Tests\Fixtures\Bindings\Tasks', NamespaceExports::make()->build()),
         ];
 
         $violations = new BindingRules($owners, DomainFiles::in([$fixtures]))->violations();

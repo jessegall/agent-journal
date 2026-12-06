@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Domains\Domain;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 
 /**
  * One owner of commands as the registry reads it: its name, its commands, the middleware it adds, the owners it
@@ -33,7 +33,7 @@ final readonly class CommandOwner
         public array $commands,
         public array $middleware,
         public array $requires,
-        public Exports $exports,
+        public NamespaceExports $exports,
     ) {}
 
     /**

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Machinery\Processes;
 
 use App\Access\Contracts\ShellAdmission;
-use App\Access\Dtos\Admission;
-use App\Access\Dtos\AdmissionRefusal;
+use App\Access\Dtos\AccessAdmissionResult;
+use App\Access\Dtos\AccessAdmissionResultRefusal;
 use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Models\ProcessRun;
@@ -48,7 +48,7 @@ final class ShellAdmissionClaimTest extends TestCase
         $this->admit('cat composer.json', base_path(), 'key-1');
 
         $this->assertInstanceOf(
-            AdmissionRefusal::class,
+            AccessAdmissionResultRefusal::class,
             $this->admit('cat composer.json', base_path('app'), 'key-1')->decision,
         );
     }
@@ -79,13 +79,13 @@ final class ShellAdmissionClaimTest extends TestCase
         $this->assertSame(
             [true, false],
             [
-                $this->admit('php artisan test', base_path(), 'timed')->decision instanceof AdmissionRefusal,
-                $this->admit('cat composer.json', base_path(), 'foreground')->decision instanceof AdmissionRefusal,
+                $this->admit('php artisan test', base_path(), 'timed')->decision instanceof AccessAdmissionResultRefusal,
+                $this->admit('cat composer.json', base_path(), 'foreground')->decision instanceof AccessAdmissionResultRefusal,
             ],
         );
     }
 
-    private function admit(string $line, string $folder, string $key): Admission
+    private function admit(string $line, string $folder, string $key): AccessAdmissionResult
     {
         return $this->app->make(ShellAdmission::class)->admit(
             $line,

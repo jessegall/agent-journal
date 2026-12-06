@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Unit\Exports;
 
-use App\Support\Bootstrap\Exceptions\MalformedExports;
-use App\Support\Exports;
+use App\Support\Bootstrap\Exceptions\MalformedNamespaceExports;
+use App\Support\NamespaceExports;
 use ArrayObject;
 use Domain\Plans\Events\PlanProgressChanged;
 use Domain\Plans\Events\PlanStarted;
@@ -30,7 +30,7 @@ final class ExportsTest extends TestCase
 
     public function test_each_list_keeps_the_order_its_names_were_added_in(): void
     {
-        $exports = Exports::make()->events(PlanStarted::class)->events(
+        $exports = NamespaceExports::make()->events(PlanStarted::class)->events(
             PlanProgressChanged::class,
         )->values(stdClass::class)->build();
 
@@ -40,7 +40,7 @@ final class ExportsTest extends TestCase
 
     public function test_a_builder_shared_by_two_callers_gives_two_declarations(): void
     {
-        $shared = Exports::make()->values(stdClass::class);
+        $shared = NamespaceExports::make()->values(stdClass::class);
 
         $first = $shared->contracts(ArrayObject::class)->build();
         $second = $shared->exceptions(RuntimeException::class)->build();
@@ -52,7 +52,7 @@ final class ExportsTest extends TestCase
 
     public function test_membership_ignores_case_and_a_leading_backslash(): void
     {
-        $exports = Exports::make()->events(PlanStarted::class)->commands(ArrayObject::class)->build();
+        $exports = NamespaceExports::make()->events(PlanStarted::class)->commands(ArrayObject::class)->build();
 
         $this->assertTrue($exports->hasEvent('\\'.strtoupper(PlanStarted::class)));
         $this->assertTrue($exports->hasCommand('arrayobject'));
@@ -62,15 +62,15 @@ final class ExportsTest extends TestCase
 
     public function test_a_name_listed_twice_is_refused_naming_both_lists(): void
     {
-        $this->expectExceptionObject(MalformedExports::listedTwice('\\stdclass', 'values', 'support'));
+        $this->expectExceptionObject(MalformedNamespaceExports::listedTwice('\\stdclass', 'values', 'support'));
 
-        Exports::make()->values(stdClass::class)->support('\\stdclass')->build();
+        NamespaceExports::make()->values(stdClass::class)->support('\\stdclass')->build();
     }
 
     public function test_an_empty_name_is_refused_naming_its_list(): void
     {
-        $this->expectExceptionObject(MalformedExports::emptyName('contracts', 0));
+        $this->expectExceptionObject(MalformedNamespaceExports::emptyName('contracts', 0));
 
-        Exports::make()->contracts('')->build();
+        NamespaceExports::make()->contracts('')->build();
     }
 }

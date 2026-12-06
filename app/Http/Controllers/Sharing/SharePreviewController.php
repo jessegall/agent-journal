@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Sharing;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Sharing\SaveSharePreviewRequest;
 use App\Http\Resolvers\Sharing\SharePreviewRootResolver;
@@ -17,7 +17,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class SharePreviewController
 {
-    #[Dispatches(SaveSharePreviewCommand::class)]
+    #[DispatchesCommand(SaveSharePreviewCommand::class)]
     public function __invoke(
         SaveSharePreviewRequest $request,
         SharePreviewRootResolver $root,

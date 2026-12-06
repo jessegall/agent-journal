@@ -17,7 +17,7 @@ use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareInstallation;
 use App\Sharing\Support\Gateways\Data\GatewaySettings;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
-use App\Sharing\Support\Gateways\GatewaySecrets;
+use App\Sharing\Support\Gateways\GatewaySecretStore;
 use App\Sharing\Support\ShareGatewayRegistry;
 use Generator;
 
@@ -32,7 +32,7 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
     public function __construct(
         private SharePolicy $policy,
         private ShareGatewayRegistry $gateways,
-        private GatewaySecrets $secrets,
+        private GatewaySecretStore $secrets,
     ) {}
 
     /**

@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Controllers\Membership;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponses;
 use App\Inboxes\Commands\HandOverInbox\HandOverInboxCommand;
@@ -19,7 +19,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class TransferChatController
 {
-    #[Dispatches(HandOverInboxCommand::class)]
+    #[DispatchesCommand(HandOverInboxCommand::class)]
     public function __invoke(
         ParticipantInput $input,
         ChatCatalogue $chats,

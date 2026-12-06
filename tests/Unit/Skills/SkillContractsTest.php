@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Skills;
 
 use App\Drivers\DriverKey;
-use App\Skills\Conditions\Conditions;
+use App\Skills\Conditions\SkillConditionFactory;
 use App\Skills\Data\ProviderKey;
 use App\Skills\Data\SkillAvailability;
 use App\Skills\Data\SkillRecipient;
@@ -58,7 +58,7 @@ final class SkillContractsTest extends TestCase
         $this->assertTrue(MarkdownExcerpt::body('plans.md')->isWholeBody());
         $this->assertSame($piece, $section->content);
         $this->assertSame(self::PLAN_PURPOSE, SkillSection::text('purpose', 'Plans', self::PLAN_PURPOSE)->content);
-        $this->assertSame(ConditionOutcome::Match, Conditions::everyone()->evaluate($context)->outcome);
+        $this->assertSame(ConditionOutcome::Match, SkillConditionFactory::everyone()->evaluate($context)->outcome);
         $this->assertTrue($context->profile->isProfileFree());
     }
 }

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\Actors\ActorReference;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Domain\Integrations\Enums\IntegrationProvider;
@@ -61,7 +61,7 @@ return new class extends Migration
         ActorReference $owner,
         IntegrationProvider $provider,
     ): string|null {
-        $files = app(Files::class);
+        $files = app(FileService::class);
         $file = FilePath::in(RootFolder::IntegrationCredentials, $reference);
 
         if (! $files->exists($file)) {

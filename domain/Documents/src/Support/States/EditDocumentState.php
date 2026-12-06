@@ -15,7 +15,7 @@ use App\States\Contracts\Work\InstructingState;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Decisions\ContextLine;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\References\SubjectReference;
 use App\Support\Data\RecordIdentity;
 use Domain\Documents\Contracts\DraftEvent;
@@ -80,13 +80,13 @@ final class EditDocumentState extends AgentState implements FinishingState, Inst
         return new ContextLine($this->draftText());
     }
 
-    public function onStopRequested(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): StateReplyDecision
     {
         if ($input->stop->isAfterRefusedStop) {
-            return Decision::delegate();
+            return StateReplyDecision::delegate();
         }
 
-        return Decision::deny($this->draftText());
+        return StateReplyDecision::deny($this->draftText());
     }
 
     // ----------[ Events ]----------

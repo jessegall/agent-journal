@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\PruneShareAudit;
 
-use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Sharing\Support\AuditPruning;
@@ -16,5 +16,5 @@ use App\Sharing\Support\AuditPruning;
  *
  * @extends Command<AuditPruning>
  */
-#[Entry(CommandEntry::ShareGateway)]
+#[CommandEntryAttribute(CommandEntry::ShareGateway)]
 final readonly class PruneShareAuditCommand extends Command {}

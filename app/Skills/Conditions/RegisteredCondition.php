@@ -49,7 +49,7 @@ final readonly class RegisteredCondition implements SkillCondition
     public function toArray(): array
     {
         return [
-            'type' => Named::TYPE,
+            'type' => NamedSkillCondition::TYPE,
             'version' => $this->version,
             'key' => $this->key,
             'parameters' => $this->wireParameters,

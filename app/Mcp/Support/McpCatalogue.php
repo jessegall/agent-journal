@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Support;
 
 use App\Agents\Contracts\Domains\JournalToolNames;
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Contracts\McpRegistration;
 use App\Mcp\Contracts\OverviewContribution;
 use App\Mcp\Exceptions\McpClassInvalid;
@@ -356,7 +356,7 @@ final class McpCatalogue implements JournalToolNames, McpRegistration
     private function dispatchesCommand(string $class, string $command): bool
     {
         return $this->definitionOf($class)->writeDeclaration()
-            ->map(fn (Dispatches $write) => $write->command === $command)
+            ->map(fn (DispatchesCommand $write) => $write->command === $command)
             ->getOrElse(false);
     }
 

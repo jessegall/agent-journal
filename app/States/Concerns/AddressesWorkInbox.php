@@ -9,7 +9,7 @@ use App\Drivers\Hooks\Contracts\HookResponder;
 use App\Skills\Commands\RecordSkillRead\RecordSkillReadCommand;
 use App\States\Contracts\InboxWorkFrame;
 use App\States\Data\FactAddress;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\Inputs\Contracts\HookHandler;
 use Generator;
 
@@ -34,7 +34,7 @@ trait AddressesWorkInbox
     /**
      * A skill the agent loads is recorded as read in this inbox.
      *
-     * @return Generator<int, RecordSkillReadCommand|Decision>
+     * @return Generator<int, RecordSkillReadCommand|StateReplyDecision>
      */
     public function onSkillLoaded(SkillLoaded $input): Generator
     {
@@ -42,6 +42,6 @@ trait AddressesWorkInbox
 
         yield new RecordSkillReadCommand($input->hook->sessionId, $input->skillKey, $input->evidence, $address);
 
-        yield Decision::allow();
+        yield StateReplyDecision::allow();
     }
 }

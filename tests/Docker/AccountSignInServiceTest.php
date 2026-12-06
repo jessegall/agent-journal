@@ -17,7 +17,7 @@ use App\Docker\Contracts\DockerService;
 use App\Drivers\AgentImageService;
 use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Facades\Http;
@@ -108,7 +108,7 @@ final class AccountSignInServiceTest extends TestCase
         $this->app->make(AccountSignInService::class)->cleanup($attempt->id);
         $this->app->make(AccountSignInService::class)->cleanup($attempt->id);
 
-        $this->assertSame(self::LOGIN, $this->app->make(Files::class)->read($folder->child($file)));
+        $this->assertSame(self::LOGIN, $this->app->make(FileService::class)->read($folder->child($file)));
     }
 
     private function rememberDockerPath(RequestInterface $request): RequestInterface

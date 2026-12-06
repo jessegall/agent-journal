@@ -20,7 +20,7 @@ use App\Skills\Dtos\SkillOwner;
 use App\Skills\Enums\GenerationStatus;
 use App\Skills\Models\SkillGeneration;
 use App\Skills\SkillRegistry;
-use App\Skills\SkillTables;
+use App\Skills\SkillTablesExistenceCheck;
 use Illuminate\Database\DatabaseManager;
 use Tests\Fixtures\Skills\Guide\BrokenGuideSkill;
 use Tests\Support\CommitsHookRecords;
@@ -124,7 +124,7 @@ final class RefreshSkillsTest extends TestCase
 
     public function test_refresh_before_migrating_says_the_tables_are_missing_and_changes_nothing(): void
     {
-        $this->app->instance(SkillTables::class, new SkillTables(
+        $this->app->instance(SkillTablesExistenceCheck::class, new SkillTablesExistenceCheck(
             $this->app->make(DatabaseManager::class)->connection()->getSchemaBuilder(),
             ['skill_generations', 'skill_tables_not_migrated'],
         ));

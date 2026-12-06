@@ -7,7 +7,7 @@ namespace Domain\Plans\Mcp\Tools;
 use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\Continuation;
+use App\Mcp\Support\McpReadContinuation;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
 use Domain\Plans\Contracts\PlanRepository;
@@ -41,7 +41,7 @@ final class PhaseReadTool extends JournalReadTool
         $cursor = $arguments->continuation();
         $offset = $this->startOffset($cursor, $phase->id, $phase->revision);
         $next = $offset + PlanRepository::TASKS_PER_READ;
-        $position = new Continuation($this->name(), $phase->id, [], $next, revision: $phase->revision);
+        $position = new McpReadContinuation($this->name(), $phase->id, [], $next, revision: $phase->revision);
 
         $responseFields = [
             'phase_id' => $phase->id,
@@ -80,7 +80,7 @@ final class PhaseReadTool extends JournalReadTool
     /**
      * @return array{}|array{NextAction}
      */
-    private function nextActions(int $next, PhaseDetails $phase, Continuation $position): array
+    private function nextActions(int $next, PhaseDetails $phase, McpReadContinuation $position): array
     {
         if ($next >= count($phase->taskIds)) {
             return [];

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Support\ToolArguments;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -16,7 +16,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('documents_open')]
-#[Dispatches(OpenDocumentCommand::class)]
+#[DispatchesCommand(OpenDocumentCommand::class)]
 #[Description('Open an exclusive edit on the expected document revision.')]
 final class OpenDocumentTool extends DraftWriteTool
 {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Controllers;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Http\Requests\CreateTaskRequest;
@@ -18,7 +18,7 @@ use Illuminate\Routing\Redirector;
  */
 final readonly class CreateTaskPageController
 {
-    #[Dispatches(CreateTaskCommand::class)]
+    #[DispatchesCommand(CreateTaskCommand::class)]
     public function __invoke(
         CreateTaskRequest $request,
         CommandBus $commands,

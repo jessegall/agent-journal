@@ -20,9 +20,9 @@ use App\Access\Models\User;
 use App\Access\OwnerAuthorizerProvider;
 use App\Access\Policies\UserAccountPolicy;
 use App\Access\PresentUserCounter;
-use App\Access\UserActors;
-use App\Access\UserAssignees;
-use App\Access\UserLabels;
+use App\Access\UserActorLabelProvider;
+use App\Access\UserActorProvider;
+use App\Access\UserAssigneeProvider;
 use App\Access\UserVisibility;
 use App\Actors\Contracts\ActiveActorCounterRegistry;
 use App\Actors\Contracts\ActorProviderRegistration;
@@ -59,7 +59,7 @@ class AccessServiceProvider extends ServiceProvider
         // The owner's row is read on the first use of the settings, never while a service that holds them is built.
         $this->app->scoped(AccessSettings::class, $this->lazyAccessSettings(...));
 
-        $this->app->scoped(UserAssignees::class);
+        $this->app->scoped(UserAssigneeProvider::class);
     }
 
     /**
@@ -144,11 +144,11 @@ class AccessServiceProvider extends ServiceProvider
         AssignmentRegistration $assignments,
         PolicyCatalogue $policies,
     ): void {
-        $actors->register(User::class, UserActors::class);
-        $assignments->registerAssignees(new AssigneeDefinition(User::storedType(), UserAssignees::class));
+        $actors->register(User::class, UserActorProvider::class);
+        $assignments->registerAssignees(new AssigneeDefinition(User::storedType(), UserAssigneeProvider::class));
         $policies->register('Core', new PolicyDefinition(UserAccountPolicy::class, [AccessType::Edit]));
         $authorizers->register(User::class, OwnerAuthorizerProvider::class);
-        $actors->registerLabels(User::class, UserLabels::class);
+        $actors->registerLabels(User::class, UserActorLabelProvider::class);
         $actors->registerVisibility(User::class, UserVisibility::class);
         $presentActors->register(PresentUserCounter::class);
     }

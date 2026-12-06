@@ -8,7 +8,7 @@ use App\States\Engine\Enums\FrameLiveness;
 use App\States\Engine\Enums\NoSubject;
 use App\States\Frames\Frame;
 use App\States\References\SubjectReference;
-use App\States\StateLoading\StateValues;
+use App\States\StateLoading\StatePropertyAccess;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
@@ -42,7 +42,7 @@ final class InspectedFrame extends Data
         $inspectedSubject = self::inspectedSubject($subject);
 
         $liveness = FrameLiveness::of($frame);
-        $stateValues = StateValues::of($frame->state);
+        $stateValues = StatePropertyAccess::of($frame->state);
 
         return new self(
             $frame->id,

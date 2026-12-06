@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Support\ToolArguments;
 use Domain\Memory\Commands\RemoveMemory\RemoveMemoryCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -16,7 +16,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive]
 #[Name('memories_remove')]
-#[Dispatches(RemoveMemoryCommand::class)]
+#[DispatchesCommand(RemoveMemoryCommand::class)]
 #[Description('Remove one of your memories.')]
 final class RemoveMemoryTool extends MemoryWriteTool
 {

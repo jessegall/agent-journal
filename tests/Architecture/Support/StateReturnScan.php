@@ -30,7 +30,7 @@ final readonly class StateReturnScan implements FileScan
 
     public function key(): string
     {
-        return 'state-returns-8';
+        return 'state-returns-9';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -146,7 +146,7 @@ final readonly class StateReturnScan implements FileScan
 
         return $reply instanceof Expr\StaticCall
             && $reply->class instanceof Node\Name
-            && $reply->class->getLast() === 'Decision'
+            && $reply->class->getLast() === 'StateReplyDecision'
             && $reply->name instanceof Node\Identifier
             && $reply->name->toString() === 'delegate';
     }

@@ -9,8 +9,8 @@ use App\States\AgentState;
 use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
-use App\States\Decisions\Decision;
 use App\States\Decisions\MessageLine;
+use App\States\Decisions\StateReplyDecision;
 use Closure;
 
 /**
@@ -50,7 +50,7 @@ interface ResultOrigin
     /**
      * Records a hook's decision or line; a producer that is no hook refuses it.
      */
-    public function recordControl(Decision|ContextLine|MessageLine $control): void;
+    public function recordControl(StateReplyDecision|ContextLine|MessageLine $control): void;
 
     /**
      * Checks a plain returned value against the producer's result contract and answers it.

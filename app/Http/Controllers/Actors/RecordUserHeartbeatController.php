@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Actors;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Sessions\Commands\RecordUserHeartbeat\RecordUserHeartbeatCommand;
 use Illuminate\Http\Response;
@@ -14,7 +14,7 @@ use Illuminate\Http\Response;
  */
 final readonly class RecordUserHeartbeatController
 {
-    #[Dispatches(RecordUserHeartbeatCommand::class)]
+    #[DispatchesCommand(RecordUserHeartbeatCommand::class)]
     public function __invoke(CommandBus $commands): Response
     {
         $commands->run(new RecordUserHeartbeatCommand());

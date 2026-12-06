@@ -9,7 +9,7 @@ use App\Domains\DomainRegistry;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Support\ClientDeclarations;
 use App\Support\ClientManifest;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Types\TypeOwners;
 use Illuminate\Support\Facades\File;
 use Tests\Fixtures\ClientDeclarations\Bookcase\BookcaseDomain;
@@ -115,7 +115,7 @@ final class ClientManifestTest extends TestCase
         return new ClientManifest(
             $declarations,
             $this->app->make('view'),
-            $this->app->make(Files::class),
+            $this->app->make(FileService::class),
         );
     }
 

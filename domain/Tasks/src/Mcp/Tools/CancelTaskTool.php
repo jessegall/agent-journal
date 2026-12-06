@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use Domain\Tasks\Commands\CancelTask\CancelTaskCommand;
@@ -20,7 +20,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive]
 #[Name('tasks_cancel')]
-#[Dispatches(CancelTaskCommand::class)]
+#[DispatchesCommand(CancelTaskCommand::class)]
 #[Description('Cancel a task with a reason.')]
 final class CancelTaskTool extends TaskWriteTool
 {

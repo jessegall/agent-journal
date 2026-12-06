@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Http\Controllers;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponses;
 use Domain\Rules\Commands\DenyRule\DenyRuleCommand;
@@ -18,7 +18,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class DenyRuleController
 {
-    #[Dispatches(DenyRuleCommand::class)]
+    #[DispatchesCommand(DenyRuleCommand::class)]
     public function __invoke(ReviewRuleRequest $request, CommandBus $commands, PageActionResponses $responses): RedirectResponse
     {
         $commands->run(new DenyRuleCommand($request->ruleId()));

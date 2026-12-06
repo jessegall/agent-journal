@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Loaders\Drafts;
 
 use App\Http\Drafts\Data\DraftRepliesInput;
-use App\Http\Navigation\Support\DraftBuilders;
+use App\Http\Navigation\Support\DraftBuilderRegistry;
 use App\Http\Pages\Data\DraftedRecordData;
 
 /**
@@ -14,7 +14,7 @@ use App\Http\Pages\Data\DraftedRecordData;
  */
 final readonly class DraftRecordLoader
 {
-    public function __construct(private DraftBuilders $builders) {}
+    public function __construct(private DraftBuilderRegistry $builders) {}
 
     public function __invoke(DraftRepliesInput $input): DraftedRecordData
     {

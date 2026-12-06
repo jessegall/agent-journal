@@ -10,7 +10,7 @@ use App\Bus\CommandScope;
 use App\Bus\Contracts\Command;
 use App\Bus\Dtos\TrustedChildEdge;
 use App\Bus\MiddlewareDeclaration;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use App\Support\ProjectCode;
 
 /**
@@ -66,7 +66,7 @@ final class CoreCommands
             commands: self::commands(),
             middleware: self::middleware(),
             requires: [],
-            exports: Exports::everythingIn(__NAMESPACE__),
+            exports: NamespaceExports::everythingIn(__NAMESPACE__),
         );
     }
 }

@@ -6,7 +6,7 @@ namespace App\Installation\Commands\FactoryReset;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Installation\Exceptions\FactoryResetRefused;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Container\Attributes\Config;
@@ -17,7 +17,7 @@ use Illuminate\Container\Attributes\Config;
 final readonly class FactoryResetHandler implements CommandHandler
 {
     public function __construct(
-        private Files $files,
+        private FileService $files,
         #[Config('journal.installation.factory_reset')]
         private string $request,
     ) {}

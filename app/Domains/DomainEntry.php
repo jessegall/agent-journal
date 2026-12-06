@@ -51,8 +51,8 @@ use App\States\AgentState;
 use App\States\Contracts\Events\Event;
 use App\States\Contracts\Work\IncomingWork;
 use App\States\Contracts\Work\IncomingWorkProvider;
-use App\Support\Exports;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
+use App\Support\NamespaceExports;
 use App\Support\ProjectCode;
 use App\Support\Reflection\Reflector;
 use App\Support\SearchSource;
@@ -79,7 +79,7 @@ final readonly class DomainEntry
         public string $folder,
         public Domain $domain,
         public array $requires,
-        public Exports $exports,
+        public NamespaceExports $exports,
         public SettingsDefinition $settings,
         private array $skills,
         private array $skillConditions,
@@ -210,7 +210,7 @@ final readonly class DomainEntry
      * Whether the domain draws pages of its own: its script folder holds the pages Inertia renders, whether or not the
      * sidebar names one of them.
      */
-    public function hasPages(Files $files): bool
+    public function hasPages(FileService $files): bool
     {
         return $files->isFolder($files->filePathOf($this->scriptFolder().'/pages'));
     }

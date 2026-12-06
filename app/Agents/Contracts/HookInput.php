@@ -11,7 +11,7 @@ use App\States\AgentState;
 use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
 use App\States\Decisions\Contracts\ReplyPiece;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\Inputs\Contracts\HookHandler;
 use App\Support\Inputs\Data\HookIdentity;
 use Generator;
@@ -60,5 +60,5 @@ interface HookInput
     /**
      * Records an admitted tool call starting or finishing. A new turn or context clears the running call.
      */
-    public function recordTool(RunningTools $tools, StackTarget $target, Decision $decision): void;
+    public function recordTool(RunningToolTracker $tools, StackTarget $target, StateReplyDecision $decision): void;
 }

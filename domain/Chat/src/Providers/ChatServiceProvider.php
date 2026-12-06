@@ -7,7 +7,7 @@ namespace Domain\Chat\Providers;
 use App\Access\Contracts\ReadEntitlements;
 use App\Access\Dtos\ReadEntitlement;
 use App\Agents\Models\AgentRestart;
-use App\Bus\FactCodecs;
+use App\Bus\FactCodecRegistry;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Home\HomeSourceRegistry;
 use App\Http\Layouts\Agents\AgentSheetPageLayout;
@@ -87,7 +87,7 @@ final class ChatServiceProvider extends ServiceProvider
         ChatMarkRegistry $marks,
         HomeSourceRegistry $homeSources,
         ChildPageRegistry $children,
-        FactCodecs $codecs,
+        FactCodecRegistry $codecs,
     ): void {
         $this->registerSources($shellProps, $marks, $codecs, $homeSources);
         $this->registerDockSources($docks);
@@ -104,7 +104,7 @@ final class ChatServiceProvider extends ServiceProvider
     private function registerSources(
         ShellPropsRegistry $shellProps,
         ChatMarkRegistry $marks,
-        FactCodecs $codecs,
+        FactCodecRegistry $codecs,
         HomeSourceRegistry $homeSources,
     ): void {
         $shellProps->add(ChatReadProps::class);

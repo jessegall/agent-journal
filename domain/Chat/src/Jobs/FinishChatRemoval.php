@@ -12,7 +12,7 @@ use App\Inboxes\Models\Inbox;
 use App\Messages\Models\Message;
 use App\Messages\Models\Upload;
 use App\Records\LinkRemoval;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Domain\Chat\Exceptions\ChatRemovalUnfinished;
@@ -30,8 +30,12 @@ final class FinishChatRemoval implements ShouldQueueAfterCommit
      */
     public function __construct(public readonly array $inboxIds, public readonly array $agentIds) {}
 
-    public function handle(AgentStopService $stops, Transaction $transaction, LinkRemoval $links, Files $files): void
-    {
+    public function handle(
+        AgentStopService $stops,
+        Transaction $transaction,
+        LinkRemoval $links,
+        FileService $files,
+    ): void {
         AgentSession::query()->ofAgents($this->agentIds)->running()->chunkById(
             100,
             fn (Collection $sessions) => $this->finishAll($stops, $sessions),
@@ -44,7 +48,7 @@ final class FinishChatRemoval implements ShouldQueueAfterCommit
         $transaction->run(fn () => $this->purge($links, $files), TransactionOptions::plain());
     }
 
-    private function purge(LinkRemoval $links, Files $files): void
+    private function purge(LinkRemoval $links, FileService $files): void
     {
         $inboxes = Inbox::locked()->whereKey($this->inboxIds)->oldestFirst()->get();
         $messages = Message::query()->inInboxes($this->inboxIds);
@@ -71,7 +75,7 @@ final class FinishChatRemoval implements ShouldQueueAfterCommit
     /**
      * @param  Collection<int, Upload>  $uploads
      */
-    private function deleteUploads(Collection $uploads, LinkRemoval $links, Files $files): void
+    private function deleteUploads(Collection $uploads, LinkRemoval $links, FileService $files): void
     {
         foreach ($uploads as $upload) {
             $file = FilePath::in(RootFolder::Uploads, $upload->stored_path);

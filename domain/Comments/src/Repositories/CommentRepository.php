@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Repositories;
 
-use App\Actors\Contracts\ActorLabels;
+use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\RecordRepository;
 use App\Records\Exceptions\TargetHasNoText;
 use App\Records\Pages\Data\RecordCard;
 use App\Records\Reads\Contracts\TextContent;
-use App\Support\ActorNames;
+use App\Support\ActorNameRegistry;
 use App\Support\Data\RecordIdentity;
 use App\Support\Data\TextSelection;
 use App\Support\Eloquent\JournalBuilder;
@@ -36,7 +36,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 final readonly class CommentRepository implements CommentResolverContract
 {
-    public function __construct(private RecordRepository $records, private ActorLabels $labels) {}
+    public function __construct(private RecordRepository $records, private ActorBatchLabelProvider $labels) {}
 
     public function list(RecordIdentity $target, IdListPage $page): CommentList
     {
@@ -120,7 +120,7 @@ final readonly class CommentRepository implements CommentResolverContract
     private static function viewOf(
         RecordCard $card,
         Comment $comment,
-        ActorNames $names,
+        ActorNameRegistry $names,
     ): RecordCommentView|TextCommentView {
         // An author the journal no longer knows, such as a removed user, is still a comment's author.
         $author = $names->nameOf($comment->author) ?? 'Someone who is gone';

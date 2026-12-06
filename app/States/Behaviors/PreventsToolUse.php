@@ -8,7 +8,7 @@ use App\Agents\Data\AgentText;
 use App\Agents\Inputs\FileEditRequested;
 use App\Agents\Inputs\ShellCommandRequested;
 use App\Agents\Inputs\ToolRequested;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use Closure;
 
 final class PreventsToolUse extends Behaviour
@@ -31,29 +31,29 @@ final class PreventsToolUse extends Behaviour
 
     // ----------[ Hooks ]----------
 
-    public function onFileEditRequested(FileEditRequested $input): Decision
+    public function onFileEditRequested(FileEditRequested $input): StateReplyDecision
     {
         return $this->judge($input);
     }
 
-    public function onShellCommandRequested(ShellCommandRequested $input): Decision
+    public function onShellCommandRequested(ShellCommandRequested $input): StateReplyDecision
     {
         return $this->judge($input);
     }
 
-    public function onToolRequested(ToolRequested $input): Decision
+    public function onToolRequested(ToolRequested $input): StateReplyDecision
     {
         return $this->judge($input);
     }
 
     // ----------[ Internals ]----------
 
-    private function judge(FileEditRequested|ShellCommandRequested|ToolRequested $input): Decision
+    private function judge(FileEditRequested|ShellCommandRequested|ToolRequested $input): StateReplyDecision
     {
         if (($this->passes)($input) || ($this->remaining)() > 0) {
-            return Decision::delegate();
+            return StateReplyDecision::delegate();
         }
 
-        return Decision::deny(($this->refusal)());
+        return StateReplyDecision::deny(($this->refusal)());
     }
 }

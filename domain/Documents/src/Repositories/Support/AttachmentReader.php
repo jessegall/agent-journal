@@ -6,7 +6,7 @@ namespace Domain\Documents\Repositories\Support;
 
 use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\Continuation;
+use App\Mcp\Support\McpReadContinuation;
 use Domain\Documents\Contracts\Attachments\AttachmentReader as AttachmentReaderContract;
 use Domain\Documents\Models\TextUpload;
 use Domain\Documents\Support\Mcp\PublicationChunks;
@@ -26,10 +26,10 @@ final readonly class AttachmentReader implements AttachmentReaderContract
         return $this->chunks->page($upload->attachmentText(), $position, 'attachment_id', ['attachment_id' => $id]);
     }
 
-    private function position(string|null $continuation, string $id): Continuation
+    private function position(string|null $continuation, string $id): McpReadContinuation
     {
         if ($continuation === null) {
-            return new Continuation(self::TOOL, $id, [], 1);
+            return new McpReadContinuation(self::TOOL, $id, [], 1);
         }
 
         return $this->continuations->open($continuation, self::TOOL, $id);

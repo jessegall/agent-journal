@@ -4688,10 +4688,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "659cfa2895b74176cfb5fe115eaf72678ec7df63",
-        "old_path": "domain/Plans/src/Support/PlanRecords.php",
-        "old_class": "Domain\\Plans\\Support\\PlanRecords",
-        "final_path": "domain/Plans/src/Support/PlanRecords.php",
-        "final_class": "Domain\\Plans\\Support\\PlanRecords",
+        "old_path": "domain/Plans/src/Support/PlanRecordProvider.php",
+        "old_class": "Domain\\Plans\\Support\\PlanRecordProvider",
+        "final_path": "domain/Plans/src/Support/PlanRecordProvider.php",
+        "final_class": "Domain\\Plans\\Support\\PlanRecordProvider",
         "status": "stay",
         "kind": "class",
         "generator": {

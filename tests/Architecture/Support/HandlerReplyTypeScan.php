@@ -11,8 +11,8 @@ use App\Bus\Results\HandlerResult;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
 use App\States\Decisions\ContextLine;
-use App\States\Decisions\Decision;
 use App\States\Decisions\MessageLine;
+use App\States\Decisions\StateReplyDecision;
 use App\Support\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
@@ -43,7 +43,7 @@ final readonly class HandlerReplyTypeScan implements DependentFileScan
         Event::class,
         AfterCommit::class,
         AgentState::class,
-        Decision::class,
+        StateReplyDecision::class,
         ContextLine::class,
         MessageLine::class,
     ];

@@ -25,7 +25,7 @@ use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\ShareRecordContributor;
 use App\Records\Contracts\StateProvider;
 use App\Records\Dtos\ShareRecordDefinition;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use App\Support\ProjectCode;
 use App\Support\SearchSource;
 use Domain\Chat\ChatDomain;
@@ -150,9 +150,9 @@ final class DocumentsDomain extends Domain implements
         ];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()
+        return NamespaceExports::make()
             ->events(
                 DocumentCreated::class,
                 ReportFiled::class,

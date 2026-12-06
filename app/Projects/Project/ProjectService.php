@@ -6,7 +6,7 @@ namespace App\Projects\Project;
 
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Projects\Dtos\ProjectMounts;
+use App\Projects\Dtos\ProjectMountConfiguration;
 use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Events\ProjectRemovalRequested;
@@ -38,7 +38,7 @@ final readonly class ProjectService
      * works in, from its verified export, the folder itself or the agent's worktree of it (made by the manager when it
      * is not ready yet); none for a session in scratch.
      *
-     * @return list<ProjectMounts>
+     * @return list<ProjectMountConfiguration>
      *
      * @throws ProjectFolderRefused naming a project whose folder is not ready, or whose worktree cannot be made
      */
@@ -52,7 +52,7 @@ final readonly class ProjectService
     /**
      * @throws ProjectFolderRefused when the folder is not ready, its repository cannot be read or its worktree made
      */
-    private function mountsOfRecord(AgentSession $session, SessionProject $record): ProjectMounts
+    private function mountsOfRecord(AgentSession $session, SessionProject $record): ProjectMountConfiguration
     {
         $folder = ProjectFolder::findReadyOfProject($record->project_id)
             ?? throw ProjectFolderRefused::notReady($record->project_id);
@@ -190,13 +190,13 @@ final readonly class ProjectService
      *
      * @throws ProjectFolderRefused when the installation no longer exports the folder
      */
-    private function folderMountsOf(SessionProject $record, ProjectFolder $folder): ProjectMounts
+    private function folderMountsOf(SessionProject $record, ProjectFolder $folder): ProjectMountConfiguration
     {
         $missing = ProjectFolderRefused::unknownExport($folder->export_id);
         $export = $this->exports->find($folder->export_id)->getOrThrow($missing);
         $containerFolder = Project::resolveContainerFolderOf($record->project_id);
 
-        return new ProjectMounts(
+        return new ProjectMountConfiguration(
             $record->project_id,
             $export,
             $containerFolder,

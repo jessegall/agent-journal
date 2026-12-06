@@ -7,7 +7,7 @@ namespace Tests\Commands\Accounts;
 use App\Accounts\Commands\RemoveAccount\RemoveAccountCommand;
 use App\Accounts\Models\Account;
 use App\Bus\Exceptions\CommandAdmissionRefused;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -44,7 +44,7 @@ final class RemoveAccountTest extends TestCase
 
         $folder = FilePath::in(RootFolder::Accounts, $work->id);
         $this->assertNull(Account::query()->find($work->id));
-        $this->assertFalse($this->app->make(Files::class)->isFolder($folder));
+        $this->assertFalse($this->app->make(FileService::class)->isFolder($folder));
     }
 
     public function test_an_agent_is_refused_and_a_missing_account_is_not_found(): void

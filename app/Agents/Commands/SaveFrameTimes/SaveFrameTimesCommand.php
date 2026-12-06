@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\SaveFrameTimes;
 
 use App\Agents\Dtos\FrameSettlement;
-use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 
@@ -14,7 +14,7 @@ use App\Bus\Enums\CommandEntry;
  *
  * @extends Command<null>
  */
-#[Entry(CommandEntry::EngineCleanup)]
+#[CommandEntryAttribute(CommandEntry::EngineCleanup)]
 final readonly class SaveFrameTimesCommand extends Command
 {
     /**

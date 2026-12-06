@@ -18,7 +18,7 @@ use App\States\Contracts\Work\BaseState;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\Decisions\ContextLine;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\SessionStart;
 use Generator;
@@ -72,7 +72,7 @@ final class RootState extends AgentState implements BaseState, SubjectState, Uni
     /**
      * A turn begins: mandatory skills handed since the last ask are asked for now, in the agent's own name.
      *
-     * @return Generator<int, RequestSkillReadCommand|Decision>
+     * @return Generator<int, RequestSkillReadCommand|StateReplyDecision>
      */
     public function onPromptSubmitted(PromptSubmitted $input): Generator
     {
@@ -80,7 +80,7 @@ final class RootState extends AgentState implements BaseState, SubjectState, Uni
             yield $this->mandatoryReadsRequest();
         }
 
-        yield Decision::delegate();
+        yield StateReplyDecision::delegate();
     }
 
     public function onContextCompacted(ContextCompacted $input): ContextLine
@@ -92,13 +92,13 @@ final class RootState extends AgentState implements BaseState, SubjectState, Uni
      * A plain shell line with a test or a build in it is refused whole, before any part runs: those go through
      * start_process, one command at a time.
      */
-    public function onShellCommandRequested(ShellCommandRequested $input): Decision
+    public function onShellCommandRequested(ShellCommandRequested $input): StateReplyDecision
     {
         if ($input->command->needsStartProcess()) {
-            return Decision::deny('core.root.start_process_only');
+            return StateReplyDecision::deny('core.root.start_process_only');
         }
 
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 
     public function onAgentNarrated(AgentNarrated $input): RecordNarrationCommand

@@ -11,7 +11,7 @@ use App\Profiles\ProfileKey;
 use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Sessions\AgentSessions;
+use App\Sessions\AgentSessionService;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Models\SessionProject;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -23,7 +23,7 @@ use Tests\TestCase;
  * so the stack reads the same profile a restart reads; it opens in every project its agent works in, the main one
  * first, and a retired revision or a project folder that is not ready starts no session.
  */
-#[TestsMachinery(AgentSessions::class)]
+#[TestsMachinery(AgentSessionService::class)]
 final class AgentSessionsTest extends TestCase
 {
     use RefreshHookDatabase;

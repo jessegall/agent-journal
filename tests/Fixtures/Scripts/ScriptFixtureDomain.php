@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Scripts;
 use App\Scripts\Contracts\ScriptKeywordProvider;
 use App\Scripts\Contracts\ScriptObjectProvider;
 use App\Domains\Domain;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 
 final class ScriptFixtureDomain extends Domain implements ScriptKeywordProvider, ScriptObjectProvider
 {
@@ -21,9 +21,9 @@ final class ScriptFixtureDomain extends Domain implements ScriptKeywordProvider,
         return [];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()->build();
+        return NamespaceExports::make()->build();
     }
 
     public function scriptObjects(): array

@@ -7,7 +7,7 @@ namespace Tests\Unit\Actors;
 use App\Actors\Contracts\ActorProviderRegistration;
 use App\Actors\Exceptions\ActorProviderRepeated;
 use App\Actors\SystemActor;
-use App\Actors\SystemActors;
+use App\Actors\SystemActorProvider;
 use Tests\TestCase;
 
 /**
@@ -20,6 +20,6 @@ final class ActorResolverTest extends TestCase
     {
         $this->expectException(ActorProviderRepeated::class);
 
-        $this->app->make(ActorProviderRegistration::class)->register(SystemActor::class, SystemActors::class);
+        $this->app->make(ActorProviderRegistration::class)->register(SystemActor::class, SystemActorProvider::class);
     }
 }

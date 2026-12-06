@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Assignments;
 use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
 use App\Assignments\Contracts\AssigneeRepository;
 use App\Assignments\Data\AssignmentResultData;
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Assignments\AssignRecordRequest;
 use Illuminate\Http\JsonResponse;
@@ -17,7 +17,7 @@ use Illuminate\Http\JsonResponse;
  */
 final readonly class AssignRecordController
 {
-    #[Dispatches(AssignRecordCommand::class)]
+    #[DispatchesCommand(AssignRecordCommand::class)]
     public function __invoke(
         AssignRecordRequest $request,
         CommandBus $commands,

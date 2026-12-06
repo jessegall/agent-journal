@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Support\ToolArguments;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -16,7 +16,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('records_assign')]
-#[Dispatches(AssignRecordCommand::class)]
+#[DispatchesCommand(AssignRecordCommand::class)]
 #[Description('Give an unheld record to an eligible recipient, or confirm that they already hold it.')]
 final class AssignRecordTool extends AssignmentWriteTool
 {

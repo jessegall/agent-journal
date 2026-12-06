@@ -8,7 +8,7 @@ use Domain\Problems\Commands\Support\ProblemCommandHandler;
 use Domain\Problems\Enums\ProblemCheckType;
 use Domain\Problems\Enums\ProblemStatus;
 use Domain\Problems\Models\Problem;
-use Domain\Problems\Support\InstallationProblems;
+use Domain\Problems\Support\InstallationProblemScanner;
 
 /**
  * Locks the subject at its source, then its active occurrence: a repair no fact settled is settled, evidence that
@@ -17,7 +17,7 @@ use Domain\Problems\Support\InstallationProblems;
  */
 final readonly class ReconcileProblemHandler extends ProblemCommandHandler
 {
-    public function __construct(private InstallationProblems $installation) {}
+    public function __construct(private InstallationProblemScanner $installation) {}
 
     public function handle(ReconcileProblemCommand $command): void
     {

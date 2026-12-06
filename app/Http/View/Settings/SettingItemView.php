@@ -14,7 +14,7 @@ use App\Settings\Data\StringChoiceOptionData;
 use App\Settings\Data\StringChoiceValueData;
 use App\Settings\Enums\SettingSource;
 use App\Settings\Enums\SettingType;
-use App\Settings\SettingsValues;
+use App\Settings\SettingValuePresentation;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
@@ -48,8 +48,8 @@ final class SettingItemView extends Data
         $isChoice = $default instanceof StringChoiceValueData || $default instanceof IntegerChoiceValueData;
         $constraints = $setting->constraints;
 
-        $settingText = SettingsValues::textOf($setting);
-        $isSettingEditable = SettingsValues::isEditable($setting);
+        $settingText = SettingValuePresentation::textOf($setting);
+        $isSettingEditable = SettingValuePresentation::isEditable($setting);
 
         $editor = match (true) {
             $isChoice => 'choice',

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Hooks;
 
 use App\States\AgentState;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\Agents\Inputs\ShellCommandRequested;
 
 /**
@@ -20,16 +20,16 @@ final class RewriteState extends AgentState
      */
     public function __construct(private readonly array $replacements) {}
 
-    public function onShellCommandRequested(ShellCommandRequested $input): Decision
+    public function onShellCommandRequested(ShellCommandRequested $input): StateReplyDecision
     {
         $this->requestedCount++;
         $replacement = $this->replacements[$input->command->source] ?? null;
 
         if ($replacement === null) {
-            return Decision::delegate();
+            return StateReplyDecision::delegate();
         }
 
-        return Decision::rewrite($replacement);
+        return StateReplyDecision::rewrite($replacement);
     }
 
 }

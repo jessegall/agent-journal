@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Connections;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Handover\OneTimeCode;
 use App\Http\Projects\IssuedCommandLine;
@@ -18,7 +18,7 @@ use Illuminate\Http\JsonResponse;
  */
 final readonly class IssueProjectExportAttemptController
 {
-    #[Dispatches(IssueProjectExportAttemptCommand::class)]
+    #[DispatchesCommand(IssueProjectExportAttemptCommand::class)]
     public function __invoke(
         IssueProjectExportAttemptRequest $request,
         CommandBus $commands,

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Access\CommandAdmissions;
+use App\Access\CommandAdmissionService;
 use App\Access\Contracts\AuthorizerProviderRegistry;
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Access\Contracts\OperationNames as OperationNamesContract;
@@ -101,7 +101,7 @@ final class ProfilesServiceProvider extends ServiceProvider
 
     private function bindProfileAdmission(): void
     {
-        $this->app->bind(CommandAdmissionContract::class, CommandAdmissions::class);
+        $this->app->bind(CommandAdmissionContract::class, CommandAdmissionService::class);
         $this->app->bind(ReadAdmissionContract::class, ReadAdmission::class);
         $this->app->scoped(CommandPermissionResolverContract::class, CommandPermissionQuery::class);
         $this->app->bind(OperationNamesContract::class, OperationNames::class);

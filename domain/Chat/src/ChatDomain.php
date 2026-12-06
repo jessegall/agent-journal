@@ -19,7 +19,7 @@ use App\Messages\MessageSearchAccess;
 use App\Messages\Models\Message;
 use App\Search\Contracts\MessageSearch;
 use App\Skills\Contracts\SkillProvider;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use App\Support\SearchSource;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Events\ChatMessageChanged;
@@ -97,9 +97,9 @@ final class ChatDomain extends Domain implements
         ];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()
+        return NamespaceExports::make()
             ->events(DockChanged::class, ChatMessageChanged::class)
             ->commands(StartChatCommand::class)
             ->build();

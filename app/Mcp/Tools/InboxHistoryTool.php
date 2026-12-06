@@ -7,8 +7,8 @@ namespace App\Mcp\Tools;
 use App\Actors\Contracts\CurrentActor;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\Continuation;
-use App\Mcp\Support\ContinuationCodec;
+use App\Mcp\Support\McpReadContinuation;
+use App\Mcp\Support\McpReadContinuationCodec;
 use App\Mcp\Support\ToolArguments;
 use App\Messages\Contracts\MessageParticipant;
 use App\Messages\InboxHistoryService;
@@ -34,7 +34,7 @@ final class InboxHistoryTool extends JournalReadTool
 
     public function __construct(
         private readonly CurrentActor $actors,
-        private readonly ContinuationCodec $continuations,
+        private readonly McpReadContinuationCodec $continuations,
         private readonly MessageParticipants $participants,
         private readonly InboxHistoryService $history,
     ) {}
@@ -65,7 +65,7 @@ final class InboxHistoryTool extends JournalReadTool
         }
 
         return ToolResult::succeeded(['messages' => $messages], [new NextAction($this->name(), [
-            'continuation' => $this->continuations->issue(new Continuation(
+            'continuation' => $this->continuations->issue(new McpReadContinuation(
                 $this->name(),
                 'messages',
                 [...$filters, 'before_number' => $oldest->number],

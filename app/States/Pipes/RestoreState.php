@@ -7,7 +7,7 @@ namespace App\States\Pipes;
 use App\Bus\Contracts\Pipe;
 use App\States\AgentState;
 use App\States\Exceptions\StateValuesRefused;
-use App\States\StateLoading\StateValues;
+use App\States\StateLoading\StatePropertyAccess;
 use App\States\Support\StateLoading\StateArguments;
 use App\Support\Reflection\Reflector;
 use Illuminate\Container\Container;
@@ -28,11 +28,11 @@ final readonly class RestoreState implements Pipe
         $class = $arguments->type->stateClass;
         $state = Reflector::of($class)->newInstanceWithoutConstructor();
 
-        foreach (StateValues::dataProperties($class) as $property) {
+        foreach (StatePropertyAccess::dataProperties($class) as $property) {
             if (! array_key_exists($property->name(), $arguments->propertyValues)) {
                 // A value saved before the state kept it starts empty, as a new state's constructor starts it; one
                 // with neither a saved value, a default nor an empty form is refused.
-                StateValues::startEmpty($state, $property);
+                StatePropertyAccess::startEmpty($state, $property);
 
                 if (! $property->isInitializedOn($state)) {
                     $type = $arguments->type;
@@ -54,7 +54,7 @@ final readonly class RestoreState implements Pipe
 
         $container = Container::getInstance();
 
-        foreach (StateValues::collaboratorProperties($class) as $property) {
+        foreach (StatePropertyAccess::collaboratorProperties($class) as $property) {
             $property->writeTo($state, $container->make($property->type()->get()->className()));
         }
 

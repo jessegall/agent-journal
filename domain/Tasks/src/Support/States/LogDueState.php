@@ -17,7 +17,7 @@ use App\States\Contracts\Work\InstructingState;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Contracts\Work\WaitingState;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\References\SubjectReference;
 use App\Support\Data\RecordIdentity;
 use Domain\Tasks\Events\TaskEvent;
@@ -83,30 +83,30 @@ final class LogDueState extends AgentState implements FinishingState, Instructin
 
     // ----------[ Hooks ]----------
 
-    public function onShellCommandRequested(ShellCommandRequested $input): Decision
+    public function onShellCommandRequested(ShellCommandRequested $input): StateReplyDecision
     {
         if ($input->command->readsOnly()) {
-            return Decision::delegate();
+            return StateReplyDecision::delegate();
         }
 
         return $this->workDecision();
     }
 
-    public function onToolRequested(ToolRequested $input): Decision
+    public function onToolRequested(ToolRequested $input): StateReplyDecision
     {
         return $this->workDecision();
     }
 
-    public function onFileEditRequested(FileEditRequested $input): Decision
+    public function onFileEditRequested(FileEditRequested $input): StateReplyDecision
     {
         return $this->workDecision();
     }
 
-    public function onToolFinished(ToolFinished $input): Decision
+    public function onToolFinished(ToolFinished $input): StateReplyDecision
     {
         $this->toolUses++;
 
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 
     // ----------[ Events ]----------
@@ -121,13 +121,13 @@ final class LogDueState extends AgentState implements FinishingState, Instructin
     /**
      * Work passes while the budget lasts and is refused with the instruction to log once it is spent.
      */
-    private function workDecision(): Decision
+    private function workDecision(): StateReplyDecision
     {
         if ($this->toolUses >= self::TOOL_USE_LIMIT) {
-            return Decision::deny($this->reason());
+            return StateReplyDecision::deny($this->reason());
         }
 
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 
     private function reason(): AgentText

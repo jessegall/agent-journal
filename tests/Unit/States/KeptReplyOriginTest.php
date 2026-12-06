@@ -6,7 +6,7 @@ namespace Tests\Unit\States;
 
 use App\Inboxes\Events\InboxOpened;
 use App\States\AgentState;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\Exceptions\StateReplyRefused;
 use App\States\KeptReplyOrigin;
 use Generator;
@@ -45,7 +45,7 @@ final class KeptReplyOriginTest extends TestCase
 
     public function test_a_delegate_is_the_empty_reply(): void
     {
-        $this->assertSame([], $this->drive(Decision::delegate()));
+        $this->assertSame([], $this->drive(StateReplyDecision::delegate()));
     }
 
     /**

@@ -6,7 +6,7 @@ namespace App\Scripts;
 
 use App\Access\Data\AccessPolicy;
 use App\Access\Data\ResourceRequest;
-use App\Access\Dtos\Operation;
+use App\Access\Dtos\AccessOperationDeclaration;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Scripts\Contracts\ScriptExecution as ScriptExecutionContract;
 use App\Scripts\Data\BooleanOperand;
@@ -50,9 +50,9 @@ final readonly class ScriptExecution implements ScriptExecutionContract
         return StepOutcome::pending($this->step);
     }
 
-    public static function operationFor(NamedCommand $command): Operation
+    public static function operationFor(NamedCommand $command): AccessOperationDeclaration
     {
-        return new Operation('script', 'profile.command:'.$command->key, $command->effects, [
+        return new AccessOperationDeclaration('script', 'profile.command:'.$command->key, $command->effects, [
             ResourceRequest::path('.'),
         ], [], 1);
     }

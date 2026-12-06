@@ -16,14 +16,14 @@ final readonly class TextFieldPager implements TextFieldPagerContract
 {
     private const int CHUNK_BYTES = 900;
 
-    public function __construct(private ContinuationCodec $continuations) {}
+    public function __construct(private McpReadContinuationCodec $continuations) {}
 
     /**
      * @param  array<string, string>  $text
      */
-    public function start(Continuation $record, array $text): Continuation
+    public function start(McpReadContinuation $record, array $text): McpReadContinuation
     {
-        return new Continuation(
+        return new McpReadContinuation(
             $record->tool,
             $record->selector,
             [...$record->filters, 'field' => 0, 'text_digest' => $this->digest($text)],
@@ -35,12 +35,17 @@ final readonly class TextFieldPager implements TextFieldPagerContract
     /**
      * @param  array<string, string>  $text
      */
-    public function startAt(Continuation $record, array $text, string $field, int $line, int $character): Continuation
-    {
+    public function startAt(
+        McpReadContinuation $record,
+        array $text,
+        string $field,
+        int $line,
+        int $character,
+    ): McpReadContinuation {
         $fields = array_keys($text);
         $index = array_search($field, $fields, true);
 
-        return new Continuation(
+        return new McpReadContinuation(
             $record->tool,
             $record->selector,
             [...$record->filters, 'field' => $index === false ? 0 : $index, 'text_digest' => $this->digest($text)],
@@ -54,7 +59,7 @@ final readonly class TextFieldPager implements TextFieldPagerContract
      * @param  array<string, mixed>  $summary
      * @param  array<string, string>  $text
      */
-    public function page(array $summary, array $text, Continuation $position, string $selectorName): ToolResult
+    public function page(array $summary, array $text, McpReadContinuation $position, string $selectorName): ToolResult
     {
         if ($position->filters['text_digest'] !== $this->digest($text)) {
             throw ContinuationStale::textChanged();
@@ -86,14 +91,19 @@ final readonly class TextFieldPager implements TextFieldPagerContract
     /**
      * @return list<NextAction>
      */
-    private function next(Continuation $position, TextChunk $chunk, int $field, int $total, string $selectorName): array
-    {
+    private function next(
+        McpReadContinuation $position,
+        TextChunk $chunk,
+        int $field,
+        int $total,
+        string $selectorName,
+    ): array {
         if (! $chunk->hasMore && $field + 1 >= $total) {
             return [];
         }
 
         return [$this->continuations->link(
-            new Continuation(
+            new McpReadContinuation(
                 $position->tool,
                 $position->selector,
                 [...$position->filters, 'field' => $chunk->hasMore ? $field : $field + 1],

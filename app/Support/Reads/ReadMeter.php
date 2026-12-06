@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Reads;
 
 use App\Support\Reads\Contracts\ReadMeter as ReadMeterContract;
-use App\Support\Reads\Dtos\Measurement;
+use App\Support\Reads\Dtos\ReadCountMeasurement;
 use App\Support\Reads\Dtos\ReadCounts;
 use App\Support\Reads\Exceptions\QueryInValueRead;
 use Illuminate\Container\Container;
@@ -37,7 +37,7 @@ final class ReadMeter implements ReadMeterContract
         return Container::getInstance()->make(self::class);
     }
 
-    public function measure(string $label, callable $work): Measurement
+    public function measure(string $label, callable $work): ReadCountMeasurement
     {
         $tally = new ReadTally();
         $this->open[] = $tally;
@@ -48,7 +48,7 @@ final class ReadMeter implements ReadMeterContract
             array_pop($this->open);
         }
 
-        return new Measurement($label, $tally->counts(), $measuredOutput);
+        return new ReadCountMeasurement($label, $tally->counts(), $measuredOutput);
     }
 
     /**

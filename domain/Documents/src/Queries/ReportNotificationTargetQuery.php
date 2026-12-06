@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Queries;
 
 use App\Actors\ActorReference;
-use App\Actors\Contracts\ActorLabels;
+use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Http\Navigation\Contracts\DeclaredPages;
 use App\Notifications\Contracts\NotificationTargetQuery;
 use App\Notifications\Dtos\NotificationLink;
@@ -23,7 +23,7 @@ final readonly class ReportNotificationTargetQuery implements NotificationTarget
 
     public function __construct(
         private DeclaredPages $pages,
-        private ActorLabels $labels,
+        private ActorBatchLabelProvider $labels,
     ) {}
 
     public function linksFor(array $ids): array

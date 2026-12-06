@@ -24,7 +24,7 @@ use App\Records\Contracts\BaseStateProvider;
 use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\StateProvider;
 use App\Skills\Contracts\SkillProvider;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use App\Support\SearchSource;
 use Domain\Comments\CommentsDomain;
 use Domain\Tasks\CommandMiddleware\RememberRefusedTaskStart;
@@ -62,7 +62,7 @@ use Domain\Tasks\Dtos\TaskSummary;
 use Domain\Tasks\Dtos\TaskTransition;
 use Domain\Tasks\Dtos\TaskWaitLink;
 use Domain\Tasks\Dtos\TaskWaitPair;
-use Domain\Tasks\Dtos\TaskWaits;
+use Domain\Tasks\Dtos\TaskWaitRelationships;
 use Domain\Tasks\Enums\TaskHolderChoice;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Enums\TaskWaitChange;
@@ -83,7 +83,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\Policies\TaskStartWaitPolicy;
 use Domain\Tasks\Repositories\Support\TaskAssignmentProvider;
-use Domain\Tasks\Repositories\Support\TaskRecords;
+use Domain\Tasks\Repositories\Support\TaskRecordProvider;
 use Domain\Tasks\Support\Mcp\HeldTasksOverview;
 use Domain\Tasks\Support\Skills\TasksSkill;
 use Domain\Tasks\Support\States\LogDueState;
@@ -137,9 +137,9 @@ final class TasksDomain extends Domain implements
         return [NavigationItem::link('list', 'Tasks', 'tasks.list', Icon::Tasks, position: 10)];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()
+        return NamespaceExports::make()
             ->events(
                 TaskStarted::class,
                 TaskDescribed::class,
@@ -170,7 +170,7 @@ final class TasksDomain extends Domain implements
                 TaskLogLine::class,
                 TaskProofPage::class,
                 TaskProof::class,
-                TaskWaits::class,
+                TaskWaitRelationships::class,
                 TaskWaitLink::class,
                 TaskGraph::class,
                 TaskGraphNode::class,
@@ -249,7 +249,7 @@ final class TasksDomain extends Domain implements
 
     public function linkRecords(): array
     {
-        return [Task::linkType() => TaskRecords::class];
+        return [Task::linkType() => TaskRecordProvider::class];
     }
 
     public function mcpResources(): array

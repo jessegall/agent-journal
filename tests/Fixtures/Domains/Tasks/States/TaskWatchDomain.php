@@ -11,7 +11,7 @@ use App\Bus\Contracts\CommandProvider;
 use App\Domains\Concerns\HasStates;
 use App\Records\Contracts\StateProvider;
 use App\Domains\Domain;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use Domain\Tasks\TasksDomain;
 use Tests\Fixtures\Domains\Tasks\States\Commands\RecordTaskCancelled\RecordTaskCancelledCommand;
 use Tests\Fixtures\Domains\Tasks\States\Commands\RecordTaskFinished\RecordTaskFinishedCommand;
@@ -31,9 +31,9 @@ final class TaskWatchDomain extends Domain implements CommandProvider, PolicyPro
         return [TasksDomain::class];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()->build();
+        return NamespaceExports::make()->build();
     }
 
     public function states(): array

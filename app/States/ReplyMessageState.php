@@ -28,7 +28,7 @@ use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Contracts\Work\WaitingState;
 use App\States\Data\ReplyBudget;
 use App\States\Data\StackTarget;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\ReplyMessageStart;
 use App\Support\Data\RecordIdentity;
@@ -126,11 +126,11 @@ final class ReplyMessageState extends AgentState implements DurableState, Finish
         }
     }
 
-    public function onToolFinished(ToolFinished $input): Decision
+    public function onToolFinished(ToolFinished $input): StateReplyDecision
     {
         $this->toolUses++;
 
-        return Decision::delegate();
+        return StateReplyDecision::delegate();
     }
 
     // ----------[ Events ]----------

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
-use App\Access\Dtos\Operation;
+use App\Access\Dtos\AccessOperationDeclaration;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Inputs\Dtos\FileChange;
 use App\Agents\Inputs\Dtos\FileChanges;
@@ -349,8 +349,11 @@ final readonly class ClaudeAdapter implements DriverAdapter
     /**
      * A tool call the walk judges by its declared operation; the ready bottom allows it only when the policy grants it.
      */
-    private function guardedTool(HookIdentity $hook, Operation $operation, HookPayload $hookInput): DriverCall
-    {
+    private function guardedTool(
+        HookIdentity $hook,
+        AccessOperationDeclaration $operation,
+        HookPayload $hookInput,
+    ): DriverCall {
         $original = $hookInput->toolArguments();
 
         return new GuardedCall(

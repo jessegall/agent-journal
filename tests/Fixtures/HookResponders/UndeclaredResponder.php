@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\HookResponders;
 
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\Agents\Data\AgentText;
 
 /**
@@ -12,8 +12,8 @@ use App\Agents\Data\AgentText;
  */
 final class UndeclaredResponder
 {
-    public function refuse(): Decision
+    public function refuse(): StateReplyDecision
     {
-        return Decision::deny(AgentText::of('core.stop.refused', ['conditions' => '']));
+        return StateReplyDecision::deny(AgentText::of('core.stop.refused', ['conditions' => '']));
     }
 }

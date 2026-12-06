@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Support\ToolArguments;
 use Domain\Plans\Commands\ReassignPlanWork\ReassignPlanWorkCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -16,7 +16,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive]
 #[Name('plans_reassign_work')]
-#[Dispatches(ReassignPlanWorkCommand::class)]
+#[DispatchesCommand(ReassignPlanWorkCommand::class)]
 #[Description('Move a plan or phase and its unfinished work using the root assignment reference you read.')]
 final class ReassignPlanWorkTool extends PlanCascadeTool
 {

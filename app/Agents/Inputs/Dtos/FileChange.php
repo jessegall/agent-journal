@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Inputs\Dtos;
 
 use App\Access\Data\ResourceRequest;
-use App\Access\Dtos\Operation;
+use App\Access\Dtos\AccessOperationDeclaration;
 use App\Support\Files\Enums\FileOperation;
 use Spatie\LaravelData\Dto;
 
@@ -23,11 +23,11 @@ final class FileChange extends Dto
     /**
      * The change as the operation an access policy decides: its file operation on its workspace path.
      */
-    public function asOperation(): Operation
+    public function asOperation(): AccessOperationDeclaration
     {
         $name = sprintf('file:%s', $this->operation->value);
 
-        return new Operation(
+        return new AccessOperationDeclaration(
             self::SURFACE,
             $name,
             $this->operation->accessTypes(),

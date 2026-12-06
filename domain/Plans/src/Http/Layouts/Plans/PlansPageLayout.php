@@ -7,7 +7,7 @@ namespace Domain\Plans\Http\Layouts\Plans;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\ListPage\ProjectItemLabel;
 use App\Http\ListPage\Search\TitleSearch;
-use App\Http\Navigation\Contracts\DraftBuilders;
+use App\Http\Navigation\Contracts\DraftBuilderRegistry;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\CreationFieldData;
 use App\Http\Pages\ListPage\Data\CreationOptionData;
@@ -50,8 +50,8 @@ abstract class PlansPageLayout extends ListPageLayout
     public function __construct(
         #[Hidden, FromContainer(ProjectItemLabel::class)]
         public readonly ProjectItemLabel $projectLabels,
-        #[Hidden, FromContainer(DraftBuilders::class)]
-        public readonly DraftBuilders $builders,
+        #[Hidden, FromContainer(DraftBuilderRegistry::class)]
+        public readonly DraftBuilderRegistry $builders,
         #[Hidden, FromContainer(PlanCardResolver::class)]
         public readonly PlanCardResolver $cards,
     ) {}

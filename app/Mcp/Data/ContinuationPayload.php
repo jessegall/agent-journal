@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Data;
 
-use App\Mcp\Support\Continuation;
+use App\Mcp\Support\McpReadContinuation;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -31,9 +31,9 @@ final class ContinuationPayload extends Data
         public readonly string|null $retainedPage,
     ) {}
 
-    public function continuation(): Continuation
+    public function continuation(): McpReadContinuation
     {
-        return new Continuation(
+        return new McpReadContinuation(
             $this->tool,
             $this->selector,
             $this->filters,

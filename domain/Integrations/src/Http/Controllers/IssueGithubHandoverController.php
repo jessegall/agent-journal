@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Handover\OneTimeCode;
 use App\Http\Handover\ScriptLine;
@@ -20,7 +20,7 @@ use Illuminate\Http\JsonResponse;
  */
 final readonly class IssueGithubHandoverController
 {
-    #[Dispatches(IssueGithubHandoverCommand::class)]
+    #[DispatchesCommand(IssueGithubHandoverCommand::class)]
     public function __invoke(CommandBus $commands, OneTimeCode $codes, UrlGenerator $urls): JsonResponse
     {
         $code = $codes->make();

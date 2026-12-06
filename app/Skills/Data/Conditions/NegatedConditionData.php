@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Data\Conditions;
 
-use App\Skills\Conditions\Not;
+use App\Skills\Conditions\NegatedSkillCondition;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**
@@ -20,6 +20,6 @@ final class NegatedConditionData extends StoredConditionData
         #[DataCollectionOf(StoredConditionData::class)]
         public readonly array $children,
     ) {
-        $this->type = Not::TYPE;
+        $this->type = NegatedSkillCondition::TYPE;
     }
 }

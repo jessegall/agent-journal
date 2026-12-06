@@ -8,7 +8,7 @@ use App\Sharing\Contracts\ShareGateway;
 use App\Sharing\Enums\GatewayAddressCheck;
 use App\Sharing\Exceptions\GatewayOpenFailed;
 use App\Shell\Attributes\OutsideTheRootFolders;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Enums\Permissions;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Enums\RootFolderExemption;
@@ -41,7 +41,7 @@ final readonly class NgrokGateway implements ShareGateway
         private HttpClient $http,
         private GatewayChildren $children,
         private GatewayStarter $starts,
-        private GatewaySecrets $secrets,
+        private GatewaySecretStore $secrets,
         private PublicOriginCheck $origins,
         private ChallengeProbe $probe,
         #[Config('journal.sharing.ngrok.binary')]
@@ -50,7 +50,7 @@ final readonly class NgrokGateway implements ShareGateway
         private string $configFolder,
         #[Config('journal.sharing.ngrok.control_port')]
         private int $controlPort,
-        private Files $files,
+        private FileService $files,
     ) {}
 
     #[OutsideTheRootFolders(RootFolderExemption::GatewayBinary)]

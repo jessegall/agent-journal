@@ -12,20 +12,20 @@ use App\Support\Files\Dtos\FolderEntry;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Exceptions\FileReadReentered;
 use App\Support\Files\Exceptions\RootFolderUnavailable;
-use App\Support\Files\Files;
+use App\Support\Files\FileService;
 use App\Support\Reflection\Reflector;
 use Illuminate\Filesystem\Filesystem;
 use Tests\TestCase;
 
 /**
- * Files lists one level unless more is asked, matches a pattern one name per '*', refuses a closed folder named
+ * FileService lists one level unless more is asked, matches a pattern one name per '*', refuses a closed folder named
  * directly and a list inside a read, and reports the free space of a root folder.
  */
 final class LocalFilesListTest extends TestCase
 {
     private string $folder;
 
-    private Files $files;
+    private FileService $files;
 
     protected function setUp(): void
     {
@@ -38,7 +38,7 @@ final class LocalFilesListTest extends TestCase
         file_put_contents("{$this->folder}/app/Tasks/Task.php", 'x');
         file_put_contents("{$this->folder}/app/readme.md", 'x');
         config(['journal.files.root_folders.project' => $this->folder, 'filesystems.disks.process-output.root' => null]);
-        $this->files = $this->app->make(Files::class);
+        $this->files = $this->app->make(FileService::class);
     }
 
     protected function tearDown(): void
@@ -81,7 +81,7 @@ final class LocalFilesListTest extends TestCase
 
     public function test_a_list_or_pattern_inside_a_read_is_refused(): void
     {
-        $whileReading = Reflector::of(Files::class)->method('whileReading');
+        $whileReading = Reflector::of(FileService::class)->method('whileReading');
         $outer = $this->path('app/readme.md');
 
         $this->assertThrows(

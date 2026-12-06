@@ -6,7 +6,7 @@ namespace App\Scripts;
 
 use App\Access\Contracts\ReadEntitlements;
 use App\Access\Data\ResourceRequest;
-use App\Access\Dtos\Operation;
+use App\Access\Dtos\AccessOperationDeclaration;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Enums\AccessType;
 use App\Profiles\Dtos\ProfileDefinition;
@@ -69,7 +69,7 @@ final readonly class ScriptCompilation implements InstructionRefusals, ScriptCom
      */
     public function ofHostAction(ProfileDefinition $profile, string $name, array $accesses): string|null
     {
-        $operation = new Operation('script', $name, $accesses, [ResourceRequest::path('.')], [], 1);
+        $operation = new AccessOperationDeclaration('script', $name, $accesses, [ResourceRequest::path('.')], [], 1);
         $decision = $profile->start->decide($operation);
 
         if ($decision->isAllowed) {

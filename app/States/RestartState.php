@@ -20,15 +20,15 @@ use App\Agents\Inputs\ToolFinished;
 use App\Agents\Inputs\ToolRequested;
 use App\Sessions\Events\AgentSessionEnded;
 use App\Sessions\Events\SessionTurnRecorded;
+use App\States\Attributes\StateTickGuard;
 use App\States\Attributes\StateType;
-use App\States\Attributes\Ticks;
 use App\States\Behaviors\PreventsToolUse;
 use App\States\Contracts\AcknowledgesContextLines;
 use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\Decisions\ContextLine;
-use App\States\Decisions\Decision;
+use App\States\Decisions\StateReplyDecision;
 use App\States\Engine\Contracts\Work\TickableState;
 use App\States\Engine\Support\Ticks\TickCommands;
 use App\States\Engine\Ticks\TickContext;
@@ -44,7 +44,7 @@ use Generator;
  * run and refuses the rest, ends the turn's run once thirty seconds passed, and asks the restart to be applied as soon
  * as the turn ended. It finishes once the restart is applied or failed.
  */
-#[Ticks(WorkOccurrenceGuard::class)]
+#[StateTickGuard(WorkOccurrenceGuard::class)]
 #[StateType(self::TYPE, schemaVersion: 1)]
 final class RestartState extends AgentState implements AcknowledgesContextLines, FinishingState, SubjectState, TickableState, UniqueState
 {
@@ -147,24 +147,24 @@ final class RestartState extends AgentState implements AcknowledgesContextLines,
         return TickCommands::of(new KillAgentRunCommand($this->restartId));
     }
 
-    public function onToolFinished(ToolFinished $input): ContextLine|Decision
+    public function onToolFinished(ToolFinished $input): ContextLine|StateReplyDecision
     {
         $this->countRan($input->identity());
 
         return $this->requestToStop();
     }
 
-    public function onSkillLoaded(SkillLoaded $input): ContextLine|Decision
+    public function onSkillLoaded(SkillLoaded $input): ContextLine|StateReplyDecision
     {
         return $this->requestToStop();
     }
 
-    public function onPromptSubmitted(PromptSubmitted $input): ContextLine|Decision
+    public function onPromptSubmitted(PromptSubmitted $input): ContextLine|StateReplyDecision
     {
         return $this->requestToStop();
     }
 
-    public function onContextCompacted(ContextCompacted $input): ContextLine|Decision
+    public function onContextCompacted(ContextCompacted $input): ContextLine|StateReplyDecision
     {
         $this->isNotified = false;
 
@@ -255,10 +255,10 @@ final class RestartState extends AgentState implements AcknowledgesContextLines,
     /**
      * The ask to stop, as a line the next reply carries, until a reply held it.
      */
-    private function requestToStop(): ContextLine|Decision
+    private function requestToStop(): ContextLine|StateReplyDecision
     {
         if ($this->isNotified) {
-            return Decision::delegate();
+            return StateReplyDecision::delegate();
         }
 
         return new ContextLine(AgentText::of('core.restart.asked'), self::RECEIPT_KEY);

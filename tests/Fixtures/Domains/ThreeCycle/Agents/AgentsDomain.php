@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Domains\ThreeCycle\Agents;
 
 use App\Domains\Domain;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 use Tests\Fixtures\Domains\ThreeCycle\Chat\ChatDomain;
 
 final class AgentsDomain extends Domain
@@ -20,9 +20,9 @@ final class AgentsDomain extends Domain
         return [ChatDomain::class];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()
+        return NamespaceExports::make()
             ->build();
     }
 }

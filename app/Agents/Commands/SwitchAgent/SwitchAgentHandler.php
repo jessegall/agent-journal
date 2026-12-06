@@ -16,9 +16,9 @@ use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\DriverService;
-use App\Sessions\AgentSessions;
+use App\Sessions\AgentSessionService;
 use App\Sessions\Models\SessionSwitch;
-use App\Support\Lifecycle\AgentLocks;
+use App\Support\Lifecycle\AgentLockService;
 use Generator;
 
 #[AtomicChildren('The switch and its model change commit together.')]
@@ -26,9 +26,9 @@ final readonly class SwitchAgentHandler implements CommandHandler
 {
     public function __construct(
         private DriverService $drivers,
-        private AgentSessions $sessions,
+        private AgentSessionService $sessions,
         private AgentStopService $stops,
-        private AgentLocks $lifecycle,
+        private AgentLockService $lifecycle,
     ) {}
 
     /**

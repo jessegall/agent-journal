@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Actors;
 
 use App\Actors\Contracts\Actor;
+use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Actors\Contracts\ActorLabelProvider;
-use App\Actors\Contracts\ActorLabels;
 use App\Actors\Contracts\ActorProvider;
 use App\Actors\Contracts\ActorProviderRegistration;
 use App\Actors\Contracts\ActorRepository;
@@ -22,7 +22,7 @@ use App\Actors\Exceptions\ActorUnavailable;
 use App\Actors\Exceptions\CrossOwnerReadRefused;
 use App\States\Contracts\Work\ActorStackSessionProvider;
 use App\States\Contracts\Work\ActorStackSessions;
-use App\Support\ActorNames;
+use App\Support\ActorNameRegistry;
 use App\Support\Reflection\Reflector;
 use App\Support\Registry;
 use Closure;
@@ -37,7 +37,7 @@ use PhpOption\Option;
  * request's container, so nothing found outlives the request.
  */
 final class ActorProviderRegistry implements
-    ActorLabels,
+    ActorBatchLabelProvider,
     ActorProviderRegistration,
     ActorRepository,
     ActorStackSessions,
@@ -134,7 +134,7 @@ final class ActorProviderRegistry implements
      *
      * @param  list<ActorReference>  $actors
      */
-    public function labelsFor(array $actors): ActorNames
+    public function labelsFor(array $actors): ActorNameRegistry
     {
         $idsByType = [];
 
@@ -149,7 +149,7 @@ final class ActorProviderRegistry implements
             $namesByType[$type] = $provider->namesOf(array_values($ids));
         }
 
-        return new ActorNames($namesByType);
+        return new ActorNameRegistry($namesByType);
     }
 
     /**

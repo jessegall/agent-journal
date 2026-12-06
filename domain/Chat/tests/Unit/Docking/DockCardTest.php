@@ -11,9 +11,9 @@ use Domain\Chat\Contracts\Docking\DockElement;
 use Domain\Chat\Data\TerminalSelectorData;
 use Domain\Chat\Enums\ConsoleStream;
 use Domain\Chat\Exceptions\DockCardInvalid;
+use Domain\Chat\Support\Cards\CollapsibleCardSection;
 use Domain\Chat\Support\Cards\ConsoleOutput;
 use Domain\Chat\Support\Cards\CountedProgress;
-use Domain\Chat\Support\Cards\Disclosure;
 use Domain\Chat\Support\Cards\DockCard;
 use Domain\Chat\Support\Cards\DockHeader;
 use Domain\Chat\Support\Cards\Stack;
@@ -66,7 +66,7 @@ final class DockCardTest extends TestCase
     {
         $this->expectExceptionObject(DockCardInvalid::emptyDisclosure('checks'));
 
-        new Disclosure('checks', 'Checks', DisclosureStatus::Closed, Stack::of('body'));
+        new CollapsibleCardSection('checks', 'Checks', DisclosureStatus::Closed, Stack::of('body'));
     }
 
     public function test_a_card_of_more_than_128_elements_is_over_its_budget(): void

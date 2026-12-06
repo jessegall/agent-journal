@@ -21,7 +21,7 @@ use App\Drivers\Contracts\ContainerSignIn;
 use App\Drivers\Contracts\PastedSignIn;
 use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
@@ -52,7 +52,7 @@ final readonly class AccountSignInService
         private AccountLoginService $logins,
         private AgentImageService $images,
         private Docker $docker,
-        private Files $files,
+        private FileService $files,
         private AgentUserService $agentUser,
         private Dispatcher $jobs,
         private AdvisoryLock $lock,

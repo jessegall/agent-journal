@@ -17,13 +17,13 @@ use App\Docker\Exceptions\MountsRefused;
 use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Dtos\RunExit;
-use App\Projects\Dtos\ProjectMounts;
+use App\Projects\Dtos\ProjectMountConfiguration;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Project\ProjectService;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionTokenService;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Carbon\CarbonImmutable;
@@ -79,7 +79,7 @@ final readonly class AgentContainerService
         private AgentImageService $images,
         private SessionTokenService $tokens,
         private ProjectService $projects,
-        private Files $files,
+        private FileService $files,
         #[Config('journal.docker.journal_address')]
         private string $journalAddress,
         #[Config('journal.accounts.root')]
@@ -225,7 +225,7 @@ final readonly class AgentContainerService
      * turn and its session so the container is found by them again; it starts in the first project's folder, or in
      * scratch when the session has no project.
      *
-     * @param  list<ProjectMounts>  $projects  the project it starts in first
+     * @param  list<ProjectMountConfiguration>  $projects  the project it starts in first
      */
     public function start(
         ContainerDriver $driver,
@@ -252,7 +252,7 @@ final readonly class AgentContainerService
     }
 
     /**
-     * @param  list<ProjectMounts>  $projects
+     * @param  list<ProjectMountConfiguration>  $projects
      */
     private function startOf(
         ContainerDriver $driver,
@@ -282,7 +282,7 @@ final readonly class AgentContainerService
         ];
 
         if ($projects !== []) {
-            $placements = array_map(fn (ProjectMounts $project): string => $project->mountDigest(), $projects);
+            $placements = array_map(self::mountDigestOf(...), $projects);
             $labels['journal.placement'] = hash('sha256', implode(':', $placements));
         }
 
@@ -310,7 +310,7 @@ final readonly class AgentContainerService
     /**
      * Every project's mounts, or the session's scratch folder when it has no project.
      *
-     * @param  list<ProjectMounts>  $projects
+     * @param  list<ProjectMountConfiguration>  $projects
      * @return list<Mount>
      */
     private function workspaceMountsOf(array $projects, string $sessionId): array
@@ -319,7 +319,7 @@ final readonly class AgentContainerService
             return [$this->scratchOf($sessionId)];
         }
 
-        return array_merge(...array_map(fn (ProjectMounts $project) => $project->mounts(), $projects));
+        return array_merge(...array_map(fn (ProjectMountConfiguration $project) => $project->mounts(), $projects));
     }
 
     /**
@@ -512,7 +512,7 @@ final readonly class AgentContainerService
     /**
      * Where a container starts: the first project's folder, or scratch when the session has no project.
      *
-     * @param  list<ProjectMounts>  $projects
+     * @param  list<ProjectMountConfiguration>  $projects
      */
     private function workingFolderOf(array $projects): string
     {
@@ -542,5 +542,10 @@ final readonly class AgentContainerService
         }
 
         return ! AgentSession::isRunningWithId($container->labels[self::SESSION_LABEL]);
+    }
+
+    private static function mountDigestOf(ProjectMountConfiguration $project): string
+    {
+        return $project->mountDigest();
     }
 }

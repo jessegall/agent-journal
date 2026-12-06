@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Files;
 
 use App\Skills\Navigation\Exceptions\LinkLeavesRootFolder;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
@@ -158,9 +158,9 @@ final class LocalFilesChangeTest extends TestCase
         $this->assertFileDoesNotExist("{$this->temporary}/{$scratch->relative}");
     }
 
-    private function files(): Files
+    private function files(): FileService
     {
-        return $this->app->make(Files::class);
+        return $this->app->make(FileService::class);
     }
 
     private function path(string $relative): FilePath

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Pages\Documents\Resolvers;
 
 use App\Http\ChildPages\ChildPageRegistry;
-use App\Http\Navigation\Contracts\RecordMenus;
+use App\Http\Navigation\Contracts\RecordMenuBuilder;
 use App\Http\Pages\ChildPages\Data\ChildPageTabData;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Pages\ReaderPage\ReaderPage;
@@ -31,7 +31,7 @@ final class DocumentPageTargetResolver extends PageDataResolver
         private readonly DocumentPageRequest $request,
         private readonly DocumentRepository $documents,
         private readonly DraftRepository $drafts,
-        private readonly RecordMenus $menus,
+        private readonly RecordMenuBuilder $menus,
         private readonly DocumentFeedbackOffer $feedback,
     ) {}
 

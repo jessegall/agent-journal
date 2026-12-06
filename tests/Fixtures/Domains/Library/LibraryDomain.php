@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Domains\Library;
 
 use App\Settings\Contracts\SettingsProvider;
 use App\Domains\Domain;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 
 final class LibraryDomain extends Domain implements SettingsProvider
 {
@@ -20,9 +20,9 @@ final class LibraryDomain extends Domain implements SettingsProvider
         return [];
     }
 
-    public function exports(): Exports
+    public function exports(): NamespaceExports
     {
-        return Exports::make()->build();
+        return NamespaceExports::make()->build();
     }
 
     public function settings(): LibrarySettings

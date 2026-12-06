@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\ModelDocs;
 
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
@@ -39,7 +39,7 @@ final readonly class ScopeStubs
     /**
      * @param  list<string>  $locations  the project folders that hold the models, a '*' matching within one name
      */
-    public static function of(Files $files, array $locations): self
+    public static function of(FileService $files, array $locations): self
     {
         $scopes = [];
         $builders = [Builder::class];
@@ -95,7 +95,7 @@ final readonly class ScopeStubs
      * @param  list<string>  $locations
      * @return list<Reflector<Model>>
      */
-    private static function modelsIn(Files $files, array $locations): array
+    private static function modelsIn(FileService $files, array $locations): array
     {
         $models = [];
 

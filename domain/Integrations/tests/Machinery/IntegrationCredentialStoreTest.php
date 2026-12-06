@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Machinery;
 
 use App\Actors\ActorReference;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
 use App\Support\Files\Enums\RootFolder;
@@ -38,7 +38,7 @@ final class IntegrationCredentialStoreTest extends TestCase
         $reference = $store->seal($owner, IntegrationProvider::Github, self::TOKEN);
 
         $this->assertSame(self::TOKEN, $store->open($reference, $owner, IntegrationProvider::Github));
-        $file = $this->journal->service(Files::class)->read(FilePath::in(RootFolder::IntegrationCredentials, $reference));
+        $file = $this->journal->service(FileService::class)->read(FilePath::in(RootFolder::IntegrationCredentials, $reference));
         $this->assertStringNotContainsString(self::TOKEN, $file);
     }
 
@@ -56,7 +56,7 @@ final class IntegrationCredentialStoreTest extends TestCase
         $this->assertNotSame($applicationKeyReference, $account->credential_ref);
         $this->assertSame(self::TOKEN, $store->open($account->credential_ref, $owner, IntegrationProvider::Github));
         $applicationKeyFile = FilePath::in(RootFolder::IntegrationCredentials, $applicationKeyReference);
-        $this->assertFalse($this->journal->service(Files::class)->exists($applicationKeyFile));
+        $this->assertFalse($this->journal->service(FileService::class)->exists($applicationKeyFile));
     }
 
     public function test_without_a_credentials_key_nothing_is_sealed(): void
@@ -94,7 +94,7 @@ final class IntegrationCredentialStoreTest extends TestCase
         $boundTo = "{$reference}|{$owner->text()}|github";
         $sealed = sodium_crypto_aead_xchacha20poly1305_ietf_encrypt(self::TOKEN, $boundTo, $randomPrefix, $key);
         $file = FilePath::in(RootFolder::IntegrationCredentials, $reference);
-        $this->journal->service(Files::class)->create($file, $randomPrefix.$sealed, Permissions::OwnerOnly);
+        $this->journal->service(FileService::class)->create($file, $randomPrefix.$sealed, Permissions::OwnerOnly);
 
         return $reference;
     }

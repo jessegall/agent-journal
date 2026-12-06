@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Controllers;
 
-use App\Bus\Attributes\Dispatches;
+use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponses;
 use Domain\Plans\Commands\ApplyPlanGraph\ApplyPlanGraphCommand;
@@ -13,7 +13,7 @@ use Illuminate\Http\RedirectResponse;
 
 final readonly class ApplyPlanGraphPageController
 {
-    #[Dispatches(ApplyPlanGraphCommand::class)]
+    #[DispatchesCommand(ApplyPlanGraphCommand::class)]
     public function __invoke(
         PlanGraphRequest $request,
         CommandBus $commands,

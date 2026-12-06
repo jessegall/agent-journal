@@ -11,7 +11,7 @@ use App\Support\Data\RecordIdentity;
 use App\Support\ShareContentRequest;
 use App\Support\SharedContent;
 use App\Support\ShareRecordCard;
-use App\Support\ShareRecords;
+use App\Support\ShareRecordEligibility;
 use App\Support\ShareRelationRequest;
 use App\Support\ShareSelection;
 use App\Support\ShareTargetRequest;
@@ -43,7 +43,7 @@ final class BinderShareProvider implements ShareRecordProvider
         return $this->card($selection->root);
     }
 
-    public function readTargets(ShareTargetRequest $read, ShareBudget $budget): ShareRecords
+    public function readTargets(ShareTargetRequest $read, ShareBudget $budget): ShareRecordEligibility
     {
         $eligible = array_values(
             array_filter($read->targets, fn (RecordIdentity $target) => $this->canDisclose($target)),
@@ -52,12 +52,12 @@ final class BinderShareProvider implements ShareRecordProvider
             array_filter($read->targets, fn (RecordIdentity $target) => ! $this->canDisclose($target)),
         );
 
-        return new ShareRecords(array_map($this->card(...), $eligible), $ineligible, null);
+        return new ShareRecordEligibility(array_map($this->card(...), $eligible), $ineligible, null);
     }
 
-    public function readRelated(ShareRelationRequest $read, ShareBudget $budget): ShareRecords
+    public function readRelated(ShareRelationRequest $read, ShareBudget $budget): ShareRecordEligibility
     {
-        return new ShareRecords([], [], null);
+        return new ShareRecordEligibility([], [], null);
     }
 
     public function content(ShareContentRequest $read, ShareBudget $budget): SharedContent

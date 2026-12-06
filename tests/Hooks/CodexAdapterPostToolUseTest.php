@@ -13,7 +13,7 @@ use App\Drivers\Hooks\GuardedCall;
 use App\Resolvers\Skills\Scopes\NewestSessionReadsScope;
 use App\Resolvers\Skills\SkillReadEntryResolver;
 use App\Skills\SessionSkillService;
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Inputs\Data\HookIdentity;
 use Tests\Support\CommitsHookRecords;
@@ -68,7 +68,7 @@ final class CodexAdapterPostToolUseTest extends TestCase
         $folder = $this->app->make(SessionSkillService::class)->hand($session);
         $payload = ProgramFixture::load('Codex')->sentPayload('tool finished');
         $payload['tool_input']['command'] = 'cat '.CodexDriver::SKILLS_FOLDER.'/journal/SKILL.md';
-        $payload['tool_response'] = $this->app->make(Files::class)->read($folder->child('journal/SKILL.md'));
+        $payload['tool_response'] = $this->app->make(FileService::class)->read($folder->child('journal/SKILL.md'));
         $target = route(self::ROUTE, ['driver' => CodexAdapter::PROTOCOL], false);
 
         $this->journal->agentCall('Lead', 'POST', $target, $payload)->assertOk();

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Support\Gateways;
 
 use App\Sharing\Support\ProbeChallenges;
-use App\Sharing\Support\PublicAddresses;
+use App\Sharing\Support\PublicHostCheck;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory as HttpClient;
 use Illuminate\Http\Client\Response;
@@ -23,7 +23,7 @@ final readonly class ChallengeProbe
     public function __construct(
         private HttpClient $http,
         private ProbeChallenges $challenges,
-        private PublicAddresses $addresses,
+        private PublicHostCheck $addresses,
     ) {}
 
     public function health(GatewayEndpoint $endpoint): GatewayHealth

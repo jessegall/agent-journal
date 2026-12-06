@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Support\Files;
 
-use App\Support\Files\Contracts\Files;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Facades\File;
 
 /**
  * Points a root folder of the file funnel at a temporary folder of this test's own, under the system's temporary folder
- * with the ParaTest worker's token, and gives the test a fresh Files reading there; the folders are removed after
+ * with the ParaTest worker's token, and gives the test a fresh FileService reading there; the folders are removed after
  * the test.
  */
 trait UsesTemporaryRootFolders
@@ -31,7 +31,7 @@ trait UsesTemporaryRootFolders
         $real = (string) realpath($folder);
         $this->temporaryRootFolders[] = $real;
         config([$rootFolder->rootSetting() => $real]);
-        $this->app->forgetInstance(Files::class);
+        $this->app->forgetInstance(FileService::class);
 
         if ($rootFolder === RootFolder::Project) {
             $this->keepDriverPins($real);

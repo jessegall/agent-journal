@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Commands\RecordProcessRun;
 
 use App\Access\Contracts\ShellAdmission;
-use App\Access\Dtos\AdmissionRefusal;
+use App\Access\Dtos\AccessAdmissionResultRefusal;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Data\AdmittedProcessRunData;
@@ -24,7 +24,7 @@ final readonly class RecordProcessRunHandler implements CommandHandler
         $admission = $this->admissions->admit($command->line, $context->dialect, $context, $command->requestKey);
         $decision = $admission->decision;
 
-        if ($decision instanceof AdmissionRefusal) {
+        if ($decision instanceof AccessAdmissionResultRefusal) {
             return RecordedProcessRunData::from([
                 'outcome' => ProcessRefusalData::fromAdmissionRefusal($decision, $this->texts),
             ]);

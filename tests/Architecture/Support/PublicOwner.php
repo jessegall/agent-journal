@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Domains\DomainEntry;
-use App\Support\Exports;
+use App\Support\NamespaceExports;
 
 /**
  * A domain or Core, with the namespace it owns and the types it exports.
@@ -17,7 +17,7 @@ final readonly class PublicOwner
     public function __construct(
         public string $name,
         public string $namespace,
-        public Exports $exports,
+        public NamespaceExports $exports,
     ) {}
 
     public static function fromDomain(DomainEntry $entry): self
@@ -25,7 +25,7 @@ final readonly class PublicOwner
         return new self($entry->name, $entry->namespace, $entry->exports);
     }
 
-    public static function core(Exports $exports): self
+    public static function core(NamespaceExports $exports): self
     {
         return new self(self::CORE, 'App\\', $exports);
     }

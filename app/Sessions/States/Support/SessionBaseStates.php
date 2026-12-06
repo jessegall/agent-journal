@@ -14,7 +14,7 @@ use App\States\Frames\Frame;
 use App\States\RootState;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
-use App\States\StateLoading\StateValues;
+use App\States\StateLoading\StatePropertyAccess;
 use App\States\StateTypes;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Storage\FrameRecord;
@@ -148,7 +148,7 @@ final readonly class SessionBaseStates
     {
         $type = $this->types->registry()->typeOf($state);
         $subject = Frame::subjectOf($state);
-        $values = StateValues::of($state);
+        $values = StatePropertyAccess::of($state);
 
         return new FrameRecord(
             (string) Str::ulid(),

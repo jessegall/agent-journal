@@ -92,7 +92,7 @@ final class DriverWordTest extends TestCase
         'app/Shell/PackageScripts.php',
         'app/Processes/PlanBuilder.php',
         'app/Shell/ProgramClassifiers.php',
-        'app/Shell/ProgramNames.php',
+        'app/Shell/ProgramNameLookup.php',
         'app/Shell/Rules/BuiltIn/BuildShellRules.php',
         'app/Shell/Rules/BuiltIn/CheckShellRules.php',
         'app/Shell/Rules/BuiltIn/FileShellRules.php',

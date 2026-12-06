@@ -12,7 +12,7 @@ use App\Support\Data\RecordIdentity;
 use App\Support\ShareContentRequest;
 use App\Support\SharedContent;
 use App\Support\ShareRecordCard;
-use App\Support\ShareRecords;
+use App\Support\ShareRecordEligibility;
 use App\Support\ShareRelationRequest;
 use App\Support\ShareSelection;
 use App\Support\ShareTargetRequest;
@@ -55,7 +55,7 @@ final readonly class PlanShareProvider implements ShareRecordProvider
         return $this->summaryOf($selection->root, $budget)->shareCard;
     }
 
-    public function readTargets(ShareTargetRequest $read, ShareBudget $budget): ShareRecords
+    public function readTargets(ShareTargetRequest $read, ShareBudget $budget): ShareRecordEligibility
     {
         $cards = $this->publishedCards($read);
 
@@ -74,16 +74,16 @@ final readonly class PlanShareProvider implements ShareRecordProvider
             $targets,
         );
 
-        return new ShareRecords(
+        return new ShareRecordEligibility(
             $cards,
             $ineligible,
             null,
         );
     }
 
-    public function readRelated(ShareRelationRequest $read, ShareBudget $budget): ShareRecords
+    public function readRelated(ShareRelationRequest $read, ShareBudget $budget): ShareRecordEligibility
     {
-        return new ShareRecords([], [], null);
+        return new ShareRecordEligibility([], [], null);
     }
 
     /**
