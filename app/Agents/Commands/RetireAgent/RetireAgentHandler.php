@@ -6,7 +6,6 @@ namespace App\Agents\Commands\RetireAgent;
 
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Actors\ActorReference;
-use App\Agents\AgentStopService;
 use App\Agents\Enums\AccessType;
 use App\Agents\Exceptions\AgentRetirementRefused;
 use App\Agents\Models\Agent;
@@ -77,7 +76,6 @@ final readonly class RetireAgentHandler implements CommandHandler
         // ----------[ Dependencies ]----------
 
         private CurrentAuthorizer $authorizer,
-        private AgentStopService $stops,
         private AssignmentStorage $store,
 
     ) {}
@@ -129,7 +127,7 @@ final readonly class RetireAgentHandler implements CommandHandler
 
         foreach ($this->sessions->resolve()->filter(fn (AgentSession $session) => $session->isActive()) as $session) {
             $switches->only([$session->id])->each(static fn (SessionSwitch $pending) => $pending->delete());
-            $this->stops->stop($session);
+            $session->requestDeparture(CarbonImmutable::now());
         }
     }
 

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Agents\Commands\SwitchAgent;
 
 use App\Accounts\Models\Account;
-use App\Agents\AgentStopService;
 use App\Agents\Commands\ChangeAgentModel\ChangeAgentModelCommand;
 use App\Agents\Exceptions\SessionSettingRefused;
 use App\Agents\Exceptions\StartRefused;
@@ -26,6 +25,7 @@ use App\Sessions\Models\SessionSwitch;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
+use Carbon\CarbonImmutable;
 use Generator;
 
 #[AtomicChildren('The switch and its model change commit together.')]
@@ -58,7 +58,6 @@ final readonly class SwitchAgentHandler implements CommandHandler
         // ----------[ Dependencies ]----------
 
         private DriverService $drivers,
-        private AgentStopService $stops,
 
     ) {}
 
@@ -149,7 +148,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
         );
 
         $switch->remember($options);
-        $this->stops->stop($departing);
+        $departing->requestDeparture(CarbonImmutable::now());
     }
 
     private function changeableSession(Agent $agent): AgentSession|null

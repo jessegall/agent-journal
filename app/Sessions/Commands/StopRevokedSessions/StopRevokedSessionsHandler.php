@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\StopRevokedSessions;
 
-use App\Agents\AgentStopService;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Profiles\ProfileRevisionRetirementResolver;
 use App\Support\Resolver\Attributes\Resolver;
+use Carbon\CarbonImmutable;
 
 final readonly class StopRevokedSessionsHandler implements CommandHandler
 {
@@ -27,10 +27,6 @@ final readonly class StopRevokedSessionsHandler implements CommandHandler
         #[Resolver]
         private ProfileRevisionRetirementResolver $retirement,
 
-        // ----------[ Dependencies ]----------
-
-        private AgentStopService $stops,
-
     ) {}
 
     public function handle(StopRevokedSessionsCommand $command): int
@@ -48,7 +44,7 @@ final readonly class StopRevokedSessionsHandler implements CommandHandler
         $sessions = array_values($running->many()->resolve()->all());
 
         foreach ($sessions as $session) {
-            $this->stops->stop($session);
+            $session->requestDeparture(CarbonImmutable::now());
         }
 
         return count($sessions);
