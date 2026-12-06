@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Project access chat mark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;margin:0;padding:0}
+@keyframes pm-spin{to{transform:rotate(360deg)}}
+.pm-spin{animation:pm-spin .8s linear infinite}
+@media (prefers-reduced-motion: reduce){.pm-spin{animation-duration:2.4s}}
+</style>
+</helmet>
+<div style="width: 1280px; box-sizing: border-box; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); font-family: 'Geist', -apple-system, 'Segoe UI', system-ui, sans-serif">
+  <sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+    <section style="background: {{t.c.page}}; padding: 28px 40px; display: flex; flex-direction: column; gap: 22px">
+      <h2 style="margin: 0; font-size: 12px; font-weight: 500; color: {{t.c.text3}}">{{t.name}}</h2>
+      <sc-for list="{{t.steps}}" as="st" hint-placeholder-count="3">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <span style="font-size: 11px; color: {{t.c.text4}}; text-transform: uppercase; letter-spacing: .04em">{{st.caption}}</span>
+          <div style="display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border: 1px solid {{t.c.line}}; border-radius: 10px; background: {{t.c.bg}}">
+            <p style="margin: 0; font-size: 13px; line-height: 1.5; color: {{t.c.text2}}">Done: the header now links to the new pricing page.</p>
+            <button aria-busy="{{st.busy}}" style="display: inline-flex; width: fit-content; align-items: center; gap: 7px; font-size: 12px; color: {{t.c.text3}}">
+              <sc-if value="{{st.isBusy}}" hint-placeholder-val="{{ true }}">
+                <svg class="pm-spin" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.6" stroke="{{t.c.line}}" stroke-width="1.6"></circle><path d="M8 2.4a5.6 5.6 0 0 1 5.6 5.6" stroke="{{t.c.work}}" stroke-width="1.6" stroke-linecap="round"></path></svg>
+              </sc-if>
+              <sc-if value="{{st.isDone}}" hint-placeholder-val="{{ false }}">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="{{t.c.text3}}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.2h4l1.2 1.5H14v7H2z"></path></svg>
+              </sc-if>
+              <sc-if value="{{st.isFailed}}" hint-placeholder-val="{{ false }}">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="{{t.c.danger}}" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M2.25 8a5.75 5.75 0 1 0 11.5 0a5.75 5.75 0 1 0-11.5 0M8 4.8v3.8M8 11v.1"></path></svg>
+              </sc-if>
+              <span style="font-weight: 500; color: {{t.c.text2}}">{{st.title}}</span>
+              <span aria-hidden="true" style="width: 3px; height: 3px; border-radius: 50%; background: {{t.c.text4}}; margin: 0 -1px"></span>
+              <span style="font-size: 12px; color: {{t.c.text3}}">{{st.value}}</span>
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>
+            </button>
+            <sc-if value="{{st.showNext}}" hint-placeholder-val="{{ false }}">
+              <p style="margin: 0; font-size: 13px; line-height: 1.5; color: {{t.c.text2}}">I can see the handbook now. Reading its pricing section.</p>
+            </sc-if>
+          </div>
+        </div>
+      </sc-for>
+    </section>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":620}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const light = { page: '#fbfaf9', bg: '#ffffff', line: '#e9e6e2', text2: '#4a4540', text3: '#625c56', text4: '#a8a29b', work: '#3b6fb6', danger: '#bf4f3d' };
+    const dark = { page: '#0a0908', bg: '#141312', line: '#252220', text2: '#b0aaa3', text3: '#a09a93', text4: '#5e5953', work: '#7fa6e0', danger: '#df8b7e' };
+    const value = 'Website worktree, Handbook direct';
+    const steps = [
+      { caption: 'While the agent restarts', title: 'Updating project access', isBusy: true, isDone: false, isFailed: false, showNext: false },
+      { caption: 'Once it runs again', title: 'Project access updated', isBusy: false, isDone: true, isFailed: false, showNext: true },
+      { caption: 'When the restart fails', title: 'Project access not updated', isBusy: false, isDone: false, isFailed: true, showNext: false, value: 'Kept its projects as they were' },
+    ].map((s) => ({ value, ...s, busy: s.isBusy ? 'true' : 'false' }));
+    return { themes: [{ name: 'Light', c: light, steps }, { name: 'Dark', c: dark, steps }] };
+  }
+}
+</script>
+</body>
+</html>
