@@ -22,8 +22,6 @@ use Generator;
 
 #[Scoped(ProfileDraft::class, new ProfileDraftScope())]
 
-// ----------[ Class ]----------
-
 #[AtomicChildren('A numbered revision must match the locked working copy.')]
 final readonly class SaveScriptRevisionHandler implements CommandHandler
 {

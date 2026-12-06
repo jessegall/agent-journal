@@ -12,8 +12,8 @@ use PhpParser\Node\Stmt\ClassMethod;
 final class ParameterTypeWriter
 {
     /**
-     * The code with the method's doc comment giving each parameter its type: its line replaced, added to the comment,
-     * or a comment written above a method that has none.
+     * The code with the method's doc comment giving each parameter its type, in the order given: its lines written
+     * anew in the comment, or a comment written above a method that has none.
      *
      * @param  array<string, string>  $types  the doc type of each parameter, by its name
      */
@@ -32,28 +32,28 @@ final class ParameterTypeWriter
             return substr($code, 0, $start)."    /**\n{$lines}     */\n".substr($code, $start);
         }
 
-        $text = $comment->getText();
-
-        foreach ($types as $name => $type) {
-            $text = self::withLine($text, $name, $type);
-        }
+        $text = self::withLines($comment->getText(), $types);
 
         return substr($code, 0, $comment->getStartFilePos()).$text.substr($code, $comment->getEndFilePos() + 1);
     }
 
-    private static function withLine(string $comment, string $name, string $type): string
+    /**
+     * The comment with the parameters' lines in the order given, above the lines of its other parameters.
+     *
+     * @param  array<string, string>  $types
+     */
+    private static function withLines(string $comment, array $types): string
     {
-        $line = self::lineOf($name, $type);
-        $pattern = '/^ *\* @param\s+.+?\s+\$'.preg_quote($name, '/').'(?:[ \t][^\n]*)?\n/m';
-        $replaced = preg_replace($pattern, $line, $comment, 1, $count);
-
-        if ($count === 1) {
-            return (string) $replaced;
+        foreach (array_keys($types) as $name) {
+            $pattern = '/^ *\* @param\s+.+?\s+\$'.preg_quote($name, '/').'(?:[ \t][^\n]*)?\n/m';
+            $comment = (string) preg_replace($pattern, '', $comment, 1);
         }
 
-        $end = (int) strrpos($comment, '     */');
+        $lines = implode('', array_map(self::lineOf(...), array_keys($types), $types));
+        $found = preg_match('/^ *\* @param\s/m', $comment, $match, PREG_OFFSET_CAPTURE);
+        $place = $found === 1 ? $match[0][1] : (int) strrpos($comment, '     */');
 
-        return substr($comment, 0, $end).$line.'     */';
+        return substr($comment, 0, $place).$lines.substr($comment, $place);
     }
 
     private static function lineOf(string $name, string $type): string

@@ -87,7 +87,7 @@ class Resolver extends AbstractResolver implements ContextualAttribute
              * @var class-string<ModelResolver<mixed, Model>> $target isTargetResolver has just checked it
              */
             $target = $type->name();
-            $named = $this->parameter->attributes(Resolve::class)->first();
+            $named = $this->parameter->attributesImplementing(Resolve::class)->first();
 
             if ($named->isEmpty()) {
                 return $target::injected(ModelResolverConfiguration::unlocked());

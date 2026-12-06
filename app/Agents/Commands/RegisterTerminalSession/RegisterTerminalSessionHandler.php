@@ -40,8 +40,6 @@ use Generator;
 
 #[Scoped(HostMachineFolder::class, [new PredicateScope('linkedOfAnyActor')])]
 
-// ----------[ Class ]----------
-
 #[AtomicChildren('A terminal agent, its inbox and its inbox shared with the owner are made in its folder together.')]
 final readonly class RegisterTerminalSessionHandler implements CommandHandler
 {

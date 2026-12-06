@@ -19,8 +19,6 @@ use Tests\Fixtures\ResolverShapes\NoteRecordResolver;
     AuthenticatedActor::class,
 ])]
 
-// ----------[ Class ]----------
-
 /**
  * A handler whose constructor is written as the format writes it.
  */

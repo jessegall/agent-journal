@@ -14,7 +14,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\Data\TurnRequest;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\AgentScope;
 use App\Support\Resolver\Scopes\PredicateScope;
@@ -23,8 +23,6 @@ use PhpOption\Option;
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(AgentSession::class, [new AgentScope('request.agentId'), new PredicateScope('newestFirst')])]
-
-// ----------[ Class ]----------
 
 /**
  * Keeps the request on the agent's running session, or starts the agent's next session like its last one when none
@@ -42,7 +40,7 @@ final readonly class ResumeAgentHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::OPTIONAL)]
+        #[Optional]
         private AgentSessionResolver $session,
 
         #[Bind('request.agentId')]

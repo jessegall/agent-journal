@@ -17,7 +17,7 @@ use App\Resolvers\Projects\ProjectExportAttemptResolver;
 use App\Resolvers\Projects\Scopes\LinkedKeyDigestScope;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use PhpOption\Option;
@@ -25,8 +25,6 @@ use PhpOption\Option;
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(HostMachineFolder::class, [new LinkedKeyDigestScope('attemptId')])]
-
-// ----------[ Class ]----------
 
 #[AtomicChildren('The folder is asked for in the transaction that confirms its request.')]
 final readonly class ConfirmProjectExportAttemptHandler implements CommandHandler
@@ -42,7 +40,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
         #[Bind, Lock]
         private ProjectExportAttemptResolver $attempt,
 
-        #[Resolve(Resolve::OPTIONAL)]
+        #[Optional]
         private HostMachineFolderResolver $folder,
 
         // ----------[ Dependencies ]----------

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Questions\Commands\ReadQuestion;
 
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use Carbon\CarbonImmutable;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
@@ -22,22 +22,20 @@ use PhpOption\Option;
 
 #[Scoped(QuestionAnswerNotice::class, [new QuestionScope('questionId')])]
 
-// ----------[ Class ]----------
-
 /**
  * Only the question's sender and its target read it.
  */
 final readonly class ReadQuestionHandler extends QuestionCommandHandler
 {
     /**
-     * @param  QuestionResolver<Question>  $question
      * @param  QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>>  $notice
+     * @param  QuestionResolver<Question>  $question
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::OPTIONAL)]
+        #[Optional]
         private QuestionAnswerNoticeResolver $notice,
 
         #[Bind]

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use PhpParser\Node;
@@ -237,6 +238,10 @@ final readonly class ResolverShapeScan implements FileScan
             foreach ($group->attrs as $attribute) {
                 if ($attribute->name->toString() === Resolve::class) {
                     $bound = self::delegateOf($attribute);
+                }
+
+                if ($attribute->name->toString() === Optional::class) {
+                    $bound = Resolve::OPTIONAL;
                 }
             }
         }

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Inboxes\Commands\MoveInboxAddress;
+namespace App\Inboxes\Commands\RecordInboxMemberSet;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Dtos\InboxMemberGroup;
@@ -16,10 +16,10 @@ use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 
 /**
- * Takes the inbox's address off its earlier member set and puts it on the set of its members now, unless another
- * inbox already holds that set; an inbox left empty holds no address.
+ * Forgets the member set the inbox was found by and records the set of its members now, unless another inbox is
+ * already found by that set; an inbox left empty is found by none.
  */
-final readonly class MoveInboxAddressHandler implements CommandHandler
+final readonly class RecordInboxMemberSetHandler implements CommandHandler
 {
     /**
      * @param  InboxResolver<Inbox>  $inbox
@@ -39,7 +39,7 @@ final readonly class MoveInboxAddressHandler implements CommandHandler
 
     ) {}
 
-    public function handle(MoveInboxAddressCommand $command): void
+    public function handle(RecordInboxMemberSetCommand $command): void
     {
         $inbox = $this->inbox->resolve();
         $address = $this->set->forInbox($inbox->id)->optional()->resolve();
