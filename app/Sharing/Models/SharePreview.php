@@ -109,7 +109,7 @@ final class SharePreview extends JournalModel
         return $selection;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -218,7 +218,7 @@ final class SharePreview extends JournalModel
         $this->expires_at = CarbonImmutable::now()->addMinutes(self::MINUTES_VALID);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -228,8 +228,6 @@ final class SharePreview extends JournalModel
     {
         $query->where('owner_user_id', $ownerUserId);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

@@ -12,7 +12,7 @@ use App\Agents\Dtos\AgentStart;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Support\AgentProfileProvider;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\Contracts\AgentDriver;
@@ -30,7 +30,7 @@ use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
-#[AtomicChildren('A started agent has its default inbox.')]
+#[Atomic]
 final readonly class StartAgentHandler implements CommandHandler
 {
     public function __construct(

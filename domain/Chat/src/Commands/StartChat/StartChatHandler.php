@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\StartChat;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
@@ -14,7 +14,7 @@ use Generator;
 /**
  * Opens the members' inbox through Core and sends the first message in it when one is given, in one transaction.
  */
-#[AtomicChildren('Opening text belongs to this chat opening.')]
+#[Atomic]
 final readonly class StartChatHandler extends ChatCommandHandler
 {
     /**

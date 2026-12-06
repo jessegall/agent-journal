@@ -123,7 +123,7 @@ final class TaskWait extends JournalModel
         return $this->isSkipped() || $prerequisiteState === TaskStatus::Finished;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -133,7 +133,7 @@ final class TaskWait extends JournalModel
         return TaskWaitResource::from($this);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The waits of the waiting tasks.
@@ -146,8 +146,6 @@ final class TaskWait extends JournalModel
     {
         $query->whereIn('dependent_task_id', $ids);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The waits on the task.

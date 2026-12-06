@@ -141,7 +141,7 @@ final class PendingFactDelivery extends Model implements Identifiable, LockingMo
         $this->save();
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * Deliveries no longer needed, for the daily prune: taken and cancelled after a week, failed after a month.
@@ -175,7 +175,7 @@ final class PendingFactDelivery extends Model implements Identifiable, LockingMo
         $this->due_at = CarbonImmutable::now();
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * Deliveries waiting or held past their claim, due by the moment.
@@ -192,8 +192,6 @@ final class PendingFactDelivery extends Model implements Identifiable, LockingMo
 
         $query->whereIn('status', $waiting)->where('due_at', '<=', $moment);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

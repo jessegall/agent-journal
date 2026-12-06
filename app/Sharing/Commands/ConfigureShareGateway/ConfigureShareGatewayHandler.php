@@ -6,7 +6,7 @@ namespace App\Sharing\Commands\ConfigureShareGateway;
 
 use App\Access\Contracts\SharePolicy;
 use App\Actors\ActorReference;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Commands\RecordShareAudit\RecordShareAuditCommand;
 use App\Sharing\Commands\SetDefaultShareGateway\SetDefaultShareGatewayCommand;
@@ -28,7 +28,7 @@ use Generator;
  * writes the gateway's next settings revision and audits the change. Making it the default asks the gateway whether
  * it is ready, a read only, and refuses when it is not.
  */
-#[AtomicChildren('Selecting the default and its audit commit together.')]
+#[Atomic]
 final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
 {
     public function __construct(

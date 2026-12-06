@@ -76,7 +76,7 @@ final class RequestLogEntry extends JournalModel
         return $entry;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -107,7 +107,7 @@ final class RequestLogEntry extends JournalModel
         $this->is_response_body_cut = $request->responseBody !== null && $request->responseBody->isCut;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The requests the filter keeps.
@@ -127,8 +127,6 @@ final class RequestLogEntry extends JournalModel
             ->when($filter->actorType !== null, fn (Builder $q) => $q->where('actor_type', $filter->actorType))
             ->when($filter->isSlowOnly, fn (Builder $q) => $q->where('duration_ms', '>', RequestLogFilter::SLOW_MS));
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The requests older than the request of this id; every request when none is given.

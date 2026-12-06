@@ -68,7 +68,7 @@ final class TaskLogEntry extends JournalModel
         return $entry;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -118,7 +118,7 @@ final class TaskLogEntry extends JournalModel
         $this->sequence = $sequence;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * Lines of the tasks the subquery selects, such as the tasks a reader may search.
@@ -131,8 +131,6 @@ final class TaskLogEntry extends JournalModel
     {
         $query->whereIn('task_id', $tasks->select('id'));
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * Lines after one line in the order search walks them: by parent task, then by line id.

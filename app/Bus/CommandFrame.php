@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Bus\CommandMiddleware\AdmitStack;
-use App\Bus\CommandMiddleware\AuthorizeCommand;
-use App\Bus\CommandMiddleware\BindDispatcher;
-use App\Bus\CommandMiddleware\CheckEntry;
-use App\Bus\CommandMiddleware\CheckJobGrant;
-use App\Bus\CommandMiddleware\GuardCommandOrigin;
-use App\Bus\CommandMiddleware\GuardCommandProject;
-use App\Bus\CommandMiddleware\LogCommand;
-use App\Bus\CommandMiddleware\RecordReceipt;
-use App\Bus\CommandMiddleware\RecordRefusalReceipt;
-use App\Bus\CommandMiddleware\RefuseMissingModel;
-use App\Bus\CommandMiddleware\RefuseWriteDuringRead;
-use App\Bus\CommandMiddleware\RunInTransaction;
-use App\Bus\CommandMiddleware\ValidateCommand;
 use App\Bus\Contracts\CommandMiddleware;
+use App\Bus\Middleware\AdmitStack;
+use App\Bus\Middleware\AuthorizeCommand;
+use App\Bus\Middleware\BindDispatcher;
+use App\Bus\Middleware\CheckEntry;
+use App\Bus\Middleware\CheckJobGrant;
+use App\Bus\Middleware\GuardCommandOrigin;
+use App\Bus\Middleware\GuardCommandProject;
+use App\Bus\Middleware\LogCommand;
+use App\Bus\Middleware\RecordReceipt;
+use App\Bus\Middleware\RecordRefusalReceipt;
+use App\Bus\Middleware\RefuseMissingModel;
+use App\Bus\Middleware\RefuseWriteDuringRead;
+use App\Bus\Middleware\RunInTransaction;
+use App\Bus\Middleware\ValidateCommand;
 
 /**
  * The core middleware frame around the module middleware and handler.

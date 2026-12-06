@@ -67,7 +67,7 @@ final class PermissionRevocation extends JournalModel
         return $permissionRevocation;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -104,7 +104,7 @@ final class PermissionRevocation extends JournalModel
         $this->revoked_at = CarbonImmutable::now();
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The revocations of the permission source.
@@ -116,8 +116,6 @@ final class PermissionRevocation extends JournalModel
     {
         $query->where('permission_source', $source);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The permissions with this revocation's classes and patterns taken away.

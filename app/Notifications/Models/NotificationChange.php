@@ -74,7 +74,7 @@ final class NotificationChange extends JournalModel
         return $change;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -84,7 +84,7 @@ final class NotificationChange extends JournalModel
         return NotificationChangeResource::from($this);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The scope's changes.
@@ -96,8 +96,6 @@ final class NotificationChange extends JournalModel
     {
         $query->where('scope_id', $scopeId);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The changes after the one version, through the other.

@@ -9,6 +9,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Messages\Models\Message;
 use App\Records\Models\Link;
 use App\Support\Data\RecordIdentity;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Data\ProblemObservation;
@@ -48,7 +49,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @mixin \Eloquent
  */
-final class Problem extends JournalModel
+final class Problem extends JournalModel implements RootModel
 {
     use Linkable;
 
@@ -137,7 +138,7 @@ final class Problem extends JournalModel
         return $this->status === ProblemStatus::Open;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -158,8 +159,6 @@ final class Problem extends JournalModel
 
         return ActorReference::fromStored($this->recipient_type, $this->recipient_id);
     }
-
-    // ----------[ Answers ]----------
 
     /**
      * The conversation the problem already went to when a handoff request repeats the accepted one, by its key or by the
@@ -226,7 +225,7 @@ final class Problem extends JournalModel
         $this->version = 1;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The occurrences of these subjects' active keys.
@@ -239,8 +238,6 @@ final class Problem extends JournalModel
     {
         $query->whereIn('active_key', $keys);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The occurrences oldest first, by when each began.

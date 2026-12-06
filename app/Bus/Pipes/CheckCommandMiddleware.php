@@ -17,7 +17,7 @@ use App\States\Engine\Enums\CommandScopeType;
 use App\Support\Reflection\Reflector;
 
 /**
- * Checks every middleware declaration: a CommandMiddleware in its owner's CommandMiddleware folder, built fresh,
+ * Checks every middleware declaration: a CommandMiddleware in its owner's Middleware folder, built fresh,
  * listed once per scope, and scoped to an installed owner or to a command its owner may name.
  */
 final readonly class CheckCommandMiddleware implements Pipe
@@ -38,10 +38,10 @@ final readonly class CheckCommandMiddleware implements Pipe
                     throw MiddlewareDeclarationInvalid::for($class, 'it is no class implementing CommandMiddleware');
                 }
 
-                if (! $owner->holdsIn('CommandMiddleware', $class)) {
+                if (! $owner->holdsIn('Middleware', $class)) {
                     throw MiddlewareDeclarationInvalid::for(
                         $class,
-                        "it is not in {$owner->name}'s CommandMiddleware folder",
+                        "it is not in {$owner->name}'s Middleware folder",
                     );
                 }
 

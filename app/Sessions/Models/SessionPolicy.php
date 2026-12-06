@@ -77,7 +77,7 @@ final class SessionPolicy extends JournalModel implements SessionRecord
         return $frozen;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -129,6 +129,4 @@ final class SessionPolicy extends JournalModel implements SessionRecord
         $this->execution_policy = $snapshot->execution;
         $this->policy_digest = $snapshot->digest();
     }
-
-    // ----------[ Queries ]----------
 }

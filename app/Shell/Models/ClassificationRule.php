@@ -127,7 +127,7 @@ final class ClassificationRule extends JournalModel implements ProjectOwned
         $this->raise(new ClassificationRuleRestored($this->id));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -216,7 +216,7 @@ final class ClassificationRule extends JournalModel implements ProjectOwned
         $this->save();
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -226,8 +226,6 @@ final class ClassificationRule extends JournalModel implements ProjectOwned
     {
         $query->where('status', ClassificationStatus::Active->value);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The rows with their activeRevision loaded.

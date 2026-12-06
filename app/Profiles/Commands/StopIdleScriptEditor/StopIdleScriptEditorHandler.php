@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Profiles\Commands\StopIdleScriptEditor;
 
 use App\Agents\Commands\StopAgent\StopAgentCommand;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Agents\Scopes\LiveSessionScope;
@@ -15,7 +15,7 @@ use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
 
-#[AtomicChildren('Stopping the agent and closing the idle deadline commit together.')]
+#[Atomic]
 final readonly class StopIdleScriptEditorHandler implements CommandHandler
 {
     public function __construct(

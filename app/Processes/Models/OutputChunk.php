@@ -60,7 +60,7 @@ final class OutputChunk extends JournalModel
         return $outputChunk;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -83,7 +83,7 @@ final class OutputChunk extends JournalModel
         $this->storage_path = $storagePath;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The chunks after the id, in the order of their ids.
@@ -95,8 +95,6 @@ final class OutputChunk extends JournalModel
     {
         $query->where('id', '>', $id)->orderBy('id');
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The chunks stream by stream, each in the order of its offset.

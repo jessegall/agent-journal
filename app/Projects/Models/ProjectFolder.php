@@ -18,6 +18,7 @@ use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Resources\ProjectFolderResource;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
@@ -51,7 +52,7 @@ use Illuminate\Support\Str;
  *
  * @mixin \Eloquent
  */
-final class ProjectFolder extends JournalModel
+final class ProjectFolder extends JournalModel implements RootModel
 {
     use InsertsAbsentRecords;
     use Linkable;
@@ -210,7 +211,7 @@ final class ProjectFolder extends JournalModel
             && $this->operation_id === $operation;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -218,6 +219,14 @@ final class ProjectFolder extends JournalModel
     public function asResource(): ProjectFolderResource
     {
         return ProjectFolderResource::from($this);
+    }
+
+    /**
+     * The folder as a workspace an agent works in, directly or in its own linked worktree.
+     */
+    public function resolveWorkspace(WorkspaceMode $mode): ProjectWorkspace
+    {
+        return new ProjectWorkspace($this->project_id, $this->id, $mode);
     }
 
     // ----------[ Accessors ]----------
@@ -230,6 +239,16 @@ final class ProjectFolder extends JournalModel
     protected function operation(): Attribute
     {
         return Accessor::get(fn () => new FolderOperation($this->id, $this->operation_id, $this->generation));
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
     }
 
     // ----------[ Asserts ]----------
@@ -261,24 +280,6 @@ final class ProjectFolder extends JournalModel
         $this->allows_worktrees = $worktreeDiagnostic === null;
         $this->worktree_diagnostic = $worktreeDiagnostic;
         $this->status = ProjectFolderStatus::Ready;
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * @return BelongsTo<Project, $this>
-     */
-    public function project(): BelongsTo
-    {
-        return $this->belongsTo(Project::class);
-    }
-
-    /**
-     * The folder as a workspace an agent works in, directly or in its own linked worktree.
-     */
-    public function resolveWorkspace(WorkspaceMode $mode): ProjectWorkspace
-    {
-        return new ProjectWorkspace($this->project_id, $this->id, $mode);
     }
 
     // ----------[ Scopes ]----------

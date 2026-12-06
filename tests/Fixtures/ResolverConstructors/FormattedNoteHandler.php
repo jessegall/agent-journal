@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ResolverConstructors;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
@@ -23,7 +23,7 @@ use Tests\Fixtures\ResolverShapes\NoteRecordResolver;
  * A handler whose constructor is written as the format writes it.
  */
 
-#[AtomicChildren('The fixture shows where the other attributes go.')]
+#[Atomic]
 final readonly class FormattedNoteHandler
 {
     /**

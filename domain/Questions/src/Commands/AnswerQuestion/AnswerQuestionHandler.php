@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\AnswerQuestion;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Support\Resolver\Attributes\Bind;
@@ -22,7 +22,7 @@ use Generator;
  * Only the target, still attached to the inbox, answers, and only once; the question's row is locked while it does, and
  * the asking agent's notice and work are written in the same transaction.
  */
-#[AtomicChildren('The notice and work of the asker must agree with the answer.')]
+#[Atomic]
 final readonly class AnswerQuestionHandler extends QuestionCommandHandler
 {
     /**

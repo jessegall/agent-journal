@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\RecordActivityMark;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Enums\ChatMessageType;
@@ -12,7 +12,7 @@ use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Support\ChatCatalogue;
 use Generator;
 
-#[AtomicChildren('The mark and the chat line that shows it are made together.')]
+#[Atomic]
 final readonly class RecordActivityMarkHandler extends ChatCommandHandler
 {
     public function __construct(private ChatCatalogue $chats) {}

@@ -80,7 +80,7 @@ final class MessageHandling extends JournalModel
         $this->raise(new MessageHandlingDelivered($this->message_id, $this->reader_id));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -90,7 +90,7 @@ final class MessageHandling extends JournalModel
         return MessageHandlingResource::from($this);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -100,8 +100,6 @@ final class MessageHandling extends JournalModel
     {
         $query->where('message_id', $messageId);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

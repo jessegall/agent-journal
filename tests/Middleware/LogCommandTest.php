@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Middleware;
 
-use App\Bus\CommandMiddleware\LogCommand;
 use App\Bus\Contracts\CommandBus;
+use App\Bus\Middleware\LogCommand;
 use App\Processes\Commands\ReconcileLostRuns\ReconcileLostRunsCommand;
 use Illuminate\Support\Facades\Log;
 use Mockery;

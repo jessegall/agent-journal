@@ -170,7 +170,7 @@ final class ShareGatewayOperation extends JournalModel
         return $this->outcome_code !== null;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -208,7 +208,7 @@ final class ShareGatewayOperation extends JournalModel
         $this->lease_ends_at = $endsAt;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -224,8 +224,6 @@ final class ShareGatewayOperation extends JournalModel
             ),
         );
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

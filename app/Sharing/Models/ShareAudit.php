@@ -81,7 +81,7 @@ final class ShareAudit extends JournalModel
         return $audit;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -121,7 +121,7 @@ final class ShareAudit extends JournalModel
         return ShareAuditActor::forStoredType($this->actor_type);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -131,8 +131,6 @@ final class ShareAudit extends JournalModel
     {
         $query->where('share_id', $share->id);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

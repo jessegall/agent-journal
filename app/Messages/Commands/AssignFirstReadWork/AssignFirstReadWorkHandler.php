@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Messages\Commands\AssignFirstReadWork;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Commands\HandleMessageRead\HandleMessageReadCommand;
 use App\Messages\Contracts\MessageReaderPolicy;
@@ -15,7 +15,7 @@ use Generator;
  * Asks the reader's profile what it does with a message it read: an observer takes no work, and any other reader
  * takes its part.
  */
-#[AtomicChildren('The first read and the work it gives commit together.')]
+#[Atomic]
 final readonly class AssignFirstReadWorkHandler implements CommandHandler
 {
     public function __construct(private MessageReaderPolicy $policy) {}

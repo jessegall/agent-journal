@@ -22,6 +22,7 @@ use App\Support\Eloquent\AssignableListing;
 use App\Support\Eloquent\Concerns\FindsChangedRecords;
 use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\Contracts\EventSource;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use App\Support\OrderedRecordIdList;
@@ -85,7 +86,8 @@ final class Task extends JournalModel implements
     EventSource,
     Focusable,
     Numbered,
-    ProjectOwned
+    ProjectOwned,
+    RootModel
 {
     use AssignableListing;
     use FindsChangedRecords;
@@ -235,7 +237,7 @@ final class Task extends JournalModel implements
         return $number === $this->run_number;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -387,7 +389,7 @@ final class Task extends JournalModel implements
         }
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * Tasks whose brief matches the LIKE pattern without regard to case, served by the brief trigram index.
@@ -399,8 +401,6 @@ final class Task extends JournalModel implements
     {
         $query->whereLike('brief', $pattern, caseSensitive: false);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * Tasks whose ids the subquery selects, such as the ids an actor holds.

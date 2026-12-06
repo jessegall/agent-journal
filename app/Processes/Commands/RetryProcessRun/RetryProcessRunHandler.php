@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\RetryProcessRun;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
@@ -18,7 +18,7 @@ use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
-#[AtomicChildren('A refused admission and its reason commit with the process request.')]
+#[Atomic]
 final readonly class RetryProcessRunHandler implements CommandHandler
 {
     public function __construct(

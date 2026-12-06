@@ -10,7 +10,7 @@ use App\Agents\Data\AgentProjectChangeData;
 use App\Agents\Data\AgentProjectSetData;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Models\Agent;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Exceptions\AgentProjectsStale;
 use App\Resolvers\Agents\AgentResolver;
@@ -18,7 +18,7 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
-#[AtomicChildren('Project changes and the restart that applies them commit together.')]
+#[Atomic]
 final readonly class ChangeAgentProjectsHandler implements CommandHandler
 {
     /**

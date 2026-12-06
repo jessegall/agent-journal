@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Sessions\Commands\EndAgentSession;
 
 use App\Agents\Models\AgentSession;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Commands\ReleaseSessionProjects\ReleaseSessionProjectsCommand;
 use App\Resolvers\Agents\AgentSessionResolver;
@@ -25,7 +25,7 @@ use PhpOption\Option;
  * token is revoked; the session a switch waited for then opens.
  */
 
-#[AtomicChildren('Releasing the projects and opening the next session belong to the ending.')]
+#[Atomic]
 final readonly class EndAgentSessionHandler implements CommandHandler
 {
     /**

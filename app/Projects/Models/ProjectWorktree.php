@@ -12,6 +12,7 @@ use App\Projects\Events\ProjectWorktreeChanged;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Resources\ProjectWorktreeResource;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Files\Dtos\RelativeWorkspacePath;
 use Carbon\CarbonImmutable;
@@ -40,7 +41,7 @@ use Illuminate\Support\Str;
  *
  * @mixin \Eloquent
  */
-final class ProjectWorktree extends JournalModel
+final class ProjectWorktree extends JournalModel implements RootModel
 {
     use InsertsAbsentRecords;
     use Linkable;
@@ -179,7 +180,7 @@ final class ProjectWorktree extends JournalModel
             || $this->folder_generation !== $folder->generation;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -234,7 +235,7 @@ final class ProjectWorktree extends JournalModel
         $this->operation_id = strtolower((string) Str::ulid());
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -244,8 +245,6 @@ final class ProjectWorktree extends JournalModel
     {
         $query->where('project_id', $projectId);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

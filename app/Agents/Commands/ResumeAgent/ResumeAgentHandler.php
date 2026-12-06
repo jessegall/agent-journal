@@ -6,7 +6,7 @@ namespace App\Agents\Commands\ResumeAgent;
 
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
@@ -29,7 +29,7 @@ use PhpOption\Option;
  * runs; an agent that never ran, or a retired one, keeps the request as it is, and its admission closes it.
  */
 
-#[AtomicChildren('Opening and ending the session belong to this action.')]
+#[Atomic]
 final readonly class ResumeAgentHandler implements CommandHandler
 {
     /**

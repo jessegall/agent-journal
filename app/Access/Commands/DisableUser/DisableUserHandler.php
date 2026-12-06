@@ -7,7 +7,7 @@ namespace App\Access\Commands\DisableUser;
 use App\Access\Commands\Support\AccessCommandHandler;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Inboxes\Commands\EndActorInboxParticipation\EndActorInboxParticipationCommand;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Resolver\Attributes\Bind;
@@ -18,7 +18,7 @@ use Generator;
 /**
  * Locks the account, disables it, then the user leaves every inbox it departs in the same transaction.
  */
-#[AtomicChildren('Disabling the account includes leaving its inboxes.')]
+#[Atomic]
 final readonly class DisableUserHandler extends AccessCommandHandler
 {
     /**

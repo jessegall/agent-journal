@@ -60,7 +60,7 @@ final class ProblemChange extends JournalModel
         return $change;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -70,7 +70,7 @@ final class ProblemChange extends JournalModel
         return ProblemChangeResource::from($this);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The changes after the cursor, oldest first.
@@ -82,8 +82,6 @@ final class ProblemChange extends JournalModel
     {
         $query->where('sequence', '>', $sequence)->orderBy('sequence');
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The changes made before the time, which pruning removes.

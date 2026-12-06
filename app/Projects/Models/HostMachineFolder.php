@@ -76,6 +76,13 @@ final class HostMachineFolder extends JournalModel
         $this->raise(new HostMachineFolderRemoved($this->id, $this->project_id, $this->removed_at));
     }
 
+    // ----------[ Getters ]----------
+
+    public function asResource(): HostMachineFolderResource
+    {
+        return HostMachineFolderResource::from($this);
+    }
+
     // ----------[ Internals ]----------
 
     private function prepare(ProjectExportAttempt $attempt, Project $project): void
@@ -85,13 +92,6 @@ final class HostMachineFolder extends JournalModel
         $this->host_machine_name = (string) $attempt->host_machine_name;
         $this->path = (string) $attempt->reported_path;
         $this->key_digest = $attempt->folder_key_digest;
-    }
-
-    // ----------[ Queries ]----------
-
-    public function asResource(): HostMachineFolderResource
-    {
-        return HostMachineFolderResource::from($this);
     }
 
     // ----------[ Scopes ]----------

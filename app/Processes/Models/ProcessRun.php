@@ -40,6 +40,7 @@ use App\Records\Contracts\AuthoredModel;
 use App\Shell\Enums\WaitPolicy;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\BelongsToOneActor;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
@@ -104,7 +105,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @mixin \Eloquent
  */
-final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwned
+final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwned, RootModel
 {
     use BelongsToOneActor;
     use Linkable;
@@ -487,7 +488,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
             && $lastSign?->lessThan(CarbonImmutable::now()->subSeconds($quietSeconds)) === true;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.

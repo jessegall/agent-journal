@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\SaveShellRule;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\SelectedProject;
@@ -20,7 +20,7 @@ use App\Shell\ShellRuleProposalService;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
-#[AtomicChildren('Saving the rule includes its approval.')]
+#[Atomic]
 final readonly class SaveShellRuleHandler implements CommandHandler
 {
     public function __construct(

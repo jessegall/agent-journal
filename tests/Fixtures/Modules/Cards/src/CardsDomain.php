@@ -12,7 +12,7 @@ use App\Bus\Contracts\CommandMiddlewareProvider;
 use App\Bus\Contracts\CommandProvider;
 use App\Bus\MiddlewareDeclaration;
 use App\Domains\Domain;
-use Tests\Fixtures\Modules\Cards\CommandMiddleware\RecordCard;
+use Tests\Fixtures\Modules\Cards\Middleware\RecordCard;
 use Tests\Fixtures\Modules\Cards\Commands\DealCards\DealCardsCommand;
 use Tests\Fixtures\Modules\Cards\Commands\DrawCard\DrawCardCommand;
 use Tests\Fixtures\Modules\Cards\Commands\QueueCard\QueueCardCommand;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\UndoPlanGraph;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
@@ -21,7 +21,7 @@ use Generator;
  * Applies the kept inverse change at the version the apply left, then forgets it; a change made meanwhile refuses
  * the undo and keeps the newer waits.
  */
-#[AtomicChildren('The change of the waits is the undo.')]
+#[Atomic]
 final readonly class UndoPlanGraphHandler extends PlanCommandHandler
 {
     /**

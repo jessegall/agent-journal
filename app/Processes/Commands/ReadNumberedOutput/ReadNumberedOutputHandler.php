@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Commands\ReadNumberedOutput;
 
 use App\Agents\Dtos\EvidenceRange;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Commands\ReadOutputTail\ReadOutputTailCommand;
@@ -27,7 +27,7 @@ use Illuminate\Database\Eloquent\Collection;
  * Reads a numbered output for its agent: the last lines of one stream of the segment that started last, which records
  * its own byte range, then how each segment ended, recording the envelope of every segment shown as read.
  */
-#[AtomicChildren('The evidence describes the output the read returned.')]
+#[Atomic]
 final readonly class ReadNumberedOutputHandler implements CommandHandler
 {
     public function __construct(

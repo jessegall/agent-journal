@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use PhpParser\Node;
 use PhpParser\Node\Expr\New_;
@@ -17,7 +17,7 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The child commands a command handler yields as a bare statement, so their reply is never used, in a handler that
- * does not declare AtomicChildren: each with its line, the handler and the command.
+ * does not declare Atomic: each with its line, the handler and the command.
  *
  * @implements FileScan<array{line: int, handler: string, command: string}>
  */
@@ -61,7 +61,7 @@ final readonly class UnusedChildReplyScan implements FileScan
             array_merge(...array_map(fn (Node\AttributeGroup $group) => $group->attrs, $class->attrGroups)),
         );
 
-        return in_array(CommandHandler::class, $implements, true) && ! in_array(AtomicChildren::class, $attributes, true);
+        return in_array(CommandHandler::class, $implements, true) && ! in_array(Atomic::class, $attributes, true);
     }
 
     /**

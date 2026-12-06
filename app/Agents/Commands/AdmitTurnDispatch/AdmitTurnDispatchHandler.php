@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\AdmitTurnDispatch;
 
 use App\Agents\Commands\PrepareAgentTurn\PrepareAgentTurnCommand;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Sessions\SessionTurnResolver;
@@ -19,7 +19,7 @@ use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Generator;
 
-#[AtomicChildren('A dispatch waits or settles with the admission of its turn.')]
+#[Atomic]
 final readonly class AdmitTurnDispatchHandler implements CommandHandler
 {
     /**

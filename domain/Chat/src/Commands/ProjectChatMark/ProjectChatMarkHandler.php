@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\ProjectChatMark;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
@@ -25,7 +25,7 @@ use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
-#[AtomicChildren('A mark and the chat line that shows it commit together.')]
+#[Atomic]
 final readonly class ProjectChatMarkHandler extends ChatCommandHandler
 {
     /**

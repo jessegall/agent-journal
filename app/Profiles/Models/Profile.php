@@ -13,6 +13,7 @@ use App\Profiles\Policies\ProfilePolicy;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileResource;
 use App\Support\Eloquent\Casts\StringValueCast;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -32,7 +33,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @mixin \Eloquent
  */
 #[UsePolicy(ProfilePolicy::class)]
-final class Profile extends JournalModel
+final class Profile extends JournalModel implements RootModel
 {
     use Linkable;
 
@@ -102,7 +103,7 @@ final class Profile extends JournalModel
         return $this->retired_at !== null;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -112,7 +113,7 @@ final class Profile extends JournalModel
         return ProfileResource::from($this);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The current revision of each profile named by its key, with the key beside it.
@@ -125,8 +126,6 @@ final class Profile extends JournalModel
     {
         $query->whereIn('key', $keys)->select(['key', 'current_revision_id']);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

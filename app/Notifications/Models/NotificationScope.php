@@ -142,7 +142,7 @@ final class NotificationScope extends JournalModel
         $this->raise(new NotificationsChanged($this->id));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -177,7 +177,7 @@ final class NotificationScope extends JournalModel
         $this->id = $this->newUniqueId();
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -187,8 +187,6 @@ final class NotificationScope extends JournalModel
     {
         $query->whereNotNull('mark_all_through')->orderBy('updated_at')->orderBy('id');
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

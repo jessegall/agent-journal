@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Setups\Commands\ChooseSetupRepository;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Command;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Contracts\RepositoryAccountSource;
@@ -15,7 +15,7 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
-#[AtomicChildren('The clone starts in the transaction that moves the run on.')]
+#[Atomic]
 final readonly class ChooseSetupRepositoryHandler implements CommandHandler
 {
     /**

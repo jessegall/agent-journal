@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Data\CloneProgressData;
 use App\Support\Eloquent\BelongsToOneActor;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Domain\Integrations\Data\GithubCloneOutputData;
 use Domain\Integrations\Enums\GithubImportStatus;
@@ -32,7 +33,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property int|null $progress_percent
  * @property string|null $progress_received
  */
-final class GithubImport extends JournalModel
+final class GithubImport extends JournalModel implements RootModel
 {
     use BelongsToOneActor;
     use Linkable;
@@ -158,7 +159,7 @@ final class GithubImport extends JournalModel
         return $this->status === GithubImportStatus::Failed && $this->failure === self::GITHUB_REFUSED;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): GithubImportResource
     {
@@ -202,7 +203,7 @@ final class GithubImport extends JournalModel
         $this->status = GithubImportStatus::Waiting;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -212,8 +213,6 @@ final class GithubImport extends JournalModel
     {
         $query->latest('id');
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

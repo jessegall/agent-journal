@@ -10,6 +10,7 @@ use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\AuthoredModel;
 use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
@@ -46,7 +47,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class Question extends JournalModel implements AuthoredModel, ProjectOwned
+final class Question extends JournalModel implements AuthoredModel, ProjectOwned, RootModel
 {
     use Linkable;
     use ProjectMembership;
@@ -115,7 +116,7 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
         return $this->answered_at !== null;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -236,7 +237,7 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
         $this->options = $options;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The rows of the given target.

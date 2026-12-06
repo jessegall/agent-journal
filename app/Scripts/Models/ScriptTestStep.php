@@ -40,7 +40,7 @@ final class ScriptTestStep extends JournalModel
         return $step;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): ScriptTestStepResource
     {

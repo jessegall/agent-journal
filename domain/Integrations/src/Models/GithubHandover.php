@@ -76,14 +76,14 @@ final class GithubHandover extends JournalModel
         $this->raise(new GithubHandoverChanged($this->id, $this->status));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): GithubHandoverResource
     {
         return GithubHandoverResource::from($this);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

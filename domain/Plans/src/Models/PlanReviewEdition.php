@@ -111,7 +111,7 @@ final class PlanReviewEdition extends JournalModel
         $this->raise(new PlanReviewEditionOutdated($this->plan_id, $this->id));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -148,7 +148,7 @@ final class PlanReviewEdition extends JournalModel
         $this->status = PlanReviewStatus::Requested;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The plan's editions.
@@ -160,8 +160,6 @@ final class PlanReviewEdition extends JournalModel
     {
         $query->where('plan_id', $planId);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The editions in that state.

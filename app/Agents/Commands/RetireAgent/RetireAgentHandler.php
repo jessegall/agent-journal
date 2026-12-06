@@ -14,7 +14,7 @@ use App\Agents\Policies\AgentPolicy;
 use App\Assignments\Contracts\AssignmentStorage;
 use App\Assignments\Enums\AssignmentReason;
 use App\Assignments\Events\AssignmentsChanged;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Inboxes\Commands\EndActorInboxParticipation\EndActorInboxParticipationCommand;
@@ -42,7 +42,7 @@ use Illuminate\Support\Collection;
  * the agent's exclusive lifecycle lock, inside the command's transaction.
  */
 
-#[AtomicChildren('Retiring the agent includes leaving its inboxes.')]
+#[Atomic]
 final readonly class RetireAgentHandler implements CommandHandler
 {
     /**

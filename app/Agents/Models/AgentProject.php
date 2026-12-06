@@ -80,7 +80,7 @@ final class AgentProject extends JournalModel
         $this->raise(new AgentProjectLeft($this->agent_id, $this->project_id));
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): AgentProjectResource
     {

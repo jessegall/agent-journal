@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\ReadShownMessages;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Generator;
@@ -12,7 +12,7 @@ use Generator;
 /**
  * Reads each shown message once, in one transaction.
  */
-#[AtomicChildren('Every shown message is read together.')]
+#[Atomic]
 final readonly class ReadShownMessagesHandler extends ChatCommandHandler
 {
     /**

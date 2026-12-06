@@ -16,6 +16,7 @@ use App\Skills\Policies\SkillPolicy;
 use App\Skills\Resources\SkillResource;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\HasNumber;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -41,7 +42,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @mixin \Eloquent
  */
 #[UsePolicy(SkillPolicy::class)]
-final class Skill extends JournalModel implements Numbered
+final class Skill extends JournalModel implements Numbered, RootModel
 {
     use HasNumber;
     use Linkable;
@@ -110,7 +111,7 @@ final class Skill extends JournalModel implements Numbered
         return $this->retired_at !== null;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -181,7 +182,7 @@ final class Skill extends JournalModel implements Numbered
         }
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * Skills visible in this environment: those of the whole installation and those of the environment itself.
@@ -195,8 +196,6 @@ final class Skill extends JournalModel implements Numbered
             fn (Builder $visible) => $visible->whereNull('environment')->orWhere('environment', $environment),
         );
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The skill of that key.

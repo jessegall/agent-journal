@@ -108,7 +108,7 @@ final class DocumentDraft extends JournalModel
             || $this->body !== $baseRevision->body;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.

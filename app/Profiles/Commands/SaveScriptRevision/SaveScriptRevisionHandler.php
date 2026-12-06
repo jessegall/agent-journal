@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Commands\SaveScriptRevision;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
@@ -22,7 +22,11 @@ use Generator;
 
 #[Scoped(ProfileDraft::class, new ProfileDraftScope())]
 
-#[AtomicChildren('A numbered revision must match the locked working copy.')]
+/**
+ * Saves the working source of a profile's script draft as a new revision.
+ */
+
+#[Atomic]
 final readonly class SaveScriptRevisionHandler implements CommandHandler
 {
     /**

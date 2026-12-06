@@ -64,7 +64,7 @@ final class RetainedDraft extends JournalModel
         return $kept;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -126,7 +126,7 @@ final class RetainedDraft extends JournalModel
         $this->author_id = $draft->author_id;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

@@ -12,7 +12,7 @@ use App\Agents\Enums\RestartFailure;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Commands\FollowAgentProjects\FollowAgentProjectsCommand;
 use App\Projects\Exceptions\ProjectFolderRefused;
@@ -21,7 +21,7 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
-#[AtomicChildren('The session follows the agent\'s projects as part of the restart.')]
+#[Atomic]
 final readonly class ApplyAgentRestartHandler implements CommandHandler
 {
     /**

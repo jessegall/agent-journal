@@ -6,7 +6,7 @@ namespace Domain\Chat\Commands\RemoveScriptEditorChat;
 
 use App\Actors\ActorReference;
 use App\Agents\Commands\RetireAgent\RetireAgentCommand;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\Profile;
@@ -19,7 +19,7 @@ use App\Support\Time\Contracts\ServerClock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Generator;
 
-#[AtomicChildren('The old editor stops and closes as one action.')]
+#[Atomic]
 final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
 {
     /**

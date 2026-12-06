@@ -106,7 +106,7 @@ final class ProfileRevision extends JournalModel
         return $this->driver_defaults;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -165,7 +165,7 @@ final class ProfileRevision extends JournalModel
         $this->author_id = $author->id;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -175,8 +175,6 @@ final class ProfileRevision extends JournalModel
     {
         $query->where('profile_id', $profile->id);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The revision of that number.

@@ -79,7 +79,7 @@ final class ProcessCard extends JournalModel
         return $this->first_visible_at !== null;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): ProcessCardResource
     {
@@ -111,7 +111,4 @@ final class ProcessCard extends JournalModel
 
         return ChangeOrigin::of((string) Str::ulid(), $source, $now, $owner, $address);
     }
-
-    // ----------[ Queries ]----------
-
 }

@@ -62,7 +62,7 @@ final class SkillRequest extends JournalModel
         return hash_equals($this->input_digest, $digest);
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -88,7 +88,7 @@ final class SkillRequest extends JournalModel
         $this->skill_revision_id = $revision->id;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The request made under that request id.

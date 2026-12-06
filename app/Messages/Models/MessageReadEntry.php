@@ -84,7 +84,7 @@ final class MessageReadEntry extends JournalModel
         $this->raise(new MessageReadAgain($this->message_id, $this->reader_id));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -115,7 +115,7 @@ final class MessageReadEntry extends JournalModel
         $this->last_read_at = $at;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The reader's most recent read, the message it read last.
@@ -127,8 +127,6 @@ final class MessageReadEntry extends JournalModel
     {
         $query->ofReader($reader)->orderByDesc('last_read_at')->orderByDesc('id');
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

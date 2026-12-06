@@ -148,7 +148,7 @@ final class AgentStackRecord extends JournalModel
         return $this->status === StackStatus::Active;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -184,7 +184,7 @@ final class AgentStackRecord extends JournalModel
         }
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -194,8 +194,6 @@ final class AgentStackRecord extends JournalModel
     {
         $query->withoutGlobalScope(AgentSessionScope::class)->where('agent_id', $actor->id);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

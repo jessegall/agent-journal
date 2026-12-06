@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Setups\Commands\IssueSetupCommandLine;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
@@ -14,7 +14,7 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
-#[AtomicChildren('The run waits on the folder request in the transaction that makes it.')]
+#[Atomic]
 final readonly class IssueSetupCommandLineHandler implements CommandHandler
 {
     /**

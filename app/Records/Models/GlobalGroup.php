@@ -8,6 +8,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Records\Exceptions\GlobalGroupMissing;
 use App\Records\Resources\GlobalGroupResource;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -21,7 +22,7 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class GlobalGroup extends JournalModel
+final class GlobalGroup extends JournalModel implements RootModel
 {
     use InsertsAbsentRecords;
     use Linkable;
@@ -42,7 +43,7 @@ final class GlobalGroup extends JournalModel
         return self::findJournal();
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
