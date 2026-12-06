@@ -84,7 +84,12 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler implement
         }
 
         if ($change->docksSource() && ! $this->refreshes($change)) {
-            yield new DockProjectedSourceCommand($change->chatId(), DockIdentity::of($change->source), $change->recipient());
+            yield new DockProjectedSourceCommand(
+                $change->chatId(),
+                DockIdentity::of($change->source),
+                $change->recipient(),
+                $change->projectKey,
+            );
             yield new CreateChatMessageCommand(
                 $change->chatId(),
                 $change->source,

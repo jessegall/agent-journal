@@ -30,7 +30,7 @@ final class DockProjectedSourceTest extends TestCase
         $builder = $this->journal->actorCalled('Builder');
         $chat = $this->journal->actAs('Owner')->run(new StartChatCommand([$this->journal->actorCalled('Owner'), $builder]))->get();
         $run = $this->journal->actAs('Builder')->createProcessRun('Build', 'sleep 1');
-        $command = new DockProjectedSourceCommand($chat, DockIdentity::of($run), $builder);
+        $command = new DockProjectedSourceCommand($chat, DockIdentity::of($run), $builder, $run->projectOwner()->key());
 
         $first = $this->journal->run($command)->get();
         $again = $this->journal->run($command)->get();

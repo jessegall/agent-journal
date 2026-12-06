@@ -30,7 +30,7 @@ final readonly class RunPresentationCodec implements FactCodec
 
     public function version(): int
     {
-        return 1;
+        return 2;
     }
 
     /**
@@ -44,6 +44,7 @@ final readonly class RunPresentationCodec implements FactCodec
             'presentation' => $event->presentation->value,
             'first_shown_at' => $event->firstShownAt,
             'origin' => $event->origin->toFields(),
+            'project' => $event->projectKey,
         ];
     }
 
@@ -58,6 +59,7 @@ final readonly class RunPresentationCodec implements FactCodec
             $presentation,
             $fields['first_shown_at'],
             $origin,
+            $fields['project'],
         );
     }
 }

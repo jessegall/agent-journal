@@ -34,7 +34,7 @@ final readonly class ProcessMark implements ChatMark
         $run = $origin->permissionSubject;
         $shownAt = CarbonImmutable::parse($this->event->firstShownAt);
 
-        yield MarkChange::card($origin, $address, $run, $this->event->revision, $shownAt, $this->snapshot());
+        yield MarkChange::card($origin, $address, $run, $this->event->revision, $shownAt, $this->snapshot(), $this->event->projectKey);
     }
 
     private function snapshot(): MarkSnapshot

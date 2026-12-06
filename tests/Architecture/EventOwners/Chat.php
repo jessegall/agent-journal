@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Actors\ActorReference;
 use App\Processes\Models\ProcessRun;
+use App\Projects\Dtos\ProjectOwner;
 use App\States\Data\ChangeOrigin;
 use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
@@ -38,6 +39,7 @@ return [
                 ActorReference::forAgent('agent'),
                 null,
             ),
+            ProjectOwner::global()->key(),
         ),
     ],
     ChatMessageChanged::class => [
