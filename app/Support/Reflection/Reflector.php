@@ -193,6 +193,36 @@ final class Reflector implements ReflectorContract
         return new ReflectionFunction($closure)->getName();
     }
 
+    public static function isTypeAssignableTo(string $name, string $type): bool
+    {
+        return is_a($name, $type, true);
+    }
+
+    public static function closureSignature(Closure $closure): ReflectedClosure
+    {
+        $function = new ReflectionFunction($closure);
+        $parameters = self::functionParameters($function);
+        $return = $function->getReturnType();
+        $type = $return === null ? None::create() : Some::create(new DeclaredType($return));
+
+        return new ReflectedClosure($parameters, $type);
+    }
+
+    /**
+     * @return list<ReflectedParameter>
+     */
+    private static function functionParameters(ReflectionFunction $function): array
+    {
+        $parameters = [];
+        $name = $function->getName();
+
+        foreach ($function->getParameters() as $parameter) {
+            $parameters[] = new ReflectedParameter($parameter, $name);
+        }
+
+        return $parameters;
+    }
+
     /**
      * Where a closure is written, as its file and first line, such as /app/Listeners/Probe.php:12.
      */

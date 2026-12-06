@@ -7,8 +7,8 @@ namespace App\Bus\Routines;
 use App\Bus\Routines\Exceptions\RoutineRegistrationInvalid;
 use App\Bus\Routines\Exceptions\RoutineRunMissing;
 use App\Bus\Routines\Exceptions\RoutineSignatureInvalid;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\ReflectedMethod;
-use App\Support\Reflection\Reflector;
 use App\Support\Registry;
 use Generator;
 use Spatie\LaravelData\Data;
@@ -35,7 +35,12 @@ final class RoutineRegistry
      */
     private Registry $updates;
 
-    public function __construct()
+    /**
+     * @var Registry<LeafDefinition>
+     */
+    private Registry $leaves;
+
+    public function __construct(private readonly ReflectorFactory $reflection)
     {
         $missing = RoutineRegistrationInvalid::missing(...);
         $repeated = RoutineRegistrationInvalid::repeated(...);
@@ -43,6 +48,7 @@ final class RoutineRegistry
         $this->actions = Registry::once($missing, $repeated);
         $this->codecs = Registry::once($missing, $repeated);
         $this->updates = Registry::once($missing, $repeated);
+        $this->leaves = Registry::once($missing, $repeated);
     }
 
     /**
@@ -62,7 +68,21 @@ final class RoutineRegistry
      */
     public function routine(string $name, int $version, string $routine, string $input, string|array $output): void
     {
-        $class = Reflector::of($routine);
+        $this->assertRoutineMethod($routine, $input);
+        $inputType = new RoutineType($input, $version);
+        $this->codec($inputType);
+        $signature = $this->outputTypes($output, $version);
+        $this->validatePipeline($routine, $input, $signature);
+        $type = new RoutineType($name, $version);
+        $this->routines->put($type->key(), new RoutineDefinition($type, $routine, $input, $signature));
+    }
+
+    /**
+     * @param  class-string<Routine>  $routine
+     */
+    private function assertRoutineMethod(string $routine, string $input): void
+    {
+        $class = $this->reflection->make($routine);
 
         if (! $class->hasMethod('run')) {
             throw RoutineRunMissing::forClass($routine);
@@ -74,12 +94,6 @@ final class RoutineRegistry
         if ($run->declaringClass()->name() !== $routine || ! $class->isInstantiable()) {
             throw RoutineSignatureInvalid::forMethod($routine, 'run');
         }
-
-        $inputType = new RoutineType($input, $version);
-        $this->codec($inputType);
-        $signature = $this->outputTypes($output, $version);
-        $type = new RoutineType($name, $version);
-        $this->routines->put($type->key(), new RoutineDefinition($type, $routine, $input, $signature));
     }
 
     /**
@@ -96,7 +110,19 @@ final class RoutineRegistry
         string $handler,
         string|array $output,
     ): void {
-        $class = Reflector::of($handler);
+        $this->assertActionMethod($handler, $input);
+        $type = new RoutineType($name, $version);
+        $signature = $this->outputTypes($output, $version);
+        $registration = new ActionDefinition($type, $input, $codec, $handler, $signature);
+        $this->publishAction($registration);
+    }
+
+    /**
+     * @param  class-string  $handler
+     */
+    private function assertActionMethod(string $handler, string $input): void
+    {
+        $class = $this->reflection->make($handler);
 
         if (! $class->hasMethod('run') || ! $class->isInstantiable()) {
             throw RoutineSignatureInvalid::forMethod($handler, 'run');
@@ -104,16 +130,17 @@ final class RoutineRegistry
 
         $run = $class->method('run');
         self::checkMethod($run, [$input, ActionIdentity::class], ActionResult::class);
-        $type = new RoutineType($name, $version);
-        $signature = $this->outputTypes($output, $version);
-        $registration = new ActionDefinition($type, $input, $codec, $handler, $signature);
-        $key = $type->key();
+    }
+
+    private function publishAction(ActionDefinition $registration): void
+    {
+        $key = $registration->type->key();
 
         if ($this->actions->has($key)) {
             throw RoutineRegistrationInvalid::repeated($key);
         }
 
-        $this->actions->put($input, $registration);
+        $this->actions->put($registration->input, $registration);
         $this->actions->put($key, $registration);
     }
 
@@ -123,8 +150,17 @@ final class RoutineRegistry
      */
     public function update(RoutineType $routine, RoutineType $update, string $input, string|array $output): void
     {
+        $this->assertUpdateMethod($routine, $update, $input);
+        $this->codec(new RoutineType($input, $update->version));
+        $signature = $this->outputTypes($output, $update->version);
+        $key = $this->updateKey($routine, $update);
+        $this->updates->put($key, new UpdateDefinition($update, $input, $signature));
+    }
+
+    private function assertUpdateMethod(RoutineType $routine, RoutineType $update, string $input): void
+    {
         $definition = $this->definition($routine);
-        $class = Reflector::of($definition->routine);
+        $class = $this->reflection->make($definition->routine);
 
         if (! $class->hasMethod($update->name)) {
             throw RoutineSignatureInvalid::forMethod($definition->routine, $update->name);
@@ -136,11 +172,6 @@ final class RoutineRegistry
         if ($method->attributes(Update::class)->first()->isEmpty()) {
             throw RoutineSignatureInvalid::forMethod($definition->routine, $update->name);
         }
-
-        $this->codec(new RoutineType($input, $update->version));
-        $signature = $this->outputTypes($output, $update->version);
-        $key = $this->updateKey($routine, $update);
-        $this->updates->put($key, new UpdateDefinition($update, $input, $signature));
     }
 
     public function updateDefinition(RoutineType $routine, RoutineType $update): UpdateDefinition
@@ -158,6 +189,54 @@ final class RoutineRegistry
     public function actionDefinition(RoutineType $type): ActionDefinition
     {
         return $this->actions->get($type->key());
+    }
+
+    /**
+     * @param  class-string  $pipe
+     * @param  string|list<string>  $input
+     * @param  string|list<string>  $output
+     */
+    public function leaf(string $pipe, string|array $input, string|array $output): void
+    {
+        $class = $this->reflection->make($pipe);
+
+        if (! $class->hasMethod('handle') || ! $class->isInstantiable()) {
+            throw RoutineSignatureInvalid::forMethod($pipe, 'handle');
+        }
+
+        $inputTypes = RoutineTypeSet::from($input);
+        $outputTypes = RoutineTypeSet::from($output);
+        $method = $class->method('handle');
+        self::checkMethod($method, [$inputTypes->names], Generator::class);
+        $this->leaves->put($pipe, new LeafDefinition($inputTypes, $outputTypes));
+    }
+
+    /**
+     * @param  class-string  $pipe
+     */
+    public function leafDefinition(string $pipe): LeafDefinition
+    {
+        return $this->leaves->get($pipe);
+    }
+
+    /**
+     * @param  class-string<Routine>  $routine
+     * @param  list<string>  $output
+     */
+    private function validatePipeline(string $routine, string $input, array $output): void
+    {
+        if (! $this->reflection->is($routine, PipelineRoutine::class)) {
+            return;
+        }
+
+        $validator = new PipeSignature($this, $this->reflection);
+        $in = RoutineTypeSet::from($input);
+        $out = $validator->outputOf($routine::pipes(), $in);
+        $declared = RoutineTypeSet::from($output);
+
+        if (! $declared->accepts($out)) {
+            throw RoutineSignatureInvalid::forMethod($routine, 'run');
+        }
     }
 
     public function definition(RoutineType $type): RoutineDefinition
@@ -179,7 +258,7 @@ final class RoutineRegistry
     }
 
     /**
-     * @param  list<string>  $inputs
+     * @param  list<string|list<string>>  $inputs
      */
     private static function checkMethod(ReflectedMethod $method, array $inputs, string $output): void
     {
@@ -195,8 +274,10 @@ final class RoutineRegistry
         foreach ($parameters as $index => $parameter) {
             $type = $parameter->type();
 
+            $expected = RoutineTypeSet::from($inputs[$index]);
+
             if ($type->isEmpty() || $type->get()->allowsNull
-                || ! $type->get()->isNamedAs($inputs[$index]) || $parameter->isOptional()
+                || RoutineTypeSet::from($type->get()->names())->names !== $expected->names || $parameter->isOptional()
                 || $parameter->isPassedByReference() || $parameter->isVariadic()) {
                 throw RoutineSignatureInvalid::forMethod($method->declaringClass()->name(), $method->name());
             }

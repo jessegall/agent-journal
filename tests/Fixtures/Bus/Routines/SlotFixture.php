@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Bus\Routines;
 
 use App\Bus\Routines\ActionIdentity;
+use App\Bus\Routines\ActionDirection;
+use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Bus\Routines\Models\RoutineRun;
+use App\Bus\Routines\Routine;
 use App\Bus\Routines\RoutineRegistry;
 use App\Bus\Routines\RoutineType;
 use Closure;
@@ -34,6 +37,12 @@ final class SlotFixture
 
     private bool $canDescribe = false;
 
+    private bool $shouldInterruptPoll = false;
+
+    private bool $shouldInterruptWait = false;
+
+    private bool $shouldFailCleanup = false;
+
     public function register(RoutineRegistry $registry): void
     {
         $registry->inputCodec(SlotInput::class, 1, SlotInputV1::class);
@@ -56,6 +65,28 @@ final class SlotFixture
     }
 
     /**
+     * @param class-string<Routine> $routine
+     */
+    public function registerTrace(RoutineRegistry $registry, string $routine): void
+    {
+        $this->registerWaits($registry);
+        $registry->inputCodec(SlotPlan::class, 1, SlotPlanV1::class);
+        $this->registerLeaves($registry);
+        $registry->routine('poll-slot', 1, $routine, SlotPlan::class, 'int');
+        $type = new RoutineType('poll-slot', 1);
+        $observe = new RoutineType('observe', 1);
+        $registry->update($type, $observe, SlotNotice::class, 'bool');
+    }
+
+    private function registerLeaves(RoutineRegistry $registry): void
+    {
+        $registry->leaf(PrepareSlot::class, SlotPlan::class, SlotProgress::class);
+        $registry->leaf(WaitForSlot::class, SlotProgress::class, SlotProgress::class);
+        $registry->leaf(PollSlot::class, SlotProgress::class, SlotProgress::class);
+        $registry->leaf(SlotReceipt::class, SlotProgress::class, 'int');
+    }
+
+    /**
      * @param Closure(ActionIdentity): void $work
      */
     public function holdSend(Closure $work): void
@@ -63,8 +94,19 @@ final class SlotFixture
         $this->afterSend = $work;
     }
 
+    public function interruptPoll(): void
+    {
+        $this->shouldInterruptPoll = true;
+    }
+
     public function recordSlowCheck(ActionIdentity $identity): void
     {
+        if ($this->shouldInterruptPoll) {
+            $this->shouldInterruptPoll = false;
+
+            throw SlotInterrupted::beforeDescription();
+        }
+
         $this->slowChecks[] = $identity;
 
         if ($this->afterSend !== null) {
@@ -79,8 +121,33 @@ final class SlotFixture
         return RoutineRun::prepare($type, 'slot:A', ['slot' => 'A']);
     }
 
+    public function interruptWait(): void
+    {
+        $this->shouldInterruptWait = true;
+    }
+
+    public function reachWait(): void
+    {
+        if ($this->shouldInterruptWait) {
+            $this->shouldInterruptWait = false;
+
+            throw SlotInterrupted::beforeDescription();
+        }
+    }
+
+    public function failCleanup(): void
+    {
+        $this->shouldFailCleanup = true;
+    }
+
     public function recordCheck(ActionIdentity $identity): void
     {
+        if ($this->shouldFailCleanup && $identity->direction === ActionDirection::Forward) {
+            $this->shouldFailCleanup = false;
+
+            throw RoutineActionFailed::withCode('cleanup_failed');
+        }
+
         $this->checks[] = $identity;
     }
 
