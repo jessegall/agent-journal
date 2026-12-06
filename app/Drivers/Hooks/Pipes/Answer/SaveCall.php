@@ -22,7 +22,7 @@ final readonly class SaveCall implements Pipe
 {
     public function __construct(
         private StateTypes $types,
-        #[Resolver]
+        #[Resolver(lock: true)]
         private PendingAgentMessageResolver $pendingAgentMessageResolver,
     ) {}
 
@@ -46,7 +46,7 @@ final readonly class SaveCall implements Pipe
         // message is consumed; a replay returns the saved reply and never reaches here, so nothing settles twice.
         foreach ($hookReply->receiptKeysHeldBy($rendered->reply->stdout) as $receiptKey) {
             $hookReply->stack->acknowledgeContextLine($receiptKey);
-            $waiting = $this->pendingAgentMessageResolver->lockedForReceipt($receiptKey)->resolve();
+            $waiting = $this->pendingAgentMessageResolver->forReceipt($receiptKey)->resolve();
 
             if ($waiting !== null) {
                 $waiting->consume();

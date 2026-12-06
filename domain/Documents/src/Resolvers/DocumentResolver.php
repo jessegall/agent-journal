@@ -36,7 +36,7 @@ use PhpOption\Option;
  * @method static DocumentResolver<LengthAwarePaginator<int, Document>> & PaginatorResolver<Document> pageById(RecordPage $page, string ...$ids)
  * @method static DocumentResolver<Document> published(int|string $reference)
  * @method static DocumentResolver<int> numberFor(string $id)
- * @method static DocumentResolver<Document> lockedForEditing(int|string $number)
+ * @method static DocumentResolver<Document> forReferenceWithCurrentRevision(int|string $number)
  * @method static DocumentResolver<bool> isSharedPublished(string $id)
  * @method static ScopedRecords<Document, DocumentResolver<Document> & RecordResolver<Document>, DocumentResolver<Option<Document>> & OptionResolver<Document>, DocumentResolver<Collection<int, Document>> & CollectionResolver<Document>, DocumentResolver<LengthAwarePaginator<int, Document>> & PaginatorResolver<Document>> sharedWithIdAndCurrentRevision(string $id)
  * @method static ScopedRecords<Document, DocumentResolver<Document> & RecordResolver<Document>, DocumentResolver<Option<Document>> & OptionResolver<Document>, DocumentResolver<Collection<int, Document>> & CollectionResolver<Document>, DocumentResolver<LengthAwarePaginator<int, Document>> & PaginatorResolver<Document>> sharedAmongWithCurrentRevision(list<string> $ids)
@@ -108,9 +108,9 @@ class DocumentResolver extends ModelResolver implements SubjectResolver
      *
      * @throws DocumentMissing
      */
-    protected static function scopeLockedForEditing(int|string $number): self
+    protected static function scopeForReferenceWithCurrentRevision(int|string $number): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLockedForEditing($query, $number));
+        return new self(static fn (JournalBuilder $query) => self::readForReferenceWithCurrentRevision($query, $number));
     }
 
     /**
@@ -118,9 +118,9 @@ class DocumentResolver extends ModelResolver implements SubjectResolver
      *
      * @throws DocumentMissing
      */
-    private static function readLockedForEditing(JournalBuilder $query, int|string $number): Document
+    private static function readForReferenceWithCurrentRevision(JournalBuilder $query, int|string $number): Document
     {
-        $query = $query->locked()->with('currentRevision');
+        $query = $query->with('currentRevision');
 
         if (is_int($number)) {
             return $query->numberedInJournal($number)->firstOr(DocumentMissing::throwing()->numbered($number));

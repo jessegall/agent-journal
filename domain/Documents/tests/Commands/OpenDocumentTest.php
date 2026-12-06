@@ -94,7 +94,7 @@ final class OpenDocumentTest extends TestCase
         $this->journal->owner()->agent('Writer')->actAs('Writer');
 
         $opened = $this->bus()->run(new OpenDocumentCommand('1'));
-        $draft = DocumentDraft::query()->ofDocument(DocumentResolver::lockedForEditing(1)->resolve()->id)->withToken($opened->token)->sole();
+        $draft = DocumentDraft::query()->ofDocument(DocumentResolver::locking()->forReferenceWithCurrentRevision(1)->resolve()->id)->withToken($opened->token)->sole();
         $editing = $this->app->make(StateBuilder::class)->make(new DocumentEditStart($draft->id, 1, 1));
 
         $this->journal->stateOn('Writer', $editing, fn (StateHandle $state) => $state

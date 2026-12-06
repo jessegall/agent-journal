@@ -14,7 +14,7 @@ final readonly class RefreshTaskWaitHandler extends TaskCommandHandler
 {
     public function __construct(
         private TaskStartWaitService $waits,
-        #[Resolver]
+        #[Resolver(lock: true)]
         private TaskStartWaitResolver $taskStartWaitResolver,
     ) {}
 
@@ -26,6 +26,6 @@ final readonly class RefreshTaskWaitHandler extends TaskCommandHandler
      */
     public function handle(RefreshTaskWaitCommand $command): void
     {
-        $this->waits->review($this->taskStartWaitResolver->lockedForReview($command->waitId)->resolve());
+        $this->waits->review($this->taskStartWaitResolver->forAnyoneWithId($command->waitId)->resolve());
     }
 }

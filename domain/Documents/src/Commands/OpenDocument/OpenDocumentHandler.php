@@ -27,7 +27,7 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
     public function __construct(
         private RequestEditor $editors,
         private SessionProvenance $provenance,
-        #[Resolver]
+        #[Resolver(lock: true)]
         private DocumentResolver $documentResolver,
         #[Resolver]
         private DocumentDraftResolver $documentDraftResolver,
@@ -35,7 +35,7 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
 
     public function handle(OpenDocumentCommand $command): DraftReference
     {
-        $document = $this->documentResolver->lockedForEditing(RecordReference::idOrNumber($command->documentNumber))->resolve();
+        $document = $this->documentResolver->forReferenceWithCurrentRevision(RecordReference::idOrNumber($command->documentNumber))->resolve();
 
         if ($command->expectedRevision !== null) {
             $this->assertDocumentRevision($document, $command->expectedRevision);

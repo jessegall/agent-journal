@@ -17,7 +17,7 @@ final readonly class SettleDocumentHandler extends DocumentCommandHandler
     public function __construct(
         private RecordChangeGuard $changes,
         private RecordSettler $settling,
-        #[Resolver]
+        #[Resolver(lock: true)]
         private DocumentResolver $documentResolver,
         #[Resolver]
         private DocumentDraftResolver $documentDraftResolver,
@@ -25,7 +25,7 @@ final readonly class SettleDocumentHandler extends DocumentCommandHandler
 
     public function handle(SettleDocumentCommand $command): void
     {
-        $document = $this->documentResolver->lockedForEditing($command->documentNumber)->resolve();
+        $document = $this->documentResolver->forReferenceWithCurrentRevision($command->documentNumber)->resolve();
         $this->assertDocumentRevision($document, $command->expectedRevision);
 
         if ($this->documentDraftResolver->isBeingEdited($document->id)->resolve()) {

@@ -24,7 +24,7 @@ final readonly class DraftEditor
 
     public function __construct(
         private RequestEditor $editors,
-        #[Resolver]
+        #[Resolver(lock: true)]
         private DocumentResolver $documentResolver,
         #[Resolver]
         private DocumentDraftResolver $documentDraftResolver,
@@ -39,7 +39,7 @@ final readonly class DraftEditor
             throw DraftConflict::withoutVersion();
         }
 
-        $document = $this->documentResolver->lockedForEditing($target->documentKey())->resolve();
+        $document = $this->documentResolver->forReferenceWithCurrentRevision($target->documentKey())->resolve();
 
         $missing = DraftMissing::forDocument($document->number);
         $draft = $this->documentDraftResolver->withToken($document->id, $target->token)->refusing($missing)->one()->resolve();

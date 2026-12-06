@@ -12,7 +12,7 @@ use Domain\Plans\Resolvers\PlanResolver;
 final readonly class CancelPlanHandler extends PlanCommandHandler
 {
     public function __construct(
-        #[Resolver]
+        #[Resolver(lock: true)]
         private PlanResolver $planResolver,
     ) {}
 

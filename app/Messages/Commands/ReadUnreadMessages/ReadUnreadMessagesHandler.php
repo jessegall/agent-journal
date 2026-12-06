@@ -34,6 +34,8 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
         private InboxMemberResolver $inboxMemberResolver,
         #[Resolver]
         private MessageResolver $messageResolver,
+        #[Resolver(lock: true)]
+        private MessageResolver $lockedMessageResolver,
     ) {}
 
     /**
@@ -43,7 +45,7 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
     {
         $reader = $this->participants->reader($command->dispatchedBy());
         $unread = $this->messageResolver->unreadBy($reader, ReadUnreadMessagesCommand::LIMIT)->resolve();
-        $this->messageResolver->lockedInIdOrder($unread)->resolve();
+        $this->lockedMessageResolver->amongInIdOrder($unread)->resolve();
 
         $actor = ActorReference::of($reader);
         $readable = $this->inAttachedInboxes($unread, $actor);

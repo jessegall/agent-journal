@@ -13,13 +13,13 @@ final readonly class ChooseSetupActionHandler implements CommandHandler
 {
     public function __construct(
         private SetupCatalogue $setups,
-        #[Resolver]
+        #[Resolver(lock: true)]
         private SetupRunResolver $setupRunResolver,
     ) {}
 
     public function handle(ChooseSetupActionCommand $command): void
     {
-        $run = $this->setupRunResolver->forOwnerLocked($command->runId)->resolve();
+        $run = $this->setupRunResolver->oneById($command->runId)->resolve();
         $run->assertRevision($command->revision);
         $step = $this->setups->find($run->setup_key)->step($run->step_key);
         $destination = $step->destinationOf($command->choice);

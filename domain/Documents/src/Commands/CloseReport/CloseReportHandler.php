@@ -16,13 +16,13 @@ final readonly class CloseReportHandler extends DocumentCommandHandler
     public function __construct(
         private RecordChangeGuard $changes,
         private RecordSettler $settling,
-        #[Resolver]
+        #[Resolver(lock: true)]
         private ReportResolver $reportResolver,
     ) {}
 
     public function handle(CloseReportCommand $command): void
     {
-        $report = $this->reportResolver->lockedForClosing(RecordReference::idOrNumber($command->reportReference))->resolve();
+        $report = $this->reportResolver->forReference(RecordReference::idOrNumber($command->reportReference))->resolve();
 
         $this->changes->requireChangeOf($report);
 

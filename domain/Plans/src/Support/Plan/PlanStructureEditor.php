@@ -24,7 +24,7 @@ final readonly class PlanStructureEditor
     public function __construct(
         private TaskProgressCounter $taskCounts,
         private PlanReviewChecks $approvals,
-        #[Resolver]
+        #[Resolver(lock: true)]
         private PlanResolver $planResolver,
         #[Resolver]
         private PhaseTaskResolver $phaseTaskResolver,
@@ -32,7 +32,7 @@ final readonly class PlanStructureEditor
 
     public function addPhase(Plan $plan, string $title): Phase
     {
-        $this->planResolver->lockedForChange($plan->id)->resolve();
+        $this->planResolver->editableWithId($plan->id)->resolve();
         $this->approvals->retireCurrentOf($plan);
 
         return Phase::create($plan, $title);
@@ -50,7 +50,7 @@ final readonly class PlanStructureEditor
      */
     public function addTasks(Phase $phase, array $ids): void
     {
-        $plan = $this->planResolver->lockedForChange($phase->plan_id)->resolve();
+        $plan = $this->planResolver->editableWithId($phase->plan_id)->resolve();
         $phase->refresh();
         $this->assertTasksUnassigned($ids);
 
@@ -75,7 +75,7 @@ final readonly class PlanStructureEditor
      */
     public function addTasksAtRevision(Phase $phase, int $expectedRevision, array $ids): void
     {
-        $this->planResolver->lockedForChange($phase->plan_id)->resolve();
+        $this->planResolver->editableWithId($phase->plan_id)->resolve();
         $phase->refresh();
         $phase->assertAtRevision($expectedRevision);
         $this->addTasks($phase, $ids);

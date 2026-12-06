@@ -33,7 +33,6 @@ use PhpOption\Option;
  * @method static QuestionResolver<Option<Question>> & OptionResolver<Question> optionalById(string $id)
  * @method static QuestionResolver<Collection<int, Question>> & CollectionResolver<Question> manyById(string ...$ids)
  * @method static QuestionResolver<LengthAwarePaginator<int, Question>> & PaginatorResolver<Question> pageById(RecordPage $page, string ...$ids)
- * @method static QuestionResolver<Question> lockedById(string $id)
  * @method static ScopedRecords<Question, QuestionResolver<Question> & RecordResolver<Question>, QuestionResolver<Option<Question>> & OptionResolver<Question>, QuestionResolver<Collection<int, Question>> & CollectionResolver<Question>, QuestionResolver<LengthAwarePaginator<int, Question>> & PaginatorResolver<Question>> unansweredNewestFirst(int $limit)
  */
 class QuestionResolver extends ModelResolver implements SubjectResolver
@@ -42,24 +41,6 @@ class QuestionResolver extends ModelResolver implements SubjectResolver
      * @use QuestionResolverMakers<T>
      */
     use QuestionResolverMakers;
-
-    /**
-     * The question with this id, locked.
-     *
-     * @return QuestionResolver<Question>
-     */
-    protected static function scopeLockedById(string $id): self
-    {
-        return new self(static fn (JournalBuilder $query) => self::readLockedById($query, $id));
-    }
-
-    /**
-     * @param  JournalBuilder<Question>  $query
-     */
-    private static function readLockedById(JournalBuilder $query, string $id): Question
-    {
-        return $query->locked()->whereKey($id)->firstOrFail();
-    }
 
     /**
      * The unanswered questions, newest first, at most the limit.

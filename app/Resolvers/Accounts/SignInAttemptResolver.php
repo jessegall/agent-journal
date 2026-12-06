@@ -42,7 +42,6 @@ use PhpOption\Option;
  * @method static SignInAttemptResolver<list<string>> watchIds()
  * @method static SignInAttemptResolver<list<string>> cleanupIds()
  * @method static SignInAttemptResolver<list<string>> orphanedGenerationIds()
- * @method static SignInAttemptResolver<SignInAttempt> lockedById(string $attemptId)
  */
 class SignInAttemptResolver extends ModelResolver implements SubjectResolver
 {
@@ -155,23 +154,5 @@ class SignInAttemptResolver extends ModelResolver implements SubjectResolver
         $attempts = $query->orphanedGeneration()->oldestFirst()->limit(100)->pluck('id');
 
         return array_values($attempts->all());
-    }
-
-    /**
-     * The sign-in attempt with this id, locked.
-     *
-     * @return SignInAttemptResolver<SignInAttempt>
-     */
-    protected static function scopeLockedById(string $attemptId): self
-    {
-        return new self(static fn (JournalBuilder $query) => self::readLockedById($query, $attemptId));
-    }
-
-    /**
-     * @param  JournalBuilder<SignInAttempt>  $query
-     */
-    private static function readLockedById(JournalBuilder $query, string $attemptId): SignInAttempt
-    {
-        return $query->locked()->whereKey($attemptId)->firstOrFail();
     }
 }

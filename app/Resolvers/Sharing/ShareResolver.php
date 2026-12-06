@@ -7,7 +7,6 @@ namespace App\Resolvers\Sharing;
 use App\Actors\ActorReference;
 use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Sharing\Generated\ShareResolverMakers;
-use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Exceptions\ShareProposalUnavailable;
 use App\Sharing\Exceptions\ShareUnavailable;
 use App\Sharing\Models\Share;
@@ -53,9 +52,8 @@ use PhpOption\Option;
  * @method static ShareResolver<int> liveCount()
  * @method static ShareResolver<list<Share>> openProposalsFor(RecordIdentity $root)
  * @method static ShareResolver<Option<Share>> forTokenDigest(string $digest)
- * @method static ShareResolver<list<Share>> lockedAwaitingGatewayFor(string $configurationId)
- * @method static ShareResolver<list<Share>> lockedOpenFor(string $configurationId)
- * @method static ShareResolver<list<Share>> lockedPendingFor(string $configurationId)
+ * @method static ShareResolver<list<Share>> awaitingGatewayServedBy(string $configurationId)
+ * @method static ShareResolver<list<Share>> openServedBy(string $configurationId)
  * @method static ShareResolver<array<string, int>> liveScopeVersions(list<string> $ids)
  * @method static ShareResolver<list<Share>> openFor(string $configurationId)
  */
@@ -288,10 +286,10 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      *
      * @return ShareResolver<list<Share>>
      */
-    protected static function scopeLockedAwaitingGatewayFor(string $configurationId): self
+    protected static function scopeAwaitingGatewayServedBy(string $configurationId): self
     {
         return new self(
-            static fn (JournalBuilder $query) => self::readLockedAwaitingGatewayFor($query, $configurationId),
+            static fn (JournalBuilder $query) => self::readAwaitingGatewayServedBy($query, $configurationId),
         );
     }
 
@@ -299,9 +297,9 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      * @param  JournalBuilder<Share>  $query
      * @return list<Share>
      */
-    private static function readLockedAwaitingGatewayFor(JournalBuilder $query, string $configurationId): array
+    private static function readAwaitingGatewayServedBy(JournalBuilder $query, string $configurationId): array
     {
-        $shares = $query->locked()
+        $shares = $query
             ->servedBy($configurationId)
             ->awaitingGateway()
             ->oldestFirst()
@@ -316,46 +314,20 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      *
      * @return ShareResolver<list<Share>>
      */
-    protected static function scopeLockedOpenFor(string $configurationId): self
+    protected static function scopeOpenServedBy(string $configurationId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLockedOpenFor($query, $configurationId));
+        return new self(static fn (JournalBuilder $query) => self::readOpenServedBy($query, $configurationId));
     }
 
     /**
      * @param  JournalBuilder<Share>  $query
      * @return list<Share>
      */
-    private static function readLockedOpenFor(JournalBuilder $query, string $configurationId): array
+    private static function readOpenServedBy(JournalBuilder $query, string $configurationId): array
     {
-        $shares = $query->locked()
+        $shares = $query
             ->servedBy($configurationId)
             ->stillOpen()
-            ->oldestFirst()
-            ->limit(Share::LIVE_LIMIT)
-            ->get();
-
-        return array_values($shares->all());
-    }
-
-    /**
-     * The configuration's pending shares, by id and locked.
-     *
-     * @return ShareResolver<list<Share>>
-     */
-    protected static function scopeLockedPendingFor(string $configurationId): self
-    {
-        return new self(static fn (JournalBuilder $query) => self::readLockedPendingFor($query, $configurationId));
-    }
-
-    /**
-     * @param  JournalBuilder<Share>  $query
-     * @return list<Share>
-     */
-    private static function readLockedPendingFor(JournalBuilder $query, string $configurationId): array
-    {
-        $shares = $query->locked()
-            ->servedBy($configurationId)
-            ->inState(ShareStatus::Pending)
             ->oldestFirst()
             ->limit(Share::LIVE_LIMIT)
             ->get();

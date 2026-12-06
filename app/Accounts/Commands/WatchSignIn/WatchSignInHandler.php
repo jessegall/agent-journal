@@ -13,12 +13,12 @@ final readonly class WatchSignInHandler implements CommandHandler
 {
     public function __construct(
         private AccountSignInService $signIns,
-        #[Resolver]
+        #[Resolver(lock: true)]
         private SignInAttemptResolver $signInAttemptResolver,
     ) {}
 
     public function handle(WatchSignInCommand $command): bool
     {
-        return $this->signIns->watch($this->signInAttemptResolver->lockedById($command->attemptId)->resolve(), $command->containerId);
+        return $this->signIns->watch($this->signInAttemptResolver->oneById($command->attemptId)->resolve(), $command->containerId);
     }
 }

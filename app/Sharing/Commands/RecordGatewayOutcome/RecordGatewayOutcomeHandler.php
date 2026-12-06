@@ -41,6 +41,8 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
         private ShareGatewayEndpointResolver $shareGatewayEndpointResolver,
         #[Resolver]
         private ShareResolver $shareResolver,
+        #[Resolver(lock: true)]
+        private ShareResolver $lockedShareResolver,
         #[Resolver]
         private ShareGatewayConfigurationResolver $shareGatewayConfigurationResolver,
     ) {}
@@ -118,7 +120,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
             return [];
         }
 
-        return $this->shareResolver->lockedAwaitingGatewayFor($configuration->id)->resolve();
+        return $this->lockedShareResolver->awaitingGatewayServedBy($configuration->id)->resolve();
     }
 
     /** @param list<Share> $shares */

@@ -39,12 +39,12 @@ use PhpOption\Some;
  * @method static AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> & PaginatorResolver<AgentStackRecord> pageById(RecordPage $page, string ...$ids)
  * @method static AgentStackRecordResolver<list<StackTarget>> targetsHolding(list<string> $typeKeys)
  * @method static AgentStackRecordResolver<list<StackTarget>> targetsWithBottomOtherThan(string $typeKey)
- * @method static AgentStackRecordResolver<AgentStackRecord> lockedFor(StackTarget $target)
- * @method static AgentStackRecordResolver<AgentStackRecord> lockedAuthorizedFor(StackTarget $target)
+ * @method static AgentStackRecordResolver<AgentStackRecord> openFor(StackTarget $target)
+ * @method static AgentStackRecordResolver<AgentStackRecord> openAuthorizedFor(StackTarget $target)
  * @method static AgentStackRecordResolver<Option<AgentStackRecord>> activeFor(StackTarget $target)
- * @method static AgentStackRecordResolver<Option<AgentStackRecord>> lockedActiveAuthorizedFor(StackTarget $target)
- * @method static AgentStackRecordResolver<AgentStackRecord> lockedForHold(StackTarget $target)
- * @method static AgentStackRecordResolver<AgentStackRecord> lockedKeptAuthorizedFor(StackTarget $target)
+ * @method static AgentStackRecordResolver<Option<AgentStackRecord>> activeAuthorizedFor(StackTarget $target)
+ * @method static AgentStackRecordResolver<AgentStackRecord> forTargetOfAnyAgent(StackTarget $target)
+ * @method static AgentStackRecordResolver<AgentStackRecord> authorizedRecordFor(StackTarget $target)
  * @method static ScopedRecords<AgentStackRecord, AgentStackRecordResolver<AgentStackRecord> & RecordResolver<AgentStackRecord>, AgentStackRecordResolver<Option<AgentStackRecord>> & OptionResolver<AgentStackRecord>, AgentStackRecordResolver<Collection<int, AgentStackRecord>> & CollectionResolver<AgentStackRecord>, AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> & PaginatorResolver<AgentStackRecord>> authorizedFor(StackTarget $target)
  * @method static ScopedRecords<AgentStackRecord, AgentStackRecordResolver<AgentStackRecord> & RecordResolver<AgentStackRecord>, AgentStackRecordResolver<Option<AgentStackRecord>> & OptionResolver<AgentStackRecord>, AgentStackRecordResolver<Collection<int, AgentStackRecord>> & CollectionResolver<AgentStackRecord>, AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> & PaginatorResolver<AgentStackRecord>> tickingOpenFrom(string $stackId, int $limit)
  */
@@ -122,17 +122,17 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentStackRecordResolver<AgentStackRecord>
      */
-    protected static function scopeLockedFor(StackTarget $target): self
+    protected static function scopeOpenFor(StackTarget $target): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLockedFor($query, $target));
+        return new self(static fn (JournalBuilder $query) => self::readOpenFor($query, $target));
     }
 
     /**
      * @param  JournalBuilder<AgentStackRecord>  $query
      */
-    private static function readLockedFor(JournalBuilder $query, StackTarget $target): AgentStackRecord
+    private static function readOpenFor(JournalBuilder $query, StackTarget $target): AgentStackRecord
     {
-        $record = $query->locked()
+        $record = $query
             ->forTarget($target)
             ->firstOr(StackMissing::throwing()->forTarget($target->description()));
 
@@ -147,17 +147,17 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentStackRecordResolver<AgentStackRecord>
      */
-    protected static function scopeLockedAuthorizedFor(StackTarget $target): self
+    protected static function scopeOpenAuthorizedFor(StackTarget $target): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLockedAuthorizedFor($query, $target));
+        return new self(static fn (JournalBuilder $query) => self::readOpenAuthorizedFor($query, $target));
     }
 
     /**
      * @param  JournalBuilder<AgentStackRecord>  $query
      */
-    private static function readLockedAuthorizedFor(JournalBuilder $query, StackTarget $target): AgentStackRecord
+    private static function readOpenAuthorizedFor(JournalBuilder $query, StackTarget $target): AgentStackRecord
     {
-        $record = $query->locked()
+        $record = $query
             ->authorizedFor($target)
             ->firstOr(StackMissing::throwing()->forTarget($target->description()));
 
@@ -196,18 +196,18 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentStackRecordResolver<Option<AgentStackRecord>>
      */
-    protected static function scopeLockedActiveAuthorizedFor(StackTarget $target): self
+    protected static function scopeActiveAuthorizedFor(StackTarget $target): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLockedActiveAuthorizedFor($query, $target));
+        return new self(static fn (JournalBuilder $query) => self::readActiveAuthorizedFor($query, $target));
     }
 
     /**
      * @param  JournalBuilder<AgentStackRecord>  $query
      * @return Option<AgentStackRecord>
      */
-    private static function readLockedActiveAuthorizedFor(JournalBuilder $query, StackTarget $target): Option
+    private static function readActiveAuthorizedFor(JournalBuilder $query, StackTarget $target): Option
     {
-        $record = $query->locked()->authorizedFor($target)->first();
+        $record = $query->authorizedFor($target)->first();
 
         if ($record !== null && $record->isActive()) {
             return new Some($record);
@@ -221,9 +221,9 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentStackRecordResolver<AgentStackRecord>
      */
-    protected static function scopeLockedForHold(StackTarget $target): self
+    protected static function scopeForTargetOfAnyAgent(StackTarget $target): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLockedForHold($query, $target));
+        return new self(static fn (JournalBuilder $query) => self::readForTargetOfAnyAgent($query, $target));
     }
 
     /**
@@ -231,9 +231,9 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentStackRecordResolver<AgentStackRecord>
      */
-    protected static function scopeLockedKeptAuthorizedFor(StackTarget $target): self
+    protected static function scopeAuthorizedRecordFor(StackTarget $target): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLockedKeptAuthorizedFor($query, $target));
+        return new self(static fn (JournalBuilder $query) => self::readAuthorizedRecordFor($query, $target));
     }
 
     /**
@@ -241,11 +241,11 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
      *
      * @throws StackMissing
      */
-    private static function readLockedForHold(JournalBuilder $query, StackTarget $target): AgentStackRecord
+    private static function readForTargetOfAnyAgent(JournalBuilder $query, StackTarget $target): AgentStackRecord
     {
         $missing = StackMissing::throwing()->forTarget($target->description());
 
-        return $query->acrossEveryAgent()->forTarget($target)->locked()->firstOr($missing);
+        return $query->acrossEveryAgent()->forTarget($target)->firstOr($missing);
     }
 
     /**
@@ -253,11 +253,11 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
      *
      * @throws StackMissing
      */
-    private static function readLockedKeptAuthorizedFor(JournalBuilder $query, StackTarget $target): AgentStackRecord
+    private static function readAuthorizedRecordFor(JournalBuilder $query, StackTarget $target): AgentStackRecord
     {
         $missing = StackMissing::throwing()->forTarget($target->description());
 
-        return $query->authorizedFor($target)->locked()->firstOr($missing);
+        return $query->authorizedFor($target)->firstOr($missing);
     }
 
     /**

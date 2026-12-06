@@ -24,7 +24,7 @@ final readonly class RecoverDraftHandler extends DocumentCommandHandler
 {
     public function __construct(
         private DraftReader $drafts,
-        #[Resolver]
+        #[Resolver(lock: true)]
         private DocumentResolver $documentResolver,
         #[Resolver]
         private DocumentDraftResolver $documentDraftResolver,
@@ -36,7 +36,7 @@ final readonly class RecoverDraftHandler extends DocumentCommandHandler
     public function handle(RecoverDraftCommand $command): Generator
     {
         $draft = $this->drafts->requireReadable($command->draftId);
-        $document = $this->documentResolver->lockedForEditing($draft->document_id)->resolve();
+        $document = $this->documentResolver->forReferenceWithCurrentRevision($draft->document_id)->resolve();
         $open = $this->documentDraftResolver->forDocument($document->id)->optional()->resolve();
 
         if ($open->isDefined()) {

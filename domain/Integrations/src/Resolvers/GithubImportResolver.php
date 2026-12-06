@@ -39,7 +39,7 @@ use PhpOption\Option;
  * @method static ScopedRecords<GithubImport, GithubImportResolver<GithubImport> & RecordResolver<GithubImport>, GithubImportResolver<Option<GithubImport>> & OptionResolver<GithubImport>, GithubImportResolver<Collection<int, GithubImport>> & CollectionResolver<GithubImport>, GithubImportResolver<LengthAwarePaginator<int, GithubImport>> & PaginatorResolver<GithubImport>> forAnyoneWithId(string $importId)
  * @method static ScopedRecords<GithubImport, GithubImportResolver<GithubImport> & RecordResolver<GithubImport>, GithubImportResolver<Option<GithubImport>> & OptionResolver<GithubImport>, GithubImportResolver<Collection<int, GithubImport>> & CollectionResolver<GithubImport>, GithubImportResolver<LengthAwarePaginator<int, GithubImport>> & PaginatorResolver<GithubImport>> cloningByDigest(string $credentialDigest)
  * @method static GithubImportResolver<list<string>> reservedExports(ActorReference $owner, list<string> $ids)
- * @method static GithubImportResolver<GithubImport> lockedFor(ActorReference $owner, string $importId)
+ * @method static GithubImportResolver<GithubImport> ownedByWithId(ActorReference $owner, string $importId)
  */
 class GithubImportResolver extends ModelResolver implements SubjectResolver
 {
@@ -127,16 +127,16 @@ class GithubImportResolver extends ModelResolver implements SubjectResolver
      *
      * @return GithubImportResolver<GithubImport>
      */
-    protected static function scopeLockedFor(ActorReference $owner, string $importId): self
+    protected static function scopeOwnedByWithId(ActorReference $owner, string $importId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLockedFor($query, $owner, $importId));
+        return new self(static fn (JournalBuilder $query) => self::readOwnedByWithId($query, $owner, $importId));
     }
 
     /**
      * @param  JournalBuilder<GithubImport>  $query
      */
-    private static function readLockedFor(JournalBuilder $query, ActorReference $owner, string $importId): GithubImport
+    private static function readOwnedByWithId(JournalBuilder $query, ActorReference $owner, string $importId): GithubImport
     {
-        return $query->ownedBy($owner)->whereKey($importId)->locked()->firstOrFail();
+        return $query->ownedBy($owner)->whereKey($importId)->firstOrFail();
     }
 }

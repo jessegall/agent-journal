@@ -48,7 +48,7 @@ trait PushesStates
     private function putFixtureStateOn(StackTarget $target, AgentState $state): void
     {
         $this->app->make(StackAccess::class)->assertTargetGranted($target);
-        $record = AgentStackRecordResolver::lockedFor($target)->resolve();
+        $record = AgentStackRecordResolver::locking()->openFor($target)->resolve();
         $this->app->make(StatePush::class)->push($target, $record, $state);
     }
 

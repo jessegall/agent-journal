@@ -14,7 +14,7 @@ use Generator;
 #[AtomicChildren('The run waits on the folder request in the transaction that makes it.')]
 final readonly class IssueSetupCommandLineHandler implements CommandHandler
 {
-    public function __construct(#[Resolver]
+    public function __construct(#[Resolver(lock: true)]
         private SetupRunResolver $setupRunResolver) {}
 
     /**
@@ -22,7 +22,7 @@ final readonly class IssueSetupCommandLineHandler implements CommandHandler
      */
     public function handle(IssueSetupCommandLineCommand $command): Generator
     {
-        $run = $this->setupRunResolver->forOwnerLocked($command->runId)->resolve();
+        $run = $this->setupRunResolver->oneById($command->runId)->resolve();
         $run->assertRevision($command->revision);
 
         $attemptId = yield new IssueProjectExportAttemptCommand($command->codeDigest, null);

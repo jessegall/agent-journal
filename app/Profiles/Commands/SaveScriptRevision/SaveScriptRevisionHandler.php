@@ -17,7 +17,7 @@ final readonly class SaveScriptRevisionHandler implements CommandHandler
 {
     public function __construct(
         private ProfileDraftService $profileDrafts,
-        #[Resolver]
+        #[Resolver(lock: true)]
         private ProfileResolver $profileResolver,
     ) {}
 
@@ -26,7 +26,7 @@ final readonly class SaveScriptRevisionHandler implements CommandHandler
      */
     public function handle(SaveScriptRevisionCommand $command): Generator
     {
-        $this->profileResolver->lockedForScriptWork($command->profile, $command->dispatchedBy())->resolve();
+        $this->profileResolver->scriptsEditableBy($command->profile, $command->dispatchedBy())->resolve();
         $draft = $this->profileDrafts->lockedDraftOf($command->profile);
         $draft->assertWorkingVersion($command->workingVersion);
 

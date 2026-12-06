@@ -14,7 +14,7 @@ final readonly class EditPlanHandler extends PlanCommandHandler
 {
     public function __construct(
         private PlanReviewChecks $approvals,
-        #[Resolver]
+        #[Resolver(lock: true)]
         private PlanResolver $planResolver,
     ) {}
 

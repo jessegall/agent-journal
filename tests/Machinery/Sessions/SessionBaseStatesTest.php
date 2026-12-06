@@ -34,7 +34,7 @@ final class SessionBaseStatesTest extends TestCase
     {
         $this->journal->owner()->agent('Writer');
         $session = $this->journal->sessionOf('Writer');
-        $opened = AgentStackRecordResolver::lockedAuthorizedFor($session->target)->resolve()->frames->all();
+        $opened = AgentStackRecordResolver::locking()->openAuthorizedFor($session->target)->resolve()->frames->all();
         $withoutRoot = array_values(array_filter(
             $opened,
             fn (FrameRecord $record) => ! in_array($record->typeKey, ['core.root', 'rules.rules', 'memory.memories'], true),

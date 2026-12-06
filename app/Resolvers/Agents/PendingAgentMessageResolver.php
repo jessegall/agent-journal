@@ -34,8 +34,8 @@ use PhpOption\Option;
  * @method static PendingAgentMessageResolver<Collection<int, PendingAgentMessage>> & CollectionResolver<PendingAgentMessage> manyById(string ...$ids)
  * @method static PendingAgentMessageResolver<LengthAwarePaginator<int, PendingAgentMessage>> & PaginatorResolver<PendingAgentMessage> pageById(RecordPage $page, string ...$ids)
  * @method static PendingAgentMessageResolver<int> countFor(ActorReference $agent)
- * @method static PendingAgentMessageResolver<list<PendingAgentMessage>> lockedWaitingFor(ActorReference $agent)
- * @method static PendingAgentMessageResolver<PendingAgentMessage|null> lockedForReceipt(string $receiptKey)
+ * @method static PendingAgentMessageResolver<list<PendingAgentMessage>> waitingFor(ActorReference $agent)
+ * @method static PendingAgentMessageResolver<PendingAgentMessage|null> forReceipt(string $receiptKey)
  */
 class PendingAgentMessageResolver extends ModelResolver implements SubjectResolver
 {
@@ -67,18 +67,18 @@ class PendingAgentMessageResolver extends ModelResolver implements SubjectResolv
      *
      * @return PendingAgentMessageResolver<list<PendingAgentMessage>>
      */
-    protected static function scopeLockedWaitingFor(ActorReference $agent): self
+    protected static function scopeWaitingFor(ActorReference $agent): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLockedWaitingFor($query, $agent));
+        return new self(static fn (JournalBuilder $query) => self::readWaitingFor($query, $agent));
     }
 
     /**
      * @param  JournalBuilder<PendingAgentMessage>  $query
      * @return list<PendingAgentMessage>
      */
-    private static function readLockedWaitingFor(JournalBuilder $query, ActorReference $agent): array
+    private static function readWaitingFor(JournalBuilder $query, ActorReference $agent): array
     {
-        $messages = $query->locked()
+        $messages = $query
             ->ownedBy($agent)
             ->byCreatedAt()
             ->limit(PendingAgentMessage::DELIVERY_LIMIT)
@@ -92,15 +92,15 @@ class PendingAgentMessageResolver extends ModelResolver implements SubjectResolv
      *
      * @return PendingAgentMessageResolver<PendingAgentMessage|null>
      */
-    protected static function scopeLockedForReceipt(string $receiptKey): self
+    protected static function scopeForReceipt(string $receiptKey): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLockedForReceipt($query, $receiptKey));
+        return new self(static fn (JournalBuilder $query) => self::readForReceipt($query, $receiptKey));
     }
 
     /**
      * @param  JournalBuilder<PendingAgentMessage>  $query
      */
-    private static function readLockedForReceipt(JournalBuilder $query, string $receiptKey): PendingAgentMessage|null
+    private static function readForReceipt(JournalBuilder $query, string $receiptKey): PendingAgentMessage|null
     {
         if (! str_starts_with($receiptKey, PendingAgentMessage::RECEIPT_PREFIX)) {
             return null;
@@ -109,6 +109,6 @@ class PendingAgentMessageResolver extends ModelResolver implements SubjectResolv
         $prefixLength = strlen(PendingAgentMessage::RECEIPT_PREFIX);
         $id = substr($receiptKey, $prefixLength);
 
-        return $query->locked()->whereKey($id)->first();
+        return $query->whereKey($id)->first();
     }
 }

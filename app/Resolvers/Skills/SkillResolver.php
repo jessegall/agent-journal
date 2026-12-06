@@ -6,7 +6,6 @@ namespace App\Resolvers\Skills;
 
 use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Skills\Generated\SkillResolverMakers;
-use App\Skills\Data\SkillRecipient;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\Skill;
 use App\Support\Eloquent\JournalBuilder;
@@ -36,7 +35,6 @@ use PhpOption\Option;
  * @method static SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<Skill, SkillResolver<Skill> & RecordResolver<Skill>, SkillResolver<Option<Skill>> & OptionResolver<Skill>, SkillResolver<Collection<int, Skill>> & CollectionResolver<Skill>, SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill>> activeIn(string $environment, int $limit)
  * @method static SkillResolver<bool> isKeyTaken(SkillKey $key)
- * @method static SkillResolver<Skill> lockedVisible(string $skillId)
  * @method static ScopedRecords<Skill, SkillResolver<Skill> & RecordResolver<Skill>, SkillResolver<Option<Skill>> & OptionResolver<Skill>, SkillResolver<Collection<int, Skill>> & CollectionResolver<Skill>, SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill>> numbered(int $number)
  */
 class SkillResolver extends ModelResolver implements SubjectResolver
@@ -76,27 +74,6 @@ class SkillResolver extends ModelResolver implements SubjectResolver
     private static function readIsKeyTaken(JournalBuilder $query, SkillKey $key): bool
     {
         return $query->withKey($key)->exists();
-    }
-
-    /**
-     * The skill with this id visible in the skills' own environment, locked until the transaction ends.
-     *
-     * @return SkillResolver<Skill>
-     */
-    protected static function scopeLockedVisible(string $skillId): self
-    {
-        return new self(static fn (JournalBuilder $query) => self::readLockedVisible($query, $skillId));
-    }
-
-    /**
-     * @param  JournalBuilder<Skill>  $query
-     */
-    private static function readLockedVisible(JournalBuilder $query, string $skillId): Skill
-    {
-        return $query->locked()
-            ->visibleIn(SkillRecipient::ENVIRONMENT)
-            ->whereKey($skillId)
-            ->firstOrFail();
     }
 
     /**

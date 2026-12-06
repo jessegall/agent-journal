@@ -29,13 +29,13 @@ final readonly class RunScriptTestHandler implements CommandHandler
         private ScriptRecordings $recordings,
         private ScriptExampleLibrary $examples,
         private ProfileDraftService $profileDrafts,
-        #[Resolver]
+        #[Resolver(lock: true)]
         private ProfileResolver $profileResolver,
     ) {}
 
     public function handle(RunScriptTestCommand $command): ScriptTestRunReceipt
     {
-        $this->profileResolver->lockedForScriptWork($command->profile, $command->dispatchedBy())->resolve();
+        $this->profileResolver->scriptsEditableBy($command->profile, $command->dispatchedBy())->resolve();
         $draft = $this->profileDrafts->lockedDraftOf($command->profile);
         $draft->assertWorkingVersion($command->workingVersion);
         $snapshot = $this->profiles->snapshotFor($command->profile);

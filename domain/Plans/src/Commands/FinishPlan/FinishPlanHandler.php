@@ -18,7 +18,7 @@ final readonly class FinishPlanHandler extends PlanCommandHandler
         private TaskProgressCounter $progress,
         #[Resolver]
         private PhaseTaskResolver $phaseTaskResolver,
-        #[Resolver]
+        #[Resolver(lock: true)]
         private PlanResolver $planResolver,
     ) {}
 

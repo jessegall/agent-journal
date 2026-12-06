@@ -51,9 +51,8 @@ use PhpOption\Option;
  * @method static AgentSessionResolver<AgentSession|null> liveForAgentWithId(string $agentId, string $sessionId)
  * @method static AgentSessionResolver<array<string, AgentSession>> latestForAgents(array<int, int|string> $ids)
  * @method static AgentSessionResolver<list<string>> runningAgentIds(list<string> $ids)
- * @method static AgentSessionResolver<AgentSession> lockedForHeartbeat(string $sessionId)
- * @method static AgentSessionResolver<AgentSession> sharedLockFor(string $sessionId)
- * @method static AgentSessionResolver<bool> hasLockedRunningTarget(StackTarget $target)
+ * @method static AgentSessionResolver<AgentSession> withTokenAndAgent(string $sessionId)
+ * @method static AgentSessionResolver<bool> isTargetRunning(StackTarget $target)
  * @method static ScopedRecords<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>> withTokensFor(string $agentId)
  * @method static AgentSessionResolver<int> presentCount(CarbonImmutable $observedAt, PresenceWindow $window)
  * @method static ScopedRecords<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>> runningForAgents(list<string> $ids)
@@ -350,35 +349,17 @@ class AgentSessionResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentSessionResolver<AgentSession>
      */
-    protected static function scopeLockedForHeartbeat(string $sessionId): self
+    protected static function scopeWithTokenAndAgent(string $sessionId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLockedForHeartbeat($query, $sessionId));
+        return new self(static fn (JournalBuilder $query) => self::readWithTokenAndAgent($query, $sessionId));
     }
 
     /**
      * @param  JournalBuilder<AgentSession>  $query
      */
-    private static function readLockedForHeartbeat(JournalBuilder $query, string $sessionId): AgentSession
+    private static function readWithTokenAndAgent(JournalBuilder $query, string $sessionId): AgentSession
     {
-        return $query->locked()->whereKey($sessionId)->with(['sessionToken', 'agent'])->firstOrFail();
-    }
-
-    /**
-     * Holds the session's row shared for this transaction, so it cannot end while a change to its stack goes on.
-     *
-     * @return AgentSessionResolver<AgentSession>
-     */
-    protected static function scopeSharedLockFor(string $sessionId): self
-    {
-        return new self(static fn (JournalBuilder $query) => self::readSharedLockFor($query, $sessionId));
-    }
-
-    /**
-     * @param  JournalBuilder<AgentSession>  $query
-     */
-    private static function readSharedLockFor(JournalBuilder $query, string $sessionId): AgentSession
-    {
-        return $query->locked()->whereKey($sessionId)->firstOrFail();
+        return $query->whereKey($sessionId)->with(['sessionToken', 'agent'])->firstOrFail();
     }
 
     /**
@@ -386,17 +367,17 @@ class AgentSessionResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentSessionResolver<bool>
      */
-    protected static function scopeHasLockedRunningTarget(StackTarget $target): self
+    protected static function scopeIsTargetRunning(StackTarget $target): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasLockedRunningTarget($query, $target));
+        return new self(static fn (JournalBuilder $query) => self::readIsTargetRunning($query, $target));
     }
 
     /**
      * @param  JournalBuilder<AgentSession>  $query
      */
-    private static function readHasLockedRunningTarget(JournalBuilder $query, StackTarget $target): bool
+    private static function readIsTargetRunning(JournalBuilder $query, StackTarget $target): bool
     {
-        $running = $query->locked()->runningFor($target->agentId)->whereKey($target->sessionId)->first();
+        $running = $query->runningFor($target->agentId)->whereKey($target->sessionId)->first();
 
         return $running !== null;
     }

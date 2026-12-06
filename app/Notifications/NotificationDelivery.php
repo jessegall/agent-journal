@@ -25,7 +25,7 @@ final readonly class NotificationDelivery implements NotificationDeliveryContrac
 {
     public function __construct(
         private NotificationScopes $scopes,
-        #[Resolver]
+        #[Resolver(lock: true)]
         private NotificationScopeResolver $notificationScopeResolver,
     ) {}
 
@@ -46,7 +46,7 @@ final readonly class NotificationDelivery implements NotificationDeliveryContrac
 
         foreach ($this->inLockOrder($recipients) as [$key, $recipient]) {
             NotificationScope::create($key, $recipient);
-            $scope = $this->notificationScopeResolver->lockedFor($key, $recipient)->resolve();
+            $scope = $this->notificationScopeResolver->forRecipient($key, $recipient)->resolve();
             $receipt = NotificationReceipt::create($occurrence, $scope);
 
             if ($receipt->isNew()) {

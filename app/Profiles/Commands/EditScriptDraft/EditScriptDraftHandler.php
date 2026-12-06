@@ -19,13 +19,13 @@ final readonly class EditScriptDraftHandler implements CommandHandler
         private DraftHistory $history,
         private ProfileDraftReader $drafts,
         private ProfileDraftService $profileDrafts,
-        #[Resolver]
+        #[Resolver(lock: true)]
         private ProfileResolver $profileResolver,
     ) {}
 
     public function handle(EditScriptDraftCommand $command): ProfileDraftData
     {
-        $this->profileResolver->lockedForScriptWork($command->profile, $command->dispatchedBy())->resolve();
+        $this->profileResolver->scriptsEditableBy($command->profile, $command->dispatchedBy())->resolve();
         $draft = $this->profileDrafts->lockedDraftOf($command->profile);
         $change = $this->history->translate($draft, $command->change);
         $draft->edit($change);

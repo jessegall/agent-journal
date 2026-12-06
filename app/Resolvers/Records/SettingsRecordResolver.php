@@ -37,7 +37,7 @@ use PhpOption\Option;
  * @method static ScopedRecords<SettingsRecord, SettingsRecordResolver<SettingsRecord> & RecordResolver<SettingsRecord>, SettingsRecordResolver<Option<SettingsRecord>> & OptionResolver<SettingsRecord>, SettingsRecordResolver<Collection<int, SettingsRecord>> & CollectionResolver<SettingsRecord>, SettingsRecordResolver<LengthAwarePaginator<int, SettingsRecord>> & PaginatorResolver<SettingsRecord>> sharedRuntimeForOwner(string $owner)
  * @method static SettingsRecordResolver<bool> isStorageReady()
  * @method static SettingsRecordResolver<array<string, SettingsRecord>> sharedRuntimeForOwners(list<string> $owners)
- * @method static SettingsRecordResolver<SettingsRecord> lockedForOwner(string $owner)
+ * @method static SettingsRecordResolver<SettingsRecord> forOwner(string $owner)
  */
 class SettingsRecordResolver extends ModelResolver implements SubjectResolver
 {
@@ -102,16 +102,16 @@ class SettingsRecordResolver extends ModelResolver implements SubjectResolver
      *
      * @return SettingsRecordResolver<SettingsRecord>
      */
-    protected static function scopeLockedForOwner(string $owner): self
+    protected static function scopeForOwner(string $owner): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLockedForOwner($query, $owner));
+        return new self(static fn (JournalBuilder $query) => self::readForOwner($query, $owner));
     }
 
     /**
      * @param  JournalBuilder<SettingsRecord>  $query
      */
-    private static function readLockedForOwner(JournalBuilder $query, string $owner): SettingsRecord
+    private static function readForOwner(JournalBuilder $query, string $owner): SettingsRecord
     {
-        return $query->locked()->ownedBy($owner)->firstOrFail();
+        return $query->ownedBy($owner)->firstOrFail();
     }
 }

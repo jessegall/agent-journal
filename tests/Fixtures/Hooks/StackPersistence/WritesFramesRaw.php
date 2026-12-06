@@ -16,7 +16,7 @@ final readonly class WritesFramesRaw
 {
     public function replace(StackTarget $target, FrameRecords $frames): void
     {
-        $record = AgentStackRecordResolver::lockedFor($target)->resolve();
+        $record = AgentStackRecordResolver::locking()->openFor($target)->resolve();
         $record->frames = $frames;
     }
 }

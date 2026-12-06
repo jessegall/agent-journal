@@ -52,7 +52,7 @@ use PhpOption\Option;
  * @method static MessageResolver<list<Message>> grantedUnansweredAfter(MessageParticipant $reader, ReplyRecoveryCursor|null $after, int $limit)
  * @method static MessageResolver<int> countUnreadIn(string $inboxId, MessageParticipant $reader)
  * @method static MessageResolver<EloquentCollection<int, Message>> awaitingDeliveryInTurn(MessageParticipant $reader, string $turnId, int $limit)
- * @method static MessageResolver<EloquentCollection<int, Message>> lockedInIdOrder(EloquentCollection<int, Message> $messages)
+ * @method static MessageResolver<EloquentCollection<int, Message>> amongInIdOrder(EloquentCollection<int, Message> $messages)
  * @method static ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>> numberedIn(string $inboxId, int $number)
  * @method static MessageResolver<bool> isUnreadBy(MessageParticipant $reader, string $messageId)
  * @method static MessageResolver<int> unreadCountFor(MessageParticipant $reader)
@@ -313,10 +313,10 @@ class MessageResolver extends ModelResolver implements SubjectResolver
      * @param  EloquentCollection<int, Message>  $messages
      * @return MessageResolver<EloquentCollection<int, Message>>
      */
-    protected static function scopeLockedInIdOrder(EloquentCollection $messages): self
+    protected static function scopeAmongInIdOrder(EloquentCollection $messages): self
     {
         return new self(
-            static fn (JournalBuilder $query) => $query->locked()->whereKey($messages->modelKeys())->inIdOrder()->get(['id']),
+            static fn (JournalBuilder $query) => $query->whereKey($messages->modelKeys())->inIdOrder()->get(['id']),
         );
     }
 

@@ -19,13 +19,13 @@ final readonly class RecordHeartbeatHandler implements CommandHandler
 
     public function __construct(
         private ServerClock $clock,
-        #[Resolver]
+        #[Resolver(lock: true)]
         private AgentSessionResolver $agentSessionResolver,
     ) {}
 
     public function handle(RecordHeartbeatCommand $command): void
     {
-        $session = $this->agentSessionResolver->lockedForHeartbeat($command->sessionId)->resolve();
+        $session = $this->agentSessionResolver->withTokenAndAgent($command->sessionId)->resolve();
         $this->assertUsableSession($session);
 
         $session->recordHeartbeatAt($this->clock->now());

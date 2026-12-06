@@ -34,7 +34,7 @@ final readonly class DraftCloser
     public function __construct(
         private RequestEditor $editors,
         private SessionProvenance $provenance,
-        #[Resolver]
+        #[Resolver(lock: true)]
         private DocumentResolver $documentResolver,
         #[Resolver]
         private DocumentDraftResolver $documentDraftResolver,
@@ -67,7 +67,7 @@ final readonly class DraftCloser
      */
     public function closeEnded(DocumentDraft $draft): void
     {
-        $document = $this->documentResolver->lockedForEditing($draft->document->number)->resolve();
+        $document = $this->documentResolver->forReferenceWithCurrentRevision($draft->document->number)->resolve();
         $stillHeld = $this->documentDraftResolver->optionalById($draft->id)->resolve();
 
         if ($stillHeld->isEmpty()) {
@@ -95,7 +95,7 @@ final readonly class DraftCloser
         Actor|null $closer,
         string|null $reason,
     ): CloseResult {
-        $document = $this->documentResolver->lockedForEditing($target->documentKey())->resolve();
+        $document = $this->documentResolver->forReferenceWithCurrentRevision($target->documentKey())->resolve();
         $closed = DocumentCloseResolver::withToken($document->id, $target->token)->optional()->resolve();
 
         if ($closed->isDefined()) {

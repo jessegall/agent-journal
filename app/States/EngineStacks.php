@@ -31,13 +31,13 @@ final readonly class EngineStacks
         $this->transaction->assertOpen($target);
         $this->access->assertTargetGranted($target);
 
-        $agentSession = AgentSessionResolver::sharedLockFor($target->sessionId)->resolve();
+        $agentSession = AgentSessionResolver::locking()->oneById($target->sessionId)->resolve();
 
         if (! $agentSession->isActive()) {
             throw StackTargetRefused::forTarget($target->description());
         }
 
-        $record = AgentStackRecordResolver::lockedAuthorizedFor($target)->resolve();
+        $record = AgentStackRecordResolver::locking()->openAuthorizedFor($target)->resolve();
         $this->statePush->push($target, $record, $state);
     }
 
@@ -48,7 +48,7 @@ final readonly class EngineStacks
     {
         $this->transaction->assertOpen($target);
         $this->access->assertTargetGranted($target);
-        $record = AgentStackRecordResolver::lockedKeptAuthorizedFor($target)->resolve();
+        $record = AgentStackRecordResolver::locking()->authorizedRecordFor($target)->resolve();
 
         if (! $record->isActive()) {
             return;
@@ -73,7 +73,7 @@ final readonly class EngineStacks
         $this->transaction->assertOpen($target);
         $after = $stack->records();
 
-        AgentStackRecordResolver::lockedActiveAuthorizedFor($target)->resolve()
+        AgentStackRecordResolver::locking()->activeAuthorizedFor($target)->resolve()
             ->filter(fn (AgentStackRecord $record) => ! $record->frames->hasSameValuesAs($after))
             ->forAll(fn (AgentStackRecord $record) => $record->saveFrames($after, $this->types->ticking()));
     }

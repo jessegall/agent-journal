@@ -33,7 +33,6 @@ use PhpOption\Option;
  * @method static ProfileRunResolver<Option<ProfileRun>> & OptionResolver<ProfileRun> optionalById(string $id)
  * @method static ProfileRunResolver<Collection<int, ProfileRun>> & CollectionResolver<ProfileRun> manyById(string ...$ids)
  * @method static ProfileRunResolver<LengthAwarePaginator<int, ProfileRun>> & PaginatorResolver<ProfileRun> pageById(RecordPage $page, string ...$ids)
- * @method static ProfileRunResolver<ProfileRun> lockedForStep(string $runId)
  * @method static ScopedRecords<ProfileRun, ProfileRunResolver<ProfileRun> & RecordResolver<ProfileRun>, ProfileRunResolver<Option<ProfileRun>> & OptionResolver<ProfileRun>, ProfileRunResolver<Collection<int, ProfileRun>> & CollectionResolver<ProfileRun>, ProfileRunResolver<LengthAwarePaginator<int, ProfileRun>> & PaginatorResolver<ProfileRun>> withIdAndResults(string $id)
  */
 class ProfileRunResolver extends ModelResolver implements SubjectResolver
@@ -42,24 +41,6 @@ class ProfileRunResolver extends ModelResolver implements SubjectResolver
      * @use ProfileRunResolverMakers<T>
      */
     use ProfileRunResolverMakers;
-
-    /**
-     * The profile run with this id, locked for its next step.
-     *
-     * @return ProfileRunResolver<ProfileRun>
-     */
-    protected static function scopeLockedForStep(string $runId): self
-    {
-        return new self(static fn (JournalBuilder $query) => self::readLockedForStep($query, $runId));
-    }
-
-    /**
-     * @param  JournalBuilder<ProfileRun>  $query
-     */
-    private static function readLockedForStep(JournalBuilder $query, string $runId): ProfileRun
-    {
-        return $query->locked()->acrossActors()->whereKey($runId)->firstOrFail();
-    }
 
     /**
      * The profile run with its results.

@@ -16,14 +16,14 @@ use Domain\Plans\Resolvers\PlanResolver;
 abstract readonly class PlanCommandHandler implements CommandHandler
 {
     /**
-     * The plan locked for a structural change, refused when it is no longer at the revision the caller read.
+     * The plan for a structural change, read through the handler's locked resolver and refused when it is no longer at the revision the caller read.
      *
      * @throws PlanRevisionChanged
      * @throws PlanUnderReview
      */
     final protected function lockPlanAtRevision(PlanResolver $resolver, string $planId, int $expectedRevision): Plan
     {
-        $plan = $resolver->lockedForChange($planId)->resolve();
+        $plan = $resolver->editableWithId($planId)->resolve();
 
         if ($plan->revision !== $expectedRevision) {
             throw PlanRevisionChanged::for($plan->number, $expectedRevision, $plan->revision);

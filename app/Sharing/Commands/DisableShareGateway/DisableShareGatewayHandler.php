@@ -36,7 +36,7 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
         private ShareGatewayOperationResolver $shareGatewayOperationResolver,
         #[Resolver]
         private ShareGatewayEndpointResolver $shareGatewayEndpointResolver,
-        #[Resolver]
+        #[Resolver(lock: true)]
         private ShareResolver $shareResolver,
         #[Resolver]
         private ShareGatewayConfigurationResolver $shareGatewayConfigurationResolver,
@@ -69,7 +69,7 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
 
     private function closeAffected(ShareGatewayConfiguration $configuration, ActorReference $actor): void
     {
-        $this->endings->revokeAll($this->shareResolver->lockedOpenFor($configuration->id)->resolve(), $actor);
+        $this->endings->revokeAll($this->shareResolver->openServedBy($configuration->id)->resolve(), $actor);
         $this->cancelOpensOf($configuration);
 
         if ($this->shareGatewayEndpointResolver->hasAnyRunningFor($configuration)->resolve()) {

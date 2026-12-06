@@ -41,7 +41,7 @@ final readonly class SettingsWriter
         private SettingCodec $codec,
         private SettingsRepository $resolver,
         private ResultFrames $replies,
-        #[Resolver]
+        #[Resolver(lock: true)]
         private SettingsRecordResolver $settingsRecordResolver,
     ) {}
 
@@ -163,7 +163,7 @@ final readonly class SettingsWriter
     {
         $this->transaction->assertRunning(new SettingsRecord()->getConnection());
         SettingsRecord::create($owner);
-        $record = $this->settingsRecordResolver->lockedForOwner($owner)->resolve();
+        $record = $this->settingsRecordResolver->forOwner($owner)->resolve();
 
         if ($record->revision !== $expectedRevision) {
             throw SettingsConflict::for($owner, $key, $expectedRevision, $record->revision);

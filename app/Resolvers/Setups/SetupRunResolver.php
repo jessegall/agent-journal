@@ -35,7 +35,6 @@ use PhpOption\Option;
  * @method static SetupRunResolver<SetupRun> ownedWithId(string $id)
  * @method static SetupRunResolver<list<string>> setupKeysForOwner()
  * @method static SetupRunResolver<list<string>> openRunIdsForOwner()
- * @method static SetupRunResolver<SetupRun> forOwnerLocked(string $id)
  */
 class SetupRunResolver extends ModelResolver implements SubjectResolver
 {
@@ -100,23 +99,5 @@ class SetupRunResolver extends ModelResolver implements SubjectResolver
         $runs = $query->stillOpen()->inSetupOrder()->limit(SetupRun::MOST_SETUPS);
 
         return array_values($runs->pluck('id')->all());
-    }
-
-    /**
-     * The acting owner's run, locked for its change.
-     *
-     * @return SetupRunResolver<SetupRun>
-     */
-    protected static function scopeForOwnerLocked(string $id): self
-    {
-        return new self(static fn (JournalBuilder $query) => self::readForOwnerLocked($query, $id));
-    }
-
-    /**
-     * @param  JournalBuilder<SetupRun>  $query
-     */
-    private static function readForOwnerLocked(JournalBuilder $query, string $id): SetupRun
-    {
-        return $query->locked()->whereKey($id)->firstOrFail();
     }
 }

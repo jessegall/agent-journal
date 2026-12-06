@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static PlanResolver<Option<Plan>> & OptionResolver<Plan> optionalById(string $id)
  * @method static PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan> manyById(string ...$ids)
  * @method static PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan> pageById(RecordPage $page, string ...$ids)
- * @method static PlanResolver<Plan> lockedForChange(string $planId)
+ * @method static PlanResolver<Plan> editableWithId(string $planId)
  * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> numbered(int $number)
  * @method static PlanResolver<bool> existsWithId(string $id)
  * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> startedAmong(list<string> $ids)
@@ -63,9 +63,9 @@ class PlanResolver extends ModelResolver implements SubjectResolver
      *
      * @throws PlanUnderReview
      */
-    protected static function scopeLockedForChange(string $planId): self
+    protected static function scopeEditableWithId(string $planId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLockedForChange($query, $planId));
+        return new self(static fn (JournalBuilder $query) => self::readEditableWithId($query, $planId));
     }
 
     /**
@@ -73,9 +73,9 @@ class PlanResolver extends ModelResolver implements SubjectResolver
      *
      * @throws PlanUnderReview
      */
-    private static function readLockedForChange(JournalBuilder $query, string $planId): Plan
+    private static function readEditableWithId(JournalBuilder $query, string $planId): Plan
     {
-        $plan = $query->locked()->findOrFail($planId);
+        $plan = $query->findOrFail($planId);
         $plan->assertNotUnderReview();
 
         return $plan;

@@ -15,11 +15,11 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class LockStack implements Pipe
 {
-    public function __construct(#[Resolver]
+    public function __construct(#[Resolver(lock: true)]
         private AgentStackRecordResolver $agentStackRecordResolver) {}
 
     public function handle(HookCallStage $call): LockedCall
     {
-        return $call->locked($this->agentStackRecordResolver->lockedFor($call->target)->resolve());
+        return $call->locked($this->agentStackRecordResolver->openFor($call->target)->resolve());
     }
 }

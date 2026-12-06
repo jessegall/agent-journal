@@ -13,14 +13,14 @@ final readonly class CancelSignInHandler implements CommandHandler
 {
     public function __construct(
         private AccountSignInService $signIns,
-        #[Resolver]
+        #[Resolver(lock: true)]
         private SignInAttemptResolver $signInAttemptResolver,
     ) {}
 
     public function handle(CancelSignInCommand $command): void
     {
         $this->signIns->withinAttempt($command->attemptId, function () use ($command): void {
-            $attempt = $this->signInAttemptResolver->lockedById($command->attemptId)->resolve();
+            $attempt = $this->signInAttemptResolver->oneById($command->attemptId)->resolve();
 
             if ($attempt->isLive()) {
                 $this->signIns->cancel($attempt);

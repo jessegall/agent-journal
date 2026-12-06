@@ -14,13 +14,13 @@ final readonly class ReadScriptDraftHandler implements CommandHandler
 {
     public function __construct(
         private ProfileDraftReader $drafts,
-        #[Resolver]
+        #[Resolver(lock: true)]
         private ProfileResolver $profileResolver,
     ) {}
 
     public function handle(ReadScriptDraftCommand $command): ProfileDraftData
     {
-        $this->profileResolver->lockedForScriptWork($command->profile, $command->dispatchedBy())->resolve();
+        $this->profileResolver->scriptsEditableBy($command->profile, $command->dispatchedBy())->resolve();
 
         return $this->drafts->draft($command->profile);
     }

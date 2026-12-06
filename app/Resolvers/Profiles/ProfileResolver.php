@@ -42,7 +42,7 @@ use PhpOption\Option;
  * @method static ScopedRecords<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>> currentWithKeys(list<string> $keys)
  * @method static ScopedRecords<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>> listed(int $limit)
  * @method static ProfileResolver<bool> hasCurrent(ProfileKey $key)
- * @method static ProfileResolver<Profile> lockedForScriptWork(ProfileKey $profile, ActorReference $actor)
+ * @method static ProfileResolver<Profile> scriptsEditableBy(ProfileKey $profile, ActorReference $actor)
  */
 class ProfileResolver extends ModelResolver implements SubjectResolver
 {
@@ -117,9 +117,9 @@ class ProfileResolver extends ModelResolver implements SubjectResolver
      *
      * @return ProfileResolver<Profile>
      */
-    protected static function scopeLockedForScriptWork(ProfileKey $profile, ActorReference $actor): self
+    protected static function scopeScriptsEditableBy(ProfileKey $profile, ActorReference $actor): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLockedForScriptWork($query, $profile, $actor));
+        return new self(static fn (JournalBuilder $query) => self::readScriptsEditableBy($query, $profile, $actor));
     }
 
     /**
@@ -128,12 +128,12 @@ class ProfileResolver extends ModelResolver implements SubjectResolver
      * @throws ProfileMissing
      * @throws ProfileDraftRefused when the actor edits through a binding and is not bound to the profile
      */
-    private static function readLockedForScriptWork(
+    private static function readScriptsEditableBy(
         JournalBuilder $query,
         ProfileKey $profile,
         ActorReference $actor,
     ): Profile {
-        $record = $query->locked()->withKey($profile)->firstOr(ProfileMissing::throwing()->for($profile));
+        $record = $query->withKey($profile)->firstOr(ProfileMissing::throwing()->for($profile));
 
         if (ActorAbility::EditsScriptsThroughBinding->isHeldBy($actor)) {
             ScriptEditorBindingResolver::boundEditorFor($profile, $actor)->resolve();

@@ -36,7 +36,7 @@ use PhpOption\Option;
  * @method static ReportResolver<Collection<int, Report>> & CollectionResolver<Report> manyById(string ...$ids)
  * @method static ReportResolver<LengthAwarePaginator<int, Report>> & PaginatorResolver<Report> pageById(RecordPage $page, string ...$ids)
  * @method static ReportResolver<Report> published(int|string $reference)
- * @method static ReportResolver<Report> lockedForClosing(int|string $reference)
+ * @method static ReportResolver<Report> forReference(int|string $reference)
  * @method static ReportResolver<int> bodyBytesFor(string $id)
  * @method static ScopedRecords<Report, ReportResolver<Report> & RecordResolver<Report>, ReportResolver<Option<Report>> & OptionResolver<Report>, ReportResolver<Collection<int, Report>> & CollectionResolver<Report>, ReportResolver<LengthAwarePaginator<int, Report>> & PaginatorResolver<Report>> sharedPublishedWithId(string $id)
  * @method static ReportResolver<bool> isSharedPublished(string $id)
@@ -86,17 +86,17 @@ class ReportResolver extends ModelResolver implements SubjectResolver
      *
      * @return ReportResolver<Report>
      */
-    protected static function scopeLockedForClosing(int|string $reference): self
+    protected static function scopeForReference(int|string $reference): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLockedForClosing($query, $reference));
+        return new self(static fn (JournalBuilder $query) => self::readForReference($query, $reference));
     }
 
     /**
      * @param  JournalBuilder<Report>  $query
      */
-    private static function readLockedForClosing(JournalBuilder $query, int|string $reference): Report
+    private static function readForReference(JournalBuilder $query, int|string $reference): Report
     {
-        $reports = $query->locked();
+        $reports = $query;
 
         if (is_int($reference)) {
             return $reports->numberedInJournal($reference)->firstOr(ReportMissing::throwing()->numbered($reference));

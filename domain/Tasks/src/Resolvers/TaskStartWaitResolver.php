@@ -34,7 +34,7 @@ use PhpOption\Option;
  * @method static TaskStartWaitResolver<Option<TaskStartWait>> & OptionResolver<TaskStartWait> optionalById(string $id)
  * @method static TaskStartWaitResolver<Collection<int, TaskStartWait>> & CollectionResolver<TaskStartWait> manyById(string ...$ids)
  * @method static TaskStartWaitResolver<LengthAwarePaginator<int, TaskStartWait>> & PaginatorResolver<TaskStartWait> pageById(RecordPage $page, string ...$ids)
- * @method static TaskStartWaitResolver<TaskStartWait> lockedForReview(string $id)
+ * @method static TaskStartWaitResolver<TaskStartWait> forAnyoneWithId(string $id)
  * @method static ScopedRecords<TaskStartWait, TaskStartWaitResolver<TaskStartWait> & RecordResolver<TaskStartWait>, TaskStartWaitResolver<Option<TaskStartWait>> & OptionResolver<TaskStartWait>, TaskStartWaitResolver<Collection<int, TaskStartWait>> & CollectionResolver<TaskStartWait>, TaskStartWaitResolver<LengthAwarePaginator<int, TaskStartWait>> & PaginatorResolver<TaskStartWait>> openFor(string $taskId)
  */
 class TaskStartWaitResolver extends ModelResolver implements SubjectResolver
@@ -50,17 +50,17 @@ class TaskStartWaitResolver extends ModelResolver implements SubjectResolver
      *
      * @return TaskStartWaitResolver<TaskStartWait>
      */
-    protected static function scopeLockedForReview(string $id): self
+    protected static function scopeForAnyoneWithId(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLockedForReview($query, $id));
+        return new self(static fn (JournalBuilder $query) => self::readForAnyoneWithId($query, $id));
     }
 
     /**
      * @param  JournalBuilder<TaskStartWait>  $query
      */
-    private static function readLockedForReview(JournalBuilder $query, string $id): TaskStartWait
+    private static function readForAnyoneWithId(JournalBuilder $query, string $id): TaskStartWait
     {
-        return $query->locked()->acrossActors()->whereKey($id)->firstOr(
+        return $query->acrossActors()->whereKey($id)->firstOr(
             ModelMissing::throwing()->for(TaskStartWait::class, $id),
         );
     }

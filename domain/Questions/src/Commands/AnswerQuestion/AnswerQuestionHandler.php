@@ -25,7 +25,7 @@ final readonly class AnswerQuestionHandler extends QuestionCommandHandler
 {
     public function __construct(
         private ServerClock $clock,
-        #[Resolver]
+        #[Resolver(lock: true)]
         private QuestionResolver $questionResolver,
         #[Resolver]
         private InboxMemberResolver $inboxMemberResolver,
@@ -40,7 +40,7 @@ final readonly class AnswerQuestionHandler extends QuestionCommandHandler
     public function handle(AnswerQuestionCommand $command): Generator
     {
         $answeredBy = $command->dispatchedBy();
-        $question = $this->questionResolver->lockedById($command->questionId)->resolve();
+        $question = $this->questionResolver->oneById($command->questionId)->resolve();
 
         if (! $this->inboxMemberResolver->isAttached($question->inbox_id, $answeredBy)->resolve()) {
             throw InboxUnavailable::forActor($question->inbox_id);

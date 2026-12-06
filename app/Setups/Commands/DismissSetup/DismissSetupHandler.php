@@ -10,12 +10,12 @@ use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class DismissSetupHandler implements CommandHandler
 {
-    public function __construct(#[Resolver]
+    public function __construct(#[Resolver(lock: true)]
         private SetupRunResolver $setupRunResolver) {}
 
     public function handle(DismissSetupCommand $command): void
     {
-        $run = $this->setupRunResolver->forOwnerLocked($command->runId)->resolve();
+        $run = $this->setupRunResolver->oneById($command->runId)->resolve();
         $run->assertRevision($command->revision);
         $run->dismiss();
     }

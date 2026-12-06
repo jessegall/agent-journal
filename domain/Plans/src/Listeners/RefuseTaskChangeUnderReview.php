@@ -22,7 +22,7 @@ use Domain\Tasks\Events\TaskDescribed;
 final readonly class RefuseTaskChangeUnderReview implements Listener
 {
     public function __construct(
-        #[Resolver]
+        #[Resolver(lock: true)]
         private PlanResolver $planResolver,
         #[Resolver]
         private PhaseResolver $phaseResolver,
@@ -34,6 +34,6 @@ final readonly class RefuseTaskChangeUnderReview implements Listener
     public function handle(TaskDescribed $event): void
     {
         $holder = $this->phaseResolver->holdingTask($event->taskId)->optional()->resolve();
-        $holder->forAll(fn (Phase $phase) => $this->planResolver->lockedForChange($phase->plan_id)->resolve());
+        $holder->forAll(fn (Phase $phase) => $this->planResolver->editableWithId($phase->plan_id)->resolve());
     }
 }
