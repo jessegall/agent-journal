@@ -8,7 +8,7 @@ use App\Agents\Models\PendingAgentMessage;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Agents\PendingAgentMessageResolver;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<PendingAgentMessage>
+ * @phpstan-require-implements TargetResolver<PendingAgentMessage>
  *
  * @phpstan-type PendingAgentMessageRecordResult PendingAgentMessageResolver<PendingAgentMessage>&RecordResolver<PendingAgentMessage>
  * @phpstan-type PendingAgentMessageOptionResult PendingAgentMessageResolver<Option<PendingAgentMessage>>&OptionResolver<PendingAgentMessage>
@@ -145,7 +145,7 @@ trait PendingAgentMessageResolverMakers
     }
 
     /**
-     * A resolver of PendingAgentMessage records that reads them with the closure, given the subject's query.
+     * A resolver of PendingAgentMessage records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<PendingAgentMessage>): mixed  $read
      */

@@ -8,7 +8,7 @@ use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Models\SignInAttempt;
 use App\Drivers\DriverKey;
 use App\Resolvers\Accounts\Generated\SignInAttemptResolverMakers;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -30,7 +30,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<SignInAttempt>
+ * @implements TargetResolver<SignInAttempt>
  *
  * @method static SignInAttemptResolver<SignInAttempt> & RecordResolver<SignInAttempt> oneById(string $id)
  * @method static SignInAttemptResolver<Option<SignInAttempt>> & OptionResolver<SignInAttempt> optionalById(string $id)
@@ -43,7 +43,7 @@ use PhpOption\Option;
  * @method static SignInAttemptResolver<list<string>> cleanupIds()
  * @method static SignInAttemptResolver<list<string>> orphanedGenerationIds()
  */
-class SignInAttemptResolver extends ModelResolver implements SubjectResolver
+class SignInAttemptResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use SignInAttemptResolverMakers<T>

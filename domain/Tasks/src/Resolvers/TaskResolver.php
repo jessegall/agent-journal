@@ -6,7 +6,7 @@ namespace Domain\Tasks\Resolvers;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -34,7 +34,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<Task>
+ * @implements TargetResolver<Task>
  *
  * @method static TaskResolver<Task> & RecordResolver<Task> oneById(string $id)
  * @method static TaskResolver<Option<Task>> & OptionResolver<Task> optionalById(string $id)
@@ -55,7 +55,7 @@ use PhpOption\Option;
  * @method static TaskResolver<array<string, TaskStatus>> statusesById(list<string> $ids)
  * @method static TaskResolver<list<string>> existingIdsAmong(list<string> $ids)
  */
-class TaskResolver extends ModelResolver implements SubjectResolver
+class TaskResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use TaskResolverMakers<T>

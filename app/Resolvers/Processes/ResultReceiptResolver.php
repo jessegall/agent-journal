@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Processes;
 
 use App\Processes\Models\ResultReceipt;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Processes\Generated\ResultReceiptResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ResultReceipt>
+ * @implements TargetResolver<ResultReceipt>
  *
  * @method static ResultReceiptResolver<ResultReceipt> & RecordResolver<ResultReceipt> oneById(string $id)
  * @method static ResultReceiptResolver<Option<ResultReceipt>> & OptionResolver<ResultReceipt> optionalById(string $id)
@@ -36,7 +36,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<ResultReceipt, ResultReceiptResolver<ResultReceipt> & RecordResolver<ResultReceipt>, ResultReceiptResolver<Option<ResultReceipt>> & OptionResolver<ResultReceipt>, ResultReceiptResolver<Collection<int, ResultReceipt>> & CollectionResolver<ResultReceipt>, ResultReceiptResolver<LengthAwarePaginator<int, ResultReceipt>> & PaginatorResolver<ResultReceipt>> current(string $receiptId)
  * @method static ScopedRecordSelection<ResultReceipt, ResultReceiptResolver<ResultReceipt> & RecordResolver<ResultReceipt>, ResultReceiptResolver<Option<ResultReceipt>> & OptionResolver<ResultReceipt>, ResultReceiptResolver<Collection<int, ResultReceipt>> & CollectionResolver<ResultReceipt>, ResultReceiptResolver<LengthAwarePaginator<int, ResultReceipt>> & PaginatorResolver<ResultReceipt>> currentForSegment(string $runId)
  */
-class ResultReceiptResolver extends ModelResolver implements SubjectResolver
+class ResultReceiptResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ResultReceiptResolverMakers<T>

@@ -9,7 +9,7 @@ use App\Inboxes\Models\Inbox;
 use App\Messages\Contracts\MessageParticipant;
 use App\Messages\Data\ReplyRecoveryCursor;
 use App\Messages\Models\Message;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Messages\Generated\MessageResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -34,7 +34,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<Message>
+ * @implements TargetResolver<Message>
  *
  * @method static MessageResolver<Message> & RecordResolver<Message> oneById(string $id)
  * @method static MessageResolver<Option<Message>> & OptionResolver<Message> optionalById(string $id)
@@ -62,7 +62,7 @@ use PhpOption\Option;
  * @method static MessageResolver<EloquentCollection<int, Message>> unreadBy(MessageParticipant $reader, int $limit)
  * @method static MessageResolver<list<string>> idsRepliedToByOthers(MessageParticipant $reader, list<string> $ids)
  */
-class MessageResolver extends ModelResolver implements SubjectResolver
+class MessageResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use MessageResolverMakers<T>

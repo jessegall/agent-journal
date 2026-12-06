@@ -10,7 +10,7 @@ use App\Accounts\Models\Account;
 use App\Drivers\Contracts\TerminalDriver;
 use App\Drivers\DriverKey;
 use App\Resolvers\Accounts\Generated\AccountResolverMakers;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -32,7 +32,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<Account>
+ * @implements TargetResolver<Account>
  *
  * @method static AccountResolver<Account> & RecordResolver<Account> oneById(string $id)
  * @method static AccountResolver<Option<Account>> & OptionResolver<Account> optionalById(string $id)
@@ -46,7 +46,7 @@ use PhpOption\Option;
  * @method static AccountResolver<bool> isKept(string $accountId)
  * @method static AccountResolver<Account|null> terminal(TerminalDriver $driver, string $hostMachineName)
  */
-class AccountResolver extends ModelResolver implements SubjectResolver
+class AccountResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use AccountResolverMakers<T>

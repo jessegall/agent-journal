@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Resolvers;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -29,7 +29,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<Plan>
+ * @implements TargetResolver<Plan>
  *
  * @method static PlanResolver<Plan> & RecordResolver<Plan> oneById(string $id)
  * @method static PlanResolver<Option<Plan>> & OptionResolver<Plan> optionalById(string $id)
@@ -47,7 +47,7 @@ use PhpOption\Option;
  * @method static PlanResolver<list<string>> existingIdsAmong(list<string> $ids)
  * @method static ScopedRecordSelection<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> amongWithColumns(list<string> $ids, list<string> $columns)
  */
-class PlanResolver extends ModelResolver implements SubjectResolver
+class PlanResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use PlanResolverMakers<T>

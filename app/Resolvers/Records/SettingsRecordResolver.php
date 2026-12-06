@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Records;
 
 use App\Records\Models\SettingsRecord;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Records\Generated\SettingsRecordResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<SettingsRecord>
+ * @implements TargetResolver<SettingsRecord>
  *
  * @method static SettingsRecordResolver<SettingsRecord> & RecordResolver<SettingsRecord> oneById(string $id)
  * @method static SettingsRecordResolver<Option<SettingsRecord>> & OptionResolver<SettingsRecord> optionalById(string $id)
@@ -39,7 +39,7 @@ use PhpOption\Option;
  * @method static SettingsRecordResolver<array<string, SettingsRecord>> sharedRuntimeForOwners(list<string> $owners)
  * @method static SettingsRecordResolver<SettingsRecord> forOwner(string $owner)
  */
-class SettingsRecordResolver extends ModelResolver implements SubjectResolver
+class SettingsRecordResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use SettingsRecordResolverMakers<T>

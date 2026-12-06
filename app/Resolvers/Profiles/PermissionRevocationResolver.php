@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Profiles;
 
 use App\Profiles\Models\PermissionRevocation;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Profiles\Generated\PermissionRevocationResolverMakers;
 use App\Shell\Dtos\ShellPermission;
 use App\Support\Eloquent\JournalBuilder;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<PermissionRevocation>
+ * @implements TargetResolver<PermissionRevocation>
  *
  * @method static PermissionRevocationResolver<PermissionRevocation> & RecordResolver<PermissionRevocation> oneById(string $id)
  * @method static PermissionRevocationResolver<Option<PermissionRevocation>> & OptionResolver<PermissionRevocation> optionalById(string $id)
@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static PermissionRevocationResolver<LengthAwarePaginator<int, PermissionRevocation>> & PaginatorResolver<PermissionRevocation> pageById(RecordPage $page, string ...$ids)
  * @method static PermissionRevocationResolver<ShellPermission> afterRevocations(ShellPermission $permissions)
  */
-class PermissionRevocationResolver extends ModelResolver implements SubjectResolver
+class PermissionRevocationResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use PermissionRevocationResolverMakers<T>

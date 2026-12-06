@@ -31,9 +31,9 @@ final class EntryValueRefused extends LogicException
         return new self('The entry asks for no page of records.');
     }
 
-    public static function sourceOfOtherSubject(string $scope, string $subject): self
+    public static function sourceOfOtherTarget(string $scope, string $target): self
     {
-        return new self(class_basename($scope).' cannot take its value from '.class_basename($subject).'.');
+        return new self(class_basename($scope).' cannot take its value from '.class_basename($target).'.');
     }
 
     public static function unusableValue(string $wanted, string $given): self
@@ -41,10 +41,10 @@ final class EntryValueRefused extends LogicException
         return new self("A scope wanted {$wanted} from its source, which gave {$given}.");
     }
 
-    public static function notOneSourceRecord(string $subject, int $count): self
+    public static function notOneSourceRecord(string $target, int $count): self
     {
         $records = $count === 0 ? 'no record' : 'several records';
 
-        return new self(class_basename($subject)." gave {$records} as a scope's source, which takes exactly one.");
+        return new self(class_basename($target)." gave {$records} as a scope's source, which takes exactly one.");
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<RecordSettlement>
+ * @implements TargetResolver<RecordSettlement>
  *
  * @method static RecordSettlementResolver<RecordSettlement> & RecordResolver<RecordSettlement> oneById(string $id)
  * @method static RecordSettlementResolver<Option<RecordSettlement>> & OptionResolver<RecordSettlement> optionalById(string $id)
@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static RecordSettlementResolver<LengthAwarePaginator<int, RecordSettlement>> & PaginatorResolver<RecordSettlement> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecordSelection<RecordSettlement, RecordSettlementResolver<RecordSettlement> & RecordResolver<RecordSettlement>, RecordSettlementResolver<Option<RecordSettlement>> & OptionResolver<RecordSettlement>, RecordSettlementResolver<Collection<int, RecordSettlement>> & CollectionResolver<RecordSettlement>, RecordSettlementResolver<LengthAwarePaginator<int, RecordSettlement>> & PaginatorResolver<RecordSettlement>> onRecord(string $type, string $id)
  */
-class RecordSettlementResolver extends ModelResolver implements SubjectResolver
+class RecordSettlementResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use RecordSettlementResolverMakers<T>

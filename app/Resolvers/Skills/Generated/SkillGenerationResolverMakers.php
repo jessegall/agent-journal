@@ -6,7 +6,7 @@ namespace App\Resolvers\Skills\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Skills\SkillGenerationResolver;
 use App\Skills\Models\SkillGeneration;
 use App\Support\Eloquent\JournalBuilder;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<SkillGeneration>
+ * @phpstan-require-implements TargetResolver<SkillGeneration>
  *
  * @phpstan-type SkillGenerationRecordResult SkillGenerationResolver<SkillGeneration>&RecordResolver<SkillGeneration>
  * @phpstan-type SkillGenerationOptionResult SkillGenerationResolver<Option<SkillGeneration>>&OptionResolver<SkillGeneration>
@@ -145,7 +145,7 @@ trait SkillGenerationResolverMakers
     }
 
     /**
-     * A resolver of SkillGeneration records that reads them with the closure, given the subject's query.
+     * A resolver of SkillGeneration records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<SkillGeneration>): mixed  $read
      */

@@ -19,7 +19,7 @@ use Tests\TestCase;
 #[TestsMachinery(ScopeCatalogue::class)]
 final class ScopeCatalogueTest extends TestCase
 {
-    public function test_a_named_scope_by_class_name_and_a_scope_object_the_subject_supports_are_made_and_kept(): void
+    public function test_a_named_scope_by_class_name_and_a_scope_object_the_target_supports_are_made_and_kept(): void
     {
         $inline = new ProjectScope(new EntryValue('page.project'));
         $status = new StatusScope(FolderStatus::Removed);

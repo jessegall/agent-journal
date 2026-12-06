@@ -7,7 +7,7 @@ namespace App\Resolvers\Messages\Generated;
 use App\Messages\Models\MessageReadEntry;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Messages\MessageReadEntryResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<MessageReadEntry>
+ * @phpstan-require-implements TargetResolver<MessageReadEntry>
  *
  * @phpstan-type MessageReadEntryRecordResult MessageReadEntryResolver<MessageReadEntry>&RecordResolver<MessageReadEntry>
  * @phpstan-type MessageReadEntryOptionResult MessageReadEntryResolver<Option<MessageReadEntry>>&OptionResolver<MessageReadEntry>
@@ -145,7 +145,7 @@ trait MessageReadEntryResolverMakers
     }
 
     /**
-     * A resolver of MessageReadEntry records that reads them with the closure, given the subject's query.
+     * A resolver of MessageReadEntry records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<MessageReadEntry>): mixed  $read
      */

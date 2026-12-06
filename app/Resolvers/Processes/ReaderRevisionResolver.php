@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Processes;
 
 use App\Processes\Models\ReaderRevision;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Processes\Generated\ReaderRevisionResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ReaderRevision>
+ * @implements TargetResolver<ReaderRevision>
  *
  * @method static ReaderRevisionResolver<ReaderRevision> & RecordResolver<ReaderRevision> oneById(string $id)
  * @method static ReaderRevisionResolver<Option<ReaderRevision>> & OptionResolver<ReaderRevision> optionalById(string $id)
@@ -36,7 +36,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<ReaderRevision, ReaderRevisionResolver<ReaderRevision> & RecordResolver<ReaderRevision>, ReaderRevisionResolver<Option<ReaderRevision>> & OptionResolver<ReaderRevision>, ReaderRevisionResolver<Collection<int, ReaderRevision>> & CollectionResolver<ReaderRevision>, ReaderRevisionResolver<LengthAwarePaginator<int, ReaderRevision>> & PaginatorResolver<ReaderRevision>> forShellRequest(string $requestId, int $limit)
  * @method static ScopedRecordSelection<ReaderRevision, ReaderRevisionResolver<ReaderRevision> & RecordResolver<ReaderRevision>, ReaderRevisionResolver<Option<ReaderRevision>> & OptionResolver<ReaderRevision>, ReaderRevisionResolver<Collection<int, ReaderRevision>> & CollectionResolver<ReaderRevision>, ReaderRevisionResolver<LengthAwarePaginator<int, ReaderRevision>> & PaginatorResolver<ReaderRevision>> forShellRequestWithId(string $requestId, string $readerId)
  */
-class ReaderRevisionResolver extends ModelResolver implements SubjectResolver
+class ReaderRevisionResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ReaderRevisionResolverMakers<T>

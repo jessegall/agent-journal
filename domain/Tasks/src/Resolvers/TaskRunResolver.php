@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Resolvers;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -30,7 +30,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<TaskRun>
+ * @implements TargetResolver<TaskRun>
  *
  * @method static TaskRunResolver<TaskRun> & RecordResolver<TaskRun> oneById(string $id)
  * @method static TaskRunResolver<Option<TaskRun>> & OptionResolver<TaskRun> optionalById(string $id)
@@ -40,7 +40,7 @@ use PhpOption\Option;
  * @method static TaskRunResolver<\Illuminate\Database\Eloquent\Collection<int, TaskRun>> forPairs(list<array{0: string, 1: int}> $pairs)
  * @method static TaskRunResolver<Option<TaskRun>> currentFor(Task $task)
  */
-class TaskRunResolver extends ModelResolver implements SubjectResolver
+class TaskRunResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use TaskRunResolverMakers<T>

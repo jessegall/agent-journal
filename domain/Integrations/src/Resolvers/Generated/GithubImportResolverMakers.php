@@ -6,7 +6,7 @@ namespace Domain\Integrations\Resolvers\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<GithubImport>
+ * @phpstan-require-implements TargetResolver<GithubImport>
  *
  * @phpstan-type GithubImportRecordResult GithubImportResolver<GithubImport>&RecordResolver<GithubImport>
  * @phpstan-type GithubImportOptionResult GithubImportResolver<Option<GithubImport>>&OptionResolver<GithubImport>
@@ -145,7 +145,7 @@ trait GithubImportResolverMakers
     }
 
     /**
-     * A resolver of GithubImport records that reads them with the closure, given the subject's query.
+     * A resolver of GithubImport records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<GithubImport>): mixed  $read
      */

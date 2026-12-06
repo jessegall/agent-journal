@@ -7,7 +7,7 @@ namespace App\Resolvers\Projects\Generated;
 use App\Projects\Exceptions\ModelMissing;
 use App\Projects\Models\HostMachineFolder;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Projects\HostMachineFolderResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<HostMachineFolder>
+ * @phpstan-require-implements TargetResolver<HostMachineFolder>
  *
  * @phpstan-type HostMachineFolderRecordResult HostMachineFolderResolver<HostMachineFolder>&RecordResolver<HostMachineFolder>
  * @phpstan-type HostMachineFolderOptionResult HostMachineFolderResolver<Option<HostMachineFolder>>&OptionResolver<HostMachineFolder>
@@ -145,7 +145,7 @@ trait HostMachineFolderResolverMakers
     }
 
     /**
-     * A resolver of HostMachineFolder records that reads them with the closure, given the subject's query.
+     * A resolver of HostMachineFolder records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<HostMachineFolder>): mixed  $read
      */

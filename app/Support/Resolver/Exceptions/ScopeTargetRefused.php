@@ -9,7 +9,7 @@ use LogicException;
 /**
  * A named scope needs the signed-in actor to be of one type, such as a user, and the entry is signed in as another.
  */
-final class ScopeSubjectRefused extends LogicException
+final class ScopeTargetRefused extends LogicException
 {
     public static function expected(string $type): self
     {

@@ -19,7 +19,7 @@ final readonly class ReadRestriction
 {
     /**
      * @param  Option<ReadLock>  $lock
-     * @param  list<Scope>  $scopes  checked against the subject when they were declared
+     * @param  list<Scope>  $scopes  checked against the target when they were declared
      * @param  Option<ResolverContext>  $context  the running entry the scopes take their values from; set with them
      */
     private function __construct(
@@ -49,15 +49,15 @@ final readonly class ReadRestriction
     }
 
     /**
-     * Narrows the query to the records every scope keeps, for the subject reading it.
+     * Narrows the query to the records every scope keeps, for the target reading it.
      *
      * @template Q of JournalBuilder<*>
      *
      * @param  Q  $query
-     * @param  class-string  $subject
+     * @param  class-string  $target
      * @return Q
      */
-    public function restrict(JournalBuilder $query, string $subject): JournalBuilder
+    public function restrict(JournalBuilder $query, string $target): JournalBuilder
     {
         foreach ($this->scopes as $scope) {
             $scope->restrict($query, $this->context->get());

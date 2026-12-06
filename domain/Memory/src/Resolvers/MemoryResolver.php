@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Memory\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<Memory>
+ * @implements TargetResolver<Memory>
  *
  * @method static MemoryResolver<Memory> & RecordResolver<Memory> oneById(string $id)
  * @method static MemoryResolver<Option<Memory>> & OptionResolver<Memory> optionalById(string $id)
@@ -41,7 +41,7 @@ use PhpOption\Option;
  * @method static MemoryResolver<int> countOwned(ActorReference $owner)
  * @method static ScopedRecordSelection<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>> ownedWithId(ActorReference $owner, string $id)
  */
-class MemoryResolver extends ModelResolver implements SubjectResolver
+class MemoryResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use MemoryResolverMakers<T>

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Shell;
 
 use App\Projects\Models\Project;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Shell\Generated\ClassificationRuleResolverMakers;
 use App\Shell\Data\ShellRule;
 use App\Shell\Models\ClassificationRule;
@@ -29,7 +29,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ClassificationRule>
+ * @implements TargetResolver<ClassificationRule>
  *
  * @method static ClassificationRuleResolver<ClassificationRule> & RecordResolver<ClassificationRule> oneById(string $id)
  * @method static ClassificationRuleResolver<Option<ClassificationRule>> & OptionResolver<ClassificationRule> optionalById(string $id)
@@ -39,7 +39,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<ClassificationRule, ClassificationRuleResolver<ClassificationRule> & RecordResolver<ClassificationRule>, ClassificationRuleResolver<Option<ClassificationRule>> & OptionResolver<ClassificationRule>, ClassificationRuleResolver<Collection<int, ClassificationRule>> & CollectionResolver<ClassificationRule>, ClassificationRuleResolver<LengthAwarePaginator<int, ClassificationRule>> & PaginatorResolver<ClassificationRule>> withProjectById(string $id)
  * @method static ScopedRecordSelection<ClassificationRule, ClassificationRuleResolver<ClassificationRule> & RecordResolver<ClassificationRule>, ClassificationRuleResolver<Option<ClassificationRule>> & OptionResolver<ClassificationRule>, ClassificationRuleResolver<Collection<int, ClassificationRule>> & CollectionResolver<ClassificationRule>, ClassificationRuleResolver<LengthAwarePaginator<int, ClassificationRule>> & PaginatorResolver<ClassificationRule>> activeWithRevision(int $limit)
  */
-class ClassificationRuleResolver extends ModelResolver implements SubjectResolver
+class ClassificationRuleResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ClassificationRuleResolverMakers<T>

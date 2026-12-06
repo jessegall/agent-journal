@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Shell;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Shell\Generated\RuleProposalRevisionResolverMakers;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<RuleProposalRevision>
+ * @implements TargetResolver<RuleProposalRevision>
  *
  * @method static RuleProposalRevisionResolver<RuleProposalRevision> & RecordResolver<RuleProposalRevision> oneById(string $id)
  * @method static RuleProposalRevisionResolver<Option<RuleProposalRevision>> & OptionResolver<RuleProposalRevision> optionalById(string $id)
@@ -36,7 +36,7 @@ use PhpOption\Option;
  * @method static RuleProposalRevisionResolver<LengthAwarePaginator<int, RuleProposalRevision>> & PaginatorResolver<RuleProposalRevision> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecordSelection<RuleProposalRevision, RuleProposalRevisionResolver<RuleProposalRevision> & RecordResolver<RuleProposalRevision>, RuleProposalRevisionResolver<Option<RuleProposalRevision>> & OptionResolver<RuleProposalRevision>, RuleProposalRevisionResolver<Collection<int, RuleProposalRevision>> & CollectionResolver<RuleProposalRevision>, RuleProposalRevisionResolver<LengthAwarePaginator<int, RuleProposalRevision>> & PaginatorResolver<RuleProposalRevision>> replying(ShellRequest $request, int $revision)
  */
-class RuleProposalRevisionResolver extends ModelResolver implements SubjectResolver
+class RuleProposalRevisionResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use RuleProposalRevisionResolverMakers<T>

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Skills\Generated\SkillRefreshRequestResolverMakers;
 use App\Skills\Models\SkillRefreshRequest;
 use App\Support\Eloquent\JournalBuilder;
@@ -25,7 +25,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<SkillRefreshRequest>
+ * @implements TargetResolver<SkillRefreshRequest>
  *
  * @method static SkillRefreshRequestResolver<SkillRefreshRequest> & RecordResolver<SkillRefreshRequest> oneById(string $id)
  * @method static SkillRefreshRequestResolver<Option<SkillRefreshRequest>> & OptionResolver<SkillRefreshRequest> optionalById(string $id)
@@ -33,7 +33,7 @@ use PhpOption\Option;
  * @method static SkillRefreshRequestResolver<LengthAwarePaginator<int, SkillRefreshRequest>> & PaginatorResolver<SkillRefreshRequest> pageById(RecordPage $page, string ...$ids)
  * @method static SkillRefreshRequestResolver<bool> hasPending()
  */
-class SkillRefreshRequestResolver extends ModelResolver implements SubjectResolver
+class SkillRefreshRequestResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use SkillRefreshRequestResolverMakers<T>

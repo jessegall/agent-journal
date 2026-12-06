@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Problems\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -29,7 +29,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ProblemIgnore>
+ * @implements TargetResolver<ProblemIgnore>
  *
  * @method static ProblemIgnoreResolver<ProblemIgnore> & RecordResolver<ProblemIgnore> oneById(string $id)
  * @method static ProblemIgnoreResolver<Option<ProblemIgnore>> & OptionResolver<ProblemIgnore> optionalById(string $id)
@@ -38,7 +38,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<ProblemIgnore, ProblemIgnoreResolver<ProblemIgnore> & RecordResolver<ProblemIgnore>, ProblemIgnoreResolver<Option<ProblemIgnore>> & OptionResolver<ProblemIgnore>, ProblemIgnoreResolver<Collection<int, ProblemIgnore>> & CollectionResolver<ProblemIgnore>, ProblemIgnoreResolver<LengthAwarePaginator<int, ProblemIgnore>> & PaginatorResolver<ProblemIgnore>> forOwnerForProblem(ActorReference $owner, Problem $problem)
  * @method static ProblemIgnoreResolver<bool> isIgnoredBy(Problem $problem, ActorReference $owner)
  */
-class ProblemIgnoreResolver extends ModelResolver implements SubjectResolver
+class ProblemIgnoreResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ProblemIgnoreResolverMakers<T>

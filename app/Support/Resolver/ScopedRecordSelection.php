@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\RecordScope;
 use App\Support\Resolver\Contracts\RefusingScope;
@@ -15,8 +15,8 @@ use Exception;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * A subject's records picked out by a scope, waiting for the answer asked of them: one, optional, many or a page, read
- * under a lock when locked() asked for one. The scope filters the query the subject starts with the model's own scopes.
+ * A target's records picked out by a scope, waiting for the answer asked of them: one, optional, many or a page, read
+ * under a lock when locked() asked for one. The scope filters the query the target starts with the model's own scopes.
  *
  * @template M of Model
  * @template RecordResult
@@ -37,10 +37,10 @@ final readonly class ScopedRecordSelection
     private ReadRestriction $options;
 
     /**
-     * @param  class-string<SubjectResolver<M>>  $subject
+     * @param  class-string<TargetResolver<M>>  $target
      * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
      */
-    public function __construct(private string $subject, callable|RecordScope $scope)
+    public function __construct(private string $target, callable|RecordScope $scope)
     {
         $this->scope = $scope instanceof RecordScope ? $scope : $scope(...);
         $this->options = ReadRestriction::unlocked();
@@ -78,7 +78,7 @@ final readonly class ScopedRecordSelection
     public function refusing(Exception $missing): self
     {
         /**
-         * @var RefusingRecordScope<M> $refusing the scope keeps the subject's model, which stays M
+         * @var RefusingRecordScope<M> $refusing the scope keeps the target's model, which stays M
          */
         $refusing = new RefusingRecordScope($this->scope, $missing);
 
@@ -110,8 +110,8 @@ final readonly class ScopedRecordSelection
      */
     public function one(): mixed
     {
-        // @phpstan-ignore return.type (the subject's own method answers its own resolver type)
-        return $this->subject::oneInScope($this->scope)->carrying($this->options);
+        // @phpstan-ignore return.type (the target's own method answers its own resolver type)
+        return $this->target::oneInScope($this->scope)->carrying($this->options);
     }
 
     /**
@@ -119,8 +119,8 @@ final readonly class ScopedRecordSelection
      */
     public function optional(): mixed
     {
-        // @phpstan-ignore return.type (the subject's own method answers its own resolver type)
-        return $this->subject::optionalInScope($this->scope)->carrying($this->options);
+        // @phpstan-ignore return.type (the target's own method answers its own resolver type)
+        return $this->target::optionalInScope($this->scope)->carrying($this->options);
     }
 
     /**
@@ -133,7 +133,7 @@ final readonly class ScopedRecordSelection
      */
     public function resolveOrThrow(Exception $missing): Model
     {
-        $found = $this->subject::optionalInScope($this->scope)->carrying($this->options)->resolve();
+        $found = $this->target::optionalInScope($this->scope)->carrying($this->options)->resolve();
 
         return $found->getOrThrow($missing);
     }
@@ -143,8 +143,8 @@ final readonly class ScopedRecordSelection
      */
     public function many(): mixed
     {
-        // @phpstan-ignore return.type (the subject's own method answers its own resolver type)
-        return $this->subject::manyInScope($this->scope)->carrying($this->options);
+        // @phpstan-ignore return.type (the target's own method answers its own resolver type)
+        return $this->target::manyInScope($this->scope)->carrying($this->options);
     }
 
     /**
@@ -152,8 +152,8 @@ final readonly class ScopedRecordSelection
      */
     public function page(RecordPage $page): mixed
     {
-        // @phpstan-ignore return.type (the subject's own method answers its own resolver type)
-        return $this->subject::pageInScope($page, $this->scope)->carrying($this->options);
+        // @phpstan-ignore return.type (the target's own method answers its own resolver type)
+        return $this->target::pageInScope($page, $this->scope)->carrying($this->options);
     }
 
     /**

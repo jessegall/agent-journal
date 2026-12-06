@@ -8,7 +8,7 @@ use App\Agents\Models\AgentFocus;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Agents\AgentFocusResolver;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<AgentFocus>
+ * @phpstan-require-implements TargetResolver<AgentFocus>
  *
  * @phpstan-type AgentFocusRecordResult AgentFocusResolver<AgentFocus>&RecordResolver<AgentFocus>
  * @phpstan-type AgentFocusOptionResult AgentFocusResolver<Option<AgentFocus>>&OptionResolver<AgentFocus>
@@ -145,7 +145,7 @@ trait AgentFocusResolverMakers
     }
 
     /**
-     * A resolver of AgentFocus records that reads them with the closure, given the subject's query.
+     * A resolver of AgentFocus records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<AgentFocus>): mixed  $read
      */

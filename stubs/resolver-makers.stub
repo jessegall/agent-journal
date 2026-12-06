@@ -10,7 +10,7 @@ use {{ modelClass }};
 use {{ namespace }}\{{ model }}Resolver;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<{{ model }}>
+ * @phpstan-require-implements TargetResolver<{{ model }}>
  *
  * @phpstan-type {{ model }}RecordResult {{ model }}Resolver<{{ model }}>&RecordResolver<{{ model }}>
  * @phpstan-type {{ model }}OptionResult {{ model }}Resolver<Option<{{ model }}>>&OptionResolver<{{ model }}>
@@ -146,7 +146,7 @@ trait {{ model }}ResolverMakers
     }
 
     /**
-     * A resolver of {{ model }} records that reads them with the closure, given the subject's query.
+     * A resolver of {{ model }} records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<{{ model }}>): mixed  $read
      */

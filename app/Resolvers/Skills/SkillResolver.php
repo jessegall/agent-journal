@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Skills\Generated\SkillResolverMakers;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\Skill;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<Skill>
+ * @implements TargetResolver<Skill>
  *
  * @method static SkillResolver<Skill> & RecordResolver<Skill> oneById(string $id)
  * @method static SkillResolver<Option<Skill>> & OptionResolver<Skill> optionalById(string $id)
@@ -37,7 +37,7 @@ use PhpOption\Option;
  * @method static SkillResolver<bool> isKeyTaken(SkillKey $key)
  * @method static ScopedRecordSelection<Skill, SkillResolver<Skill> & RecordResolver<Skill>, SkillResolver<Option<Skill>> & OptionResolver<Skill>, SkillResolver<Collection<int, Skill>> & CollectionResolver<Skill>, SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill>> numbered(int $number)
  */
-class SkillResolver extends ModelResolver implements SubjectResolver
+class SkillResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use SkillResolverMakers<T>

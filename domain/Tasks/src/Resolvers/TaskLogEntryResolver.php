@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Resolvers;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<TaskLogEntry>
+ * @implements TargetResolver<TaskLogEntry>
  *
  * @method static TaskLogEntryResolver<TaskLogEntry> & RecordResolver<TaskLogEntry> oneById(string $id)
  * @method static TaskLogEntryResolver<Option<TaskLogEntry>> & OptionResolver<TaskLogEntry> optionalById(string $id)
@@ -39,7 +39,7 @@ use PhpOption\Option;
  * @method static TaskLogEntryResolver<int> nextSequenceFor(Task $task)
  * @method static ScopedRecordSelection<TaskLogEntry, TaskLogEntryResolver<TaskLogEntry> & RecordResolver<TaskLogEntry>, TaskLogEntryResolver<Option<TaskLogEntry>> & OptionResolver<TaskLogEntry>, TaskLogEntryResolver<Collection<int, TaskLogEntry>> & CollectionResolver<TaskLogEntry>, TaskLogEntryResolver<LengthAwarePaginator<int, TaskLogEntry>> & PaginatorResolver<TaskLogEntry>> forTaskWithId(string $taskId, string $entryId)
  */
-class TaskLogEntryResolver extends ModelResolver implements SubjectResolver
+class TaskLogEntryResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use TaskLogEntryResolverMakers<T>

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Setups;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Setups\Generated\SetupRunResolverMakers;
 use App\Setups\Models\SetupRun;
 use App\Support\Eloquent\JournalBuilder;
@@ -26,7 +26,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<SetupRun>
+ * @implements TargetResolver<SetupRun>
  *
  * @method static SetupRunResolver<SetupRun> & RecordResolver<SetupRun> oneById(string $id)
  * @method static SetupRunResolver<Option<SetupRun>> & OptionResolver<SetupRun> optionalById(string $id)
@@ -36,7 +36,7 @@ use PhpOption\Option;
  * @method static SetupRunResolver<list<string>> setupKeysForOwner()
  * @method static SetupRunResolver<list<string>> openRunIdsForOwner()
  */
-class SetupRunResolver extends ModelResolver implements SubjectResolver
+class SetupRunResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use SetupRunResolverMakers<T>

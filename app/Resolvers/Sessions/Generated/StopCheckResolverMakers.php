@@ -6,7 +6,7 @@ namespace App\Resolvers\Sessions\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Sessions\StopCheckResolver;
 use App\Sessions\Models\StopCheck;
 use App\Support\Eloquent\JournalBuilder;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<StopCheck>
+ * @phpstan-require-implements TargetResolver<StopCheck>
  *
  * @phpstan-type StopCheckRecordResult StopCheckResolver<StopCheck>&RecordResolver<StopCheck>
  * @phpstan-type StopCheckOptionResult StopCheckResolver<Option<StopCheck>>&OptionResolver<StopCheck>
@@ -145,7 +145,7 @@ trait StopCheckResolverMakers
     }
 
     /**
-     * A resolver of StopCheck records that reads them with the closure, given the subject's query.
+     * A resolver of StopCheck records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<StopCheck>): mixed  $read
      */

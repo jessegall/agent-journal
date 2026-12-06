@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<DocumentClose>
+ * @implements TargetResolver<DocumentClose>
  *
  * @method static DocumentCloseResolver<DocumentClose> & RecordResolver<DocumentClose> oneById(string $id)
  * @method static DocumentCloseResolver<Option<DocumentClose>> & OptionResolver<DocumentClose> optionalById(string $id)
@@ -36,7 +36,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<DocumentClose, DocumentCloseResolver<DocumentClose> & RecordResolver<DocumentClose>, DocumentCloseResolver<Option<DocumentClose>> & OptionResolver<DocumentClose>, DocumentCloseResolver<Collection<int, DocumentClose>> & CollectionResolver<DocumentClose>, DocumentCloseResolver<LengthAwarePaginator<int, DocumentClose>> & PaginatorResolver<DocumentClose>> lastClosedFirstFor(string $documentId)
  * @method static ScopedRecordSelection<DocumentClose, DocumentCloseResolver<DocumentClose> & RecordResolver<DocumentClose>, DocumentCloseResolver<Option<DocumentClose>> & OptionResolver<DocumentClose>, DocumentCloseResolver<Collection<int, DocumentClose>> & CollectionResolver<DocumentClose>, DocumentCloseResolver<LengthAwarePaginator<int, DocumentClose>> & PaginatorResolver<DocumentClose>> withToken(string $documentId, string $token)
  */
-class DocumentCloseResolver extends ModelResolver implements SubjectResolver
+class DocumentCloseResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use DocumentCloseResolverMakers<T>

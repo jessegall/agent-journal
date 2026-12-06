@@ -8,7 +8,7 @@ use App\Accounts\Models\Account;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<Account>
+ * @phpstan-require-implements TargetResolver<Account>
  *
  * @phpstan-type AccountRecordResult AccountResolver<Account>&RecordResolver<Account>
  * @phpstan-type AccountOptionResult AccountResolver<Option<Account>>&OptionResolver<Account>
@@ -145,7 +145,7 @@ trait AccountResolverMakers
     }
 
     /**
-     * A resolver of Account records that reads them with the closure, given the subject's query.
+     * A resolver of Account records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<Account>): mixed  $read
      */

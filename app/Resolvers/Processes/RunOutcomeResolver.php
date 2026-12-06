@@ -7,7 +7,7 @@ namespace App\Resolvers\Processes;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\RunOutcome;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Processes\Generated\RunOutcomeResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -30,7 +30,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<RunOutcome>
+ * @implements TargetResolver<RunOutcome>
  *
  * @method static RunOutcomeResolver<RunOutcome> & RecordResolver<RunOutcome> oneById(string $id)
  * @method static RunOutcomeResolver<Option<RunOutcome>> & OptionResolver<RunOutcome> optionalById(string $id)
@@ -41,7 +41,7 @@ use PhpOption\Option;
  * @method static RunOutcomeResolver<int> versionFor(string $runId)
  * @method static RunOutcomeResolver<CarbonImmutable|null> newestNumberedForActor(string $actorId)
  */
-class RunOutcomeResolver extends ModelResolver implements SubjectResolver
+class RunOutcomeResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use RunOutcomeResolverMakers<T>

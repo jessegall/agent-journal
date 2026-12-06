@@ -6,7 +6,7 @@ namespace App\Resolvers\Notifications;
 
 use App\Notifications\Models\NotificationOccurrence;
 use App\Notifications\Models\NotificationReceipt;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Notifications\Generated\NotificationReceiptResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -30,7 +30,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<NotificationReceipt>
+ * @implements TargetResolver<NotificationReceipt>
  *
  * @method static NotificationReceiptResolver<NotificationReceipt> & RecordResolver<NotificationReceipt> oneById(string $id)
  * @method static NotificationReceiptResolver<Option<NotificationReceipt>> & OptionResolver<NotificationReceipt> optionalById(string $id)
@@ -44,7 +44,7 @@ use PhpOption\Option;
  * @method static NotificationReceiptResolver<list<NotificationReceipt>> visibleWithTargetIn(string $scopeId, string $targetKey, Builder<*> $ids, int $limit)
  * @method static NotificationReceiptResolver<array<string, NotificationReceipt>> amongWithOccurrences(list<string> $ids)
  */
-class NotificationReceiptResolver extends ModelResolver implements SubjectResolver
+class NotificationReceiptResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use NotificationReceiptResolverMakers<T>

@@ -19,8 +19,8 @@ use Tests\TestCase;
 use Throwable;
 
 /**
- * How a subject resolver reads by id, by page, under a lock and for existence: each id once in key order, a missing id
- * refused in lower case, a page counting every id, a locked read locking, existence reading no record, a bare subject
+ * How a target resolver reads by id, by page, under a lock and for existence: each id once in key order, a missing id
+ * refused in lower case, a page counting every id, a locked read locking, existence reading no record, a bare target
  * reading nothing.
  */
 #[TestsMachinery(ModelResolver::class)]
@@ -105,7 +105,7 @@ final class ModelResolverTest extends TestCase
         $this->assertThrows(fn () => UserResolver::enabledIds(1)->exists(), RecordSelectionRefused::class);
     }
 
-    public function test_a_bare_subject_made_for_its_scopes_reads_nothing_and_is_refused(): void
+    public function test_a_bare_target_made_for_its_scopes_reads_nothing_and_is_refused(): void
     {
         $this->assertThrows(fn () => new UserResolver()->resolve(), RecordSelectionRefused::class);
     }

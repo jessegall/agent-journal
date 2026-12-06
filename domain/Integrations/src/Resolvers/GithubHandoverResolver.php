@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Resolvers;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<GithubHandover>
+ * @implements TargetResolver<GithubHandover>
  *
  * @method static GithubHandoverResolver<GithubHandover> & RecordResolver<GithubHandover> oneById(string $id)
  * @method static GithubHandoverResolver<Option<GithubHandover>> & OptionResolver<GithubHandover> optionalById(string $id)
@@ -36,7 +36,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<GithubHandover, GithubHandoverResolver<GithubHandover> & RecordResolver<GithubHandover>, GithubHandoverResolver<Option<GithubHandover>> & OptionResolver<GithubHandover>, GithubHandoverResolver<Collection<int, GithubHandover>> & CollectionResolver<GithubHandover>, GithubHandoverResolver<LengthAwarePaginator<int, GithubHandover>> & PaginatorResolver<GithubHandover>> waitingOn(string $codeDigest)
  * @method static GithubHandoverResolver<bool> isWaitingFor(string $codeDigest)
  */
-class GithubHandoverResolver extends ModelResolver implements SubjectResolver
+class GithubHandoverResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use GithubHandoverResolverMakers<T>

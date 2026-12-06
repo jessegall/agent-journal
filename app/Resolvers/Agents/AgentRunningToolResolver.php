@@ -6,7 +6,7 @@ namespace App\Resolvers\Agents;
 
 use App\Agents\Models\AgentRunningTool;
 use App\Resolvers\Agents\Generated\AgentRunningToolResolverMakers;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<AgentRunningTool>
+ * @implements TargetResolver<AgentRunningTool>
  *
  * @method static AgentRunningToolResolver<AgentRunningTool> & RecordResolver<AgentRunningTool> oneById(string $id)
  * @method static AgentRunningToolResolver<Option<AgentRunningTool>> & OptionResolver<AgentRunningTool> optionalById(string $id)
@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static AgentRunningToolResolver<LengthAwarePaginator<int, AgentRunningTool>> & PaginatorResolver<AgentRunningTool> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecordSelection<AgentRunningTool, AgentRunningToolResolver<AgentRunningTool> & RecordResolver<AgentRunningTool>, AgentRunningToolResolver<Option<AgentRunningTool>> & OptionResolver<AgentRunningTool>, AgentRunningToolResolver<Collection<int, AgentRunningTool>> & CollectionResolver<AgentRunningTool>, AgentRunningToolResolver<LengthAwarePaginator<int, AgentRunningTool>> & PaginatorResolver<AgentRunningTool>> shownFor(string $agentId)
  */
-class AgentRunningToolResolver extends ModelResolver implements SubjectResolver
+class AgentRunningToolResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use AgentRunningToolResolverMakers<T>

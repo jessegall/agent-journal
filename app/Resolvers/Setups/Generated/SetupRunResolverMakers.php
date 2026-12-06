@@ -6,7 +6,7 @@ namespace App\Resolvers\Setups\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Setups\SetupRunResolver;
 use App\Setups\Models\SetupRun;
 use App\Support\Eloquent\JournalBuilder;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<SetupRun>
+ * @phpstan-require-implements TargetResolver<SetupRun>
  *
  * @phpstan-type SetupRunRecordResult SetupRunResolver<SetupRun>&RecordResolver<SetupRun>
  * @phpstan-type SetupRunOptionResult SetupRunResolver<Option<SetupRun>>&OptionResolver<SetupRun>
@@ -145,7 +145,7 @@ trait SetupRunResolverMakers
     }
 
     /**
-     * A resolver of SetupRun records that reads them with the closure, given the subject's query.
+     * A resolver of SetupRun records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<SetupRun>): mixed  $read
      */

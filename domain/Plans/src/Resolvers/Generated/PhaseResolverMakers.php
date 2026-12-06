@@ -6,7 +6,7 @@ namespace Domain\Plans\Resolvers\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<Phase>
+ * @phpstan-require-implements TargetResolver<Phase>
  *
  * @phpstan-type PhaseRecordResult PhaseResolver<Phase>&RecordResolver<Phase>
  * @phpstan-type PhaseOptionResult PhaseResolver<Option<Phase>>&OptionResolver<Phase>
@@ -145,7 +145,7 @@ trait PhaseResolverMakers
     }
 
     /**
-     * A resolver of Phase records that reads them with the closure, given the subject's query.
+     * A resolver of Phase records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<Phase>): mixed  $read
      */

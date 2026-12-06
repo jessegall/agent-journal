@@ -7,7 +7,7 @@ namespace App\Resolvers\Agents;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
 use App\Resolvers\Agents\Generated\AgentRestartResolverMakers;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<AgentRestart>
+ * @implements TargetResolver<AgentRestart>
  *
  * @method static AgentRestartResolver<AgentRestart> & RecordResolver<AgentRestart> oneById(string $id)
  * @method static AgentRestartResolver<Option<AgentRestart>> & OptionResolver<AgentRestart> optionalById(string $id)
@@ -39,7 +39,7 @@ use PhpOption\Option;
  * @method static AgentRestartResolver<array<string, AgentRestart>> openForAgents(list<string> $ids)
  * @method static AgentRestartResolver<bool> isKilledTurn(string $turnId)
  */
-class AgentRestartResolver extends ModelResolver implements SubjectResolver
+class AgentRestartResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use AgentRestartResolverMakers<T>

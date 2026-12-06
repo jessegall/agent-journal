@@ -6,7 +6,7 @@ namespace App\Resolvers\Projects;
 
 use App\Agents\Models\Agent;
 use App\Projects\Models\ProjectWorktree;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Projects\Generated\ProjectWorktreeResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ProjectWorktree>
+ * @implements TargetResolver<ProjectWorktree>
  *
  * @method static ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree> oneById(string $id)
  * @method static ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree> optionalById(string $id)
@@ -40,7 +40,7 @@ use PhpOption\Option;
  * @method static ProjectWorktreeResolver<bool> hasRetainedIn(string $projectId)
  * @method static ProjectWorktreeResolver<list<ProjectWorktree>> pendingRemovals()
  */
-class ProjectWorktreeResolver extends ModelResolver implements SubjectResolver
+class ProjectWorktreeResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ProjectWorktreeResolverMakers<T>

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Resolvers;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<PhaseCheck>
+ * @implements TargetResolver<PhaseCheck>
  *
  * @method static PhaseCheckResolver<PhaseCheck> & RecordResolver<PhaseCheck> oneById(string $id)
  * @method static PhaseCheckResolver<Option<PhaseCheck>> & OptionResolver<PhaseCheck> optionalById(string $id)
@@ -36,7 +36,7 @@ use PhpOption\Option;
  * @method static PhaseCheckResolver<LengthAwarePaginator<int, PhaseCheck>> & PaginatorResolver<PhaseCheck> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecordSelection<PhaseCheck, PhaseCheckResolver<PhaseCheck> & RecordResolver<PhaseCheck>, PhaseCheckResolver<Option<PhaseCheck>> & OptionResolver<PhaseCheck>, PhaseCheckResolver<Collection<int, PhaseCheck>> & CollectionResolver<PhaseCheck>, PhaseCheckResolver<LengthAwarePaginator<int, PhaseCheck>> & PaginatorResolver<PhaseCheck>> forReceipt(Phase $phase, string $receiptId)
  */
-class PhaseCheckResolver extends ModelResolver implements SubjectResolver
+class PhaseCheckResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use PhaseCheckResolverMakers<T>

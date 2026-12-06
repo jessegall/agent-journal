@@ -7,7 +7,7 @@ namespace App\Resolvers\Processes\Generated;
 use App\Processes\Models\ReaderRevision;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Processes\ReaderRevisionResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<ReaderRevision>
+ * @phpstan-require-implements TargetResolver<ReaderRevision>
  *
  * @phpstan-type ReaderRevisionRecordResult ReaderRevisionResolver<ReaderRevision>&RecordResolver<ReaderRevision>
  * @phpstan-type ReaderRevisionOptionResult ReaderRevisionResolver<Option<ReaderRevision>>&OptionResolver<ReaderRevision>
@@ -145,7 +145,7 @@ trait ReaderRevisionResolverMakers
     }
 
     /**
-     * A resolver of ReaderRevision records that reads them with the closure, given the subject's query.
+     * A resolver of ReaderRevision records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<ReaderRevision>): mixed  $read
      */

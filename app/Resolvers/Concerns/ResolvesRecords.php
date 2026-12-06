@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Concerns;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -19,7 +19,7 @@ use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
- * Every default method of a subject at once: one, optional, many and page, each by id and in a scope.
+ * Every default method of a target at once: one, optional, many and page, each by id and in a scope.
  *
  * @template M of Model
  * @template RecordResult of ModelResolver<M>&RecordResolver<M>
@@ -27,7 +27,7 @@ use PhpOption\Option;
  * @template CollectionResult of ModelResolver<Collection<int, M>>&CollectionResolver<M>
  * @template PaginatorResult of ModelResolver<LengthAwarePaginator<int, M>>&PaginatorResolver<M>
  *
- * @phpstan-require-implements SubjectResolver<M>
+ * @phpstan-require-implements TargetResolver<M>
  *
  * @phpstan-require-extends ModelResolver
  */
@@ -74,7 +74,7 @@ trait ResolvesRecords
     use ResolvesPageInScope;
 
     /**
-     * This subject's records picked out by a scope, such as fn (JournalBuilder $query) => $query->byName($name) or a
+     * This target's records picked out by a scope, such as fn (JournalBuilder $query) => $query->byName($name) or a
      * RecordScope; the answer comes from one(), optional(), many() or page(), each after locked() when the read must lock.
      *
      * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
@@ -86,7 +86,7 @@ trait ResolvesRecords
     }
 
     /**
-     * This subject's record with this id, as scoped records refused as missing by that id; the answer comes from one(), optional() or many(), each
+     * This target's record with this id, as scoped records refused as missing by that id; the answer comes from one(), optional() or many(), each
      * after locked() when the read must lock.
      *
      * @return ScopedRecordSelection<M, RecordResult, OptionResult, CollectionResult, PaginatorResult>

@@ -8,7 +8,7 @@ use App\Agents\Models\EngineFrameTime;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Agents\EngineFrameTimeResolver;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<EngineFrameTime>
+ * @phpstan-require-implements TargetResolver<EngineFrameTime>
  *
  * @phpstan-type EngineFrameTimeRecordResult EngineFrameTimeResolver<EngineFrameTime>&RecordResolver<EngineFrameTime>
  * @phpstan-type EngineFrameTimeOptionResult EngineFrameTimeResolver<Option<EngineFrameTime>>&OptionResolver<EngineFrameTime>
@@ -145,7 +145,7 @@ trait EngineFrameTimeResolverMakers
     }
 
     /**
-     * A resolver of EngineFrameTime records that reads them with the closure, given the subject's query.
+     * A resolver of EngineFrameTime records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<EngineFrameTime>): mixed  $read
      */

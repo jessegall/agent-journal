@@ -6,7 +6,7 @@ namespace Domain\Tasks\Resolvers\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<TaskCheck>
+ * @phpstan-require-implements TargetResolver<TaskCheck>
  *
  * @phpstan-type TaskCheckRecordResult TaskCheckResolver<TaskCheck>&RecordResolver<TaskCheck>
  * @phpstan-type TaskCheckOptionResult TaskCheckResolver<Option<TaskCheck>>&OptionResolver<TaskCheck>
@@ -145,7 +145,7 @@ trait TaskCheckResolverMakers
     }
 
     /**
-     * A resolver of TaskCheck records that reads them with the closure, given the subject's query.
+     * A resolver of TaskCheck records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<TaskCheck>): mixed  $read
      */

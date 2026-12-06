@@ -7,7 +7,7 @@ namespace App\Resolvers\Agents;
 use App\Actors\ActorReference;
 use App\Agents\Models\PendingAgentMessage;
 use App\Resolvers\Agents\Generated\PendingAgentMessageResolverMakers;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<PendingAgentMessage>
+ * @implements TargetResolver<PendingAgentMessage>
  *
  * @method static PendingAgentMessageResolver<PendingAgentMessage> & RecordResolver<PendingAgentMessage> oneById(string $id)
  * @method static PendingAgentMessageResolver<Option<PendingAgentMessage>> & OptionResolver<PendingAgentMessage> optionalById(string $id)
@@ -37,7 +37,7 @@ use PhpOption\Option;
  * @method static PendingAgentMessageResolver<list<PendingAgentMessage>> waitingFor(ActorReference $agent)
  * @method static PendingAgentMessageResolver<PendingAgentMessage|null> forReceipt(string $receiptKey)
  */
-class PendingAgentMessageResolver extends ModelResolver implements SubjectResolver
+class PendingAgentMessageResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use PendingAgentMessageResolverMakers<T>

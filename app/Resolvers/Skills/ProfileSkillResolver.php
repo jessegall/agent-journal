@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Skills;
 
 use App\Profiles\Models\Profile;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Skills\Generated\ProfileSkillResolverMakers;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
@@ -29,7 +29,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ProfileSkill>
+ * @implements TargetResolver<ProfileSkill>
  *
  * @method static ProfileSkillResolver<ProfileSkill> & RecordResolver<ProfileSkill> oneById(string $id)
  * @method static ProfileSkillResolver<Option<ProfileSkill>> & OptionResolver<ProfileSkill> optionalById(string $id)
@@ -40,7 +40,7 @@ use PhpOption\Option;
  * @method static ProfileSkillResolver<array<string, SkillAccess>> accessesTo(SkillKey $key)
  * @method static ProfileSkillResolver<array<string, int>> noAccessCounts()
  */
-class ProfileSkillResolver extends ModelResolver implements SubjectResolver
+class ProfileSkillResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ProfileSkillResolverMakers<T>

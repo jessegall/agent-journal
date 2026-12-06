@@ -6,7 +6,7 @@ namespace Domain\Tasks\Resolvers\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<TaskStartWait>
+ * @phpstan-require-implements TargetResolver<TaskStartWait>
  *
  * @phpstan-type TaskStartWaitRecordResult TaskStartWaitResolver<TaskStartWait>&RecordResolver<TaskStartWait>
  * @phpstan-type TaskStartWaitOptionResult TaskStartWaitResolver<Option<TaskStartWait>>&OptionResolver<TaskStartWait>
@@ -145,7 +145,7 @@ trait TaskStartWaitResolverMakers
     }
 
     /**
-     * A resolver of TaskStartWait records that reads them with the closure, given the subject's query.
+     * A resolver of TaskStartWait records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<TaskStartWait>): mixed  $read
      */

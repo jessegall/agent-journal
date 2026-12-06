@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Scoped;
@@ -24,26 +24,26 @@ final readonly class ClassScopeDeclaration
     public function __construct(private array $declarations) {}
 
     /**
-     * What the reader of the parameter carries: its scopes, checked against the subject, and its lock.
+     * What the reader of the parameter carries: its scopes, checked against the target, and its lock.
      *
-     * @param  class-string<SubjectResolver<Model>>  $subject
+     * @param  class-string<TargetResolver<Model>>  $target
      */
-    public function optionsFor(ReflectedParameter $parameter, string $subject, ResolverContext $context): ReadRestriction
+    public function optionsFor(ReflectedParameter $parameter, string $target, ResolverContext $context): ReadRestriction
     {
         $locked = $parameter->attributes(Locked::class)->first();
         $options = $locked->map(self::lockedAs(...))->getOrElse(ReadRestriction::unlocked());
-        $scopes = ScopeCatalogue::checked($subject, $this->scopesFor($parameter, $subject));
+        $scopes = ScopeCatalogue::checked($target, $this->scopesFor($parameter, $target));
 
         return $options->withScopes($scopes, $context);
     }
 
     /**
-     * The parameter's own scopes when it declares them, else every scope the class declares for the subject's model.
+     * The parameter's own scopes when it declares them, else every scope the class declares for the target's model.
      *
-     * @param  class-string<SubjectResolver<Model>>  $subject
+     * @param  class-string<TargetResolver<Model>>  $target
      * @return list<Scope | class-string<Scope>>
      */
-    public function scopesFor(ReflectedParameter $parameter, string $subject): array
+    public function scopesFor(ReflectedParameter $parameter, string $target): array
     {
         $parameterScopes = $parameter->attributes(Scoped::class)->first();
 
@@ -54,7 +54,7 @@ final readonly class ClassScopeDeclaration
         $scopes = [];
 
         foreach ($this->declarations as $declaration) {
-            if ($declaration->model()->getOrElse('') === $subject::modelClass()) {
+            if ($declaration->model()->getOrElse('') === $target::modelClass()) {
                 array_push($scopes, ...$declaration->scopes());
             }
         }

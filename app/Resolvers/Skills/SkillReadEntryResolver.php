@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Skills;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Skills\Generated\SkillReadEntryResolverMakers;
 use App\Skills\Models\SkillReadEntry;
 use App\Support\Data\RecordIdentity;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<SkillReadEntry>
+ * @implements TargetResolver<SkillReadEntry>
  *
  * @method static SkillReadEntryResolver<SkillReadEntry> & RecordResolver<SkillReadEntry> oneById(string $id)
  * @method static SkillReadEntryResolver<Option<SkillReadEntry>> & OptionResolver<SkillReadEntry> optionalById(string $id)
@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static SkillReadEntryResolver<LengthAwarePaginator<int, SkillReadEntry>> & PaginatorResolver<SkillReadEntry> pageById(RecordPage $page, string ...$ids)
  * @method static SkillReadEntryResolver<bool> isOwnedByRecipient(RecordIdentity $entry, ActorReference $recipient)
  */
-class SkillReadEntryResolver extends ModelResolver implements SubjectResolver
+class SkillReadEntryResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use SkillReadEntryResolverMakers<T>

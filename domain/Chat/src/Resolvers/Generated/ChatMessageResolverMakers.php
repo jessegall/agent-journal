@@ -6,7 +6,7 @@ namespace Domain\Chat\Resolvers\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<ChatMessage>
+ * @phpstan-require-implements TargetResolver<ChatMessage>
  *
  * @phpstan-type ChatMessageRecordResult ChatMessageResolver<ChatMessage>&RecordResolver<ChatMessage>
  * @phpstan-type ChatMessageOptionResult ChatMessageResolver<Option<ChatMessage>>&OptionResolver<ChatMessage>
@@ -145,7 +145,7 @@ trait ChatMessageResolverMakers
     }
 
     /**
-     * A resolver of ChatMessage records that reads them with the closure, given the subject's query.
+     * A resolver of ChatMessage records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<ChatMessage>): mixed  $read
      */

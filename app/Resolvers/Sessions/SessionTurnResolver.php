@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sessions;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Sessions\Generated\SessionTurnResolverMakers;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Eloquent\JournalBuilder;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<SessionTurn>
+ * @implements TargetResolver<SessionTurn>
  *
  * @method static SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn> oneById(string $id)
  * @method static SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn> optionalById(string $id)
@@ -43,7 +43,7 @@ use PhpOption\Option;
  * @method static SessionTurnResolver<list<string>> admittedLiveSessionIds()
  * @method static SessionTurnResolver<int> countCreatedSince(CarbonImmutable $since)
  */
-class SessionTurnResolver extends ModelResolver implements SubjectResolver
+class SessionTurnResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use SessionTurnResolverMakers<T>

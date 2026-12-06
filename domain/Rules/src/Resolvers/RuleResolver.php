@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Resolvers;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -30,7 +30,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<Rule>
+ * @implements TargetResolver<Rule>
  *
  * @method static RuleResolver<Rule> & RecordResolver<Rule> oneById(string $id)
  * @method static RuleResolver<Option<Rule>> & OptionResolver<Rule> optionalById(string $id)
@@ -45,7 +45,7 @@ use PhpOption\Option;
  * @method static RuleResolver<bool> isAnyAwaitingReview()
  * @method static RuleResolver<int> countActive()
  */
-class RuleResolver extends ModelResolver implements SubjectResolver
+class RuleResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use RuleResolverMakers<T>

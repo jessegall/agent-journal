@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Resolvers;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
@@ -27,14 +27,14 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<Sequence>
+ * @implements TargetResolver<Sequence>
  *
  * @method static SequenceResolver<Sequence> & RecordResolver<Sequence> oneById(string $id)
  * @method static SequenceResolver<Option<Sequence>> & OptionResolver<Sequence> optionalById(string $id)
  * @method static SequenceResolver<Collection<int, Sequence>> & CollectionResolver<Sequence> manyById(string ...$ids)
  * @method static SequenceResolver<LengthAwarePaginator<int, Sequence>> & PaginatorResolver<Sequence> pageById(RecordPage $page, string ...$ids)
  */
-class SequenceResolver extends ModelResolver implements SubjectResolver
+class SequenceResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use SequenceResolverMakers<T>

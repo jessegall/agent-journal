@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Records;
 
 use App\Records\Models\PendingFactDelivery;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Records\Generated\PendingFactDeliveryResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<PendingFactDelivery>
+ * @implements TargetResolver<PendingFactDelivery>
  *
  * @method static PendingFactDeliveryResolver<PendingFactDelivery> & RecordResolver<PendingFactDelivery> oneById(string $id)
  * @method static PendingFactDeliveryResolver<Option<PendingFactDelivery>> & OptionResolver<PendingFactDelivery> optionalById(string $id)
@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static PendingFactDeliveryResolver<LengthAwarePaginator<int, PendingFactDelivery>> & PaginatorResolver<PendingFactDelivery> pageById(RecordPage $page, string ...$ids)
  * @method static PendingFactDeliveryResolver<list<PendingFactDelivery>> due(list<string>|null $ids, int $limit)
  */
-class PendingFactDeliveryResolver extends ModelResolver implements SubjectResolver
+class PendingFactDeliveryResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use PendingFactDeliveryResolverMakers<T>

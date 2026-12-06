@@ -7,7 +7,7 @@ namespace App\Resolvers\Profiles\Generated;
 use App\Profiles\Models\ProfileDraft;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<ProfileDraft>
+ * @phpstan-require-implements TargetResolver<ProfileDraft>
  *
  * @phpstan-type ProfileDraftRecordResult ProfileDraftResolver<ProfileDraft>&RecordResolver<ProfileDraft>
  * @phpstan-type ProfileDraftOptionResult ProfileDraftResolver<Option<ProfileDraft>>&OptionResolver<ProfileDraft>
@@ -145,7 +145,7 @@ trait ProfileDraftResolverMakers
     }
 
     /**
-     * A resolver of ProfileDraft records that reads them with the closure, given the subject's query.
+     * A resolver of ProfileDraft records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<ProfileDraft>): mixed  $read
      */

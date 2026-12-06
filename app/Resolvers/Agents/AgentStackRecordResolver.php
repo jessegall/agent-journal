@@ -7,7 +7,7 @@ namespace App\Resolvers\Agents;
 use App\Agents\Exceptions\StackMissing;
 use App\Agents\Models\AgentStackRecord;
 use App\Resolvers\Agents\Generated\AgentStackRecordResolverMakers;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\States\Data\StackTarget;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Some;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<AgentStackRecord>
+ * @implements TargetResolver<AgentStackRecord>
  *
  * @method static AgentStackRecordResolver<AgentStackRecord> & RecordResolver<AgentStackRecord> oneById(string $id)
  * @method static AgentStackRecordResolver<Option<AgentStackRecord>> & OptionResolver<AgentStackRecord> optionalById(string $id)
@@ -48,7 +48,7 @@ use PhpOption\Some;
  * @method static ScopedRecordSelection<AgentStackRecord, AgentStackRecordResolver<AgentStackRecord> & RecordResolver<AgentStackRecord>, AgentStackRecordResolver<Option<AgentStackRecord>> & OptionResolver<AgentStackRecord>, AgentStackRecordResolver<Collection<int, AgentStackRecord>> & CollectionResolver<AgentStackRecord>, AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> & PaginatorResolver<AgentStackRecord>> authorizedFor(StackTarget $target)
  * @method static ScopedRecordSelection<AgentStackRecord, AgentStackRecordResolver<AgentStackRecord> & RecordResolver<AgentStackRecord>, AgentStackRecordResolver<Option<AgentStackRecord>> & OptionResolver<AgentStackRecord>, AgentStackRecordResolver<Collection<int, AgentStackRecord>> & CollectionResolver<AgentStackRecord>, AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> & PaginatorResolver<AgentStackRecord>> tickingOpenFrom(string $stackId, int $limit)
  */
-class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
+class AgentStackRecordResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use AgentStackRecordResolverMakers<T>

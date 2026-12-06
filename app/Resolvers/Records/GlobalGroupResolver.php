@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Records;
 
 use App\Records\Models\GlobalGroup;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Records\Generated\GlobalGroupResolverMakers;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -25,14 +25,14 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<GlobalGroup>
+ * @implements TargetResolver<GlobalGroup>
  *
  * @method static GlobalGroupResolver<GlobalGroup> & RecordResolver<GlobalGroup> oneById(string $id)
  * @method static GlobalGroupResolver<Option<GlobalGroup>> & OptionResolver<GlobalGroup> optionalById(string $id)
  * @method static GlobalGroupResolver<Collection<int, GlobalGroup>> & CollectionResolver<GlobalGroup> manyById(string ...$ids)
  * @method static GlobalGroupResolver<LengthAwarePaginator<int, GlobalGroup>> & PaginatorResolver<GlobalGroup> pageById(RecordPage $page, string ...$ids)
  */
-class GlobalGroupResolver extends ModelResolver implements SubjectResolver
+class GlobalGroupResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use GlobalGroupResolverMakers<T>

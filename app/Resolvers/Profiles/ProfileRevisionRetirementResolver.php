@@ -6,7 +6,7 @@ namespace App\Resolvers\Profiles;
 
 use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Profiles\ProfileKey;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Profiles\Generated\ProfileRevisionRetirementResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ProfileRevisionRetirement>
+ * @implements TargetResolver<ProfileRevisionRetirement>
  *
  * @method static ProfileRevisionRetirementResolver<ProfileRevisionRetirement> & RecordResolver<ProfileRevisionRetirement> oneById(string $id)
  * @method static ProfileRevisionRetirementResolver<Option<ProfileRevisionRetirement>> & OptionResolver<ProfileRevisionRetirement> optionalById(string $id)
@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static ProfileRevisionRetirementResolver<LengthAwarePaginator<int, ProfileRevisionRetirement>> & PaginatorResolver<ProfileRevisionRetirement> pageById(RecordPage $page, string ...$ids)
  * @method static ProfileRevisionRetirementResolver<bool> isRetired(ProfileKey $key, int $revision)
  */
-class ProfileRevisionRetirementResolver extends ModelResolver implements SubjectResolver
+class ProfileRevisionRetirementResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ProfileRevisionRetirementResolverMakers<T>

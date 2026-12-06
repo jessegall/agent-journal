@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Processes;
 
 use App\Processes\Models\ProcessOutput;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Processes\Generated\ProcessOutputResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ProcessOutput>
+ * @implements TargetResolver<ProcessOutput>
  *
  * @method static ProcessOutputResolver<ProcessOutput> & RecordResolver<ProcessOutput> oneById(string $id)
  * @method static ProcessOutputResolver<Option<ProcessOutput>> & OptionResolver<ProcessOutput> optionalById(string $id)
@@ -37,7 +37,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<ProcessOutput, ProcessOutputResolver<ProcessOutput> & RecordResolver<ProcessOutput>, ProcessOutputResolver<Option<ProcessOutput>> & OptionResolver<ProcessOutput>, ProcessOutputResolver<Collection<int, ProcessOutput>> & CollectionResolver<ProcessOutput>, ProcessOutputResolver<LengthAwarePaginator<int, ProcessOutput>> & PaginatorResolver<ProcessOutput>> byNumber(int $number)
  * @method static ProcessOutputResolver<bool> hasMovedOnFor(string $runId)
  */
-class ProcessOutputResolver extends ModelResolver implements SubjectResolver
+class ProcessOutputResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ProcessOutputResolverMakers<T>

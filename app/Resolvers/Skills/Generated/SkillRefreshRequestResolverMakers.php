@@ -6,7 +6,7 @@ namespace App\Resolvers\Skills\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Skills\SkillRefreshRequestResolver;
 use App\Skills\Models\SkillRefreshRequest;
 use App\Support\Eloquent\JournalBuilder;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<SkillRefreshRequest>
+ * @phpstan-require-implements TargetResolver<SkillRefreshRequest>
  *
  * @phpstan-type SkillRefreshRequestRecordResult SkillRefreshRequestResolver<SkillRefreshRequest>&RecordResolver<SkillRefreshRequest>
  * @phpstan-type SkillRefreshRequestOptionResult SkillRefreshRequestResolver<Option<SkillRefreshRequest>>&OptionResolver<SkillRefreshRequest>
@@ -145,7 +145,7 @@ trait SkillRefreshRequestResolverMakers
     }
 
     /**
-     * A resolver of SkillRefreshRequest records that reads them with the closure, given the subject's query.
+     * A resolver of SkillRefreshRequest records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<SkillRefreshRequest>): mixed  $read
      */

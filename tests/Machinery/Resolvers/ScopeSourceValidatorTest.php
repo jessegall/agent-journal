@@ -65,7 +65,7 @@ final class ScopeSourceValidatorTest extends TestCase
 
         $this->assertThrows(
             fn () => ScopeSourceValidator::validate($scopes, self::COMMAND_ENTRY),
-            self::refusedAs(EntryValueRefused::sourceOfOtherSubject(ActorScope::class, ProjectResolver::class)),
+            self::refusedAs(EntryValueRefused::sourceOfOtherTarget(ActorScope::class, ProjectResolver::class)),
         );
     }
 

@@ -6,7 +6,7 @@ namespace Domain\Integrations\Resolvers\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<IntegrationAccount>
+ * @phpstan-require-implements TargetResolver<IntegrationAccount>
  *
  * @phpstan-type IntegrationAccountRecordResult IntegrationAccountResolver<IntegrationAccount>&RecordResolver<IntegrationAccount>
  * @phpstan-type IntegrationAccountOptionResult IntegrationAccountResolver<Option<IntegrationAccount>>&OptionResolver<IntegrationAccount>
@@ -145,7 +145,7 @@ trait IntegrationAccountResolverMakers
     }
 
     /**
-     * A resolver of IntegrationAccount records that reads them with the closure, given the subject's query.
+     * A resolver of IntegrationAccount records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<IntegrationAccount>): mixed  $read
      */

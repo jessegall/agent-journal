@@ -163,8 +163,8 @@ final readonly class ResolverNameScan implements FileScan
     private static function fittingNamesOf(Param|Property $holder): array
     {
         $name = $holder instanceof Param ? (string) ($holder->var->name ?? '') : $holder->props[0]->name->toString();
-        $subject = preg_replace(self::QUESTION_OPENING, '', $name) ?? $name;
-        $names = [ucfirst($name).'Resolver', ucfirst($subject).'Resolver'];
+        $target = preg_replace(self::QUESTION_OPENING, '', $name) ?? $name;
+        $names = [ucfirst($name).'Resolver', ucfirst($target).'Resolver'];
         $type = self::valueTypeOf($holder->type);
 
         if ($type !== '') {

@@ -16,7 +16,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * The signed-in user's resolver answers that user, or none for a guest; the user subject reads any user by id, and
+ * The signed-in user's resolver answers that user, or none for a guest; the user target reads any user by id, and
  * refuses or leaves out an id no user has.
  */
 #[TestsMachinery(UserResolver::class)]

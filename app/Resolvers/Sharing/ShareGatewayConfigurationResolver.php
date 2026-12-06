@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sharing;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Sharing\Generated\ShareGatewayConfigurationResolverMakers;
 use App\Sharing\Exceptions\ShareGatewayUnavailable;
 use App\Sharing\Models\ShareGatewayConfiguration;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ShareGatewayConfiguration>
+ * @implements TargetResolver<ShareGatewayConfiguration>
  *
  * @method static ShareGatewayConfigurationResolver<ShareGatewayConfiguration> & RecordResolver<ShareGatewayConfiguration> oneById(string $id)
  * @method static ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>> & OptionResolver<ShareGatewayConfiguration> optionalById(string $id)
@@ -43,7 +43,7 @@ use PhpOption\Option;
  * @method static ShareGatewayConfigurationResolver<int> nextVersionFor(string $gatewayKey)
  * @method static ShareGatewayConfigurationResolver<string> gatewayKeyFor(string $configurationId)
  */
-class ShareGatewayConfigurationResolver extends ModelResolver implements SubjectResolver
+class ShareGatewayConfigurationResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ShareGatewayConfigurationResolverMakers<T>

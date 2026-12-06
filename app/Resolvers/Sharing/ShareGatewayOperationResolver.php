@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sharing;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Sharing\Generated\ShareGatewayOperationResolverMakers;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Exceptions\GatewayLeaseRefused;
@@ -30,7 +30,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ShareGatewayOperation>
+ * @implements TargetResolver<ShareGatewayOperation>
  *
  * @method static ShareGatewayOperationResolver<ShareGatewayOperation> & RecordResolver<ShareGatewayOperation> oneById(string $id)
  * @method static ShareGatewayOperationResolver<Option<ShareGatewayOperation>> & OptionResolver<ShareGatewayOperation> optionalById(string $id)
@@ -41,7 +41,7 @@ use PhpOption\Option;
  * @method static ShareGatewayOperationResolver<Option<string>> nextClaimable()
  * @method static ShareGatewayOperationResolver<list<string>> configurationsWaitingToOpen(list<string> $ids)
  */
-class ShareGatewayOperationResolver extends ModelResolver implements SubjectResolver
+class ShareGatewayOperationResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ShareGatewayOperationResolverMakers<T>

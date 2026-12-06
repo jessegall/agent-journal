@@ -7,7 +7,7 @@ namespace App\Resolvers\Messages\Generated;
 use App\Messages\Models\Upload;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Messages\UploadResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<Upload>
+ * @phpstan-require-implements TargetResolver<Upload>
  *
  * @phpstan-type UploadRecordResult UploadResolver<Upload>&RecordResolver<Upload>
  * @phpstan-type UploadOptionResult UploadResolver<Option<Upload>>&OptionResolver<Upload>
@@ -145,7 +145,7 @@ trait UploadResolverMakers
     }
 
     /**
-     * A resolver of Upload records that reads them with the closure, given the subject's query.
+     * A resolver of Upload records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<Upload>): mixed  $read
      */

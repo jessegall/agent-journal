@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<GithubImport>
+ * @implements TargetResolver<GithubImport>
  *
  * @method static GithubImportResolver<GithubImport> & RecordResolver<GithubImport> oneById(string $id)
  * @method static GithubImportResolver<Option<GithubImport>> & OptionResolver<GithubImport> optionalById(string $id)
@@ -41,7 +41,7 @@ use PhpOption\Option;
  * @method static GithubImportResolver<list<string>> reservedExports(ActorReference $owner, list<string> $ids)
  * @method static GithubImportResolver<GithubImport> ownedByWithId(ActorReference $owner, string $importId)
  */
-class GithubImportResolver extends ModelResolver implements SubjectResolver
+class GithubImportResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use GithubImportResolverMakers<T>

@@ -6,7 +6,7 @@ namespace App\Resolvers\Sessions\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Models\TurnDispatch;
 use App\Support\Eloquent\JournalBuilder;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<TurnDispatch>
+ * @phpstan-require-implements TargetResolver<TurnDispatch>
  *
  * @phpstan-type TurnDispatchRecordResult TurnDispatchResolver<TurnDispatch>&RecordResolver<TurnDispatch>
  * @phpstan-type TurnDispatchOptionResult TurnDispatchResolver<Option<TurnDispatch>>&OptionResolver<TurnDispatch>
@@ -145,7 +145,7 @@ trait TurnDispatchResolverMakers
     }
 
     /**
-     * A resolver of TurnDispatch records that reads them with the closure, given the subject's query.
+     * A resolver of TurnDispatch records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<TurnDispatch>): mixed  $read
      */

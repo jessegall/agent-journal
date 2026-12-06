@@ -6,7 +6,7 @@ namespace App\Resolvers\Shell;
 
 use App\Actors\ActorReference;
 use App\Processes\Models\ProcessRun;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Shell\Generated\EvidenceReadResolverMakers;
 use App\Shell\Models\EvidenceRead;
 use App\Support\Eloquent\JournalBuilder;
@@ -29,7 +29,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<EvidenceRead>
+ * @implements TargetResolver<EvidenceRead>
  *
  * @method static EvidenceReadResolver<EvidenceRead> & RecordResolver<EvidenceRead> oneById(string $id)
  * @method static EvidenceReadResolver<Option<EvidenceRead>> & OptionResolver<EvidenceRead> optionalById(string $id)
@@ -37,7 +37,7 @@ use PhpOption\Option;
  * @method static EvidenceReadResolver<LengthAwarePaginator<int, EvidenceRead>> & PaginatorResolver<EvidenceRead> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecordSelection<EvidenceRead, EvidenceReadResolver<EvidenceRead> & RecordResolver<EvidenceRead>, EvidenceReadResolver<Option<EvidenceRead>> & OptionResolver<EvidenceRead>, EvidenceReadResolver<Collection<int, EvidenceRead>> & CollectionResolver<EvidenceRead>, EvidenceReadResolver<LengthAwarePaginator<int, EvidenceRead>> & PaginatorResolver<EvidenceRead>> forRunReadBy(ProcessRun $run, ActorReference $reader, int $limit)
  */
-class EvidenceReadResolver extends ModelResolver implements SubjectResolver
+class EvidenceReadResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use EvidenceReadResolverMakers<T>

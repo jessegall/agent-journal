@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Projects;
 
 use App\Projects\Models\ProjectFolder;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Projects\Generated\ProjectFolderResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ProjectFolder>
+ * @implements TargetResolver<ProjectFolder>
  *
  * @method static ProjectFolderResolver<ProjectFolder> & RecordResolver<ProjectFolder> oneById(string $id)
  * @method static ProjectFolderResolver<Option<ProjectFolder>> & OptionResolver<ProjectFolder> optionalById(string $id)
@@ -40,7 +40,7 @@ use PhpOption\Option;
  * @method static ProjectFolderResolver<bool> hasWorktreesIn(string $projectId)
  * @method static ProjectFolderResolver<array<string, ProjectFolder>> readyForProjects(list<string> $ids)
  */
-class ProjectFolderResolver extends ModelResolver implements SubjectResolver
+class ProjectFolderResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ProjectFolderResolverMakers<T>

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -29,7 +29,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<IntegrationAccount>
+ * @implements TargetResolver<IntegrationAccount>
  *
  * @method static IntegrationAccountResolver<IntegrationAccount> & RecordResolver<IntegrationAccount> oneById(string $id)
  * @method static IntegrationAccountResolver<Option<IntegrationAccount>> & OptionResolver<IntegrationAccount> optionalById(string $id)
@@ -37,7 +37,7 @@ use PhpOption\Option;
  * @method static IntegrationAccountResolver<LengthAwarePaginator<int, IntegrationAccount>> & PaginatorResolver<IntegrationAccount> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecordSelection<IntegrationAccount, IntegrationAccountResolver<IntegrationAccount> & RecordResolver<IntegrationAccount>, IntegrationAccountResolver<Option<IntegrationAccount>> & OptionResolver<IntegrationAccount>, IntegrationAccountResolver<Collection<int, IntegrationAccount>> & CollectionResolver<IntegrationAccount>, IntegrationAccountResolver<LengthAwarePaginator<int, IntegrationAccount>> & PaginatorResolver<IntegrationAccount>> githubFor(ActorReference $owner)
  */
-class IntegrationAccountResolver extends ModelResolver implements SubjectResolver
+class IntegrationAccountResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use IntegrationAccountResolverMakers<T>

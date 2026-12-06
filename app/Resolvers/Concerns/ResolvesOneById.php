@@ -4,25 +4,25 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Concerns;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * The read oneById() of a subject makes: the record of the id; a missing one is refused by name.
+ * The read oneById() of a target makes: the record of the id; a missing one is refused by name.
  *
  * @template M of Model
  *
- * @phpstan-require-implements SubjectResolver<M>
+ * @phpstan-require-implements TargetResolver<M>
  *
  * @phpstan-require-extends ModelResolver
  */
 trait ResolvesOneById
 {
     /**
-     * The read oneById() makes: what it reads from the subject's query.
+     * The read oneById() makes: what it reads from the target's query.
      *
      * @return Closure(JournalBuilder<M>): M
      */
@@ -30,7 +30,7 @@ trait ResolvesOneById
     {
         $missing = static::missing($id);
 
-        // @phpstan-ignore return.type (a closure in a trait cannot type its builder with the subject's model)
+        // @phpstan-ignore return.type (a closure in a trait cannot type its builder with the target's model)
         return static fn (JournalBuilder $query): Model => $query->whereKey(strtolower($id))->option()->getOrThrow($missing);
     }
 }

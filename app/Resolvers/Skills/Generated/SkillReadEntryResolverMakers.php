@@ -6,7 +6,7 @@ namespace App\Resolvers\Skills\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Skills\SkillReadEntryResolver;
 use App\Skills\Models\SkillReadEntry;
 use App\Support\Eloquent\JournalBuilder;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<SkillReadEntry>
+ * @phpstan-require-implements TargetResolver<SkillReadEntry>
  *
  * @phpstan-type SkillReadEntryRecordResult SkillReadEntryResolver<SkillReadEntry>&RecordResolver<SkillReadEntry>
  * @phpstan-type SkillReadEntryOptionResult SkillReadEntryResolver<Option<SkillReadEntry>>&OptionResolver<SkillReadEntry>
@@ -145,7 +145,7 @@ trait SkillReadEntryResolverMakers
     }
 
     /**
-     * A resolver of SkillReadEntry records that reads them with the closure, given the subject's query.
+     * A resolver of SkillReadEntry records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<SkillReadEntry>): mixed  $read
      */

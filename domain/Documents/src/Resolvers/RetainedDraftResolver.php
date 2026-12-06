@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<RetainedDraft>
+ * @implements TargetResolver<RetainedDraft>
  *
  * @method static RetainedDraftResolver<RetainedDraft> & RecordResolver<RetainedDraft> oneById(string $id)
  * @method static RetainedDraftResolver<Option<RetainedDraft>> & OptionResolver<RetainedDraft> optionalById(string $id)
@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static RetainedDraftResolver<LengthAwarePaginator<int, RetainedDraft>> & PaginatorResolver<RetainedDraft> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecordSelection<RetainedDraft, RetainedDraftResolver<RetainedDraft> & RecordResolver<RetainedDraft>, RetainedDraftResolver<Option<RetainedDraft>> & OptionResolver<RetainedDraft>, RetainedDraftResolver<Collection<int, RetainedDraft>> & CollectionResolver<RetainedDraft>, RetainedDraftResolver<LengthAwarePaginator<int, RetainedDraft>> & PaginatorResolver<RetainedDraft>> recoverableWithId(string $id)
  */
-class RetainedDraftResolver extends ModelResolver implements SubjectResolver
+class RetainedDraftResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use RetainedDraftResolverMakers<T>

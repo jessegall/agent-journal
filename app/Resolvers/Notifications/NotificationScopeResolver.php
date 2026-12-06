@@ -7,7 +7,7 @@ namespace App\Resolvers\Notifications;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Notifications\Models\NotificationScope;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Notifications\Generated\NotificationScopeResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -30,7 +30,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<NotificationScope>
+ * @implements TargetResolver<NotificationScope>
  *
  * @method static NotificationScopeResolver<NotificationScope> & RecordResolver<NotificationScope> oneById(string $id)
  * @method static NotificationScopeResolver<Option<NotificationScope>> & OptionResolver<NotificationScope> optionalById(string $id)
@@ -41,7 +41,7 @@ use PhpOption\Option;
  * @method static NotificationScopeResolver<list<string>> pendingMarkAllIds()
  * @method static NotificationScopeResolver<NotificationScope> forRecipient(string $key, ActorReference $recipient)
  */
-class NotificationScopeResolver extends ModelResolver implements SubjectResolver
+class NotificationScopeResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use NotificationScopeResolverMakers<T>

@@ -7,7 +7,7 @@ namespace App\Resolvers\Projects\Generated;
 use App\Projects\Exceptions\ModelMissing;
 use App\Projects\Models\ProjectWorktree;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Projects\ProjectWorktreeResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<ProjectWorktree>
+ * @phpstan-require-implements TargetResolver<ProjectWorktree>
  *
  * @phpstan-type ProjectWorktreeRecordResult ProjectWorktreeResolver<ProjectWorktree>&RecordResolver<ProjectWorktree>
  * @phpstan-type ProjectWorktreeOptionResult ProjectWorktreeResolver<Option<ProjectWorktree>>&OptionResolver<ProjectWorktree>
@@ -145,7 +145,7 @@ trait ProjectWorktreeResolverMakers
     }
 
     /**
-     * A resolver of ProjectWorktree records that reads them with the closure, given the subject's query.
+     * A resolver of ProjectWorktree records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<ProjectWorktree>): mixed  $read
      */

@@ -7,7 +7,7 @@ namespace App\Resolvers\Profiles;
 use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Profiles\Generated\ProfileRevisionResolverMakers;
 use App\Scripts\Data\ScriptSource;
 use App\Support\Eloquent\JournalBuilder;
@@ -29,7 +29,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ProfileRevision>
+ * @implements TargetResolver<ProfileRevision>
  *
  * @method static ProfileRevisionResolver<ProfileRevision> & RecordResolver<ProfileRevision> oneById(string $id)
  * @method static ProfileRevisionResolver<Option<ProfileRevision>> & OptionResolver<ProfileRevision> optionalById(string $id)
@@ -40,7 +40,7 @@ use PhpOption\Option;
  * @method static ProfileRevisionResolver<array<string, ScriptSource>> currentSources(list<string> $keys)
  * @method static ProfileRevisionResolver<int> nextRevisionFor(Profile $profile)
  */
-class ProfileRevisionResolver extends ModelResolver implements SubjectResolver
+class ProfileRevisionResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ProfileRevisionResolverMakers<T>

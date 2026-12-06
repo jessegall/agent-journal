@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Shell;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Shell\Generated\EvidencePermitResolverMakers;
 use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\ShellRequest;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<EvidencePermit>
+ * @implements TargetResolver<EvidencePermit>
  *
  * @method static EvidencePermitResolver<EvidencePermit> & RecordResolver<EvidencePermit> oneById(string $id)
  * @method static EvidencePermitResolver<Option<EvidencePermit>> & OptionResolver<EvidencePermit> optionalById(string $id)
@@ -37,7 +37,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<EvidencePermit, EvidencePermitResolver<EvidencePermit> & RecordResolver<EvidencePermit>, EvidencePermitResolver<Option<EvidencePermit>> & OptionResolver<EvidencePermit>, EvidencePermitResolver<Collection<int, EvidencePermit>> & CollectionResolver<EvidencePermit>, EvidencePermitResolver<LengthAwarePaginator<int, EvidencePermit>> & PaginatorResolver<EvidencePermit>> forRequestWithId(string $permitId, string $requestId)
  * @method static ScopedRecordSelection<EvidencePermit, EvidencePermitResolver<EvidencePermit> & RecordResolver<EvidencePermit>, EvidencePermitResolver<Option<EvidencePermit>> & OptionResolver<EvidencePermit>, EvidencePermitResolver<Collection<int, EvidencePermit>> & CollectionResolver<EvidencePermit>, EvidencePermitResolver<LengthAwarePaginator<int, EvidencePermit>> & PaginatorResolver<EvidencePermit>> newestConsumedSampling(ShellRequest $request)
  */
-class EvidencePermitResolver extends ModelResolver implements SubjectResolver
+class EvidencePermitResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use EvidencePermitResolverMakers<T>

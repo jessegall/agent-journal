@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sharing;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Sharing\Generated\ShareInstallationResolverMakers;
 use App\Sharing\Models\ShareInstallation;
 use App\Support\Eloquent\JournalBuilder;
@@ -26,7 +26,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ShareInstallation>
+ * @implements TargetResolver<ShareInstallation>
  *
  * @method static ShareInstallationResolver<ShareInstallation> & RecordResolver<ShareInstallation> oneById(string $id)
  * @method static ShareInstallationResolver<Option<ShareInstallation>> & OptionResolver<ShareInstallation> optionalById(string $id)
@@ -34,7 +34,7 @@ use PhpOption\Option;
  * @method static ShareInstallationResolver<LengthAwarePaginator<int, ShareInstallation>> & PaginatorResolver<ShareInstallation> pageById(RecordPage $page, string ...$ids)
  * @method static ShareInstallationResolver<bool> hasLiveRun()
  */
-class ShareInstallationResolver extends ModelResolver implements SubjectResolver
+class ShareInstallationResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ShareInstallationResolverMakers<T>

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Resolver\Scopes;
 
 use App\Agents\Models\Agent;
-use App\Support\Resolver\Exceptions\ScopeSubjectRefused;
+use App\Support\Resolver\Exceptions\ScopeTargetRefused;
 use App\Support\Resolver\ResolverContext;
 
 /**
@@ -18,7 +18,7 @@ final readonly class AuthenticatedAgent extends AuthenticatedActor
         $actor = parent::resolve($context);
 
         if (! $actor instanceof Agent) {
-            throw ScopeSubjectRefused::expected(Agent::class);
+            throw ScopeTargetRefused::expected(Agent::class);
         }
 
         return $actor;

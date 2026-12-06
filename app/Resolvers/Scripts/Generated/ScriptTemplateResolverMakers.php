@@ -6,7 +6,7 @@ namespace App\Resolvers\Scripts\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Scripts\ScriptTemplateResolver;
 use App\Scripts\Models\ScriptTemplate;
 use App\Support\Eloquent\JournalBuilder;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<ScriptTemplate>
+ * @phpstan-require-implements TargetResolver<ScriptTemplate>
  *
  * @phpstan-type ScriptTemplateRecordResult ScriptTemplateResolver<ScriptTemplate>&RecordResolver<ScriptTemplate>
  * @phpstan-type ScriptTemplateOptionResult ScriptTemplateResolver<Option<ScriptTemplate>>&OptionResolver<ScriptTemplate>
@@ -145,7 +145,7 @@ trait ScriptTemplateResolverMakers
     }
 
     /**
-     * A resolver of ScriptTemplate records that reads them with the closure, given the subject's query.
+     * A resolver of ScriptTemplate records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<ScriptTemplate>): mixed  $read
      */

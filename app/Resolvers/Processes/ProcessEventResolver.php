@@ -6,7 +6,7 @@ namespace App\Resolvers\Processes;
 
 use App\Processes\Models\ProcessEvent;
 use App\Processes\Models\ProcessRun;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Processes\Generated\ProcessEventResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ProcessEvent>
+ * @implements TargetResolver<ProcessEvent>
  *
  * @method static ProcessEventResolver<ProcessEvent> & RecordResolver<ProcessEvent> oneById(string $id)
  * @method static ProcessEventResolver<Option<ProcessEvent>> & OptionResolver<ProcessEvent> optionalById(string $id)
@@ -38,7 +38,7 @@ use PhpOption\Option;
  * @method static ProcessEventResolver<int> nextSequenceFor(ProcessRun $run)
  * @method static ProcessEventResolver<Option<ProcessEvent>> atSequenceFor(ProcessRun $run, int $sequence)
  */
-class ProcessEventResolver extends ModelResolver implements SubjectResolver
+class ProcessEventResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ProcessEventResolverMakers<T>

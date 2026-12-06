@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Scripts;
 
 use App\Profiles\ProfileKey;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Scripts\Generated\ScriptTestRunResolverMakers;
 use App\Scripts\Models\ScriptTestRun;
 use App\Scripts\Resources\ScriptTestRunResource;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ScriptTestRun>
+ * @implements TargetResolver<ScriptTestRun>
  *
  * @method static ScriptTestRunResolver<ScriptTestRun> & RecordResolver<ScriptTestRun> oneById(string $id)
  * @method static ScriptTestRunResolver<Option<ScriptTestRun>> & OptionResolver<ScriptTestRun> optionalById(string $id)
@@ -36,7 +36,7 @@ use PhpOption\Option;
  * @method static ScriptTestRunResolver<LengthAwarePaginator<int, ScriptTestRun>> & PaginatorResolver<ScriptTestRun> pageById(RecordPage $page, string ...$ids)
  * @method static ScriptTestRunResolver<list<ScriptTestRunResource>> recentFor(ProfileKey $profile, int $limit)
  */
-class ScriptTestRunResolver extends ModelResolver implements SubjectResolver
+class ScriptTestRunResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ScriptTestRunResolverMakers<T>

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Sessions;
 
 use App\Agents\Exceptions\StartRefused;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Sessions\Generated\SessionPolicyResolverMakers;
 use App\Sessions\Models\SessionPolicy;
 use App\Support\Eloquent\JournalBuilder;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<SessionPolicy>
+ * @implements TargetResolver<SessionPolicy>
  *
  * @method static SessionPolicyResolver<SessionPolicy> & RecordResolver<SessionPolicy> oneById(string $id)
  * @method static SessionPolicyResolver<Option<SessionPolicy>> & OptionResolver<SessionPolicy> optionalById(string $id)
@@ -38,7 +38,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<SessionPolicy, SessionPolicyResolver<SessionPolicy> & RecordResolver<SessionPolicy>, SessionPolicyResolver<Option<SessionPolicy>> & OptionResolver<SessionPolicy>, SessionPolicyResolver<Collection<int, SessionPolicy>> & CollectionResolver<SessionPolicy>, SessionPolicyResolver<LengthAwarePaginator<int, SessionPolicy>> & PaginatorResolver<SessionPolicy>> forSession(string $sessionId)
  * @method static SessionPolicyResolver<bool> isFrozenFor(string $sessionId)
  */
-class SessionPolicyResolver extends ModelResolver implements SubjectResolver
+class SessionPolicyResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use SessionPolicyResolverMakers<T>

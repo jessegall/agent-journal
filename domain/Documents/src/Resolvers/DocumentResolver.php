@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<Document>
+ * @implements TargetResolver<Document>
  *
  * @method static DocumentResolver<Document> & RecordResolver<Document> oneById(string $id)
  * @method static DocumentResolver<Option<Document>> & OptionResolver<Document> optionalById(string $id)
@@ -44,7 +44,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<Document, DocumentResolver<Document> & RecordResolver<Document>, DocumentResolver<Option<Document>> & OptionResolver<Document>, DocumentResolver<Collection<int, Document>> & CollectionResolver<Document>, DocumentResolver<LengthAwarePaginator<int, Document>> & PaginatorResolver<Document>> amongWithCurrentRevision(list<string> $ids)
  * @method static ScopedRecordSelection<Document, DocumentResolver<Document> & RecordResolver<Document>, DocumentResolver<Option<Document>> & OptionResolver<Document>, DocumentResolver<Collection<int, Document>> & CollectionResolver<Document>, DocumentResolver<LengthAwarePaginator<int, Document>> & PaginatorResolver<Document>> publishedNumberedWithDraft(int $number)
  */
-class DocumentResolver extends ModelResolver implements SubjectResolver
+class DocumentResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use DocumentResolverMakers<T>

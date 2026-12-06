@@ -6,7 +6,7 @@ namespace App\Resolvers\Shell\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Shell\EvidencePermitResolver;
 use App\Shell\Models\EvidencePermit;
 use App\Support\Eloquent\JournalBuilder;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<EvidencePermit>
+ * @phpstan-require-implements TargetResolver<EvidencePermit>
  *
  * @phpstan-type EvidencePermitRecordResult EvidencePermitResolver<EvidencePermit>&RecordResolver<EvidencePermit>
  * @phpstan-type EvidencePermitOptionResult EvidencePermitResolver<Option<EvidencePermit>>&OptionResolver<EvidencePermit>
@@ -145,7 +145,7 @@ trait EvidencePermitResolverMakers
     }
 
     /**
-     * A resolver of EvidencePermit records that reads them with the closure, given the subject's query.
+     * A resolver of EvidencePermit records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<EvidencePermit>): mixed  $read
      */

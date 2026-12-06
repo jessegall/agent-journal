@@ -6,7 +6,7 @@ namespace Domain\Problems\Resolvers\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<ProblemIgnore>
+ * @phpstan-require-implements TargetResolver<ProblemIgnore>
  *
  * @phpstan-type ProblemIgnoreRecordResult ProblemIgnoreResolver<ProblemIgnore>&RecordResolver<ProblemIgnore>
  * @phpstan-type ProblemIgnoreOptionResult ProblemIgnoreResolver<Option<ProblemIgnore>>&OptionResolver<ProblemIgnore>

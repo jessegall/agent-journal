@@ -7,7 +7,7 @@ namespace App\Resolvers\Profiles\Generated;
 use App\Profiles\Models\ProfileRun;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Profiles\ProfileRunResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<ProfileRun>
+ * @phpstan-require-implements TargetResolver<ProfileRun>
  *
  * @phpstan-type ProfileRunRecordResult ProfileRunResolver<ProfileRun>&RecordResolver<ProfileRun>
  * @phpstan-type ProfileRunOptionResult ProfileRunResolver<Option<ProfileRun>>&OptionResolver<ProfileRun>
@@ -145,7 +145,7 @@ trait ProfileRunResolverMakers
     }
 
     /**
-     * A resolver of ProfileRun records that reads them with the closure, given the subject's query.
+     * A resolver of ProfileRun records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<ProfileRun>): mixed  $read
      */

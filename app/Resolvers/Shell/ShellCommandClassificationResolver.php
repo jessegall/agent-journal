@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Shell;
 
 use App\Projects\Models\Project;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Shell\Generated\ShellCommandClassificationResolverMakers;
 use App\Shell\Models\ShellCommandClassification;
 use App\Support\Eloquent\JournalBuilder;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ShellCommandClassification>
+ * @implements TargetResolver<ShellCommandClassification>
  *
  * @method static ShellCommandClassificationResolver<ShellCommandClassification> & RecordResolver<ShellCommandClassification> oneById(string $id)
  * @method static ShellCommandClassificationResolver<Option<ShellCommandClassification>> & OptionResolver<ShellCommandClassification> optionalById(string $id)
@@ -37,7 +37,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<ShellCommandClassification, ShellCommandClassificationResolver<ShellCommandClassification> & RecordResolver<ShellCommandClassification>, ShellCommandClassificationResolver<Option<ShellCommandClassification>> & OptionResolver<ShellCommandClassification>, ShellCommandClassificationResolver<Collection<int, ShellCommandClassification>> & CollectionResolver<ShellCommandClassification>, ShellCommandClassificationResolver<LengthAwarePaginator<int, ShellCommandClassification>> & PaginatorResolver<ShellCommandClassification>> forProgram(string $program)
  * @method static ShellCommandClassificationResolver<list<string>> classifiedAmong(list<string> $programs)
  */
-class ShellCommandClassificationResolver extends ModelResolver implements SubjectResolver
+class ShellCommandClassificationResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ShellCommandClassificationResolverMakers<T>

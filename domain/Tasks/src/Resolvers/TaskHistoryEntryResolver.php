@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Resolvers;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<TaskHistoryEntry>
+ * @implements TargetResolver<TaskHistoryEntry>
  *
  * @method static TaskHistoryEntryResolver<TaskHistoryEntry> & RecordResolver<TaskHistoryEntry> oneById(string $id)
  * @method static TaskHistoryEntryResolver<Option<TaskHistoryEntry>> & OptionResolver<TaskHistoryEntry> optionalById(string $id)
@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static TaskHistoryEntryResolver<LengthAwarePaginator<int, TaskHistoryEntry>> & PaginatorResolver<TaskHistoryEntry> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecordSelection<TaskHistoryEntry, TaskHistoryEntryResolver<TaskHistoryEntry> & RecordResolver<TaskHistoryEntry>, TaskHistoryEntryResolver<Option<TaskHistoryEntry>> & OptionResolver<TaskHistoryEntry>, TaskHistoryEntryResolver<Collection<int, TaskHistoryEntry>> & CollectionResolver<TaskHistoryEntry>, TaskHistoryEntryResolver<LengthAwarePaginator<int, TaskHistoryEntry>> & PaginatorResolver<TaskHistoryEntry>> pageFor(string $taskId, int|null $beforeSequence, int $limit)
  */
-class TaskHistoryEntryResolver extends ModelResolver implements SubjectResolver
+class TaskHistoryEntryResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use TaskHistoryEntryResolverMakers<T>

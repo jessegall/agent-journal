@@ -8,7 +8,7 @@ use App\Agents\Models\AgentStartChoice;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Agents\AgentStartChoiceResolver;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<AgentStartChoice>
+ * @phpstan-require-implements TargetResolver<AgentStartChoice>
  *
  * @phpstan-type AgentStartChoiceRecordResult AgentStartChoiceResolver<AgentStartChoice>&RecordResolver<AgentStartChoice>
  * @phpstan-type AgentStartChoiceOptionResult AgentStartChoiceResolver<Option<AgentStartChoice>>&OptionResolver<AgentStartChoice>
@@ -145,7 +145,7 @@ trait AgentStartChoiceResolverMakers
     }
 
     /**
-     * A resolver of AgentStartChoice records that reads them with the closure, given the subject's query.
+     * A resolver of AgentStartChoice records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<AgentStartChoice>): mixed  $read
      */

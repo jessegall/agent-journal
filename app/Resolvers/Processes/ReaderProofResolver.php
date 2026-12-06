@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Processes;
 
 use App\Processes\Models\ReaderProof;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Processes\Generated\ReaderProofResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ReaderProof>
+ * @implements TargetResolver<ReaderProof>
  *
  * @method static ReaderProofResolver<ReaderProof> & RecordResolver<ReaderProof> oneById(string $id)
  * @method static ReaderProofResolver<Option<ReaderProof>> & OptionResolver<ReaderProof> optionalById(string $id)
@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static ReaderProofResolver<LengthAwarePaginator<int, ReaderProof>> & PaginatorResolver<ReaderProof> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecordSelection<ReaderProof, ReaderProofResolver<ReaderProof> & RecordResolver<ReaderProof>, ReaderProofResolver<Option<ReaderProof>> & OptionResolver<ReaderProof>, ReaderProofResolver<Collection<int, ReaderProof>> & CollectionResolver<ReaderProof>, ReaderProofResolver<LengthAwarePaginator<int, ReaderProof>> & PaginatorResolver<ReaderProof>> forReaderRevisionWithId(string $revisionId, string $proofId)
  */
-class ReaderProofResolver extends ModelResolver implements SubjectResolver
+class ReaderProofResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ReaderProofResolverMakers<T>

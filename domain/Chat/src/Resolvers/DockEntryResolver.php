@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Resolvers;
 
 use App\Inboxes\Models\Inbox;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -29,7 +29,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<DockEntry>
+ * @implements TargetResolver<DockEntry>
  *
  * @method static DockEntryResolver<DockEntry> & RecordResolver<DockEntry> oneById(string $id)
  * @method static DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry> optionalById(string $id)
@@ -43,7 +43,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>> inInboxByAssignedAt(Inbox $inbox, int $limit)
  * @method static ScopedRecordSelection<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>> inInboxOlderThan(Inbox $inbox, string|null $assignedAt, string|null $entryId, int $limit)
  */
-class DockEntryResolver extends ModelResolver implements SubjectResolver
+class DockEntryResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use DockEntryResolverMakers<T>

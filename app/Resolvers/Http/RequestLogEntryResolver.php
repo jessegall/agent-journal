@@ -6,7 +6,7 @@ namespace App\Resolvers\Http;
 
 use App\Http\Models\RequestLogEntry;
 use App\Http\Requests\Log\Dtos\RequestLogFilter;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Http\Generated\RequestLogEntryResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<RequestLogEntry>
+ * @implements TargetResolver<RequestLogEntry>
  *
  * @method static RequestLogEntryResolver<RequestLogEntry> & RecordResolver<RequestLogEntry> oneById(string $id)
  * @method static RequestLogEntryResolver<Option<RequestLogEntry>> & OptionResolver<RequestLogEntry> optionalById(string $id)
@@ -39,7 +39,7 @@ use PhpOption\Option;
  * @method static RequestLogEntryResolver<int> countMatching(RequestLogFilter $filter)
  * @method static RequestLogEntryResolver<int> countAll()
  */
-class RequestLogEntryResolver extends ModelResolver implements SubjectResolver
+class RequestLogEntryResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use RequestLogEntryResolverMakers<T>

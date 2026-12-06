@@ -6,7 +6,7 @@ namespace Domain\Chat\Resolvers;
 
 use App\Messages\Models\Message;
 use App\Records\Contracts\AuthoredModel;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ChatMessage>
+ * @implements TargetResolver<ChatMessage>
  *
  * @method static ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage> oneById(string $id)
  * @method static ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage> optionalById(string $id)
@@ -50,7 +50,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> entriesOrMessagesIn(string $inboxId, list<string> $entryIds, list<string> $messageIds)
  * @method static ChatMessageResolver<list<string>> newestQuestionSourceIds(list<string> $inboxIds, int $limit)
  */
-class ChatMessageResolver extends ModelResolver implements SubjectResolver
+class ChatMessageResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ChatMessageResolverMakers<T>

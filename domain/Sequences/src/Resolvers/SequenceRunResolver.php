@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Sequences\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\ActorScope;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<SequenceRun>
+ * @implements TargetResolver<SequenceRun>
  *
  * @method static SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun> oneById(string $id)
  * @method static SequenceRunResolver<Option<SequenceRun>> & OptionResolver<SequenceRun> optionalById(string $id)
@@ -43,7 +43,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<SequenceRun, SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun>, SequenceRunResolver<Option<SequenceRun>> & OptionResolver<SequenceRun>, SequenceRunResolver<Collection<int, SequenceRun>> & CollectionResolver<SequenceRun>, SequenceRunResolver<LengthAwarePaginator<int, SequenceRun>> & PaginatorResolver<SequenceRun>> forAnyoneWithId(string $id)
  * @method static ScopedRecordSelection<SequenceRun, SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun>, SequenceRunResolver<Option<SequenceRun>> & OptionResolver<SequenceRun>, SequenceRunResolver<Collection<int, SequenceRun>> & CollectionResolver<SequenceRun>, SequenceRunResolver<LengthAwarePaginator<int, SequenceRun>> & PaginatorResolver<SequenceRun>> forAnyoneAmong(list<string> $ids)
  */
-class SequenceRunResolver extends ModelResolver implements SubjectResolver
+class SequenceRunResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use SequenceRunResolverMakers<T>

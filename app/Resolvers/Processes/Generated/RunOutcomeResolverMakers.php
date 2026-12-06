@@ -7,7 +7,7 @@ namespace App\Resolvers\Processes\Generated;
 use App\Processes\Models\RunOutcome;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Processes\RunOutcomeResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<RunOutcome>
+ * @phpstan-require-implements TargetResolver<RunOutcome>
  *
  * @phpstan-type RunOutcomeRecordResult RunOutcomeResolver<RunOutcome>&RecordResolver<RunOutcome>
  * @phpstan-type RunOutcomeOptionResult RunOutcomeResolver<Option<RunOutcome>>&OptionResolver<RunOutcome>
@@ -145,7 +145,7 @@ trait RunOutcomeResolverMakers
     }
 
     /**
-     * A resolver of RunOutcome records that reads them with the closure, given the subject's query.
+     * A resolver of RunOutcome records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<RunOutcome>): mixed  $read
      */

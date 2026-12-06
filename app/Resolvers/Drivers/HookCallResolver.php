@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Drivers;
 
 use App\Drivers\Models\HookCall;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Drivers\Generated\HookCallResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<HookCall>
+ * @implements TargetResolver<HookCall>
  *
  * @method static HookCallResolver<HookCall> & RecordResolver<HookCall> oneById(string $id)
  * @method static HookCallResolver<Option<HookCall>> & OptionResolver<HookCall> optionalById(string $id)
@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static HookCallResolver<LengthAwarePaginator<int, HookCall>> & PaginatorResolver<HookCall> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecordSelection<HookCall, HookCallResolver<HookCall> & RecordResolver<HookCall>, HookCallResolver<Option<HookCall>> & OptionResolver<HookCall>, HookCallResolver<Collection<int, HookCall>> & CollectionResolver<HookCall>, HookCallResolver<LengthAwarePaginator<int, HookCall>> & PaginatorResolver<HookCall>> forHookId(string $hookId)
  */
-class HookCallResolver extends ModelResolver implements SubjectResolver
+class HookCallResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use HookCallResolverMakers<T>

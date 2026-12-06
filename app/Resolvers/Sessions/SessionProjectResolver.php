@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Sessions;
 
 use App\Projects\Models\Project;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Sessions\Generated\SessionProjectResolverMakers;
 use App\Sessions\Data\SessionProjectVersion;
 use App\Sessions\Models\SessionProject;
@@ -29,7 +29,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<SessionProject>
+ * @implements TargetResolver<SessionProject>
  *
  * @method static SessionProjectResolver<SessionProject> & RecordResolver<SessionProject> oneById(string $id)
  * @method static SessionProjectResolver<Option<SessionProject>> & OptionResolver<SessionProject> optionalById(string $id)
@@ -40,7 +40,7 @@ use PhpOption\Option;
  * @method static SessionProjectResolver<bool> hasVersion(SessionProjectVersion $version)
  * @method static SessionProjectResolver<bool> hasProject(string $sessionId, string $projectId)
  */
-class SessionProjectResolver extends ModelResolver implements SubjectResolver
+class SessionProjectResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use SessionProjectResolverMakers<T>

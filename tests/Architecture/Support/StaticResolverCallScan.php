@@ -14,7 +14,7 @@ use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * Finds a command handler that calls a subject resolver's maker statically: it takes the resolver through its
+ * Finds a command handler that calls a target resolver's maker statically: it takes the resolver through its
  * constructor with #[Resolver] instead, and calls the maker on that.
  *
  * @implements FileScan<string>
@@ -34,14 +34,14 @@ final readonly class StaticResolverCallScan implements FileScan
 
         $findings = [];
 
-        foreach (new NodeFinder()->find($file->statements, self::callsASubjectResolver(...)) as $call) {
-            $findings[] = "{$file->path}:{$call->getStartLine()} calls a subject resolver statically";
+        foreach (new NodeFinder()->find($file->statements, self::callsATargetResolver(...)) as $call) {
+            $findings[] = "{$file->path}:{$call->getStartLine()} calls a target resolver statically";
         }
 
         return $findings;
     }
 
-    private static function callsASubjectResolver(Node $node): bool
+    private static function callsATargetResolver(Node $node): bool
     {
         if (! $node instanceof StaticCall || ! $node->class instanceof Name) {
             return false;

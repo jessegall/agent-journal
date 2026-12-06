@@ -8,7 +8,7 @@ use App\Processes\Enums\PositionPurpose;
 use App\Processes\Models\ReaderPosition;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\Models\SegmentRun;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Processes\Generated\ReaderPositionResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -30,7 +30,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ReaderPosition>
+ * @implements TargetResolver<ReaderPosition>
  *
  * @method static ReaderPositionResolver<ReaderPosition> & RecordResolver<ReaderPosition> oneById(string $id)
  * @method static ReaderPositionResolver<Option<ReaderPosition>> & OptionResolver<ReaderPosition> optionalById(string $id)
@@ -40,7 +40,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<ReaderPosition, ReaderPositionResolver<ReaderPosition> & RecordResolver<ReaderPosition>, ReaderPositionResolver<Option<ReaderPosition>> & OptionResolver<ReaderPosition>, ReaderPositionResolver<Collection<int, ReaderPosition>> & CollectionResolver<ReaderPosition>, ReaderPositionResolver<LengthAwarePaginator<int, ReaderPosition>> & PaginatorResolver<ReaderPosition>> newestForSegment(string $runId)
  * @method static ScopedRecordSelection<ReaderPosition, ReaderPositionResolver<ReaderPosition> & RecordResolver<ReaderPosition>, ReaderPositionResolver<Option<ReaderPosition>> & OptionResolver<ReaderPosition>, ReaderPositionResolver<Collection<int, ReaderPosition>> & CollectionResolver<ReaderPosition>, ReaderPositionResolver<LengthAwarePaginator<int, ReaderPosition>> & PaginatorResolver<ReaderPosition>> liveForSegment(string $runId)
  */
-class ReaderPositionResolver extends ModelResolver implements SubjectResolver
+class ReaderPositionResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ReaderPositionResolverMakers<T>

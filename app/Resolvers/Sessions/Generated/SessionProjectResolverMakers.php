@@ -6,7 +6,7 @@ namespace App\Resolvers\Sessions\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Sessions\SessionProjectResolver;
 use App\Sessions\Models\SessionProject;
 use App\Support\Eloquent\JournalBuilder;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<SessionProject>
+ * @phpstan-require-implements TargetResolver<SessionProject>
  *
  * @phpstan-type SessionProjectRecordResult SessionProjectResolver<SessionProject>&RecordResolver<SessionProject>
  * @phpstan-type SessionProjectOptionResult SessionProjectResolver<Option<SessionProject>>&OptionResolver<SessionProject>
@@ -145,7 +145,7 @@ trait SessionProjectResolverMakers
     }
 
     /**
-     * A resolver of SessionProject records that reads them with the closure, given the subject's query.
+     * A resolver of SessionProject records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<SessionProject>): mixed  $read
      */

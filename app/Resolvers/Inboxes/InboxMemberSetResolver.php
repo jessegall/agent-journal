@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Inboxes;
 
 use App\Inboxes\Models\InboxMemberSet;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Inboxes\Generated\InboxMemberSetResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<InboxMemberSet>
+ * @implements TargetResolver<InboxMemberSet>
  *
  * @method static InboxMemberSetResolver<InboxMemberSet> & RecordResolver<InboxMemberSet> oneById(string $id)
  * @method static InboxMemberSetResolver<Option<InboxMemberSet>> & OptionResolver<InboxMemberSet> optionalById(string $id)
@@ -36,7 +36,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<InboxMemberSet, InboxMemberSetResolver<InboxMemberSet> & RecordResolver<InboxMemberSet>, InboxMemberSetResolver<Option<InboxMemberSet>> & OptionResolver<InboxMemberSet>, InboxMemberSetResolver<Collection<int, InboxMemberSet>> & CollectionResolver<InboxMemberSet>, InboxMemberSetResolver<LengthAwarePaginator<int, InboxMemberSet>> & PaginatorResolver<InboxMemberSet>> forInbox(string $inboxId)
  * @method static InboxMemberSetResolver<bool> isHeld(string $memberKey)
  */
-class InboxMemberSetResolver extends ModelResolver implements SubjectResolver
+class InboxMemberSetResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use InboxMemberSetResolverMakers<T>

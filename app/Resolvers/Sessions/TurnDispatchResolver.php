@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sessions;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Sessions\Generated\TurnDispatchResolverMakers;
 use App\Sessions\Models\TurnDispatch;
 use App\Support\Eloquent\JournalBuilder;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<TurnDispatch>
+ * @implements TargetResolver<TurnDispatch>
  *
  * @method static TurnDispatchResolver<TurnDispatch> & RecordResolver<TurnDispatch> oneById(string $id)
  * @method static TurnDispatchResolver<Option<TurnDispatch>> & OptionResolver<TurnDispatch> optionalById(string $id)
@@ -37,7 +37,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<TurnDispatch, TurnDispatchResolver<TurnDispatch> & RecordResolver<TurnDispatch>, TurnDispatchResolver<Option<TurnDispatch>> & OptionResolver<TurnDispatch>, TurnDispatchResolver<Collection<int, TurnDispatch>> & CollectionResolver<TurnDispatch>, TurnDispatchResolver<LengthAwarePaginator<int, TurnDispatch>> & PaginatorResolver<TurnDispatch>> nextDue()
  * @method static ScopedRecordSelection<TurnDispatch, TurnDispatchResolver<TurnDispatch> & RecordResolver<TurnDispatch>, TurnDispatchResolver<Option<TurnDispatch>> & OptionResolver<TurnDispatch>, TurnDispatchResolver<Collection<int, TurnDispatch>> & CollectionResolver<TurnDispatch>, TurnDispatchResolver<LengthAwarePaginator<int, TurnDispatch>> & PaginatorResolver<TurnDispatch>> withIdHeldBy(string $id, string $claim)
  */
-class TurnDispatchResolver extends ModelResolver implements SubjectResolver
+class TurnDispatchResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use TurnDispatchResolverMakers<T>

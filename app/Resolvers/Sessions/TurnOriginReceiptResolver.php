@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sessions;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Sessions\Generated\TurnOriginReceiptResolverMakers;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnOriginReceipt;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<TurnOriginReceipt>
+ * @implements TargetResolver<TurnOriginReceipt>
  *
  * @method static TurnOriginReceiptResolver<TurnOriginReceipt> & RecordResolver<TurnOriginReceipt> oneById(string $id)
  * @method static TurnOriginReceiptResolver<Option<TurnOriginReceipt>> & OptionResolver<TurnOriginReceipt> optionalById(string $id)
@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static TurnOriginReceiptResolver<LengthAwarePaginator<int, TurnOriginReceipt>> & PaginatorResolver<TurnOriginReceipt> pageById(RecordPage $page, string ...$ids)
  * @method static TurnOriginReceiptResolver<list<string>> matchingKeys(SessionTurn $turn, list<string> $keys)
  */
-class TurnOriginReceiptResolver extends ModelResolver implements SubjectResolver
+class TurnOriginReceiptResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use TurnOriginReceiptResolverMakers<T>

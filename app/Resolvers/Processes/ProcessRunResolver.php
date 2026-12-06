@@ -6,7 +6,7 @@ namespace App\Resolvers\Processes;
 
 use App\Actors\ActorReference;
 use App\Processes\Models\ProcessRun;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Processes\Generated\ProcessRunResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -29,7 +29,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ProcessRun>
+ * @implements TargetResolver<ProcessRun>
  *
  * @method static ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun> oneById(string $id)
  * @method static ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun> optionalById(string $id)
@@ -51,7 +51,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> forAnyoneAmong(list<string> $ids, int $limit)
  * @method static ScopedRecordSelection<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> withAllSegmentsById(list<string> $ids)
  */
-class ProcessRunResolver extends ModelResolver implements SubjectResolver
+class ProcessRunResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ProcessRunResolverMakers<T>

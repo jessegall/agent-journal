@@ -54,7 +54,7 @@ final class ScopeSourceValidator
         }
 
         if (! $source instanceof ModelResolver || ! $scope->acceptsSourceOf($source::modelClass())) {
-            throw EntryValueRefused::sourceOfOtherSubject($scope::class, $source::class);
+            throw EntryValueRefused::sourceOfOtherTarget($scope::class, $source::class);
         }
 
         $sourceScopes = ScopeCatalogue::checked($source::class, $source->scopes);

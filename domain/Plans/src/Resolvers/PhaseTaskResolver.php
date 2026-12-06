@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Resolvers;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<PhaseTask>
+ * @implements TargetResolver<PhaseTask>
  *
  * @method static PhaseTaskResolver<PhaseTask> & RecordResolver<PhaseTask> oneById(string $id)
  * @method static PhaseTaskResolver<Option<PhaseTask>> & OptionResolver<PhaseTask> optionalById(string $id)
@@ -43,7 +43,7 @@ use PhpOption\Option;
  * @method static PhaseTaskResolver<list<string>> taskIdsForPhase(string $phaseId)
  * @method static ScopedRecordSelection<PhaseTask, PhaseTaskResolver<PhaseTask> & RecordResolver<PhaseTask>, PhaseTaskResolver<Option<PhaseTask>> & OptionResolver<PhaseTask>, PhaseTaskResolver<Collection<int, PhaseTask>> & CollectionResolver<PhaseTask>, PhaseTaskResolver<LengthAwarePaginator<int, PhaseTask>> & PaginatorResolver<PhaseTask>> forPhasesByPosition(list<string> $ids)
  */
-class PhaseTaskResolver extends ModelResolver implements SubjectResolver
+class PhaseTaskResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use PhaseTaskResolverMakers<T>

@@ -6,7 +6,7 @@ namespace App\Resolvers\Shell;
 
 use App\Actors\ActorReference;
 use App\Projects\Models\Project;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Shell\Generated\RuleProposalResolverMakers;
 use App\Shell\Models\RuleProposal;
 use App\Support\Eloquent\JournalBuilder;
@@ -29,7 +29,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<RuleProposal>
+ * @implements TargetResolver<RuleProposal>
  *
  * @method static RuleProposalResolver<RuleProposal> & RecordResolver<RuleProposal> oneById(string $id)
  * @method static RuleProposalResolver<Option<RuleProposal>> & OptionResolver<RuleProposal> optionalById(string $id)
@@ -39,7 +39,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<RuleProposal, RuleProposalResolver<RuleProposal> & RecordResolver<RuleProposal>, RuleProposalResolver<Option<RuleProposal>> & OptionResolver<RuleProposal>, RuleProposalResolver<Collection<int, RuleProposal>> & CollectionResolver<RuleProposal>, RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>> & PaginatorResolver<RuleProposal>> forShellRequest(string $requestId)
  * @method static ScopedRecordSelection<RuleProposal, RuleProposalResolver<RuleProposal> & RecordResolver<RuleProposal>, RuleProposalResolver<Option<RuleProposal>> & OptionResolver<RuleProposal>, RuleProposalResolver<Collection<int, RuleProposal>> & CollectionResolver<RuleProposal>, RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>> & PaginatorResolver<RuleProposal>> forShellRequestUpTo(string $requestId, int $limit)
  */
-class RuleProposalResolver extends ModelResolver implements SubjectResolver
+class RuleProposalResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use RuleProposalResolverMakers<T>

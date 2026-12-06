@@ -7,7 +7,7 @@ namespace App\Resolvers\Projects\Generated;
 use App\Projects\Exceptions\ModelMissing;
 use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<ProjectFolder>
+ * @phpstan-require-implements TargetResolver<ProjectFolder>
  *
  * @phpstan-type ProjectFolderRecordResult ProjectFolderResolver<ProjectFolder>&RecordResolver<ProjectFolder>
  * @phpstan-type ProjectFolderOptionResult ProjectFolderResolver<Option<ProjectFolder>>&OptionResolver<ProjectFolder>
@@ -145,7 +145,7 @@ trait ProjectFolderResolverMakers
     }
 
     /**
-     * A resolver of ProjectFolder records that reads them with the closure, given the subject's query.
+     * A resolver of ProjectFolder records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<ProjectFolder>): mixed  $read
      */

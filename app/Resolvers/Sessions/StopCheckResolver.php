@@ -7,7 +7,7 @@ namespace App\Resolvers\Sessions;
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Sessions\Generated\StopCheckResolverMakers;
 use App\Scripts\Dtos\StopCheckReference;
 use App\Sessions\Dtos\StopIdentity;
@@ -34,7 +34,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<StopCheck>
+ * @implements TargetResolver<StopCheck>
  *
  * @method static StopCheckResolver<StopCheck> & RecordResolver<StopCheck> oneById(string $id)
  * @method static StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck> optionalById(string $id)
@@ -45,7 +45,7 @@ use PhpOption\Option;
  * @method static StopCheckResolver<ActorReference> agentFor(StopCheckReference $attempt)
  * @method static ScopedRecordSelection<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>> withIdAndResults(string $attemptId)
  */
-class StopCheckResolver extends ModelResolver implements SubjectResolver
+class StopCheckResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use StopCheckResolverMakers<T>

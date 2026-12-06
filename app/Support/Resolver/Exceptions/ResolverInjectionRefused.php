@@ -7,7 +7,7 @@ namespace App\Support\Resolver\Exceptions;
 use LogicException;
 
 /**
- * A constructor parameter marked #[Resolver] cannot be given a resolver: its type, its inputs or its subject's methods
+ * A constructor parameter marked #[Resolver] cannot be given a resolver: its type, its inputs or its target's methods
  * do not fit.
  */
 final class ResolverInjectionRefused extends LogicException
@@ -17,9 +17,9 @@ final class ResolverInjectionRefused extends LogicException
         return new self('A #[Resolver] attribute resolves only for the parameter it marks.');
     }
 
-    public static function notSubjectAndShape(string $parameter): self
+    public static function notTargetAndShape(string $parameter): self
     {
-        return new self("Parameter \${$parameter} must be typed as a resolver, or as a record subject and a result shape.");
+        return new self("Parameter \${$parameter} must be typed as a resolver, or as a record target and a result shape.");
     }
 
     public static function conflictingInputs(string $parameter): self
@@ -27,9 +27,9 @@ final class ResolverInjectionRefused extends LogicException
         return new self("Parameter \${$parameter} names more than one of current, route and scope.");
     }
 
-    public static function shapeNotOffered(string $subject, string $shape): self
+    public static function shapeNotOffered(string $target, string $shape): self
     {
-        return new self(class_basename($subject).' cannot be read as a '.class_basename($shape).'.');
+        return new self(class_basename($target).' cannot be read as a '.class_basename($shape).'.');
     }
 
     public static function routeValueMissing(string $key): self
