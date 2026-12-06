@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Agents\Models\AgentStackRecord;
+use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\States\Contracts\InboxWorkFrame;
 use App\States\Data\FactAddress;
 use App\States\Data\StackTarget;
 use App\States\Frames\Frame;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * The inbox an agent works in now: the topmost inbox frame on its stack; none while no frame holds one.
@@ -16,15 +17,21 @@ use App\States\Frames\Frame;
  */
 final readonly class WorkInbox
 {
-    public function __construct(private StackRestorer $restorer) {}
+    public function __construct(
+        private StackRestorer $restorer,
+        #[Resolver]
+        private AgentStackRecordResolver $agentStackRecordResolver,
+    ) {}
 
     public function addressOf(StackTarget $target): FactAddress|null
     {
-        $record = AgentStackRecord::query()->authorizedFor($target)->first();
+        $found = $this->agentStackRecordResolver->authorizedFor($target)->optional()->resolve();
 
-        if ($record === null) {
+        if ($found->isEmpty()) {
             return null;
         }
+
+        $record = $found->get();
 
         $frames = array_reverse($this->restorer->restore($record->frames, $record->target)->frames());
         $states = array_map(fn (Frame $frame) => $frame->state, $frames);

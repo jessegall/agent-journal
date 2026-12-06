@@ -29,6 +29,7 @@ use App\Processes\OutputDiskCapacity;
 use App\Processes\RunnerCapability;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\SelectedProject;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Shell\ShellCommandClassificationResolver;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Data\ExecutionPolicy;
@@ -82,6 +83,8 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         private WorkInbox $workInbox,
         #[Resolver]
         private ShellCommandClassificationResolver $shellCommandClassificationResolver,
+        #[Resolver]
+        private ProcessRunResolver $processRunResolver,
     ) {}
 
     public function admit(
@@ -111,10 +114,10 @@ final readonly class ShellAdmission implements ShellAdmissionContract
 
         $actor = $this->actors->actor();
         // A request key answers once for its own actor in the selected project; another's same key is its own.
-        $earlier = ProcessRun::query()->ownedBy($actor)->ofAdmission($requestKey)->first();
+        $earlier = $this->processRunResolver->ofAdmission($actor, $requestKey)->optional()->resolve();
 
-        if ($earlier !== null) {
-            return $this->repeated($earlier, $tree, $line, $admitting, $actor);
+        if ($earlier->isDefined()) {
+            return $this->repeated($earlier->get(), $tree, $line, $admitting, $actor);
         }
 
         return $this->classifyAndAdmit($tree, $admitting, $actor, $requestKey);
@@ -401,7 +404,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
                 fn () => $this->createdRun($actor, $requestKey, $tree, $classification, $context, $plan, $policy),
             );
         } catch (UniqueConstraintViolationException) {
-            $earlier = ProcessRun::query()->ownedBy($actor)->ofAdmission($requestKey)->sole();
+            $earlier = $this->processRunResolver->ofAdmission($actor, $requestKey)->one()->resolve();
 
             return $this->repeated($earlier, $tree, $tree->source, $context, $actor);
         }

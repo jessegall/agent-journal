@@ -37,6 +37,7 @@ use PhpOption\Option;
  * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> silentSince(CarbonImmutable $moment, int $limit)
  * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> silentSinceWithId(CarbonImmutable $moment, string $runId)
  * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> ownedAmong(ActorReference $actor, list<string> $runIds, int $limit)
+ * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> ofAdmission(ActorReference $actor, string $requestKey)
  */
 class ProcessRunResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -155,5 +156,15 @@ class ProcessRunResolver extends ModelResolver implements ResolvesRecordsContrac
     protected static function scopeOwnedAmong(ActorReference $actor, array $runIds, int $limit): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($actor)->whereKey($runIds)->limit($limit));
+    }
+
+    /**
+     * The actor's run admitted under this request key.
+     *
+     * @return ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>>
+     */
+    protected static function scopeOfAdmission(ActorReference $actor, string $requestKey): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($actor)->ofAdmission($requestKey));
     }
 }

@@ -11,22 +11,27 @@ use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorProvider;
 use App\Actors\Exceptions\ActorUnavailable;
 use App\Inboxes\Contracts\InboxEligibility;
+use App\Resolvers\Access\UserResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Users as actors: a user that exists and that the journal's admission lets in, as the owner or as an inbox member.
  */
 final readonly class UserActorProvider implements ActorProvider
 {
-    public function __construct(private JournalAdmission $admission, private InboxEligibility $inboxes) {}
+    public function __construct(
+        private JournalAdmission $admission,
+        private InboxEligibility $inboxes,
+        #[Resolver]
+        private UserResolver $userResolver,
+    ) {}
 
     public function actor(ActorReference $identity): Actor
     {
-        $user = User::query()->whereKey($identity->id)->first();
+        $found = $this->userResolver->optionalById($identity->id)->resolve();
+        $admitted = $found->filter(fn (User $user) => $this->admission->admits($user) || $this->inboxes->isAdmitted($identity));
+        $unavailable = ActorUnavailable::forIdentity($identity);
 
-        if ($user !== null && ($this->admission->admits($user) || $this->inboxes->isAdmitted($identity))) {
-            return $user;
-        }
-
-        throw ActorUnavailable::forIdentity($identity);
+        return $admitted->getOrThrow($unavailable);
     }
 }

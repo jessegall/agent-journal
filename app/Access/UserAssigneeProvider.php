@@ -12,9 +12,12 @@ use App\Assignments\Contracts\AssigneeProvider;
 use App\Assignments\CursorPage;
 use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Messages\Contracts\AdmittedRecipients;
+use App\Resolvers\Access\UserResolver;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssigneeName;
 use App\Support\IdListPage;
+use App\Support\Resolver\Attributes\Resolver;
+use PhpOption\Option;
 
 /**
  * Users as holders of work: only a user the journal admits now may receive work, and names are display names, never an
@@ -26,6 +29,8 @@ final readonly class UserAssigneeProvider implements AssigneeProvider
         private CurrentActor $actors,
         private JournalAdmission $admission,
         private AdmittedRecipients $recipients,
+        #[Resolver]
+        private UserResolver $userResolver,
     ) {}
 
     /**
@@ -35,7 +40,7 @@ final readonly class UserAssigneeProvider implements AssigneeProvider
     {
         $this->actors->actor();
 
-        $user = User::locked()->whereKey($recipient->id)->first();
+        $user = $this->userResolver->ofId($recipient->id)->locked()->optional()->resolve();
 
         return $this->admitted($user, $recipient);
     }
@@ -44,7 +49,7 @@ final readonly class UserAssigneeProvider implements AssigneeProvider
     {
         $this->actors->actor();
 
-        $user = User::locked()->whereKey($recipient->id)->first();
+        $user = $this->userResolver->ofId($recipient->id)->locked()->optional()->resolve();
 
         return $this->admitted($user, $recipient);
     }
@@ -52,13 +57,14 @@ final readonly class UserAssigneeProvider implements AssigneeProvider
     /**
      * @throws AssigneeUnavailable
      */
-    private function admitted(User|null $user, AssigneeIdentity $recipient): User
+    /**
+     * @param  Option<User>  $user
+     */
+    private function admitted(Option $user, AssigneeIdentity $recipient): User
     {
-        if ($user === null || ! $this->admission->admits($user)) {
-            throw AssigneeUnavailable::forActor($recipient);
-        }
+        $unavailable = AssigneeUnavailable::forActor($recipient);
 
-        return $user;
+        return $user->filter($this->admission->admits(...))->getOrThrow($unavailable);
     }
 
     /**

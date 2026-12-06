@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\States\Engine;
 
 use App\Agents\Models\AgentStackRecord;
+use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\States\AgentState;
 use App\States\Contracts\StateTypes;
 use App\States\Contracts\Work\FinishingState;
@@ -16,6 +17,7 @@ use App\States\Engine\Exceptions\TickableStateMissing;
 use App\States\Exceptions\StateSchemaUnknown;
 use App\States\Support\StateLoading\StateBuilder;
 use App\Support\References\WorkOccurrence;
+use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -32,6 +34,8 @@ final class TickCandidates
     public function __construct(
         private readonly StateTypes $types,
         private readonly StateBuilder $builder,
+        #[Resolver]
+        private readonly AgentStackRecordResolver $agentStackRecordResolver,
     ) {
         $this->progress = ScanProgress::start();
     }
@@ -63,11 +67,14 @@ final class TickCandidates
      */
     public function refresh(TickCandidate $candidate): Option
     {
-        $stackRecord = AgentStackRecord::query()->authorizedFor($candidate->target)->first();
+        $found = $this->agentStackRecordResolver->authorizedFor($candidate->target)->optional()->resolve();
+        $active = $found->filter(static fn (AgentStackRecord $record) => $record->isActive());
 
-        if ($stackRecord === null || ! $stackRecord->isActive()) {
+        if ($active->isEmpty()) {
             return None::create();
         }
+
+        $stackRecord = $active->get();
 
         foreach ($stackRecord->frames->all() as $position => $record) {
             if ($record->id === $candidate->frameId) {

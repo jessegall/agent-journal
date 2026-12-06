@@ -13,7 +13,14 @@ use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\States\Data\StackTarget;
 use App\Support\Eloquent\AgentSessionScope;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -27,6 +34,8 @@ use PhpOption\Some;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<AgentStackRecord>
+ *
+ * @method static ScopedRecords<AgentStackRecord, AgentStackRecordResolver<AgentStackRecord> & RecordResolver<AgentStackRecord>, AgentStackRecordResolver<Option<AgentStackRecord>> & OptionResolver<AgentStackRecord>, AgentStackRecordResolver<Collection<int, AgentStackRecord>> & CollectionResolver<AgentStackRecord>, AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> & PaginatorResolver<AgentStackRecord>> authorizedFor(StackTarget $target)
  */
 class AgentStackRecordResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -296,5 +305,15 @@ class AgentStackRecordResolver extends ModelResolver implements ResolvesRecordsC
         $missing = StackMissing::throwing()->forTarget($target->description());
 
         return $query->authorizedFor($target)->locked()->firstOr($missing);
+    }
+
+    /**
+     * The stack the target is authorized for.
+     *
+     * @return ScopedRecords<AgentStackRecord, AgentStackRecordResolver<AgentStackRecord> & RecordResolver<AgentStackRecord>, AgentStackRecordResolver<Option<AgentStackRecord>> & OptionResolver<AgentStackRecord>, AgentStackRecordResolver<Collection<int, AgentStackRecord>> & CollectionResolver<AgentStackRecord>, AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> & PaginatorResolver<AgentStackRecord>>
+     */
+    protected static function scopeAuthorizedFor(StackTarget $target): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->authorizedFor($target));
     }
 }

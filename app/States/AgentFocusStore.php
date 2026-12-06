@@ -7,17 +7,19 @@ namespace App\States;
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentFocus;
+use App\Resolvers\Agents\AgentFocusResolver;
 use App\States\Contracts\Work\AgentFocusStore as AgentFocusStoreContract;
 use App\States\Contracts\Work\Focusable;
-use PhpOption\None;
+use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Each agent's focus kept in its own row, so a focused record holds nothing of the agents that focus on it.
  */
 final readonly class AgentFocusStore implements AgentFocusStoreContract
 {
+    public function __construct(#[Resolver] private AgentFocusResolver $agentFocusResolver) {}
+
     public function focus(ActorReference $agent, Focusable $focusable): void
     {
         $focusable->assertFocusable();
@@ -31,13 +33,9 @@ final readonly class AgentFocusStore implements AgentFocusStoreContract
 
     public function focusOf(ActorReference $agent): Option
     {
-        $focus = AgentFocus::query()->ofAgent($agent->id)->first();
+        $focus = $this->agentFocusResolver->ofAgent($agent->id)->optional()->resolve();
 
-        if ($focus === null) {
-            return None::create();
-        }
-
-        return new Some($focus->record);
+        return $focus->map(static fn (AgentFocus $held) => $held->record);
     }
 
     public function focusingAgentsOf(array $records): array
@@ -48,7 +46,7 @@ final readonly class AgentFocusStore implements AgentFocusStoreContract
 
         $focusingAgents = [];
 
-        foreach (AgentFocus::query()->onRecords($records)->limit(count($records))->get() as $focus) {
+        foreach ($this->agentFocusResolver->onRecords($records)->many()->resolve() as $focus) {
             $focusingAgents[$focus->record->reference()] = ActorReference::ofClass(Agent::class, $focus->agent_id);
         }
 
