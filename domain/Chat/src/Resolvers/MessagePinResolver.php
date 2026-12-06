@@ -30,6 +30,7 @@ use PhpOption\Option;
  * @implements ResolvesRecordsContract<MessagePin>
  *
  * @method static ScopedRecords<MessagePin, MessagePinResolver<MessagePin> & RecordResolver<MessagePin>, MessagePinResolver<Option<MessagePin>> & OptionResolver<MessagePin>, MessagePinResolver<Collection<int, MessagePin>> & CollectionResolver<MessagePin>, MessagePinResolver<LengthAwarePaginator<int, MessagePin>> & PaginatorResolver<MessagePin>> ownedOfMessage(ActorReference $owner, string $inboxId, string $messageId)
+ * @method static ScopedRecords<MessagePin, MessagePinResolver<MessagePin> & RecordResolver<MessagePin>, MessagePinResolver<Option<MessagePin>> & OptionResolver<MessagePin>, MessagePinResolver<Collection<int, MessagePin>> & CollectionResolver<MessagePin>, MessagePinResolver<LengthAwarePaginator<int, MessagePin>> & PaginatorResolver<MessagePin>> newestOwned(ActorReference $owner, int $limit)
  */
 class MessagePinResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -46,5 +47,15 @@ class MessagePinResolver extends ModelResolver implements ResolvesRecordsContrac
     protected static function scopeOwnedOfMessage(ActorReference $owner, string $inboxId, string $messageId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($owner)->ofMessage($inboxId, $messageId));
+    }
+
+    /**
+     * The owner's pins, newest first, at most this many.
+     *
+     * @return ScopedRecords<MessagePin, MessagePinResolver<MessagePin> & RecordResolver<MessagePin>, MessagePinResolver<Option<MessagePin>> & OptionResolver<MessagePin>, MessagePinResolver<Collection<int, MessagePin>> & CollectionResolver<MessagePin>, MessagePinResolver<LengthAwarePaginator<int, MessagePin>> & PaginatorResolver<MessagePin>>
+     */
+    protected static function scopeNewestOwned(ActorReference $owner, int $limit): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($owner)->newestPinnedFirst()->limit($limit));
     }
 }

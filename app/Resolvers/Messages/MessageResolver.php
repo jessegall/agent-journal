@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Messages;
 
+use App\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Contracts\MessageParticipant;
 use App\Messages\Data\ReplyRecoveryCursor;
@@ -39,6 +40,8 @@ use PhpOption\Option;
  * @method static ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>> unreadPage(string $inboxId, MessageParticipant $reader, list<string> $ids)
  * @method static ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>> grantedReply(MessageParticipant $reader, string $inboxId, string $messageId)
  * @method static ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>> numberedIn(string $inboxId, int $number)
+ * @method static ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>> inInboxesOfAmong(ActorReference $actor, list<string> $ids)
+ * @method static ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>> inInboxWithId(string $inboxId, string $id)
  */
 class MessageResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -305,5 +308,26 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
     private static function readUnreadCountOf(JournalBuilder $query, MessageParticipant $reader): int
     {
         return $query->unreadBy($reader)->count();
+    }
+
+    /**
+     * These messages, of those in the actor's inboxes.
+     *
+     * @param  list<string>  $ids
+     * @return ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>>
+     */
+    protected static function scopeInInboxesOfAmong(ActorReference $actor, array $ids): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->inInboxesOf($actor)->whereKey($ids));
+    }
+
+    /**
+     * The message with this id in this inbox.
+     *
+     * @return ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>>
+     */
+    protected static function scopeInInboxWithId(string $inboxId, string $id): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->inInbox($inboxId)->whereKey($id));
     }
 }

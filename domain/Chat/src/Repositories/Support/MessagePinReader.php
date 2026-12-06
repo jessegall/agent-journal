@@ -9,9 +9,11 @@ use App\Messages\Dtos\MessageView;
 use App\Messages\Models\Message;
 use App\Messages\ShownMessage;
 use App\Resolvers\Inboxes\InboxMemberResolver;
+use App\Resolvers\Messages\MessageResolver;
 use App\Support\Exceptions\MessageMissing;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Models\MessagePin;
+use Domain\Chat\Resolvers\MessagePinResolver;
 
 /**
  * The asker's pins, newest first, as the messages they point at; a pin whose message the asker can no longer read is
@@ -23,6 +25,10 @@ final readonly class MessagePinReader
         private CurrentActor $actors,
         #[Resolver]
         private InboxMemberResolver $inboxMemberResolver,
+        #[Resolver]
+        private MessagePinResolver $messagePinResolver,
+        #[Resolver]
+        private MessageResolver $messageResolver,
     ) {}
 
     /**
@@ -32,14 +38,11 @@ final readonly class MessagePinReader
     {
         $actor = $this->actors->actor();
 
-        $pins = MessagePin::query()
-            ->ownedBy($actor)
-            ->newestPinnedFirst()
-            ->limit(max(1, min($limit, MessagePin::LARGEST_LIMIT)))
-            ->get();
-
-        $ids = $pins->pluck('message_id')->all();
-        $messages = Message::query()->inInboxesOf($actor)->whereKey($ids)->get()->keyBy('id');
+        $shownLimit = max(1, min($limit, MessagePin::LARGEST_LIMIT));
+        $pins = $this->messagePinResolver->newestOwned($actor, $shownLimit)->many()->resolve();
+        $ids = array_values($pins->map(static fn (MessagePin $pin) => $pin->message_id)->all());
+        $pinnedMessages = $this->messageResolver->inInboxesOfAmong($actor, $ids)->many()->resolve();
+        $messages = $pinnedMessages->keyBy('id');
         $views = [];
 
         foreach ($pins as $pin) {
@@ -58,12 +61,13 @@ final readonly class MessagePinReader
      */
     public function requireIn(string $inboxId, string $messageId): MessageView
     {
-        $message = Message::query()->inInbox($inboxId)->whereKey($messageId)->first();
+        $found = $this->messageResolver->inInboxWithId($inboxId, $messageId)->optional()->resolve();
+        $isAttached = $this->inboxMemberResolver->isAttached($inboxId, $this->actors->actor())->resolve();
 
-        if ($message === null || ! $this->inboxMemberResolver->isAttached($inboxId, $this->actors->actor())->resolve()) {
+        if ($found->isEmpty() || ! $isAttached) {
             throw MessageMissing::forId($messageId);
         }
 
-        return MessageView::from(ShownMessage::of($message));
+        return MessageView::from(ShownMessage::of($found->get()));
     }
 }
