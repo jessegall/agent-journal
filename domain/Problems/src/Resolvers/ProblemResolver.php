@@ -14,6 +14,7 @@ use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Problems\Data\ProblemSubject;
+use Domain\Problems\Enums\ProblemStatus;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Resolvers\Generated\ProblemResolverMakers;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -65,5 +66,41 @@ class ProblemResolver extends ModelResolver implements ResolvesRecordsContract
     private static function readIsHandoffMessage(JournalBuilder $query, ActorReference $reader, string $messageId): bool
     {
         return $query->handedTo($reader)->withMessage($messageId)->exists();
+    }
+
+    /**
+     * How many problems closed with this status.
+     *
+     * @return ProblemResolver<int>
+     */
+    public static function countClosedAs(ProblemStatus $status): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readCountClosedAs($query, $status));
+    }
+
+    /**
+     * @param  JournalBuilder<Problem>  $query
+     */
+    private static function readCountClosedAs(JournalBuilder $query, ProblemStatus $status): int
+    {
+        return $query->closedAs($status)->count();
+    }
+
+    /**
+     * How many active problems the owner hid.
+     *
+     * @return ProblemResolver<int>
+     */
+    public static function countHiddenFrom(ActorReference $owner): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readCountHiddenFrom($query, $owner));
+    }
+
+    /**
+     * @param  JournalBuilder<Problem>  $query
+     */
+    private static function readCountHiddenFrom(JournalBuilder $query, ActorReference $owner): int
+    {
+        return $query->active()->hiddenFrom($owner)->count();
     }
 }

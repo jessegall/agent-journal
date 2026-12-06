@@ -11,6 +11,7 @@ use App\Records\Dtos\RecordSummary;
 use App\Records\Dtos\SummaryLine;
 use App\Records\Dtos\SummaryPage;
 use App\Records\Exceptions\RecordUnavailable;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resolvers\DocumentResolver;
 
@@ -20,6 +21,8 @@ use Domain\Documents\Resolvers\DocumentResolver;
  */
 final readonly class DocumentSummaries implements SummaryProvider
 {
+    public function __construct(#[Resolver] private DocumentResolver $documentResolver) {}
+
     public function icon(): Icon
     {
         return Icon::Documents;
@@ -27,29 +30,22 @@ final readonly class DocumentSummaries implements SummaryProvider
 
     public function requireReadable(string $id): RecordSummary
     {
-        $document = Document::query()
-            ->sharedPublished()
-            ->withCurrentRevision()
-            ->whereKey($id)
-            ->firstOr(RecordUnavailable::throwing()->forModel(Document::class, $id));
+        $unavailable = RecordUnavailable::forModel(Document::class, $id);
+        $document = $this->documentResolver->sharedWithCurrentRevision($id)->refusing($unavailable)->one()->resolve();
 
         return self::summary($document);
     }
 
     public function ownerOf(string $id): ProjectOwner
     {
-        $document = DocumentResolver::ofId($id)->refusing(RecordUnavailable::forModel(Document::class, $id))->one()->resolve();
+        $document = $this->documentResolver->ofId($id)->refusing(RecordUnavailable::forModel(Document::class, $id))->one()->resolve();
 
         return $document->projectOwner();
     }
 
     public function visibleSummaries(array $ids): array
     {
-        $documents = Document::query()
-            ->sharedPublished()
-            ->withCurrentRevision()
-            ->whereKey($ids)
-            ->get();
+        $documents = $this->documentResolver->sharedAmongWithCurrentRevision($ids)->many()->resolve();
 
         return array_values($documents->map(self::summary(...))->all());
     }

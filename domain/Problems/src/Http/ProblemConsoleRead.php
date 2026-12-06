@@ -25,8 +25,8 @@ use Domain\Problems\Enums\ProblemSeverity;
 use Domain\Problems\Enums\ProblemStatus;
 use Domain\Problems\Exceptions\ProblemRefused;
 use Domain\Problems\Models\Problem;
-use Domain\Problems\Models\ProblemChange;
 use Domain\Problems\Resolvers\ProblemChangeResolver;
+use Domain\Problems\Resolvers\ProblemResolver;
 use Domain\Problems\Support\ProblemAccess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -44,6 +44,8 @@ final readonly class ProblemConsoleRead
         private ActorBatchLabelProvider $labels,
         #[Resolver]
         private ProblemChangeResolver $problemChangeResolver,
+        #[Resolver]
+        private ProblemResolver $problemResolver,
     ) {}
 
     /**
@@ -56,9 +58,9 @@ final readonly class ProblemConsoleRead
         $counts = [
             'errors' => $this->openShownTo($owner)->ofSeverity(ProblemSeverity::Error)->count(),
             'warnings' => $this->openShownTo($owner)->ofSeverity(ProblemSeverity::Warning)->count(),
-            'cleared' => Problem::query()->closedAs(ProblemStatus::Cleared)->count(),
-            'fixed' => Problem::query()->closedAs(ProblemStatus::Fixed)->count(),
-            'ignored' => Problem::query()->active()->hiddenFrom($owner)->count(),
+            'cleared' => $this->problemResolver->countClosedAs(ProblemStatus::Cleared)->resolve(),
+            'fixed' => $this->problemResolver->countClosedAs(ProblemStatus::Fixed)->resolve(),
+            'ignored' => $this->problemResolver->countHiddenFrom($owner)->resolve(),
             'transitionSequence' => $this->problemChangeResolver->latestSequence()->resolve(),
         ];
 
@@ -122,9 +124,10 @@ final readonly class ProblemConsoleRead
     public function transitions(ProblemCursor $cursor): ProblemTransitionsData
     {
         $this->assertOwner();
-        $changes = ProblemChange::query()->afterSequence($cursor->after)->limit(ProblemPage::SIZE + 1)->get();
+        $pageLimit = ProblemPage::SIZE + 1;
+        $changes = $this->problemChangeResolver->afterSequence($cursor->after, $pageLimit)->many()->resolve();
         $shown = $changes->take(ProblemPage::SIZE);
-        $oldestKept = (int) ProblemChange::query()->min('sequence');
+        $oldestKept = $this->problemChangeResolver->oldestSequence()->resolve();
 
         return ProblemTransitionsData::from([
             'entries' => $shown->values()->all(),

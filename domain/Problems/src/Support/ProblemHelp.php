@@ -6,9 +6,10 @@ namespace Domain\Problems\Support;
 
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentSession;
 use App\Inboxes\Contracts\ProblemHandoff;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Contracts\AgentCatalogue;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Problems\Data\ProblemHelpData;
 use Domain\Problems\Data\ProblemRecipientData;
 use Domain\Problems\Dtos\ProblemHelpRecipient;
@@ -33,6 +34,8 @@ final readonly class ProblemHelp
         private AgentCatalogue $agents,
         private ProblemAccess $access,
         private ProblemHandoff $handoff,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
     ) {}
 
     /**
@@ -128,7 +131,7 @@ final readonly class ProblemHelp
     private function recipientsOf(array $agents): array
     {
         $ids = array_map(fn (Agent $agent) => $agent->id, $agents);
-        $sessions = AgentSession::query()->ofAgents($ids)->running()->get()->keyBy('agent_id');
+        $sessions = $this->agentSessionResolver->runningOfAgents($ids)->many()->resolve()->keyBy('agent_id');
 
         $recipients = [];
 

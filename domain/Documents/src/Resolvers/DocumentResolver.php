@@ -6,10 +6,18 @@ namespace Domain\Documents\Resolvers;
 
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
 use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resolvers\Generated\DocumentResolverMakers;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The Document records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -20,6 +28,9 @@ use Domain\Documents\Resolvers\Generated\DocumentResolverMakers;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<Document>
+ *
+ * @method static ScopedRecords<Document, DocumentResolver<Document> & RecordResolver<Document>, DocumentResolver<Option<Document>> & OptionResolver<Document>, DocumentResolver<Collection<int, Document>> & CollectionResolver<Document>, DocumentResolver<LengthAwarePaginator<int, Document>> & PaginatorResolver<Document>> sharedWithCurrentRevision(string $id)
+ * @method static ScopedRecords<Document, DocumentResolver<Document> & RecordResolver<Document>, DocumentResolver<Option<Document>> & OptionResolver<Document>, DocumentResolver<Collection<int, Document>> & CollectionResolver<Document>, DocumentResolver<LengthAwarePaginator<int, Document>> & PaginatorResolver<Document>> sharedAmongWithCurrentRevision(list<string> $ids)
  */
 class DocumentResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -76,5 +87,44 @@ class DocumentResolver extends ModelResolver implements ResolvesRecordsContract
         }
 
         return $query->whereKey($number)->firstOr(DocumentMissing::throwing()->identified($number));
+    }
+
+    /**
+     * Whether the document with this id is shared and published.
+     *
+     * @return DocumentResolver<bool>
+     */
+    public static function isSharedPublished(string $id): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readIsSharedPublished($query, $id));
+    }
+
+    /**
+     * @param  JournalBuilder<Document>  $query
+     */
+    private static function readIsSharedPublished(JournalBuilder $query, string $id): bool
+    {
+        return $query->sharedPublished()->whereKey($id)->exists();
+    }
+
+    /**
+     * The shared and published document with its current revision.
+     *
+     * @return ScopedRecords<Document, DocumentResolver<Document> & RecordResolver<Document>, DocumentResolver<Option<Document>> & OptionResolver<Document>, DocumentResolver<Collection<int, Document>> & CollectionResolver<Document>, DocumentResolver<LengthAwarePaginator<int, Document>> & PaginatorResolver<Document>>
+     */
+    protected static function scopeSharedWithCurrentRevision(string $id): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->sharedPublished()->withCurrentRevision()->whereKey($id));
+    }
+
+    /**
+     * The shared and published documents among these, with their current revisions.
+     *
+     * @param  list<string>  $ids
+     * @return ScopedRecords<Document, DocumentResolver<Document> & RecordResolver<Document>, DocumentResolver<Option<Document>> & OptionResolver<Document>, DocumentResolver<Collection<int, Document>> & CollectionResolver<Document>, DocumentResolver<LengthAwarePaginator<int, Document>> & PaginatorResolver<Document>>
+     */
+    protected static function scopeSharedAmongWithCurrentRevision(array $ids): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->sharedPublished()->withCurrentRevision()->whereKey($ids));
     }
 }

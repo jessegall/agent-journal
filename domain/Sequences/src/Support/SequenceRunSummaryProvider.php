@@ -13,9 +13,11 @@ use App\Records\Dtos\RecordSummary;
 use App\Records\Dtos\SummaryLine;
 use App\Records\Dtos\SummaryPeriod;
 use App\Records\Exceptions\RecordUnavailable;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Models\SequenceRun;
+use Domain\Sequences\Resolvers\SequenceRunResolver;
 
 /**
  * Sequence runs as the chat lines show them: the name, how long the run has run, frozen at its end, and each step
@@ -23,6 +25,8 @@ use Domain\Sequences\Models\SequenceRun;
  */
 final readonly class SequenceRunSummaryProvider implements SummaryProvider
 {
+    public function __construct(#[Resolver] private SequenceRunResolver $sequenceRunResolver) {}
+
     public function icon(): Icon
     {
         return Icon::Sequence;
@@ -30,10 +34,8 @@ final readonly class SequenceRunSummaryProvider implements SummaryProvider
 
     public function requireReadable(string $id): RecordSummary
     {
-        $run = SequenceRun::query()
-            ->acrossActors()
-            ->whereKey($id)
-            ->firstOr(RecordUnavailable::throwing()->forModel(SequenceRun::class, $id));
+        $unavailable = RecordUnavailable::forModel(SequenceRun::class, $id);
+        $run = $this->sequenceRunResolver->forAnyActor($id)->refusing($unavailable)->one()->resolve();
 
         return self::summary($run);
     }
@@ -48,7 +50,7 @@ final readonly class SequenceRunSummaryProvider implements SummaryProvider
 
     public function visibleSummaries(array $ids): array
     {
-        $runs = SequenceRun::query()->acrossActors()->whereKey($ids)->get();
+        $runs = $this->sequenceRunResolver->amongForAnyActor($ids)->many()->resolve();
 
         return array_values($runs->map(self::summary(...))->all());
     }

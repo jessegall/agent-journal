@@ -44,4 +44,22 @@ class DocumentRevisionResolver extends ModelResolver implements ResolvesRecordsC
     {
         return (int) $query->whereKey($id)->withBodyBytes()->value('body_bytes');
     }
+
+    /**
+     * The revision's body.
+     *
+     * @return DocumentRevisionResolver<string>
+     */
+    public static function bodyOf(string $id): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readBodyOf($query, $id));
+    }
+
+    /**
+     * @param  JournalBuilder<DocumentRevision>  $query
+     */
+    private static function readBodyOf(JournalBuilder $query, string $id): string
+    {
+        return (string) $query->whereKey($id)->value('body');
+    }
 }

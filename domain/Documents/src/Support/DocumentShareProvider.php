@@ -18,7 +18,6 @@ use App\Support\SharedContent;
 use Domain\Comments\Contracts\PublicCommentRepository;
 use Domain\Documents\Concerns\SharesPublishedRecords;
 use Domain\Documents\Models\Document;
-use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Resolvers\DocumentRevisionResolver;
 
@@ -34,13 +33,13 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
         private PublicCommentRepository $comments,
         #[Resolver]
         private DocumentRevisionResolver $documentRevisionResolver,
+        #[Resolver]
+        private DocumentResolver $documentResolver,
     ) {}
 
     public function canDisclose(RecordIdentity $record): bool
     {
-        return $record->type === Document::linkType() && Document::query()->sharedPublished()->whereKey(
-            $record->id,
-        )->exists();
+        return $record->type === Document::linkType() && $this->documentResolver->isSharedPublished($record->id)->resolve();
     }
 
     /**
@@ -48,7 +47,7 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
      */
     public function ownerOf(RecordIdentity $record): ProjectOwner
     {
-        $document = DocumentResolver::ofId($record->id)->refusing(RecordUnavailable::forActor($record))->one()->resolve();
+        $document = $this->documentResolver->ofId($record->id)->refusing(RecordUnavailable::forActor($record))->one()->resolve();
 
         return $document->projectOwner();
     }
@@ -73,7 +72,7 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
         $budget->chargeText($bytes);
 
         $card = $document->shareCard();
-        $revisionBody = (string) DocumentRevision::query()->whereKey($revisionId)->value('body');
+        $revisionBody = $this->documentRevisionResolver->bodyOf($revisionId)->resolve();
 
         return new SharedContent(
             $card,

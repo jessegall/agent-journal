@@ -8,12 +8,19 @@ use App\Actors\ActorReference;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Support\Eloquent\ActorScope;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
 use Domain\Sequences\Exceptions\SequenceRunMissing;
 use Domain\Sequences\Models\SequenceRun;
 use Domain\Sequences\Resolvers\Generated\SequenceRunResolverMakers;
 use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The SequenceRun records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -24,6 +31,9 @@ use Exception;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<SequenceRun>
+ *
+ * @method static ScopedRecords<SequenceRun, SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun>, SequenceRunResolver<Option<SequenceRun>> & OptionResolver<SequenceRun>, SequenceRunResolver<Collection<int, SequenceRun>> & CollectionResolver<SequenceRun>, SequenceRunResolver<LengthAwarePaginator<int, SequenceRun>> & PaginatorResolver<SequenceRun>> forAnyActor(string $id)
+ * @method static ScopedRecords<SequenceRun, SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun>, SequenceRunResolver<Option<SequenceRun>> & OptionResolver<SequenceRun>, SequenceRunResolver<Collection<int, SequenceRun>> & CollectionResolver<SequenceRun>, SequenceRunResolver<LengthAwarePaginator<int, SequenceRun>> & PaginatorResolver<SequenceRun>> amongForAnyActor(list<string> $ids)
  */
 class SequenceRunResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -81,5 +91,26 @@ class SequenceRunResolver extends ModelResolver implements ResolvesRecordsContra
         $missing = SequenceRunMissing::throwing()->forId($id);
 
         return $query->clone()->locked()->forActor()->whereKey($id)->firstOr(static fn () => $unassigned->firstOr($missing));
+    }
+
+    /**
+     * The run with this id, whoever follows it.
+     *
+     * @return ScopedRecords<SequenceRun, SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun>, SequenceRunResolver<Option<SequenceRun>> & OptionResolver<SequenceRun>, SequenceRunResolver<Collection<int, SequenceRun>> & CollectionResolver<SequenceRun>, SequenceRunResolver<LengthAwarePaginator<int, SequenceRun>> & PaginatorResolver<SequenceRun>>
+     */
+    protected static function scopeForAnyActor(string $id): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->whereKey($id));
+    }
+
+    /**
+     * The runs among these, whoever follows them.
+     *
+     * @param  list<string>  $ids
+     * @return ScopedRecords<SequenceRun, SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun>, SequenceRunResolver<Option<SequenceRun>> & OptionResolver<SequenceRun>, SequenceRunResolver<Collection<int, SequenceRun>> & CollectionResolver<SequenceRun>, SequenceRunResolver<LengthAwarePaginator<int, SequenceRun>> & PaginatorResolver<SequenceRun>>
+     */
+    protected static function scopeAmongForAnyActor(array $ids): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->whereKey($ids));
     }
 }

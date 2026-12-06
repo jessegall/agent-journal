@@ -6,9 +6,17 @@ namespace Domain\Problems\Resolvers;
 
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
 use Domain\Problems\Models\ProblemChange;
 use Domain\Problems\Resolvers\Generated\ProblemChangeResolverMakers;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ProblemChange records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -19,6 +27,8 @@ use Domain\Problems\Resolvers\Generated\ProblemChangeResolverMakers;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<ProblemChange>
+ *
+ * @method static ScopedRecords<ProblemChange, ProblemChangeResolver<ProblemChange> & RecordResolver<ProblemChange>, ProblemChangeResolver<Option<ProblemChange>> & OptionResolver<ProblemChange>, ProblemChangeResolver<Collection<int, ProblemChange>> & CollectionResolver<ProblemChange>, ProblemChangeResolver<LengthAwarePaginator<int, ProblemChange>> & PaginatorResolver<ProblemChange>> afterSequence(int $sequence, int $limit)
  */
 class ProblemChangeResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -62,5 +72,33 @@ class ProblemChangeResolver extends ModelResolver implements ResolvesRecordsCont
     private static function readLatestSequence(JournalBuilder $query): int
     {
         return (int) $query->max('sequence');
+    }
+
+    /**
+     * The changes after this sequence, at most the limit.
+     *
+     * @return ScopedRecords<ProblemChange, ProblemChangeResolver<ProblemChange> & RecordResolver<ProblemChange>, ProblemChangeResolver<Option<ProblemChange>> & OptionResolver<ProblemChange>, ProblemChangeResolver<Collection<int, ProblemChange>> & CollectionResolver<ProblemChange>, ProblemChangeResolver<LengthAwarePaginator<int, ProblemChange>> & PaginatorResolver<ProblemChange>>
+     */
+    protected static function scopeAfterSequence(int $sequence, int $limit): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->afterSequence($sequence)->limit($limit));
+    }
+
+    /**
+     * The sequence of the oldest change still kept, 0 when none is.
+     *
+     * @return ProblemChangeResolver<int>
+     */
+    public static function oldestSequence(): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readOldestSequence($query));
+    }
+
+    /**
+     * @param  JournalBuilder<ProblemChange>  $query
+     */
+    private static function readOldestSequence(JournalBuilder $query): int
+    {
+        return (int) $query->min('sequence');
     }
 }
