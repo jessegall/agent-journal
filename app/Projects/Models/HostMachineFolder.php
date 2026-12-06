@@ -114,6 +114,17 @@ final class HostMachineFolder extends JournalModel
     }
 
     /**
+     * The linked folders of every actor.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function linkedOfAnyActor(Builder $query): void
+    {
+        $query->acrossActors()->linked();
+    }
+
+    /**
      * The linked folder, of any actor, whose folder key has the digest.
      *
      * @param  Builder<self>  $query
