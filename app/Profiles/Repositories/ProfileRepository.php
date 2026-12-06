@@ -47,6 +47,7 @@ final readonly class ProfileRepository implements ProfileRepositoryContract, Pro
     public function admittedPin(ProfileKey $key, int $revision): ProfileSnapshot
     {
         $profile = $this->admitted($key);
+
         $profileRevision = ProfileRevisionResolver::withScope(new NumberedProfileRevisionScope($profile, $revision))
             ->one()
             ->resolve();

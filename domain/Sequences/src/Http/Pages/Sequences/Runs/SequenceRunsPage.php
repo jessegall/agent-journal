@@ -188,6 +188,7 @@ final class SequenceRunsPage extends ListPageLayout
     protected function itemOf(SequenceRun $run): ListPageItemData
     {
         $resource = $run->asResource();
+
         $href = route('sequences.run', [
             'run' => $resource->number,
             self::FOLLOWER_PARAMETER => $this->followerText(),

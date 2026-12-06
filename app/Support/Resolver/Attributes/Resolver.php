@@ -60,20 +60,44 @@ class Resolver extends AbstractResolver implements ContextualAttribute
      * For each shape, the contract a subject offers it by and its method, reading one record id.
      */
     private const array METHODS_BY_ID = [
-        RecordResolver::class => [ResolvesOneById::class, 'oneById'],
-        OptionResolver::class => [ResolvesOptionalById::class, 'optionalById'],
-        CollectionResolver::class => [ResolvesManyById::class, 'manyById'],
-        PaginatorResolver::class => [ResolvesPageById::class, 'pageById'],
+        RecordResolver::class => [
+            ResolvesOneById::class,
+            'oneById',
+        ],
+        OptionResolver::class => [
+            ResolvesOptionalById::class,
+            'optionalById',
+        ],
+        CollectionResolver::class => [
+            ResolvesManyById::class,
+            'manyById',
+        ],
+        PaginatorResolver::class => [
+            ResolvesPageById::class,
+            'pageById',
+        ],
     ];
 
     /**
      * For each shape, the contract a subject offers it by and its method, reading a scope.
      */
     private const array METHODS_IN_SCOPE = [
-        RecordResolver::class => [ResolvesOneInScope::class, 'oneInScope'],
-        OptionResolver::class => [ResolvesOptionalInScope::class, 'optionalInScope'],
-        CollectionResolver::class => [ResolvesManyInScope::class, 'manyInScope'],
-        PaginatorResolver::class => [ResolvesPageInScope::class, 'pageInScope'],
+        RecordResolver::class => [
+            ResolvesOneInScope::class,
+            'oneInScope',
+        ],
+        OptionResolver::class => [
+            ResolvesOptionalInScope::class,
+            'optionalInScope',
+        ],
+        CollectionResolver::class => [
+            ResolvesManyInScope::class,
+            'manyInScope',
+        ],
+        PaginatorResolver::class => [
+            ResolvesPageInScope::class,
+            'pageInScope',
+        ],
     ];
 
     private Container $container;
@@ -84,13 +108,14 @@ class Resolver extends AbstractResolver implements ContextualAttribute
 
     /**
      * @param  class-string<RecordScope<*>>|null  $scope
-     * @param  Closure|null  $initializer  makes the resolver from the inputs of the resolver whose constructor holds it,
-     *                                     asked for by name
+     * @param  Closure | class-string | list<Closure | class-string> | null  $factory  makes the resolver: a closure, a
+     *                                                                                 resolver class or an invokable class, given the inputs of the resolver whose constructor holds it by name; a
+     *                                                                                 list is a chain whose next link is made from the value the link before it resolves to
      */
     public function __construct(
         public readonly string|null $route = null,
         public readonly string|null $scope = null,
-        public readonly Closure|null $initializer = null,
+        public readonly Closure|string|array|null $factory = null,
     ) {}
 
     /**
@@ -126,6 +151,10 @@ class Resolver extends AbstractResolver implements ContextualAttribute
      */
     private function resolverForParameter(): ResolverContract
     {
+        if ($this->factory !== null) {
+            return $this->madeByFactory($this->factory);
+        }
+
         $untyped = ResolverInjectionRefused::notSubjectAndShape($this->parameter->name());
         $type = $this->parameter->type()->getOrThrow($untyped);
 
@@ -139,6 +168,21 @@ class Resolver extends AbstractResolver implements ContextualAttribute
         }
 
         return $this->madeBySubject($type);
+    }
+
+    /**
+     * @param  Closure | class-string | list<Closure | class-string>  $factory
+     * @return ResolverContract<mixed>
+     */
+    private function madeByFactory(Closure|string|array $factory): ResolverContract
+    {
+        $made = ResolverFactory::fromFactory($factory, []);
+
+        if (! $made instanceof ResolverContract) {
+            throw ResolverInjectionRefused::notSubjectAndShape($this->parameter->name());
+        }
+
+        return $made;
     }
 
     /**
@@ -207,7 +251,10 @@ class Resolver extends AbstractResolver implements ContextualAttribute
             throw ResolverInjectionRefused::shapeNotOffered($subject, $shape);
         }
 
-        $arguments = $shape === PaginatorResolver::class ? [$this->requestedPage(), $input] : [$input];
+        $arguments = $shape === PaginatorResolver::class ? [
+            $this->requestedPage(),
+            $input,
+        ] : [$input];
 
         return $subject::$method(...$arguments);
     }

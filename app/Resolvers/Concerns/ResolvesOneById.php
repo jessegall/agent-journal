@@ -6,15 +6,13 @@ namespace App\Resolvers\Concerns;
 
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordResolver;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * The default oneById() of a subject: the record of the id; a missing one is refused by name.
+ * The read oneById() of a subject makes: the record of the id; a missing one is refused by name.
  *
  * @template M of Model
- * @template Result of ModelResolver<M>&RecordResolver<M>
  *
  * @phpstan-require-implements \App\Resolvers\Contracts\ResolvesOneById<M>
  *
@@ -22,14 +20,6 @@ use Illuminate\Database\Eloquent\Model;
  */
 trait ResolvesOneById
 {
-    /**
-     * @return Result
-     */
-    public static function oneById(string $id): ModelResolver&RecordResolver
-    {
-        return self::makeRecord(self::oneByIdReader($id));
-    }
-
     /**
      * The read oneById() makes: what it reads from the subject's query.
      *

@@ -16,8 +16,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[IsIdempotent]
-#[Name('tasks_run_check')]
 #[IsDestructive(false)]
+#[Name('tasks_run_check')]
 #[Dispatches(RunTaskCheckCommand::class)]
 #[Description('Record that a process run you opened checks your current task run; its result becomes the proof.')]
 final class RunTaskCheckTool extends TaskWriteTool

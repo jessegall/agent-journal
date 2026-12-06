@@ -40,42 +40,42 @@ use PhpOption\Option;
 trait ResolvesRecords
 {
     /**
-     * @use ResolvesManyById<M, CollectionResult>
+     * @use ResolvesManyById<M>
      */
     use ResolvesManyById;
 
     /**
-     * @use ResolvesManyInScope<M, CollectionResult>
+     * @use ResolvesManyInScope<M>
      */
     use ResolvesManyInScope;
 
     /**
-     * @use ResolvesOneById<M, RecordResult>
+     * @use ResolvesOneById<M>
      */
     use ResolvesOneById;
 
     /**
-     * @use ResolvesOneInScope<M, RecordResult>
+     * @use ResolvesOneInScope<M>
      */
     use ResolvesOneInScope;
 
     /**
-     * @use ResolvesOptionalById<M, OptionResult>
+     * @use ResolvesOptionalById<M>
      */
     use ResolvesOptionalById;
 
     /**
-     * @use ResolvesOptionalInScope<M, OptionResult>
+     * @use ResolvesOptionalInScope<M>
      */
     use ResolvesOptionalInScope;
 
     /**
-     * @use ResolvesPageById<M, PaginatorResult>
+     * @use ResolvesPageById<M>
      */
     use ResolvesPageById;
 
     /**
-     * @use ResolvesPageInScope<M, PaginatorResult>
+     * @use ResolvesPageInScope<M>
      */
     use ResolvesPageInScope;
 

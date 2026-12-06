@@ -62,6 +62,7 @@ final readonly class ProfileAuthorizerProvider implements AuthorizerProvider
     public function forTarget(Actor $target): Authorizer
     {
         $withoutSession = ActorNotAllowed::withoutStoredAuthority('agent without a live session');
+
         $session = AgentSessionResolver::withScope(new LiveSessionScope($target->actorId()))
             ->optional()
             ->resolve()

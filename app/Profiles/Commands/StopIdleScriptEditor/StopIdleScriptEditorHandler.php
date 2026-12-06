@@ -25,10 +25,12 @@ final readonly class StopIdleScriptEditorHandler implements CommandHandler
     public function handle(StopIdleScriptEditorCommand $command): Generator
     {
         $bindingId = $command->bindingId;
+
         $binding = ScriptEditorBindingResolver::withScope(fn (JournalBuilder $query) => $query->whereKey($bindingId))
             ->locked()
             ->one()
             ->resolve();
+
         $now = $this->clock->now();
 
         if (! $binding->isDue($command->generation, $now)) {

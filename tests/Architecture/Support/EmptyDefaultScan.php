@@ -6,7 +6,6 @@ namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
 use Illuminate\Http\Request;
-use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Identifier;

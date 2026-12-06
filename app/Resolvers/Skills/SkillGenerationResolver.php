@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
+use App\Agents\Models\AgentSession;
 use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Concerns\ResolvesRecords;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Skills\Scopes\HandedSessionGenerationScope;
+use App\Resolvers\Skills\Scopes\ReadyGenerationScope;
 use App\Skills\Models\SkillGeneration;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
@@ -15,7 +19,9 @@ use App\Support\Resolver\Exceptions\ScopedModelMissing;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
 use App\Support\Resolver\Resolver;
 use Closure;
 use Exception;
@@ -43,6 +49,108 @@ abstract class SkillGenerationResolver extends ModelResolver implements Resolves
      * @use ResolvesRecords<SkillGeneration, SkillGenerationRecordResult, SkillGenerationOptionResult, SkillGenerationCollectionResult, SkillGenerationPaginatorResult>
      */
     use ResolvesRecords;
+
+    /**
+     * @return SkillGenerationResolver<SkillGeneration> & RecordResolver<SkillGeneration>
+     */
+    public static function oneById(string $id): SkillGenerationResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return SkillGenerationResolver<Option<SkillGeneration>> & OptionResolver<SkillGeneration>
+     */
+    public static function optionalById(string $id): SkillGenerationResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return SkillGenerationResolver<Collection<int, SkillGeneration>> & CollectionResolver<SkillGeneration>
+     */
+    public static function manyById(string ...$ids): SkillGenerationResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return SkillGenerationResolver<LengthAwarePaginator<int, SkillGeneration>> & PaginatorResolver<SkillGeneration>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): SkillGenerationResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<SkillGeneration>): mixed) | RecordScope<SkillGeneration>  $scope
+     * @return SkillGenerationResolver<SkillGeneration> & RecordResolver<SkillGeneration>
+     */
+    public static function oneInScope(callable|RecordScope $scope): SkillGenerationResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<SkillGeneration>): mixed) | RecordScope<SkillGeneration>  $scope
+     * @return SkillGenerationResolver<Option<SkillGeneration>> & OptionResolver<SkillGeneration>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): SkillGenerationResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<SkillGeneration>): mixed) | RecordScope<SkillGeneration>  $scope
+     * @return SkillGenerationResolver<Collection<int, SkillGeneration>> & CollectionResolver<SkillGeneration>
+     */
+    public static function manyInScope(callable|RecordScope $scope): SkillGenerationResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<SkillGeneration>): mixed) | RecordScope<SkillGeneration>  $scope
+     * @return SkillGenerationResolver<LengthAwarePaginator<int, SkillGeneration>> & PaginatorResolver<SkillGeneration>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): SkillGenerationResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The newest generation, ready or not; none before the first.
+     *
+     * @return SkillGenerationResolver<Option<SkillGeneration>> & OptionResolver<SkillGeneration>
+     */
+    public static function latest(): SkillGenerationResolver&OptionResolver
+    {
+        return self::withScope(self::newestFirst(...))->optional();
+    }
+
+    /**
+     * The newest generation that is ready to hand out; none before the first.
+     *
+     * @return SkillGenerationResolver<Option<SkillGeneration>> & OptionResolver<SkillGeneration>
+     */
+    public static function latestReady(): SkillGenerationResolver&OptionResolver
+    {
+        return self::withScope(new ReadyGenerationScope())->optional();
+    }
+
+    /**
+     * The generation a session was handed at its start; none when it was handed none.
+     *
+     * @param  AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>  $sessionResolver
+     * @return SkillGenerationResolver<Option<SkillGeneration>> & OptionResolver<SkillGeneration>
+     */
+    public static function handedTo(
+        AgentSessionResolver&RecordResolver $sessionResolver,
+    ): SkillGenerationResolver&OptionResolver {
+        return self::withScope(new HandedSessionGenerationScope($sessionResolver))->optional();
+    }
 
     /**
      * The read is given the SkillGeneration records the caller may read.
@@ -167,5 +275,13 @@ abstract class SkillGenerationResolver extends ModelResolver implements Resolves
     private function readVisible(): mixed
     {
         return ($this->read)(SkillGeneration::query());
+    }
+
+    /**
+     * @param  JournalBuilder<SkillGeneration>  $query
+     */
+    private static function newestFirst(JournalBuilder $query): void
+    {
+        $query->newestFirst();
     }
 }

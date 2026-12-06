@@ -19,7 +19,6 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
 
 /**
  * One proven read of a whole skill by a session's agent: every read is a row, so a second read after a compaction is a
@@ -42,8 +41,6 @@ final class SkillReadEntry extends JournalModel
     public const string CREATED_AT = 'read_at';
 
     public const null UPDATED_AT = null;
-
-    private const int FORGET_BATCH = 100;
 
     protected $table = 'skill_reads';
 
@@ -133,28 +130,6 @@ final class SkillReadEntry extends JournalModel
         }
 
         return self::query()->whereKey($entry->id)->ofAgent($recipient->actorId())->exists();
-    }
-
-    /**
-     * The next batch of the agent's reads, oldest first; none once every read was forgotten.
-     *
-     * @return Collection<int, self>
-     */
-    public static function findBatchOfAgent(string $agentId): Collection
-    {
-        return self::query()->ofAgent($agentId)->limit(self::FORGET_BATCH)->get();
-    }
-
-    /**
-     * The session's newest reads, newest first.
-     *
-     * @return list<self>
-     */
-    public static function findLatestOfSession(string $sessionId, int $limit): array
-    {
-        $entries = self::query()->ofSession($sessionId)->newestFirst()->limit($limit)->get();
-
-        return array_values($entries->all());
     }
 
     // ----------[ Scopes ]----------

@@ -40,7 +40,7 @@ use Generator;
  * until the agent answers. Its agent's reply or reaction targeting the message finishes it.
  */
 #[StateType('core.messages.answer', schemaVersion: 1)]
-final class ReplyMessageState extends AgentState implements InboxWorkFrame, DurableState, FinishingState, InstructingState, RecordsWorkAcceptance, SubjectState, UniqueSubjectState, WaitingState
+final class ReplyMessageState extends AgentState implements DurableState, FinishingState, InboxWorkFrame, InstructingState, RecordsWorkAcceptance, SubjectState, UniqueSubjectState, WaitingState
 {
     use AddressesWorkInbox;
 

@@ -101,7 +101,10 @@ final class ChildPageRegistry
         $actions = [];
 
         foreach ($this->actionSourcesOf($parent) as $source) {
-            $actions = [...$actions, ...$this->actionsFrom($source, $targetId)];
+            $actions = [
+                ...$actions,
+                ...$this->actionsFrom($source, $targetId),
+            ];
         }
 
         if ($actions === []) {

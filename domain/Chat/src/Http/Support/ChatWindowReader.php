@@ -119,6 +119,7 @@ final readonly class ChatWindowReader
     public function entriesAfter(string $inboxId, string $afterId): ChatItemsPageData
     {
         $cursor = ChatMessage::query()->ofInbox($inboxId)->findOrFail($afterId);
+
         $records = ChatMessage::query()->pageAfter($cursor)
             ->withSource()
             ->limit(ChatMessage::PAGE_SIZE + 1)
@@ -228,10 +229,7 @@ final readonly class ChatWindowReader
         $questions = $this->questionsAmong($records);
 
         $records->load([
-            'source' => fn (MorphTo $source) => $source->morphWith([Message::class => [
-                'target',
-                'uploads',
-            ]]),
+            'source' => fn (MorphTo $source) => $source->morphWith([Message::class => ['target', 'uploads']]),
         ]);
 
         $entries = $records->map(function (

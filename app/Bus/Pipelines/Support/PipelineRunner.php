@@ -96,7 +96,11 @@ final class PipelineRunner implements PipelineRunnerContract
             return ResolvedPipe::of($made)->handle(...);
         }
 
-        $steps = $this->sequence([...Option::fromArraysValue($this->middleware, $made::class)->getOrElse([]), ...$made->pipes()]);
+        $steps = $this->sequence([
+            ...Option::fromArraysValue($this->middleware, $made::class)->getOrElse([]),
+            ...$made->pipes(),
+        ]);
+
         $whole = $this->checked($made, fn (object $input): object => $steps($input, self::end(...)));
 
         return fn (object $carried, Closure $next): object => $next($whole($carried));

@@ -7,9 +7,10 @@ namespace Tests\Machinery\Seeding;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Models\ProcessOutput;
+use App\Resolvers\Skills\Scopes\ReadyGenerationScope;
+use App\Resolvers\Skills\SkillGenerationResolver;
 use App\Skills\Dtos\SectionDraft;
 use App\Skills\Dtos\SkillDraft;
-use App\Skills\Models\SkillGeneration;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Agents\TestSession;
 use Tests\Support\CommitsHookRecords;
@@ -52,7 +53,7 @@ final class TestJournalSkillsTest extends TestCase
 
         $this->journal->refreshSkills();
 
-        $generation = SkillGeneration::findLatestReady();
+        $generation = SkillGenerationResolver::withScope(new ReadyGenerationScope())->one()->resolve();
         $this->assertNotNull($generation);
         $this->assertNotNull($generation->entry('user-review-notes'));
 

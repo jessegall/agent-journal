@@ -5,16 +5,20 @@ declare(strict_types=1);
 namespace App\Resolvers\Skills;
 
 use App\Agents\Models\AgentSession;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Skills\Data\HandedSkillsReport;
 use App\Skills\Data\SkillStatus;
 use App\Skills\Models\SkillGeneration;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\AbstractResolver;
+use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\OptionResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
- * The skill status of some sessions: the newest generation's report and what each session was handed.
+ * The skill status of the sessions the actor of this request may see: the newest generation's report and what each
+ * session was handed.
  *
  * @extends AbstractResolver<SkillStatus>
  */
@@ -22,32 +26,51 @@ use Illuminate\Support\Collection;
 final class SkillStatusResolver extends AbstractResolver
 {
     /**
-     * @param  Collection<int, AgentSession>  $sessions
+     * @param  AgentSessionResolver<Collection<int, AgentSession>> | AgentSessionResolver<AgentSession>  $sessionsResolver
+     * @param  SkillGenerationResolver<Option<SkillGeneration>> & OptionResolver<SkillGeneration>  $latestGenerationResolver
      */
-    private function __construct(private readonly Collection $sessions) {}
+    private function __construct(
+        private readonly AgentSessionResolver $sessionsResolver,
+        #[Resolver(factory: SkillGenerationResolver::latest(...))]
+        private readonly SkillGenerationResolver&OptionResolver $latestGenerationResolver,
+    ) {}
 
     /**
-     * @param  Collection<int, AgentSession>  $sessions
+     * The status of every session the actor may see.
      */
-    public static function forSessions(Collection $sessions): self
+    public static function visible(): self
     {
-        return self::construct(sessions: $sessions);
+        return self::construct(sessionsResolver: AgentSessionResolver::visible());
+    }
+
+    /**
+     * The status of one session the actor may see; any other is refused.
+     */
+    public static function forSession(string $sessionId): self
+    {
+        return self::construct(sessionsResolver: AgentSessionResolver::oneVisible($sessionId));
     }
 
     protected function resolveValue(): SkillStatus
     {
-        $latest = SkillGenerationResolver::withScope($this->newestFirst(...))->optional()->resolve();
+        $latest = $this->latestGenerationResolver->resolve();
         $report = $latest->map(fn (SkillGeneration $generation) => $generation->report)->getOrElse(null);
-        $handed = $this->sessions->map(fn (AgentSession $session) => HandedSkillsReport::of($session))->values()->all();
+        $handed = $this->sessions()->map(HandedSkillsReport::of(...))->values()->all();
 
         return SkillStatus::from(['generation' => $report, 'sessions' => $handed]);
     }
 
     /**
-     * @param  JournalBuilder<SkillGeneration>  $query
+     * @return Collection<int, AgentSession>
      */
-    private function newestFirst(JournalBuilder $query): void
+    private function sessions(): Collection
     {
-        $query->newestFirst();
+        $sessions = $this->sessionsResolver->resolve();
+
+        if ($sessions instanceof AgentSession) {
+            return new Collection([$sessions]);
+        }
+
+        return $sessions;
     }
 }

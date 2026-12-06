@@ -203,9 +203,13 @@ final class ProfileRevision extends JournalModel
             ->mapWithKeys(fn (self $revision) => [
                 (string) $revision->getAttribute('profile_key') => $revision->script_source,
             ])->all();
+
         $withoutRevision = array_fill_keys($keys, ScriptSource::none());
 
-        return [...$withoutRevision, ...$found];
+        return [
+            ...$withoutRevision,
+            ...$found,
+        ];
     }
 
     /**

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Skills;
 
 use App\Agents\Models\AgentSession;
-use App\Resolvers\Skills\Scopes\ReadyGenerationScope;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SessionSkillFacts;
 use App\Skills\Dtos\SessionSkillStatus;
@@ -17,13 +17,14 @@ use App\Skills\SkillSelection;
 use App\States\Contracts\StackInspectionQuery;
 use App\States\ReadSkillState;
 use App\States\StateTypes;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\RecordResolver;
 use Illuminate\Container\Attributes\Scoped;
-use PhpOption\None;
+use Illuminate\Support\Collection;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Every catalogue skill as one session the actor of this request may see has it, read afresh each time; another
@@ -36,9 +37,23 @@ final class SessionSkillsResolver extends AbstractResolver
 {
     private const int MOST_READS = 200;
 
+    /**
+     * @param  AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>  $sessionResolver
+     * @param  SkillGenerationResolver<Option<SkillGeneration>> & OptionResolver<SkillGeneration>  $latestGenerationResolver
+     * @param  SkillGenerationResolver<Option<SkillGeneration>> & OptionResolver<SkillGeneration>  $handedGenerationResolver
+     * @param  SkillReadEntryResolver<Collection<int, SkillReadEntry>> & CollectionResolver<SkillReadEntry>  $lastReadsResolver
+     */
     private function __construct(
-        #[Resolver(initializer: self::sessionOf(...))]
-        private readonly VisibleSkillSessionResolver $session,
+        #[Resolver(factory: AgentSessionResolver::oneVisible(...))]
+        private readonly AgentSessionResolver&RecordResolver $sessionResolver,
+        #[Resolver(factory: SkillGenerationResolver::latestReady(...))]
+        private readonly SkillGenerationResolver&OptionResolver $latestGenerationResolver,
+        #[Resolver(factory: SkillGenerationResolver::handedTo(...))]
+        private readonly SkillGenerationResolver&OptionResolver $handedGenerationResolver,
+        #[Resolver(factory: [AgentSessionResolver::oneVisible(...), SkillRecipientResolver::class])]
+        private readonly SkillRecipientResolver $recipientResolver,
+        #[Resolver(factory: self::lastReadsResolverOf(...))]
+        private readonly SkillReadEntryResolver&CollectionResolver $lastReadsResolver,
         private readonly SkillRepository $skills,
         private readonly SkillSelection $selection,
         private readonly StackInspectionQuery $stacks,
@@ -49,23 +64,17 @@ final class SessionSkillsResolver extends AbstractResolver
         return self::construct(sessionId: $sessionId);
     }
 
-    // @phpstan-ignore method.unused (the #[Resolver] initializer of the constructor calls it)
-    private static function sessionOf(string $sessionId): VisibleSkillSessionResolver
-    {
-        return VisibleSkillSessionResolver::forSession($sessionId);
-    }
-
     /**
      * @return list<SessionSkillStatus>
      */
     protected function resolveValue(): array
     {
-        $session = $this->session->resolve();
+        $session = $this->sessionResolver->resolve();
         $entries = $this->skills->all();
         $selected = $this->selectionOf($session, $entries);
-        $handed = $this->handedGeneration($session);
-        $latest = SkillGenerationResolver::withScope(new ReadyGenerationScope())->optional()->resolve();
-        $lastReads = $this->lastReadsOf($session);
+        $handed = $this->handedGenerationResolver->resolve();
+        $latest = $this->latestGenerationResolver->resolve();
+        $lastReads = $this->lastReadsResolver->resolve()->reverse()->keyBy('skill_key')->all();
         $waitingKeys = $this->waitingSkillsOf($session);
         $facts = new SessionSkillFacts($session, $selected, $handed, $latest, $lastReads, $waitingKeys);
 
@@ -81,11 +90,14 @@ final class SessionSkillsResolver extends AbstractResolver
     private function selectionOf(AgentSession $session, array $entries): array
     {
         try {
-            $selected = $this->selection->select($entries, SkillRecipientResolver::forSession($session)->resolve());
+            $selected = $this->selection->select($entries, $this->recipientResolver->resolve());
         } catch (SkillRecipientUnavailable $refused) {
             $keys = array_map(fn (SkillEntry $entry) => $entry->key->key, $entries);
 
-            return ['selected' => [], 'reasons' => array_fill_keys($keys, $refused->getMessage())];
+            return [
+                'selected' => [],
+                'reasons' => array_fill_keys($keys, $refused->getMessage()),
+            ];
         }
 
         $reasons = [];
@@ -94,36 +106,10 @@ final class SessionSkillsResolver extends AbstractResolver
             $reasons[$excluded->key->key] = $excluded->reason;
         }
 
-        return ['selected' => $selected->selectedKeys(), 'reasons' => $reasons];
-    }
-
-    /**
-     * @return Option<SkillGeneration>
-     */
-    private function handedGeneration(AgentSession $session): Option
-    {
-        if ($session->skill_generation_id === null) {
-            return None::create();
-        }
-
-        $generation = SkillGenerationResolver::oneById($session->skill_generation_id)->resolve();
-
-        return Some::create($generation);
-    }
-
-    /**
-     * The session's newest read of each skill, by key.
-     *
-     * @return array<string, SkillReadEntry>
-     */
-    private function lastReadsOf(AgentSession $session): array
-    {
-        $sessionId = $session->id;
-        $reads = SkillReadEntryResolver::withScope(fn (JournalBuilder $query) => $this->newestReads($query, $sessionId))
-            ->many()
-            ->resolve();
-
-        return $reads->reverse()->keyBy('skill_key')->all();
+        return [
+            'selected' => $selected->selectedKeys(),
+            'reasons' => $reasons,
+        ];
     }
 
     /**
@@ -138,7 +124,10 @@ final class SessionSkillsResolver extends AbstractResolver
 
         foreach ($this->stacks->forTarget($session->target)->frames as $frame) {
             if ($frame->typeKey === $typeKey) {
-                $waiting = [...$waiting, ...$frame->textList('skillKeys')];
+                $waiting = [
+                    ...$waiting,
+                    ...$frame->textList('skillKeys'),
+                ];
             }
         }
 
@@ -146,10 +135,12 @@ final class SessionSkillsResolver extends AbstractResolver
     }
 
     /**
-     * @param  JournalBuilder<SkillReadEntry>  $query
+     * The session's newest reads, newest first.
+     *
+     * @return SkillReadEntryResolver<Collection<int, SkillReadEntry>> & CollectionResolver<SkillReadEntry>
      */
-    private function newestReads(JournalBuilder $query, string $sessionId): void
+    private static function lastReadsResolverOf(string $sessionId): SkillReadEntryResolver&CollectionResolver
     {
-        $query->ofSession($sessionId)->newestFirst()->limit(self::MOST_READS);
+        return SkillReadEntryResolver::newestOfSession($sessionId, self::MOST_READS);
     }
 }

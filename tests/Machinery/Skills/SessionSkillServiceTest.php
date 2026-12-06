@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Tests\Machinery\Skills;
 
 use App\Agents\Models\AgentSession;
+use App\Resolvers\Skills\Scopes\ReadyGenerationScope;
+use App\Resolvers\Skills\SkillGenerationResolver;
 use App\Sessions\Events\SessionSkillsHanded;
 use App\Skills\Dtos\SectionDraft;
 use App\Skills\Dtos\SkillDraft;
-use App\Skills\Models\SkillGeneration;
 use App\Skills\SessionSkillService;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
@@ -53,7 +54,7 @@ final class SessionSkillServiceTest extends TestCase
             '',
         ))->refreshSkills();
         $session = $this->journal->sessionCalled('Writer');
-        $generation = SkillGeneration::findLatestReady();
+        $generation = SkillGenerationResolver::withScope(new ReadyGenerationScope())->one()->resolve();
 
         $folder = $this->service()->hand($session);
         $this->service()->hand($session->refresh());
@@ -76,7 +77,7 @@ final class SessionSkillServiceTest extends TestCase
         $this->journal->actAs('Owner')
             ->skill('user-release-notes', new SkillDraft('Release notes', 'Read before a release.', $notes, ''))
             ->refreshSkills();
-        $newer = SkillGeneration::findLatestReady();
+        $newer = SkillGenerationResolver::withScope(new ReadyGenerationScope())->one()->resolve();
 
         $folder = $this->service()->hand($session->refresh());
 

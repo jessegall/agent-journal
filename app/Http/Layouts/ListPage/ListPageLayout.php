@@ -266,7 +266,11 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
         }
 
         $items = $matching->forPage($page, self::PAGE_SIZE)->get();
-        $options = ['path' => $this->layoutRequest->url(), 'pageName' => self::PAGE_PARAMETER];
+
+        $options = [
+            'path' => $this->layoutRequest->url(),
+            'pageName' => self::PAGE_PARAMETER,
+        ];
 
         return new LengthAwarePaginator($items, $total, self::PAGE_SIZE, $page, $options);
     }

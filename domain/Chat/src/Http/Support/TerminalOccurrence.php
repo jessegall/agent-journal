@@ -51,7 +51,15 @@ final readonly class TerminalOccurrence
     /** @return non-empty-list<OutputStream> */
     public function streams(): array
     {
-        return $this->stream === null ? [OutputStream::Stdout, OutputStream::Merged, OutputStream::Stderr] : [$this->stream];
+        if ($this->stream === null) {
+            return [
+                OutputStream::Stdout,
+                OutputStream::Merged,
+                OutputStream::Stderr,
+            ];
+        }
+
+        return [$this->stream];
     }
 
     public function descriptor(string $token): TerminalScrollScopeData

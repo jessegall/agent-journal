@@ -15,7 +15,9 @@ use App\Support\Resolver\Exceptions\ScopedModelMissing;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
 use App\Support\Resolver\Resolver;
 use Closure;
 use Exception;
@@ -43,6 +45,76 @@ abstract class ProfileSkillResolver extends ModelResolver implements ResolvesRec
      * @use ResolvesRecords<ProfileSkill, ProfileSkillRecordResult, ProfileSkillOptionResult, ProfileSkillCollectionResult, ProfileSkillPaginatorResult>
      */
     use ResolvesRecords;
+
+    /**
+     * @return ProfileSkillResolver<ProfileSkill> & RecordResolver<ProfileSkill>
+     */
+    public static function oneById(string $id): ProfileSkillResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return ProfileSkillResolver<Option<ProfileSkill>> & OptionResolver<ProfileSkill>
+     */
+    public static function optionalById(string $id): ProfileSkillResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return ProfileSkillResolver<Collection<int, ProfileSkill>> & CollectionResolver<ProfileSkill>
+     */
+    public static function manyById(string ...$ids): ProfileSkillResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return ProfileSkillResolver<LengthAwarePaginator<int, ProfileSkill>> & PaginatorResolver<ProfileSkill>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): ProfileSkillResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProfileSkill>): mixed) | RecordScope<ProfileSkill>  $scope
+     * @return ProfileSkillResolver<ProfileSkill> & RecordResolver<ProfileSkill>
+     */
+    public static function oneInScope(callable|RecordScope $scope): ProfileSkillResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProfileSkill>): mixed) | RecordScope<ProfileSkill>  $scope
+     * @return ProfileSkillResolver<Option<ProfileSkill>> & OptionResolver<ProfileSkill>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): ProfileSkillResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProfileSkill>): mixed) | RecordScope<ProfileSkill>  $scope
+     * @return ProfileSkillResolver<Collection<int, ProfileSkill>> & CollectionResolver<ProfileSkill>
+     */
+    public static function manyInScope(callable|RecordScope $scope): ProfileSkillResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProfileSkill>): mixed) | RecordScope<ProfileSkill>  $scope
+     * @return ProfileSkillResolver<LengthAwarePaginator<int, ProfileSkill>> & PaginatorResolver<ProfileSkill>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): ProfileSkillResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
 
     /**
      * The read is given the ProfileSkill records the caller may read.

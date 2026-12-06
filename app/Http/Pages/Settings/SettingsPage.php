@@ -181,6 +181,7 @@ final class SettingsPage extends ListPageLayout
     {
         $groups = $this->groupReader->resolve();
         $descriptions = $this->domains->switchDescriptions();
+
         $records = array_map(
             fn (SettingsGroupView $group) => $this->itemOf($group, $descriptions[$group->key] ?? null),
             $groups,

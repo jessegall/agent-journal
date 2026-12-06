@@ -12,6 +12,7 @@ use App\Assignments\Policies\AssignmentPolicy;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Domains\DomainRegistry;
+use App\Resolvers\Skills\SkillRefreshRequestResolver;
 use App\Skills\Commands\CreateSkill\CreateSkillCommand;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Dtos\SectionDraft;
@@ -20,8 +21,8 @@ use App\Skills\Exceptions\SkillConditionInvalid;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillRequestReused;
 use App\Skills\Models\Skill;
-use App\Skills\Models\SkillRefreshRequest;
 use App\Skills\Models\SkillRevision;
+use App\Support\Eloquent\JournalBuilder;
 use Illuminate\Support\Facades\Artisan;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -130,7 +131,10 @@ final class CreateSkillTest extends TestCase
         $this->runCommand(new CreateSkillCommand('user-review-notes', 'create-1', $this->draft('First.')));
         $this->runCommand(new CreateSkillCommand('user-review-notes', 'create-1', $this->draft('First.')));
 
-        $this->assertCount(1, SkillRefreshRequest::findPending());
+        $pending = SkillRefreshRequestResolver::withScope(fn (JournalBuilder $query) => $query->pending())
+            ->many()
+            ->resolve();
+        $this->assertCount(1, $pending);
     }
 
     public function test_make_edit_preview_and_restore_run_end_to_end(): void

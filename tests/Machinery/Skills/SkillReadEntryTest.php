@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Skills;
 
+use App\Resolvers\Skills\Scopes\NewestSessionReadsScope;
+use App\Resolvers\Skills\SkillReadEntryResolver;
 use App\Skills\Enums\ReadEvidence;
 use App\Skills\Events\SkillRead;
 use App\Skills\Models\SkillReadEntry;
+use App\Support\Eloquent\JournalBuilder;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -47,7 +50,8 @@ final class SkillReadEntryTest extends TestCase
         SkillReadEntry::create($session, 'journal', ReadEvidence::FullFileRead, null);
         $second = SkillReadEntry::create($session, 'journal', ReadEvidence::ClaudeSkillTool, null);
 
-        $entries = SkillReadEntry::findLatestOfSession($session->id, 10);
+        $sessionReads = new NewestSessionReadsScope($session->id, 10);
+        $entries = SkillReadEntryResolver::withScope($sessionReads)->many()->resolve()->all();
         $this->assertCount(2, $entries);
         $this->assertSame($second->id, $entries[0]->id);
     }
@@ -61,11 +65,18 @@ final class SkillReadEntryTest extends TestCase
         SkillReadEntry::create($writer, 'journal-plans', ReadEvidence::FullFileRead, null);
         SkillReadEntry::create($reader, 'journal', ReadEvidence::FullFileRead, null);
 
-        foreach (SkillReadEntry::findBatchOfAgent($writer->agent_id) as $entry) {
+        $agentId = $writer->agent_id;
+        $agentReads = SkillReadEntryResolver::withScope(fn (JournalBuilder $query) => $query->ofAgent($agentId))
+            ->many()
+            ->resolve();
+
+        foreach ($agentReads as $entry) {
             $entry->forget();
         }
 
-        $this->assertSame([], SkillReadEntry::findLatestOfSession($writer->id, 10));
-        $this->assertCount(1, SkillReadEntry::findLatestOfSession($reader->id, 10));
+        $writerReads = new NewestSessionReadsScope($writer->id, 10);
+        $this->assertSame([], SkillReadEntryResolver::withScope($writerReads)->many()->resolve()->all());
+        $readerReads = new NewestSessionReadsScope($reader->id, 10);
+        $this->assertCount(1, SkillReadEntryResolver::withScope($readerReads)->many()->resolve()->all());
     }
 }

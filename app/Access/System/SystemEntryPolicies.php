@@ -76,10 +76,7 @@ final class SystemEntryPolicies implements SystemEntryPoliciesContract
 
         $current = Option::fromArraysValue($policies, $policy)->getOrElse([]);
 
-        $this->policies[$entry][$policy] = array_values([
-            ...$current,
-            ...$accesses,
-        ]);
+        $this->policies[$entry][$policy] = array_values([...$current, ...$accesses]);
     }
 
     public function has(string $entry): bool

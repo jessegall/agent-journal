@@ -13,6 +13,10 @@ final readonly class ChatScrollSubject
 
     public function identity(): string
     {
-        return $this->binding === null ? $this->inboxId : $this->inboxId.':'.$this->binding;
+        if ($this->binding === null) {
+            return $this->inboxId;
+        }
+
+        return $this->inboxId.':'.$this->binding;
     }
 }

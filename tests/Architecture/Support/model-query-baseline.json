@@ -1931,24 +1931,16 @@
     "Skills/Models/SkillGeneration.php": {
         "App\\Skills\\Models\\SkillGeneration::findById starts SkillGeneration::query": 1,
         "App\\Skills\\Models\\SkillGeneration::findLatest starts SkillGeneration::query": 1,
-        "App\\Skills\\Models\\SkillGeneration::findLatestReady starts SkillGeneration::query": 1,
         "declares App\\Skills\\Models\\SkillGeneration::findById": 1,
-        "declares App\\Skills\\Models\\SkillGeneration::findLatest": 1,
-        "declares App\\Skills\\Models\\SkillGeneration::findLatestReady": 1
+        "declares App\\Skills\\Models\\SkillGeneration::findLatest": 1
     },
     "Skills/Models/SkillReadEntry.php": {
-        "App\\Skills\\Models\\SkillReadEntry::findBatchOfAgent starts SkillReadEntry::query": 1,
-        "App\\Skills\\Models\\SkillReadEntry::findLatestOfSession starts SkillReadEntry::query": 1,
-        "App\\Skills\\Models\\SkillReadEntry::isOwnedByRecipient starts SkillReadEntry::query": 1,
-        "declares App\\Skills\\Models\\SkillReadEntry::findBatchOfAgent": 1,
-        "declares App\\Skills\\Models\\SkillReadEntry::findLatestOfSession": 1
+        "App\\Skills\\Models\\SkillReadEntry::isOwnedByRecipient starts SkillReadEntry::query": 1
     },
     "Skills/Models/SkillRefreshRequest.php": {
         "App\\Skills\\Models\\SkillRefreshRequest::createForRetirement starts SkillRefreshRequest::record": 1,
         "App\\Skills\\Models\\SkillRefreshRequest::createForRevision starts SkillRefreshRequest::record": 1,
-        "App\\Skills\\Models\\SkillRefreshRequest::findPending starts SkillRefreshRequest::query": 1,
-        "App\\Skills\\Models\\SkillRefreshRequest::hasPending starts SkillRefreshRequest::query": 1,
-        "declares App\\Skills\\Models\\SkillRefreshRequest::findPending": 1
+        "App\\Skills\\Models\\SkillRefreshRequest::hasPending starts SkillRefreshRequest::query": 1
     },
     "Skills/Models/SkillRequest.php": {
         "App\\Skills\\Models\\SkillRequest::findEarlier starts SkillRequest::query": 1,
@@ -3698,7 +3690,6 @@
     "tests/Commands/Skills/CreateSkillTest.php": {
         "Tests\\Commands\\Skills\\CreateSkillTest::test_a_repeated_request_id_returns_the_same_result_and_other_content_under_it_is_refused starts Skill::query": 1,
         "Tests\\Commands\\Skills\\CreateSkillTest::test_a_repeated_request_id_returns_the_same_result_and_other_content_under_it_is_refused starts SkillRevision::query": 1,
-        "Tests\\Commands\\Skills\\CreateSkillTest::test_a_save_records_one_publication_and_a_replay_adds_none starts SkillRefreshRequest::findPending": 1,
         "Tests\\Commands\\Skills\\CreateSkillTest::test_an_agent_is_refused_before_any_record_changes starts Skill::query": 1,
         "Tests\\Commands\\Skills\\CreateSkillTest::test_invalid_keys_conditions_and_limits_save_nothing starts Skill::query": 1,
         "Tests\\Commands\\Skills\\CreateSkillTest::test_make_edit_preview_and_restore_run_end_to_end starts Skill::query": 1
@@ -3706,20 +3697,12 @@
     "tests/Commands/Skills/DisableSkillTest.php": {
         "Tests\\Commands\\Skills\\DisableSkillTest::test_the_switched_off_skill_is_found_by_its_key starts DisabledSkill::findOf": 1
     },
-    "tests/Commands/Skills/RecordSkillReadTest.php": {
-        "Tests\\Commands\\Skills\\RecordSkillReadTest::readKeysOf starts SkillReadEntry::findLatestOfSession": 1,
-        "Tests\\Commands\\Skills\\RecordSkillReadTest::setUp starts SkillGeneration::findLatestReady": 1
-    },
     "tests/Commands/Skills/RefreshSkillsTest.php": {
-        "Tests\\Commands\\Skills\\RefreshSkillsTest::test_a_broken_shipped_skill_fails_its_generation_by_owner_and_key_and_the_last_stays_ready starts SkillGeneration::findLatestReady": 1,
         "Tests\\Commands\\Skills\\RefreshSkillsTest::test_a_broken_shipped_skill_fails_its_generation_by_owner_and_key_and_the_last_stays_ready starts SkillGeneration::query": 1,
         "Tests\\Commands\\Skills\\RefreshSkillsTest::test_a_stored_edit_stores_one_more_generation_and_changes_no_session_record starts AgentSession::findById": 2,
         "Tests\\Commands\\Skills\\RefreshSkillsTest::test_a_stored_edit_stores_one_more_generation_and_changes_no_session_record starts SkillGeneration::query": 2,
         "Tests\\Commands\\Skills\\RefreshSkillsTest::test_refresh_before_migrating_says_the_tables_are_missing_and_changes_nothing starts SkillGeneration::query": 1,
         "Tests\\Commands\\Skills\\RefreshSkillsTest::test_two_refreshes_without_changes_leave_one_generation starts SkillGeneration::query": 1
-    },
-    "tests/Commands/Skills/RequestSkillReadTest.php": {
-        "Tests\\Commands\\Skills\\RequestSkillReadTest::setUp starts SkillGeneration::findLatestReady": 1
     },
     "tests/Commands/Skills/RestoreSkillTest.php": {
         "Tests\\Commands\\Skills\\RestoreSkillTest::test_restore_appends_the_old_content_as_a_new_revision starts Skill::query": 1,
@@ -3745,9 +3728,6 @@
     "tests/Hooks/AgentNarratedTest.php": {
         "Tests\\Hooks\\AgentNarratedTest::test_a_terminal_session_can_report_text_through_the_hook starts ActivityEntry::query": 1,
         "Tests\\Hooks\\AgentNarratedTest::test_a_terminal_session_can_report_text_through_the_hook starts Message::query": 1
-    },
-    "tests/Hooks/CodexAdapterPostToolUseTest.php": {
-        "Tests\\Hooks\\CodexAdapterPostToolUseTest::test_a_shell_line_that_printed_a_handed_skill_whole_records_it_as_read starts SkillReadEntry::findLatestOfSession": 1
     },
     "tests/Machinery/Access/ProvisionOwnerCommandTest.php": {
         "Tests\\Machinery\\Access\\ProvisionOwnerCommandTest::test_a_new_password_resets_the_owner_password starts User::query": 1,
@@ -3847,8 +3827,7 @@
         "Tests\\Machinery\\Seeding\\TestJournalSetupsTest::test_the_owners_setups_are_set_aside starts SetupRun::query": 1
     },
     "tests/Machinery/Seeding/TestJournalSkillsTest.php": {
-        "Tests\\Machinery\\Seeding\\TestJournalSkillsTest::test_a_run_that_went_on_past_its_wait_has_an_output_number starts ProcessOutput::findOfRun": 1,
-        "Tests\\Machinery\\Seeding\\TestJournalSkillsTest::test_a_skill_is_made_and_built_into_the_generation starts SkillGeneration::findLatestReady": 1
+        "Tests\\Machinery\\Seeding\\TestJournalSkillsTest::test_a_run_that_went_on_past_its_wait_has_an_output_number starts ProcessOutput::findOfRun": 1
     },
     "tests/Machinery/Sessions/AgentSessionsTest.php": {
         "Tests\\Machinery\\Sessions\\AgentSessionsTest::test_a_session_opens_in_every_project_its_agent_works_in_the_main_one_first starts SessionProject::findOfSession": 1,
@@ -3866,22 +3845,13 @@
     "tests/Machinery/Sharing/SharedPageLinkedShareReadsTest.php": {
         "Tests\\Machinery\\Sharing\\SharedPageLinkedShareReadsTest::approve starts Share::query": 1
     },
-    "tests/Machinery/Skills/ClearAgentSkillReadsTest.php": {
-        "Tests\\Machinery\\Skills\\ClearAgentSkillReadsTest::test_a_start_leaves_the_agent_no_reads_and_another_agent_alone starts SkillReadEntry::findLatestOfSession": 2,
-        "Tests\\Machinery\\Skills\\ClearAgentSkillReadsTest::test_the_other_boundaries_keep_the_reads starts SkillReadEntry::findLatestOfSession": 1
-    },
     "tests/Machinery/Skills/SessionSkillServiceTest.php": {
         "Tests\\Machinery\\Skills\\SessionSkillServiceTest::test_a_session_is_handed_the_selected_skills_of_the_newest_generation_once starts AgentSession::findById": 1,
-        "Tests\\Machinery\\Skills\\SessionSkillServiceTest::test_a_session_is_handed_the_selected_skills_of_the_newest_generation_once starts SkillGeneration::findLatestReady": 1,
         "Tests\\Machinery\\Skills\\SessionSkillServiceTest::test_the_next_run_is_written_the_skills_of_a_newer_generation starts AgentSession::findById": 1,
-        "Tests\\Machinery\\Skills\\SessionSkillServiceTest::test_the_next_run_is_written_the_skills_of_a_newer_generation starts SkillGeneration::findLatestReady": 1,
         "Tests\\Machinery\\Skills\\SessionSkillServiceTest::test_without_a_ready_generation_the_folder_is_made_and_nothing_is_handed starts AgentSession::findById": 1
     },
     "tests/Machinery/Skills/SkillReadEntryTest.php": {
-        "Tests\\Machinery\\Skills\\SkillReadEntryTest::test_a_read_writes_a_record_with_the_agent_and_session_and_raises_one_fact starts SkillReadEntry::query": 1,
-        "Tests\\Machinery\\Skills\\SkillReadEntryTest::test_a_second_read_is_a_second_record_and_the_newest_comes_first starts SkillReadEntry::findLatestOfSession": 1,
-        "Tests\\Machinery\\Skills\\SkillReadEntryTest::test_forgetting_an_agents_reads_deletes_only_its_records starts SkillReadEntry::findBatchOfAgent": 1,
-        "Tests\\Machinery\\Skills\\SkillReadEntryTest::test_forgetting_an_agents_reads_deletes_only_its_records starts SkillReadEntry::findLatestOfSession": 2
+        "Tests\\Machinery\\Skills\\SkillReadEntryTest::test_a_read_writes_a_record_with_the_agent_and_session_and_raises_one_fact starts SkillReadEntry::query": 1
     },
     "tests/Machinery/Web/BroadcastRunningCommandTest.php": {
         "Tests\\Machinery\\Web\\BroadcastRunningCommandTest::test_a_removed_member_receives_no_further_lines starts InboxMember::query": 1
@@ -3988,17 +3958,11 @@
     "tests/States/ProjectRootStateTest.php": {
         "Tests\\States\\ProjectRootStateTest::test_a_session_holds_its_admitted_project_until_released starts SessionProject::findOfSession": 1
     },
-    "tests/States/ReadMessageStateTest.php": {
-        "Tests\\States\\ReadMessageStateTest::test_a_skill_loaded_while_reading_is_recorded_once_and_ends_the_walk starts SkillReadEntry::findLatestOfSession": 1
-    },
     "tests/States/RestartStateTest.php": {
         "Tests\\States\\RestartStateTest::restart starts AgentRestart::query": 1
     },
     "tests/States/RootStateTest.php": {
         "Tests\\States\\RootStateTest::test_narration_is_recorded_as_activity starts ActivityEntry::query": 1
-    },
-    "tests/States/ToolWorkRootStateTest.php": {
-        "Tests\\States\\ToolWorkRootStateTest::test_a_skill_loaded_whole_is_recorded_as_read_though_nobody_requested starts SkillReadEntry::findLatestOfSession": 1
     },
     "tests/States/TurnStateTest.php": {
         "Tests\\States\\TurnStateTest::lastRequestId starts TurnDispatch::query": 1,

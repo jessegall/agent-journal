@@ -39,7 +39,7 @@ use Generator;
  * the answering state for that message; it finishes when nothing is unread.
  */
 #[StateType('core.messages.read', schemaVersion: 1)]
-final class ReadMessageState extends AgentState implements InboxWorkFrame, DurableState, FinishingState, InstructingState, SubjectState, UniqueSubjectState, WaitingState
+final class ReadMessageState extends AgentState implements DurableState, FinishingState, InboxWorkFrame, InstructingState, SubjectState, UniqueSubjectState, WaitingState
 {
     use AddressesWorkInbox;
 

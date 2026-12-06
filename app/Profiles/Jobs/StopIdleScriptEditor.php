@@ -36,6 +36,7 @@ final class StopIdleScriptEditor implements ShouldQueueAfterCommit
     public static function recoverMissed(ServerClock $clock, Dispatcher $jobs): void
     {
         $now = $clock->now();
+
         $due = ScriptEditorBindingResolver::withScope(fn (JournalBuilder $query) => self::dueBy($query, $now))
             ->many()
             ->resolve();

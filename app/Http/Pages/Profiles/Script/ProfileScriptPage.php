@@ -144,7 +144,10 @@ final class ProfileScriptPage extends PageObject
         $base = parent::with();
         $panels = $this->children->panelPropertiesOf(self::class);
 
-        return [...$base, ...$panels];
+        return [
+            ...$base,
+            ...$panels,
+        ];
     }
 
     private function draftForm(string $action, string $label, string $route): FormData

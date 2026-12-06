@@ -49,7 +49,12 @@ final readonly class TaskLogStream
     {
         $changeEntries = array_map(self::changeEntryOf(...), $changes);
         $lineEntries = array_map(self::lineEntryOf(...), $lines);
-        $entries = [...$changeEntries, ...$lineEntries];
+
+        $entries = [
+            ...$changeEntries,
+            ...$lineEntries,
+        ];
+
         usort($entries, self::newerFirst(...));
 
         return array_slice($entries, 0, self::PAGE);
@@ -62,7 +67,12 @@ final readonly class TaskLogStream
     {
         $entry = TaskStreamEntryData::ofTransition($change);
 
-        return ['at' => $change->at, 'id' => $change->id, 'change' => $change, 'entry' => $entry];
+        return [
+            'at' => $change->at,
+            'id' => $change->id,
+            'change' => $change,
+            'entry' => $entry,
+        ];
     }
 
     /**
@@ -72,7 +82,12 @@ final readonly class TaskLogStream
     {
         $entry = TaskStreamEntryData::ofLine($line);
 
-        return ['at' => $line->at, 'id' => $line->id, 'line' => $line, 'entry' => $entry];
+        return [
+            'at' => $line->at,
+            'id' => $line->id,
+            'line' => $line,
+            'entry' => $entry,
+        ];
     }
 
     /**
@@ -81,7 +96,13 @@ final readonly class TaskLogStream
      */
     private static function newerFirst(array $first, array $second): int
     {
-        return [$second['at'], $second['id']] <=> [$first['at'], $first['id']];
+        return [
+            $second['at'],
+            $second['id'],
+        ] <=> [
+            $first['at'],
+            $first['id'],
+        ];
     }
 
     /**

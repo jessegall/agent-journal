@@ -5,17 +5,15 @@ declare(strict_types=1);
 namespace App\Resolvers\Concerns;
 
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
 use App\Support\Resolver\ModelResolver;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
 /**
- * The default manyById() of a subject: every record of the ids, in key order; a missing one is refused by name.
+ * The read manyById() of a subject makes: every record of the ids, in key order; a missing one is refused by name.
  *
  * @template M of Model
- * @template Result of ModelResolver<Collection<int, M>>&CollectionResolver<M>
  *
  * @phpstan-require-implements \App\Resolvers\Contracts\ResolvesManyById<M>
  *
@@ -23,14 +21,6 @@ use Illuminate\Support\Collection;
  */
 trait ResolvesManyById
 {
-    /**
-     * @return Result
-     */
-    public static function manyById(string ...$ids): ModelResolver&CollectionResolver
-    {
-        return self::makeCollection(self::manyByIdReader(array_values($ids)));
-    }
-
     /**
      * The read manyById() makes: what it reads from the subject's query.
      *

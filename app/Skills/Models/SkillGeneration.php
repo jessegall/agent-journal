@@ -152,14 +152,6 @@ final class SkillGeneration extends JournalModel
     }
 
     /**
-     * The newest ready generation, or null before the first refresh.
-     */
-    public static function findLatestReady(): self|null
-    {
-        return self::query()->inState(GenerationStatus::Ready)->newestFirst()->first();
-    }
-
-    /**
      * The newest generation of any state, for status.
      */
     public static function findLatest(): self|null

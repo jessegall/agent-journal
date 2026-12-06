@@ -168,6 +168,7 @@ final readonly class ChatScrollProps
 
         $requestId = $this->request->requestId();
         $historyAnchor = $position === null ? $anchor : null;
+
         $history = ChatHistoryResolver::forInbox(
             $descriptor->inboxId,
             $before,

@@ -8,7 +8,8 @@ use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Data\AgentText;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
-use App\Skills\Models\SkillReadEntry;
+use App\Resolvers\Skills\Scopes\NewestSessionReadsScope;
+use App\Resolvers\Skills\SkillReadEntryResolver;
 use App\Skills\SessionSkillService;
 use App\States\ReadMessageState;
 use App\States\StartPayloads\InboxReading;
@@ -66,7 +67,8 @@ final class ReadMessageStateTest extends TestCase
         $this->journal->stateOn('Planner', $reading, fn (StateHandle $state) => $state
             ->steps([SessionHook::skillLoaded('journal')], fn (StateAssert $stack) => $stack->isLive()));
 
-        $reads = SkillReadEntry::findLatestOfSession($session->id, 5);
+        $sessionReads = new NewestSessionReadsScope($session->id, 5);
+        $reads = SkillReadEntryResolver::withScope($sessionReads)->many()->resolve()->all();
         $this->assertSame(['journal'], array_column($reads, 'skill_key'));
     }
 

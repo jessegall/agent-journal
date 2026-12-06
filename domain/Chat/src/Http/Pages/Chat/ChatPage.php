@@ -62,7 +62,10 @@ class ChatPage extends PageObject implements ChildPageProvider
         $pageProperties = parent::with();
         $scrollProperties = $this->scroll->properties();
 
-        return [...$pageProperties, ...$scrollProperties];
+        return [
+            ...$pageProperties,
+            ...$scrollProperties,
+        ];
     }
 
     protected function tabTitle(): string

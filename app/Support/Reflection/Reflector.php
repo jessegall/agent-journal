@@ -186,6 +186,14 @@ final class Reflector implements ReflectorContract
     }
 
     /**
+     * The name of the function or method a closure stands for, such as agentOf for self::agentOf(...).
+     */
+    public static function functionNameOf(Closure $closure): string
+    {
+        return new ReflectionFunction($closure)->getName();
+    }
+
+    /**
      * Where a closure is written, as its file and first line, such as /app/Listeners/Probe.php:12.
      */
     public static function locationOf(Closure $closure): string

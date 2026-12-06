@@ -39,19 +39,13 @@ final class OlderRequestsResolver extends PageDataResolver implements ScrollPage
         $filter = $this->filters->toData();
 
         if ($filter->beforeId === null) {
-            return OlderRequestsData::from([
-                'items' => [],
-                'nextBeforeId' => $this->newest->resolve()?->nextBeforeId,
-            ]);
+            return OlderRequestsData::from(['items' => [], 'nextBeforeId' => $this->newest->resolve()?->nextBeforeId]);
         }
 
         $this->reading->mark();
         $page = ($this->pages)($filter);
 
-        return OlderRequestsData::from([
-            'items' => $page->items,
-            'nextBeforeId' => $page->nextBeforeId,
-        ]);
+        return OlderRequestsData::from(['items' => $page->items, 'nextBeforeId' => $page->nextBeforeId]);
     }
 
     public function itemsField(): string

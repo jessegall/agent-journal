@@ -81,9 +81,11 @@ final readonly class DockedRestart implements Dockable
     private function projectValues(): string
     {
         if ($this->restart->stage === RestartStage::Failed) {
-            return $this->restart->projects_restored === true
-                ? 'Kept its projects as they were'
-                : 'The agent could not restart';
+            if ($this->restart->projects_restored === true) {
+                return 'Kept its projects as they were';
+            }
+
+            return 'The agent could not restart';
         }
 
         $projects = AgentProject::findOfAgent($this->restart->agent_id);
@@ -111,7 +113,11 @@ final readonly class DockedRestart implements Dockable
             return Icon::Effort;
         }
 
-        return $this->isChangingOnlyProjects() ? Icon::Project : Icon::Restart;
+        if ($this->isChangingOnlyProjects()) {
+            return Icon::Project;
+        }
+
+        return Icon::Restart;
     }
 
     private function stateLabel(): StateLabel

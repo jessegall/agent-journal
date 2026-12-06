@@ -160,8 +160,13 @@ function sharedPrefixFindingsIn(string $file, string $source, array $tree): arra
             continue;
         }
 
+        $factoryNames = resolverFactoryNamesIn($class);
+
         foreach ($class->getMethods() as $method) {
-            if ($method->stmts === null || $method->name->toString() === '__construct') {
+            $bindsByName = $method->name->toString() === '__construct'
+                || in_array($method->name->toString(), $factoryNames, true);
+
+            if ($method->stmts === null || $bindsByName) {
                 continue;
             }
 
@@ -193,6 +198,39 @@ function sharedPrefixFindingsIn(string $file, string $source, array $tree): arra
     }
 
     return $findings;
+}
+
+/**
+ * The methods a constructor parameter names as its #[Resolver(factory: self::x(...))]: their parameters are bound by
+ * name, like a constructor's, so they keep the names they bind to.
+ *
+ * @return list<string>
+ */
+function resolverFactoryNamesIn(ClassLike $class): array
+{
+    $constructor = $class->getMethod('__construct');
+
+    if ($constructor === null) {
+        return [];
+    }
+
+    $names = [];
+
+    foreach ($constructor->getParams() as $parameter) {
+        foreach (new NodeFinder()->findInstanceOf($parameter->attrGroups, Node\Arg::class) as $argument) {
+            if ($argument->name?->toString() !== 'factory') {
+                continue;
+            }
+
+            foreach (new NodeFinder()->findInstanceOf([$argument->value], Node\Expr\StaticCall::class) as $call) {
+                if ($call->name instanceof Node\Identifier) {
+                    $names[] = $call->name->toString();
+                }
+            }
+        }
+    }
+
+    return $names;
 }
 
 /**

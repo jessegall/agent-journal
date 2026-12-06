@@ -61,6 +61,7 @@ final class MakeResolverCommand extends Command
     private function resolverOf(Files $files, string $model): string
     {
         $stub = $files->read(FilePath::in(RootFolder::Project, self::STUB));
+
         $names = [
             '{{ namespace }}' => $this->namespaceOf($model),
             '{{ modelClass }}' => $model,

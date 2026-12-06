@@ -55,6 +55,7 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
         }
 
         $withoutSession = ActorNotAllowed::withoutStoredAuthority('actor without a live session');
+
         $session = AgentSessionResolver::withScope(new LiveSessionScope($actor->id))
             ->optional()
             ->resolve()

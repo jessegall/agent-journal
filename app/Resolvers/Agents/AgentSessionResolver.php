@@ -6,6 +6,8 @@ namespace App\Resolvers\Agents;
 
 use App\Agents\Models\AgentSession;
 use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Agents\Scopes\VisibleSessionScope;
+use App\Resolvers\Agents\Scopes\VisibleSessionsScope;
 use App\Resolvers\Concerns\ResolvesRecords;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Support\Eloquent\JournalBuilder;
@@ -15,8 +17,11 @@ use App\Support\Resolver\Exceptions\ScopedModelMissing;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
 use App\Support\Resolver\Resolver;
+use App\Support\Resolver\ScopeFactory;
 use Closure;
 use Exception;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -43,6 +48,100 @@ abstract class AgentSessionResolver extends ModelResolver implements ResolvesRec
      * @use ResolvesRecords<AgentSession, AgentSessionRecordResult, AgentSessionOptionResult, AgentSessionCollectionResult, AgentSessionPaginatorResult>
      */
     use ResolvesRecords;
+
+    /**
+     * @return AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>
+     */
+    public static function oneById(string $id): AgentSessionResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>
+     */
+    public static function optionalById(string $id): AgentSessionResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>
+     */
+    public static function manyById(string ...$ids): AgentSessionResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): AgentSessionResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<AgentSession>): mixed) | RecordScope<AgentSession>  $scope
+     * @return AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>
+     */
+    public static function oneInScope(callable|RecordScope $scope): AgentSessionResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<AgentSession>): mixed) | RecordScope<AgentSession>  $scope
+     * @return AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): AgentSessionResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<AgentSession>): mixed) | RecordScope<AgentSession>  $scope
+     * @return AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>
+     */
+    public static function manyInScope(callable|RecordScope $scope): AgentSessionResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<AgentSession>): mixed) | RecordScope<AgentSession>  $scope
+     * @return AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): AgentSessionResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The newest sessions the actor of this request may see.
+     *
+     * @return AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>
+     */
+    public static function visible(): AgentSessionResolver&CollectionResolver
+    {
+        $visibleSessions = ScopeFactory::make(VisibleSessionsScope::class);
+
+        return self::withScope($visibleSessions)->many();
+    }
+
+    /**
+     * One session the actor of this request may see; any other is refused alike.
+     *
+     * @return AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>
+     */
+    public static function oneVisible(string $sessionId): AgentSessionResolver&RecordResolver
+    {
+        $visibleSession = ScopeFactory::make(VisibleSessionScope::class, ['sessionId' => $sessionId]);
+
+        return self::withScope($visibleSession)->one();
+    }
 
     /**
      * The read is given the AgentSession records the caller may read.

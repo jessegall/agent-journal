@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Resolvers\Skills;
 
 use App\Profiles\Data\ProfileKey;
+use App\Profiles\Models\Profile;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\Scopes\ProfileKeyScope;
 use App\Skills\Data\SkillAvailability;
 use App\Skills\Models\DisabledSkill;
 use App\Skills\Models\ProfileSkill;
 use App\Support\Resolver\AbstractResolver;
+use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\RecordResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -22,7 +25,13 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class ProfileSkillAvailabilityResolver extends AbstractResolver
 {
-    private function __construct(private readonly ProfileKey $key) {}
+    /**
+     * @param  ProfileResolver<Profile> & RecordResolver<Profile>  $profileResolver
+     */
+    private function __construct(
+        #[Resolver(factory: self::profileResolverOf(...))]
+        private readonly ProfileResolver&RecordResolver $profileResolver,
+    ) {}
 
     public static function forProfile(ProfileKey $key): self
     {
@@ -32,9 +41,17 @@ final class ProfileSkillAvailabilityResolver extends AbstractResolver
     protected function resolveValue(): SkillAvailability
     {
         $disabledKeys = DisabledSkill::resolveKeys();
-        $profile = ProfileResolver::withScope(new ProfileKeyScope($this->key))->one()->resolve();
+        $profile = $this->profileResolver->resolve();
         $accesses = ProfileSkill::resolveAccessesOf($profile->id);
 
         return SkillAvailability::of($disabledKeys, $accesses);
+    }
+
+    /**
+     * @return ProfileResolver<Profile> & RecordResolver<Profile>
+     */
+    private static function profileResolverOf(ProfileKey $key): ProfileResolver&RecordResolver
+    {
+        return ProfileResolver::withScope(new ProfileKeyScope($key))->one();
     }
 }

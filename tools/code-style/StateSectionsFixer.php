@@ -43,7 +43,7 @@ final class StateSectionsFixer implements FixerInterface
     private Parser $parser;
 
     /** @var list<string>|null */
-    private ?array $hooks = null;
+    private array|null $hooks = null;
 
     public function __construct()
     {

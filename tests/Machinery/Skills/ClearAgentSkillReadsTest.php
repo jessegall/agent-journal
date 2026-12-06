@@ -7,6 +7,8 @@ namespace Tests\Machinery\Skills;
 use App\Agents\Events\ContextStarted;
 use App\Agents\Models\AgentSession;
 use App\Drivers\Hooks\Enums\ContextStartType;
+use App\Resolvers\Skills\Scopes\NewestSessionReadsScope;
+use App\Resolvers\Skills\SkillReadEntryResolver;
 use App\Skills\Enums\ReadEvidence;
 use App\Skills\Listeners\ClearAgentSkillReads;
 use App\Skills\Models\SkillReadEntry;
@@ -35,8 +37,10 @@ final class ClearAgentSkillReadsTest extends TestCase
 
         $this->boundary($writer, ContextStartType::Start);
 
-        $this->assertSame([], SkillReadEntry::findLatestOfSession($writer->id, 10));
-        $this->assertCount(1, SkillReadEntry::findLatestOfSession($reader->id, 10));
+        $writerReads = new NewestSessionReadsScope($writer->id, 10);
+        $this->assertSame([], SkillReadEntryResolver::withScope($writerReads)->many()->resolve()->all());
+        $readerReads = new NewestSessionReadsScope($reader->id, 10);
+        $this->assertCount(1, SkillReadEntryResolver::withScope($readerReads)->many()->resolve()->all());
     }
 
     /**
@@ -60,7 +64,8 @@ final class ClearAgentSkillReadsTest extends TestCase
 
         $this->boundary($session, $type);
 
-        $this->assertCount(1, SkillReadEntry::findLatestOfSession($session->id, 10));
+        $sessionReads = new NewestSessionReadsScope($session->id, 10);
+        $this->assertCount(1, SkillReadEntryResolver::withScope($sessionReads)->many()->resolve()->all());
     }
 
     private function boundary(AgentSession $session, ContextStartType $type): void

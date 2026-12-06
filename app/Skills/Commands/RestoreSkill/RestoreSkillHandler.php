@@ -25,6 +25,7 @@ final readonly class RestoreSkillHandler implements CommandHandler
         return $this->writes->once($command->requestId, $inputDigest, function () use ($command, $skillId) {
             $skill = SkillResolver::withScope(new VisibleSkillScope($skillId))->locked()->one()->resolve();
             $skill->assertWritableAt($command->expectedRevision);
+
             $earlier = SkillRevisionResolver::withScope(new NumberedSkillRevisionScope($skill, $command->revision))
                 ->one()
                 ->resolve();

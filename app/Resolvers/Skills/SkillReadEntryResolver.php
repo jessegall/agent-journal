@@ -7,6 +7,7 @@ namespace App\Resolvers\Skills;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Skills\Scopes\NewestSessionReadsScope;
 use App\Skills\Models\SkillReadEntry;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
@@ -15,7 +16,9 @@ use App\Support\Resolver\Exceptions\ScopedModelMissing;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
 use App\Support\Resolver\Resolver;
 use Closure;
 use Exception;
@@ -43,6 +46,86 @@ abstract class SkillReadEntryResolver extends ModelResolver implements ResolvesR
      * @use ResolvesRecords<SkillReadEntry, SkillReadEntryRecordResult, SkillReadEntryOptionResult, SkillReadEntryCollectionResult, SkillReadEntryPaginatorResult>
      */
     use ResolvesRecords;
+
+    /**
+     * @return SkillReadEntryResolver<SkillReadEntry> & RecordResolver<SkillReadEntry>
+     */
+    public static function oneById(string $id): SkillReadEntryResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return SkillReadEntryResolver<Option<SkillReadEntry>> & OptionResolver<SkillReadEntry>
+     */
+    public static function optionalById(string $id): SkillReadEntryResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return SkillReadEntryResolver<Collection<int, SkillReadEntry>> & CollectionResolver<SkillReadEntry>
+     */
+    public static function manyById(string ...$ids): SkillReadEntryResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return SkillReadEntryResolver<LengthAwarePaginator<int, SkillReadEntry>> & PaginatorResolver<SkillReadEntry>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): SkillReadEntryResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<SkillReadEntry>): mixed) | RecordScope<SkillReadEntry>  $scope
+     * @return SkillReadEntryResolver<SkillReadEntry> & RecordResolver<SkillReadEntry>
+     */
+    public static function oneInScope(callable|RecordScope $scope): SkillReadEntryResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<SkillReadEntry>): mixed) | RecordScope<SkillReadEntry>  $scope
+     * @return SkillReadEntryResolver<Option<SkillReadEntry>> & OptionResolver<SkillReadEntry>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): SkillReadEntryResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<SkillReadEntry>): mixed) | RecordScope<SkillReadEntry>  $scope
+     * @return SkillReadEntryResolver<Collection<int, SkillReadEntry>> & CollectionResolver<SkillReadEntry>
+     */
+    public static function manyInScope(callable|RecordScope $scope): SkillReadEntryResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<SkillReadEntry>): mixed) | RecordScope<SkillReadEntry>  $scope
+     * @return SkillReadEntryResolver<LengthAwarePaginator<int, SkillReadEntry>> & PaginatorResolver<SkillReadEntry>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): SkillReadEntryResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * A session's newest skill reads, newest first, up to a number of them.
+     *
+     * @return SkillReadEntryResolver<Collection<int, SkillReadEntry>> & CollectionResolver<SkillReadEntry>
+     */
+    public static function newestOfSession(string $sessionId, int $mostReads): SkillReadEntryResolver&CollectionResolver
+    {
+        return self::withScope(new NewestSessionReadsScope($sessionId, $mostReads))->many();
+    }
 
     /**
      * The read is given the SkillReadEntry records the caller may read.

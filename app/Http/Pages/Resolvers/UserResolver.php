@@ -18,11 +18,12 @@ use PhpOption\Option;
 #[Scoped]
 final class UserResolver extends PageDataResolver
 {
-    public function __construct(#[Resolver] private readonly AuthenticatedUserResolver $user) {}
+    public function __construct(#[Resolver]
+        private readonly AuthenticatedUserResolver $authenticatedUserResolver) {}
 
     protected function resolveValue(): Option
     {
-        return $this->user->resolve()->map(self::currentUserOf(...));
+        return $this->authenticatedUserResolver->resolve()->map(self::currentUserOf(...));
     }
 
     private static function currentUserOf(User $user): CurrentUser

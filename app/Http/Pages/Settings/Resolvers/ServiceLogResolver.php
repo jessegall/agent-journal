@@ -30,10 +30,7 @@ final class ServiceLogResolver extends PageDataResolver
             return null;
         }
 
-        $input = ServiceLogInput::validateAndCreate([
-            'group' => $this->request->serviceGroup(),
-            'name' => $service,
-        ]);
+        $input = ServiceLogInput::validateAndCreate(['group' => $this->request->serviceGroup(), 'name' => $service]);
 
         return ($this->logs)($input);
     }

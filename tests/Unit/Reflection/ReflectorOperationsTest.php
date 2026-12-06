@@ -54,6 +54,11 @@ final class ReflectorOperationsTest extends TestCase
         $this->assertStringEndsWith('Package.php', Reflector::of(Package::class)->fileName()->get());
     }
 
+    public function test_a_first_class_callable_is_named_for_the_method_it_stands_for(): void
+    {
+        $this->assertSame('reflectionCount', Reflector::functionNameOf(self::reflectionCount(...)));
+    }
+
     public function test_enum_cases_and_their_attributes_are_read_once(): void
     {
         $reflector = Reflector::of(MarkedSize::class);
@@ -68,5 +73,10 @@ final class ReflectorOperationsTest extends TestCase
         $this->assertSame('string', $reflector->backingType()->get());
         $this->assertTrue(Reflector::of(PackageSize::class)->backingType()->isEmpty());
         $this->assertSame([], Reflector::of(Package::class)->cases());
+    }
+
+    private static function reflectionCount(): int
+    {
+        return 1;
     }
 }

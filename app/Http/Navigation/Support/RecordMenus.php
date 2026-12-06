@@ -107,11 +107,7 @@ final readonly class RecordMenus implements RecordMenusContract
             $groupKeys,
         );
 
-        return LayoutMenuData::from([
-            'key' => $menu->key,
-            'label' => $menu->label,
-            'groups' => $groups,
-        ]);
+        return LayoutMenuData::from(['key' => $menu->key, 'label' => $menu->label, 'groups' => $groups]);
     }
 
     /**

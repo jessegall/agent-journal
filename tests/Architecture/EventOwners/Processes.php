@@ -39,7 +39,6 @@ use App\Processes\Events\SegmentRunSpawnFailed;
 use App\Processes\Events\SegmentRunStarted;
 use App\Processes\Events\SegmentRunStopped;
 use App\Processes\Events\UnknownShellCommandAdmitted;
-use App\Processes\Models\ProcessRun;
 use App\Shell\Enums\ShellCommandGroup;
 use App\Shell\Events\BundleActivated;
 use App\Shell\Events\ClassificationRuleActivated;

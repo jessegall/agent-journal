@@ -15,7 +15,9 @@ use App\Support\Resolver\Exceptions\ScopedModelMissing;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
 use App\Support\Resolver\Resolver;
 use Closure;
 use Exception;
@@ -43,6 +45,76 @@ abstract class ScriptEditorBindingResolver extends ModelResolver implements Reso
      * @use ResolvesRecords<ScriptEditorBinding, ScriptEditorBindingRecordResult, ScriptEditorBindingOptionResult, ScriptEditorBindingCollectionResult, ScriptEditorBindingPaginatorResult>
      */
     use ResolvesRecords;
+
+    /**
+     * @return ScriptEditorBindingResolver<ScriptEditorBinding> & RecordResolver<ScriptEditorBinding>
+     */
+    public static function oneById(string $id): ScriptEditorBindingResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return ScriptEditorBindingResolver<Option<ScriptEditorBinding>> & OptionResolver<ScriptEditorBinding>
+     */
+    public static function optionalById(string $id): ScriptEditorBindingResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return ScriptEditorBindingResolver<Collection<int, ScriptEditorBinding>> & CollectionResolver<ScriptEditorBinding>
+     */
+    public static function manyById(string ...$ids): ScriptEditorBindingResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return ScriptEditorBindingResolver<LengthAwarePaginator<int, ScriptEditorBinding>> & PaginatorResolver<ScriptEditorBinding>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): ScriptEditorBindingResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ScriptEditorBinding>): mixed) | RecordScope<ScriptEditorBinding>  $scope
+     * @return ScriptEditorBindingResolver<ScriptEditorBinding> & RecordResolver<ScriptEditorBinding>
+     */
+    public static function oneInScope(callable|RecordScope $scope): ScriptEditorBindingResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ScriptEditorBinding>): mixed) | RecordScope<ScriptEditorBinding>  $scope
+     * @return ScriptEditorBindingResolver<Option<ScriptEditorBinding>> & OptionResolver<ScriptEditorBinding>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): ScriptEditorBindingResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ScriptEditorBinding>): mixed) | RecordScope<ScriptEditorBinding>  $scope
+     * @return ScriptEditorBindingResolver<Collection<int, ScriptEditorBinding>> & CollectionResolver<ScriptEditorBinding>
+     */
+    public static function manyInScope(callable|RecordScope $scope): ScriptEditorBindingResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ScriptEditorBinding>): mixed) | RecordScope<ScriptEditorBinding>  $scope
+     * @return ScriptEditorBindingResolver<LengthAwarePaginator<int, ScriptEditorBinding>> & PaginatorResolver<ScriptEditorBinding>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): ScriptEditorBindingResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
 
     /**
      * The read is given the ScriptEditorBinding records the caller may read.

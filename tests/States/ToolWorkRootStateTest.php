@@ -7,7 +7,8 @@ namespace Tests\States;
 use App\Processes\Events\ProcessOutputNumbered;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
-use App\Skills\Models\SkillReadEntry;
+use App\Resolvers\Skills\Scopes\NewestSessionReadsScope;
+use App\Resolvers\Skills\SkillReadEntryResolver;
 use App\Skills\SessionSkillService;
 use App\States\AgentState;
 use App\States\Contracts\StateBuilder;
@@ -60,7 +61,8 @@ final class ToolWorkRootStateTest extends TestCase
         $this->journal->stateOn('Reader', $root, fn (StateHandle $state) => $state
             ->steps([SessionHook::skillLoaded('journal')], fn (StateAssert $stack) => $stack->isLive()));
 
-        $reads = SkillReadEntry::findLatestOfSession($target->sessionId, 5);
+        $targetReads = new NewestSessionReadsScope($target->sessionId, 5);
+        $reads = SkillReadEntryResolver::withScope($targetReads)->many()->resolve()->all();
 
         $this->assertSame(['journal'], array_column($reads, 'skill_key'));
     }

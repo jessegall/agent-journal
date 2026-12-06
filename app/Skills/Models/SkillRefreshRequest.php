@@ -24,8 +24,6 @@ final class SkillRefreshRequest extends JournalModel
 {
     use Linkable;
 
-    private const int PUBLICATION_BATCH_LIMIT = 500;
-
     /**
      * @return array<string, string>
      */
@@ -76,16 +74,6 @@ final class SkillRefreshRequest extends JournalModel
         $request->skill_revision_id = $revision->id;
         $request->is_retirement = $isRetirement;
         $request->saveAndAssert();
-    }
-
-    /**
-     * @return list<self>
-     */
-    public static function findPending(): array
-    {
-        $requests = self::query()->pending()->limit(self::PUBLICATION_BATCH_LIMIT)->get();
-
-        return array_values($requests->all());
     }
 
     public static function hasPending(): bool

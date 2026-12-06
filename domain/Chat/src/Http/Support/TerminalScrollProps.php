@@ -149,6 +149,7 @@ final readonly class TerminalScrollProps
 
         $requestId = $this->request->requestId();
         $anchor = $this->terminalAnchor();
+
         $resolver = TerminalOutputResolver::forOccurrence(
             $occurrence,
             $scope,
@@ -243,6 +244,7 @@ final readonly class TerminalScrollProps
             fn (OutputStream $stream) => new StreamPositionData($stream, $this->committedLength($segment, $stream)),
             $occurrence->streams(),
         );
+
         $finished = $segment !== null && $segment->lifecycle->isFinal();
 
         return TerminalStatusData::from([
@@ -266,7 +268,11 @@ final readonly class TerminalScrollProps
     {
         $occurrence = $this->decrypt($token);
 
-        return $occurrence instanceof TerminalOccurrence ? $occurrence : null;
+        if ($occurrence instanceof TerminalOccurrence) {
+            return $occurrence;
+        }
+
+        return null;
     }
 
     private function position(

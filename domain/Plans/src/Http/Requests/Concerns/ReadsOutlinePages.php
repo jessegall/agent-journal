@@ -54,7 +54,11 @@ trait ReadsOutlinePages
 
         $cursor = OutlinePageRequest::phaseCursor($phase);
 
-        return [$cursor => ['nullable', 'integer', 'min:0']];
+        return [$cursor => [
+            'nullable',
+            'integer',
+            'min:0',
+        ]];
     }
 
     public function outlinePageRequest(): OutlinePageRequest

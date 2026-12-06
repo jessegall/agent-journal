@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Requests;
 
+use App\Http\Requests\Concerns\ReadsOptionalInput;
 use App\Processes\Enums\OutputStream;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
@@ -12,37 +13,123 @@ use Inertia\Support\Header;
 #[Scoped]
 final class ChatScrollRequest extends FormRequest
 {
+    use ReadsOptionalInput;
+
     /** @return array<string, list<string>> */
     public function rules(): array
     {
         return [
-            'occurrence' => ['sometimes', 'string', 'max:4096'],
-            'registration' => ['sometimes', 'integer', 'min:0'],
-            'requestId' => ['sometimes', 'integer', 'min:0'],
-            'choiceSearch' => ['nullable', 'string', 'max:200'],
-            'choiceFilter' => ['sometimes', 'in:all,waiting'],
-            'showsRetired' => ['sometimes', 'in:true,false,0,1'],
-            'editorRecord' => ['sometimes', 'ulid'],
-            'terminalStream' => ['sometimes', 'in:stdout,stderr,merged'],
-            'terminalByte' => ['sometimes', 'integer', 'min:0'],
-            'agentsAfter' => ['nullable', 'string', 'max:4096'],
-            'chatAnchor' => ['sometimes', 'ulid'],
-            'entryIds' => ['sometimes', 'array', 'max:150'],
+            'occurrence' => [
+                'sometimes',
+                'string',
+                'max:4096',
+            ],
+            'registration' => [
+                'sometimes',
+                'integer',
+                'min:0',
+            ],
+            'requestId' => [
+                'sometimes',
+                'integer',
+                'min:0',
+            ],
+            'choiceSearch' => [
+                'nullable',
+                'string',
+                'max:200',
+            ],
+            'choiceFilter' => [
+                'sometimes',
+                'in:all,waiting',
+            ],
+            'showsRetired' => [
+                'sometimes',
+                'in:true,false,0,1',
+            ],
+            'editorRecord' => [
+                'sometimes',
+                'ulid',
+            ],
+            'terminalStream' => [
+                'sometimes',
+                'in:stdout,stderr,merged',
+            ],
+            'terminalByte' => [
+                'sometimes',
+                'integer',
+                'min:0',
+            ],
+            'agentsAfter' => [
+                'nullable',
+                'string',
+                'max:4096',
+            ],
+            'chatAnchor' => [
+                'sometimes',
+                'ulid',
+            ],
+            'entryIds' => [
+                'sometimes',
+                'array',
+                'max:150',
+            ],
             'entryIds.*' => ['ulid'],
-            'messageIds' => ['sometimes', 'array', 'max:20'],
+            'messageIds' => [
+                'sometimes',
+                'array',
+                'max:20',
+            ],
             'messageIds.*' => ['ulid'],
-            'tabAgents' => ['sometimes', 'array', 'max:20'],
+            'tabAgents' => [
+                'sometimes',
+                'array',
+                'max:20',
+            ],
             'tabAgents.*' => ['ulid'],
-            'slots' => ['sometimes', 'array', 'max:8'],
+            'slots' => [
+                'sometimes',
+                'array',
+                'max:8',
+            ],
             'slots.*' => ['array:slot,token,runId,piece,stream,segmentId,binding,record'],
-            'slots.*.slot' => ['required', 'string', 'alpha_dash:ascii', 'max:80', 'distinct'],
-            'slots.*.token' => ['sometimes', 'string', 'max:4096'],
-            'slots.*.record' => ['sometimes', 'ulid'],
-            'slots.*.binding' => ['sometimes', 'ulid'],
-            'slots.*.segmentId' => ['sometimes', 'ulid'],
-            'slots.*.runId' => ['sometimes', 'ulid'],
-            'slots.*.piece' => ['sometimes', 'integer', 'min:0'],
-            'slots.*.stream' => ['sometimes', 'in:stdout,stderr,merged'],
+            'slots.*.slot' => [
+                'required',
+                'string',
+                'alpha_dash:ascii',
+                'max:80',
+                'distinct',
+            ],
+            'slots.*.token' => [
+                'sometimes',
+                'string',
+                'max:4096',
+            ],
+            'slots.*.record' => [
+                'sometimes',
+                'ulid',
+            ],
+            'slots.*.binding' => [
+                'sometimes',
+                'ulid',
+            ],
+            'slots.*.segmentId' => [
+                'sometimes',
+                'ulid',
+            ],
+            'slots.*.runId' => [
+                'sometimes',
+                'ulid',
+            ],
+            'slots.*.piece' => [
+                'sometimes',
+                'integer',
+                'min:0',
+            ],
+            'slots.*.stream' => [
+                'sometimes',
+                'in:stdout,stderr,merged',
+            ],
         ];
     }
 
@@ -74,9 +161,7 @@ final class ChatScrollRequest extends FormRequest
 
     public function cursor(string $parameter): string|null
     {
-        $value = $this->string($parameter)->value();
-
-        return $value === '' ? null : $value;
+        return $this->optionalString($parameter);
     }
 
     /** @return array{viewer: string, search: string, filter: string, showsRetired: bool} */

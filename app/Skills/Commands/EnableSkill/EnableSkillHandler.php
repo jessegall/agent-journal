@@ -18,6 +18,7 @@ final readonly class EnableSkillHandler implements CommandHandler
     {
         $key = SkillKey::fromString($command->skill);
         $this->skills->find($key);
+
         $disabled = DisabledSkillResolver::withScope(fn (JournalBuilder $query) => $query->ofSkill($key->key))
             ->optional()
             ->resolve();

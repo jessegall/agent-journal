@@ -19,8 +19,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 use PhpOption\None;
 
 #[IsIdempotent]
-#[Name('documents_create')]
 #[IsDestructive(false)]
+#[Name('documents_create')]
 #[Dispatches(CreateDocumentCommand::class)]
 #[Description('Publish a document from text or one sealed upload.')]
 final class CreateDocumentTool extends JournalWriteTool

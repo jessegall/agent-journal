@@ -28,6 +28,7 @@ final readonly class SetProfileSkillAccessHandler implements CommandHandler
         $profileKey = ProfileKey::fromString($command->profile);
         $profile = ProfileResolver::withScope(new ProfileKeyScope($profileKey))->locked()->one()->resolve();
         $actor = $this->actors->actor();
+
         $known = ProfileSkillResolver::withScope(fn (JournalBuilder $query) => $this->accessOf($query, $profile, $key))
             ->optional()
             ->resolve();

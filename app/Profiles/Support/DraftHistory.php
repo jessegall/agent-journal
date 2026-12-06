@@ -40,9 +40,11 @@ final readonly class DraftHistory
     private function editsSince(ProfileDraft $draft, DraftReplacement $change): array
     {
         $since = $change->version;
+
         $found = ProfileDraftEditResolver::withScope(fn (JournalBuilder $query) => $this->after($query, $draft, $since))
             ->many()
             ->resolve();
+
         $edits = $found->all();
         $versions = array_map(fn (ProfileDraftEdit $edit) => $edit->version, $edits);
 

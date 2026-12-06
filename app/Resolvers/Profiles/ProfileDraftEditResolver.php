@@ -15,7 +15,9 @@ use App\Support\Resolver\Exceptions\ScopedModelMissing;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
 use App\Support\Resolver\Resolver;
 use Closure;
 use Exception;
@@ -43,6 +45,76 @@ abstract class ProfileDraftEditResolver extends ModelResolver implements Resolve
      * @use ResolvesRecords<ProfileDraftEdit, ProfileDraftEditRecordResult, ProfileDraftEditOptionResult, ProfileDraftEditCollectionResult, ProfileDraftEditPaginatorResult>
      */
     use ResolvesRecords;
+
+    /**
+     * @return ProfileDraftEditResolver<ProfileDraftEdit> & RecordResolver<ProfileDraftEdit>
+     */
+    public static function oneById(string $id): ProfileDraftEditResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return ProfileDraftEditResolver<Option<ProfileDraftEdit>> & OptionResolver<ProfileDraftEdit>
+     */
+    public static function optionalById(string $id): ProfileDraftEditResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return ProfileDraftEditResolver<Collection<int, ProfileDraftEdit>> & CollectionResolver<ProfileDraftEdit>
+     */
+    public static function manyById(string ...$ids): ProfileDraftEditResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return ProfileDraftEditResolver<LengthAwarePaginator<int, ProfileDraftEdit>> & PaginatorResolver<ProfileDraftEdit>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): ProfileDraftEditResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProfileDraftEdit>): mixed) | RecordScope<ProfileDraftEdit>  $scope
+     * @return ProfileDraftEditResolver<ProfileDraftEdit> & RecordResolver<ProfileDraftEdit>
+     */
+    public static function oneInScope(callable|RecordScope $scope): ProfileDraftEditResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProfileDraftEdit>): mixed) | RecordScope<ProfileDraftEdit>  $scope
+     * @return ProfileDraftEditResolver<Option<ProfileDraftEdit>> & OptionResolver<ProfileDraftEdit>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): ProfileDraftEditResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProfileDraftEdit>): mixed) | RecordScope<ProfileDraftEdit>  $scope
+     * @return ProfileDraftEditResolver<Collection<int, ProfileDraftEdit>> & CollectionResolver<ProfileDraftEdit>
+     */
+    public static function manyInScope(callable|RecordScope $scope): ProfileDraftEditResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProfileDraftEdit>): mixed) | RecordScope<ProfileDraftEdit>  $scope
+     * @return ProfileDraftEditResolver<LengthAwarePaginator<int, ProfileDraftEdit>> & PaginatorResolver<ProfileDraftEdit>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): ProfileDraftEditResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
 
     /**
      * The read is given the ProfileDraftEdit records the caller may read.

@@ -14,8 +14,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[IsIdempotent]
-#[Name('documents_edit')]
 #[IsDestructive(true)]
+#[Name('documents_edit')]
 #[Dispatches(EditDocumentCommand::class)]
 #[Description('Replace one section of an open edit using text or one sealed upload.')]
 final class EditDocumentTool extends DraftWriteTool

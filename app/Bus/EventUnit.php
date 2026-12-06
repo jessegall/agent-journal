@@ -295,7 +295,11 @@ final class EventUnit
      */
     public function takePendingDeliveries(): array
     {
-        return $this->pendingFacts === null ? [] : $this->pendingFacts->takeWritten();
+        if ($this->pendingFacts === null) {
+            return [];
+        }
+
+        return $this->pendingFacts->takeWritten();
     }
 
     public function hasFailed(): bool

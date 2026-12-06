@@ -78,6 +78,7 @@ class AppServiceProvider extends ServiceProvider
     private function registerWorkerHeartbeats(WorkerHeartbeat $heartbeat): void
     {
         Event::listen(Looping::class, $heartbeat->record(...));
+
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule) use ($heartbeat): void {
             $schedule->call($heartbeat->record(...))->name('worker-heartbeat')->everyMinute();
         });
@@ -156,6 +157,7 @@ class AppServiceProvider extends ServiceProvider
             ChildPageRegistry::class,
             fn () => new ChildPageRegistry(self::madeByCurrentContainer(...)),
         );
+
         $this->app->singleton(HomeSourceRegistry::class);
         $this->app->singleton(ShellPropsRegistry::class);
         $this->app->singleton(SetupProviderRegistry::class);

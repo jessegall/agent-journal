@@ -202,6 +202,7 @@ final class PlanBuilder
 
         $child = new self($inner, $this->syntax, array_slice($arguments, 1), $this->numbers, $this->operations, $first)
             ->root();
+
         $program = self::programOf($argv) ?? throw ExecutionPlanRefused::dynamicWord($node->id);
 
         return PlanStep::from([

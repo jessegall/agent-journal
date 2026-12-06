@@ -25,9 +25,11 @@ final readonly class AgentRepository implements ActorLabelProvider, AgentReposit
     public function labelsFor(array $ids): array
     {
         $distinct = array_unique($ids);
+
         $named = AgentResolver::withScope(fn (JournalBuilder $query) => $query->whereKey($distinct))
             ->many()
             ->resolve();
+
         $visible = VisibleAgentsResolver::forAgents($named)->resolve();
 
         return $visible->mapWithKeys(fn (Agent $agent) => [$agent->id => new AgentLabel($agent->id, $agent->name)])

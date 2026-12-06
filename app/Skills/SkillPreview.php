@@ -109,6 +109,7 @@ final readonly class SkillPreview
         }
 
         $agentId = $agent->id;
+
         $session = AgentSessionResolver::withScope(fn (JournalBuilder $query) => $this->latestOf($query, $agentId))
             ->optional()
             ->resolve()

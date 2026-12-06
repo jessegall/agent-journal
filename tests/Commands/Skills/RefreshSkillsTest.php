@@ -8,6 +8,8 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\Domains\DomainRegistry;
+use App\Resolvers\Skills\Scopes\ReadyGenerationScope;
+use App\Resolvers\Skills\SkillGenerationResolver;
 use App\Skills\Commands\CreateSkill\CreateSkillCommand;
 use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
 use App\Skills\CoreSkills;
@@ -86,7 +88,8 @@ final class RefreshSkillsTest extends TestCase
             GenerationStatus::Failed,
             SkillGeneration::query()->whereKey($failed->generationId)->firstOrFail()->status,
         );
-        $this->assertSame($ready->generationId, SkillGeneration::findLatestReady()?->id);
+        $latestReady = SkillGenerationResolver::withScope(new ReadyGenerationScope())->one()->resolve();
+        $this->assertSame($ready->generationId, $latestReady->id);
     }
 
     public function test_a_stored_edit_stores_one_more_generation_and_changes_no_session_record(): void

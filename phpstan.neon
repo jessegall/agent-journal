@@ -101,6 +101,11 @@ services:
         class: Tests\Architecture\PhpStan\HandlerYieldType
         tags:
             - phpstan.broker.expressionTypeResolverExtension
+    # A private static method a constructor parameter names as its #[Resolver(factory: ...)] is called by the factory.
+    -
+        class: Tests\Architecture\PhpStan\ResolverFactoryMethods
+        tags:
+            - phpstan.methods.alwaysUsedMethodExtension
     # A ThrowingCall's next call answers a closure that throws, not the exception its @mixin names.
     -
         class: Tests\Architecture\PhpStan\ThrowingCallMethods

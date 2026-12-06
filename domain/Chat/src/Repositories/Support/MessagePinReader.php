@@ -28,6 +28,7 @@ final readonly class MessagePinReader
     public function pinned(int $limit = MessagePin::DEFAULT_LIMIT): array
     {
         $actor = $this->actors->actor();
+
         $pins = MessagePin::query()
             ->ownedBy($actor)
             ->newestPinnedFirst()

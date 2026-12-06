@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Skills;
 
+use App\Resolvers\Skills\Scopes\NewestSessionReadsScope;
+use App\Resolvers\Skills\Scopes\ReadyGenerationScope;
+use App\Resolvers\Skills\SkillGenerationResolver;
+use App\Resolvers\Skills\SkillReadEntryResolver;
 use App\Skills\Commands\RecordSkillRead\RecordSkillReadCommand;
 use App\Skills\Dtos\SectionDraft;
 use App\Skills\Dtos\SkillDraft;
 use App\Skills\Enums\ReadEvidence;
-use App\Skills\Models\SkillGeneration;
 use App\Skills\Models\SkillReadEntry;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -34,7 +37,7 @@ final class RecordSkillReadTest extends TestCase
             [new SectionDraft('notes', 'Notes', 'Read the diff first.')],
             '',
         ))->refreshSkills();
-        $generation = SkillGeneration::findLatestReady();
+        $generation = SkillGenerationResolver::withScope(new ReadyGenerationScope())->one()->resolve();
         $this->assertNotNull($generation);
         $this->journal->sessionOf('Writer')->handSkills($generation, [self::HANDED], []);
     }
@@ -70,7 +73,7 @@ final class RecordSkillReadTest extends TestCase
     {
         return array_map(
             fn (SkillReadEntry $entry) => $entry->skill_key,
-            SkillReadEntry::findLatestOfSession($sessionId, 10),
+            SkillReadEntryResolver::withScope(new NewestSessionReadsScope($sessionId, 10))->many()->resolve()->all(),
         );
     }
 }

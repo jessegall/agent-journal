@@ -23,6 +23,10 @@ final readonly class ChatOccurrenceTokens
 
         $occurrence = $this->tokens->read($token);
 
-        return $occurrence instanceof ChatOccurrence ? $occurrence : null;
+        if ($occurrence instanceof ChatOccurrence) {
+            return $occurrence;
+        }
+
+        return null;
     }
 }

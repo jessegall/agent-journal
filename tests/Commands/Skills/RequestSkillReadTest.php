@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Skills;
 
+use App\Resolvers\Skills\Scopes\ReadyGenerationScope;
+use App\Resolvers\Skills\SkillGenerationResolver;
 use App\Skills\Commands\RequestSkillRead\RequestSkillReadCommand;
 use App\Skills\Data\RequestedSkillReads;
 use App\Skills\Dtos\SectionDraft;
 use App\Skills\Dtos\SkillDraft;
 use App\Skills\Exceptions\SkillReadRefused;
-use App\Skills\Models\SkillGeneration;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -35,7 +36,7 @@ final class RequestSkillReadTest extends TestCase
             [new SectionDraft('notes', 'Notes', 'Read the diff first.')],
             '',
         ))->refreshSkills();
-        $generation = SkillGeneration::findLatestReady();
+        $generation = SkillGenerationResolver::withScope(new ReadyGenerationScope())->one()->resolve();
         $this->assertNotNull($generation);
         $this->journal->sessionOf('Writer')->handSkills($generation, [self::HANDED], []);
     }

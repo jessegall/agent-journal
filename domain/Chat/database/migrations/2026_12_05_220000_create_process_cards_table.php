@@ -23,10 +23,12 @@ return new class extends Migration
             $runs = DB::table('process_runs')
                 ->join('inboxes', 'inboxes.id', '=', 'process_runs.conversation_inbox_id')
                 ->select('process_runs.id', 'conversation_inbox_id', 'shown_at', 'presentation', 'presentation_revision');
+
             DB::table('process_cards')->insertUsing(
                 ['id', 'inbox_id', 'first_visible_at', 'presentation', 'revision'],
                 $runs,
             );
+
             Schema::table('process_runs', function (Blueprint $table): void {
                 $table->dropColumn(['conversation_inbox_id', 'shown_at', 'presentation', 'presentation_revision']);
             });
@@ -53,6 +55,7 @@ return new class extends Migration
             FROM process_cards
             WHERE process_runs.id = process_cards.id
             SQL);
+
         Schema::dropIfExists('process_cards');
     }
 };

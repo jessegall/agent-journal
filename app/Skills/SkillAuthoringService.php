@@ -79,6 +79,7 @@ final readonly class SkillAuthoringService
         }
 
         $key = SkillKey::fromString($numberOrKey);
+
         $stored = SkillResolver::withScope(fn (JournalBuilder $query) => $query->withKey($key))
             ->optional()
             ->resolve();

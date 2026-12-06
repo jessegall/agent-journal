@@ -15,7 +15,9 @@ use App\Support\Resolver\Exceptions\ScopedModelMissing;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
 use App\Support\Resolver\Resolver;
 use Closure;
 use Exception;
@@ -43,6 +45,74 @@ abstract class AgentResolver extends ModelResolver implements ResolvesRecordsCon
      * @use ResolvesRecords<Agent, AgentRecordResult, AgentOptionResult, AgentCollectionResult, AgentPaginatorResult>
      */
     use ResolvesRecords;
+
+    /**
+     * @return AgentResolver<Agent> & RecordResolver<Agent>
+     */
+    public static function oneById(string $id): AgentResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return AgentResolver<Option<Agent>> & OptionResolver<Agent>
+     */
+    public static function optionalById(string $id): AgentResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>
+     */
+    public static function manyById(string ...$ids): AgentResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): AgentResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Agent>): mixed) | RecordScope<Agent>  $scope
+     * @return AgentResolver<Agent> & RecordResolver<Agent>
+     */
+    public static function oneInScope(callable|RecordScope $scope): AgentResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Agent>): mixed) | RecordScope<Agent>  $scope
+     * @return AgentResolver<Option<Agent>> & OptionResolver<Agent>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): AgentResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Agent>): mixed) | RecordScope<Agent>  $scope
+     * @return AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>
+     */
+    public static function manyInScope(callable|RecordScope $scope): AgentResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Agent>): mixed) | RecordScope<Agent>  $scope
+     * @return AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>
+     */
+    public static function pageInScope(RecordPage $page, callable|RecordScope $scope): AgentResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
 
     /**
      * The read is given the Agent records the caller may read.

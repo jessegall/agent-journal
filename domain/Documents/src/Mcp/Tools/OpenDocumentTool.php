@@ -14,8 +14,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[IsIdempotent]
-#[Name('documents_open')]
 #[IsDestructive(false)]
+#[Name('documents_open')]
 #[Dispatches(OpenDocumentCommand::class)]
 #[Description('Open an exclusive edit on the expected document revision.')]
 final class OpenDocumentTool extends DraftWriteTool

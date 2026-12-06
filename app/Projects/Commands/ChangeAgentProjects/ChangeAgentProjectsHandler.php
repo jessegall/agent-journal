@@ -34,10 +34,7 @@ final readonly class ChangeAgentProjectsHandler implements CommandHandler
         $before = AgentProjectSetData::ofAgent($agent->id);
 
         if ($this->assignment->change($agent, $command->projects)) {
-            $change = AgentProjectChangeData::from([
-                'previous' => $before,
-                'revision' => $agent->project_revision,
-            ]);
+            $change = AgentProjectChangeData::from(['previous' => $before, 'revision' => $agent->project_revision]);
 
             yield new RestartAgentCommand($agent->id, [RestartSetting::Projects], $change);
         }

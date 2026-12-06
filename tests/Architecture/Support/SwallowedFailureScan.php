@@ -7,6 +7,7 @@ namespace Tests\Architecture\Support;
 use App\Support\Files\Exceptions\RootFolderUnavailable;
 use Illuminate\Contracts\Encryption\DecryptException;
 use JsonException;
+use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
@@ -103,12 +104,12 @@ final readonly class SwallowedFailureScan implements FileScan
             && $finder->findFirst($attempt->stmts, self::decodesJson(...)) !== null;
     }
 
-    private static function readsDiskSpace(\PhpParser\Node $node): bool
+    private static function readsDiskSpace(Node $node): bool
     {
         return $node instanceof Expr\MethodCall && $node->name instanceof Identifier && $node->name->toString() === 'freeSpace';
     }
 
-    private static function decodesJson(\PhpParser\Node $node): bool
+    private static function decodesJson(Node $node): bool
     {
         return $node instanceof Expr\FuncCall && $node->name instanceof Name && $node->name->toLowerString() === 'json_decode';
     }

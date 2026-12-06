@@ -62,7 +62,11 @@ final readonly class RecordPage
     {
         $number = $this->numberWithin($found->count());
         $records = $found->forPage($number, $this->size)->values();
-        $options = ['pageName' => $this->name, 'path' => Paginator::resolveCurrentPath()];
+
+        $options = [
+            'pageName' => $this->name,
+            'path' => Paginator::resolveCurrentPath(),
+        ];
 
         return new LengthAwarePaginator($records, $found->count(), $this->size, $number, $options);
     }

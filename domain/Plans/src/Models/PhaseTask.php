@@ -69,8 +69,6 @@ final class PhaseTask extends Pivot implements Identifiable, LockingModel
         return $phaseTask;
     }
 
-    // ----------[ Transformers ]----------
-
     // ----------[ Queries ]----------
 
     /**

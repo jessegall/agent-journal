@@ -6,16 +6,14 @@ namespace App\Resolvers\Concerns;
 
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use PhpOption\Option;
 
 /**
- * The default optionalById() of a subject: the record of the id, or none.
+ * The read optionalById() of a subject makes: the record of the id, or none.
  *
  * @template M of Model
- * @template Result of ModelResolver<Option<M>>&OptionResolver<M>
  *
  * @phpstan-require-implements \App\Resolvers\Contracts\ResolvesOptionalById<M>
  *
@@ -23,14 +21,6 @@ use PhpOption\Option;
  */
 trait ResolvesOptionalById
 {
-    /**
-     * @return Result
-     */
-    public static function optionalById(string $id): ModelResolver&OptionResolver
-    {
-        return self::makeOption(self::optionalByIdReader($id));
-    }
-
     /**
      * The read optionalById() makes: what it reads from the subject's query.
      *

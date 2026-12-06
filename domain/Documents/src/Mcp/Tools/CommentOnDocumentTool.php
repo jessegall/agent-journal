@@ -17,8 +17,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[IsIdempotent]
-#[Name('documents_comment')]
 #[IsDestructive(false)]
+#[Name('documents_comment')]
 #[Dispatches(CommentOnDocumentCommand::class)]
 #[Description('Add an attributed comment to a document.')]
 final class CommentOnDocumentTool extends JournalWriteTool

@@ -36,4 +36,14 @@ final class ResolverInjectionRefused extends LogicException
     {
         return new self("The route has no record id under {{$key}}.");
     }
+
+    public static function chainEndsWithoutResolver(): self
+    {
+        return new self('A chain of resolver factories ends with a resolver class.');
+    }
+
+    public static function noParameterTakes(string $class, string $valueType): self
+    {
+        return new self(class_basename($class)." has no constructor parameter that takes a {$valueType}.");
+    }
 }

@@ -374,6 +374,7 @@ final class AppContextData extends Data
         $this->navigation = $this->resolveNavigation();
         $this->navigationCounts = $this->resolveNavigationCounts();
         $this->projects = ContextLazy::value($this->resolveProjects(...));
+
         $this->selectedProject = $this->ownerUser()
             ->map(fn () => ContextLazy::always($this->resolveSelectedProject(...)))
             ->getOrElse(Optional::create());

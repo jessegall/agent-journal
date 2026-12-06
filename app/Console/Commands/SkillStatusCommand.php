@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Bus\Exceptions\ConsoleOwnerMissing;
-use App\Resolvers\Skills\AuthenticatedSkillStatusResolver;
 use App\Resolvers\Skills\SessionSkillsResolver;
-use App\Resolvers\Skills\SessionSkillStatusResolver;
+use App\Resolvers\Skills\SkillStatusResolver;
 use App\Skills\Data\GenerationReport;
 use App\Skills\Data\HandedSkillsReport;
 use App\Skills\Data\SkillStatus;
@@ -31,11 +30,11 @@ final class SkillStatusCommand extends Command
 
     public function handle(
         SkillAuthoringService $authoring,
-        #[Resolver]
-        AuthenticatedSkillStatusResolver $authenticatedStatus,
+        #[Resolver(factory: SkillStatusResolver::visible(...))]
+        SkillStatusResolver $visibleStatusResolver,
     ): int {
         try {
-            return $authoring->within(fn () => $this->printRequested($authenticatedStatus));
+            return $authoring->within(fn () => $this->printRequested($visibleStatusResolver));
         } catch (ConsoleOwnerMissing $refusal) {
             $this->error($refusal->getMessage());
 
@@ -43,12 +42,12 @@ final class SkillStatusCommand extends Command
         }
     }
 
-    private function printRequested(AuthenticatedSkillStatusResolver $authenticatedStatus): int
+    private function printRequested(SkillStatusResolver $visibleStatusResolver): int
     {
         $session = $this->option('session');
 
         try {
-            $status = $this->status($session, $authenticatedStatus);
+            $status = $this->status($session, $visibleStatusResolver);
             $skills = $this->skills($session);
         } catch (SkillSessionHidden $hidden) {
             $this->error($hidden->getMessage());
@@ -143,13 +142,15 @@ final class SkillStatusCommand extends Command
         $this->line("Catalogue digest: {$generation->catalogueDigest}");
     }
 
-    private function status(string|null $session, AuthenticatedSkillStatusResolver $authenticatedStatus): SkillStatus
-    {
+    private function status(
+        string|null $session,
+        SkillStatusResolver $visibleStatusResolver,
+    ): SkillStatus {
         if (! is_string($session)) {
-            return $authenticatedStatus->resolve();
+            return $visibleStatusResolver->resolve();
         }
 
-        return SessionSkillStatusResolver::forSession($session)->resolve();
+        return SkillStatusResolver::forSession($session)->resolve();
     }
 
     /**

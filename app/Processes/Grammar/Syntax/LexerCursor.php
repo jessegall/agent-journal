@@ -231,7 +231,7 @@ final class LexerCursor
             return $operators;
         }
 
-        return (Option::fromArraysValue(self::EXTENDED_OPERATORS, $first)->getOrElse([])) + $operators;
+        return Option::fromArraysValue(self::EXTENDED_OPERATORS, $first)->getOrElse([]) + $operators;
     }
 
     private function readRedirect(int $start, int $digits): bool

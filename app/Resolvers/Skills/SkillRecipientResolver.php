@@ -10,6 +10,8 @@ use App\Agents\Models\AgentSession;
 use App\Drivers\Data\DriverKey;
 use App\Profiles\Data\ProfileKey;
 use App\Resolvers\Agents\AgentResolver;
+use App\Resolvers\Agents\Factories\FromSessionAgent;
+use App\Resolvers\Skills\Factories\FromSessionSkillAvailability;
 use App\Sessions\Contracts\ProfileRepository;
 use App\Skills\Data\SkillRecipient;
 use App\Skills\Data\StartProfile;
@@ -28,12 +30,14 @@ use Illuminate\Container\Attributes\Scoped;
 final class SkillRecipientResolver extends AbstractResolver
 {
     /**
-     * @param  AgentResolver<Agent> & RecordResolver<Agent>  $agent
+     * @param  AgentResolver<Agent> & RecordResolver<Agent>  $agentResolver
      */
     private function __construct(
         private readonly AgentSession $session,
-        #[Resolver(initializer: self::agentOf(...))]
-        private readonly AgentResolver&RecordResolver $agent,
+        #[Resolver(factory: FromSessionAgent::class)]
+        private readonly AgentResolver&RecordResolver $agentResolver,
+        #[Resolver(factory: FromSessionSkillAvailability::class)]
+        private readonly ProfileSkillAvailabilityResolver $availabilityResolver,
         private readonly ProfileRepository $profiles,
     ) {}
 
@@ -45,7 +49,7 @@ final class SkillRecipientResolver extends AbstractResolver
     protected function resolveValue(): SkillRecipient
     {
         $resource = $this->session->asResource();
-        $actor = ActorReference::ofClass(Agent::class, $this->agent->resolve()->id);
+        $actor = ActorReference::of($this->agentResolver->resolve());
         $driver = DriverKey::fromString($resource->driverKey);
         $profile = $this->profile();
 
@@ -60,22 +64,13 @@ final class SkillRecipientResolver extends AbstractResolver
     }
 
     /**
-     * @return AgentResolver<Agent> & RecordResolver<Agent>
-     */
-    // @phpstan-ignore method.unused (the #[Resolver] initializer of the constructor calls it)
-    private static function agentOf(AgentSession $session): AgentResolver&RecordResolver
-    {
-        return AgentResolver::oneById($session->agent_id);
-    }
-
-    /**
      * The profile revision the session was started with, and that profile's skill access.
      */
     private function profile(): StartProfile
     {
         $key = ProfileKey::fromString($this->session->profile_key);
         $snapshot = $this->profiles->snapshotAt($key, $this->session->profile_revision);
-        $availability = ProfileSkillAvailabilityResolver::forProfile($key)->resolve();
+        $availability = $this->availabilityResolver->resolve();
 
         return StartProfile::of($snapshot, $availability);
     }

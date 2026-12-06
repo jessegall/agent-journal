@@ -110,6 +110,7 @@ final readonly class CheckCommandHandlers implements Pipe
         }
 
         $declaredPolicy = $this->reflectors->make($policy);
+
         $isRecordPolicy = $declaredPolicy->implements(RecordPolicy::class)
             && $declaredPolicy->name()::requiresRecord($authorize->access);
 
