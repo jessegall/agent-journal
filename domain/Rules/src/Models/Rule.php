@@ -263,6 +263,22 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned
     }
 
     /**
+     * The rules in one of these statuses; every rule when none is named.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<RuleStatus>  $statuses
+     */
+    #[Scope]
+    protected function inStatuses(Builder $query, array $statuses): void
+    {
+        if ($statuses === []) {
+            return;
+        }
+
+        $query->whereIn('status', $statuses);
+    }
+
+    /**
      * The rules proposed and waiting for review.
      *
      * @param  Builder<self>  $query

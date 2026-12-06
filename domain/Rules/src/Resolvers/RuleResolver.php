@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Resolvers;
 
+use Domain\Rules\Enums\RuleStatus;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CollectionResolver;
@@ -31,6 +32,8 @@ use PhpOption\Option;
  *
  * @method static ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>> byId(string $ruleId)
  * @method static ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>> numbered(int $number)
+ * @method static ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>> newestFirst()
+ * @method static ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>> listedPage(string $search, list<RuleStatus> $statuses, int $page, int $size)
  */
 class RuleResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -97,5 +100,82 @@ class RuleResolver extends ModelResolver implements ResolvesRecordsContract
     protected static function scopeNumbered(int $number): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->numberedInJournal($number));
+    }
+
+    /**
+     * Every rule, newest first.
+     *
+     * @return ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>>
+     */
+    protected static function scopeNewestFirst(): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->newestFirst());
+    }
+
+    /**
+     * One page of the rules that match the search and statuses, newest first.
+     *
+     * @param  list<RuleStatus>  $statuses
+     * @return ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>>
+     */
+    protected static function scopeListedPage(string $search, array $statuses, int $page, int $size): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->matching($search)->inStatuses($statuses)->orderByDesc('id')->forPage($page, $size));
+    }
+
+    /**
+     * How many rules match the search and statuses.
+     *
+     * @param  list<RuleStatus>  $statuses
+     * @return RuleResolver<int>
+     */
+    public static function countListed(string $search, array $statuses): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readCountListed($query, $search, $statuses));
+    }
+
+    /**
+     * @param  JournalBuilder<Rule>  $query
+     * @param  list<RuleStatus>  $statuses
+     */
+    private static function readCountListed(JournalBuilder $query, string $search, array $statuses): int
+    {
+        return $query->matching($search)->inStatuses($statuses)->count();
+    }
+
+    /**
+     * Whether any rule waits for review.
+     *
+     * @return RuleResolver<bool>
+     */
+    public static function isAnyAwaitingReview(): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readIsAnyAwaitingReview($query));
+    }
+
+    /**
+     * @param  JournalBuilder<Rule>  $query
+     */
+    private static function readIsAnyAwaitingReview(JournalBuilder $query): bool
+    {
+        return $query->awaitingReview()->exists();
+    }
+
+    /**
+     * How many rules are active.
+     *
+     * @return RuleResolver<int>
+     */
+    public static function countActive(): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readCountActive($query));
+    }
+
+    /**
+     * @param  JournalBuilder<Rule>  $query
+     */
+    private static function readCountActive(JournalBuilder $query): int
+    {
+        return $query->active()->count();
     }
 }

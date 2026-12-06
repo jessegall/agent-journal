@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Repositories;
 
+use Domain\Rules\Enums\RuleStatus;
+use App\Support\Resolver\Attributes\Resolver;
+use Domain\Rules\Resolvers\RuleResolver;
 use App\Actors\Contracts\CurrentActor;
 use App\Support\NumberedPage;
 use Domain\Rules\Contracts\RuleRepository as RuleResolverContract;
@@ -29,6 +32,8 @@ final readonly class RuleRepository implements RuleResolverContract
 {
     public function __construct(
         private CurrentActor $actors,
+        #[Resolver]
+        private RuleResolver $ruleResolver,
     ) {}
 
     /**
@@ -36,20 +41,22 @@ final readonly class RuleRepository implements RuleResolverContract
      */
     public function all(): array
     {
-        return array_values(
-            Rule::query()->newestFirst()->get()->all(),
-        );
+        $rules = $this->ruleResolver->newestFirst()->many()->resolve();
+
+        return array_values($rules->all());
     }
 
     public function list(RuleFilters $filters): RuleList
     {
-        $matching = $this->matching($filters);
-        $total = (clone $matching)->count();
+        $this->actors->actor();
+        $statuses = self::statusesOf($filters);
+        $total = $this->ruleResolver->countListed($filters->search, $statuses)->resolve();
         $size = min(max(1, $filters->perPage), NumberedPage::LARGEST_SIZE);
         $lastPage = max(1, (int) ceil($total / $size));
         $page = min(max(1, $filters->page), $lastPage);
-        $rules = $matching->orderByDesc('id')->forPage($page, $size)->get();
-        $selected = self::selectedOf($filters);
+        $listed = $this->ruleResolver->listedPage($filters->search, $statuses, $page, $size);
+        $rules = $listed->many()->resolve();
+        $selected = $this->selectedOf($filters);
 
         return RuleList::from([
             'rules' => array_values($rules->map(self::viewOf(...))->all()),
@@ -78,51 +85,46 @@ final readonly class RuleRepository implements RuleResolverContract
     {
         $this->actors->actor();
 
-        $rule = Rule::query()->find($ruleId);
+        $rule = $this->ruleResolver->optionalById($ruleId)->resolve();
 
-        if ($rule === null) {
-            return None::create();
-        }
-
-        return new Some(self::viewOf($rule));
+        return $rule->map(self::viewOf(...));
     }
 
     public function isAwaitingReview(): bool
     {
         $this->actors->actor();
 
-        return Rule::query()->awaitingReview()->exists();
+        return $this->ruleResolver->isAnyAwaitingReview()->resolve();
     }
 
     public function rule(string $ruleId): RuleDetails
     {
         $this->actors->actor();
-        $rule = Rule::query()->findOr($ruleId, RuleMissing::throwing()->withId($ruleId));
-        $replaced = $this->replaced($rule);
+        $rule = $this->ruleResolver->byId($ruleId)->one()->resolve();
+        $replacedNumber = $this->replacedNumberOf($rule);
 
-        return $rule->details($replaced?->number);
+        return $rule->details($replacedNumber);
     }
 
     public function activeCount(): int
     {
         $this->actors->actor();
 
-        return Rule::query()->active()->count();
+        return $this->ruleResolver->countActive()->resolve();
     }
 
     /**
-     * @return Builder<Rule>
+     * The statuses the filters name: one, or none for every status.
+     *
+     * @return list<RuleStatus>
      */
-    private function matching(RuleFilters $filters): Builder
+    private static function statusesOf(RuleFilters $filters): array
     {
-        $this->actors->actor();
-        $matching = Rule::query()->matching($filters->search);
-
-        if ($filters->status !== null) {
-            $matching->where('status', $filters->status);
+        if ($filters->status === null) {
+            return [];
         }
 
-        return $matching;
+        return [$filters->status];
     }
 
     /**
@@ -130,15 +132,13 @@ final readonly class RuleRepository implements RuleResolverContract
      *
      * @return Option<Rule>
      */
-    private static function selectedOf(RuleFilters $filters): Option
+    private function selectedOf(RuleFilters $filters): Option
     {
         if ($filters->selectedRuleId === null) {
             return None::create();
         }
 
-        $rule = Rule::query()->find($filters->selectedRuleId);
-
-        return Option::fromValue($rule);
+        return $this->ruleResolver->optionalById($filters->selectedRuleId)->resolve();
     }
 
     private static function viewOf(Rule $rule): RuleView
@@ -154,12 +154,17 @@ final readonly class RuleRepository implements RuleResolverContract
         );
     }
 
-    private function replaced(Rule $rule): Rule|null
+    /**
+     * The number of the rule this one replaces, none when it replaces none or that rule is gone.
+     */
+    private function replacedNumberOf(Rule $rule): int|null
     {
         if ($rule->replaces_rule_id === null) {
             return null;
         }
 
-        return Rule::query()->find($rule->replaces_rule_id);
+        $replaced = $this->ruleResolver->optionalById($rule->replaces_rule_id)->resolve();
+
+        return $replaced->map(static fn (Rule $replacedRule) => $replacedRule->number)->getOrElse(null);
     }
 }
