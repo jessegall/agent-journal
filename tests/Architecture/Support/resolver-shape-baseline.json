@@ -911,8 +911,6 @@
     "app/Projects/Commands/ProvisionLocalProject/ProvisionLocalProjectHandler.php: rule 1: ProjectResolver $project is a target for makers": 1,
     "app/Projects/Commands/ProvisionLocalProject/ProvisionLocalProjectHandler.php: rule 2: #[Resolver] on ProjectResolver $project": 1,
     "app/Projects/Commands/ProvisionLocalProject/ProvisionLocalProjectHandler.php: rule 6: ProjectResolver->existsWithKey() is a maker": 1,
-    "app/Projects/Commands/RecordProjectExportPath/RecordProjectExportPathHandler.php: rule 6: ProjectExportAttemptResolver->resolveOrThrow() is a maker": 1,
-    "app/Projects/Commands/RecordProjectExportPath/RecordProjectExportPathHandler.php: rule 6: ProjectExportAttemptResolver->waitingByDigest() is a maker": 1,
     "app/Projects/Commands/RemoveProject/RemoveProjectHandler.php: rule 1: AgentResolver $agent is a target for makers": 1,
     "app/Projects/Commands/RemoveProject/RemoveProjectHandler.php: rule 1: ProjectWorktreeResolver $worktree is a target for makers": 1,
     "app/Projects/Commands/RemoveProject/RemoveProjectHandler.php: rule 2: #[Resolver] on AgentResolver $agent": 1,

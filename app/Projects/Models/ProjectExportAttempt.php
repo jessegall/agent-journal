@@ -255,6 +255,17 @@ final class ProjectExportAttempt extends JournalModel
     }
 
     /**
+     * The request of any actor still waiting on the code of this digest.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function waitingOnCodeOfAnyActor(Builder $query, string $codeDigest): void
+    {
+        $query->acrossActors()->waitingOn($codeDigest);
+    }
+
+    /**
      * The requests still open: waiting on their script, or reported and waiting on the owner.
      *
      * @param  Builder<self>  $query
