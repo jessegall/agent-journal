@@ -8,7 +8,6 @@ use App\Agents\AgentStopService;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Bus\AdvisoryLock;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
@@ -38,7 +37,6 @@ final readonly class StopAgentHandler implements CommandHandler
         // ----------[ Dependencies ]----------
 
         private AgentStopService $stops,
-        private AdvisoryLock $locks,
 
     ) {}
 
@@ -48,7 +46,6 @@ final readonly class StopAgentHandler implements CommandHandler
     public function handle(StopAgentCommand $command): void
     {
         $agent = $this->agent->resolve();
-        $this->locks->lock("agent-change:{$agent->id}", static fn () => null);
         $session = $this->agentSessionResolver->liveFor($agent->id)->resolveOrThrow(StartRefused::notRunning($agent->name));
         $this->stops->stop($this->lockedAgentSessionResolver->one($session->id)->resolve());
     }

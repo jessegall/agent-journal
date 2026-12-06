@@ -6,11 +6,9 @@ namespace App\Sessions\Commands\FinishSessionStop;
 
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Bus\AdvisoryLock;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Project\ProjectService;
-use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionSwitchResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
@@ -60,7 +58,6 @@ final readonly class FinishSessionStopHandler implements CommandHandler
         private AgentSessionService $sessions,
         private ProjectService $projects,
         private SessionTokenService $tokens,
-        private AdvisoryLock $locks,
 
     ) {}
 
@@ -70,7 +67,7 @@ final readonly class FinishSessionStopHandler implements CommandHandler
     public function handle(FinishSessionStopCommand $command): Generator
     {
         $session = $this->session->resolve();
-        $agent = $this->lockAgentOf($session);
+        $agent = $session->agent()->firstOrFail();
 
         if (! $session->isDeparting()) {
             return;
@@ -79,19 +76,9 @@ final readonly class FinishSessionStopHandler implements CommandHandler
         $this->leaveWork($session);
 
         yield new EndAgentSessionCommand($session->id);
+
         $this->revokeToken($session);
         $this->startReplacement($agent, $session);
-    }
-
-    /**
-     * The session's agent, locked, with the lock on changes of its sessions held.
-     */
-    private function lockAgentOf(AgentSession $session): Agent
-    {
-        $agent = AgentResolver::locking()->one($session->agent_id)->resolve();
-        $this->locks->lock("agent-change:{$agent->id}", static fn () => null);
-
-        return $agent;
     }
 
     /**

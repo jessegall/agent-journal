@@ -158,6 +158,7 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
         }
 
         yield $this->readUnreadPage();
+
         $this->toolUses = 0;
 
         $reply = $this->replyFor($event->messageId);

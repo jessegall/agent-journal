@@ -64,6 +64,7 @@ final readonly class FailTurnHandler implements CommandHandler
         $locked = $foundLocked->get();
 
         yield new FailDeliveriesCommand($session->agent_id, $locked->id);
+
         $locked->fail();
         AgentSessionResolver::locking()->one($turn->session_id)->resolve()->endTurn(false);
     }

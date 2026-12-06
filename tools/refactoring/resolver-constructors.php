@@ -8,10 +8,12 @@ declare(strict_types=1);
  *   php tools/refactoring/resolver-constructors.php
  *       prints each such file, and fails when there is one.
  *   php tools/refactoring/resolver-constructors.php --apply
- *       writes each constructor so: resolvers first, dividers, short names and doc types.
+ *       writes each constructor so: resolvers first, dividers, short names and doc types, and a blank line
+ *       above and below each yield.
  */
 
 use Tests\Architecture\Support\ResolverConstructorFormat;
+use Tests\Architecture\Support\YieldSpacing;
 use Tests\Support\ScanCache\ParsedFile;
 
 require_once dirname(__DIR__, 2).'/vendor/autoload.php';
@@ -30,7 +32,7 @@ function main(array $arguments): void
 
     foreach ([...phpFiles($root.'app'), ...array_merge(...array_map(phpFiles(...), glob($root.'domain/*/src') ?: []))] as $file) {
         $parsed = ParsedFile::fromPath($file);
-        $formatted = ResolverConstructorFormat::formatted($parsed);
+        $formatted = YieldSpacing::spaced(ResolverConstructorFormat::formatted($parsed));
 
         if ($formatted === $parsed->code) {
             continue;

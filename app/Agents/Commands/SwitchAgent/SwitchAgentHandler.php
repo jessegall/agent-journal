@@ -11,7 +11,6 @@ use App\Agents\Exceptions\SessionSettingRefused;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Bus\AdvisoryLock;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\CommandRefusal;
@@ -60,7 +59,6 @@ final readonly class SwitchAgentHandler implements CommandHandler
         private DriverService $drivers,
         private AgentSessionService $sessions,
         private AgentStopService $stops,
-        private AdvisoryLock $locks,
 
     ) {}
 
@@ -76,7 +74,6 @@ final readonly class SwitchAgentHandler implements CommandHandler
     public function handle(SwitchAgentCommand $command): Generator
     {
         $agent = $this->agent->resolve()->refuseRetired();
-        $this->locks->lock("agent-change:{$agent->id}", static fn () => null);
         $driver = $this->drivers->get($command->driver);
         $driver->assertStartableByJournal();
         $account = $this->accountFor($command, $driver);

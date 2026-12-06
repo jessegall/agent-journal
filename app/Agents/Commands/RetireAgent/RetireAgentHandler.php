@@ -15,7 +15,6 @@ use App\Agents\Policies\AgentPolicy;
 use App\Assignments\Contracts\AssignmentStorage;
 use App\Assignments\Enums\AssignmentReason;
 use App\Assignments\Events\AssignmentsChanged;
-use App\Bus\AdvisoryLock;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
@@ -80,7 +79,6 @@ final readonly class RetireAgentHandler implements CommandHandler
         private CurrentAuthorizer $authorizer,
         private AgentStopService $stops,
         private AssignmentStorage $store,
-        private AdvisoryLock $locks,
 
     ) {}
 
@@ -98,6 +96,7 @@ final readonly class RetireAgentHandler implements CommandHandler
         }
 
         // Under the lifecycle lock an enrollment of this agent either committed before and ends here, or is refused.
+
         yield new EndActorInboxParticipationCommand(ActorReference::of($target));
 
         $released = $this->releaseAssignments($target);
@@ -142,7 +141,6 @@ final readonly class RetireAgentHandler implements CommandHandler
             return false;
         }
 
-        $this->locks->lock("agent-change:{$target->id}", static fn () => null);
         $target->retireAt(CarbonImmutable::now());
         $this->endSessions();
 

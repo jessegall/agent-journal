@@ -44,6 +44,7 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
     {
         $owner = $command->dispatchedBy();
         $this->repositories->connectedAccountOf($owner);
+
         $exportId = yield from $this->exportIdFor($owner, $command);
 
         $import = GithubImport::create($owner, $command->repositoryId, $command->fullName, $exportId);
