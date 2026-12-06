@@ -36,6 +36,7 @@ use PhpOption\Option;
  * @method static ScopedRecords<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>> withOutputSince(CarbonImmutable $since, int $limit)
  * @method static ScopedRecords<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>> endedUnassessedOf(ProcessRun $run, int $limit)
  * @method static ScopedRecords<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>> ofRunAtMost(string $runId, int $limit)
+ * @method static ScopedRecords<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>> ofRunsAtMost(list<string> $runIds, int $limit)
  */
 class SegmentRunResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -171,5 +172,16 @@ class SegmentRunResolver extends ModelResolver implements ResolvesRecordsContrac
     private static function runIdOf(EvidencePermit $permit): string|null
     {
         return $permit->process_run_id;
+    }
+
+    /**
+     * The segments of these runs, at most this many.
+     *
+     * @param  list<string>  $runIds
+     * @return ScopedRecords<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>>
+     */
+    protected static function scopeOfRunsAtMost(array $runIds, int $limit): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofRuns($runIds)->limit($limit));
     }
 }

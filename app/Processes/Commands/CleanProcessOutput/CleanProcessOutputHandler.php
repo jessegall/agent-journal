@@ -12,27 +12,41 @@ use App\Processes\Models\OutputChunk;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
+use App\Resolvers\Processes\OutputChunkResolver;
+use App\Resolvers\Processes\ProcessRunResolver;
+use App\Resolvers\Processes\SegmentRunResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Filesystem\Factory;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 /**
  * Previews or removes the stored output of ended runs; any run that has not ended refuses the whole clean.
  */
 final readonly class CleanProcessOutputHandler implements CommandHandler
 {
-    public function __construct(private Factory $disks) {}
+    public function __construct(
+        private Factory $disks,
+        #[Resolver]
+        private ProcessRunResolver $processRunResolver,
+        #[Resolver]
+        private SegmentRunResolver $segmentRunResolver,
+        #[Resolver]
+        private OutputChunkResolver $outputChunkResolver,
+    ) {}
 
     /**
      * @throws CleanRefused
      */
     public function handle(CleanProcessOutputCommand $command): CleanPreview
     {
-        $runs = ProcessRun::query()->acrossActors()->whereKey($command->runIds)->limit(100)->get();
+        $runs = $this->processRunResolver->anyActorAmong($command->runIds, 100)->many()->resolve();
 
         $this->assertRunsEnded($runs);
 
-        $segments = SegmentRun::query()->ofRuns($runs->modelKeys())->limit(5_000)->get();
-        $chunks = OutputChunk::query()->ofSegmentRuns($segments->modelKeys())->limit(100_000)->get();
+        $runIds = array_values($runs->map(static fn (ProcessRun $run) => $run->id)->all());
+        $segments = $this->segmentRunResolver->ofRunsAtMost($runIds, 5_000)->many()->resolve();
+        $segmentIds = array_values($segments->map(static fn (SegmentRun $segment) => $segment->id)->all());
+        $chunks = $this->outputChunkResolver->ofSegmentRunsAtMost($segmentIds, 100_000)->many()->resolve();
 
         $preview = $this->preview($runs, $segments, $chunks, ! $command->isPreview);
 
@@ -62,8 +76,8 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
      */
     private function preview(Collection $runs, Collection $segments, Collection $chunks, bool $isRemoved): CleanPreview
     {
-        $runIds = array_values($runs->modelKeys());
-        $segmentRunIds = array_values($segments->modelKeys());
+        $runIds = array_values($runs->map(static fn (ProcessRun $run) => $run->id)->all());
+        $segmentRunIds = array_values($segments->map(static fn (SegmentRun $segment) => $segment->id)->all());
 
         $bytes = (int) $chunks->sum('length');
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Inboxes;
 
+use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\StoredActor;
 use App\Inboxes\Models\InboxMember;
@@ -186,5 +187,44 @@ class InboxMemberResolver extends ModelResolver implements ResolvesRecordsContra
     private static function readIsAttached(JournalBuilder $query, string $inboxId, ActorReference $actor): bool
     {
         return $query->active()->ofActor($actor)->ofInbox($inboxId)->exists();
+    }
+
+    /**
+     * Whether a user is an active member of the inbox.
+     *
+     * @return InboxMemberResolver<bool>
+     */
+    public static function hasActiveUserIn(string $inboxId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readHasActiveUserIn($query, $inboxId));
+    }
+
+    /**
+     * @param  JournalBuilder<InboxMember>  $query
+     */
+    private static function readHasActiveUserIn(JournalBuilder $query, string $inboxId): bool
+    {
+        return $query->ofInbox($inboxId)->active()->ofActorType(User::storedType())->exists();
+    }
+
+    /**
+     * The ids of the inboxes the actor is an active member of.
+     *
+     * @return InboxMemberResolver<list<string>>
+     */
+    public static function activeInboxIdsOf(ActorReference $actor): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readActiveInboxIdsOf($query, $actor));
+    }
+
+    /**
+     * @param  JournalBuilder<InboxMember>  $query
+     * @return list<string>
+     */
+    private static function readActiveInboxIdsOf(JournalBuilder $query, ActorReference $actor): array
+    {
+        $inboxIds = $query->active()->ofActor($actor)->pluck('inbox_id')->all();
+
+        return array_values(array_map(strval(...), $inboxIds));
     }
 }

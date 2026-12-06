@@ -10,7 +10,6 @@ use App\Agents\Events\RunningToolChanged;
 use App\Bus\Contracts\Events\Listener;
 use App\Http\Data\RunningCommandData;
 use App\Http\Events\RunningCommandChanged;
-use App\Inboxes\Models\InboxMember;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -29,14 +28,8 @@ final readonly class BroadcastRunningCommand implements Listener
 
     public function handle(RunningToolChanged $change): void
     {
-        $attachedInboxIds = InboxMember::query()
-            ->active()
-            ->ofActor(ActorReference::forAgent($change->agentId))
-            ->pluck('inbox_id')
-            ->all();
-
-        $ids = array_map(strval(...), $attachedInboxIds);
-        $inboxIds = array_values($ids);
+        $agent = ActorReference::forAgent($change->agentId);
+        $inboxIds = $this->inboxMemberResolver->activeInboxIdsOf($agent)->resolve();
 
         $resolveAttachedTo = $this->inboxMemberResolver->attachedTo($inboxIds, User::class)->resolve();
 

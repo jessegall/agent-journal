@@ -29,6 +29,7 @@ use PhpOption\Option;
  * @implements ResolvesRecordsContract<OutputChunk>
  *
  * @method static ScopedRecords<OutputChunk, OutputChunkResolver<OutputChunk> & RecordResolver<OutputChunk>, OutputChunkResolver<Option<OutputChunk>> & OptionResolver<OutputChunk>, OutputChunkResolver<\Illuminate\Support\Collection<int, OutputChunk>> & CollectionResolver<OutputChunk>, OutputChunkResolver<LengthAwarePaginator<int, OutputChunk>> & PaginatorResolver<OutputChunk>> newestOfSegment(string $segmentRunId)
+ * @method static ScopedRecords<OutputChunk, OutputChunkResolver<OutputChunk> & RecordResolver<OutputChunk>, OutputChunkResolver<Option<OutputChunk>> & OptionResolver<OutputChunk>, OutputChunkResolver<\Illuminate\Support\Collection<int, OutputChunk>> & CollectionResolver<OutputChunk>, OutputChunkResolver<LengthAwarePaginator<int, OutputChunk>> & PaginatorResolver<OutputChunk>> ofSegmentRunsAtMost(list<string> $segmentRunIds, int $limit)
  */
 class OutputChunkResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -69,5 +70,16 @@ class OutputChunkResolver extends ModelResolver implements ResolvesRecordsContra
     protected static function scopeNewestOfSegment(string $segmentRunId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofSegmentRun($segmentRunId)->byOffsetDescending());
+    }
+
+    /**
+     * The output chunks of these segments, at most this many.
+     *
+     * @param  list<string>  $segmentRunIds
+     * @return ScopedRecords<OutputChunk, OutputChunkResolver<OutputChunk> & RecordResolver<OutputChunk>, OutputChunkResolver<Option<OutputChunk>> & OptionResolver<OutputChunk>, OutputChunkResolver<\Illuminate\Support\Collection<int, OutputChunk>> & CollectionResolver<OutputChunk>, OutputChunkResolver<LengthAwarePaginator<int, OutputChunk>> & PaginatorResolver<OutputChunk>>
+     */
+    protected static function scopeOfSegmentRunsAtMost(array $segmentRunIds, int $limit): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofSegmentRuns($segmentRunIds)->limit($limit));
     }
 }
