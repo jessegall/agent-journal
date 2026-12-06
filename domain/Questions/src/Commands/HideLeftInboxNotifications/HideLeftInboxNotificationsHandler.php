@@ -4,23 +4,44 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\HideLeftInboxNotifications;
 
-use App\Bus\Attributes\QueriesModelDirectly;
 use App\Notifications\Contracts\NotificationService as NotificationServiceContract;
+use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\InboxScope;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Dtos\QuestionNotificationKey;
 use Domain\Questions\Models\Question;
+use Domain\Questions\Resolvers\QuestionKeysResolver;
+use Domain\Questions\Resolvers\QuestionResolver;
+use Domain\Questions\Resolvers\Scopes\QuestionRecipientScope;
+use Illuminate\Database\Eloquent\Builder;
 
-#[QueriesModelDirectly]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Question::class, [new InboxScope(), new QuestionRecipientScope('recipient')])]
 final readonly class HideLeftInboxNotificationsHandler extends QuestionCommandHandler
 {
-    public function __construct(private NotificationServiceContract $notifications) {}
+    /**
+     * @param  QuestionResolver<Builder>  $questions
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolve(QuestionKeysResolver::class)]
+        private QuestionResolver $questions,
+
+        // ----------[ Dependencies ]----------
+
+        private NotificationServiceContract $notifications,
+
+    ) {}
 
     public function handle(HideLeftInboxNotificationsCommand $command): int
     {
         $recipient = $command->recipient;
 
-        $questions = Question::query()->ofInbox($command->inboxId)->withTargetType($recipient->type)
-            ->ofTarget($recipient->id)->keys();
+        $questions = $this->questions->resolve();
 
         return $this->notifications->cancelTargets(
             QuestionNotificationKey::target(),

@@ -12,8 +12,7 @@ use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;
 use Domain\Questions\Commands\DeliverWaitingQuestionAnswers\DeliverWaitingQuestionAnswersCommand;
 
 /**
- * Keeps one batch of the answer notices not yet delivered to the recipient its source gives, oldest first, through the
- * model's undeliveredFor predicate.
+ * Keeps one batch of questions with an answer notice waiting for the recipient, oldest notice first.
  */
 final readonly class WaitingAnswerNoticeScope implements SourcedScope
 {
@@ -21,7 +20,7 @@ final readonly class WaitingAnswerNoticeScope implements SourcedScope
 
     public function predicate(): string
     {
-        return 'undeliveredFor';
+        return 'withWaitingAnswer';
     }
 
     public function acceptsSourceOf(string $model): bool
