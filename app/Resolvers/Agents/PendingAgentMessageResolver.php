@@ -9,15 +9,8 @@ use App\Agents\Models\PendingAgentMessage;
 use App\Resolvers\Agents\Generated\PendingAgentMessageResolverMakers;
 use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The PendingAgentMessage records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -29,13 +22,13 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<PendingAgentMessage>
  *
- * @method static PendingAgentMessageResolver<PendingAgentMessage>&RecordResolver<PendingAgentMessage> oneById(string $id)
- * @method static PendingAgentMessageResolver<Option<PendingAgentMessage>>&OptionResolver<PendingAgentMessage> optionalById(string $id)
- * @method static PendingAgentMessageResolver<Collection<int,PendingAgentMessage>>&CollectionResolver<PendingAgentMessage> manyById(string ...$ids)
- * @method static PendingAgentMessageResolver<LengthAwarePaginator<int,PendingAgentMessage>>&PaginatorResolver<PendingAgentMessage> pageById(RecordPage $page, string ...$ids)
- * @method static PendingAgentMessageResolver<int> countFor(ActorReference $agent)
- * @method static PendingAgentMessageResolver<list<PendingAgentMessage>> waitingFor(ActorReference $agent)
- * @method static PendingAgentMessageResolver<PendingAgentMessage|null> forReceipt(string $receiptKey)
+ * @method PendingAgentMessageResolver oneById(string $id)
+ * @method PendingAgentMessageResolver optionalById(string $id)
+ * @method PendingAgentMessageResolver manyById(string ...$ids)
+ * @method PendingAgentMessageResolver pageById(RecordPage $page, string ...$ids)
+ * @method PendingAgentMessageResolver countFor(ActorReference $agent)
+ * @method PendingAgentMessageResolver waitingFor(ActorReference $agent)
+ * @method PendingAgentMessageResolver forReceipt(string $receiptKey)
  */
 class PendingAgentMessageResolver extends ModelResolver implements TargetResolver
 {

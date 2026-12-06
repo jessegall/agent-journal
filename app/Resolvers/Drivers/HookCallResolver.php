@@ -29,11 +29,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<HookCall>
  *
- * @method static HookCallResolver<HookCall>&RecordResolver<HookCall> oneById(string $id)
- * @method static HookCallResolver<Option<HookCall>>&OptionResolver<HookCall> optionalById(string $id)
- * @method static HookCallResolver<Collection<int,HookCall>>&CollectionResolver<HookCall> manyById(string ...$ids)
- * @method static HookCallResolver<LengthAwarePaginator<int,HookCall>>&PaginatorResolver<HookCall> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<HookCall,HookCallResolver<HookCall>&RecordResolver<HookCall>,HookCallResolver<Option<HookCall>>&OptionResolver<HookCall>,HookCallResolver<Collection<int,HookCall>>&CollectionResolver<HookCall>,HookCallResolver<LengthAwarePaginator<int,HookCall>>&PaginatorResolver<HookCall>> forHookId(string $hookId)
+ * @method HookCallResolver oneById(string $id)
+ * @method HookCallResolver optionalById(string $id)
+ * @method HookCallResolver manyById(string ...$ids)
+ * @method HookCallResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection forHookId(string $hookId)
  */
 class HookCallResolver extends ModelResolver implements TargetResolver
 {

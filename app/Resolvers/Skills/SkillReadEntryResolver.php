@@ -10,15 +10,8 @@ use App\Resolvers\Skills\Generated\SkillReadEntryResolverMakers;
 use App\Skills\Models\SkillReadEntry;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The SkillReadEntry records a caller may read: every method reads within them.
@@ -29,11 +22,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<SkillReadEntry>
  *
- * @method static SkillReadEntryResolver<SkillReadEntry>&RecordResolver<SkillReadEntry> oneById(string $id)
- * @method static SkillReadEntryResolver<Option<SkillReadEntry>>&OptionResolver<SkillReadEntry> optionalById(string $id)
- * @method static SkillReadEntryResolver<Collection<int,SkillReadEntry>>&CollectionResolver<SkillReadEntry> manyById(string ...$ids)
- * @method static SkillReadEntryResolver<LengthAwarePaginator<int,SkillReadEntry>>&PaginatorResolver<SkillReadEntry> pageById(RecordPage $page, string ...$ids)
- * @method static SkillReadEntryResolver<bool> isOwnedByRecipient(RecordIdentity $entry, ActorReference $recipient)
+ * @method SkillReadEntryResolver oneById(string $id)
+ * @method SkillReadEntryResolver optionalById(string $id)
+ * @method SkillReadEntryResolver manyById(string ...$ids)
+ * @method SkillReadEntryResolver pageById(RecordPage $page, string ...$ids)
+ * @method SkillReadEntryResolver isOwnedByRecipient(RecordIdentity $entry, ActorReference $recipient)
  */
 class SkillReadEntryResolver extends ModelResolver implements TargetResolver
 {

@@ -28,11 +28,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<SkillGeneration>
  *
- * @method static SkillGenerationResolver<SkillGeneration>&RecordResolver<SkillGeneration> oneById(string $id)
- * @method static SkillGenerationResolver<Option<SkillGeneration>>&OptionResolver<SkillGeneration> optionalById(string $id)
- * @method static SkillGenerationResolver<Collection<int,SkillGeneration>>&CollectionResolver<SkillGeneration> manyById(string ...$ids)
- * @method static SkillGenerationResolver<LengthAwarePaginator<int,SkillGeneration>>&PaginatorResolver<SkillGeneration> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<SkillGeneration,SkillGenerationResolver<SkillGeneration>&RecordResolver<SkillGeneration>,SkillGenerationResolver<Option<SkillGeneration>>&OptionResolver<SkillGeneration>,SkillGenerationResolver<Collection<int,SkillGeneration>>&CollectionResolver<SkillGeneration>,SkillGenerationResolver<LengthAwarePaginator<int,SkillGeneration>>&PaginatorResolver<SkillGeneration>> latest()
+ * @method SkillGenerationResolver oneById(string $id)
+ * @method SkillGenerationResolver optionalById(string $id)
+ * @method SkillGenerationResolver manyById(string ...$ids)
+ * @method SkillGenerationResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection latest()
  */
 class SkillGenerationResolver extends ModelResolver implements TargetResolver
 {

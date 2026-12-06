@@ -33,20 +33,20 @@ use PhpOption\Some;
  *
  * @implements TargetResolver<AgentStackRecord>
  *
- * @method static AgentStackRecordResolver<AgentStackRecord>&RecordResolver<AgentStackRecord> oneById(string $id)
- * @method static AgentStackRecordResolver<Option<AgentStackRecord>>&OptionResolver<AgentStackRecord> optionalById(string $id)
- * @method static AgentStackRecordResolver<Collection<int,AgentStackRecord>>&CollectionResolver<AgentStackRecord> manyById(string ...$ids)
- * @method static AgentStackRecordResolver<LengthAwarePaginator<int,AgentStackRecord>>&PaginatorResolver<AgentStackRecord> pageById(RecordPage $page, string ...$ids)
- * @method static AgentStackRecordResolver<list<StackTarget>> targetsHolding(list<string> $typeKeys)
- * @method static AgentStackRecordResolver<list<StackTarget>> targetsWithBottomOtherThan(string $typeKey)
- * @method static AgentStackRecordResolver<AgentStackRecord> openFor(StackTarget $target)
- * @method static AgentStackRecordResolver<AgentStackRecord> openAuthorizedFor(StackTarget $target)
- * @method static AgentStackRecordResolver<Option<AgentStackRecord>> activeFor(StackTarget $target)
- * @method static AgentStackRecordResolver<Option<AgentStackRecord>> activeAuthorizedFor(StackTarget $target)
- * @method static AgentStackRecordResolver<AgentStackRecord> forTargetOfAnyAgent(StackTarget $target)
- * @method static AgentStackRecordResolver<AgentStackRecord> authorizedRecordFor(StackTarget $target)
- * @method static ScopedRecordSelection<AgentStackRecord,AgentStackRecordResolver<AgentStackRecord>&RecordResolver<AgentStackRecord>,AgentStackRecordResolver<Option<AgentStackRecord>>&OptionResolver<AgentStackRecord>,AgentStackRecordResolver<Collection<int,AgentStackRecord>>&CollectionResolver<AgentStackRecord>,AgentStackRecordResolver<LengthAwarePaginator<int,AgentStackRecord>>&PaginatorResolver<AgentStackRecord>> authorizedFor(StackTarget $target)
- * @method static ScopedRecordSelection<AgentStackRecord,AgentStackRecordResolver<AgentStackRecord>&RecordResolver<AgentStackRecord>,AgentStackRecordResolver<Option<AgentStackRecord>>&OptionResolver<AgentStackRecord>,AgentStackRecordResolver<Collection<int,AgentStackRecord>>&CollectionResolver<AgentStackRecord>,AgentStackRecordResolver<LengthAwarePaginator<int,AgentStackRecord>>&PaginatorResolver<AgentStackRecord>> tickingOpenFrom(string $stackId, int $limit)
+ * @method AgentStackRecordResolver oneById(string $id)
+ * @method AgentStackRecordResolver optionalById(string $id)
+ * @method AgentStackRecordResolver manyById(string ...$ids)
+ * @method AgentStackRecordResolver pageById(RecordPage $page, string ...$ids)
+ * @method AgentStackRecordResolver targetsHolding(list $typeKeys)
+ * @method AgentStackRecordResolver targetsWithBottomOtherThan(string $typeKey)
+ * @method AgentStackRecordResolver openFor(StackTarget $target)
+ * @method AgentStackRecordResolver openAuthorizedFor(StackTarget $target)
+ * @method AgentStackRecordResolver activeFor(StackTarget $target)
+ * @method AgentStackRecordResolver activeAuthorizedFor(StackTarget $target)
+ * @method AgentStackRecordResolver forTargetOfAnyAgent(StackTarget $target)
+ * @method AgentStackRecordResolver authorizedRecordFor(StackTarget $target)
+ * @method ScopedRecordSelection authorizedFor(StackTarget $target)
+ * @method ScopedRecordSelection tickingOpenFrom(string $stackId, int $limit)
  */
 class AgentStackRecordResolver extends ModelResolver implements TargetResolver
 {

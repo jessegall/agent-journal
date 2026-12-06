@@ -32,16 +32,16 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<SignInAttempt>
  *
- * @method static SignInAttemptResolver<SignInAttempt>&RecordResolver<SignInAttempt> oneById(string $id)
- * @method static SignInAttemptResolver<Option<SignInAttempt>>&OptionResolver<SignInAttempt> optionalById(string $id)
- * @method static SignInAttemptResolver<Collection<int,SignInAttempt>>&CollectionResolver<SignInAttempt> manyById(string ...$ids)
- * @method static SignInAttemptResolver<LengthAwarePaginator<int,SignInAttempt>>&PaginatorResolver<SignInAttempt> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<SignInAttempt,SignInAttemptResolver<SignInAttempt>&RecordResolver<SignInAttempt>,SignInAttemptResolver<Option<SignInAttempt>>&OptionResolver<SignInAttempt>,SignInAttemptResolver<Collection<int,SignInAttempt>>&CollectionResolver<SignInAttempt>,SignInAttemptResolver<LengthAwarePaginator<int,SignInAttempt>>&PaginatorResolver<SignInAttempt>> shown()
- * @method static ScopedRecordSelection<SignInAttempt,SignInAttemptResolver<SignInAttempt>&RecordResolver<SignInAttempt>,SignInAttemptResolver<Option<SignInAttempt>>&OptionResolver<SignInAttempt>,SignInAttemptResolver<Collection<int,SignInAttempt>>&CollectionResolver<SignInAttempt>,SignInAttemptResolver<LengthAwarePaginator<int,SignInAttempt>>&PaginatorResolver<SignInAttempt>> liveFor(DriverKey $driver, SignInMethod $method, string|null $accountId)
- * @method static ScopedRecordSelection<SignInAttempt,SignInAttemptResolver<SignInAttempt>&RecordResolver<SignInAttempt>,SignInAttemptResolver<Option<SignInAttempt>>&OptionResolver<SignInAttempt>,SignInAttemptResolver<Collection<int,SignInAttempt>>&CollectionResolver<SignInAttempt>,SignInAttemptResolver<LengthAwarePaginator<int,SignInAttempt>>&PaginatorResolver<SignInAttempt>> liveForAccount(string $accountId)
- * @method static SignInAttemptResolver<list<string>> watchIds()
- * @method static SignInAttemptResolver<list<string>> cleanupIds()
- * @method static SignInAttemptResolver<list<string>> orphanedGenerationIds()
+ * @method SignInAttemptResolver oneById(string $id)
+ * @method SignInAttemptResolver optionalById(string $id)
+ * @method SignInAttemptResolver manyById(string ...$ids)
+ * @method SignInAttemptResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection shown()
+ * @method ScopedRecordSelection liveFor(DriverKey $driver, SignInMethod $method, string|null $accountId)
+ * @method ScopedRecordSelection liveForAccount(string $accountId)
+ * @method SignInAttemptResolver watchIds()
+ * @method SignInAttemptResolver cleanupIds()
+ * @method SignInAttemptResolver orphanedGenerationIds()
  */
 class SignInAttemptResolver extends ModelResolver implements TargetResolver
 {

@@ -30,14 +30,14 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ProfileDraft>
  *
- * @method static ProfileDraftResolver<ProfileDraft>&RecordResolver<ProfileDraft> oneById(string $id)
- * @method static ProfileDraftResolver<Option<ProfileDraft>>&OptionResolver<ProfileDraft> optionalById(string $id)
- * @method static ProfileDraftResolver<Collection<int,ProfileDraft>>&CollectionResolver<ProfileDraft> manyById(string ...$ids)
- * @method static ProfileDraftResolver<LengthAwarePaginator<int,ProfileDraft>>&PaginatorResolver<ProfileDraft> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<ProfileDraft,ProfileDraftResolver<ProfileDraft>&RecordResolver<ProfileDraft>,ProfileDraftResolver<Option<ProfileDraft>>&OptionResolver<ProfileDraft>,ProfileDraftResolver<Collection<int,ProfileDraft>>&CollectionResolver<ProfileDraft>,ProfileDraftResolver<LengthAwarePaginator<int,ProfileDraft>>&PaginatorResolver<ProfileDraft>> forProfile(ProfileKey $profile)
- * @method static ProfileDraftResolver<ProfileDraft> forProfileOrNew(ProfileKey $profile)
- * @method static ProfileDraftResolver<ProfileDraft> lockedFor(ProfileKey $profile)
- * @method static ProfileDraftResolver<array<string,ProfileDraft>> lockedForProfiles(list<string> $profiles)
+ * @method ProfileDraftResolver oneById(string $id)
+ * @method ProfileDraftResolver optionalById(string $id)
+ * @method ProfileDraftResolver manyById(string ...$ids)
+ * @method ProfileDraftResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection forProfile(ProfileKey $profile)
+ * @method ProfileDraftResolver forProfileOrNew(ProfileKey $profile)
+ * @method ProfileDraftResolver lockedFor(ProfileKey $profile)
+ * @method ProfileDraftResolver lockedForProfiles(list $profiles)
  */
 class ProfileDraftResolver extends ModelResolver implements TargetResolver
 {

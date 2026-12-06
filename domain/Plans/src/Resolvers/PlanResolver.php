@@ -31,21 +31,21 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<Plan>
  *
- * @method static PlanResolver<Plan>&RecordResolver<Plan> oneById(string $id)
- * @method static PlanResolver<Option<Plan>>&OptionResolver<Plan> optionalById(string $id)
- * @method static PlanResolver<Collection<int,Plan>>&CollectionResolver<Plan> manyById(string ...$ids)
- * @method static PlanResolver<LengthAwarePaginator<int,Plan>>&PaginatorResolver<Plan> pageById(RecordPage $page, string ...$ids)
- * @method static PlanResolver<Plan> editableWithId(string $planId)
- * @method static ScopedRecordSelection<Plan,PlanResolver<Plan>&RecordResolver<Plan>,PlanResolver<Option<Plan>>&OptionResolver<Plan>,PlanResolver<Collection<int,Plan>>&CollectionResolver<Plan>,PlanResolver<LengthAwarePaginator<int,Plan>>&PaginatorResolver<Plan>> numbered(int $number)
- * @method static PlanResolver<bool> existsWithId(string $id)
- * @method static ScopedRecordSelection<Plan,PlanResolver<Plan>&RecordResolver<Plan>,PlanResolver<Option<Plan>>&OptionResolver<Plan>,PlanResolver<Collection<int,Plan>>&CollectionResolver<Plan>,PlanResolver<LengthAwarePaginator<int,Plan>>&PaginatorResolver<Plan>> startedAmong(list<string> $ids)
- * @method static ScopedRecordSelection<Plan,PlanResolver<Plan>&RecordResolver<Plan>,PlanResolver<Option<Plan>>&OptionResolver<Plan>,PlanResolver<Collection<int,Plan>>&CollectionResolver<Plan>,PlanResolver<LengthAwarePaginator<int,Plan>>&PaginatorResolver<Plan>> listedPage(string|null $search, list<PlanStatus> $states, Option<string> $focused, int $page, int $size)
- * @method static PlanResolver<int> countListed(string|null $search, list<PlanStatus> $states)
- * @method static ScopedRecordSelection<Plan,PlanResolver<Plan>&RecordResolver<Plan>,PlanResolver<Option<Plan>>&OptionResolver<Plan>,PlanResolver<Collection<int,Plan>>&CollectionResolver<Plan>,PlanResolver<LengthAwarePaginator<int,Plan>>&PaginatorResolver<Plan>> heldPage(list<string> $ids, string|null $search, list<PlanStatus> $states, Option<string> $focused, int $page, int $size)
- * @method static PlanResolver<int> countHeld(list<string> $ids, string|null $search, list<PlanStatus> $states)
- * @method static PlanResolver<bool> isListed(string $id, string|null $search)
- * @method static PlanResolver<list<string>> existingIdsAmong(list<string> $ids)
- * @method static ScopedRecordSelection<Plan,PlanResolver<Plan>&RecordResolver<Plan>,PlanResolver<Option<Plan>>&OptionResolver<Plan>,PlanResolver<Collection<int,Plan>>&CollectionResolver<Plan>,PlanResolver<LengthAwarePaginator<int,Plan>>&PaginatorResolver<Plan>> amongWithColumns(list<string> $ids, list<string> $columns)
+ * @method PlanResolver oneById(string $id)
+ * @method PlanResolver optionalById(string $id)
+ * @method PlanResolver manyById(string ...$ids)
+ * @method PlanResolver pageById(RecordPage $page, string ...$ids)
+ * @method PlanResolver editableWithId(string $planId)
+ * @method ScopedRecordSelection numbered(int $number)
+ * @method PlanResolver existsWithId(string $id)
+ * @method ScopedRecordSelection startedAmong(list $ids)
+ * @method ScopedRecordSelection listedPage(string|null $search, list $states, Option $focused, int $page, int $size)
+ * @method PlanResolver countListed(string|null $search, list $states)
+ * @method ScopedRecordSelection heldPage(list $ids, string|null $search, list $states, Option $focused, int $page, int $size)
+ * @method PlanResolver countHeld(list $ids, string|null $search, list $states)
+ * @method PlanResolver isListed(string $id, string|null $search)
+ * @method PlanResolver existingIdsAmong(list $ids)
+ * @method ScopedRecordSelection amongWithColumns(list $ids, list $columns)
  */
 class PlanResolver extends ModelResolver implements TargetResolver
 {

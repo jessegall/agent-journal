@@ -29,13 +29,13 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ProcessOutput>
  *
- * @method static ProcessOutputResolver<ProcessOutput>&RecordResolver<ProcessOutput> oneById(string $id)
- * @method static ProcessOutputResolver<Option<ProcessOutput>>&OptionResolver<ProcessOutput> optionalById(string $id)
- * @method static ProcessOutputResolver<Collection<int,ProcessOutput>>&CollectionResolver<ProcessOutput> manyById(string ...$ids)
- * @method static ProcessOutputResolver<LengthAwarePaginator<int,ProcessOutput>>&PaginatorResolver<ProcessOutput> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<ProcessOutput,ProcessOutputResolver<ProcessOutput>&RecordResolver<ProcessOutput>,ProcessOutputResolver<Option<ProcessOutput>>&OptionResolver<ProcessOutput>,ProcessOutputResolver<Collection<int,ProcessOutput>>&CollectionResolver<ProcessOutput>,ProcessOutputResolver<LengthAwarePaginator<int,ProcessOutput>>&PaginatorResolver<ProcessOutput>> forRun(string $runId)
- * @method static ScopedRecordSelection<ProcessOutput,ProcessOutputResolver<ProcessOutput>&RecordResolver<ProcessOutput>,ProcessOutputResolver<Option<ProcessOutput>>&OptionResolver<ProcessOutput>,ProcessOutputResolver<Collection<int,ProcessOutput>>&CollectionResolver<ProcessOutput>,ProcessOutputResolver<LengthAwarePaginator<int,ProcessOutput>>&PaginatorResolver<ProcessOutput>> byNumber(int $number)
- * @method static ProcessOutputResolver<bool> hasMovedOnFor(string $runId)
+ * @method ProcessOutputResolver oneById(string $id)
+ * @method ProcessOutputResolver optionalById(string $id)
+ * @method ProcessOutputResolver manyById(string ...$ids)
+ * @method ProcessOutputResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection forRun(string $runId)
+ * @method ScopedRecordSelection byNumber(int $number)
+ * @method ProcessOutputResolver hasMovedOnFor(string $runId)
  */
 class ProcessOutputResolver extends ModelResolver implements TargetResolver
 {

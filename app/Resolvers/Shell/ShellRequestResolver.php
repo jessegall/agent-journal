@@ -30,13 +30,13 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ShellRequest>
  *
- * @method static ShellRequestResolver<ShellRequest>&RecordResolver<ShellRequest> oneById(string $id)
- * @method static ShellRequestResolver<Option<ShellRequest>>&OptionResolver<ShellRequest> optionalById(string $id)
- * @method static ShellRequestResolver<Collection<int,ShellRequest>>&CollectionResolver<ShellRequest> manyById(string ...$ids)
- * @method static ShellRequestResolver<LengthAwarePaginator<int,ShellRequest>>&PaginatorResolver<ShellRequest> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<ShellRequest,ShellRequestResolver<ShellRequest>&RecordResolver<ShellRequest>,ShellRequestResolver<Option<ShellRequest>>&OptionResolver<ShellRequest>,ShellRequestResolver<Collection<int,ShellRequest>>&CollectionResolver<ShellRequest>,ShellRequestResolver<LengthAwarePaginator<int,ShellRequest>>&PaginatorResolver<ShellRequest>> withIdAndProject(string $id)
- * @method static ScopedRecordSelection<ShellRequest,ShellRequestResolver<ShellRequest>&RecordResolver<ShellRequest>,ShellRequestResolver<Option<ShellRequest>>&OptionResolver<ShellRequest>,ShellRequestResolver<Collection<int,ShellRequest>>&CollectionResolver<ShellRequest>,ShellRequestResolver<LengthAwarePaginator<int,ShellRequest>>&PaginatorResolver<ShellRequest>> openForOperation(string $operation)
- * @method static ScopedRecordSelection<ShellRequest,ShellRequestResolver<ShellRequest>&RecordResolver<ShellRequest>,ShellRequestResolver<Option<ShellRequest>>&OptionResolver<ShellRequest>,ShellRequestResolver<Collection<int,ShellRequest>>&CollectionResolver<ShellRequest>,ShellRequestResolver<LengthAwarePaginator<int,ShellRequest>>&PaginatorResolver<ShellRequest>> openFor(ActorReference $actor, string $operation, string $bindingDigest)
+ * @method ShellRequestResolver oneById(string $id)
+ * @method ShellRequestResolver optionalById(string $id)
+ * @method ShellRequestResolver manyById(string ...$ids)
+ * @method ShellRequestResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection withIdAndProject(string $id)
+ * @method ScopedRecordSelection openForOperation(string $operation)
+ * @method ScopedRecordSelection openFor(ActorReference $actor, string $operation, string $bindingDigest)
  */
 class ShellRequestResolver extends ModelResolver implements TargetResolver
 {

@@ -31,13 +31,13 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ClassificationRule>
  *
- * @method static ClassificationRuleResolver<ClassificationRule>&RecordResolver<ClassificationRule> oneById(string $id)
- * @method static ClassificationRuleResolver<Option<ClassificationRule>>&OptionResolver<ClassificationRule> optionalById(string $id)
- * @method static ClassificationRuleResolver<Collection<int,ClassificationRule>>&CollectionResolver<ClassificationRule> manyById(string ...$ids)
- * @method static ClassificationRuleResolver<LengthAwarePaginator<int,ClassificationRule>>&PaginatorResolver<ClassificationRule> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<ClassificationRule,ClassificationRuleResolver<ClassificationRule>&RecordResolver<ClassificationRule>,ClassificationRuleResolver<Option<ClassificationRule>>&OptionResolver<ClassificationRule>,ClassificationRuleResolver<Collection<int,ClassificationRule>>&CollectionResolver<ClassificationRule>,ClassificationRuleResolver<LengthAwarePaginator<int,ClassificationRule>>&PaginatorResolver<ClassificationRule>> forRule(Project $project, ShellRule $rule)
- * @method static ScopedRecordSelection<ClassificationRule,ClassificationRuleResolver<ClassificationRule>&RecordResolver<ClassificationRule>,ClassificationRuleResolver<Option<ClassificationRule>>&OptionResolver<ClassificationRule>,ClassificationRuleResolver<Collection<int,ClassificationRule>>&CollectionResolver<ClassificationRule>,ClassificationRuleResolver<LengthAwarePaginator<int,ClassificationRule>>&PaginatorResolver<ClassificationRule>> withProjectById(string $id)
- * @method static ScopedRecordSelection<ClassificationRule,ClassificationRuleResolver<ClassificationRule>&RecordResolver<ClassificationRule>,ClassificationRuleResolver<Option<ClassificationRule>>&OptionResolver<ClassificationRule>,ClassificationRuleResolver<Collection<int,ClassificationRule>>&CollectionResolver<ClassificationRule>,ClassificationRuleResolver<LengthAwarePaginator<int,ClassificationRule>>&PaginatorResolver<ClassificationRule>> activeWithRevision(int $limit)
+ * @method ClassificationRuleResolver oneById(string $id)
+ * @method ClassificationRuleResolver optionalById(string $id)
+ * @method ClassificationRuleResolver manyById(string ...$ids)
+ * @method ClassificationRuleResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection forRule(Project $project, ShellRule $rule)
+ * @method ScopedRecordSelection withProjectById(string $id)
+ * @method ScopedRecordSelection activeWithRevision(int $limit)
  */
 class ClassificationRuleResolver extends ModelResolver implements TargetResolver
 {

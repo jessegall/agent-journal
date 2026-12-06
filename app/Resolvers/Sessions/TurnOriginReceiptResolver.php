@@ -9,15 +9,8 @@ use App\Resolvers\Sessions\Generated\TurnOriginReceiptResolverMakers;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnOriginReceipt;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The TurnOriginReceipt records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -29,11 +22,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<TurnOriginReceipt>
  *
- * @method static TurnOriginReceiptResolver<TurnOriginReceipt>&RecordResolver<TurnOriginReceipt> oneById(string $id)
- * @method static TurnOriginReceiptResolver<Option<TurnOriginReceipt>>&OptionResolver<TurnOriginReceipt> optionalById(string $id)
- * @method static TurnOriginReceiptResolver<Collection<int,TurnOriginReceipt>>&CollectionResolver<TurnOriginReceipt> manyById(string ...$ids)
- * @method static TurnOriginReceiptResolver<LengthAwarePaginator<int,TurnOriginReceipt>>&PaginatorResolver<TurnOriginReceipt> pageById(RecordPage $page, string ...$ids)
- * @method static TurnOriginReceiptResolver<list<string>> matchingKeys(SessionTurn $turn, list<string> $keys)
+ * @method TurnOriginReceiptResolver oneById(string $id)
+ * @method TurnOriginReceiptResolver optionalById(string $id)
+ * @method TurnOriginReceiptResolver manyById(string ...$ids)
+ * @method TurnOriginReceiptResolver pageById(RecordPage $page, string ...$ids)
+ * @method TurnOriginReceiptResolver matchingKeys(SessionTurn $turn, list $keys)
  */
 class TurnOriginReceiptResolver extends ModelResolver implements TargetResolver
 {

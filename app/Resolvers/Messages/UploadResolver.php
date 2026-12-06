@@ -29,11 +29,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<Upload>
  *
- * @method static UploadResolver<Upload>&RecordResolver<Upload> oneById(string $id)
- * @method static UploadResolver<Option<Upload>>&OptionResolver<Upload> optionalById(string $id)
- * @method static UploadResolver<Collection<int,Upload>>&CollectionResolver<Upload> manyById(string ...$ids)
- * @method static UploadResolver<LengthAwarePaginator<int,Upload>>&PaginatorResolver<Upload> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<Upload,UploadResolver<Upload>&RecordResolver<Upload>,UploadResolver<Option<Upload>>&OptionResolver<Upload>,UploadResolver<Collection<int,Upload>>&CollectionResolver<Upload>,UploadResolver<LengthAwarePaginator<int,Upload>>&PaginatorResolver<Upload>> unsentAmong(list<string> $ids)
+ * @method UploadResolver oneById(string $id)
+ * @method UploadResolver optionalById(string $id)
+ * @method UploadResolver manyById(string ...$ids)
+ * @method UploadResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection unsentAmong(list $ids)
  */
 class UploadResolver extends ModelResolver implements TargetResolver
 {

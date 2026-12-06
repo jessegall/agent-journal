@@ -31,12 +31,12 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<UserPresence>
  *
- * @method static UserPresenceResolver<UserPresence>&RecordResolver<UserPresence> oneById(string $id)
- * @method static UserPresenceResolver<Option<UserPresence>>&OptionResolver<UserPresence> optionalById(string $id)
- * @method static UserPresenceResolver<Collection<int,UserPresence>>&CollectionResolver<UserPresence> manyById(string ...$ids)
- * @method static UserPresenceResolver<LengthAwarePaginator<int,UserPresence>>&PaginatorResolver<UserPresence> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<UserPresence,UserPresenceResolver<UserPresence>&RecordResolver<UserPresence>,UserPresenceResolver<Option<UserPresence>>&OptionResolver<UserPresence>,UserPresenceResolver<Collection<int,UserPresence>>&CollectionResolver<UserPresence>,UserPresenceResolver<LengthAwarePaginator<int,UserPresence>>&PaginatorResolver<UserPresence>> forUser(string $userId)
- * @method static UserPresenceResolver<int> countFreshAmong(CarbonImmutable $observedAt, PresenceWindow $window, list<string> $ids)
+ * @method UserPresenceResolver oneById(string $id)
+ * @method UserPresenceResolver optionalById(string $id)
+ * @method UserPresenceResolver manyById(string ...$ids)
+ * @method UserPresenceResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection forUser(string $userId)
+ * @method UserPresenceResolver countFreshAmong(CarbonImmutable $observedAt, PresenceWindow $window, list $ids)
  */
 class UserPresenceResolver extends ModelResolver implements TargetResolver
 {

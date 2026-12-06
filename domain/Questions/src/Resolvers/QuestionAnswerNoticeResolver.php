@@ -31,12 +31,12 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<QuestionAnswerNotice>
  *
- * @method static QuestionAnswerNoticeResolver<QuestionAnswerNotice>&RecordResolver<QuestionAnswerNotice> oneById(string $id)
- * @method static QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>>&OptionResolver<QuestionAnswerNotice> optionalById(string $id)
- * @method static QuestionAnswerNoticeResolver<Collection<int,QuestionAnswerNotice>>&CollectionResolver<QuestionAnswerNotice> manyById(string ...$ids)
- * @method static QuestionAnswerNoticeResolver<LengthAwarePaginator<int,QuestionAnswerNotice>>&PaginatorResolver<QuestionAnswerNotice> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<QuestionAnswerNotice,QuestionAnswerNoticeResolver<QuestionAnswerNotice>&RecordResolver<QuestionAnswerNotice>,QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>>&OptionResolver<QuestionAnswerNotice>,QuestionAnswerNoticeResolver<Collection<int,QuestionAnswerNotice>>&CollectionResolver<QuestionAnswerNotice>,QuestionAnswerNoticeResolver<LengthAwarePaginator<int,QuestionAnswerNotice>>&PaginatorResolver<QuestionAnswerNotice>> forQuestion(Question $question)
- * @method static ScopedRecordSelection<QuestionAnswerNotice,QuestionAnswerNoticeResolver<QuestionAnswerNotice>&RecordResolver<QuestionAnswerNotice>,QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>>&OptionResolver<QuestionAnswerNotice>,QuestionAnswerNoticeResolver<Collection<int,QuestionAnswerNotice>>&CollectionResolver<QuestionAnswerNotice>,QuestionAnswerNoticeResolver<LengthAwarePaginator<int,QuestionAnswerNotice>>&PaginatorResolver<QuestionAnswerNotice>> undeliveredFor(ActorReference $recipient, int $limit)
+ * @method QuestionAnswerNoticeResolver oneById(string $id)
+ * @method QuestionAnswerNoticeResolver optionalById(string $id)
+ * @method QuestionAnswerNoticeResolver manyById(string ...$ids)
+ * @method QuestionAnswerNoticeResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection forQuestion(Question $question)
+ * @method ScopedRecordSelection undeliveredFor(ActorReference $recipient, int $limit)
  */
 class QuestionAnswerNoticeResolver extends ModelResolver implements TargetResolver
 {

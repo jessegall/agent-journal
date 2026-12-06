@@ -29,12 +29,12 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ReaderRevision>
  *
- * @method static ReaderRevisionResolver<ReaderRevision>&RecordResolver<ReaderRevision> oneById(string $id)
- * @method static ReaderRevisionResolver<Option<ReaderRevision>>&OptionResolver<ReaderRevision> optionalById(string $id)
- * @method static ReaderRevisionResolver<Collection<int,ReaderRevision>>&CollectionResolver<ReaderRevision> manyById(string ...$ids)
- * @method static ReaderRevisionResolver<LengthAwarePaginator<int,ReaderRevision>>&PaginatorResolver<ReaderRevision> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<ReaderRevision,ReaderRevisionResolver<ReaderRevision>&RecordResolver<ReaderRevision>,ReaderRevisionResolver<Option<ReaderRevision>>&OptionResolver<ReaderRevision>,ReaderRevisionResolver<Collection<int,ReaderRevision>>&CollectionResolver<ReaderRevision>,ReaderRevisionResolver<LengthAwarePaginator<int,ReaderRevision>>&PaginatorResolver<ReaderRevision>> forShellRequest(string $requestId, int $limit)
- * @method static ScopedRecordSelection<ReaderRevision,ReaderRevisionResolver<ReaderRevision>&RecordResolver<ReaderRevision>,ReaderRevisionResolver<Option<ReaderRevision>>&OptionResolver<ReaderRevision>,ReaderRevisionResolver<Collection<int,ReaderRevision>>&CollectionResolver<ReaderRevision>,ReaderRevisionResolver<LengthAwarePaginator<int,ReaderRevision>>&PaginatorResolver<ReaderRevision>> forShellRequestWithId(string $requestId, string $readerId)
+ * @method ReaderRevisionResolver oneById(string $id)
+ * @method ReaderRevisionResolver optionalById(string $id)
+ * @method ReaderRevisionResolver manyById(string ...$ids)
+ * @method ReaderRevisionResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection forShellRequest(string $requestId, int $limit)
+ * @method ScopedRecordSelection forShellRequestWithId(string $requestId, string $readerId)
  */
 class ReaderRevisionResolver extends ModelResolver implements TargetResolver
 {

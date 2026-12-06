@@ -29,16 +29,16 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<Project>
  *
- * @method static ProjectResolver<Project>&RecordResolver<Project> oneById(string $id)
- * @method static ProjectResolver<Option<Project>>&OptionResolver<Project> optionalById(string $id)
- * @method static ProjectResolver<Collection<int,Project>>&CollectionResolver<Project> manyById(string ...$ids)
- * @method static ProjectResolver<LengthAwarePaginator<int,Project>>&PaginatorResolver<Project> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<Project,ProjectResolver<Project>&RecordResolver<Project>,ProjectResolver<Option<Project>>&OptionResolver<Project>,ProjectResolver<Collection<int,Project>>&CollectionResolver<Project>,ProjectResolver<LengthAwarePaginator<int,Project>>&PaginatorResolver<Project>> listed()
- * @method static ScopedRecordSelection<Project,ProjectResolver<Project>&RecordResolver<Project>,ProjectResolver<Option<Project>>&OptionResolver<Project>,ProjectResolver<Collection<int,Project>>&CollectionResolver<Project>,ProjectResolver<LengthAwarePaginator<int,Project>>&PaginatorResolver<Project>> cataloguePage(string|null $afterId, int $limit)
- * @method static ScopedRecordSelection<Project,ProjectResolver<Project>&RecordResolver<Project>,ProjectResolver<Option<Project>>&OptionResolver<Project>,ProjectResolver<Collection<int,Project>>&CollectionResolver<Project>,ProjectResolver<LengthAwarePaginator<int,Project>>&PaginatorResolver<Project>> withKey(string $key)
- * @method static ProjectResolver<Option<Project>> localWhenMade()
- * @method static ProjectResolver<array<string,string>> labelsFor(list<string> $ids)
- * @method static ProjectResolver<bool> existsWithKey(string $key)
+ * @method ProjectResolver oneById(string $id)
+ * @method ProjectResolver optionalById(string $id)
+ * @method ProjectResolver manyById(string ...$ids)
+ * @method ProjectResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection listed()
+ * @method ScopedRecordSelection cataloguePage(string|null $afterId, int $limit)
+ * @method ScopedRecordSelection withKey(string $key)
+ * @method ProjectResolver localWhenMade()
+ * @method ProjectResolver labelsFor(list $ids)
+ * @method ProjectResolver existsWithKey(string $key)
  */
 class ProjectResolver extends ModelResolver implements TargetResolver
 {

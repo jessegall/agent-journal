@@ -8,16 +8,9 @@ use App\Agents\Models\EngineFrameTime;
 use App\Resolvers\Agents\Generated\EngineFrameTimeResolverMakers;
 use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use Carbon\CarbonImmutable;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The EngineFrameTime records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -29,11 +22,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<EngineFrameTime>
  *
- * @method static EngineFrameTimeResolver<EngineFrameTime>&RecordResolver<EngineFrameTime> oneById(string $id)
- * @method static EngineFrameTimeResolver<Option<EngineFrameTime>>&OptionResolver<EngineFrameTime> optionalById(string $id)
- * @method static EngineFrameTimeResolver<Collection<int,EngineFrameTime>>&CollectionResolver<EngineFrameTime> manyById(string ...$ids)
- * @method static EngineFrameTimeResolver<LengthAwarePaginator<int,EngineFrameTime>>&PaginatorResolver<EngineFrameTime> pageById(RecordPage $page, string ...$ids)
- * @method static EngineFrameTimeResolver<array<string,CarbonImmutable>> settledAtFor(list<string> $ids)
+ * @method EngineFrameTimeResolver oneById(string $id)
+ * @method EngineFrameTimeResolver optionalById(string $id)
+ * @method EngineFrameTimeResolver manyById(string ...$ids)
+ * @method EngineFrameTimeResolver pageById(RecordPage $page, string ...$ids)
+ * @method EngineFrameTimeResolver settledAtFor(list $ids)
  */
 class EngineFrameTimeResolver extends ModelResolver implements TargetResolver
 {

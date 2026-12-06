@@ -31,20 +31,20 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<Report>
  *
- * @method static ReportResolver<Report>&RecordResolver<Report> oneById(string $id)
- * @method static ReportResolver<Option<Report>>&OptionResolver<Report> optionalById(string $id)
- * @method static ReportResolver<Collection<int,Report>>&CollectionResolver<Report> manyById(string ...$ids)
- * @method static ReportResolver<LengthAwarePaginator<int,Report>>&PaginatorResolver<Report> pageById(RecordPage $page, string ...$ids)
- * @method static ReportResolver<Report> published(int|string $reference)
- * @method static ReportResolver<Report> forReference(int|string $reference)
- * @method static ReportResolver<int> bodyBytesFor(string $id)
- * @method static ScopedRecordSelection<Report,ReportResolver<Report>&RecordResolver<Report>,ReportResolver<Option<Report>>&OptionResolver<Report>,ReportResolver<Collection<int,Report>>&CollectionResolver<Report>,ReportResolver<LengthAwarePaginator<int,Report>>&PaginatorResolver<Report>> sharedPublishedWithId(string $id)
- * @method static ReportResolver<bool> isSharedPublished(string $id)
- * @method static ScopedRecordSelection<Report,ReportResolver<Report>&RecordResolver<Report>,ReportResolver<Option<Report>>&OptionResolver<Report>,ReportResolver<Collection<int,Report>>&CollectionResolver<Report>,ReportResolver<LengthAwarePaginator<int,Report>>&PaginatorResolver<Report>> sharedPublishedAmong(list<string> $ids)
- * @method static ScopedRecordSelection<Report,ReportResolver<Report>&RecordResolver<Report>,ReportResolver<Option<Report>>&OptionResolver<Report>,ReportResolver<Collection<int,Report>>&CollectionResolver<Report>,ReportResolver<LengthAwarePaginator<int,Report>>&PaginatorResolver<Report>> sharedPublishedAmongWithColumns(list<string> $ids, list<string> $columns)
- * @method static ScopedRecordSelection<Report,ReportResolver<Report>&RecordResolver<Report>,ReportResolver<Option<Report>>&OptionResolver<Report>,ReportResolver<Collection<int,Report>>&CollectionResolver<Report>,ReportResolver<LengthAwarePaginator<int,Report>>&PaginatorResolver<Report>> sharedPublishedNumbered(list<int> $numbers)
- * @method static ReportResolver<string> bodyFor(string $id)
- * @method static ReportResolver<int> countOpen()
+ * @method ReportResolver oneById(string $id)
+ * @method ReportResolver optionalById(string $id)
+ * @method ReportResolver manyById(string ...$ids)
+ * @method ReportResolver pageById(RecordPage $page, string ...$ids)
+ * @method ReportResolver published(int|string $reference)
+ * @method ReportResolver forReference(int|string $reference)
+ * @method ReportResolver bodyBytesFor(string $id)
+ * @method ScopedRecordSelection sharedPublishedWithId(string $id)
+ * @method ReportResolver isSharedPublished(string $id)
+ * @method ScopedRecordSelection sharedPublishedAmong(list $ids)
+ * @method ScopedRecordSelection sharedPublishedAmongWithColumns(list $ids, list $columns)
+ * @method ScopedRecordSelection sharedPublishedNumbered(list $numbers)
+ * @method ReportResolver bodyFor(string $id)
+ * @method ReportResolver countOpen()
  */
 class ReportResolver extends ModelResolver implements TargetResolver
 {

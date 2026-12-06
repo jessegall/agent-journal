@@ -31,14 +31,14 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ReporterRun>
  *
- * @method static ReporterRunResolver<ReporterRun>&RecordResolver<ReporterRun> oneById(string $id)
- * @method static ReporterRunResolver<Option<ReporterRun>>&OptionResolver<ReporterRun> optionalById(string $id)
- * @method static ReporterRunResolver<Collection<int,ReporterRun>>&CollectionResolver<ReporterRun> manyById(string ...$ids)
- * @method static ReporterRunResolver<LengthAwarePaginator<int,ReporterRun>>&PaginatorResolver<ReporterRun> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<ReporterRun,ReporterRunResolver<ReporterRun>&RecordResolver<ReporterRun>,ReporterRunResolver<Option<ReporterRun>>&OptionResolver<ReporterRun>,ReporterRunResolver<Collection<int,ReporterRun>>&CollectionResolver<ReporterRun>,ReporterRunResolver<LengthAwarePaginator<int,ReporterRun>>&PaginatorResolver<ReporterRun>> runningFor(ActorReference $reporter)
- * @method static ScopedRecordSelection<ReporterRun,ReporterRunResolver<ReporterRun>&RecordResolver<ReporterRun>,ReporterRunResolver<Option<ReporterRun>>&OptionResolver<ReporterRun>,ReporterRunResolver<Collection<int,ReporterRun>>&CollectionResolver<ReporterRun>,ReporterRunResolver<LengthAwarePaginator<int,ReporterRun>>&PaginatorResolver<ReporterRun>> newestFiled()
- * @method static ReporterRunResolver<bool> hasStartedSince(CarbonImmutable $moment)
- * @method static ReporterRunResolver<CarbonImmutable> nextWindowStart(CarbonImmutable $firstStart)
+ * @method ReporterRunResolver oneById(string $id)
+ * @method ReporterRunResolver optionalById(string $id)
+ * @method ReporterRunResolver manyById(string ...$ids)
+ * @method ReporterRunResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection runningFor(ActorReference $reporter)
+ * @method ScopedRecordSelection newestFiled()
+ * @method ReporterRunResolver hasStartedSince(CarbonImmutable $moment)
+ * @method ReporterRunResolver nextWindowStart(CarbonImmutable $firstStart)
  */
 class ReporterRunResolver extends ModelResolver implements TargetResolver
 {

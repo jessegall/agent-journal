@@ -6,17 +6,11 @@ namespace Domain\Documents\Resolvers;
 
 use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use Domain\Documents\Models\TextUpload;
 use Domain\Documents\Models\TextUploadChunk;
 use Domain\Documents\Resolvers\Generated\TextUploadChunkResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
@@ -29,12 +23,12 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<TextUploadChunk>
  *
- * @method static TextUploadChunkResolver<TextUploadChunk>&RecordResolver<TextUploadChunk> oneById(string $id)
- * @method static TextUploadChunkResolver<Option<TextUploadChunk>>&OptionResolver<TextUploadChunk> optionalById(string $id)
- * @method static TextUploadChunkResolver<Collection<int,TextUploadChunk>>&CollectionResolver<TextUploadChunk> manyById(string ...$ids)
- * @method static TextUploadChunkResolver<LengthAwarePaginator<int,TextUploadChunk>>&PaginatorResolver<TextUploadChunk> pageById(RecordPage $page, string ...$ids)
- * @method static TextUploadChunkResolver<string> bodyFor(TextUpload $upload)
- * @method static TextUploadChunkResolver<Option<string>> storedTextAt(string $uploadId, int $position)
+ * @method TextUploadChunkResolver oneById(string $id)
+ * @method TextUploadChunkResolver optionalById(string $id)
+ * @method TextUploadChunkResolver manyById(string ...$ids)
+ * @method TextUploadChunkResolver pageById(RecordPage $page, string ...$ids)
+ * @method TextUploadChunkResolver bodyFor(TextUpload $upload)
+ * @method TextUploadChunkResolver storedTextAt(string $uploadId, int $position)
  */
 class TextUploadChunkResolver extends ModelResolver implements TargetResolver
 {

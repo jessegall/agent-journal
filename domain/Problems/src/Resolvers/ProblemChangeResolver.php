@@ -29,14 +29,14 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ProblemChange>
  *
- * @method static ProblemChangeResolver<ProblemChange>&RecordResolver<ProblemChange> oneById(string $id)
- * @method static ProblemChangeResolver<Option<ProblemChange>>&OptionResolver<ProblemChange> optionalById(string $id)
- * @method static ProblemChangeResolver<Collection<int,ProblemChange>>&CollectionResolver<ProblemChange> manyById(string ...$ids)
- * @method static ProblemChangeResolver<LengthAwarePaginator<int,ProblemChange>>&PaginatorResolver<ProblemChange> pageById(RecordPage $page, string ...$ids)
- * @method static ProblemChangeResolver<int> nextSequence()
- * @method static ProblemChangeResolver<int> latestSequence()
- * @method static ScopedRecordSelection<ProblemChange,ProblemChangeResolver<ProblemChange>&RecordResolver<ProblemChange>,ProblemChangeResolver<Option<ProblemChange>>&OptionResolver<ProblemChange>,ProblemChangeResolver<Collection<int,ProblemChange>>&CollectionResolver<ProblemChange>,ProblemChangeResolver<LengthAwarePaginator<int,ProblemChange>>&PaginatorResolver<ProblemChange>> afterSequence(int $sequence, int $limit)
- * @method static ProblemChangeResolver<int> oldestSequence()
+ * @method ProblemChangeResolver oneById(string $id)
+ * @method ProblemChangeResolver optionalById(string $id)
+ * @method ProblemChangeResolver manyById(string ...$ids)
+ * @method ProblemChangeResolver pageById(RecordPage $page, string ...$ids)
+ * @method ProblemChangeResolver nextSequence()
+ * @method ProblemChangeResolver latestSequence()
+ * @method ScopedRecordSelection afterSequence(int $sequence, int $limit)
+ * @method ProblemChangeResolver oldestSequence()
  */
 class ProblemChangeResolver extends ModelResolver implements TargetResolver
 {

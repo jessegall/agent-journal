@@ -30,11 +30,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<RuleProposalRevision>
  *
- * @method static RuleProposalRevisionResolver<RuleProposalRevision>&RecordResolver<RuleProposalRevision> oneById(string $id)
- * @method static RuleProposalRevisionResolver<Option<RuleProposalRevision>>&OptionResolver<RuleProposalRevision> optionalById(string $id)
- * @method static RuleProposalRevisionResolver<Collection<int,RuleProposalRevision>>&CollectionResolver<RuleProposalRevision> manyById(string ...$ids)
- * @method static RuleProposalRevisionResolver<LengthAwarePaginator<int,RuleProposalRevision>>&PaginatorResolver<RuleProposalRevision> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<RuleProposalRevision,RuleProposalRevisionResolver<RuleProposalRevision>&RecordResolver<RuleProposalRevision>,RuleProposalRevisionResolver<Option<RuleProposalRevision>>&OptionResolver<RuleProposalRevision>,RuleProposalRevisionResolver<Collection<int,RuleProposalRevision>>&CollectionResolver<RuleProposalRevision>,RuleProposalRevisionResolver<LengthAwarePaginator<int,RuleProposalRevision>>&PaginatorResolver<RuleProposalRevision>> replying(ShellRequest $request, int $revision)
+ * @method RuleProposalRevisionResolver oneById(string $id)
+ * @method RuleProposalRevisionResolver optionalById(string $id)
+ * @method RuleProposalRevisionResolver manyById(string ...$ids)
+ * @method RuleProposalRevisionResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection replying(ShellRequest $request, int $revision)
  */
 class RuleProposalRevisionResolver extends ModelResolver implements TargetResolver
 {

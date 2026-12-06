@@ -30,12 +30,12 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<MessagePin>
  *
- * @method static MessagePinResolver<MessagePin>&RecordResolver<MessagePin> oneById(string $id)
- * @method static MessagePinResolver<Option<MessagePin>>&OptionResolver<MessagePin> optionalById(string $id)
- * @method static MessagePinResolver<Collection<int,MessagePin>>&CollectionResolver<MessagePin> manyById(string ...$ids)
- * @method static MessagePinResolver<LengthAwarePaginator<int,MessagePin>>&PaginatorResolver<MessagePin> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<MessagePin,MessagePinResolver<MessagePin>&RecordResolver<MessagePin>,MessagePinResolver<Option<MessagePin>>&OptionResolver<MessagePin>,MessagePinResolver<Collection<int,MessagePin>>&CollectionResolver<MessagePin>,MessagePinResolver<LengthAwarePaginator<int,MessagePin>>&PaginatorResolver<MessagePin>> ownedForMessage(ActorReference $owner, string $inboxId, string $messageId)
- * @method static ScopedRecordSelection<MessagePin,MessagePinResolver<MessagePin>&RecordResolver<MessagePin>,MessagePinResolver<Option<MessagePin>>&OptionResolver<MessagePin>,MessagePinResolver<Collection<int,MessagePin>>&CollectionResolver<MessagePin>,MessagePinResolver<LengthAwarePaginator<int,MessagePin>>&PaginatorResolver<MessagePin>> newestOwned(ActorReference $owner, int $limit)
+ * @method MessagePinResolver oneById(string $id)
+ * @method MessagePinResolver optionalById(string $id)
+ * @method MessagePinResolver manyById(string ...$ids)
+ * @method MessagePinResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection ownedForMessage(ActorReference $owner, string $inboxId, string $messageId)
+ * @method ScopedRecordSelection newestOwned(ActorReference $owner, int $limit)
  */
 class MessagePinResolver extends ModelResolver implements TargetResolver
 {

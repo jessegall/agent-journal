@@ -30,11 +30,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<MessageHandling>
  *
- * @method static MessageHandlingResolver<MessageHandling>&RecordResolver<MessageHandling> oneById(string $id)
- * @method static MessageHandlingResolver<Option<MessageHandling>>&OptionResolver<MessageHandling> optionalById(string $id)
- * @method static MessageHandlingResolver<Collection<int,MessageHandling>>&CollectionResolver<MessageHandling> manyById(string ...$ids)
- * @method static MessageHandlingResolver<LengthAwarePaginator<int,MessageHandling>>&PaginatorResolver<MessageHandling> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<MessageHandling,MessageHandlingResolver<MessageHandling>&RecordResolver<MessageHandling>,MessageHandlingResolver<Option<MessageHandling>>&OptionResolver<MessageHandling>,MessageHandlingResolver<Collection<int,MessageHandling>>&CollectionResolver<MessageHandling>,MessageHandlingResolver<LengthAwarePaginator<int,MessageHandling>>&PaginatorResolver<MessageHandling>> forMessageAndReader(string $messageId, ActorReference $reader)
+ * @method MessageHandlingResolver oneById(string $id)
+ * @method MessageHandlingResolver optionalById(string $id)
+ * @method MessageHandlingResolver manyById(string ...$ids)
+ * @method MessageHandlingResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection forMessageAndReader(string $messageId, ActorReference $reader)
  */
 class MessageHandlingResolver extends ModelResolver implements TargetResolver
 {

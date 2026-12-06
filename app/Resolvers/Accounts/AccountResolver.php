@@ -34,17 +34,17 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<Account>
  *
- * @method static AccountResolver<Account>&RecordResolver<Account> oneById(string $id)
- * @method static AccountResolver<Option<Account>>&OptionResolver<Account> optionalById(string $id)
- * @method static AccountResolver<Collection<int,Account>>&CollectionResolver<Account> manyById(string ...$ids)
- * @method static AccountResolver<LengthAwarePaginator<int,Account>>&PaginatorResolver<Account> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<Account,AccountResolver<Account>&RecordResolver<Account>,AccountResolver<Option<Account>>&OptionResolver<Account>,AccountResolver<Collection<int,Account>>&CollectionResolver<Account>,AccountResolver<LengthAwarePaginator<int,Account>>&PaginatorResolver<Account>> defaultsFor(DriverKey $driver)
- * @method static ScopedRecordSelection<Account,AccountResolver<Account>&RecordResolver<Account>,AccountResolver<Option<Account>>&OptionResolver<Account>,AccountResolver<Collection<int,Account>>&CollectionResolver<Account>,AccountResolver<LengthAwarePaginator<int,Account>>&PaginatorResolver<Account>> listed()
- * @method static AccountResolver<LengthAwarePaginator<int,Account>> listedPage(int $page, int $size)
- * @method static AccountResolver<bool> hasAnyFor(DriverKey $driver)
- * @method static AccountResolver<bool> hasAny()
- * @method static AccountResolver<bool> isKept(string $accountId)
- * @method static AccountResolver<Account|null> terminal(TerminalDriver $driver, string $hostMachineName)
+ * @method AccountResolver oneById(string $id)
+ * @method AccountResolver optionalById(string $id)
+ * @method AccountResolver manyById(string ...$ids)
+ * @method AccountResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection defaultsFor(DriverKey $driver)
+ * @method ScopedRecordSelection listed()
+ * @method AccountResolver listedPage(int $page, int $size)
+ * @method AccountResolver hasAnyFor(DriverKey $driver)
+ * @method AccountResolver hasAny()
+ * @method AccountResolver isKept(string $accountId)
+ * @method AccountResolver terminal(TerminalDriver $driver, string $hostMachineName)
  */
 class AccountResolver extends ModelResolver implements TargetResolver
 {

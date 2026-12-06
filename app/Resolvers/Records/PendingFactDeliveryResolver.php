@@ -8,16 +8,9 @@ use App\Records\Models\PendingFactDelivery;
 use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Records\Generated\PendingFactDeliveryResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use Carbon\CarbonImmutable;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The PendingFactDelivery records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -29,11 +22,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<PendingFactDelivery>
  *
- * @method static PendingFactDeliveryResolver<PendingFactDelivery>&RecordResolver<PendingFactDelivery> oneById(string $id)
- * @method static PendingFactDeliveryResolver<Option<PendingFactDelivery>>&OptionResolver<PendingFactDelivery> optionalById(string $id)
- * @method static PendingFactDeliveryResolver<Collection<int,PendingFactDelivery>>&CollectionResolver<PendingFactDelivery> manyById(string ...$ids)
- * @method static PendingFactDeliveryResolver<LengthAwarePaginator<int,PendingFactDelivery>>&PaginatorResolver<PendingFactDelivery> pageById(RecordPage $page, string ...$ids)
- * @method static PendingFactDeliveryResolver<list<PendingFactDelivery>> due(list<string>|null $ids, int $limit)
+ * @method PendingFactDeliveryResolver oneById(string $id)
+ * @method PendingFactDeliveryResolver optionalById(string $id)
+ * @method PendingFactDeliveryResolver manyById(string ...$ids)
+ * @method PendingFactDeliveryResolver pageById(RecordPage $page, string ...$ids)
+ * @method PendingFactDeliveryResolver due(list|null $ids, int $limit)
  */
 class PendingFactDeliveryResolver extends ModelResolver implements TargetResolver
 {

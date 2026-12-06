@@ -30,14 +30,14 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<AgentRestart>
  *
- * @method static AgentRestartResolver<AgentRestart>&RecordResolver<AgentRestart> oneById(string $id)
- * @method static AgentRestartResolver<Option<AgentRestart>>&OptionResolver<AgentRestart> optionalById(string $id)
- * @method static AgentRestartResolver<Collection<int,AgentRestart>>&CollectionResolver<AgentRestart> manyById(string ...$ids)
- * @method static AgentRestartResolver<LengthAwarePaginator<int,AgentRestart>>&PaginatorResolver<AgentRestart> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<AgentRestart,AgentRestartResolver<AgentRestart>&RecordResolver<AgentRestart>,AgentRestartResolver<Option<AgentRestart>>&OptionResolver<AgentRestart>,AgentRestartResolver<Collection<int,AgentRestart>>&CollectionResolver<AgentRestart>,AgentRestartResolver<LengthAwarePaginator<int,AgentRestart>>&PaginatorResolver<AgentRestart>> openForAgent(string $agentId)
- * @method static AgentRestartResolver<AgentRestart> lockedForSettlement(string $id)
- * @method static AgentRestartResolver<array<string,AgentRestart>> openForAgents(list<string> $ids)
- * @method static AgentRestartResolver<bool> isKilledTurn(string $turnId)
+ * @method AgentRestartResolver oneById(string $id)
+ * @method AgentRestartResolver optionalById(string $id)
+ * @method AgentRestartResolver manyById(string ...$ids)
+ * @method AgentRestartResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection openForAgent(string $agentId)
+ * @method AgentRestartResolver lockedForSettlement(string $id)
+ * @method AgentRestartResolver openForAgents(list $ids)
+ * @method AgentRestartResolver isKilledTurn(string $turnId)
  */
 class AgentRestartResolver extends ModelResolver implements TargetResolver
 {

@@ -29,13 +29,13 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<Skill>
  *
- * @method static SkillResolver<Skill>&RecordResolver<Skill> oneById(string $id)
- * @method static SkillResolver<Option<Skill>>&OptionResolver<Skill> optionalById(string $id)
- * @method static SkillResolver<Collection<int,Skill>>&CollectionResolver<Skill> manyById(string ...$ids)
- * @method static SkillResolver<LengthAwarePaginator<int,Skill>>&PaginatorResolver<Skill> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<Skill,SkillResolver<Skill>&RecordResolver<Skill>,SkillResolver<Option<Skill>>&OptionResolver<Skill>,SkillResolver<Collection<int,Skill>>&CollectionResolver<Skill>,SkillResolver<LengthAwarePaginator<int,Skill>>&PaginatorResolver<Skill>> activeIn(string $environment, int $limit)
- * @method static SkillResolver<bool> isKeyTaken(SkillKey $key)
- * @method static ScopedRecordSelection<Skill,SkillResolver<Skill>&RecordResolver<Skill>,SkillResolver<Option<Skill>>&OptionResolver<Skill>,SkillResolver<Collection<int,Skill>>&CollectionResolver<Skill>,SkillResolver<LengthAwarePaginator<int,Skill>>&PaginatorResolver<Skill>> numbered(int $number)
+ * @method SkillResolver oneById(string $id)
+ * @method SkillResolver optionalById(string $id)
+ * @method SkillResolver manyById(string ...$ids)
+ * @method SkillResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection activeIn(string $environment, int $limit)
+ * @method SkillResolver isKeyTaken(SkillKey $key)
+ * @method ScopedRecordSelection numbered(int $number)
  */
 class SkillResolver extends ModelResolver implements TargetResolver
 {

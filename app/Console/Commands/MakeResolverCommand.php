@@ -9,15 +9,10 @@ use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use PhpOption\Option;
@@ -47,13 +42,6 @@ final class MakeResolverCommand extends Command
      */
     private const array METHOD_LINE_IMPORTS = [
         ScopedRecordSelection::class,
-        RecordResolver::class,
-        OptionResolver::class,
-        CollectionResolver::class,
-        PaginatorResolver::class,
-        Option::class,
-        Collection::class,
-        LengthAwarePaginator::class,
         RecordPage::class,
     ];
 
@@ -203,14 +191,14 @@ final class MakeResolverCommand extends Command
         $class = class_basename($model).'Resolver';
         $commentStart = (int) strrpos(Str::before($resolver, "class {$class} "), '/**');
         $commentEnd = (int) strpos($resolver, " */\n", $commentStart);
-        $kept = (string) preg_replace('/^ \* @method static [^\n]*\n/m', '', substr($resolver, 0, $commentEnd));
+        $kept = (string) preg_replace('/^ \* @method [^\n]*\n/m', '', substr($resolver, 0, $commentEnd));
 
         $makers = [
             ...self::idMethodsOf($model),
             ...$this->scopeMethodsIn($resolver),
         ];
 
-        $lines = array_map(fn (array $called) => self::methodLineOf($model, $called), $makers);
+        $lines = array_map(self::methodLineOf(...), $makers);
         $documented = $kept.implode('', $lines).substr($resolver, $commentEnd);
 
         return self::withImports($documented, self::METHOD_LINE_IMPORTS);
@@ -338,38 +326,29 @@ final class MakeResolverCommand extends Command
     }
 
     /**
-     * @param  class-string  $model
+     * A maker as an instance method with a plain return type, which is what an editor reads; the type check takes
+     * the exact types from the scope method itself.
+     *
      * @param  array{name: string, parameters: string, returnType: string}  $called
      */
-    private static function methodLineOf(string $model, array $called): string
+    private static function methodLineOf(array $called): string
     {
-        if ($called['returnType'] !== '') {
-            $returnType = self::withoutSpaces($called['returnType']);
+        $returnType = $called['returnType'] === '' ? 'ScopedRecordSelection' : $called['returnType'];
+        $firstType = Str::before(self::withoutTypeArguments($returnType), '&');
+        $plainType = trim($firstType);
+        $plainParameters = self::withoutTypeArguments($called['parameters']);
 
-            return " * @method static {$returnType} {$called['name']}({$called['parameters']})\n";
-        }
-
-        $target = class_basename($model);
-        $resolver = $target.'Resolver';
-
-        $scopedReturns = implode(', ', [
-            "{$resolver}<{$target}> & RecordResolver<{$target}>",
-            "{$resolver}<Option<{$target}>> & OptionResolver<{$target}>",
-            "{$resolver}<Collection<int, {$target}>> & CollectionResolver<{$target}>",
-            "{$resolver}<LengthAwarePaginator<int, {$target}>> & PaginatorResolver<{$target}>",
-        ]);
-
-        $returnType = self::withoutSpaces("ScopedRecordSelection<{$target}, {$scopedReturns}>");
-
-        return " * @method static {$returnType} {$called['name']}({$called['parameters']})\n";
+        return " * @method {$plainType} {$called['name']}({$plainParameters})\n";
     }
 
     /**
-     * A type as one word: an editor reads a method line's return type only up to its first space.
+     * A type without what stands between its angle brackets: an editor does not read a nested one in a method line.
      */
-    private static function withoutSpaces(string $type): string
+    private static function withoutTypeArguments(string $type): string
     {
-        return (string) preg_replace('/\s+/', '', $type);
+        $shorter = (string) preg_replace('/<[^<>]*>/', '', $type);
+
+        return $shorter === $type ? $type : self::withoutTypeArguments($shorter);
     }
 
     /**

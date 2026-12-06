@@ -31,14 +31,14 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ProfileSkill>
  *
- * @method static ProfileSkillResolver<ProfileSkill>&RecordResolver<ProfileSkill> oneById(string $id)
- * @method static ProfileSkillResolver<Option<ProfileSkill>>&OptionResolver<ProfileSkill> optionalById(string $id)
- * @method static ProfileSkillResolver<Collection<int,ProfileSkill>>&CollectionResolver<ProfileSkill> manyById(string ...$ids)
- * @method static ProfileSkillResolver<LengthAwarePaginator<int,ProfileSkill>>&PaginatorResolver<ProfileSkill> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<ProfileSkill,ProfileSkillResolver<ProfileSkill>&RecordResolver<ProfileSkill>,ProfileSkillResolver<Option<ProfileSkill>>&OptionResolver<ProfileSkill>,ProfileSkillResolver<Collection<int,ProfileSkill>>&CollectionResolver<ProfileSkill>,ProfileSkillResolver<LengthAwarePaginator<int,ProfileSkill>>&PaginatorResolver<ProfileSkill>> of(Profile $profile, SkillKey $key)
- * @method static ProfileSkillResolver<array<string,SkillAccess>> accessesFor(string $profileId)
- * @method static ProfileSkillResolver<array<string,SkillAccess>> accessesTo(SkillKey $key)
- * @method static ProfileSkillResolver<array<string,int>> noAccessCounts()
+ * @method ProfileSkillResolver oneById(string $id)
+ * @method ProfileSkillResolver optionalById(string $id)
+ * @method ProfileSkillResolver manyById(string ...$ids)
+ * @method ProfileSkillResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection of(Profile $profile, SkillKey $key)
+ * @method ProfileSkillResolver accessesFor(string $profileId)
+ * @method ProfileSkillResolver accessesTo(SkillKey $key)
+ * @method ProfileSkillResolver noAccessCounts()
  */
 class ProfileSkillResolver extends ModelResolver implements TargetResolver
 {

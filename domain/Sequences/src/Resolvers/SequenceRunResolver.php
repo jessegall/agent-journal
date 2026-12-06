@@ -33,15 +33,15 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<SequenceRun>
  *
- * @method static SequenceRunResolver<SequenceRun>&RecordResolver<SequenceRun> oneById(string $id)
- * @method static SequenceRunResolver<Option<SequenceRun>>&OptionResolver<SequenceRun> optionalById(string $id)
- * @method static SequenceRunResolver<Collection<int,SequenceRun>>&CollectionResolver<SequenceRun> manyById(string ...$ids)
- * @method static SequenceRunResolver<LengthAwarePaginator<int,SequenceRun>>&PaginatorResolver<SequenceRun> pageById(RecordPage $page, string ...$ids)
- * @method static SequenceRunResolver<SequenceRun>&RecordResolver<SequenceRun> numbered(int $number)
- * @method static SequenceRunResolver<SequenceRun>&RecordResolver<SequenceRun> followedBy(ActorReference $follower, string $runId)
- * @method static SequenceRunResolver<SequenceRun> lockedById(string $id)
- * @method static ScopedRecordSelection<SequenceRun,SequenceRunResolver<SequenceRun>&RecordResolver<SequenceRun>,SequenceRunResolver<Option<SequenceRun>>&OptionResolver<SequenceRun>,SequenceRunResolver<Collection<int,SequenceRun>>&CollectionResolver<SequenceRun>,SequenceRunResolver<LengthAwarePaginator<int,SequenceRun>>&PaginatorResolver<SequenceRun>> forAnyoneWithId(string $id)
- * @method static ScopedRecordSelection<SequenceRun,SequenceRunResolver<SequenceRun>&RecordResolver<SequenceRun>,SequenceRunResolver<Option<SequenceRun>>&OptionResolver<SequenceRun>,SequenceRunResolver<Collection<int,SequenceRun>>&CollectionResolver<SequenceRun>,SequenceRunResolver<LengthAwarePaginator<int,SequenceRun>>&PaginatorResolver<SequenceRun>> forAnyoneAmong(list<string> $ids)
+ * @method SequenceRunResolver oneById(string $id)
+ * @method SequenceRunResolver optionalById(string $id)
+ * @method SequenceRunResolver manyById(string ...$ids)
+ * @method SequenceRunResolver pageById(RecordPage $page, string ...$ids)
+ * @method SequenceRunResolver numbered(int $number)
+ * @method SequenceRunResolver followedBy(ActorReference $follower, string $runId)
+ * @method SequenceRunResolver lockedById(string $id)
+ * @method ScopedRecordSelection forAnyoneWithId(string $id)
+ * @method ScopedRecordSelection forAnyoneAmong(list $ids)
  */
 class SequenceRunResolver extends ModelResolver implements TargetResolver
 {

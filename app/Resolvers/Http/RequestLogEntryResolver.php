@@ -30,14 +30,14 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<RequestLogEntry>
  *
- * @method static RequestLogEntryResolver<RequestLogEntry>&RecordResolver<RequestLogEntry> oneById(string $id)
- * @method static RequestLogEntryResolver<Option<RequestLogEntry>>&OptionResolver<RequestLogEntry> optionalById(string $id)
- * @method static RequestLogEntryResolver<Collection<int,RequestLogEntry>>&CollectionResolver<RequestLogEntry> manyById(string ...$ids)
- * @method static RequestLogEntryResolver<LengthAwarePaginator<int,RequestLogEntry>>&PaginatorResolver<RequestLogEntry> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<RequestLogEntry,RequestLogEntryResolver<RequestLogEntry>&RecordResolver<RequestLogEntry>,RequestLogEntryResolver<Option<RequestLogEntry>>&OptionResolver<RequestLogEntry>,RequestLogEntryResolver<Collection<int,RequestLogEntry>>&CollectionResolver<RequestLogEntry>,RequestLogEntryResolver<LengthAwarePaginator<int,RequestLogEntry>>&PaginatorResolver<RequestLogEntry>> page(RequestLogFilter $filter, string|null $beforeId, int $limit)
- * @method static RequestLogEntryResolver<RequestLogEntry> withId(string $id)
- * @method static RequestLogEntryResolver<int> countMatching(RequestLogFilter $filter)
- * @method static RequestLogEntryResolver<int> countAll()
+ * @method RequestLogEntryResolver oneById(string $id)
+ * @method RequestLogEntryResolver optionalById(string $id)
+ * @method RequestLogEntryResolver manyById(string ...$ids)
+ * @method RequestLogEntryResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection page(RequestLogFilter $filter, string|null $beforeId, int $limit)
+ * @method RequestLogEntryResolver withId(string $id)
+ * @method RequestLogEntryResolver countMatching(RequestLogFilter $filter)
+ * @method RequestLogEntryResolver countAll()
  */
 class RequestLogEntryResolver extends ModelResolver implements TargetResolver
 {

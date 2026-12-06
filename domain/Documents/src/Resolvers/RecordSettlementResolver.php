@@ -29,11 +29,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<RecordSettlement>
  *
- * @method static RecordSettlementResolver<RecordSettlement>&RecordResolver<RecordSettlement> oneById(string $id)
- * @method static RecordSettlementResolver<Option<RecordSettlement>>&OptionResolver<RecordSettlement> optionalById(string $id)
- * @method static RecordSettlementResolver<Collection<int,RecordSettlement>>&CollectionResolver<RecordSettlement> manyById(string ...$ids)
- * @method static RecordSettlementResolver<LengthAwarePaginator<int,RecordSettlement>>&PaginatorResolver<RecordSettlement> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<RecordSettlement,RecordSettlementResolver<RecordSettlement>&RecordResolver<RecordSettlement>,RecordSettlementResolver<Option<RecordSettlement>>&OptionResolver<RecordSettlement>,RecordSettlementResolver<Collection<int,RecordSettlement>>&CollectionResolver<RecordSettlement>,RecordSettlementResolver<LengthAwarePaginator<int,RecordSettlement>>&PaginatorResolver<RecordSettlement>> onRecord(string $type, string $id)
+ * @method RecordSettlementResolver oneById(string $id)
+ * @method RecordSettlementResolver optionalById(string $id)
+ * @method RecordSettlementResolver manyById(string ...$ids)
+ * @method RecordSettlementResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection onRecord(string $type, string $id)
  */
 class RecordSettlementResolver extends ModelResolver implements TargetResolver
 {

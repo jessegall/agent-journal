@@ -9,15 +9,9 @@ use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Profiles\Generated\PermissionRevocationResolverMakers;
 use App\Shell\Dtos\ShellPermission;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The PermissionRevocation records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -29,11 +23,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<PermissionRevocation>
  *
- * @method static PermissionRevocationResolver<PermissionRevocation>&RecordResolver<PermissionRevocation> oneById(string $id)
- * @method static PermissionRevocationResolver<Option<PermissionRevocation>>&OptionResolver<PermissionRevocation> optionalById(string $id)
- * @method static PermissionRevocationResolver<Collection<int,PermissionRevocation>>&CollectionResolver<PermissionRevocation> manyById(string ...$ids)
- * @method static PermissionRevocationResolver<LengthAwarePaginator<int,PermissionRevocation>>&PaginatorResolver<PermissionRevocation> pageById(RecordPage $page, string ...$ids)
- * @method static PermissionRevocationResolver<ShellPermission> afterRevocations(ShellPermission $permissions)
+ * @method PermissionRevocationResolver oneById(string $id)
+ * @method PermissionRevocationResolver optionalById(string $id)
+ * @method PermissionRevocationResolver manyById(string ...$ids)
+ * @method PermissionRevocationResolver pageById(RecordPage $page, string ...$ids)
+ * @method PermissionRevocationResolver afterRevocations(ShellPermission $permissions)
  */
 class PermissionRevocationResolver extends ModelResolver implements TargetResolver
 {

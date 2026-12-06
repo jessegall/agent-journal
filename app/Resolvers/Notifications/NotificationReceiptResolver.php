@@ -32,17 +32,17 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<NotificationReceipt>
  *
- * @method static NotificationReceiptResolver<NotificationReceipt>&RecordResolver<NotificationReceipt> oneById(string $id)
- * @method static NotificationReceiptResolver<Option<NotificationReceipt>>&OptionResolver<NotificationReceipt> optionalById(string $id)
- * @method static NotificationReceiptResolver<Collection<int,NotificationReceipt>>&CollectionResolver<NotificationReceipt> manyById(string ...$ids)
- * @method static NotificationReceiptResolver<LengthAwarePaginator<int,NotificationReceipt>>&PaginatorResolver<NotificationReceipt> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<NotificationReceipt,NotificationReceiptResolver<NotificationReceipt>&RecordResolver<NotificationReceipt>,NotificationReceiptResolver<Option<NotificationReceipt>>&OptionResolver<NotificationReceipt>,NotificationReceiptResolver<Collection<int,NotificationReceipt>>&CollectionResolver<NotificationReceipt>,NotificationReceiptResolver<LengthAwarePaginator<int,NotificationReceipt>>&PaginatorResolver<NotificationReceipt>> visibleInScope(string $scopeId, int|null $beforeSequence, int $limit)
- * @method static ScopedRecordSelection<NotificationReceipt,NotificationReceiptResolver<NotificationReceipt>&RecordResolver<NotificationReceipt>,NotificationReceiptResolver<Option<NotificationReceipt>>&OptionResolver<NotificationReceipt>,NotificationReceiptResolver<Collection<int,NotificationReceipt>>&CollectionResolver<NotificationReceipt>,NotificationReceiptResolver<LengthAwarePaginator<int,NotificationReceipt>>&PaginatorResolver<NotificationReceipt>> unreadThrough(string $scopeId, int $afterSequence, int $through, int $limit)
- * @method static ScopedRecordSelection<NotificationReceipt,NotificationReceiptResolver<NotificationReceipt>&RecordResolver<NotificationReceipt>,NotificationReceiptResolver<Option<NotificationReceipt>>&OptionResolver<NotificationReceipt>,NotificationReceiptResolver<Collection<int,NotificationReceipt>>&CollectionResolver<NotificationReceipt>,NotificationReceiptResolver<LengthAwarePaginator<int,NotificationReceipt>>&PaginatorResolver<NotificationReceipt>> inScopeWithId(string $scopeId, string $id)
- * @method static ScopedRecordSelection<NotificationReceipt,NotificationReceiptResolver<NotificationReceipt>&RecordResolver<NotificationReceipt>,NotificationReceiptResolver<Option<NotificationReceipt>>&OptionResolver<NotificationReceipt>,NotificationReceiptResolver<Collection<int,NotificationReceipt>>&CollectionResolver<NotificationReceipt>,NotificationReceiptResolver<LengthAwarePaginator<int,NotificationReceipt>>&PaginatorResolver<NotificationReceipt>> allForTarget(string $scopeId, string $targetKey, string $targetId, int $limit)
- * @method static ScopedRecordSelection<NotificationReceipt,NotificationReceiptResolver<NotificationReceipt>&RecordResolver<NotificationReceipt>,NotificationReceiptResolver<Option<NotificationReceipt>>&OptionResolver<NotificationReceipt>,NotificationReceiptResolver<Collection<int,NotificationReceipt>>&CollectionResolver<NotificationReceipt>,NotificationReceiptResolver<LengthAwarePaginator<int,NotificationReceipt>>&PaginatorResolver<NotificationReceipt>> forTarget(string $scopeId, string $targetKey, string $targetId)
- * @method static NotificationReceiptResolver<list<NotificationReceipt>> visibleWithTargetIn(string $scopeId, string $targetKey, Builder<*> $ids, int $limit)
- * @method static NotificationReceiptResolver<array<string,NotificationReceipt>> amongWithOccurrences(list<string> $ids)
+ * @method NotificationReceiptResolver oneById(string $id)
+ * @method NotificationReceiptResolver optionalById(string $id)
+ * @method NotificationReceiptResolver manyById(string ...$ids)
+ * @method NotificationReceiptResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection visibleInScope(string $scopeId, int|null $beforeSequence, int $limit)
+ * @method ScopedRecordSelection unreadThrough(string $scopeId, int $afterSequence, int $through, int $limit)
+ * @method ScopedRecordSelection inScopeWithId(string $scopeId, string $id)
+ * @method ScopedRecordSelection allForTarget(string $scopeId, string $targetKey, string $targetId, int $limit)
+ * @method ScopedRecordSelection forTarget(string $scopeId, string $targetKey, string $targetId)
+ * @method NotificationReceiptResolver visibleWithTargetIn(string $scopeId, string $targetKey, Builder $ids, int $limit)
+ * @method NotificationReceiptResolver amongWithOccurrences(list $ids)
  */
 class NotificationReceiptResolver extends ModelResolver implements TargetResolver
 {

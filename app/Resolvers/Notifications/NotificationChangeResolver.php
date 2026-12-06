@@ -30,12 +30,12 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<NotificationChange>
  *
- * @method static NotificationChangeResolver<NotificationChange>&RecordResolver<NotificationChange> oneById(string $id)
- * @method static NotificationChangeResolver<Option<NotificationChange>>&OptionResolver<NotificationChange> optionalById(string $id)
- * @method static NotificationChangeResolver<Collection<int,NotificationChange>>&CollectionResolver<NotificationChange> manyById(string ...$ids)
- * @method static NotificationChangeResolver<LengthAwarePaginator<int,NotificationChange>>&PaginatorResolver<NotificationChange> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<NotificationChange,NotificationChangeResolver<NotificationChange>&RecordResolver<NotificationChange>,NotificationChangeResolver<Option<NotificationChange>>&OptionResolver<NotificationChange>,NotificationChangeResolver<Collection<int,NotificationChange>>&CollectionResolver<NotificationChange>,NotificationChangeResolver<LengthAwarePaginator<int,NotificationChange>>&PaginatorResolver<NotificationChange>> between(string $scopeId, int $afterVersion, int $throughVersion, int $limit)
- * @method static NotificationChangeResolver<Option<int>> oldestVersionFor(string $scopeId)
+ * @method NotificationChangeResolver oneById(string $id)
+ * @method NotificationChangeResolver optionalById(string $id)
+ * @method NotificationChangeResolver manyById(string ...$ids)
+ * @method NotificationChangeResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection between(string $scopeId, int $afterVersion, int $throughVersion, int $limit)
+ * @method NotificationChangeResolver oldestVersionFor(string $scopeId)
  */
 class NotificationChangeResolver extends ModelResolver implements TargetResolver
 {

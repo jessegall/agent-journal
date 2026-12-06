@@ -29,12 +29,12 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<InboxMemberSet>
  *
- * @method static InboxMemberSetResolver<InboxMemberSet>&RecordResolver<InboxMemberSet> oneById(string $id)
- * @method static InboxMemberSetResolver<Option<InboxMemberSet>>&OptionResolver<InboxMemberSet> optionalById(string $id)
- * @method static InboxMemberSetResolver<Collection<int,InboxMemberSet>>&CollectionResolver<InboxMemberSet> manyById(string ...$ids)
- * @method static InboxMemberSetResolver<LengthAwarePaginator<int,InboxMemberSet>>&PaginatorResolver<InboxMemberSet> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<InboxMemberSet,InboxMemberSetResolver<InboxMemberSet>&RecordResolver<InboxMemberSet>,InboxMemberSetResolver<Option<InboxMemberSet>>&OptionResolver<InboxMemberSet>,InboxMemberSetResolver<Collection<int,InboxMemberSet>>&CollectionResolver<InboxMemberSet>,InboxMemberSetResolver<LengthAwarePaginator<int,InboxMemberSet>>&PaginatorResolver<InboxMemberSet>> forInbox(string $inboxId)
- * @method static InboxMemberSetResolver<bool> isHeld(string $memberKey)
+ * @method InboxMemberSetResolver oneById(string $id)
+ * @method InboxMemberSetResolver optionalById(string $id)
+ * @method InboxMemberSetResolver manyById(string ...$ids)
+ * @method InboxMemberSetResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection forInbox(string $inboxId)
+ * @method InboxMemberSetResolver isHeld(string $memberKey)
  */
 class InboxMemberSetResolver extends ModelResolver implements TargetResolver
 {

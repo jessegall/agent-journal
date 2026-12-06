@@ -34,17 +34,17 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<AssignmentRecord>
  *
- * @method static AssignmentRecordResolver<AssignmentRecord>&RecordResolver<AssignmentRecord> oneById(string $id)
- * @method static AssignmentRecordResolver<Option<AssignmentRecord>>&OptionResolver<AssignmentRecord> optionalById(string $id)
- * @method static AssignmentRecordResolver<Collection<int,AssignmentRecord>>&CollectionResolver<AssignmentRecord> manyById(string ...$ids)
- * @method static AssignmentRecordResolver<LengthAwarePaginator<int,AssignmentRecord>>&PaginatorResolver<AssignmentRecord> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<AssignmentRecord,AssignmentRecordResolver<AssignmentRecord>&RecordResolver<AssignmentRecord>,AssignmentRecordResolver<Option<AssignmentRecord>>&OptionResolver<AssignmentRecord>,AssignmentRecordResolver<Collection<int,AssignmentRecord>>&CollectionResolver<AssignmentRecord>,AssignmentRecordResolver<LengthAwarePaginator<int,AssignmentRecord>>&PaginatorResolver<AssignmentRecord>> forRecords(string $type, list<string> $ids)
- * @method static AssignmentRecordResolver<array<string,AssigneeIdentity>> holdersFor(list<string> $ids)
- * @method static AssignmentRecordResolver<array<string,Assignment>> assignmentsFor(list<string> $ids)
- * @method static ScopedRecordSelection<AssignmentRecord,AssignmentRecordResolver<AssignmentRecord>&RecordResolver<AssignmentRecord>,AssignmentRecordResolver<Option<AssignmentRecord>>&OptionResolver<AssignmentRecord>,AssignmentRecordResolver<Collection<int,AssignmentRecord>>&CollectionResolver<AssignmentRecord>,AssignmentRecordResolver<LengthAwarePaginator<int,AssignmentRecord>>&PaginatorResolver<AssignmentRecord>> forRecord(RecordIdentity $record)
- * @method static ScopedRecordSelection<AssignmentRecord,AssignmentRecordResolver<AssignmentRecord>&RecordResolver<AssignmentRecord>,AssignmentRecordResolver<Option<AssignmentRecord>>&OptionResolver<AssignmentRecord>,AssignmentRecordResolver<Collection<int,AssignmentRecord>>&CollectionResolver<AssignmentRecord>,AssignmentRecordResolver<LengthAwarePaginator<int,AssignmentRecord>>&PaginatorResolver<AssignmentRecord>> forAnyRecordsOldest(array<string, list<string>> $idsByType, int $limit)
- * @method static AssignmentRecordResolver<list<string>> heldOrSharedRecordIds(AssigneeIdentity $holder, array<string, Builder<*>> $shared, string $type, string|null $after, int $limit)
- * @method static ScopedRecordSelection<AssignmentRecord,AssignmentRecordResolver<AssignmentRecord>&RecordResolver<AssignmentRecord>,AssignmentRecordResolver<Option<AssignmentRecord>>&OptionResolver<AssignmentRecord>,AssignmentRecordResolver<Collection<int,AssignmentRecord>>&CollectionResolver<AssignmentRecord>,AssignmentRecordResolver<LengthAwarePaginator<int,AssignmentRecord>>&PaginatorResolver<AssignmentRecord>> heldForRetirement(AssigneeIdentity $holder)
+ * @method AssignmentRecordResolver oneById(string $id)
+ * @method AssignmentRecordResolver optionalById(string $id)
+ * @method AssignmentRecordResolver manyById(string ...$ids)
+ * @method AssignmentRecordResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection forRecords(string $type, list $ids)
+ * @method AssignmentRecordResolver holdersFor(list $ids)
+ * @method AssignmentRecordResolver assignmentsFor(list $ids)
+ * @method ScopedRecordSelection forRecord(RecordIdentity $record)
+ * @method ScopedRecordSelection forAnyRecordsOldest(array $idsByType, int $limit)
+ * @method AssignmentRecordResolver heldOrSharedRecordIds(AssigneeIdentity $holder, array $shared, string $type, string|null $after, int $limit)
+ * @method ScopedRecordSelection heldForRetirement(AssigneeIdentity $holder)
  */
 class AssignmentRecordResolver extends ModelResolver implements TargetResolver
 {

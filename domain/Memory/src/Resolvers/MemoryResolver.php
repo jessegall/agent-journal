@@ -30,16 +30,16 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<Memory>
  *
- * @method static MemoryResolver<Memory>&RecordResolver<Memory> oneById(string $id)
- * @method static MemoryResolver<Option<Memory>>&OptionResolver<Memory> optionalById(string $id)
- * @method static MemoryResolver<Collection<int,Memory>>&CollectionResolver<Memory> manyById(string ...$ids)
- * @method static MemoryResolver<LengthAwarePaginator<int,Memory>>&PaginatorResolver<Memory> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<Memory,MemoryResolver<Memory>&RecordResolver<Memory>,MemoryResolver<Option<Memory>>&OptionResolver<Memory>,MemoryResolver<Collection<int,Memory>>&CollectionResolver<Memory>,MemoryResolver<LengthAwarePaginator<int,Memory>>&PaginatorResolver<Memory>> owned()
- * @method static MemoryResolver<list<string>> textsFor(ActorReference $owner)
- * @method static MemoryResolver<bool> hasAnyFor(ActorReference $owner)
- * @method static ScopedRecordSelection<Memory,MemoryResolver<Memory>&RecordResolver<Memory>,MemoryResolver<Option<Memory>>&OptionResolver<Memory>,MemoryResolver<Collection<int,Memory>>&CollectionResolver<Memory>,MemoryResolver<LengthAwarePaginator<int,Memory>>&PaginatorResolver<Memory>> ownedPage(ActorReference $owner, int $page, int $size)
- * @method static MemoryResolver<int> countOwned(ActorReference $owner)
- * @method static ScopedRecordSelection<Memory,MemoryResolver<Memory>&RecordResolver<Memory>,MemoryResolver<Option<Memory>>&OptionResolver<Memory>,MemoryResolver<Collection<int,Memory>>&CollectionResolver<Memory>,MemoryResolver<LengthAwarePaginator<int,Memory>>&PaginatorResolver<Memory>> ownedWithId(ActorReference $owner, string $id)
+ * @method MemoryResolver oneById(string $id)
+ * @method MemoryResolver optionalById(string $id)
+ * @method MemoryResolver manyById(string ...$ids)
+ * @method MemoryResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection owned()
+ * @method MemoryResolver textsFor(ActorReference $owner)
+ * @method MemoryResolver hasAnyFor(ActorReference $owner)
+ * @method ScopedRecordSelection ownedPage(ActorReference $owner, int $page, int $size)
+ * @method MemoryResolver countOwned(ActorReference $owner)
+ * @method ScopedRecordSelection ownedWithId(ActorReference $owner, string $id)
  */
 class MemoryResolver extends ModelResolver implements TargetResolver
 {

@@ -29,11 +29,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ProfileRun>
  *
- * @method static ProfileRunResolver<ProfileRun>&RecordResolver<ProfileRun> oneById(string $id)
- * @method static ProfileRunResolver<Option<ProfileRun>>&OptionResolver<ProfileRun> optionalById(string $id)
- * @method static ProfileRunResolver<Collection<int,ProfileRun>>&CollectionResolver<ProfileRun> manyById(string ...$ids)
- * @method static ProfileRunResolver<LengthAwarePaginator<int,ProfileRun>>&PaginatorResolver<ProfileRun> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<ProfileRun,ProfileRunResolver<ProfileRun>&RecordResolver<ProfileRun>,ProfileRunResolver<Option<ProfileRun>>&OptionResolver<ProfileRun>,ProfileRunResolver<Collection<int,ProfileRun>>&CollectionResolver<ProfileRun>,ProfileRunResolver<LengthAwarePaginator<int,ProfileRun>>&PaginatorResolver<ProfileRun>> withIdAndResults(string $id)
+ * @method ProfileRunResolver oneById(string $id)
+ * @method ProfileRunResolver optionalById(string $id)
+ * @method ProfileRunResolver manyById(string ...$ids)
+ * @method ProfileRunResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection withIdAndResults(string $id)
  */
 class ProfileRunResolver extends ModelResolver implements TargetResolver
 {

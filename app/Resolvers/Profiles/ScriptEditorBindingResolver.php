@@ -37,21 +37,21 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ScriptEditorBinding>
  *
- * @method static ScriptEditorBindingResolver<ScriptEditorBinding>&RecordResolver<ScriptEditorBinding> oneById(string $id)
- * @method static ScriptEditorBindingResolver<Option<ScriptEditorBinding>>&OptionResolver<ScriptEditorBinding> optionalById(string $id)
- * @method static ScriptEditorBindingResolver<Collection<int,ScriptEditorBinding>>&CollectionResolver<ScriptEditorBinding> manyById(string ...$ids)
- * @method static ScriptEditorBindingResolver<LengthAwarePaginator<int,ScriptEditorBinding>>&PaginatorResolver<ScriptEditorBinding> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<ScriptEditorBinding,ScriptEditorBindingResolver<ScriptEditorBinding>&RecordResolver<ScriptEditorBinding>,ScriptEditorBindingResolver<Option<ScriptEditorBinding>>&OptionResolver<ScriptEditorBinding>,ScriptEditorBindingResolver<Collection<int,ScriptEditorBinding>>&CollectionResolver<ScriptEditorBinding>,ScriptEditorBindingResolver<LengthAwarePaginator<int,ScriptEditorBinding>>&PaginatorResolver<ScriptEditorBinding>> forAgent(ProfileKey $profile, ActorReference $actor)
- * @method static ScopedRecordSelection<ScriptEditorBinding,ScriptEditorBindingResolver<ScriptEditorBinding>&RecordResolver<ScriptEditorBinding>,ScriptEditorBindingResolver<Option<ScriptEditorBinding>>&OptionResolver<ScriptEditorBinding>,ScriptEditorBindingResolver<Collection<int,ScriptEditorBinding>>&CollectionResolver<ScriptEditorBinding>,ScriptEditorBindingResolver<LengthAwarePaginator<int,ScriptEditorBinding>>&PaginatorResolver<ScriptEditorBinding>> currentFor(ProfileKey $profile, string $owner)
- * @method static ScopedRecordSelection<ScriptEditorBinding,ScriptEditorBindingResolver<ScriptEditorBinding>&RecordResolver<ScriptEditorBinding>,ScriptEditorBindingResolver<Option<ScriptEditorBinding>>&OptionResolver<ScriptEditorBinding>,ScriptEditorBindingResolver<Collection<int,ScriptEditorBinding>>&CollectionResolver<ScriptEditorBinding>,ScriptEditorBindingResolver<LengthAwarePaginator<int,ScriptEditorBinding>>&PaginatorResolver<ScriptEditorBinding>> currentForAgent(string $agent)
- * @method static ScopedRecordSelection<ScriptEditorBinding,ScriptEditorBindingResolver<ScriptEditorBinding>&RecordResolver<ScriptEditorBinding>,ScriptEditorBindingResolver<Option<ScriptEditorBinding>>&OptionResolver<ScriptEditorBinding>,ScriptEditorBindingResolver<Collection<int,ScriptEditorBinding>>&CollectionResolver<ScriptEditorBinding>,ScriptEditorBindingResolver<LengthAwarePaginator<int,ScriptEditorBinding>>&PaginatorResolver<ScriptEditorBinding>> forInbox(string $inbox)
- * @method static ScriptEditorBindingResolver<bool> isEditorInbox(string $inbox)
- * @method static ScriptEditorBindingResolver<bool> hasCurrentInbox(string $position, string $owner, string $inbox)
- * @method static ScriptEditorBindingResolver<list<ScriptEditorBinding>> dueBefore(CarbonImmutable $now)
- * @method static ScriptEditorBindingResolver<Builder<ScriptEditorBinding>> inboxIds()
- * @method static ScriptEditorBindingResolver<Builder<ScriptEditorBinding>> agentIds()
- * @method static ScriptEditorBindingResolver<bool> hasSaveMessageReached(ScriptEditorBinding $binding)
- * @method static ScriptEditorBindingResolver<ScriptEditorBinding> boundEditorFor(ProfileKey $profile, ActorReference $actor)
+ * @method ScriptEditorBindingResolver oneById(string $id)
+ * @method ScriptEditorBindingResolver optionalById(string $id)
+ * @method ScriptEditorBindingResolver manyById(string ...$ids)
+ * @method ScriptEditorBindingResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection forAgent(ProfileKey $profile, ActorReference $actor)
+ * @method ScopedRecordSelection currentFor(ProfileKey $profile, string $owner)
+ * @method ScopedRecordSelection currentForAgent(string $agent)
+ * @method ScopedRecordSelection forInbox(string $inbox)
+ * @method ScriptEditorBindingResolver isEditorInbox(string $inbox)
+ * @method ScriptEditorBindingResolver hasCurrentInbox(string $position, string $owner, string $inbox)
+ * @method ScriptEditorBindingResolver dueBefore(CarbonImmutable $now)
+ * @method ScriptEditorBindingResolver inboxIds()
+ * @method ScriptEditorBindingResolver agentIds()
+ * @method ScriptEditorBindingResolver hasSaveMessageReached(ScriptEditorBinding $binding)
+ * @method ScriptEditorBindingResolver boundEditorFor(ProfileKey $profile, ActorReference $actor)
  */
 class ScriptEditorBindingResolver extends ModelResolver implements TargetResolver
 {

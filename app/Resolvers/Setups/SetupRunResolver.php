@@ -8,15 +8,8 @@ use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Setups\Generated\SetupRunResolverMakers;
 use App\Setups\Models\SetupRun;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The SetupRun records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -28,13 +21,13 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<SetupRun>
  *
- * @method static SetupRunResolver<SetupRun>&RecordResolver<SetupRun> oneById(string $id)
- * @method static SetupRunResolver<Option<SetupRun>>&OptionResolver<SetupRun> optionalById(string $id)
- * @method static SetupRunResolver<Collection<int,SetupRun>>&CollectionResolver<SetupRun> manyById(string ...$ids)
- * @method static SetupRunResolver<LengthAwarePaginator<int,SetupRun>>&PaginatorResolver<SetupRun> pageById(RecordPage $page, string ...$ids)
- * @method static SetupRunResolver<SetupRun> ownedWithId(string $id)
- * @method static SetupRunResolver<list<string>> setupKeysForOwner()
- * @method static SetupRunResolver<list<string>> openRunIdsForOwner()
+ * @method SetupRunResolver oneById(string $id)
+ * @method SetupRunResolver optionalById(string $id)
+ * @method SetupRunResolver manyById(string ...$ids)
+ * @method SetupRunResolver pageById(RecordPage $page, string ...$ids)
+ * @method SetupRunResolver ownedWithId(string $id)
+ * @method SetupRunResolver setupKeysForOwner()
+ * @method SetupRunResolver openRunIdsForOwner()
  */
 class SetupRunResolver extends ModelResolver implements TargetResolver
 {

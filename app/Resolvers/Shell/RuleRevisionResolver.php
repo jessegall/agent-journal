@@ -32,13 +32,13 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<RuleRevision>
  *
- * @method static RuleRevisionResolver<RuleRevision>&RecordResolver<RuleRevision> oneById(string $id)
- * @method static RuleRevisionResolver<Option<RuleRevision>>&OptionResolver<RuleRevision> optionalById(string $id)
- * @method static RuleRevisionResolver<Collection<int,RuleRevision>>&CollectionResolver<RuleRevision> manyById(string ...$ids)
- * @method static RuleRevisionResolver<LengthAwarePaginator<int,RuleRevision>>&PaginatorResolver<RuleRevision> pageById(RecordPage $page, string ...$ids)
- * @method static RuleRevisionResolver<int> nextRevisionFor(Project $project, ShellRule $rule)
- * @method static ScopedRecordSelection<RuleRevision,RuleRevisionResolver<RuleRevision>&RecordResolver<RuleRevision>,RuleRevisionResolver<Option<RuleRevision>>&OptionResolver<RuleRevision>,RuleRevisionResolver<Collection<int,RuleRevision>>&CollectionResolver<RuleRevision>,RuleRevisionResolver<LengthAwarePaginator<int,RuleRevision>>&PaginatorResolver<RuleRevision>> forProposalRevision(string $revisionId)
- * @method static ScopedRecordSelection<RuleRevision,RuleRevisionResolver<RuleRevision>&RecordResolver<RuleRevision>,RuleRevisionResolver<Option<RuleRevision>>&OptionResolver<RuleRevision>,RuleRevisionResolver<Collection<int,RuleRevision>>&CollectionResolver<RuleRevision>,RuleRevisionResolver<LengthAwarePaginator<int,RuleRevision>>&PaginatorResolver<RuleRevision>> numberedForRule(ClassificationRule $rule, int $revision)
+ * @method RuleRevisionResolver oneById(string $id)
+ * @method RuleRevisionResolver optionalById(string $id)
+ * @method RuleRevisionResolver manyById(string ...$ids)
+ * @method RuleRevisionResolver pageById(RecordPage $page, string ...$ids)
+ * @method RuleRevisionResolver nextRevisionFor(Project $project, ShellRule $rule)
+ * @method ScopedRecordSelection forProposalRevision(string $revisionId)
+ * @method ScopedRecordSelection numberedForRule(ClassificationRule $rule, int $revision)
  */
 class RuleRevisionResolver extends ModelResolver implements TargetResolver
 {

@@ -10,15 +10,9 @@ use App\Sharing\Exceptions\SharePreviewRefused;
 use App\Sharing\Models\SharePreview;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use Exception;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
@@ -31,11 +25,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<SharePreview>
  *
- * @method static SharePreviewResolver<SharePreview>&RecordResolver<SharePreview> oneById(string $id)
- * @method static SharePreviewResolver<Option<SharePreview>>&OptionResolver<SharePreview> optionalById(string $id)
- * @method static SharePreviewResolver<Collection<int,SharePreview>>&CollectionResolver<SharePreview> manyById(string ...$ids)
- * @method static SharePreviewResolver<LengthAwarePaginator<int,SharePreview>>&PaginatorResolver<SharePreview> pageById(RecordPage $page, string ...$ids)
- * @method static SharePreviewResolver<Option<SharePreview>> openFor(string $ownerUserId, RecordIdentity $root)
+ * @method SharePreviewResolver oneById(string $id)
+ * @method SharePreviewResolver optionalById(string $id)
+ * @method SharePreviewResolver manyById(string ...$ids)
+ * @method SharePreviewResolver pageById(RecordPage $page, string ...$ids)
+ * @method SharePreviewResolver openFor(string $ownerUserId, RecordIdentity $root)
  */
 class SharePreviewResolver extends ModelResolver implements TargetResolver
 {

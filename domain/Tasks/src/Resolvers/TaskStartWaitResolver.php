@@ -30,12 +30,12 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<TaskStartWait>
  *
- * @method static TaskStartWaitResolver<TaskStartWait>&RecordResolver<TaskStartWait> oneById(string $id)
- * @method static TaskStartWaitResolver<Option<TaskStartWait>>&OptionResolver<TaskStartWait> optionalById(string $id)
- * @method static TaskStartWaitResolver<Collection<int,TaskStartWait>>&CollectionResolver<TaskStartWait> manyById(string ...$ids)
- * @method static TaskStartWaitResolver<LengthAwarePaginator<int,TaskStartWait>>&PaginatorResolver<TaskStartWait> pageById(RecordPage $page, string ...$ids)
- * @method static TaskStartWaitResolver<TaskStartWait> forAnyoneWithId(string $id)
- * @method static ScopedRecordSelection<TaskStartWait,TaskStartWaitResolver<TaskStartWait>&RecordResolver<TaskStartWait>,TaskStartWaitResolver<Option<TaskStartWait>>&OptionResolver<TaskStartWait>,TaskStartWaitResolver<Collection<int,TaskStartWait>>&CollectionResolver<TaskStartWait>,TaskStartWaitResolver<LengthAwarePaginator<int,TaskStartWait>>&PaginatorResolver<TaskStartWait>> openFor(string $taskId)
+ * @method TaskStartWaitResolver oneById(string $id)
+ * @method TaskStartWaitResolver optionalById(string $id)
+ * @method TaskStartWaitResolver manyById(string ...$ids)
+ * @method TaskStartWaitResolver pageById(RecordPage $page, string ...$ids)
+ * @method TaskStartWaitResolver forAnyoneWithId(string $id)
+ * @method ScopedRecordSelection openFor(string $taskId)
  */
 class TaskStartWaitResolver extends ModelResolver implements TargetResolver
 {

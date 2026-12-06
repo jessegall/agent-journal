@@ -33,14 +33,14 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<MessageReadEntry>
  *
- * @method static MessageReadEntryResolver<MessageReadEntry>&RecordResolver<MessageReadEntry> oneById(string $id)
- * @method static MessageReadEntryResolver<Option<MessageReadEntry>>&OptionResolver<MessageReadEntry> optionalById(string $id)
- * @method static MessageReadEntryResolver<Collection<int,MessageReadEntry>>&CollectionResolver<MessageReadEntry> manyById(string ...$ids)
- * @method static MessageReadEntryResolver<LengthAwarePaginator<int,MessageReadEntry>>&PaginatorResolver<MessageReadEntry> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<MessageReadEntry,MessageReadEntryResolver<MessageReadEntry>&RecordResolver<MessageReadEntry>,MessageReadEntryResolver<Option<MessageReadEntry>>&OptionResolver<MessageReadEntry>,MessageReadEntryResolver<Collection<int,MessageReadEntry>>&CollectionResolver<MessageReadEntry>,MessageReadEntryResolver<LengthAwarePaginator<int,MessageReadEntry>>&PaginatorResolver<MessageReadEntry>> forReader(Message $message, MessageSender&MessageReceiver $reader)
- * @method static MessageReadEntryResolver<list<string>> messageIdsReadBy(MessageParticipant $reader, list<string> $ids)
- * @method static MessageReadEntryResolver<list<string>> messageIdsReadByOthers(MessageParticipant $reader, list<string> $ids)
- * @method static ScopedRecordSelection<MessageReadEntry,MessageReadEntryResolver<MessageReadEntry>&RecordResolver<MessageReadEntry>,MessageReadEntryResolver<Option<MessageReadEntry>>&OptionResolver<MessageReadEntry>,MessageReadEntryResolver<Collection<int,MessageReadEntry>>&CollectionResolver<MessageReadEntry>,MessageReadEntryResolver<LengthAwarePaginator<int,MessageReadEntry>>&PaginatorResolver<MessageReadEntry>> forMessages(list<string> $ids)
+ * @method MessageReadEntryResolver oneById(string $id)
+ * @method MessageReadEntryResolver optionalById(string $id)
+ * @method MessageReadEntryResolver manyById(string ...$ids)
+ * @method MessageReadEntryResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection forReader(Message $message, MessageSender&MessageReceiver $reader)
+ * @method MessageReadEntryResolver messageIdsReadBy(MessageParticipant $reader, list $ids)
+ * @method MessageReadEntryResolver messageIdsReadByOthers(MessageParticipant $reader, list $ids)
+ * @method ScopedRecordSelection forMessages(list $ids)
  */
 class MessageReadEntryResolver extends ModelResolver implements TargetResolver
 {

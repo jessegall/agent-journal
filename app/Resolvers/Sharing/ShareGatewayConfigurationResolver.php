@@ -30,18 +30,18 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ShareGatewayConfiguration>
  *
- * @method static ShareGatewayConfigurationResolver<ShareGatewayConfiguration>&RecordResolver<ShareGatewayConfiguration> oneById(string $id)
- * @method static ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>>&OptionResolver<ShareGatewayConfiguration> optionalById(string $id)
- * @method static ShareGatewayConfigurationResolver<Collection<int,ShareGatewayConfiguration>>&CollectionResolver<ShareGatewayConfiguration> manyById(string ...$ids)
- * @method static ShareGatewayConfigurationResolver<LengthAwarePaginator<int,ShareGatewayConfiguration>>&PaginatorResolver<ShareGatewayConfiguration> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<ShareGatewayConfiguration,ShareGatewayConfigurationResolver<ShareGatewayConfiguration>&RecordResolver<ShareGatewayConfiguration>,ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>>&OptionResolver<ShareGatewayConfiguration>,ShareGatewayConfigurationResolver<Collection<int,ShareGatewayConfiguration>>&CollectionResolver<ShareGatewayConfiguration>,ShareGatewayConfigurationResolver<LengthAwarePaginator<int,ShareGatewayConfiguration>>&PaginatorResolver<ShareGatewayConfiguration>> enabledWithId(string $configurationId)
- * @method static ScopedRecordSelection<ShareGatewayConfiguration,ShareGatewayConfigurationResolver<ShareGatewayConfiguration>&RecordResolver<ShareGatewayConfiguration>,ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>>&OptionResolver<ShareGatewayConfiguration>,ShareGatewayConfigurationResolver<Collection<int,ShareGatewayConfiguration>>&CollectionResolver<ShareGatewayConfiguration>,ShareGatewayConfigurationResolver<LengthAwarePaginator<int,ShareGatewayConfiguration>>&PaginatorResolver<ShareGatewayConfiguration>> defaultsOtherThan(string $configurationId)
- * @method static ScopedRecordSelection<ShareGatewayConfiguration,ShareGatewayConfigurationResolver<ShareGatewayConfiguration>&RecordResolver<ShareGatewayConfiguration>,ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>>&OptionResolver<ShareGatewayConfiguration>,ShareGatewayConfigurationResolver<Collection<int,ShareGatewayConfiguration>>&CollectionResolver<ShareGatewayConfiguration>,ShareGatewayConfigurationResolver<LengthAwarePaginator<int,ShareGatewayConfiguration>>&PaginatorResolver<ShareGatewayConfiguration>> allById(list<string> $ids)
- * @method static ScopedRecordSelection<ShareGatewayConfiguration,ShareGatewayConfigurationResolver<ShareGatewayConfiguration>&RecordResolver<ShareGatewayConfiguration>,ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>>&OptionResolver<ShareGatewayConfiguration>,ShareGatewayConfigurationResolver<Collection<int,ShareGatewayConfiguration>>&CollectionResolver<ShareGatewayConfiguration>,ShareGatewayConfigurationResolver<LengthAwarePaginator<int,ShareGatewayConfiguration>>&PaginatorResolver<ShareGatewayConfiguration>> usableDefault()
- * @method static ShareGatewayConfigurationResolver<list<ShareGatewayConfiguration>> allRevisions()
- * @method static ShareGatewayConfigurationResolver<array<string,string>> gatewayKeysFor(list<string> $ids)
- * @method static ShareGatewayConfigurationResolver<int> nextVersionFor(string $gatewayKey)
- * @method static ShareGatewayConfigurationResolver<string> gatewayKeyFor(string $configurationId)
+ * @method ShareGatewayConfigurationResolver oneById(string $id)
+ * @method ShareGatewayConfigurationResolver optionalById(string $id)
+ * @method ShareGatewayConfigurationResolver manyById(string ...$ids)
+ * @method ShareGatewayConfigurationResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection enabledWithId(string $configurationId)
+ * @method ScopedRecordSelection defaultsOtherThan(string $configurationId)
+ * @method ScopedRecordSelection allById(list $ids)
+ * @method ScopedRecordSelection usableDefault()
+ * @method ShareGatewayConfigurationResolver allRevisions()
+ * @method ShareGatewayConfigurationResolver gatewayKeysFor(list $ids)
+ * @method ShareGatewayConfigurationResolver nextVersionFor(string $gatewayKey)
+ * @method ShareGatewayConfigurationResolver gatewayKeyFor(string $configurationId)
  */
 class ShareGatewayConfigurationResolver extends ModelResolver implements TargetResolver
 {

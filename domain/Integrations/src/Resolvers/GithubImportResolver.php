@@ -30,16 +30,16 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<GithubImport>
  *
- * @method static GithubImportResolver<GithubImport>&RecordResolver<GithubImport> oneById(string $id)
- * @method static GithubImportResolver<Option<GithubImport>>&OptionResolver<GithubImport> optionalById(string $id)
- * @method static GithubImportResolver<Collection<int,GithubImport>>&CollectionResolver<GithubImport> manyById(string ...$ids)
- * @method static GithubImportResolver<LengthAwarePaginator<int,GithubImport>>&PaginatorResolver<GithubImport> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<GithubImport,GithubImportResolver<GithubImport>&RecordResolver<GithubImport>,GithubImportResolver<Option<GithubImport>>&OptionResolver<GithubImport>,GithubImportResolver<Collection<int,GithubImport>>&CollectionResolver<GithubImport>,GithubImportResolver<LengthAwarePaginator<int,GithubImport>>&PaginatorResolver<GithubImport>> latestFor(ActorReference $owner)
- * @method static ScopedRecordSelection<GithubImport,GithubImportResolver<GithubImport>&RecordResolver<GithubImport>,GithubImportResolver<Option<GithubImport>>&OptionResolver<GithubImport>,GithubImportResolver<Collection<int,GithubImport>>&CollectionResolver<GithubImport>,GithubImportResolver<LengthAwarePaginator<int,GithubImport>>&PaginatorResolver<GithubImport>> latestForRepository(ActorReference $owner, string $repositoryId)
- * @method static ScopedRecordSelection<GithubImport,GithubImportResolver<GithubImport>&RecordResolver<GithubImport>,GithubImportResolver<Option<GithubImport>>&OptionResolver<GithubImport>,GithubImportResolver<Collection<int,GithubImport>>&CollectionResolver<GithubImport>,GithubImportResolver<LengthAwarePaginator<int,GithubImport>>&PaginatorResolver<GithubImport>> forAnyoneWithId(string $importId)
- * @method static ScopedRecordSelection<GithubImport,GithubImportResolver<GithubImport>&RecordResolver<GithubImport>,GithubImportResolver<Option<GithubImport>>&OptionResolver<GithubImport>,GithubImportResolver<Collection<int,GithubImport>>&CollectionResolver<GithubImport>,GithubImportResolver<LengthAwarePaginator<int,GithubImport>>&PaginatorResolver<GithubImport>> cloningByDigest(string $credentialDigest)
- * @method static GithubImportResolver<list<string>> reservedExports(ActorReference $owner, list<string> $ids)
- * @method static GithubImportResolver<GithubImport> ownedByWithId(ActorReference $owner, string $importId)
+ * @method GithubImportResolver oneById(string $id)
+ * @method GithubImportResolver optionalById(string $id)
+ * @method GithubImportResolver manyById(string ...$ids)
+ * @method GithubImportResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection latestFor(ActorReference $owner)
+ * @method ScopedRecordSelection latestForRepository(ActorReference $owner, string $repositoryId)
+ * @method ScopedRecordSelection forAnyoneWithId(string $importId)
+ * @method ScopedRecordSelection cloningByDigest(string $credentialDigest)
+ * @method GithubImportResolver reservedExports(ActorReference $owner, list $ids)
+ * @method GithubImportResolver ownedByWithId(ActorReference $owner, string $importId)
  */
 class GithubImportResolver extends ModelResolver implements TargetResolver
 {

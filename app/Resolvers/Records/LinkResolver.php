@@ -30,16 +30,16 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<Link>
  *
- * @method static LinkResolver<Link>&RecordResolver<Link> oneById(string $id)
- * @method static LinkResolver<Option<Link>>&OptionResolver<Link> optionalById(string $id)
- * @method static LinkResolver<Collection<int,Link>>&CollectionResolver<Link> manyById(string ...$ids)
- * @method static LinkResolver<LengthAwarePaginator<int,Link>>&PaginatorResolver<Link> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<Link,LinkResolver<Link>&RecordResolver<Link>,LinkResolver<Option<Link>>&OptionResolver<Link>,LinkResolver<Collection<int,Link>>&CollectionResolver<Link>,LinkResolver<LengthAwarePaginator<int,Link>>&PaginatorResolver<Link>> between(Model $source, Model $target)
- * @method static ScopedRecordSelection<Link,LinkResolver<Link>&RecordResolver<Link>,LinkResolver<Option<Link>>&OptionResolver<Link>,LinkResolver<Collection<int,Link>>&CollectionResolver<Link>,LinkResolver<LengthAwarePaginator<int,Link>>&PaginatorResolver<Link>> touchingKey(Model $source, string $targetType, string $targetId)
- * @method static ScopedRecordSelection<Link,LinkResolver<Link>&RecordResolver<Link>,LinkResolver<Option<Link>>&OptionResolver<Link>,LinkResolver<Collection<int,Link>>&CollectionResolver<Link>,LinkResolver<LengthAwarePaginator<int,Link>>&PaginatorResolver<Link>> touching(Model $record, int $limit)
- * @method static ScopedRecordSelection<Link,LinkResolver<Link>&RecordResolver<Link>,LinkResolver<Option<Link>>&OptionResolver<Link>,LinkResolver<Collection<int,Link>>&CollectionResolver<Link>,LinkResolver<LengthAwarePaginator<int,Link>>&PaginatorResolver<Link>> fromRecordToType(Model $record, string $type)
- * @method static ScopedRecordSelection<Link,LinkResolver<Link>&RecordResolver<Link>,LinkResolver<Option<Link>>&OptionResolver<Link>,LinkResolver<Collection<int,Link>>&CollectionResolver<Link>,LinkResolver<LengthAwarePaginator<int,Link>>&PaginatorResolver<Link>> touchingKeyOldest(string $type, string $id, int $limit)
- * @method static ScopedRecordSelection<Link,LinkResolver<Link>&RecordResolver<Link>,LinkResolver<Option<Link>>&OptionResolver<Link>,LinkResolver<Collection<int,Link>>&CollectionResolver<Link>,LinkResolver<LengthAwarePaginator<int,Link>>&PaginatorResolver<Link>> touchingAll(Model $record)
+ * @method LinkResolver oneById(string $id)
+ * @method LinkResolver optionalById(string $id)
+ * @method LinkResolver manyById(string ...$ids)
+ * @method LinkResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection between(Model $source, Model $target)
+ * @method ScopedRecordSelection touchingKey(Model $source, string $targetType, string $targetId)
+ * @method ScopedRecordSelection touching(Model $record, int $limit)
+ * @method ScopedRecordSelection fromRecordToType(Model $record, string $type)
+ * @method ScopedRecordSelection touchingKeyOldest(string $type, string $id, int $limit)
+ * @method ScopedRecordSelection touchingAll(Model $record)
  */
 class LinkResolver extends ModelResolver implements TargetResolver
 {

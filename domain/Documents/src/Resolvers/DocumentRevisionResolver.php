@@ -6,17 +6,10 @@ namespace Domain\Documents\Resolvers;
 
 use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Resolvers\Generated\DocumentRevisionResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The DocumentRevision records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -28,12 +21,12 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<DocumentRevision>
  *
- * @method static DocumentRevisionResolver<DocumentRevision>&RecordResolver<DocumentRevision> oneById(string $id)
- * @method static DocumentRevisionResolver<Option<DocumentRevision>>&OptionResolver<DocumentRevision> optionalById(string $id)
- * @method static DocumentRevisionResolver<Collection<int,DocumentRevision>>&CollectionResolver<DocumentRevision> manyById(string ...$ids)
- * @method static DocumentRevisionResolver<LengthAwarePaginator<int,DocumentRevision>>&PaginatorResolver<DocumentRevision> pageById(RecordPage $page, string ...$ids)
- * @method static DocumentRevisionResolver<int> bodyBytesFor(string $id)
- * @method static DocumentRevisionResolver<string> bodyFor(string $id)
+ * @method DocumentRevisionResolver oneById(string $id)
+ * @method DocumentRevisionResolver optionalById(string $id)
+ * @method DocumentRevisionResolver manyById(string ...$ids)
+ * @method DocumentRevisionResolver pageById(RecordPage $page, string ...$ids)
+ * @method DocumentRevisionResolver bodyBytesFor(string $id)
+ * @method DocumentRevisionResolver bodyFor(string $id)
  */
 class DocumentRevisionResolver extends ModelResolver implements TargetResolver
 {

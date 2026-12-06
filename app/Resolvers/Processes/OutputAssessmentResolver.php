@@ -30,11 +30,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<OutputAssessment>
  *
- * @method static OutputAssessmentResolver<OutputAssessment>&RecordResolver<OutputAssessment> oneById(string $id)
- * @method static OutputAssessmentResolver<Option<OutputAssessment>>&OptionResolver<OutputAssessment> optionalById(string $id)
- * @method static OutputAssessmentResolver<Collection<int,OutputAssessment>>&CollectionResolver<OutputAssessment> manyById(string ...$ids)
- * @method static OutputAssessmentResolver<LengthAwarePaginator<int,OutputAssessment>>&PaginatorResolver<OutputAssessment> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<OutputAssessment,OutputAssessmentResolver<OutputAssessment>&RecordResolver<OutputAssessment>,OutputAssessmentResolver<Option<OutputAssessment>>&OptionResolver<OutputAssessment>,OutputAssessmentResolver<Collection<int,OutputAssessment>>&CollectionResolver<OutputAssessment>,OutputAssessmentResolver<LengthAwarePaginator<int,OutputAssessment>>&PaginatorResolver<OutputAssessment>> latestFor(SegmentRun $segment)
+ * @method OutputAssessmentResolver oneById(string $id)
+ * @method OutputAssessmentResolver optionalById(string $id)
+ * @method OutputAssessmentResolver manyById(string ...$ids)
+ * @method OutputAssessmentResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection latestFor(SegmentRun $segment)
  */
 class OutputAssessmentResolver extends ModelResolver implements TargetResolver
 {

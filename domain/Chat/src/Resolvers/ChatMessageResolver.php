@@ -33,22 +33,22 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ChatMessage>
  *
- * @method static ChatMessageResolver<ChatMessage>&RecordResolver<ChatMessage> oneById(string $id)
- * @method static ChatMessageResolver<Option<ChatMessage>>&OptionResolver<ChatMessage> optionalById(string $id)
- * @method static ChatMessageResolver<Collection<int,ChatMessage>>&CollectionResolver<ChatMessage> manyById(string ...$ids)
- * @method static ChatMessageResolver<LengthAwarePaginator<int,ChatMessage>>&PaginatorResolver<ChatMessage> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<ChatMessage,ChatMessageResolver<ChatMessage>&RecordResolver<ChatMessage>,ChatMessageResolver<Option<ChatMessage>>&OptionResolver<ChatMessage>,ChatMessageResolver<Collection<int,ChatMessage>>&CollectionResolver<ChatMessage>,ChatMessageResolver<LengthAwarePaginator<int,ChatMessage>>&PaginatorResolver<ChatMessage>> forSource(AuthoredModel $source)
- * @method static ScopedRecordSelection<ChatMessage,ChatMessageResolver<ChatMessage>&RecordResolver<ChatMessage>,ChatMessageResolver<Option<ChatMessage>>&OptionResolver<ChatMessage>,ChatMessageResolver<Collection<int,ChatMessage>>&CollectionResolver<ChatMessage>,ChatMessageResolver<LengthAwarePaginator<int,ChatMessage>>&PaginatorResolver<ChatMessage>> forSourceKey(string $sourceType, string $sourceId)
- * @method static ScopedRecordSelection<ChatMessage,ChatMessageResolver<ChatMessage>&RecordResolver<ChatMessage>,ChatMessageResolver<Option<ChatMessage>>&OptionResolver<ChatMessage>,ChatMessageResolver<Collection<int,ChatMessage>>&CollectionResolver<ChatMessage>,ChatMessageResolver<LengthAwarePaginator<int,ChatMessage>>&PaginatorResolver<ChatMessage>> forMessage(string $messageId)
- * @method static ScopedRecordSelection<ChatMessage,ChatMessageResolver<ChatMessage>&RecordResolver<ChatMessage>,ChatMessageResolver<Option<ChatMessage>>&OptionResolver<ChatMessage>,ChatMessageResolver<Collection<int,ChatMessage>>&CollectionResolver<ChatMessage>,ChatMessageResolver<LengthAwarePaginator<int,ChatMessage>>&PaginatorResolver<ChatMessage>> forQuestion(string $questionId)
- * @method static ScopedRecordSelection<ChatMessage,ChatMessageResolver<ChatMessage>&RecordResolver<ChatMessage>,ChatMessageResolver<Option<ChatMessage>>&OptionResolver<ChatMessage>,ChatMessageResolver<Collection<int,ChatMessage>>&CollectionResolver<ChatMessage>,ChatMessageResolver<LengthAwarePaginator<int,ChatMessage>>&PaginatorResolver<ChatMessage>> newestInInbox(string $inboxId)
- * @method static ChatMessageResolver<bool> isInInbox(string $inboxId, string $entryId)
- * @method static ScopedRecordSelection<ChatMessage,ChatMessageResolver<ChatMessage>&RecordResolver<ChatMessage>,ChatMessageResolver<Option<ChatMessage>>&OptionResolver<ChatMessage>,ChatMessageResolver<Collection<int,ChatMessage>>&CollectionResolver<ChatMessage>,ChatMessageResolver<LengthAwarePaginator<int,ChatMessage>>&PaginatorResolver<ChatMessage>> inInboxWithId(string $inboxId, string $entryId)
- * @method static ScopedRecordSelection<ChatMessage,ChatMessageResolver<ChatMessage>&RecordResolver<ChatMessage>,ChatMessageResolver<Option<ChatMessage>>&OptionResolver<ChatMessage>,ChatMessageResolver<Collection<int,ChatMessage>>&CollectionResolver<ChatMessage>,ChatMessageResolver<LengthAwarePaginator<int,ChatMessage>>&PaginatorResolver<ChatMessage>> inInboxWithIdAndSource(string $inboxId, string $entryId)
- * @method static ScopedRecordSelection<ChatMessage,ChatMessageResolver<ChatMessage>&RecordResolver<ChatMessage>,ChatMessageResolver<Option<ChatMessage>>&OptionResolver<ChatMessage>,ChatMessageResolver<Collection<int,ChatMessage>>&CollectionResolver<ChatMessage>,ChatMessageResolver<LengthAwarePaginator<int,ChatMessage>>&PaginatorResolver<ChatMessage>> pageAfterWithSource(ChatMessage $cursor, int $limit)
- * @method static ScopedRecordSelection<ChatMessage,ChatMessageResolver<ChatMessage>&RecordResolver<ChatMessage>,ChatMessageResolver<Option<ChatMessage>>&OptionResolver<ChatMessage>,ChatMessageResolver<Collection<int,ChatMessage>>&CollectionResolver<ChatMessage>,ChatMessageResolver<LengthAwarePaginator<int,ChatMessage>>&PaginatorResolver<ChatMessage>> pageBeforeWithSource(string $inboxId, ChatMessage|null $cursor, int $limit)
- * @method static ScopedRecordSelection<ChatMessage,ChatMessageResolver<ChatMessage>&RecordResolver<ChatMessage>,ChatMessageResolver<Option<ChatMessage>>&OptionResolver<ChatMessage>,ChatMessageResolver<Collection<int,ChatMessage>>&CollectionResolver<ChatMessage>,ChatMessageResolver<LengthAwarePaginator<int,ChatMessage>>&PaginatorResolver<ChatMessage>> entriesOrMessagesIn(string $inboxId, list<string> $entryIds, list<string> $messageIds)
- * @method static ChatMessageResolver<list<string>> newestQuestionSourceIds(list<string> $inboxIds, int $limit)
+ * @method ChatMessageResolver oneById(string $id)
+ * @method ChatMessageResolver optionalById(string $id)
+ * @method ChatMessageResolver manyById(string ...$ids)
+ * @method ChatMessageResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection forSource(AuthoredModel $source)
+ * @method ScopedRecordSelection forSourceKey(string $sourceType, string $sourceId)
+ * @method ScopedRecordSelection forMessage(string $messageId)
+ * @method ScopedRecordSelection forQuestion(string $questionId)
+ * @method ScopedRecordSelection newestInInbox(string $inboxId)
+ * @method ChatMessageResolver isInInbox(string $inboxId, string $entryId)
+ * @method ScopedRecordSelection inInboxWithId(string $inboxId, string $entryId)
+ * @method ScopedRecordSelection inInboxWithIdAndSource(string $inboxId, string $entryId)
+ * @method ScopedRecordSelection pageAfterWithSource(ChatMessage $cursor, int $limit)
+ * @method ScopedRecordSelection pageBeforeWithSource(string $inboxId, ChatMessage|null $cursor, int $limit)
+ * @method ScopedRecordSelection entriesOrMessagesIn(string $inboxId, list $entryIds, list $messageIds)
+ * @method ChatMessageResolver newestQuestionSourceIds(list $inboxIds, int $limit)
  */
 class ChatMessageResolver extends ModelResolver implements TargetResolver
 {

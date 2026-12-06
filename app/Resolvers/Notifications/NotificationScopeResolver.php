@@ -32,14 +32,14 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<NotificationScope>
  *
- * @method static NotificationScopeResolver<NotificationScope>&RecordResolver<NotificationScope> oneById(string $id)
- * @method static NotificationScopeResolver<Option<NotificationScope>>&OptionResolver<NotificationScope> optionalById(string $id)
- * @method static NotificationScopeResolver<Collection<int,NotificationScope>>&CollectionResolver<NotificationScope> manyById(string ...$ids)
- * @method static NotificationScopeResolver<LengthAwarePaginator<int,NotificationScope>>&PaginatorResolver<NotificationScope> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<NotificationScope,NotificationScopeResolver<NotificationScope>&RecordResolver<NotificationScope>,NotificationScopeResolver<Option<NotificationScope>>&OptionResolver<NotificationScope>,NotificationScopeResolver<Collection<int,NotificationScope>>&CollectionResolver<NotificationScope>,NotificationScopeResolver<LengthAwarePaginator<int,NotificationScope>>&PaginatorResolver<NotificationScope>> for(string $key, ActorReference $recipient)
- * @method static NotificationScopeResolver<Option<string>> userFor(string $id)
- * @method static NotificationScopeResolver<list<string>> pendingMarkAllIds()
- * @method static NotificationScopeResolver<NotificationScope> forRecipient(string $key, ActorReference $recipient)
+ * @method NotificationScopeResolver oneById(string $id)
+ * @method NotificationScopeResolver optionalById(string $id)
+ * @method NotificationScopeResolver manyById(string ...$ids)
+ * @method NotificationScopeResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection for(string $key, ActorReference $recipient)
+ * @method NotificationScopeResolver userFor(string $id)
+ * @method NotificationScopeResolver pendingMarkAllIds()
+ * @method NotificationScopeResolver forRecipient(string $key, ActorReference $recipient)
  */
 class NotificationScopeResolver extends ModelResolver implements TargetResolver
 {

@@ -31,18 +31,18 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<Comment>
  *
- * @method static CommentResolver<Comment>&RecordResolver<Comment> oneById(string $id)
- * @method static CommentResolver<Option<Comment>>&OptionResolver<Comment> optionalById(string $id)
- * @method static CommentResolver<Collection<int,Comment>>&CollectionResolver<Comment> manyById(string ...$ids)
- * @method static CommentResolver<LengthAwarePaginator<int,Comment>>&PaginatorResolver<Comment> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<Comment,CommentResolver<Comment>&RecordResolver<Comment>,CommentResolver<Option<Comment>>&OptionResolver<Comment>,CommentResolver<Collection<int,Comment>>&CollectionResolver<Comment>,CommentResolver<LengthAwarePaginator<int,Comment>>&PaginatorResolver<Comment>> submittedAs(ActorReference $actor, string $submissionKey)
- * @method static ScopedRecordSelection<Comment,CommentResolver<Comment>&RecordResolver<Comment>,CommentResolver<Option<Comment>>&OptionResolver<Comment>,CommentResolver<Collection<int,Comment>>&CollectionResolver<Comment>,CommentResolver<LengthAwarePaginator<int,Comment>>&PaginatorResolver<Comment>> onTarget(string $type, string $id, int $limit)
- * @method static ScopedRecordSelection<Comment,CommentResolver<Comment>&RecordResolver<Comment>,CommentResolver<Option<Comment>>&OptionResolver<Comment>,CommentResolver<Collection<int,Comment>>&CollectionResolver<Comment>,CommentResolver<LengthAwarePaginator<int,Comment>>&PaginatorResolver<Comment>> onTargetAfter(string $type, string $id, string $afterId, int $limit)
- * @method static ScopedRecordSelection<Comment,CommentResolver<Comment>&RecordResolver<Comment>,CommentResolver<Option<Comment>>&OptionResolver<Comment>,CommentResolver<Collection<int,Comment>>&CollectionResolver<Comment>,CommentResolver<LengthAwarePaginator<int,Comment>>&PaginatorResolver<Comment>> onTargetWithId(string $type, string $id, string $commentId)
- * @method static ScopedRecordSelection<Comment,CommentResolver<Comment>&RecordResolver<Comment>,CommentResolver<Option<Comment>>&OptionResolver<Comment>,CommentResolver<Collection<int,Comment>>&CollectionResolver<Comment>,CommentResolver<LengthAwarePaginator<int,Comment>>&PaginatorResolver<Comment>> publicExcerpts(string $type, string $id, int $characters, int $limit)
- * @method static ScopedRecordSelection<Comment,CommentResolver<Comment>&RecordResolver<Comment>,CommentResolver<Option<Comment>>&OptionResolver<Comment>,CommentResolver<Collection<int,Comment>>&CollectionResolver<Comment>,CommentResolver<LengthAwarePaginator<int,Comment>>&PaginatorResolver<Comment>> publicExcerptsAfter(string $type, string $id, CarbonImmutable $writtenAt, string $afterId, int $characters, int $limit)
- * @method static ScopedRecordSelection<Comment,CommentResolver<Comment>&RecordResolver<Comment>,CommentResolver<Option<Comment>>&OptionResolver<Comment>,CommentResolver<Collection<int,Comment>>&CollectionResolver<Comment>,CommentResolver<LengthAwarePaginator<int,Comment>>&PaginatorResolver<Comment>> amongWithTargets(list<string> $ids)
- * @method static ScopedRecordSelection<Comment,CommentResolver<Comment>&RecordResolver<Comment>,CommentResolver<Option<Comment>>&OptionResolver<Comment>,CommentResolver<Collection<int,Comment>>&CollectionResolver<Comment>,CommentResolver<LengthAwarePaginator<int,Comment>>&PaginatorResolver<Comment>> amongWithAnchors(list<string> $ids)
+ * @method CommentResolver oneById(string $id)
+ * @method CommentResolver optionalById(string $id)
+ * @method CommentResolver manyById(string ...$ids)
+ * @method CommentResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection submittedAs(ActorReference $actor, string $submissionKey)
+ * @method ScopedRecordSelection onTarget(string $type, string $id, int $limit)
+ * @method ScopedRecordSelection onTargetAfter(string $type, string $id, string $afterId, int $limit)
+ * @method ScopedRecordSelection onTargetWithId(string $type, string $id, string $commentId)
+ * @method ScopedRecordSelection publicExcerpts(string $type, string $id, int $characters, int $limit)
+ * @method ScopedRecordSelection publicExcerptsAfter(string $type, string $id, CarbonImmutable $writtenAt, string $afterId, int $characters, int $limit)
+ * @method ScopedRecordSelection amongWithTargets(list $ids)
+ * @method ScopedRecordSelection amongWithAnchors(list $ids)
  */
 class CommentResolver extends ModelResolver implements TargetResolver
 {

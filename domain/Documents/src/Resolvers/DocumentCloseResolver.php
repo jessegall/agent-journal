@@ -29,12 +29,12 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<DocumentClose>
  *
- * @method static DocumentCloseResolver<DocumentClose>&RecordResolver<DocumentClose> oneById(string $id)
- * @method static DocumentCloseResolver<Option<DocumentClose>>&OptionResolver<DocumentClose> optionalById(string $id)
- * @method static DocumentCloseResolver<Collection<int,DocumentClose>>&CollectionResolver<DocumentClose> manyById(string ...$ids)
- * @method static DocumentCloseResolver<LengthAwarePaginator<int,DocumentClose>>&PaginatorResolver<DocumentClose> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<DocumentClose,DocumentCloseResolver<DocumentClose>&RecordResolver<DocumentClose>,DocumentCloseResolver<Option<DocumentClose>>&OptionResolver<DocumentClose>,DocumentCloseResolver<Collection<int,DocumentClose>>&CollectionResolver<DocumentClose>,DocumentCloseResolver<LengthAwarePaginator<int,DocumentClose>>&PaginatorResolver<DocumentClose>> lastClosedFirstFor(string $documentId)
- * @method static ScopedRecordSelection<DocumentClose,DocumentCloseResolver<DocumentClose>&RecordResolver<DocumentClose>,DocumentCloseResolver<Option<DocumentClose>>&OptionResolver<DocumentClose>,DocumentCloseResolver<Collection<int,DocumentClose>>&CollectionResolver<DocumentClose>,DocumentCloseResolver<LengthAwarePaginator<int,DocumentClose>>&PaginatorResolver<DocumentClose>> withToken(string $documentId, string $token)
+ * @method DocumentCloseResolver oneById(string $id)
+ * @method DocumentCloseResolver optionalById(string $id)
+ * @method DocumentCloseResolver manyById(string ...$ids)
+ * @method DocumentCloseResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection lastClosedFirstFor(string $documentId)
+ * @method ScopedRecordSelection withToken(string $documentId, string $token)
  */
 class DocumentCloseResolver extends ModelResolver implements TargetResolver
 {

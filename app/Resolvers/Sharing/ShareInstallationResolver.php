@@ -8,15 +8,8 @@ use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Sharing\Generated\ShareInstallationResolverMakers;
 use App\Sharing\Models\ShareInstallation;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The ShareInstallation records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -28,11 +21,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ShareInstallation>
  *
- * @method static ShareInstallationResolver<ShareInstallation>&RecordResolver<ShareInstallation> oneById(string $id)
- * @method static ShareInstallationResolver<Option<ShareInstallation>>&OptionResolver<ShareInstallation> optionalById(string $id)
- * @method static ShareInstallationResolver<Collection<int,ShareInstallation>>&CollectionResolver<ShareInstallation> manyById(string ...$ids)
- * @method static ShareInstallationResolver<LengthAwarePaginator<int,ShareInstallation>>&PaginatorResolver<ShareInstallation> pageById(RecordPage $page, string ...$ids)
- * @method static ShareInstallationResolver<bool> hasLiveRun()
+ * @method ShareInstallationResolver oneById(string $id)
+ * @method ShareInstallationResolver optionalById(string $id)
+ * @method ShareInstallationResolver manyById(string ...$ids)
+ * @method ShareInstallationResolver pageById(RecordPage $page, string ...$ids)
+ * @method ShareInstallationResolver hasLiveRun()
  */
 class ShareInstallationResolver extends ModelResolver implements TargetResolver
 {

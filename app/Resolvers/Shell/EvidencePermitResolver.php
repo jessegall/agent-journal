@@ -30,12 +30,12 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<EvidencePermit>
  *
- * @method static EvidencePermitResolver<EvidencePermit>&RecordResolver<EvidencePermit> oneById(string $id)
- * @method static EvidencePermitResolver<Option<EvidencePermit>>&OptionResolver<EvidencePermit> optionalById(string $id)
- * @method static EvidencePermitResolver<Collection<int,EvidencePermit>>&CollectionResolver<EvidencePermit> manyById(string ...$ids)
- * @method static EvidencePermitResolver<LengthAwarePaginator<int,EvidencePermit>>&PaginatorResolver<EvidencePermit> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<EvidencePermit,EvidencePermitResolver<EvidencePermit>&RecordResolver<EvidencePermit>,EvidencePermitResolver<Option<EvidencePermit>>&OptionResolver<EvidencePermit>,EvidencePermitResolver<Collection<int,EvidencePermit>>&CollectionResolver<EvidencePermit>,EvidencePermitResolver<LengthAwarePaginator<int,EvidencePermit>>&PaginatorResolver<EvidencePermit>> forRequestWithId(string $permitId, string $requestId)
- * @method static ScopedRecordSelection<EvidencePermit,EvidencePermitResolver<EvidencePermit>&RecordResolver<EvidencePermit>,EvidencePermitResolver<Option<EvidencePermit>>&OptionResolver<EvidencePermit>,EvidencePermitResolver<Collection<int,EvidencePermit>>&CollectionResolver<EvidencePermit>,EvidencePermitResolver<LengthAwarePaginator<int,EvidencePermit>>&PaginatorResolver<EvidencePermit>> newestConsumedSampling(ShellRequest $request)
+ * @method EvidencePermitResolver oneById(string $id)
+ * @method EvidencePermitResolver optionalById(string $id)
+ * @method EvidencePermitResolver manyById(string ...$ids)
+ * @method EvidencePermitResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection forRequestWithId(string $permitId, string $requestId)
+ * @method ScopedRecordSelection newestConsumedSampling(ShellRequest $request)
  */
 class EvidencePermitResolver extends ModelResolver implements TargetResolver
 {

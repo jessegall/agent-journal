@@ -29,16 +29,16 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ProjectFolder>
  *
- * @method static ProjectFolderResolver<ProjectFolder>&RecordResolver<ProjectFolder> oneById(string $id)
- * @method static ProjectFolderResolver<Option<ProjectFolder>>&OptionResolver<ProjectFolder> optionalById(string $id)
- * @method static ProjectFolderResolver<Collection<int,ProjectFolder>>&CollectionResolver<ProjectFolder> manyById(string ...$ids)
- * @method static ProjectFolderResolver<LengthAwarePaginator<int,ProjectFolder>>&PaginatorResolver<ProjectFolder> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<ProjectFolder,ProjectFolderResolver<ProjectFolder>&RecordResolver<ProjectFolder>,ProjectFolderResolver<Option<ProjectFolder>>&OptionResolver<ProjectFolder>,ProjectFolderResolver<Collection<int,ProjectFolder>>&CollectionResolver<ProjectFolder>,ProjectFolderResolver<LengthAwarePaginator<int,ProjectFolder>>&PaginatorResolver<ProjectFolder>> forProject(string $projectId)
- * @method static ScopedRecordSelection<ProjectFolder,ProjectFolderResolver<ProjectFolder>&RecordResolver<ProjectFolder>,ProjectFolderResolver<Option<ProjectFolder>>&OptionResolver<ProjectFolder>,ProjectFolderResolver<Collection<int,ProjectFolder>>&CollectionResolver<ProjectFolder>,ProjectFolderResolver<LengthAwarePaginator<int,ProjectFolder>>&PaginatorResolver<ProjectFolder>> forExport(string $export)
- * @method static ScopedRecordSelection<ProjectFolder,ProjectFolderResolver<ProjectFolder>&RecordResolver<ProjectFolder>,ProjectFolderResolver<Option<ProjectFolder>>&OptionResolver<ProjectFolder>,ProjectFolderResolver<Collection<int,ProjectFolder>>&CollectionResolver<ProjectFolder>,ProjectFolderResolver<LengthAwarePaginator<int,ProjectFolder>>&PaginatorResolver<ProjectFolder>> readyForProject(string $projectId)
- * @method static ProjectFolderResolver<array<string,ProjectFolder>> forExports(list<string> $exports)
- * @method static ProjectFolderResolver<bool> hasWorktreesIn(string $projectId)
- * @method static ProjectFolderResolver<array<string,ProjectFolder>> readyForProjects(list<string> $ids)
+ * @method ProjectFolderResolver oneById(string $id)
+ * @method ProjectFolderResolver optionalById(string $id)
+ * @method ProjectFolderResolver manyById(string ...$ids)
+ * @method ProjectFolderResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection forProject(string $projectId)
+ * @method ScopedRecordSelection forExport(string $export)
+ * @method ScopedRecordSelection readyForProject(string $projectId)
+ * @method ProjectFolderResolver forExports(list $exports)
+ * @method ProjectFolderResolver hasWorktreesIn(string $projectId)
+ * @method ProjectFolderResolver readyForProjects(list $ids)
  */
 class ProjectFolderResolver extends ModelResolver implements TargetResolver
 {

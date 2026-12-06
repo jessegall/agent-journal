@@ -11,15 +11,9 @@ use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Agents\Generated\AgentToolCallResolverMakers;
 use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The AgentToolCall records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -31,13 +25,13 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<AgentToolCall>
  *
- * @method static AgentToolCallResolver<AgentToolCall>&RecordResolver<AgentToolCall> oneById(string $id)
- * @method static AgentToolCallResolver<Option<AgentToolCall>>&OptionResolver<AgentToolCall> optionalById(string $id)
- * @method static AgentToolCallResolver<Collection<int,AgentToolCall>>&CollectionResolver<AgentToolCall> manyById(string ...$ids)
- * @method static AgentToolCallResolver<LengthAwarePaginator<int,AgentToolCall>>&PaginatorResolver<AgentToolCall> pageById(RecordPage $page, string ...$ids)
- * @method static AgentToolCallResolver<Collection<int,AgentToolCall>> newestFor(ActorReference $agent)
- * @method static AgentToolCallResolver<Collection<int,AgentToolCall>> pastLimitFor(ActorReference $agent)
- * @method static AgentToolCallResolver<AgentToolCall> requiredFor(string $agentId, string $id)
+ * @method AgentToolCallResolver oneById(string $id)
+ * @method AgentToolCallResolver optionalById(string $id)
+ * @method AgentToolCallResolver manyById(string ...$ids)
+ * @method AgentToolCallResolver pageById(RecordPage $page, string ...$ids)
+ * @method AgentToolCallResolver newestFor(ActorReference $agent)
+ * @method AgentToolCallResolver pastLimitFor(ActorReference $agent)
+ * @method AgentToolCallResolver requiredFor(string $agentId, string $id)
  */
 class AgentToolCallResolver extends ModelResolver implements TargetResolver
 {

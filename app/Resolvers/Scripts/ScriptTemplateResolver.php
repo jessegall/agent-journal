@@ -7,15 +7,8 @@ namespace App\Resolvers\Scripts;
 use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Scripts\Generated\ScriptTemplateResolverMakers;
 use App\Scripts\Models\ScriptTemplate;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The ScriptTemplate records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -27,10 +20,10 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ScriptTemplate>
  *
- * @method static ScriptTemplateResolver<ScriptTemplate>&RecordResolver<ScriptTemplate> oneById(string $id)
- * @method static ScriptTemplateResolver<Option<ScriptTemplate>>&OptionResolver<ScriptTemplate> optionalById(string $id)
- * @method static ScriptTemplateResolver<Collection<int,ScriptTemplate>>&CollectionResolver<ScriptTemplate> manyById(string ...$ids)
- * @method static ScriptTemplateResolver<LengthAwarePaginator<int,ScriptTemplate>>&PaginatorResolver<ScriptTemplate> pageById(RecordPage $page, string ...$ids)
+ * @method ScriptTemplateResolver oneById(string $id)
+ * @method ScriptTemplateResolver optionalById(string $id)
+ * @method ScriptTemplateResolver manyById(string ...$ids)
+ * @method ScriptTemplateResolver pageById(RecordPage $page, string ...$ids)
  */
 class ScriptTemplateResolver extends ModelResolver implements TargetResolver
 {

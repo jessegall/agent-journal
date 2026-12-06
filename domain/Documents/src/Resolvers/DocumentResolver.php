@@ -30,19 +30,19 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<Document>
  *
- * @method static DocumentResolver<Document>&RecordResolver<Document> oneById(string $id)
- * @method static DocumentResolver<Option<Document>>&OptionResolver<Document> optionalById(string $id)
- * @method static DocumentResolver<Collection<int,Document>>&CollectionResolver<Document> manyById(string ...$ids)
- * @method static DocumentResolver<LengthAwarePaginator<int,Document>>&PaginatorResolver<Document> pageById(RecordPage $page, string ...$ids)
- * @method static DocumentResolver<Document> published(int|string $reference)
- * @method static DocumentResolver<int> numberFor(string $id)
- * @method static DocumentResolver<Document> forReferenceWithCurrentRevision(int|string $number)
- * @method static DocumentResolver<bool> isSharedPublished(string $id)
- * @method static ScopedRecordSelection<Document,DocumentResolver<Document>&RecordResolver<Document>,DocumentResolver<Option<Document>>&OptionResolver<Document>,DocumentResolver<Collection<int,Document>>&CollectionResolver<Document>,DocumentResolver<LengthAwarePaginator<int,Document>>&PaginatorResolver<Document>> sharedWithIdAndCurrentRevision(string $id)
- * @method static ScopedRecordSelection<Document,DocumentResolver<Document>&RecordResolver<Document>,DocumentResolver<Option<Document>>&OptionResolver<Document>,DocumentResolver<Collection<int,Document>>&CollectionResolver<Document>,DocumentResolver<LengthAwarePaginator<int,Document>>&PaginatorResolver<Document>> sharedAmongWithCurrentRevision(list<string> $ids)
- * @method static ScopedRecordSelection<Document,DocumentResolver<Document>&RecordResolver<Document>,DocumentResolver<Option<Document>>&OptionResolver<Document>,DocumentResolver<Collection<int,Document>>&CollectionResolver<Document>,DocumentResolver<LengthAwarePaginator<int,Document>>&PaginatorResolver<Document>> amongWithRevisionCards(list<string> $ids)
- * @method static ScopedRecordSelection<Document,DocumentResolver<Document>&RecordResolver<Document>,DocumentResolver<Option<Document>>&OptionResolver<Document>,DocumentResolver<Collection<int,Document>>&CollectionResolver<Document>,DocumentResolver<LengthAwarePaginator<int,Document>>&PaginatorResolver<Document>> amongWithCurrentRevision(list<string> $ids)
- * @method static ScopedRecordSelection<Document,DocumentResolver<Document>&RecordResolver<Document>,DocumentResolver<Option<Document>>&OptionResolver<Document>,DocumentResolver<Collection<int,Document>>&CollectionResolver<Document>,DocumentResolver<LengthAwarePaginator<int,Document>>&PaginatorResolver<Document>> publishedNumberedWithDraft(int $number)
+ * @method DocumentResolver oneById(string $id)
+ * @method DocumentResolver optionalById(string $id)
+ * @method DocumentResolver manyById(string ...$ids)
+ * @method DocumentResolver pageById(RecordPage $page, string ...$ids)
+ * @method DocumentResolver published(int|string $reference)
+ * @method DocumentResolver numberFor(string $id)
+ * @method DocumentResolver forReferenceWithCurrentRevision(int|string $number)
+ * @method DocumentResolver isSharedPublished(string $id)
+ * @method ScopedRecordSelection sharedWithIdAndCurrentRevision(string $id)
+ * @method ScopedRecordSelection sharedAmongWithCurrentRevision(list $ids)
+ * @method ScopedRecordSelection amongWithRevisionCards(list $ids)
+ * @method ScopedRecordSelection amongWithCurrentRevision(list $ids)
+ * @method ScopedRecordSelection publishedNumberedWithDraft(int $number)
  */
 class DocumentResolver extends ModelResolver implements TargetResolver
 {

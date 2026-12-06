@@ -29,14 +29,14 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<HostMachineFolder>
  *
- * @method static HostMachineFolderResolver<HostMachineFolder>&RecordResolver<HostMachineFolder> oneById(string $id)
- * @method static HostMachineFolderResolver<Option<HostMachineFolder>>&OptionResolver<HostMachineFolder> optionalById(string $id)
- * @method static HostMachineFolderResolver<Collection<int,HostMachineFolder>>&CollectionResolver<HostMachineFolder> manyById(string ...$ids)
- * @method static HostMachineFolderResolver<LengthAwarePaginator<int,HostMachineFolder>>&PaginatorResolver<HostMachineFolder> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<HostMachineFolder,HostMachineFolderResolver<HostMachineFolder>&RecordResolver<HostMachineFolder>,HostMachineFolderResolver<Option<HostMachineFolder>>&OptionResolver<HostMachineFolder>,HostMachineFolderResolver<Collection<int,HostMachineFolder>>&CollectionResolver<HostMachineFolder>,HostMachineFolderResolver<LengthAwarePaginator<int,HostMachineFolder>>&PaginatorResolver<HostMachineFolder>> linked()
- * @method static ScopedRecordSelection<HostMachineFolder,HostMachineFolderResolver<HostMachineFolder>&RecordResolver<HostMachineFolder>,HostMachineFolderResolver<Option<HostMachineFolder>>&OptionResolver<HostMachineFolder>,HostMachineFolderResolver<Collection<int,HostMachineFolder>>&CollectionResolver<HostMachineFolder>,HostMachineFolderResolver<LengthAwarePaginator<int,HostMachineFolder>>&PaginatorResolver<HostMachineFolder>> linkedWithId(string $id)
- * @method static ScopedRecordSelection<HostMachineFolder,HostMachineFolderResolver<HostMachineFolder>&RecordResolver<HostMachineFolder>,HostMachineFolderResolver<Option<HostMachineFolder>>&OptionResolver<HostMachineFolder>,HostMachineFolderResolver<Collection<int,HostMachineFolder>>&CollectionResolver<HostMachineFolder>,HostMachineFolderResolver<LengthAwarePaginator<int,HostMachineFolder>>&PaginatorResolver<HostMachineFolder>> linkedForProject(string $projectId)
- * @method static ScopedRecordSelection<HostMachineFolder,HostMachineFolderResolver<HostMachineFolder>&RecordResolver<HostMachineFolder>,HostMachineFolderResolver<Option<HostMachineFolder>>&OptionResolver<HostMachineFolder>,HostMachineFolderResolver<Collection<int,HostMachineFolder>>&CollectionResolver<HostMachineFolder>,HostMachineFolderResolver<LengthAwarePaginator<int,HostMachineFolder>>&PaginatorResolver<HostMachineFolder>> linkedByKeyDigest(string $digest)
+ * @method HostMachineFolderResolver oneById(string $id)
+ * @method HostMachineFolderResolver optionalById(string $id)
+ * @method HostMachineFolderResolver manyById(string ...$ids)
+ * @method HostMachineFolderResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection linked()
+ * @method ScopedRecordSelection linkedWithId(string $id)
+ * @method ScopedRecordSelection linkedForProject(string $projectId)
+ * @method ScopedRecordSelection linkedByKeyDigest(string $digest)
  */
 class HostMachineFolderResolver extends ModelResolver implements TargetResolver
 {

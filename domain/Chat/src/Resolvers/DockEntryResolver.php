@@ -31,17 +31,17 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<DockEntry>
  *
- * @method static DockEntryResolver<DockEntry>&RecordResolver<DockEntry> oneById(string $id)
- * @method static DockEntryResolver<Option<DockEntry>>&OptionResolver<DockEntry> optionalById(string $id)
- * @method static DockEntryResolver<Collection<int,DockEntry>>&CollectionResolver<DockEntry> manyById(string ...$ids)
- * @method static DockEntryResolver<LengthAwarePaginator<int,DockEntry>>&PaginatorResolver<DockEntry> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<DockEntry,DockEntryResolver<DockEntry>&RecordResolver<DockEntry>,DockEntryResolver<Option<DockEntry>>&OptionResolver<DockEntry>,DockEntryResolver<Collection<int,DockEntry>>&CollectionResolver<DockEntry>,DockEntryResolver<LengthAwarePaginator<int,DockEntry>>&PaginatorResolver<DockEntry>> inInboxForSource(Inbox $inbox, DockIdentity $source)
- * @method static ScopedRecordSelection<DockEntry,DockEntryResolver<DockEntry>&RecordResolver<DockEntry>,DockEntryResolver<Option<DockEntry>>&OptionResolver<DockEntry>,DockEntryResolver<Collection<int,DockEntry>>&CollectionResolver<DockEntry>,DockEntryResolver<LengthAwarePaginator<int,DockEntry>>&PaginatorResolver<DockEntry>> inInboxWithIdForSource(Inbox $inbox, string $entryId, DockIdentity $source)
- * @method static DockEntryResolver<bool> isSourceDocked(DockIdentity $source)
- * @method static DockEntryResolver<list<string>> inboxIdsDocking(DockIdentity $source, int $limit)
- * @method static ScopedRecordSelection<DockEntry,DockEntryResolver<DockEntry>&RecordResolver<DockEntry>,DockEntryResolver<Option<DockEntry>>&OptionResolver<DockEntry>,DockEntryResolver<Collection<int,DockEntry>>&CollectionResolver<DockEntry>,DockEntryResolver<LengthAwarePaginator<int,DockEntry>>&PaginatorResolver<DockEntry>> forSource(DockIdentity $source)
- * @method static ScopedRecordSelection<DockEntry,DockEntryResolver<DockEntry>&RecordResolver<DockEntry>,DockEntryResolver<Option<DockEntry>>&OptionResolver<DockEntry>,DockEntryResolver<Collection<int,DockEntry>>&CollectionResolver<DockEntry>,DockEntryResolver<LengthAwarePaginator<int,DockEntry>>&PaginatorResolver<DockEntry>> inInboxByAssignedAt(Inbox $inbox, int $limit)
- * @method static ScopedRecordSelection<DockEntry,DockEntryResolver<DockEntry>&RecordResolver<DockEntry>,DockEntryResolver<Option<DockEntry>>&OptionResolver<DockEntry>,DockEntryResolver<Collection<int,DockEntry>>&CollectionResolver<DockEntry>,DockEntryResolver<LengthAwarePaginator<int,DockEntry>>&PaginatorResolver<DockEntry>> inInboxOlderThan(Inbox $inbox, string|null $assignedAt, string|null $entryId, int $limit)
+ * @method DockEntryResolver oneById(string $id)
+ * @method DockEntryResolver optionalById(string $id)
+ * @method DockEntryResolver manyById(string ...$ids)
+ * @method DockEntryResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection inInboxForSource(Inbox $inbox, DockIdentity $source)
+ * @method ScopedRecordSelection inInboxWithIdForSource(Inbox $inbox, string $entryId, DockIdentity $source)
+ * @method DockEntryResolver isSourceDocked(DockIdentity $source)
+ * @method DockEntryResolver inboxIdsDocking(DockIdentity $source, int $limit)
+ * @method ScopedRecordSelection forSource(DockIdentity $source)
+ * @method ScopedRecordSelection inInboxByAssignedAt(Inbox $inbox, int $limit)
+ * @method ScopedRecordSelection inInboxOlderThan(Inbox $inbox, string|null $assignedAt, string|null $entryId, int $limit)
  */
 class DockEntryResolver extends ModelResolver implements TargetResolver
 {

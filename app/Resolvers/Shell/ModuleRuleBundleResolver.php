@@ -31,12 +31,12 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ModuleRuleBundle>
  *
- * @method static ModuleRuleBundleResolver<ModuleRuleBundle>&RecordResolver<ModuleRuleBundle> oneById(string $id)
- * @method static ModuleRuleBundleResolver<Option<ModuleRuleBundle>>&OptionResolver<ModuleRuleBundle> optionalById(string $id)
- * @method static ModuleRuleBundleResolver<Collection<int,ModuleRuleBundle>>&CollectionResolver<ModuleRuleBundle> manyById(string ...$ids)
- * @method static ModuleRuleBundleResolver<LengthAwarePaginator<int,ModuleRuleBundle>>&PaginatorResolver<ModuleRuleBundle> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<ModuleRuleBundle,ModuleRuleBundleResolver<ModuleRuleBundle>&RecordResolver<ModuleRuleBundle>,ModuleRuleBundleResolver<Option<ModuleRuleBundle>>&OptionResolver<ModuleRuleBundle>,ModuleRuleBundleResolver<Collection<int,ModuleRuleBundle>>&CollectionResolver<ModuleRuleBundle>,ModuleRuleBundleResolver<LengthAwarePaginator<int,ModuleRuleBundle>>&PaginatorResolver<ModuleRuleBundle>> forBundle(Project $project, RuleBundle $bundle)
- * @method static ScopedRecordSelection<ModuleRuleBundle,ModuleRuleBundleResolver<ModuleRuleBundle>&RecordResolver<ModuleRuleBundle>,ModuleRuleBundleResolver<Option<ModuleRuleBundle>>&OptionResolver<ModuleRuleBundle>,ModuleRuleBundleResolver<Collection<int,ModuleRuleBundle>>&CollectionResolver<ModuleRuleBundle>,ModuleRuleBundleResolver<LengthAwarePaginator<int,ModuleRuleBundle>>&PaginatorResolver<ModuleRuleBundle>> atMost(int $limit)
+ * @method ModuleRuleBundleResolver oneById(string $id)
+ * @method ModuleRuleBundleResolver optionalById(string $id)
+ * @method ModuleRuleBundleResolver manyById(string ...$ids)
+ * @method ModuleRuleBundleResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection forBundle(Project $project, RuleBundle $bundle)
+ * @method ScopedRecordSelection atMost(int $limit)
  */
 class ModuleRuleBundleResolver extends ModelResolver implements TargetResolver
 {

@@ -30,14 +30,14 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<SettingsRecord>
  *
- * @method static SettingsRecordResolver<SettingsRecord>&RecordResolver<SettingsRecord> oneById(string $id)
- * @method static SettingsRecordResolver<Option<SettingsRecord>>&OptionResolver<SettingsRecord> optionalById(string $id)
- * @method static SettingsRecordResolver<Collection<int,SettingsRecord>>&CollectionResolver<SettingsRecord> manyById(string ...$ids)
- * @method static SettingsRecordResolver<LengthAwarePaginator<int,SettingsRecord>>&PaginatorResolver<SettingsRecord> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<SettingsRecord,SettingsRecordResolver<SettingsRecord>&RecordResolver<SettingsRecord>,SettingsRecordResolver<Option<SettingsRecord>>&OptionResolver<SettingsRecord>,SettingsRecordResolver<Collection<int,SettingsRecord>>&CollectionResolver<SettingsRecord>,SettingsRecordResolver<LengthAwarePaginator<int,SettingsRecord>>&PaginatorResolver<SettingsRecord>> sharedRuntimeForOwner(string $owner)
- * @method static SettingsRecordResolver<bool> isStorageReady()
- * @method static SettingsRecordResolver<array<string,SettingsRecord>> sharedRuntimeForOwners(list<string> $owners)
- * @method static SettingsRecordResolver<SettingsRecord> forOwner(string $owner)
+ * @method SettingsRecordResolver oneById(string $id)
+ * @method SettingsRecordResolver optionalById(string $id)
+ * @method SettingsRecordResolver manyById(string ...$ids)
+ * @method SettingsRecordResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection sharedRuntimeForOwner(string $owner)
+ * @method SettingsRecordResolver isStorageReady()
+ * @method SettingsRecordResolver sharedRuntimeForOwners(list $owners)
+ * @method SettingsRecordResolver forOwner(string $owner)
  */
 class SettingsRecordResolver extends ModelResolver implements TargetResolver
 {

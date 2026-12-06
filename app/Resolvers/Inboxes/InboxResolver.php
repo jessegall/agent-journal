@@ -38,19 +38,19 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<Inbox>
  *
- * @method static InboxResolver<Inbox>&RecordResolver<Inbox> oneById(string $id)
- * @method static InboxResolver<Option<Inbox>>&OptionResolver<Inbox> optionalById(string $id)
- * @method static InboxResolver<Collection<int,Inbox>>&CollectionResolver<Inbox> manyById(string ...$ids)
- * @method static InboxResolver<LengthAwarePaginator<int,Inbox>>&PaginatorResolver<Inbox> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<Inbox,InboxResolver<Inbox>&RecordResolver<Inbox>,InboxResolver<Option<Inbox>>&OptionResolver<Inbox>,InboxResolver<Collection<int,Inbox>>&CollectionResolver<Inbox>,InboxResolver<LengthAwarePaginator<int,Inbox>>&PaginatorResolver<Inbox>> named(string $name)
- * @method static ScopedRecordSelection<Inbox,InboxResolver<Inbox>&RecordResolver<Inbox>,InboxResolver<Option<Inbox>>&OptionResolver<Inbox>,InboxResolver<Collection<int,Inbox>>&CollectionResolver<Inbox>,InboxResolver<LengthAwarePaginator<int,Inbox>>&PaginatorResolver<Inbox>> namedForAssignee(AssigneeIdentity $assignee)
- * @method static ScopedRecordSelection<Inbox,InboxResolver<Inbox>&RecordResolver<Inbox>,InboxResolver<Option<Inbox>>&OptionResolver<Inbox>,InboxResolver<Collection<int,Inbox>>&CollectionResolver<Inbox>,InboxResolver<LengthAwarePaginator<int,Inbox>>&PaginatorResolver<Inbox>> addressedTo(InboxMemberGroup $members)
- * @method static ScopedRecordSelection<Inbox,InboxResolver<Inbox>&RecordResolver<Inbox>,InboxResolver<Option<Inbox>>&OptionResolver<Inbox>,InboxResolver<Collection<int,Inbox>>&CollectionResolver<Inbox>,InboxResolver<LengthAwarePaginator<int,Inbox>>&PaginatorResolver<Inbox>> oldestLockedWithExactly(InboxMemberGroup $members)
- * @method static ScopedRecordSelection<Inbox,InboxResolver<Inbox>&RecordResolver<Inbox>,InboxResolver<Option<Inbox>>&OptionResolver<Inbox>,InboxResolver<Collection<int,Inbox>>&CollectionResolver<Inbox>,InboxResolver<LengthAwarePaginator<int,Inbox>>&PaginatorResolver<Inbox>> oldestForwardingFor(ActorReference $actor)
- * @method static ScopedRecordSelection<Inbox,InboxResolver<Inbox>&RecordResolver<Inbox>,InboxResolver<Option<Inbox>>&OptionResolver<Inbox>,InboxResolver<Collection<int,Inbox>>&CollectionResolver<Inbox>,InboxResolver<LengthAwarePaginator<int,Inbox>>&PaginatorResolver<Inbox>> notRemovingWithId(string $inboxId)
- * @method static ScopedRecordSelection<Inbox,InboxResolver<Inbox>&RecordResolver<Inbox>,InboxResolver<Option<Inbox>>&OptionResolver<Inbox>,InboxResolver<Collection<int,Inbox>>&CollectionResolver<Inbox>,InboxResolver<LengthAwarePaginator<int,Inbox>>&PaginatorResolver<Inbox>> namedAmong(list<string> $ids)
- * @method static InboxResolver<Option<Inbox>> sharedWithParentFor(Agent $agent)
- * @method static ScopedRecordSelection<Inbox,InboxResolver<Inbox>&RecordResolver<Inbox>,InboxResolver<Option<Inbox>>&OptionResolver<Inbox>,InboxResolver<Collection<int,Inbox>>&CollectionResolver<Inbox>,InboxResolver<LengthAwarePaginator<int,Inbox>>&PaginatorResolver<Inbox>> namedOnPage(IdListPage $page)
+ * @method InboxResolver oneById(string $id)
+ * @method InboxResolver optionalById(string $id)
+ * @method InboxResolver manyById(string ...$ids)
+ * @method InboxResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection named(string $name)
+ * @method ScopedRecordSelection namedForAssignee(AssigneeIdentity $assignee)
+ * @method ScopedRecordSelection addressedTo(InboxMemberGroup $members)
+ * @method ScopedRecordSelection oldestLockedWithExactly(InboxMemberGroup $members)
+ * @method ScopedRecordSelection oldestForwardingFor(ActorReference $actor)
+ * @method ScopedRecordSelection notRemovingWithId(string $inboxId)
+ * @method ScopedRecordSelection namedAmong(list $ids)
+ * @method InboxResolver sharedWithParentFor(Agent $agent)
+ * @method ScopedRecordSelection namedOnPage(IdListPage $page)
  */
 class InboxResolver extends ModelResolver implements TargetResolver
 {

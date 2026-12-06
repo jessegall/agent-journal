@@ -29,13 +29,13 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<TurnDispatch>
  *
- * @method static TurnDispatchResolver<TurnDispatch>&RecordResolver<TurnDispatch> oneById(string $id)
- * @method static TurnDispatchResolver<Option<TurnDispatch>>&OptionResolver<TurnDispatch> optionalById(string $id)
- * @method static TurnDispatchResolver<Collection<int,TurnDispatch>>&CollectionResolver<TurnDispatch> manyById(string ...$ids)
- * @method static TurnDispatchResolver<LengthAwarePaginator<int,TurnDispatch>>&PaginatorResolver<TurnDispatch> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<TurnDispatch,TurnDispatchResolver<TurnDispatch>&RecordResolver<TurnDispatch>,TurnDispatchResolver<Option<TurnDispatch>>&OptionResolver<TurnDispatch>,TurnDispatchResolver<Collection<int,TurnDispatch>>&CollectionResolver<TurnDispatch>,TurnDispatchResolver<LengthAwarePaginator<int,TurnDispatch>>&PaginatorResolver<TurnDispatch>> claimed(int $limit)
- * @method static ScopedRecordSelection<TurnDispatch,TurnDispatchResolver<TurnDispatch>&RecordResolver<TurnDispatch>,TurnDispatchResolver<Option<TurnDispatch>>&OptionResolver<TurnDispatch>,TurnDispatchResolver<Collection<int,TurnDispatch>>&CollectionResolver<TurnDispatch>,TurnDispatchResolver<LengthAwarePaginator<int,TurnDispatch>>&PaginatorResolver<TurnDispatch>> nextDue()
- * @method static ScopedRecordSelection<TurnDispatch,TurnDispatchResolver<TurnDispatch>&RecordResolver<TurnDispatch>,TurnDispatchResolver<Option<TurnDispatch>>&OptionResolver<TurnDispatch>,TurnDispatchResolver<Collection<int,TurnDispatch>>&CollectionResolver<TurnDispatch>,TurnDispatchResolver<LengthAwarePaginator<int,TurnDispatch>>&PaginatorResolver<TurnDispatch>> withIdHeldBy(string $id, string $claim)
+ * @method TurnDispatchResolver oneById(string $id)
+ * @method TurnDispatchResolver optionalById(string $id)
+ * @method TurnDispatchResolver manyById(string ...$ids)
+ * @method TurnDispatchResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection claimed(int $limit)
+ * @method ScopedRecordSelection nextDue()
+ * @method ScopedRecordSelection withIdHeldBy(string $id, string $claim)
  */
 class TurnDispatchResolver extends ModelResolver implements TargetResolver
 {

@@ -33,19 +33,19 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<InboxMember>
  *
- * @method static InboxMemberResolver<InboxMember>&RecordResolver<InboxMember> oneById(string $id)
- * @method static InboxMemberResolver<Option<InboxMember>>&OptionResolver<InboxMember> optionalById(string $id)
- * @method static InboxMemberResolver<Collection<int,InboxMember>>&CollectionResolver<InboxMember> manyById(string ...$ids)
- * @method static InboxMemberResolver<LengthAwarePaginator<int,InboxMember>>&PaginatorResolver<InboxMember> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<InboxMember,InboxMemberResolver<InboxMember>&RecordResolver<InboxMember>,InboxMemberResolver<Option<InboxMember>>&OptionResolver<InboxMember>,InboxMemberResolver<Collection<int,InboxMember>>&CollectionResolver<InboxMember>,InboxMemberResolver<LengthAwarePaginator<int,InboxMember>>&PaginatorResolver<InboxMember>> activeFor(string $inboxId, ActorReference $actor)
- * @method static InboxMemberResolver<list<string>> activeIdsAmong(list<string> $ids)
- * @method static InboxMemberResolver<list<string>> attachedInboxIdsAmong(ActorReference $actor, list<string> $ids)
- * @method static InboxMemberResolver<list<ActorReference>> activeActorsFor(string $inboxId)
- * @method static InboxMemberResolver<list<ActorReference>> attachedTo(list<string> $ids, class-string<StoredActor> $actorClass)
- * @method static InboxMemberResolver<bool> isAttached(string $inboxId, ActorReference $actor)
- * @method static InboxMemberResolver<bool> hasActiveUserIn(string $inboxId)
- * @method static InboxMemberResolver<list<string>> activeInboxIdsFor(ActorReference $actor)
- * @method static InboxMemberResolver<list<string>> activeInboxIdsAmong(ActorReference $actor, list<string> $ids)
+ * @method InboxMemberResolver oneById(string $id)
+ * @method InboxMemberResolver optionalById(string $id)
+ * @method InboxMemberResolver manyById(string ...$ids)
+ * @method InboxMemberResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection activeFor(string $inboxId, ActorReference $actor)
+ * @method InboxMemberResolver activeIdsAmong(list $ids)
+ * @method InboxMemberResolver attachedInboxIdsAmong(ActorReference $actor, list $ids)
+ * @method InboxMemberResolver activeActorsFor(string $inboxId)
+ * @method InboxMemberResolver attachedTo(list $ids, class-string $actorClass)
+ * @method InboxMemberResolver isAttached(string $inboxId, ActorReference $actor)
+ * @method InboxMemberResolver hasActiveUserIn(string $inboxId)
+ * @method InboxMemberResolver activeInboxIdsFor(ActorReference $actor)
+ * @method InboxMemberResolver activeInboxIdsAmong(ActorReference $actor, list $ids)
  */
 class InboxMemberResolver extends ModelResolver implements TargetResolver
 {

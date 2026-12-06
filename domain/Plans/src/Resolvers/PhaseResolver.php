@@ -32,17 +32,17 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<Phase>
  *
- * @method static PhaseResolver<Phase>&RecordResolver<Phase> oneById(string $id)
- * @method static PhaseResolver<Option<Phase>>&OptionResolver<Phase> optionalById(string $id)
- * @method static PhaseResolver<Collection<int,Phase>>&CollectionResolver<Phase> manyById(string ...$ids)
- * @method static PhaseResolver<LengthAwarePaginator<int,Phase>>&PaginatorResolver<Phase> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<Phase,PhaseResolver<Phase>&RecordResolver<Phase>,PhaseResolver<Option<Phase>>&OptionResolver<Phase>,PhaseResolver<Collection<int,Phase>>&CollectionResolver<Phase>,PhaseResolver<LengthAwarePaginator<int,Phase>>&PaginatorResolver<Phase>> numberedInPlanId(string $planId, int $number)
- * @method static PhaseResolver<array<string,int>> currentNumbersFor(list<string> $planIds)
- * @method static PhaseResolver<EloquentCollection<int,Phase>> headingsIn(string $planId, int $after, int $limit)
- * @method static ScopedRecordSelection<Phase,PhaseResolver<Phase>&RecordResolver<Phase>,PhaseResolver<Option<Phase>>&OptionResolver<Phase>,PhaseResolver<Collection<int,Phase>>&CollectionResolver<Phase>,PhaseResolver<LengthAwarePaginator<int,Phase>>&PaginatorResolver<Phase>> holdingTask(string $taskId)
- * @method static ScopedRecordSelection<Phase,PhaseResolver<Phase>&RecordResolver<Phase>,PhaseResolver<Option<Phase>>&OptionResolver<Phase>,PhaseResolver<Collection<int,Phase>>&CollectionResolver<Phase>,PhaseResolver<LengthAwarePaginator<int,Phase>>&PaginatorResolver<Phase>> forPlanByNumber(string $planId)
- * @method static PhaseResolver<list<string>> existingIdsAmong(list<string> $ids)
- * @method static ScopedRecordSelection<Phase,PhaseResolver<Phase>&RecordResolver<Phase>,PhaseResolver<Option<Phase>>&OptionResolver<Phase>,PhaseResolver<Collection<int,Phase>>&CollectionResolver<Phase>,PhaseResolver<LengthAwarePaginator<int,Phase>>&PaginatorResolver<Phase>> forPlans(list<string> $ids)
+ * @method PhaseResolver oneById(string $id)
+ * @method PhaseResolver optionalById(string $id)
+ * @method PhaseResolver manyById(string ...$ids)
+ * @method PhaseResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection numberedInPlanId(string $planId, int $number)
+ * @method PhaseResolver currentNumbersFor(list $planIds)
+ * @method PhaseResolver headingsIn(string $planId, int $after, int $limit)
+ * @method ScopedRecordSelection holdingTask(string $taskId)
+ * @method ScopedRecordSelection forPlanByNumber(string $planId)
+ * @method PhaseResolver existingIdsAmong(list $ids)
+ * @method ScopedRecordSelection forPlans(list $ids)
  */
 class PhaseResolver extends ModelResolver implements TargetResolver
 {
