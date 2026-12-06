@@ -224,8 +224,9 @@ class ChatMessageResolver extends ModelResolver implements ResolvesRecordsContra
      */
     private static function readNewestQuestionSourceIds(JournalBuilder $query, array $inboxIds, int $limit): array
     {
-        $questions = $query->ofInboxes($inboxIds)->ofType(ChatMessageType::Question)->newestCreatedFirst()->limit($limit);
+        $questions = $query->ofInboxes($inboxIds)->ofType(ChatMessageType::Question)->newestCreatedFirst();
+        $newest = $questions->limit($limit);
 
-        return self::idsOf($questions->pluck('source_id')->all());
+        return self::idsOf($newest->pluck('source_id')->all());
     }
 }

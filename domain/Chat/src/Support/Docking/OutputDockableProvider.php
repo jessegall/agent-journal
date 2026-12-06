@@ -48,7 +48,8 @@ final readonly class OutputDockableProvider implements DockableProvider
     {
         $runId = self::parsed($id)->getOrThrow(DockSourceUnavailable::of($definition->type, $id))[0];
 
-        $processRun = $this->processRunResolver->ofId($runId)->refusing(DockSourceUnavailable::of($definition->type, $id))->one()->resolve();
+        $unavailable = DockSourceUnavailable::of($definition->type, $id);
+        $processRun = $this->processRunResolver->ofId($runId)->refusing($unavailable)->one()->resolve();
 
         return $processRun->projectOwner();
     }
