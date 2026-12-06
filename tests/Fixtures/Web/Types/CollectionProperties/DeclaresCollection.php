@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\Web\Types\HiddenProperties;
+namespace Tests\Fixtures\Web\Types\CollectionProperties;
 
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Tests\Fixtures\Web\Types\BookData;
 
-trait DeclaresHiddenProperties
+trait DeclaresCollection
 {
     /**
      * @param  list<BookData>  $books

@@ -11,6 +11,7 @@ use App\Bus\Support\Validation\ValidationOnRead;
 use App\Data\Attributes\Rules\ChosenFrom;
 use App\Data\Attributes\Rules\DistinctList;
 use App\Data\Casts\LowercaseCast;
+use App\Profiles\ProfileKey;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -42,6 +43,8 @@ final class AgentStart extends Dto
         public readonly string $name,
         #[Hidden]
         public readonly AgentStartConfiguration $configuration,
+        #[Required, Max(100)]
+        public readonly ProfileKey $profileKey,
         #[DataCollectionOf(AgentProjectChoiceData::class), Max(20), DistinctList('projectId')]
         public readonly array $projects = [],
         #[Ulid, WithCast(LowercaseCast::class), RequiredWith('projects'), ChosenFrom('projects', 'projectId')]

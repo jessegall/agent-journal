@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
-use App\Actors\Concerns\HasApprover;
 use App\Actors\ActorReference;
+use App\Actors\Concerns\HasApprover;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Exceptions\RevisionImmutable;
 use App\Projects\Contracts\ProjectOwned;

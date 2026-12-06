@@ -13,7 +13,6 @@ use App\Bus\RequestKey;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Models\DockEntry;
-use Domain\Chat\Support\DockRequestCheck;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreatedRecord;
@@ -55,13 +54,13 @@ final class DockEntryDocumentProjectTest extends TestCase
             ->startSession('Builder', 'Builder')
             ->sessionCalled('Builder')->agent_id;
 
-        $this->journal->fixtures(ChatFixtureBuilder::class)->pairChat(
+        $inbox = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChat(
             ActorReference::of($this->owner),
             ActorReference::ofClass(Agent::class, $agentId),
         );
 
         $this->journal->actAsUserId($this->owner->id);
-        $this->conversationId = $this->app->make(DockRequestCheck::class)->inboxWith($agentId)->id;
+        $this->conversationId = $inbox->id;
     }
 
     public function test_a_entry_carries_its_documents_project_and_a_dock_under_one_project_shows_only_alone(): void

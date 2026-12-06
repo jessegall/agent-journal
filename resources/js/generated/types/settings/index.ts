@@ -88,14 +88,14 @@ readonly beforeId: string | null,
 };
 export type ServiceGroup = 'engine' | 'agents';
 export type ServiceListItemData = {
-readonly name: string,
+name: string,
+role: string | null,
+health: string,
+startedAt: string | null,
+restarts: number,
 readonly isRunning: boolean,
 readonly state: string,
 readonly detail: string | null,
-readonly role: string | null,
-readonly health: string,
-readonly startedAt: string | null,
-readonly restarts: number,
 readonly usage?: ContainerUsage | null,
 };
 export type ServiceLogData = {

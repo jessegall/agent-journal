@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use Domain\Chat\Commands\PinMessage\PinMessageCommand;
 use App\Messages\ShownMessage;
+use Domain\Chat\Commands\PinMessage\PinMessageCommand;
 use Domain\Chat\Models\MessagePin;
 use Domain\Chat\Repositories\Support\MessagePinReader;
 use Domain\Chat\Support\Exceptions\MessageMissing;

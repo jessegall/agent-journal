@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data\Attributes\Rules;
 
-use Domain\Chat\Data\Validation\Rules\FileListRule;
 use Attribute;
+use Domain\Chat\Data\Validation\Rules\FileListRule;
 use Spatie\LaravelData\Attributes\Validation\CustomValidationAttribute;
 use Spatie\LaravelData\Support\Validation\ValidationPath;
 

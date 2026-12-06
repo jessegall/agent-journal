@@ -20,7 +20,7 @@ use Domain\Comments\Support\Exceptions\SubmissionKeyConflict;
 use Domain\Comments\Tests\TestCase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\Fixtures\Modules\Cards\CardsDomain;
+use Tests\Fixtures\Modules\DispatchFixture\DispatchFixtureDomain;
 use Tests\Fixtures\Modules\Notes\Models\Note;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Support\CommitsHookRecords;
@@ -67,7 +67,7 @@ final class PostCommentTest extends TestCase
     protected static function bootedDomains(): array
     {
         return [
-            ...DomainBoot::withRequirements(CommentsDomain::class, CardsDomain::class),
+            ...DomainBoot::withRequirements(CommentsDomain::class, DispatchFixtureDomain::class),
             ...DomainBoot::requiredBy(NotesDomain::class),
         ];
     }

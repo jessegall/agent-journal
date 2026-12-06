@@ -239,8 +239,7 @@ final class SettingsPage extends ListPageLayout
         $descriptions = $this->domains->switchDescriptions();
 
         $listed = array_filter($groups, fn (SettingsGroupView $group) => $group->key !== ResourceLimitCatalogue::GROUP);
-        $describe = fn (SettingsGroupView $group) => $this->itemOf($group, $descriptions[$group->key] ?? null);
-        $records = array_values(array_map($describe, $listed));
+        $records = $this->listedGroups($listed, $descriptions);
 
         if ($groups !== []) {
             $requestLog = route('settings.request-log', absolute: false);
@@ -280,6 +279,19 @@ final class SettingsPage extends ListPageLayout
         }
 
         return new PageNoticeData(Icon::Settings, 'No settings', 'There are no settings available.');
+    }
+
+    /**
+     * @param  array<array-key, SettingsGroupView>  $groups
+     * @param  array<string, string>  $descriptions
+     * @return list<ListPageItemData>
+     */
+    private function listedGroups(array $groups, array $descriptions): array
+    {
+        return array_values(array_map(
+            fn (SettingsGroupView $group) => $this->itemOf($group, $descriptions[$group->key] ?? null),
+            $groups,
+        ));
     }
 
     private function itemOf(SettingsGroupView $group, string|null $description): ListPageItemData

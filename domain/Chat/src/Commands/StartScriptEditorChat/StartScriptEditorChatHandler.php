@@ -7,8 +7,8 @@ namespace Domain\Chat\Commands\StartScriptEditorChat;
 use App\Accounts\AccountList;
 use App\Actors\ActorReference;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
-use App\Agents\Dtos\AgentStartConfiguration;
 use App\Agents\Dtos\AgentStart;
+use App\Agents\Dtos\AgentStartConfiguration;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Child;
 use App\Drivers\DriverService;
@@ -90,8 +90,8 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
                     accountId: $account->id,
                     model: $account->start_model ?? $driver->models()[0],
                     effort: $account->start_effort ?? $driver->defaultEffort(),
-                    profileKey: $base->key,
                 ),
+                profileKey: $base->key,
             );
         }
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Tests\Machinery;
 
-use Domain\Problems\Resolvers\ProblemIgnoreResolver;
 use App\Access\Contracts\JournalAdmission;
 use App\Actors\ActorReference;
 use Carbon\CarbonImmutable;
@@ -16,6 +15,7 @@ use Domain\Problems\Enums\ProblemSeverity;
 use Domain\Problems\Enums\ProblemType;
 use Domain\Problems\Exceptions\ProblemRefused;
 use Domain\Problems\Models\Problem;
+use Domain\Problems\Resolvers\ProblemIgnoreResolver;
 use Domain\Problems\Support\ProblemPreferenceSet;
 use Domain\Problems\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsMachinery;

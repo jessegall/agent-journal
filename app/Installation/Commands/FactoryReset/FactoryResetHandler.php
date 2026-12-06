@@ -8,9 +8,7 @@ use App\Access\Models\User;
 use App\Bus\Contracts\CommandHandler;
 use App\Installation\FactoryResetAccountFile;
 use App\Resolvers\Access\UserResolver;
-use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Illuminate\Contracts\Session\Session;
@@ -30,7 +28,6 @@ final readonly class FactoryResetHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE)]
         private UserResolver $user,
 
         // ----------[ Dependencies ]----------

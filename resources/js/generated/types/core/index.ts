@@ -1,5 +1,5 @@
 import { GatewayOperationType, GatewayOutcome, ShareAuditType, ShareStatus, GatewayEndpointStatus, ShareMemberData, ShareListItemData, GatewayRevisionData, GatewayConfigureSectionData, ShareFiltersData, SharePreviewData, ShareControlsSectionData, ShareRuntimeData, ShareAuditData } from '../sharing';
-import { RequestPauseReason, RequestStatus, ClassificationStatus, EvidenceSource, ProposalStatus, ResultOutcome, OutputStream, PositionPurpose, InterpretationStatus, RunLogicalResult, RunResultSource, LifecycleStatus, SegmentEndType, CaptureStatus, RunMode, ShellDialect, RunRequestIntent, RunOutcomeSummaryData, RequestWindowData, RequestSort, RequestList, ClassificationRuleListItemData, BundleListSectionData, RunListItemData, RunWindowData } from '../processes';
+import { RequestPauseReason, RequestStatus, ClassificationStatus, EvidenceSource, ProposalStatus, ResultOutcome, OutputStream, PositionPurpose, InterpretationStatus, RunLogicalResult, RunResultSource, SegmentEndType, LifecycleStatus, CaptureStatus, RunMode, ShellDialect, RunRequestIntent, RunOutcomeSummaryData, RequestWindowData, RequestSort, RequestList, ClassificationRuleListItemData, BundleListSectionData, RunListItemData, RunWindowData } from '../processes';
 import { RepositoryImportData } from '../connections';
 import { SignInMethod, SignInStatus, SignInReceiptData, AccountSummaryData, AccountListData, CommandFolder } from '../accounts';
 import { RequestLogListItemData, StringChoiceOptionData, ServiceGroup, ServiceLogData, ServicesPageData, RequestLogPageData, RequestLogPageInput, RequestLogEntryData } from '../settings';
@@ -153,16 +153,16 @@ readonly failure: string | null,
 export type AgentRunFactList = {
 readonly id: string,
 readonly name: string,
-readonly sessionId: string | null,
 readonly sessionDriver: string | null,
-readonly sessionDriverLabel: string | null,
-readonly sessionModel: string | null,
-readonly sessionEffort: string | null,
 readonly project: string,
 readonly profileKey: string,
 readonly startedBy: string | null,
 readonly createdAt: string | null,
 readonly lastWorkedAt: string | null,
+sessionId: string | null,
+sessionDriverLabel: string | null,
+sessionModel: string | null,
+sessionEffort: string | null,
 };
 export type AgentRunningToolResource = {
 readonly id: string,
@@ -293,9 +293,6 @@ readonly href: string,
 };
 export type ClassificationRuleResource = {
 readonly projectId: string,
-readonly scopeType: string,
-readonly scopeOwner: string,
-readonly scopeVersion: string,
 readonly ruleId: string,
 readonly activeRevisionId: string,
 readonly activeRevision: number,
@@ -304,6 +301,9 @@ readonly stateReason: string,
 id: string,
 createdAt: string | null,
 updatedAt: string | null,
+scopeType: string,
+scopeOwner: string,
+scopeVersion: string,
 };
 export type ClaudeTool = 'Bash' | 'Edit' | 'MultiEdit' | 'Write' | 'NotebookEdit' | 'Read' | 'Glob' | 'Grep' | 'LS' | 'WebFetch' | 'WebSearch' | 'TodoWrite' | 'ToolSearch' | 'ListMcpResourcesTool' | 'ReadMcpResourceTool' | 'ReadMcpResourceDirTool' | 'Skill';
 export type CodexTool = 'Bash' | 'write_stdin' | 'apply_patch' | 'tool_search' | 'list_mcp_resources' | 'list_mcp_resource_templates' | 'read_mcp_resource';
@@ -652,9 +652,9 @@ readonly id: string,
 readonly projectId: string,
 readonly module: string,
 readonly version: string,
-readonly approverType: string,
-readonly approverId: string,
 readonly approvedAt: string,
+approverType: string,
+approverId: string,
 };
 export type MountType = 'bind' | 'volume' | 'tmpfs';
 export type NamedCommand = {
@@ -740,12 +740,12 @@ readonly nextBeforeId: string | null,
 export type OutputAssessmentResource = {
 readonly id: string,
 readonly projectId: string | null,
-readonly segmentRunId: string,
-readonly readerRevisionId: string,
-readonly ruleRevisionId: string,
 readonly interpretation: InterpretationStatus,
 readonly outcome: ResultOutcome,
 readonly createdAt: string,
+segmentRunId: string,
+readerRevisionId: string,
+ruleRevisionId: string,
 };
 export type OutputChunkResource = {
 readonly id: string,
@@ -869,8 +869,6 @@ readonly actorId: string | null,
 readonly dialect: ShellDialect,
 readonly registryRevision: string,
 readonly policyRevision: string,
-readonly lifecycle: LifecycleStatus,
-readonly captureState: CaptureStatus,
 readonly stopReason: string | null,
 readonly staleReason: string,
 readonly updateSequence: number,
@@ -883,15 +881,17 @@ readonly readerDeadlineAt: string | null,
 readonly consumedAt: string | null,
 readonly heartbeatAt: string | null,
 readonly shownAt: string | null,
-readonly startedAt: string | null,
 readonly stopRequestedAt: string | null,
-readonly endedAt: string | null,
 readonly requestIntent: RunRequestIntent,
 readonly responsibleType: string | null,
 readonly responsibleId: string | null,
 id: string,
 createdAt: string | null,
 updatedAt: string | null,
+lifecycle: LifecycleStatus,
+captureState: CaptureStatus,
+startedAt: string | null,
+endedAt: string | null,
 };
 export type ProfileAudience = 'anyone' | 'owner' | 'coordinator' | 'writable';
 export type ProfileDraftResource = {
@@ -1276,24 +1276,24 @@ readonly updatedAt: string | null,
 };
 export type ReaderProofResource = {
 readonly id: string,
-readonly projectId: string,
-readonly shellRequestId: string,
 readonly readerRevisionId: string,
 readonly ruleProposalRevisionId: string,
-readonly actorType: string,
-readonly actorId: string,
 readonly createdAt: string,
+actorType: string,
+actorId: string,
+projectId: string,
+shellRequestId: string,
 };
 export type ReaderRevisionResource = {
 readonly id: string,
-readonly projectId: string,
-readonly shellRequestId: string,
 readonly declarationRevision: number,
 readonly operation: string,
 readonly contractLabel: string,
-readonly actorType: string,
-readonly actorId: string,
 readonly createdAt: string,
+actorType: string,
+actorId: string,
+projectId: string,
+shellRequestId: string,
 };
 export type ReceiptStatus = 'taken' | 'completed' | 'refused' | 'expired';
 export type RecordCard = {
@@ -1352,14 +1352,14 @@ export type ResultReceiptResource = {
 readonly id: string,
 readonly projectId: string | null,
 readonly processRunId: string,
-readonly segmentRunId: string,
 readonly attempt: number,
 readonly workFingerprint: string,
-readonly ruleRevisionId: string,
-readonly readerRevisionId: string,
 readonly outputAssessmentId: string,
 readonly outcome: ResultOutcome,
 readonly publishedAt: string,
+segmentRunId: string,
+readerRevisionId: string,
+ruleRevisionId: string,
 };
 export type ResumeRefusal = 'session-missing' | 'other-agent' | 'other-driver' | 'other-context' | 'other-workspace';
 export type RetainedPageResource = {
@@ -1374,9 +1374,6 @@ export type RootFolder = 'project' | 'accounts' | 'session-skills' | 'sharing-se
 export type RootFolderExemption = 'command-file-system' | 'user-named-file' | 'gateway-binary' | 'host-secret-file' | 'host-account-folder';
 export type RuleProposalResource = {
 readonly projectId: string,
-readonly scopeType: string,
-readonly scopeOwner: string,
-readonly scopeVersion: string,
 readonly shellRequestId: string | null,
 readonly program: string,
 readonly operation: string,
@@ -1387,6 +1384,9 @@ authorId: string,
 id: string,
 createdAt: string | null,
 updatedAt: string | null,
+scopeType: string,
+scopeOwner: string,
+scopeVersion: string,
 };
 export type RuleProposalRevisionResource = {
 readonly id: string,
@@ -1400,17 +1400,17 @@ authorId: string,
 export type RuleRevisionResource = {
 readonly id: string,
 readonly projectId: string,
-readonly scopeType: string,
-readonly scopeOwner: string,
-readonly scopeVersion: string,
 readonly ruleId: string,
 readonly revision: number,
 readonly ruleProposalRevisionId: string,
-readonly approverType: string,
-readonly approverId: string,
 readonly approvedAt: string,
+approverType: string,
+approverId: string,
 authorType: string,
 authorId: string,
+scopeType: string,
+scopeOwner: string,
+scopeVersion: string,
 };
 export type RunListPage = {
 readonly items: RunListItemData[],
@@ -1580,9 +1580,6 @@ readonly processRunId: string,
 readonly syntaxNode: number,
 readonly attempt: number,
 readonly operation: string,
-readonly lifecycle: LifecycleStatus,
-readonly startedAt: string | null,
-readonly endedAt: string | null,
 readonly pid: number | null,
 readonly host: string | null,
 readonly endType: SegmentEndType,
@@ -1591,10 +1588,13 @@ readonly endReason: string | null,
 readonly streamsDrained: boolean,
 readonly skipReason: string,
 readonly stopReason: string,
-readonly captureState: CaptureStatus,
 id: string,
 createdAt: string | null,
 updatedAt: string | null,
+lifecycle: LifecycleStatus,
+captureState: CaptureStatus,
+startedAt: string | null,
+endedAt: string | null,
 };
 export type ServiceListLabel = {
 readonly engine: string,

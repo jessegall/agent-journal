@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\States\Contracts\Work;
 
-use App\States\AgentState;
-
 /**
- * The stack as one answering state may change it: remove itself, or put a new state over itself.
+ * The stack as one answering state may change it: remove itself.
  */
 interface StackEditor
 {
@@ -15,9 +13,4 @@ interface StackEditor
      * Takes the state that answers the current hook off the stack.
      */
     public function popReplyState(): void;
-
-    /**
-     * Puts the state on the stack above the state that answers the current hook.
-     */
-    public function pushOverReplyState(AgentState $state): void;
 }

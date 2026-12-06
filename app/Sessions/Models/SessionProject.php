@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sessions\Models;
 
-use App\Agents\Models\Concerns\HasProjectChoice;
 use App\Agents\Models\AgentSession;
+use App\Agents\Models\Concerns\HasProjectChoice;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Data\GitObservationReceiptData;
 use App\Projects\Dtos\ProjectWorkspace;

@@ -148,10 +148,11 @@ final readonly class CommentRepository implements CommentResolverContract
         ActorNameRegistry $names,
     ): RecordCommentView|TextCommentView {
         // An author the journal no longer knows, such as a removed user, is still a comment's author.
-        $author = $names->nameOf($comment->author) ?? 'Someone who is gone';
-        $details = CommentDetailsFactory::details($comment, $author);
+        $resource = $comment->asResource();
+        $author = $names->nameOf($resource->author) ?? 'Someone who is gone';
+        $details = CommentDetailsFactory::details($resource, $author);
 
-        $anchor = $comment->textAnchor();
+        $anchor = $comment->anchor?->asResource()->anchorText;
 
         if ($anchor === null) {
             return new RecordCommentView($card, $details);

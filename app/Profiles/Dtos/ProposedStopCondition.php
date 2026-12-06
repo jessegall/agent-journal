@@ -16,7 +16,6 @@ final class ProposedStopCondition extends Dto
     public static function fromArray(array $proposal): self
     {
         $definition = $proposal + [
-            'label' => $proposal['key'],
             'arguments' => [],
             'access' => ['read', 'execute'],
             'folder' => 'workspace',
@@ -24,7 +23,10 @@ final class ProposedStopCondition extends Dto
             'output_bytes' => StopCondition::OUTPUT_BYTES,
             'guidance' => '',
         ];
-        $definition['label'] ??= $definition['key'];
+
+        if (isset($definition['key'])) {
+            $definition['label'] ??= $definition['key'];
+        }
         $definition['access_types'] = array_map(AccessType::from(...), $definition['access']);
 
         return new self(StopCondition::from($definition));

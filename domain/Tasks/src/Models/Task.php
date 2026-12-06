@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Models;
 
-use App\Records\WorkCard;
-use App\Records\Concerns\HasProjectRecordMetadata;
-use App\Records\Concerns\HasRecordDescription;
 use App\Actors\ActorReference;
 use App\Actors\Concerns\HasCreator;
 use App\Actors\Contracts\Actor;
@@ -14,8 +11,11 @@ use App\Assignments\Contracts\Assignable;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
+use App\Records\Concerns\HasProjectRecordMetadata;
+use App\Records\Concerns\HasRecordDescription;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\Numbered;
+use App\Records\WorkCard;
 use App\States\Contracts\Work\Focusable;
 use App\Support\ActorNameRegistry;
 use App\Support\Assign\AssignmentHolder;
@@ -92,8 +92,6 @@ final class Task extends JournalModel implements
     Numbered,
     ProjectOwned
 {
-    use HasProjectRecordMetadata;
-    use HasRecordDescription;
     use AssignableListing;
     use FindsChangedRecords;
     use HasCreator;
@@ -104,6 +102,8 @@ final class Task extends JournalModel implements
     use HasFactory;
 
     use HasNumber;
+    use HasProjectRecordMetadata;
+    use HasRecordDescription;
     use Linkable;
     use OrdersById;
     use ProjectMembership;

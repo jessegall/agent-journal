@@ -6,7 +6,8 @@ namespace App\Http\Pages\Settings\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Settings\SettingsRequest;
-use App\Installation\FactoryResetAccountFile;
+use App\Installation\FactoryResetStorage;
+use App\Support\Files\Contracts\FileService;
 use Illuminate\Container\Attributes\Scoped;
 
 /** @extends PageDataResolver<bool|null> */
@@ -15,7 +16,8 @@ final class FactoryResetPendingResolver extends PageDataResolver
 {
     public function __construct(
         private readonly SettingsRequest $request,
-        private readonly FactoryResetAccountFile $account,
+        private readonly FactoryResetStorage $paths,
+        private readonly FileService $files,
     ) {}
 
     protected function resolveValue(): bool|null
@@ -24,6 +26,7 @@ final class FactoryResetPendingResolver extends PageDataResolver
             return null;
         }
 
-        return $this->account->isPending();
+        return $this->files->exists($this->paths->request)
+            || $this->files->exists($this->paths->restoration);
     }
 }

@@ -20,8 +20,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class PhaseResource extends Resource
 {
-    use IncludesProjectRecord;
     use IncludesActiveTaskCounts;
+    use IncludesProjectRecord;
     use IncludesTaskCounts;
 
     public function __construct(

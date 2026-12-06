@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Log\Data;
 
 use App\Data\Concerns\HydratesComputedModelValue;
-use App\Http\Requests\Log\Dtos\RequestLogLine;
+use App\Http\Requests\Log\Dtos\Support\RequestLogLine;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Hidden;

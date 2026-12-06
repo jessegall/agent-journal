@@ -53,7 +53,8 @@ final class GithubRepository extends Data
      */
     public static function prepareForPipeline(array $properties): array
     {
-        $fields = array_intersect_key($properties, array_flip(['id', 'fullName', 'isPrivate', 'description', 'updatedAt']));
+        $keys = array_flip(['id', 'fullName', 'isPrivate', 'description', 'updatedAt']);
+        $fields = array_intersect_key($properties, $keys);
 
         if ($fields !== []) {
             $properties['repository'] = $fields;

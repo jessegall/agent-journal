@@ -195,6 +195,13 @@ final readonly class ChatAgentReader
         $sessionDriver = $session?->driver_key;
         $sessionDriverLabel = $this->sessionDriverLabel($session);
 
+        $sessionDetails = AgentSessionDisplay::from([
+            'sessionId' => $sessionId,
+            'sessionDriverLabel' => $sessionDriverLabel,
+            'sessionModel' => $session->model ?? $nextStart[0] ?? null,
+            'sessionEffort' => $session->effort ?? $nextStart[1] ?? null,
+        ]);
+
         return new ChatAgent(
             $agent->id,
             $agent->name,
@@ -202,12 +209,7 @@ final readonly class ChatAgentReader
             $assignee,
             $isRetired,
             $presence,
-            AgentSessionDisplay::from([
-                'sessionId' => $sessionId,
-                'sessionDriverLabel' => $sessionDriverLabel,
-                'sessionModel' => $session->model ?? $nextStart[0] ?? null,
-                'sessionEffort' => $session->effort ?? $nextStart[1] ?? null,
-            ]),
+            $sessionDetails,
             $offered,
             $status,
             sessionDriver: $sessionDriver,

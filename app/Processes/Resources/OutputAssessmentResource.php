@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes\Resources;
 
-use Spatie\LaravelData\Attributes\Hidden;
-use App\Processes\Resources\Concerns\IncludesResultSource;
 use App\Processes\Data\ResultSource;
 use App\Processes\Enums\InterpretationStatus;
 use App\Processes\Enums\ResultOutcome;
+use App\Processes\Resources\Concerns\IncludesResultSource;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

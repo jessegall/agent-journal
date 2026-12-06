@@ -6,17 +6,20 @@ namespace Domain\Tasks\Models\Concerns;
 
 use App\Actors\ActorReference;
 use Carbon\CarbonImmutable;
-use Domain\Tasks\Dtos\TaskActivity;
+use Domain\Tasks\Dtos\Support\TaskActivity;
 
 trait HasTaskActivity
 {
     protected function taskActivity(): TaskActivity
     {
+        $actor = ActorReference::fromStored($this->actor_type, $this->actor_id);
+        $createdAt = CarbonImmutable::parse($this->created_at);
+
         return new TaskActivity(
             $this->id,
-            ActorReference::fromStored($this->actor_type, $this->actor_id),
+            $actor,
             $this->sequence,
-            CarbonImmutable::parse($this->created_at),
+            $createdAt,
         );
     }
 }

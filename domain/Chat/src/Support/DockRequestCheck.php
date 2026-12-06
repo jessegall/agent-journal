@@ -4,16 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Actors\ActorReference;
-use App\Actors\Contracts\CurrentActor;
-use App\Agents\Models\Agent;
-use App\Inboxes\Contracts\InboxRepository;
-use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Projects\Dtos\ProjectOwner;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\States\Exceptions\StackTargetRefused;
 use App\Support\Resolver\Attributes\Locked;
 use Domain\Chat\Contracts\Docking\DockableProvider;
 use Domain\Chat\Contracts\Docking\DockRegistry;
@@ -40,41 +34,11 @@ final readonly class DockRequestCheck
 
         // ----------[ Dependencies ]----------
 
-        private ChatAgentReader $agents,
         private ChatCatalogue $chats,
         private DockRegistry $registry,
         private Container $container,
-        private CurrentActor $actors,
-        private InboxRepository $inboxes,
 
     ) {}
-
-    /**
-     * The chat the current actor holds with the agent; a read never opens one, so none yet is refused.
-     *
-     * @throws ChatUnavailable
-     */
-    public function inboxWith(string $agentId): Inbox
-    {
-        try {
-            $agent = $this->agents->visibleAgent($agentId);
-        } catch (StackTargetRefused $refused) {
-            throw ChatUnavailable::withHiddenAgent($agentId, $refused);
-        }
-
-        $members = [
-            $this->actors->actor(),
-            ActorReference::ofClass(Agent::class, $agent->agentId),
-        ];
-
-        $inbox = $this->inboxes->addressedTo(InboxMemberGroup::of($members));
-
-        if ($inbox === null) {
-            throw ChatUnavailable::notAttached($agentId);
-        }
-
-        return $inbox;
-    }
 
     /**
      * The chats the current actor is attached to now, as the choices an Add to chat offers: each inbox id with its

@@ -85,7 +85,7 @@ final class Comment extends JournalModel implements Shareable
 
     public function textAnchor(): TextAnchor|null
     {
-        return $this->anchor?->text();
+        return $this->anchor?->asResource()->anchorText;
     }
 
     public function shareIdentity(): RecordIdentity

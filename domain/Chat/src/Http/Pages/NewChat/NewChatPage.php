@@ -19,7 +19,7 @@ use App\Projects\Data\ProjectChoiceData;
 use Domain\Chat\Data\ChatData;
 use Domain\Chat\Http\Pages\Chat\HasChatScroll;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatWindowResolver;
-use Domain\Chat\Http\Pages\NewChat\Resolvers\NextChatNameResolver;
+use Domain\Chat\Http\Pages\NewChat\Resolvers\SuggestedNameResolver;
 use Domain\Chat\Http\Pages\Resolvers\DefaultProfileKeyResolver;
 use Domain\Chat\Http\Pages\Resolvers\ProfilesResolver;
 use Domain\Chat\Http\Projects\ProjectDialogProvider;
@@ -58,7 +58,7 @@ final class NewChatPage extends PageObject
         public readonly string|null $startProjectId,
         #[Resolver(ChatWindowResolver::class, invalidatedBy: LiveEventList::AGENT_ACTIVITY)]
         public readonly LiveProp|ChatData $chat,
-        #[Resolver(NextChatNameResolver::class)]
+        #[Resolver(SuggestedNameResolver::class)]
         public readonly ClosureLazy|string $suggestedName,
         #[Hidden, FromContainer(ProjectDialogProvider::class)]
         public readonly ProjectDialogProvider $dialog,

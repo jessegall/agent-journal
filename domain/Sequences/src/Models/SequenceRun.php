@@ -96,21 +96,14 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered
         $run = new self();
         $run->name = $name;
         $run->steps = $steps;
+        $run->step_scripts = $sequence->step_scripts;
+        $run->saveAndAssert();
         $run->save();
 
         return $run;
     }
 
     public static function createForDefinition(Sequence $sequence): self
-    {
-        $run = self::forDefinition($sequence);
-        $run->step_scripts = $sequence->step_scripts;
-        $run->saveAndAssert();
-
-        return $run;
-    }
-
-    private static function forDefinition(Sequence $sequence): self
     {
         $steps = array_map(fn ($step) => "{$step->title}\nRuns when: {$step->runsWhen}\nDone when: {$step->doneWhen}", $sequence->stepList());
         self::assertInstructions($steps);

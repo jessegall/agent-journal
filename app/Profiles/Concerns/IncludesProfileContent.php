@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Profiles\Concerns;
 
-use App\Profiles\Data\ProfileBase;
-use App\Profiles\Data\ProfileStartPolicy;
 use App\Profiles\Data\ProfileAuthorization;
+use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileDriverDefaultSet;
+use App\Profiles\Data\ProfileStartPolicy;
 use App\Profiles\Enums\ModelTier;
 use Spatie\LaravelData\Attributes\Computed;
 

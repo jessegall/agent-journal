@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Processes\Dtos;
+namespace App\Processes\Dtos\Support;
 
 use App\Processes\Data\ExecutionPlan;
 use App\Processes\Enums\RunMode;

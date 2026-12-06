@@ -14,7 +14,6 @@ import AgentDispatchSettings from "./AgentDispatchSettings.vue";
 import AgentProjectsDialog from "./AgentProjectsDialog.vue";
 import AgentRunSettings from "@components/agents/AgentRunSettings.vue";
 import RenameDialog from "@components/dialog/RenameDialog.vue";
-import { rename as renameAgent } from "@/routes/agents";
 import RemoveChatDialog from "./RemoveChatDialog.vue";
 import StopConfirmation from "./StopConfirmation.vue";
 import { router, usePage } from "@inertiajs/vue3";
@@ -334,7 +333,7 @@ function endSession(): void {
             />
         </template>
         <RenameDialog v-if="isRenameRequested" :open="true" title="Rename agent" :name="agent.name"
-            :url="renameAgent.url(agent.id)" :maximum="80" @close="isRenameRequested = false" />
+            :url="agent.renameUrl" :maximum="80" @close="isRenameRequested = false" />
         <template v-if="isRemoveRequested && removal">
             <RemoveChatDialog :inbox-id="removal.inboxId" :agent-ids="removal.agentIds" @close="closeRemove" />
         </template>

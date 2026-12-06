@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Agents\Concerns;
 
 use App\Drivers\DriverKey;
-use App\Profiles\ProfileKey;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Contracts\BaseData;
 
+/** @phpstan-require-implements BaseData */
 trait IncludesAgentStartConfiguration
 {
     #[Computed]
@@ -30,27 +31,19 @@ trait IncludesAgentStartConfiguration
         get => $this->configuration->effort;
     }
 
-    #[Computed]
-    public ProfileKey $profileKey {
-        get => $this->configuration->profileKey;
-    }
-
     /**
      * @param  array<string, mixed>  $properties
      * @return array<string, mixed>
      */
     public static function prepareForPipeline(array $properties): array
     {
-        $fields = array_intersect_key(
-            $properties,
-            array_flip(['driver', 'accountId', 'account_id', 'model', 'effort', 'profileKey', 'profile_key']),
-        );
+        $keys = array_flip(['driver', 'accountId', 'account_id', 'model', 'effort']);
+        $fields = array_intersect_key($properties, $keys);
 
         if ($fields !== []) {
             $properties['configuration'] = [
                 ...$fields,
                 'accountId' => $fields['accountId'] ?? $fields['account_id'] ?? null,
-                'profileKey' => $fields['profileKey'] ?? $fields['profile_key'] ?? null,
             ];
         }
 

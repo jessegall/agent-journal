@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes\Resources;
 
-use App\Processes\Resources\Concerns\IncludesRunStatus;
 use App\Processes\Data\RunStatus;
 use App\Processes\Enums\RunMode;
 use App\Processes\Enums\RunOrigin;
 use App\Processes\Enums\RunRequestIntent;
 use App\Processes\Enums\ShellDialect;
+use App\Processes\Resources\Concerns\IncludesRunStatus;
 use App\Records\Concerns\IncludesRecordMetadata;
 use App\Records\RecordMetadata;
 use App\Shell\Enums\WaitPolicy;
@@ -25,8 +25,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ProcessRunResource extends Resource
 {
-    use IncludesRunStatus;
     use IncludesRecordMetadata;
+    use IncludesRunStatus;
 
     public function __construct(
         #[Hidden]

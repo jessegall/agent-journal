@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
-use App\Agents\Models\Concerns\HasProjectChoice;
 use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Events\AgentProjectKept;
 use App\Agents\Events\AgentProjectLeft;
+use App\Agents\Models\Concerns\HasProjectChoice;
 use App\Agents\Resources\AgentProjectResource;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Enums\WorkspaceMode;

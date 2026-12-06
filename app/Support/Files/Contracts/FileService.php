@@ -48,7 +48,6 @@ interface FileService
      */
     public function readWhenPresent(FilePath $file): Option;
 
-
     /**
      * At most the given number of bytes of a file the user names, refused and placed as readNamed.
      */
@@ -92,7 +91,6 @@ interface FileService
      * Whether the path itself is a link, asked without following it.
      */
     public function isLink(FilePath $path): bool;
-
 
     /**
      * The size, change time and digest of the file, to say whether it changed.

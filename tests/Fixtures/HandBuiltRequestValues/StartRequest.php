@@ -23,8 +23,7 @@ final class StartRequest extends FormRequest
             'account',
             'haiku',
             'low',
-            ProfileKey::fromString('agent'),
-        ));
+        ), ProfileKey::fromString('agent'));
     }
 
     public function startFromTheForm(): AgentStart

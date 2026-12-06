@@ -95,32 +95,6 @@ final class ReflectedParameter
     }
 
     /**
-     * The constant the default names, its class written in full, so self::LIMIT reads Payload::LIMIT; none when the
-     * default is no constant or there is none.
-     *
-     * @return Option<string>
-     */
-    public function defaultConstantName(): Option
-    {
-        if (! $this->hasDefaultValue() || ! $this->parameter->isDefaultValueConstant()) {
-            return None::create();
-        }
-
-        $name = $this->parameter->getDefaultValueConstantName();
-        $declaring = $this->parameter->getDeclaringClass();
-
-        if ($name === null) {
-            return None::create();
-        }
-
-        if ($declaring !== null && str_starts_with($name, 'self::')) {
-            return new Some($declaring->getName().substr($name, 4));
-        }
-
-        return new Some($name);
-    }
-
-    /**
      * The declared type; none for an untyped parameter.
      *
      * @return Option<DeclaredType>

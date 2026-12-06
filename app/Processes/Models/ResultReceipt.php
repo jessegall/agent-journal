@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
-use Illuminate\Database\Eloquent\Casts\Attribute;
-use App\Support\Eloquent\Accessor;
-use App\Processes\Data\ResultSource;
 use App\Mcp\Concerns\Linkable;
+use App\Processes\Data\ResultSource;
 use App\Processes\Dtos\PublishedResult;
 use App\Processes\Dtos\VerifiedOutput;
 use App\Processes\Enums\ResultOutcome;
 use App\Processes\Events\ResultReceiptSuperseded;
 use App\Processes\Resources\ResultReceiptResource;
 use App\Projects\Contracts\ProjectOwned;
+use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 /**
  * @property string $id
@@ -112,6 +112,18 @@ final class ResultReceipt extends JournalModel implements ProjectOwned
         return new PublishedResult($this->id, $this->process_run_id, $operation, $this->outcome, $publishedAt);
     }
 
+    // ----------[ Accessors ]----------
+
+    /** @return Attribute<ResultSource, never> */
+    protected function resultSource(): Attribute
+    {
+        return Accessor::get(fn () => new ResultSource(
+            $this->segment_run_id,
+            $this->reader_revision_id,
+            $this->rule_revision_id,
+        ));
+    }
+
     // ----------[ Internals ]----------
 
     private function setVerifiedOutput(VerifiedOutput $verified, string $exitPolicyDigest): void
@@ -149,15 +161,5 @@ final class ResultReceipt extends JournalModel implements ProjectOwned
     protected function ofSegmentRun(Builder $query, string $runId): void
     {
         $query->where('segment_run_id', $runId);
-    }
-
-    /** @return Attribute<ResultSource, never> */
-    protected function resultSource(): Attribute
-    {
-        return Accessor::get(fn () => new ResultSource(
-            $this->segment_run_id,
-            $this->reader_revision_id,
-            $this->rule_revision_id,
-        ));
     }
 }

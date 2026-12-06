@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
-use App\Processes\Data\RunStatus;
 use App\Agents\Dtos\EvidenceRange;
 use App\Mcp\Concerns\Linkable;
+use App\Processes\Data\RunStatus;
 use App\Processes\Dtos\SegmentEnd;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\CaptureStatus;
@@ -306,6 +306,17 @@ final class SegmentRun extends JournalModel
         return Accessor::get($this->endOfRecord(...));
     }
 
+    /** @return Attribute<RunStatus, never> */
+    protected function runStatus(): Attribute
+    {
+        return Accessor::get(fn () => new RunStatus(
+            $this->lifecycle,
+            $this->capture_state,
+            $this->started_at,
+            $this->ended_at,
+        ));
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -527,16 +538,5 @@ final class SegmentRun extends JournalModel
     protected function lastAttemptFirst(Builder $query): void
     {
         $query->orderByDesc('attempt');
-    }
-
-    /** @return Attribute<RunStatus, never> */
-    protected function runStatus(): Attribute
-    {
-        return Accessor::get(fn () => new RunStatus(
-            $this->lifecycle,
-            $this->capture_state,
-            $this->started_at,
-            $this->ended_at,
-        ));
     }
 }

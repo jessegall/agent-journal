@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Tests\Commands;
 
-use Domain\Problems\Resolvers\ProblemIgnoreResolver;
 use App\Installation\Dtos\InstallationProblemSnapshot;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Commands\ChangeProblem\ChangeProblemCommand;
@@ -17,6 +16,7 @@ use Domain\Problems\Enums\ProblemItemActionType;
 use Domain\Problems\Enums\ProblemType;
 use Domain\Problems\Exceptions\ProblemRefused;
 use Domain\Problems\Models\Problem;
+use Domain\Problems\Resolvers\ProblemIgnoreResolver;
 use Domain\Problems\Support\ProblemScanContext;
 use Domain\Problems\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsCommand;

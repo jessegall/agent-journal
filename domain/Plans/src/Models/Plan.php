@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Models;
 
-use App\Records\WorkCard;
-use App\Records\Concerns\HasProjectRecordMetadata;
-use App\Records\Concerns\HasRecordDescription;
 use App\Actors\ActorReference;
 use App\Actors\Concerns\HasCreator;
 use App\Actors\Contracts\Actor;
@@ -14,9 +11,12 @@ use App\Assignments\Contracts\Assignable;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
+use App\Records\Concerns\HasProjectRecordMetadata;
+use App\Records\Concerns\HasRecordDescription;
 use App\Records\Contracts\Numbered;
 use App\Records\Contracts\Shareable;
 use App\Records\Dtos\ShareRelationSet;
+use App\Records\WorkCard;
 use App\Support\Assign\AssignmentHolder;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
@@ -96,8 +96,6 @@ use PhpOption\Option;
 #[UseFactory(PlanFactory::class)]
 final class Plan extends JournalModel implements Assignable, Numbered, ProjectOwned, Shareable
 {
-    use HasProjectRecordMetadata;
-    use HasRecordDescription;
     use AssignableListing;
     use FindsChangedRecords;
     use HasCreator;
@@ -108,6 +106,8 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     use HasFactory;
 
     use HasNumber;
+    use HasProjectRecordMetadata;
+    use HasRecordDescription;
     use Linkable;
     use OrdersById;
     use ProjectMembership;

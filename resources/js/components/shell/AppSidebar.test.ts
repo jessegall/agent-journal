@@ -2,7 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { defineComponent, h, reactive } from "vue";
 import { describe, expect, it, vi } from "vitest";
-import { shell } from "./shell.fixture";
+import { shell } from "@shared/testing/shellTesting";
 import type { NavigationItemData } from "@/generated/types/all";
 
 const page = reactive({

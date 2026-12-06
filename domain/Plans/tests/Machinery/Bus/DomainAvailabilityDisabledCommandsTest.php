@@ -13,7 +13,7 @@ use Domain\Plans\Commands\StartPlan\StartPlanCommand;
 use Domain\Plans\Commands\StartPlan\StartPlanHandler;
 use Domain\Plans\PlansDomain;
 use Domain\Plans\Tests\TestCase;
-use Tests\Fixtures\Modules\Cards\Commands\ShuffleDeck\ShuffleDeckCommand;
+use Tests\Fixtures\Modules\DispatchFixture\Commands\PrivateDispatch\PrivateDispatchCommand;
 use Tests\Fixtures\Modules\Notes\CommandMiddleware\RefusesAll;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteRefused;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
@@ -83,7 +83,7 @@ final class DomainAvailabilityDisabledCommandsTest extends TestCase
 
         $this->journal->actAsUserId(TestId::of(1));
 
-        $this->app->make(CommandBus::class)->run(new ShuffleDeckCommand('red'));
+        $this->app->make(CommandBus::class)->run(new PrivateDispatchCommand('red'));
 
         $this->assertFalse($built, self::MIDDLEWARE_BUILT);
     }
@@ -95,7 +95,7 @@ final class DomainAvailabilityDisabledCommandsTest extends TestCase
 
         $this->expectException(NoteRefused::class);
 
-        $this->app->make(CommandBus::class)->run(new ShuffleDeckCommand('red'));
+        $this->app->make(CommandBus::class)->run(new PrivateDispatchCommand('red'));
     }
 
     private function switchOff(string $owner): void

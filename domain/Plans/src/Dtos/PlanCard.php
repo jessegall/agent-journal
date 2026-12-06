@@ -6,9 +6,9 @@ namespace Domain\Plans\Dtos;
 
 use App\Records\Concerns\IncludesWorkCard;
 use App\Records\WorkCard;
-use Spatie\LaravelData\Attributes\Hidden;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Enums\PlanType;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Dto;
 
 /**

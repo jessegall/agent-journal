@@ -6,9 +6,7 @@ namespace Domain\Sequences\Commands\StartSequenceRun;
 
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Child;
-use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Domain\Sequences\Commands\StartSequence\StartSequenceCommand;
@@ -36,7 +34,6 @@ final readonly class StartSequenceRunHandler extends SequenceCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE)]
         private SequenceResolver $sequence,
 
     ) {}

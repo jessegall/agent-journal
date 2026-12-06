@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Tasks\Dtos;
+namespace Domain\Tasks\Dtos\Support;
 
 use App\Actors\ActorReference;
 use Carbon\CarbonImmutable;

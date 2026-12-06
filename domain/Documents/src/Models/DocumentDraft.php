@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Models;
 
-use Domain\Documents\Data\DraftBase;
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Mcp\Concerns\Linkable;
@@ -12,6 +11,7 @@ use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use App\Support\MarkdownText;
 use Carbon\CarbonImmutable;
+use Domain\Documents\Data\DraftBase;
 use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Data\DraftView;
 use Domain\Documents\Events\DocumentDraftSaved;
@@ -154,6 +154,15 @@ final class DocumentDraft extends JournalModel
         return Accessor::get(fn () => "{$this->author_type} {$this->author_id}");
     }
 
+    /** @return Attribute<DraftBase, never> */
+    protected function draftBase(): Attribute
+    {
+        return Accessor::get(fn () => new DraftBase(
+            $this->document_id,
+            $this->base_revision_number,
+        ));
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -245,14 +254,5 @@ final class DocumentDraft extends JournalModel
     protected function withDocument(Builder $query): void
     {
         $query->with('document');
-    }
-
-    /** @return Attribute<DraftBase, never> */
-    protected function draftBase(): Attribute
-    {
-        return Accessor::get(fn () => new DraftBase(
-            $this->document_id,
-            $this->base_revision_number,
-        ));
     }
 }

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Log\Dtos;
+namespace App\Http\Requests\Log\Dtos\Support;
 
 final readonly class RequestLogLine
 {

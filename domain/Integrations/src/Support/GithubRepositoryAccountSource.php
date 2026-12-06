@@ -55,10 +55,10 @@ final readonly class GithubRepositoryAccountSource implements RepositoryAccountS
     public function github(ActorReference $owner): RepositoryAccountData
     {
         $found = $this->account->githubFor($owner)->optional()->resolve();
-        $connectHref = route('integrations.list', absolute: false);
+        $href = route('integrations.list', absolute: false);
 
         if ($found->isEmpty()) {
-            return $this->connectionChoices($connectHref);
+            return $this->connectionChoices($href);
         }
 
         $account = $found->get();
@@ -66,10 +66,10 @@ final readonly class GithubRepositoryAccountSource implements RepositoryAccountS
         $import = $this->import->latestFor($owner)->optional()->resolve();
         $latest = $import->map($this->latestImportView(...))->getOrCall(Optional::create(...));
 
-        return RepositoryAccountData::connectedAs($account->login, $connectHref, $importAddress, $latest);
+        return RepositoryAccountData::connectedAs($account->login, $href, $importAddress, $latest);
     }
 
-    private function connectionChoices(string $connectHref): RepositoryAccountData
+    private function connectionChoices(string $href): RepositoryAccountData
     {
         $tokenAddress = route('integrations.github-token', absolute: false);
         $handoverAddress = Optional::create();
@@ -91,7 +91,7 @@ final readonly class GithubRepositoryAccountSource implements RepositoryAccountS
         }
 
         return RepositoryAccountData::connectable(
-            $connectHref,
+            $href,
             $tokenAddress,
             $handoverAddress,
             $signInAddress,

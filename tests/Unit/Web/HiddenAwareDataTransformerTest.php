@@ -15,18 +15,18 @@ use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptArray;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptObject;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptReference;
 use Tests\Fixtures\Web\Types\BookData;
-use Tests\Fixtures\Web\Types\HiddenProperties\HiddenPropertiesData;
+use Tests\Fixtures\Web\Types\CollectionProperties\CollectionData;
 use Tests\TestCase;
 
 final class HiddenAwareDataTransformerTest extends TestCase
 {
     public function test_a_traits_imported_collection_item_becomes_a_typescript_reference(): void
     {
-        $source = new LoadPhpClassNodeAction()->execute(base_path('tests/Fixtures/Web/Types/HiddenProperties/HiddenPropertiesData.php'));
+        $source = new LoadPhpClassNodeAction()->execute(base_path('tests/Fixtures/Web/Types/CollectionProperties/CollectionData.php'));
         $this->assertInstanceOf(PhpClassNode::class, $source);
         $transformer = new HiddenAwareDataTransformer(new SourceNodeAttributeCheck());
 
-        foreach ([$source, PhpClassNode::fromClassString(HiddenPropertiesData::class)] as $class) {
+        foreach ([$source, PhpClassNode::fromClassString(CollectionData::class)] as $class) {
             $transformed = $transformer->transform($class, TransformationContext::createFromPhpClass($class));
             $this->assertInstanceOf(Transformed::class, $transformed);
             $alias = $transformed->getNode();

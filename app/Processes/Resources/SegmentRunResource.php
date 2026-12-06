@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Resources;
 
-use App\Processes\Resources\Concerns\IncludesRunStatus;
 use App\Processes\Data\RunStatus;
 use App\Processes\Enums\SegmentEndType;
+use App\Processes\Resources\Concerns\IncludesRunStatus;
 use App\Records\Concerns\IncludesRecordMetadata;
 use App\Records\RecordMetadata;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -20,8 +20,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class SegmentRunResource extends Resource
 {
-    use IncludesRunStatus;
     use IncludesRecordMetadata;
+    use IncludesRunStatus;
 
     public function __construct(
         #[Hidden]

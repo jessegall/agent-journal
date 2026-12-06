@@ -6,9 +6,7 @@ namespace Domain\Chat\Http\Pages\NewChat\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
 use App\Records\Models\NumberGroup;
-use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\ModelResolver;
 use Domain\Chat\Enums\NumberedName;
 use Domain\Chat\Resolvers\NumberGroupResolver;
 use Domain\Chat\Scopes\NameScope;
@@ -25,7 +23,7 @@ use Illuminate\Container\Attributes\Scoped as RequestScope;
 /** @extends PageDataResolver<string> */
 
 #[RequestScope]
-final class NextChatNameResolver extends PageDataResolver
+final class SuggestedNameResolver extends PageDataResolver
 {
     /**
      * @param  NumberGroupResolver<NumberGroup>  $group
@@ -34,7 +32,6 @@ final class NextChatNameResolver extends PageDataResolver
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE)]
         private readonly NumberGroupResolver $group,
 
     ) {}

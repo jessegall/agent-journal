@@ -60,6 +60,7 @@ final class AgentOptionData extends Data
         public readonly bool $canDispatchNative,
         public readonly bool $canEditDispatch,
         public readonly bool $canEditProjects,
+        public readonly string $renameUrl,
         public readonly array $pendingRestart,
         public readonly string|null $chatName = null,
     ) {}
@@ -96,6 +97,7 @@ final class AgentOptionData extends Data
             'canDispatchNative' => $agent->canDispatchNative,
             'canEditDispatch' => $canEditDispatch,
             'canEditProjects' => $canEditProjects,
+            'renameUrl' => route('agents.rename', $agent->agentId, absolute: false),
             'pendingRestart' => $pendingRestart,
         ]);
     }

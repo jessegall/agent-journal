@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Models;
 
-use Domain\Documents\Data\DraftBase;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use App\Support\MarkdownText;
 use Carbon\CarbonImmutable;
+use Domain\Documents\Data\DraftBase;
 use Domain\Documents\Dtos\RetainedDraftView;
 use Domain\Documents\Events\DraftKept;
 use Domain\Documents\Exceptions\RecordImmutable;
@@ -103,6 +103,15 @@ final class RetainedDraft extends JournalModel
         );
     }
 
+    /** @return Attribute<DraftBase, never> */
+    protected function draftBase(): Attribute
+    {
+        return Accessor::get(fn () => new DraftBase(
+            $this->document_id,
+            $this->base_revision_number,
+        ));
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -138,14 +147,5 @@ final class RetainedDraft extends JournalModel
     protected function forRecovery(Builder $query): void
     {
         $query->withoutGlobalScope(self::DRAFT_SCOPE);
-    }
-
-    /** @return Attribute<DraftBase, never> */
-    protected function draftBase(): Attribute
-    {
-        return Accessor::get(fn () => new DraftBase(
-            $this->document_id,
-            $this->base_revision_number,
-        ));
     }
 }

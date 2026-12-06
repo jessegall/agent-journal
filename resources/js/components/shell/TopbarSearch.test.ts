@@ -30,7 +30,7 @@ vi.mock("@/composables/protectedView", () => ({
     onPurge: () => () => undefined,
 }));
 
-import { shell } from "./shell.fixture";
+import { shell } from "@shared/testing/shellTesting";
 
 const { default: TopbarSearch } = await import("./TopbarSearch.vue");
 const { SEARCH_DEBOUNCE_MS } = await import("./useSearchPalette");

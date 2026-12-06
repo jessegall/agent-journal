@@ -111,9 +111,13 @@ final class ReflectedProperty
 
     public function isReadOnlyView(): bool
     {
-        return $this->isVirtual()
-            && ! $this->hasSetHook()
-            && $this->property->getHook(PropertyHookType::Get)?->returnsReference() === false;
+        if (! $this->isVirtual() || $this->hasSetHook()) {
+            return false;
+        }
+
+        $getter = $this->property->getHook(PropertyHookType::Get);
+
+        return $getter !== null && ! $getter->returnsReference();
     }
 
     /**

@@ -35,7 +35,7 @@ final class HandBuiltRequestValuesTest extends TestCase
             'tests/Fixtures/HandBuiltRequestValues/ShapedStartRequest.php:19',
             'tests/Fixtures/HandBuiltRequestValues/StartRequest.php:21',
             'tests/Fixtures/HandBuiltRequestValues/StartRequest.php:21',
-            'tests/Fixtures/HandBuiltRequestValues/StartRequest.php:32',
+            'tests/Fixtures/HandBuiltRequestValues/StartRequest.php:31',
         ], $locations);
     }
 

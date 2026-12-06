@@ -7,7 +7,7 @@ namespace App\Access\Dtos;
 use App\Actors\ActorReference;
 use App\Processes\Concerns\IncludesAdmittedRunPlan;
 use App\Processes\Data\ExecutionPlan;
-use App\Processes\Dtos\AdmittedRunPlan;
+use App\Processes\Dtos\Support\AdmittedRunPlan;
 use App\Processes\Enums\RunMode;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Dto;

@@ -16,6 +16,7 @@ require_once __DIR__.'/DeadCodeTextScan.php';
 use App\States\AgentState;
 use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Database\Eloquent\Model;
 use PhpParser\Node;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Namespace_;
@@ -209,7 +210,7 @@ function codeOnlyTestsUse(array $scanned, array $testFiles, array $files, array 
     $testMembers = [];
     $productionMembers = [];
     $findings = [];
-    $frameworkTraits = [];
+    $productionTypes = [];
 
     foreach ($testFiles as $file) {
         foreach ($scanned[$file] as $facts) {
@@ -222,19 +223,9 @@ function codeOnlyTestsUse(array $scanned, array $testFiles, array $files, array 
         foreach ($scanned[$file] as $facts) {
             if ($facts['types'] === [] || array_any($facts['types'], fn (string $type) => isset($retained[$type]))) {
                 $productionMembers += array_fill_keys($facts['members'], true);
-                foreach ($facts['types'] as $type) {
-                    if (is_a($type, ShouldBroadcast::class, true)) {
-                        foreach (Reflector::of($type)->allTraits() as $trait) {
-                            $frameworkTraits[$trait->name()][] = 'broadcast';
-                        }
-                    }
 
-                    if (is_a($type, \Illuminate\Database\Eloquent\Model::class, true)) {
-                        foreach (Reflector::of($type)->allTraits() as $trait) {
-                            $frameworkTraits[$trait->name()][] = 'boot'.class_basename($trait->name());
-                            $frameworkTraits[$trait->name()][] = 'initialize'.class_basename($trait->name());
-                        }
-                    }
+                foreach ($facts['names'] as $name) {
+                    $productionTypes[$name] = [...$productionTypes[$name] ?? [], ...$facts['types']];
                 }
             }
         }
@@ -249,8 +240,7 @@ function codeOnlyTestsUse(array $scanned, array $testFiles, array $files, array 
             foreach ($facts['declarations'] as [$line, $owner, $member]) {
                 if (($owner === '' || ! isset($dead[$owner]))
                     && ! isNamedAmong($productionMembers, $member) && isNamedAmong($testMembers, $member)
-                    && ! frameworkCalls($owner, $member)
-                    && ! array_any($frameworkTraits[$owner] ?? [], fn (string $prefix) => str_starts_with($member, $prefix))) {
+                    && ! frameworkCalls($owner, $member, $productionTypes[$owner] ?? [])) {
                     $symbol = $owner === '' ? $member : "{$owner}::{$member}";
                     $findings[] = "{$file}:{$line}:{$symbol}";
                 }
@@ -263,7 +253,8 @@ function codeOnlyTestsUse(array $scanned, array $testFiles, array $files, array 
     return $findings;
 }
 
-function frameworkCalls(string $owner, string $method): bool
+/** @param list<string> $users */
+function frameworkCalls(string $owner, string $method, array $users): bool
 {
     if ($owner === '') {
         return false;
@@ -284,6 +275,11 @@ function frameworkCalls(string $owner, string $method): bool
     }
 
     $class = $type->get();
+
+    if ($class->isTrait()) {
+        return traitMethodCalledByFramework($owner, $method, $users);
+    }
+
     $parents = [...$class->interfaces()];
     $parent = $class->parent();
 
@@ -299,6 +295,28 @@ function frameworkCalls(string $owner, string $method): bool
         return ! str_starts_with($namespace, 'App') && ! str_starts_with($namespace, 'Domain')
             && $parent->hasMethod($method);
     });
+}
+
+/** @param list<string> $users */
+function traitMethodCalledByFramework(string $trait, string $method, array $users): bool
+{
+    $traitName = class_basename($trait);
+    $isModelHook = $method === 'boot'.$traitName || $method === 'initialize'.$traitName;
+    $isBroadcastHook = str_starts_with($method, 'broadcast');
+
+    if (! $isModelHook && ! $isBroadcastHook) {
+        return false;
+    }
+
+    foreach ($users as $user) {
+        if ($user !== $trait
+            && is_a($user, $isModelHook ? Model::class : ShouldBroadcast::class, true)
+            && Reflector::of($user)->uses($trait)) {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 /**

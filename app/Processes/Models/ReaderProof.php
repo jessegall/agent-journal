@@ -6,9 +6,9 @@ namespace App\Processes\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
-use App\Processes\Models\Concerns\HasReaderRequest;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Exceptions\RevisionImmutable;
+use App\Processes\Models\Concerns\HasReaderRequest;
 use App\Processes\Resources\ReaderProofResource;
 use App\Projects\Contracts\ProjectOwned;
 use App\Shell\Models\RuleProposalRevision;

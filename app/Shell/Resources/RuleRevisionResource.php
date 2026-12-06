@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Shell\Resources;
 
+use App\Actors\ActorReference;
+use App\Actors\Concerns\IncludesApprover;
+use App\Actors\Concerns\IncludesAuthorFields;
+use App\Data\Concerns\HydratesComputedModelValue;
 use App\Shell\Data\RuleScope;
 use App\Shell\Resources\Concerns\IncludesRuleScope;
-use App\Actors\Concerns\IncludesApprover;
-use App\Data\Concerns\HydratesComputedModelValue;
-use App\Actors\ActorReference;
-use App\Actors\Concerns\IncludesAuthorFields;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -22,10 +22,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class RuleRevisionResource extends Resource
 {
-    use IncludesRuleScope;
-    use IncludesApprover;
     use HydratesComputedModelValue;
+    use IncludesApprover;
     use IncludesAuthorFields;
+    use IncludesRuleScope;
 
     public function __construct(
         #[Ulid]

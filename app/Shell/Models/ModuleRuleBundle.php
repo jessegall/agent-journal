@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
-use App\Actors\Concerns\HasApprover;
 use App\Actors\ActorReference;
+use App\Actors\Concerns\HasApprover;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;

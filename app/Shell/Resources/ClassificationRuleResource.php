@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Shell\Resources;
 
-use App\Shell\Data\RuleScope;
-use App\Shell\Resources\Concerns\IncludesRuleScope;
 use App\Records\Concerns\IncludesRecordMetadata;
 use App\Records\RecordMetadata;
+use App\Shell\Data\RuleScope;
 use App\Shell\Enums\ClassificationStatus;
+use App\Shell\Resources\Concerns\IncludesRuleScope;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
@@ -20,8 +20,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ClassificationRuleResource extends Resource
 {
-    use IncludesRuleScope;
     use IncludesRecordMetadata;
+    use IncludesRuleScope;
 
     public function __construct(
         #[Ulid]

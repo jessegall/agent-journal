@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
-use App\Processes\Data\RunStatus;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Agents\Dtos\EvidenceRange;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\ExecutionPlan;
+use App\Processes\Data\RunStatus;
 use App\Processes\Dtos\RunAdmission;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\LifecycleStatus;
@@ -564,6 +564,17 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         return Accessor::get($this->plan->shownLine(...));
     }
 
+    /** @return Attribute<RunStatus, never> */
+    protected function runStatus(): Attribute
+    {
+        return Accessor::get(fn () => new RunStatus(
+            $this->lifecycle,
+            $this->capture_state,
+            $this->started_at,
+            $this->ended_at,
+        ));
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -816,16 +827,5 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
             ->orWhere(fn (Builder $never) => $never
                 ->whereNull('heartbeat_at')
                 ->where('consumed_at', '<', $moment));
-    }
-
-    /** @return Attribute<RunStatus, never> */
-    protected function runStatus(): Attribute
-    {
-        return Accessor::get(fn () => new RunStatus(
-            $this->lifecycle,
-            $this->capture_state,
-            $this->started_at,
-            $this->ended_at,
-        ));
     }
 }

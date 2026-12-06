@@ -6,7 +6,6 @@ namespace App\Agents\Dtos;
 
 use App\Data\Casts\LowercaseCast;
 use App\Drivers\DriverKey;
-use App\Profiles\ProfileKey;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Required;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -24,7 +23,5 @@ final class AgentStartConfiguration extends Dto
         public readonly string $model,
         #[Required, Max(32)]
         public readonly string $effort,
-        #[Required, Max(100)]
-        public readonly ProfileKey $profileKey,
     ) {}
 }

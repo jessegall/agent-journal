@@ -254,8 +254,8 @@ final readonly class ChatWindowReader
         $entries = $records->map(function (
             ChatMessage $record,
         ) use ($names, $events, $viewer, $readIds, $readByOthers, $questions): ChatEntryData {
-            $author = $record->author;
             $resource = $record->asResource();
+            $author = $resource->author;
 
             $fields = [
                 'id' => $resource->id,
@@ -306,17 +306,19 @@ final readonly class ChatWindowReader
             return [];
         }
 
+        $resource = $message->asResource();
+
         return ['message' => MessageEntryData::from([
-            'id' => $message->id,
-            'number' => $message->number,
-            'body' => $message->body,
-            'bodyHtml' => MarkdownText::messageHtmlOf($message->body),
+            'id' => $resource->id,
+            'number' => $resource->number,
+            'body' => $resource->body,
+            'bodyHtml' => MarkdownText::messageHtmlOf($resource->body),
             'targetMessageId' => $message->target_message_id,
             'targetNumber' => $message->target?->number,
             'isReadByViewer' => in_array($message->id, $ids, true),
             'delivery' => DeliveryStatus::of($message, in_array($message->id, $byOthers, true)),
-            'deliveryFailure' => $message->delivery_failure,
-            'driverKey' => $message->driver_key,
+            'deliveryFailure' => $resource->deliveryFailure,
+            'driverKey' => $resource->driverKey,
             'attachments' => $message->uploads,
             'contextMenu' => $this->contextMenuOf($record, $message),
         ])];

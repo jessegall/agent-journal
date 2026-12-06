@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Shell\Resources;
 
-use App\Shell\Data\RuleScope;
-use App\Shell\Resources\Concerns\IncludesRuleScope;
 use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesAuthorFields;
 use App\Records\Concerns\IncludesRecordMetadata;
 use App\Records\RecordMetadata;
+use App\Shell\Data\RuleScope;
 use App\Shell\Enums\ProposalStatus;
+use App\Shell\Resources\Concerns\IncludesRuleScope;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
@@ -22,9 +22,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class RuleProposalResource extends Resource
 {
-    use IncludesRuleScope;
     use IncludesAuthorFields;
     use IncludesRecordMetadata;
+    use IncludesRuleScope;
 
     public function __construct(
         #[Ulid]

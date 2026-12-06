@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Resources;
 
-use App\Records\Concerns\IncludesRecordDescription;
-use App\Records\RecordDescription;
-use Spatie\LaravelData\Attributes\MapInputName;
-use App\Records\Concerns\IncludesProjectRecord;
-use App\Records\ProjectRecordMetadata;
 use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesCreator;
+use App\Records\Concerns\IncludesProjectRecord;
+use App\Records\Concerns\IncludesRecordDescription;
+use App\Records\ProjectRecordMetadata;
+use App\Records\RecordDescription;
 use Domain\Tasks\Enums\TaskStatus;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -23,9 +22,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class TaskResource extends Resource
 {
-    use IncludesRecordDescription;
-    use IncludesProjectRecord;
     use IncludesCreator;
+    use IncludesProjectRecord;
+    use IncludesRecordDescription;
 
     public function __construct(
         #[Hidden]

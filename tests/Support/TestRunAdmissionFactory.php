@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Processes\Data\ExecutionPlan;
-use App\Processes\Dtos\AdmittedRunPlan;
 use App\Processes\Dtos\RunAdmission;
+use App\Processes\Dtos\Support\AdmittedRunPlan;
 use App\Processes\Dtos\WaitDecision;
 use App\Processes\Enums\RunMode;
 use App\Processes\Enums\RunRequestIntent;
