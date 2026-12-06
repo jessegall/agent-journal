@@ -20,8 +20,6 @@ use App\Support\Resolver\Scopes\IdScope;
     new IdScope(new EntryValue('command.stack.agentId')),
 ])]
 
-// ----------[ Class ]----------
-
 final readonly class RecordAgentStoppedHandler implements CommandHandler
 {
     /**

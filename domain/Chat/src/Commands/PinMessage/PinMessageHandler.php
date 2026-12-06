@@ -24,8 +24,6 @@ use PhpOption\Option;
     new MessageScope(new EntryValue('command.messageId')),
 ])]
 
-// ----------[ Class ]----------
-
 final readonly class PinMessageHandler extends ChatCommandHandler
 {
     /**

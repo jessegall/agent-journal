@@ -30,8 +30,6 @@ use PhpOption\Option;
     new IdScope(new EntryValue('command.sessionId')),
 ])]
 
-// ----------[ Class ]----------
-
 final readonly class FinishSessionStopHandler implements CommandHandler
 {
     /**

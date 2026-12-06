@@ -22,8 +22,6 @@ use App\Support\Resolver\Scopes\IdScope;
     new IdScope(new EntryValue('command.request.sessionId')),
 ])]
 
-// ----------[ Class ]----------
-
 final readonly class QueueTurnHandler implements CommandHandler
 {
     /**

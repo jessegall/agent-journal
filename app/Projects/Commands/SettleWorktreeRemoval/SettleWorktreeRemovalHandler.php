@@ -20,8 +20,6 @@ use App\Support\Resolver\Scopes\IdScope;
     new IdScope(new EntryValue('command.treeId')),
 ])]
 
-// ----------[ Class ]----------
-
 final readonly class SettleWorktreeRemovalHandler implements CommandHandler
 {
     /**

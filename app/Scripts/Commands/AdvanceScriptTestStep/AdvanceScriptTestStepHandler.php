@@ -28,8 +28,6 @@ use App\Support\Resolver\Scopes\IdScope;
     new IdScope(new EntryValue('command.runId')),
 ])]
 
-// ----------[ Class ]----------
-
 final readonly class AdvanceScriptTestStepHandler implements CommandHandler
 {
     /**

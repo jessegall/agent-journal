@@ -21,8 +21,6 @@ use PhpOption\Option;
     new IdScope(new EntryValue('command.attemptId')),
 ])]
 
-// ----------[ Class ]----------
-
 final readonly class CancelProjectExportAttemptHandler implements CommandHandler
 {
     /**

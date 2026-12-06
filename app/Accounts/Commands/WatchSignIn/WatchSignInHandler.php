@@ -21,8 +21,6 @@ use App\Support\Resolver\Scopes\IdScope;
     new IdScope(new EntryValue('command.attemptId')),
 ])]
 
-// ----------[ Class ]----------
-
 final readonly class WatchSignInHandler implements CommandHandler
 {
     /**

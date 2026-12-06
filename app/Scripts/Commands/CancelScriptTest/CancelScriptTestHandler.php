@@ -21,8 +21,6 @@ use App\Support\Resolver\Scopes\IdScope;
     new IdScope(new EntryValue('command.runId')),
 ])]
 
-// ----------[ Class ]----------
-
 final readonly class CancelScriptTestHandler implements CommandHandler
 {
     /**

@@ -93,7 +93,8 @@ final class ResolverConstructorFormat
 
     /**
      * The code with the class's attributes laid out above its class: each #[Scoped] under a Resolver Scopes divider,
-     * one scope to a line and a blank line between them, then its doc comment and other attributes under a Class divider.
+     * one scope to a line and a blank line between them, then its doc comment and other attributes under a Class
+     * divider, which is left out when the class has neither.
      */
     private static function withClassAttributes(string $code, ParsedFile $file): string
     {
@@ -120,7 +121,9 @@ final class ResolverConstructorFormat
             $lines = [...$lines, ...self::scopedLines($file->code, $attribute), ''];
         }
 
-        array_push($lines, self::CLASS_DIVIDER, '');
+        if ($comment !== '' || $others !== []) {
+            array_push($lines, self::CLASS_DIVIDER, '');
+        }
 
         if ($comment !== '') {
             $lines[] = $comment;

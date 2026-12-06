@@ -40,8 +40,6 @@ use App\Support\Resolver\Scopes\IdScope;
     new IdScope(new EntryValue('restart.session_id')),
 ])]
 
-// ----------[ Class ]----------
-
 final readonly class ApplyAgentRestartHandler implements CommandHandler
 {
     /**

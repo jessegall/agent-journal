@@ -34,8 +34,6 @@ use PhpOption\Option;
     new IdScope(new EntryValue('restart.session_id')),
 ])]
 
-// ----------[ Class ]----------
-
 final readonly class KillAgentRunHandler implements CommandHandler
 {
     /**

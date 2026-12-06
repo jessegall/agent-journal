@@ -28,8 +28,6 @@ use Illuminate\Database\Eloquent\Relations\Relation;
     new IdScope(new EntryValue('command.chatId')),
 ])]
 
-// ----------[ Class ]----------
-
 final readonly class DockProjectedSourceHandler extends ChatCommandHandler
 {
     /**

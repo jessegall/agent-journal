@@ -39,8 +39,6 @@ use PhpOption\Option;
     new IdScope(new EntryValue('session.account_id')),
 ])]
 
-// ----------[ Class ]----------
-
 final readonly class ClaimTurnStartHandler implements CommandHandler
 {
     /**

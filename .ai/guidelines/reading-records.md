@@ -86,7 +86,7 @@ Entity
 - A resolver property is named after the last word of its resolver before `Resolver` (`$folder`, `$worktree`, `$agent`), the plural for a collection or a page, and the word before it when that name is taken (`$machine` for a second folder resolver). Two properties of one resolver keep their own names.
 - The constructor's doc comment gives each resolver the type its attribute names.
 - Every model resolver of the class stands under Resolvers and gets its short name, whatever its attribute.
-- Above the class, each `#[Scoped(Model::class, [...])]` stands under `// ----------[ Resolver Scopes ]----------`, one scope to a line and a blank line between lists, then `// ----------[ Class ]----------` with the class's doc comment, a blank line and the other attributes under it.
+- Above the class, each `#[Scoped(Model::class, [...])]` stands under `// ----------[ Resolver Scopes ]----------`, one scope to a line and a blank line between lists, then `// ----------[ Class ]----------` with the class's doc comment, a blank line and the other attributes under it. A class with neither a doc comment nor another attribute has no Class divider.
 - Pint's rules for multi-line argument lists and for a blank line after a doc comment are off, because Pint cannot skip part of a file; `composer lint:check` fails on a class the formatter would change.
 
 ## The rules a test holds
