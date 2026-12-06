@@ -9,7 +9,7 @@ use App\Support\Reflection\ReflectedParameter;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Contracts\Scope;
-use App\Support\Resolver\Scopes\ScopeValidator;
+use App\Support\Resolver\Scopes\ScopeTargetValidator;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -32,7 +32,7 @@ final readonly class ClassScopeDeclaration
     {
         $locked = $parameter->attributes(Locked::class)->first();
         $options = $locked->map(self::lockedAs(...))->getOrElse(ReadRestriction::unlocked());
-        $scopes = ScopeValidator::validate($target, $this->scopesFor($parameter, $target));
+        $scopes = new ScopeTargetValidator($target)->validate($this->scopesFor($parameter, $target));
 
         return $options->withScopes($scopes, $context);
     }

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\ScopeValidator;
+namespace Tests\Fixtures\ScopeTargetValidator;
 
 /**
  * Reads folder records: the validator checks each scope against the model it names.

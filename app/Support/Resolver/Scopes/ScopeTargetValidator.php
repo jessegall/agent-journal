@@ -6,62 +6,31 @@ namespace App\Support\Resolver\Scopes;
 
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Contracts\Scope;
+use App\Support\Resolver\Contracts\ScopeValidator;
 use App\Support\Resolver\Exceptions\ScopeRefused;
+use App\Support\Resolver\Scopes\Concerns\ValidatesScopes;
 use Illuminate\Database\Eloquent\Attributes\Scope as ScopeAttribute;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Validates the scopes a read declares against the resolver that reads with them: a scope given by its class name is
- * made without arguments, and the resolver's model declares the predicate each scope applies.
+ * Validates that each scope fits the target that reads with it: the target's model declares the predicate the scope
+ * applies.
  */
-final class ScopeValidator
+final readonly class ScopeTargetValidator implements ScopeValidator
 {
+    use ValidatesScopes;
+
     /**
-     * The scopes as objects, each checked against the resolver's model.
-     *
      * @param  class-string  $target  the resolver that reads with the scopes
-     * @param  list<Scope | class-string<Scope>>  $scopes
-     * @return list<Scope>
-     *
-     * @throws ScopeRefused
      */
-    public static function validate(string $target, array $scopes): array
-    {
-        $made = array_map(self::scopeOf(...), $scopes);
-
-        foreach ($made as $scope) {
-            self::assertSupports($target, $scope);
-        }
-
-        return $made;
-    }
+    public function __construct(private string $target) {}
 
     /**
-     * @param  Scope | class-string<Scope>  $scope
-     *
      * @throws ScopeRefused
      */
-    private static function scopeOf(Scope|string $scope): Scope
+    protected function validateScope(Scope $scope): void
     {
-        if ($scope instanceof Scope) {
-            return $scope;
-        }
-
-        if (self::takesArguments($scope)) {
-            throw ScopeRefused::needsArguments($scope);
-        }
-
-        return new $scope();
-    }
-
-    /**
-     * @param  class-string<Scope>  $scope
-     */
-    private static function takesArguments(string $scope): bool
-    {
-        $constructor = Reflector::of($scope)->constructor();
-
-        return $constructor->isDefined() && $constructor->get()->requiredParameterCount() > 0;
+        self::assertSupports($this->target, $scope);
     }
 
     /**

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\ScopeValidator;
+namespace Tests\Fixtures\ScopeTargetValidator;
 
 use App\Projects\Dtos\ProjectOwner;
 use Illuminate\Database\Eloquent\Attributes\Scope;

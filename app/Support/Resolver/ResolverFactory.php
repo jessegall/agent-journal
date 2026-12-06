@@ -24,7 +24,7 @@ use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
 use App\Support\Resolver\Exceptions\ScopeRefused;
 use App\Support\Resolver\Scopes\ScopeSourceValidator;
-use App\Support\Resolver\Scopes\ScopeValidator;
+use App\Support\Resolver\Scopes\ScopeTargetValidator;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -118,8 +118,9 @@ final class ResolverFactory
             $target = self::readerTargetOf($parameter);
 
             if ($target->isDefined()) {
-                $checked = ScopeValidator::validate($target->get(), $scopes->scopesFor($parameter, $target->get()));
-                ScopeSourceValidator::validate($checked, $entries);
+                $declared = $scopes->scopesFor($parameter, $target->get());
+                $fitting = new ScopeTargetValidator($target->get())->validate($declared);
+                new ScopeSourceValidator($entries)->validate($fitting);
             }
         }
     }

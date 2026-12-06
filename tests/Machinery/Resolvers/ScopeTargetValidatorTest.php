@@ -9,22 +9,22 @@ use App\Support\Resolver\Scopes\AuthenticatedActor;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\ProjectScope;
 use App\Support\Resolver\Scopes\ProjectTargetScope;
-use App\Support\Resolver\Scopes\ScopeValidator;
+use App\Support\Resolver\Scopes\ScopeTargetValidator;
 use App\Support\Resolver\Scopes\StatusScope;
-use Tests\Fixtures\ScopeValidator\FolderRecordReader;
-use Tests\Fixtures\ScopeValidator\FolderStatus;
+use Tests\Fixtures\ScopeTargetValidator\FolderRecordReader;
+use Tests\Fixtures\ScopeTargetValidator\FolderStatus;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
-#[TestsMachinery(ScopeValidator::class)]
-final class ScopeValidatorTest extends TestCase
+#[TestsMachinery(ScopeTargetValidator::class)]
+final class ScopeTargetValidatorTest extends TestCase
 {
     public function test_a_named_scope_by_class_name_and_a_scope_object_the_target_supports_are_made_and_kept(): void
     {
         $inline = new ProjectScope(new EntryValue('page.project'));
         $status = new StatusScope(FolderStatus::Removed);
 
-        $checked = ScopeValidator::validate(FolderRecordReader::class, [ProjectTargetScope::class, $inline, $status]);
+        $checked = new ScopeTargetValidator(FolderRecordReader::class)->validate([ProjectTargetScope::class, $inline, $status]);
 
         $this->assertInstanceOf(ProjectTargetScope::class, $checked[0]);
         $this->assertSame([$inline, $status], [$checked[1], $checked[2]]);
@@ -33,7 +33,7 @@ final class ScopeValidatorTest extends TestCase
     public function test_a_scope_whose_predicate_the_model_does_not_declare_is_refused(): void
     {
         $this->assertThrows(
-            fn () => ScopeValidator::validate(FolderRecordReader::class, [AuthenticatedActor::class]),
+            fn () => new ScopeTargetValidator(FolderRecordReader::class)->validate([AuthenticatedActor::class]),
             ScopeRefused::class,
         );
     }
@@ -41,7 +41,7 @@ final class ScopeValidatorTest extends TestCase
     public function test_a_scope_that_takes_arguments_is_refused_by_its_class_name(): void
     {
         $this->assertThrows(
-            fn () => ScopeValidator::validate(FolderRecordReader::class, [ProjectScope::class]),
+            fn () => new ScopeTargetValidator(FolderRecordReader::class)->validate([ProjectScope::class]),
             ScopeRefused::class,
         );
     }

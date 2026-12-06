@@ -7,59 +7,49 @@ namespace App\Support\Resolver\Scopes;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Contracts\Scope;
+use App\Support\Resolver\Contracts\ScopeValidator;
 use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ResolverContext;
+use App\Support\Resolver\Scopes\Concerns\ValidatesScopes;
 
 /**
- * Checks where scopes take their values from, before anything reads: each entry value path names properties its entry
- * declares, and each resolver source reads a model its scope can take a value from, with its own scopes checked the
- * same way.
+ * Validates where each scope takes its value from: an entry value path names properties its entry declares, and a
+ * resolver source reads a model its scope can take a value from, with its own scopes validated the same way.
  */
-final class ScopeSourceValidator
+final readonly class ScopeSourceValidator implements ScopeValidator
 {
+    use ValidatesScopes;
+
     /**
-     * @param  list<Scope>  $scopes
      * @param  array<string, class-string>  $entries  the classes of the entry's values by name, such as command or event
-     * @return list<string> the entry value paths checked, in the order the scopes name them
-     *
+     */
+    public function __construct(private array $entries) {}
+
+    /**
      * @throws EntryValueRefused at the first path word or source that does not fit
      */
-    public static function validate(array $scopes, array $entries): array
+    protected function validateScope(Scope $scope): void
     {
-        $paths = [];
-
-        foreach ($scopes as $scope) {
-            if ($scope instanceof SourcedScope) {
-                array_push($paths, ...self::checkSource($scope, $entries));
-            }
+        if (! $scope instanceof SourcedScope) {
+            return;
         }
 
-        return $paths;
-    }
-
-    /**
-     * @param  array<string, class-string>  $entries
-     * @return list<string>
-     */
-    private static function checkSource(SourcedScope $scope, array $entries): array
-    {
         $source = $scope->source;
 
         if ($source instanceof EntryValue) {
-            self::assertPathDeclared($source->path, $entries);
+            self::assertPathDeclared($source->path, $this->entries);
 
-            return [$source->path];
+            return;
         }
 
         if (! $source instanceof ModelResolver || ! $scope->acceptsSourceOf($source::modelClass())) {
             throw EntryValueRefused::sourceOfOtherTarget($scope::class, $source::class);
         }
 
-        $sourceScopes = ScopeValidator::validate($source::class, $source->scopes);
-
-        return self::validate($sourceScopes, $entries);
+        $sourceScopes = new ScopeTargetValidator($source::class)->validate($source->scopes);
+        $this->validate($sourceScopes);
     }
 
     /**
