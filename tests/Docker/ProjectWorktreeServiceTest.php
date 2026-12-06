@@ -8,6 +8,7 @@ use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\Mount;
 use App\Projects\Data\GitObservationReceiptData;
 use App\Projects\Data\WorktreeReceiptData;
+use App\Projects\Dtos\FolderOperation;
 use App\Projects\Enums\ProjectFolderOperationType;
 use App\Projects\Project\ProjectFolderService;
 use Illuminate\Support\Str;
@@ -213,8 +214,9 @@ final class ProjectWorktreeServiceTest extends DockerTestCase
 
     private function prepared(): void
     {
-        $this->app->make(ProjectFolderService::class)
-            ->run(ProjectFolderOperationType::Prepare, $this->folder, 'folder-1', 'operation-0', 1);
+        $operation = new FolderOperation('folder-1', 'operation-0', 1);
+
+        $this->app->make(ProjectFolderService::class)->run(ProjectFolderOperationType::Prepare, $this->folder, $operation);
     }
 
     /**
