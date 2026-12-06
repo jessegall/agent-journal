@@ -12,6 +12,7 @@ use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Data\DockReplyData;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Support\Cards\DockIdentity;
+use Domain\Chat\Support\DockRequestCheck;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -24,6 +25,8 @@ use PhpOption\Option;
 #[Description('Dock a record above your conversation, for both sides of it: give type and id, and chat (the inbox id of the chat) when you are in several chats. Answers added or present with the placement id.')]
 final class DockAddTool extends JournalWriteTool
 {
+    public function __construct(private readonly DockRequestCheck $requests) {}
+
     protected function writeSchema(JsonSchema $schema): array
     {
         return [
@@ -35,7 +38,7 @@ final class DockAddTool extends JournalWriteTool
 
     protected function command(ToolArgumentSet $arguments): DockSourceCommand
     {
-        $chat = $arguments->optionalString('chat');
+        $chat = $this->requests->chosenInbox($arguments->optionalString('chat'))->id;
         $type = $arguments->text('type');
         $id = $arguments->text('id');
 

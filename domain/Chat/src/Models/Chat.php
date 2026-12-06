@@ -4,16 +4,23 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Models;
 
+use App\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
+use App\Profiles\Models\ScriptEditorBinding;
 use App\Support\Data\RecordIdentity;
+use Domain\Chat\Exceptions\ChatUnavailable;
+use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use PhpOption\Option;
 
 /**
  * An inbox seen as a chat: the same row, with the records a chat has of its own, such as the marks shown in it.
  *
  * @property-read Collection<int, ActivityMark> $marks
+ * @property-read Collection<int, DockEntry> $dockEntries
+ * @property-read ScriptEditorBinding|null $scriptEditor
  */
 final class Chat extends Inbox
 {
@@ -30,6 +37,16 @@ final class Chat extends Inbox
     }
 
     /**
+     * The entry that docks the source in this chat, none when it is not docked here.
+     *
+     * @return Option<DockEntry>
+     */
+    public function dockEntryOf(DockIdentity $source): Option
+    {
+        return Option::fromValue($this->dockEntries()->ofSource($source)->first());
+    }
+
+    /**
      * The mark that stands for the source in this chat, none when the source was never shown here.
      *
      * @return Option<ActivityMark>
@@ -42,10 +59,42 @@ final class Chat extends Inbox
     // ----------[ Relations ]----------
 
     /**
+     * @return HasMany<DockEntry, $this>
+     */
+    public function dockEntries(): HasMany
+    {
+        return $this->hasMany(DockEntry::class, 'inbox_id');
+    }
+
+    /**
+     * The script editor this inbox belongs to, when it is one's inbox.
+     *
+     * @return HasOne<ScriptEditorBinding, $this>
+     */
+    public function scriptEditor(): HasOne
+    {
+        return $this->hasOne(ScriptEditorBinding::class, 'inbox_id');
+    }
+
+    /**
      * @return HasMany<ActivityMark, $this>
      */
     public function marks(): HasMany
     {
         return $this->hasMany(ActivityMark::class, 'chat_id');
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses an actor who is no member of the chat, and a script editor's inbox, which is no chat to dock in.
+     *
+     * @throws ChatUnavailable
+     */
+    public function assertAttached(ActorReference $actor): void
+    {
+        if ($this->scriptEditor !== null || ! $this->hasActiveMember($actor)) {
+            throw ChatUnavailable::notAttached($this->id);
+        }
     }
 }

@@ -29,7 +29,7 @@ final readonly class DockSourceCommand extends ChatCommand
     public DockIdentity $source;
 
     public function __construct(
-        public string|null $chat,
+        public string $inboxId,
         Identifiable $source,
         public string $presentation = DockDefinition::DEFAULT_PRESENTATION,
     ) {

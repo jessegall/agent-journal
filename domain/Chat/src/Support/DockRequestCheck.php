@@ -7,8 +7,6 @@ namespace Domain\Chat\Support;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Projects\Dtos\ProjectOwner;
-use App\Resolvers\Inboxes\InboxResolver;
-use App\Support\Resolver\Attributes\Lock;
 use Domain\Chat\Contracts\Docking\DockableProvider;
 use Domain\Chat\Contracts\Docking\DockRegistry;
 use Domain\Chat\Dtos\DockDefinition;
@@ -25,18 +23,7 @@ use Illuminate\Container\Container;
  */
 final readonly class DockRequestCheck
 {
-    /**
-     * @param  InboxResolver<Inbox>  $inbox
-     */
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Lock]
-        private InboxResolver $inbox,
-
-        // ----------[ Dependencies ]----------
-
         private ChatCatalogue $chats,
         private DockRegistry $registry,
         private Container $container,
@@ -84,16 +71,6 @@ final readonly class DockRequestCheck
         }
 
         return $joined->sole();
-    }
-
-    /**
-     * The chat a dock or undock changes, chosen as chosenInbox does, under its row lock.
-     *
-     * @throws ChatUnavailable
-     */
-    public function lockedInbox(string|null $chat): Inbox
-    {
-        return $this->inbox->one($this->chosenInbox($chat)->id)->resolve();
     }
 
     /**
