@@ -30,11 +30,10 @@ final readonly class ActivityMarkDockableProvider implements DockableProvider
         #[Resolver]
         private AgentResolver $agent,
 
-        #[Resolver]
-        private ActivityMarkResolver $mark,
-
         // ----------[ Dependencies ]----------
 
+        #[Resolver]
+        private ActivityMarkResolver $mark,
         private MarkContent $contents,
 
     ) {}

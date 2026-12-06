@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
+use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\TransactionResultListener;
 use App\Bus\Exceptions\CausalDepthExceeded;
 use App\Bus\Exceptions\EventUnitRefused;
@@ -13,6 +14,9 @@ use App\Bus\Results\ResultWork;
 use App\States\Contracts\Events\Event;
 use App\States\Engine\Enums\ListenerLane;
 use App\Support\ActiveEventUnitRegistry;
+use App\Support\Resolver\ResolverContext;
+use App\Support\Resolver\ResolverContextStack;
+use App\Support\Resolver\ResolverFactory;
 use Illuminate\Contracts\Container\Container;
 
 /**
@@ -52,16 +56,28 @@ final readonly class TransactionListenerRunner
             }
 
             [$class, $method] = array_pad(explode('@', $listener, 2), 2, 'handle');
-            $owner = $this->container->make($class);
+            $context = ResolverContext::signedIn($this->container->make(CurrentActor::class), ['event' => $event]);
+            $contexts = $this->container->make(ResolverContextStack::class);
 
-            if (! $owner instanceof TransactionResultListener) {
-                $owner->{$method}($event);
-
-                continue;
-            }
-
-            $this->runReplying($owner, $method, $event, $unit);
+            $contexts->within($context, fn () => $this->runListener($class, $method, $event, $unit, $context));
         }
+    }
+
+    /**
+     * Builds the listener with its readers in the event's context, so its scopes read the event as a handler's read
+     * its command, and runs it there.
+     */
+    private function runListener(string $class, string $method, Event $event, EventUnit $unit, ResolverContext $context): void
+    {
+        $owner = $this->container->makeWith($class, $this->readersOf($class, $context));
+
+        if ($owner instanceof TransactionResultListener) {
+            $this->runReplying($owner, $method, $event, $unit);
+
+            return;
+        }
+
+        $owner->{$method}($event);
     }
 
     /**
@@ -97,5 +113,17 @@ final readonly class TransactionListenerRunner
 
             $unit->takeFact($next, fn () => $this->runListenersOf($next->event, $unit));
         }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function readersOf(string $class, ResolverContext $context): array
+    {
+        if (class_exists($class)) {
+            return ResolverFactory::readersFor($class, $context);
+        }
+
+        return [];
     }
 }

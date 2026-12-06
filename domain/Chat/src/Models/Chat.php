@@ -8,8 +8,11 @@ use App\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Support\Data\RecordIdentity;
+use App\Support\Eloquent\Concerns\IsReadOnly;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Support\Cards\DockIdentity;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -24,6 +27,8 @@ use PhpOption\Option;
  */
 final class Chat extends Inbox
 {
+    use IsReadOnly;
+
     protected $table = 'inboxes';
 
     // ----------[ Getters ]----------
@@ -96,5 +101,18 @@ final class Chat extends Inbox
         if ($this->scriptEditor !== null || ! $this->hasActiveMember($actor)) {
             throw ChatUnavailable::notAttached($this->id);
         }
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * The chat of the inbox: an inbox has one chat, and it is that inbox's own row.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofInbox(Builder $query, string $inboxId): void
+    {
+        $query->whereKey($inboxId);
     }
 }

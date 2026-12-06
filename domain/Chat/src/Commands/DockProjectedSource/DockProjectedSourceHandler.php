@@ -8,6 +8,8 @@ use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\InboxScope;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
@@ -16,6 +18,10 @@ use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Database\Eloquent\Relations\Relation;
+
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Chat::class, new InboxScope('chatId'))]
 
 final readonly class DockProjectedSourceHandler extends ChatCommandHandler
 {

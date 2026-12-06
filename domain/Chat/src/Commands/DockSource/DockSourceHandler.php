@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\DockSource;
 
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\InboxScope;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Data\DockResult;
@@ -19,7 +19,7 @@ use Domain\Chat\Support\DockRequestCheck;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(Chat::class, new PredicateScope('notRemoving'))]
+#[Scoped(Chat::class, [new InboxScope(), new PredicateScope('notRemoving')])]
 
 /**
  * Docks the source in the chat, or answers the entry it has there already; the locked chat keeps two docks of one
@@ -34,7 +34,7 @@ final readonly class DockSourceHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('inboxId'), Lock, Load('activeMembers')]
+        #[Lock, Load('activeMembers')]
         private ChatResolver $chat,
 
         // ----------[ Dependencies ]----------
