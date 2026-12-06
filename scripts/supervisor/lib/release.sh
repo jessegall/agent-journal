@@ -209,6 +209,12 @@ read_database() {
 
 require_release_gate() {
     local admitted lock
+    if [ -f "$state/bootstrap-lock-identity" ]; then
+        [ "$(read_setting "$state/session-admission")" = denied ] || return 1
+        lock=$(read_setting "$state/bootstrap-lock-identity") || return
+        [ "$lock" = "$(read_file_identity "$instance/export-lock")" ]
+        return
+    fi
     admitted=$(read_setting "$state/release-boundary") || return
     lock=$(read_setting "$state/session-lock-identity") || return
     [ "$admitted" = "$generation:$engine" ] && [ "$lock" = "$(read_file_identity "$instance/export-lock")" ]
@@ -455,8 +461,12 @@ release_admission() {
     fi
     require_private_folder "$state/release-$result"
     [ "$(read_setting "$state/release-$result/commit")" = "$result" ] || return 1
-    write_checkpoint runtime-admission open && write_checkpoint session-admission open || return
-    rm -f "$state/release-pending"
+    write_checkpoint runtime-admission open || return
+    if [ ! -e "$state/session-interface-denied" ]; then
+        write_checkpoint session-admission open || return
+    fi
+    write_checkpoint healthy "$(read_setting "$state/installed-commit")" || return
+    rm -f "$state/release-pending" "$state/bootstrap-lock-identity"
 }
 
 restore_database() {

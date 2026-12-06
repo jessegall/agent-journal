@@ -74,7 +74,7 @@ classify_installation() {
     local containers volumes volume expected matched=0
     containers=$(list_project_containers) || refuse 'The engine did not provide its container inventory.'
     volumes=$(call_engine volume ls --format '{{.Name}}') || refuse 'The engine did not provide its storage inventory.'
-    expected="$(read_setting "$base/volumes") $(read_setting "$reservation/credential-store")"
+    expected="$(read_setting "$base/volumes") $credential_volume"
     if [ -e "$base/accounts-volume" ]; then
         expected="$expected $(read_setting "$base/accounts-volume")"
     fi

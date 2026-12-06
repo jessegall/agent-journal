@@ -64,6 +64,28 @@ final readonly class MockHostEnrollment
         $this->write($this->request.'/init-system', $this->host->home.'/bin/systemctl');
     }
 
+    public function reviewRuntime(): void
+    {
+        $builds = $this->policy.'/builds/app';
+        File::makeDirectory($builds, 0700, true);
+        $this->write($builds.'/Dockerfile', 'FROM scratch');
+        $this->write($this->policy.'/git', $this->host->home.'/bin/supervisor-git');
+    }
+
+    /** @param list<string> $arguments */
+    public function bootstrap(string $script, array $arguments = []): Process
+    {
+        $command = ['sh', base_path($script), ...$arguments];
+        $environment = [
+            'HOME' => $this->host->home,
+            'STAND_IN' => trim(File::get($this->host->home.'/engine-config/mock-folder')),
+            'JOURNAL_HOST_REQUEST' => $this->request,
+            'JOURNAL_HOST_INSTALLER' => base_path('scripts/supervisor/install-host.sh'),
+        ];
+
+        return new Process($command, $this->host->home, $environment);
+    }
+
     private function runInstaller(string $mode): Process
     {
         $command = ['sh', base_path('scripts/supervisor/install-host.sh'), $mode, $this->request];

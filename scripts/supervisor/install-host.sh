@@ -9,7 +9,7 @@ main() {
     [ "$#" -eq 2 ] || exit 64
     mode=$1
     request=$2
-    case "$mode" in enroll | install) ;; *) exit 64 ;; esac
+    case "$mode" in inspect | enroll | install | activate) ;; *) exit 64 ;; esac
     PATH=/usr/bin:/bin
     export PATH
     umask 077
@@ -43,6 +43,10 @@ main() {
     engine=$(read_engine)
     identity=$(hash_reservation)
     reservation=$registry/$identity
+    if [ "$mode" = inspect ]; then
+        inspect_enrollment
+        return
+    fi
     instance_id=$(claim_reservation)
     instance=$home/.local/share/agent-journal-host/instances/$instance_id
     writer=$reservation/writer
@@ -58,13 +62,20 @@ main() {
     install_policy
     check_service_registration
     resume_enrollment
+    if [ "$mode" = activate ]; then
+        . "$base/lib/cutover.sh"
+        activate_runtime
+    fi
     release_writer
     trap - 0 HUP INT TERM
-    if [ "$mode" = install ]; then
-        "$base/register.sh" "$reservation" "$service_registration"
-    else
-        printf '%s\n' "$reservation"
-    fi
+    case "$mode" in
+        install) "$base/register.sh" "$reservation" "$service_registration" ;;
+        activate)
+            "$base/register.sh" "$reservation" "$service_registration" >&2
+            printf '%s\n' "$reservation"
+            ;;
+        enroll) printf '%s\n' "$reservation" ;;
+    esac
 }
 
 main "$@"

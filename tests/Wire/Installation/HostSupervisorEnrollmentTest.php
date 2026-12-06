@@ -216,6 +216,46 @@ final class HostSupervisorEnrollmentTest extends TestCase
         $this->assertFileDoesNotExist($this->enrollment->recovery($reservation).'/credentials.env');
     }
 
+    public function test_install_and_updates_keep_an_existing_checkout_and_active_session(): void
+    {
+        $this->infrastructure(isExisting: true);
+        $this->enrollment->existingInstallation(base64_encode(str_repeat('a', 32)));
+        $this->enrollment->useSystemd();
+        $this->enrollment->reviewRuntime();
+        $updater = str_repeat('a', 64);
+        $session = str_repeat('c', 64);
+        $this->projectContainer($updater, 'updater');
+        $this->projectContainer($session, 'session');
+        $this->host->setMockFile('project-containers', $updater."\n".$session);
+        $this->host->setMockFile('release-tip', str_repeat('a', 40));
+        $this->host->setMockFile('systemd-enrollment-registry', $this->enrollment->registry);
+
+        try {
+            $install = $this->enrollment->bootstrap('install.sh');
+            $install->run();
+            $this->assertTrue($install->isSuccessful(), $install->getErrorOutput());
+            $updates = $this->enrollment->bootstrap('enable-updates.sh');
+            $updates->run();
+            $this->assertTrue($updates->isSuccessful(), $updates->getErrorOutput());
+            $reservation = trim($install->getOutput());
+            $this->assertSame($reservation, trim($updates->getOutput()));
+            $this->assertFileExists($this->enrollment->installation.'/.installed-commit');
+            $this->assertTrue($this->installation->docker->wasRequested('stop --time', $updater));
+            $this->assertFalse($this->installation->docker->wasRequested('stop --time', $session));
+            $this->assertFalse($this->installation->docker->wasRequested('access:owner-provision'));
+            $this->assertFalse($this->installation->docker->wasRequested('volume create'));
+            $instance = $this->enrollment->instance($reservation);
+            $this->assertSame("denied\n", File::get($instance.'/state/credentials-admission'));
+            $this->assertFileExists($instance.'/state/heartbeat');
+        } finally {
+            $pid = $this->installation->docker->folder.'/systemd-run-pid';
+
+            if (File::exists($pid)) {
+                posix_kill((int) File::get($pid), SIGTERM);
+            }
+        }
+    }
+
     private function infrastructure(bool $isExisting = false, string|null $hostMount = null): void
     {
         $ids = [
@@ -228,6 +268,7 @@ final class HostSupervisorEnrollmentTest extends TestCase
             $name = $isExisting ? 'service-'.$service.'-id' : 'service-'.$service.'-new-id';
             $this->host->setMockFile($name, $id);
             $this->host->setMockFile('container-'.$id.'-spec', $service.'-specification');
+            $this->host->setMockFile('container-'.$id.'-status', 'healthy');
             $this->host->setMockFile('container-'.$id.'-mounts', '[]');
             $mounts = $hostMount === null ? [] : [['Type' => 'bind', 'Source' => $hostMount]];
             $inspection = ['HostConfig' => ['Privileged' => false, 'NetworkMode' => 'bridge'], 'Mounts' => $mounts];

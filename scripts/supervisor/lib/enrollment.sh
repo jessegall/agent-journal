@@ -3,7 +3,7 @@
 
 check_request() {
     require_trusted_ancestors "$home"
-    require_trusted_ancestors "$installation"
+    check_installation_folder
     require_private_folder "$registry"
     require_trusted_ancestors "$registry"
     require_private_folder "$policy"
@@ -23,6 +23,36 @@ check_request() {
         *) refuse 'The installed service manager is unknown.' ;;
     esac
     require_executable "$docker"
+}
+
+check_installation_folder() {
+    local parent
+    case "$installation" in /*/?*) ;; *) refuse 'The installation folder must be an absolute path.' ;; esac
+    if [ -e "$installation" ] || [ -L "$installation" ]; then
+        require_trusted_ancestors "$installation"
+        return
+    fi
+    parent=$(dirname "$installation")
+    require_trusted_ancestors "$parent"
+}
+
+inspect_enrollment() {
+    local base=$policy instance state layout
+    if [ -e "$reservation" ] || [ -L "$reservation" ]; then
+        require_private_folder "$reservation"
+        instance=$(read_setting "$reservation/instance")
+        state=$instance/state
+        require_private_folder "$instance"
+        require_private_folder "$state"
+        [ "$(read_setting "$instance/installation")" = "$installation" ] || refuse 'The enrolled checkout changed.'
+        layout=$(read_setting "$state/layout")
+        if [ "$layout" = fresh ] && [ -f "$state/owner-provisioned" ]; then
+            layout=existing
+        fi
+        printf '%s\n' "$layout"
+        return
+    fi
+    classify_installation
 }
 
 protect_policy() {
@@ -153,7 +183,7 @@ install_policy() {
     fi
     pending=$(mktemp -d "$instance/policy/.install.XXXXXXXX")
     trap 'rm -rf "$pending"; release_writer' 0
-    for name in run.sh register.sh journal-supervisor.service.in journal-supervisor.plist.in; do
+    for name in run.sh register.sh control.sh journal-supervisor.service.in journal-supervisor.plist.in; do
         require_private_file "$policy/$name"
         copy_policy_file "$policy/$name" "$pending/$name" || return
     done
@@ -163,12 +193,25 @@ install_policy() {
         require_private_file "$policy/$name"
         copy_policy_file "$policy/$name" "$pending/$name" || return
     done
-    if [ -e "$policy/accounts-volume" ]; then
-        require_private_file "$policy/accounts-volume"
-        copy_policy_file "$policy/accounts-volume" "$pending/accounts-volume" || return
+    for name in accounts-volume git flock; do
+        [ -e "$policy/$name" ] || continue
+        require_private_file "$policy/$name"
+        copy_policy_file "$policy/$name" "$pending/$name" || return
+    done
+    if [ -e "$policy/builds" ]; then
+        copy_builds "$policy/builds" "$pending/builds" || return
     fi
     mv "$pending" "$base"
     trap 'release_writer' 0
+}
+
+copy_builds() {
+    local source=$1 destination=$2 folder
+    require_private_folder "$source"
+    mkdir "$destination" || return
+    for folder in "$source/"*; do
+        copy_policy_folder "$folder" "$destination/${folder##*/}" || return
+    done
 }
 
 copy_policy_folder() {
