@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Projects;
 
-use App\Projects\Exceptions\ProjectInUse;
 use App\Projects\Commands\RequestProjectRemoval\RequestProjectRemovalCommand;
+use App\Projects\Exceptions\ProjectInUse;
 use App\States\Data\StackTarget;
 use App\States\ProjectState;
 use App\States\StartPayloads\ProjectStart;

@@ -10,7 +10,7 @@ use Spatie\LaravelData\Dto;
 /**
  * What a session runs on: its driver, the account of that driver, and the model and effort chosen.
  */
-final class SessionRuntime extends Dto
+final class SessionOptions extends Dto
 {
     public function __construct(
         public readonly DriverKey $driver,

@@ -9,7 +9,7 @@ use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
 use App\Sessions\Concerns\BelongsToSession;
 use App\Sessions\Contracts\SessionRecord;
-use App\Sessions\Dtos\SessionRuntime;
+use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\Events\SessionSwitchRemembered;
 use App\Sessions\Resources\SessionSwitchResource;
 use App\Support\Eloquent\Casts\StringValueCast;
@@ -59,12 +59,12 @@ final class SessionSwitch extends JournalModel implements SessionRecord
     /**
      * Saves the requested successor for when this session stops.
      */
-    public function remember(SessionRuntime $runtime): void
+    public function remember(SessionOptions $options): void
     {
-        $this->driver = $runtime->driver;
-        $this->account_id = $runtime->accountId;
-        $this->model = $runtime->model;
-        $this->effort = $runtime->effort;
+        $this->driver = $options->driver;
+        $this->account_id = $options->accountId;
+        $this->model = $options->model;
+        $this->effort = $options->effort;
         $this->saveAndAssert();
         $this->raise(new SessionSwitchRemembered($this->session_id));
     }
@@ -74,9 +74,9 @@ final class SessionSwitch extends JournalModel implements SessionRecord
     /**
      * What the session's successor runs on.
      */
-    public function runtime(): SessionRuntime
+    public function options(): SessionOptions
     {
-        return new SessionRuntime($this->driver, $this->account_id, $this->model, $this->effort);
+        return new SessionOptions($this->driver, $this->account_id, $this->model, $this->effort);
     }
 
     public function asResource(): SessionSwitchResource
