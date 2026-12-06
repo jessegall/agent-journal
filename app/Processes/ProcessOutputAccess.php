@@ -10,6 +10,7 @@ use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessOutputResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Resolver;
+use PhpOption\Option;
 
 /**
  * Finds the run behind an output number for the calling actor: a number that is unknown and one of a run the caller
@@ -29,18 +30,18 @@ final readonly class ProcessOutputAccess
      */
     public function runOf(int $number): ProcessRun
     {
-        $output = $this->processOutputResolver->byNumber($number)->optional()->resolve()->getOrElse(null);
-        $run = $this->run($output);
+        $output = $this->processOutputResolver->byNumber($number)->optional()->resolve();
+        $run = $output->flatMap($this->runOfOutput(...));
+        $unknown = OutputNumberUnknown::number($number);
 
-        return $run ?? throw OutputNumberUnknown::number($number);
+        return $run->getOrThrow($unknown);
     }
 
-    private function run(ProcessOutput|null $output): ProcessRun|null
+    /**
+     * @return Option<ProcessRun>
+     */
+    private function runOfOutput(ProcessOutput $output): Option
     {
-        if ($output === null) {
-            return null;
-        }
-
-        return $this->processRunResolver->optionalById($output->process_run_id)->resolve()->getOrElse(null);
+        return $this->processRunResolver->optionalById($output->process_run_id)->resolve();
     }
 }

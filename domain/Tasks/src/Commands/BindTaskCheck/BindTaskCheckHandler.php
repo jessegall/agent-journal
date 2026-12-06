@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\BindTaskCheck;
 
 use App\Bus\Contracts\ResultReceipts;
+use App\Processes\Dtos\PublishedResult;
 use App\Processes\Enums\ResultOutcome;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
@@ -20,11 +21,14 @@ final readonly class BindTaskCheckHandler extends TaskCommandHandler
 
     public function handle(BindTaskCheckCommand $command): void
     {
-        $result = $this->receipts->find($command->receiptId)->getOrElse(null);
+        $receipt = $this->receipts->find($command->receiptId);
+        $available = $receipt->filter(self::isAvailable(...));
 
-        if ($result === null || $result->outcome === ResultOutcome::Unavailable) {
+        if ($available->isEmpty()) {
             return;
         }
+
+        $result = $available->get();
 
         $found = $this->taskCheckResolver->forProcessRun($result->runId)->optional()->resolve();
 
@@ -35,5 +39,10 @@ final readonly class BindTaskCheckHandler extends TaskCommandHandler
         $check = $found->get();
 
         $check->bind($result);
+    }
+
+    private static function isAvailable(PublishedResult $result): bool
+    {
+        return $result->outcome !== ResultOutcome::Unavailable;
     }
 }

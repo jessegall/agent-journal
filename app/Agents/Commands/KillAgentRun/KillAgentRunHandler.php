@@ -9,6 +9,7 @@ use App\Drivers\DriverService;
 use App\Resolvers\Agents\AgentRestartResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
+use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class KillAgentRunHandler implements CommandHandler
@@ -30,11 +31,14 @@ final readonly class KillAgentRunHandler implements CommandHandler
     public function handle(KillAgentRunCommand $command): void
     {
         $restart = $this->agentRestartResolver->all($command->restartId)->one()->resolve();
-        $turn = $this->sessionTurnResolver->ofRequest((string) $restart->turn_id)->optional()->resolve()->getOrElse(null);
+        $found = $this->sessionTurnResolver->ofRequest((string) $restart->turn_id)->optional()->resolve();
+        $live = $found->filter(static fn (SessionTurn $turn) => $turn->status->isLive());
 
-        if (! $restart->stage->isOpen() || $turn === null || ! $turn->status->isLive()) {
+        if (! $restart->stage->isOpen() || $live->isEmpty()) {
             return;
         }
+
+        $turn = $live->get();
 
         $session = $this->agentSessionResolver->oneById($restart->session_id)->resolve();
         $this->drivers->get($session->driver_key)->endRun($turn);

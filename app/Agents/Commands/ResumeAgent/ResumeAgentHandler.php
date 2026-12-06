@@ -37,12 +37,14 @@ final readonly class ResumeAgentHandler implements CommandHandler
             return $request->inSession($live);
         }
 
-        $latest = $this->agentSessionResolver->latestOf($request->agentId)->optional()->resolve()->getOrElse(null);
+        $found = $this->agentSessionResolver->latestOf($request->agentId)->optional()->resolve();
         $agent = $this->agentResolver->oneById($request->agentId)->resolve();
 
-        if ($latest === null || $agent->isRetired()) {
+        if ($found->isEmpty() || $agent->isRetired()) {
             return $request;
         }
+
+        $latest = $found->get();
 
         return $request->inSession(
             $this->sessions->start($agent, $latest->driver_key, $latest->account_id, $latest->model, $latest->effort),

@@ -8,6 +8,8 @@ use App\Agents\AgentProjectAssignment;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Events\ProjectRemovalRequested;
 use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Projects\Models\HostMachineFolder;
+use App\Projects\Models\ProjectFolder;
 use App\Projects\Project\ProjectService;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Projects\HostMachineFolderResolver;
@@ -32,10 +34,10 @@ final readonly class RemoveProjectHandler implements CommandHandler
 
     public function handle(RemoveProjectCommand $command): void
     {
-        $folder = $this->projectFolderResolver->destination($command->projectId)->optional()->resolve()->getOrElse(null);
-        $linked = $this->hostMachineFolderResolver->linkedOfProject($command->projectId)->optional()->resolve()->getOrElse(null);
+        $folder = $this->projectFolderResolver->destination($command->projectId)->optional()->resolve();
+        $linked = $this->hostMachineFolderResolver->linkedOfProject($command->projectId)->optional()->resolve();
 
-        if ($folder === null && $linked === null) {
+        if ($folder->isEmpty() && $linked->isEmpty()) {
             throw ProjectFolderRefused::nothingToRemove($command->projectId);
         }
 
@@ -49,7 +51,7 @@ final readonly class RemoveProjectHandler implements CommandHandler
             $this->assignment->leave($agent, $command->projectId);
         }
 
-        $folder?->remove();
-        $linked?->remove();
+        $folder->forAll(static fn (ProjectFolder $removed) => $removed->remove());
+        $linked->forAll(static fn (HostMachineFolder $removed) => $removed->remove());
     }
 }

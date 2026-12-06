@@ -10,6 +10,7 @@ use App\Agents\Data\AgentProjectSetData;
 use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentProject;
+use App\Agents\Models\AgentSession;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Resolvers\Agents\AgentProjectResolver;
@@ -69,9 +70,10 @@ final readonly class AgentProjectAssignment
      */
     public function change(Agent $agent, AgentProjectSetData $projects): bool
     {
-        $session = $this->agentSessionResolver->latestOf($agent->id)->optional()->resolve()->getOrElse(null);
+        $session = $this->agentSessionResolver->latestOf($agent->id)->optional()->resolve();
+        $inTerminal = $session->filter(static fn (AgentSession $latest) => $latest->host_machine_folder_id !== null);
 
-        if ($session !== null && $session->host_machine_folder_id !== null) {
+        if ($inTerminal->isDefined()) {
             throw AgentProjectChangeRefused::terminalFolderIsFixed();
         }
 
