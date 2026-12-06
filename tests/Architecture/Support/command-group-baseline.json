@@ -1,7 +1,6 @@
 [
     "App\\Processes\\Commands\\MarkRunsStale\\MarkRunsStaleCommand carries a projectId and implements no App\\Projects\\ProjectTarget",
     "App\\Projects\\Commands\\GiveProjectToAgent\\GiveProjectToAgentCommand carries a projectId and implements no App\\Projects\\ProjectTarget",
-    "App\\Projects\\Commands\\ReattachProjectFolder\\ReattachProjectFolderCommand carries a projectId and implements no App\\Projects\\ProjectTarget",
     "App\\Projects\\Commands\\RemoveProject\\RemoveProjectCommand carries a projectId and implements no App\\Projects\\ProjectTarget",
     "App\\Projects\\Commands\\TakeProjectFromAgent\\TakeProjectFromAgentCommand carries a projectId and implements no App\\Projects\\ProjectTarget"
 ]

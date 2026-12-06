@@ -6,21 +6,32 @@ namespace App\Projects\Commands\ReattachProjectFolder;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Jobs\PrepareProjectFolder;
+use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\ProjectTargetScope;
 use Illuminate\Contracts\Bus\Dispatcher;
 
+/**
+ * Reattaches the target project's folder and prepares it again.
+ */
+#[Scoped(ProjectFolder::class, [ProjectTargetScope::class])]
 final readonly class ReattachProjectFolderHandler implements CommandHandler
 {
+    /**
+     * @param  ProjectFolderResolver<mixed> & RecordResolver<ProjectFolder>  $folder
+     */
     public function __construct(
         private Dispatcher $jobs,
         #[Locked]
-        private ProjectFolderResolver $projectFolderResolver,
+        private ProjectFolderResolver&RecordResolver $folder,
     ) {}
 
     public function handle(ReattachProjectFolderCommand $command): void
     {
-        $folder = $this->projectFolderResolver->forProject($command->projectId)->one()->resolve();
+        $folder = $this->folder->resolve();
 
         $folder->reattach();
         $this->jobs->dispatch(new PrepareProjectFolder($folder->id));

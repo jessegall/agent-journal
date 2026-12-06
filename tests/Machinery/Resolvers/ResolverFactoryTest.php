@@ -71,6 +71,16 @@ final class ResolverFactoryTest extends TestCase
         $this->assertThrows(fn () => $reader->pickedIds(), EntryValueRefused::class);
     }
 
+    public function test_the_scopes_a_class_declares_pass_when_its_entry_holds_every_value_they_take(): void
+    {
+        ResolverFactory::checkScopes(PickedUserReader::class, ['pick' => UserPick::class]);
+
+        $this->assertThrows(
+            fn () => ResolverFactory::checkScopes(PickedUserReader::class, ['command' => UserPick::class]),
+            EntryValueRefused::class,
+        );
+    }
+
     /**
      * Whether a failure is the refusal of this parameter for naming a subject without a shape.
      *

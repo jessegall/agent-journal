@@ -20,7 +20,11 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\Contracts\RecordsResolver;
 use App\Support\Resolver\Contracts\Resolver;
+use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
+use App\Support\Resolver\Exceptions\ScopeRefused;
+use App\Support\Resolver\Scopes\ScopeCatalogue;
+use App\Support\Resolver\Scopes\ScopeSources;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -79,9 +83,41 @@ final class ResolverFactory
         }
 
         $declared = iterator_to_array($declaration->attributes(Scoped::class), false);
-        $scopes = new ClassScopes($declared, $context);
+        $scopes = new ClassScopes($declared);
 
-        return self::readersOf($constructor->get(), $scopes);
+        return self::readersOf($constructor->get(), $scopes, $context);
+    }
+
+    /**
+     * Checks the scopes a class declares for its resolvers before any of it runs: each against the subject that reads
+     * with it, and each entry value path against the values its entry can hold.
+     *
+     * @param  class-string  $class
+     * @param  array<string, class-string>  $entries  the classes of the entry's values by name, such as command
+     *
+     * @throws ScopeRefused when a scope does not fit its subject
+     * @throws EntryValueRefused at the first path word the entry cannot hold
+     */
+    public static function checkScopes(string $class, array $entries): void
+    {
+        $declaration = Reflector::of($class);
+        $constructor = $declaration->constructor();
+
+        if ($constructor->isEmpty()) {
+            return;
+        }
+
+        $declared = iterator_to_array($declaration->attributes(Scoped::class), false);
+        $scopes = new ClassScopes($declared);
+
+        foreach ($constructor->get()->parameters() as $parameter) {
+            $subject = self::readerSubjectOf($parameter);
+
+            if ($subject->isDefined()) {
+                $checked = ScopeCatalogue::checked($subject->get(), $scopes->scopesFor($parameter, $subject->get()));
+                ScopeSources::check($checked, $entries);
+            }
+        }
     }
 
     /**
@@ -137,12 +173,12 @@ final class ResolverFactory
      *
      * @return array<string, Resolver<mixed>>
      */
-    private static function readersOf(ReflectedMethod $constructor, ClassScopes $scopes): array
+    private static function readersOf(ReflectedMethod $constructor, ClassScopes $scopes, ResolverContext $context): array
     {
         $readers = [];
 
         foreach ($constructor->parameters() as $parameter) {
-            $reader = self::readerOf($parameter, $scopes);
+            $reader = self::readerOf($parameter, $scopes, $context);
 
             if ($reader->isDefined()) {
                 $readers[$parameter->name()] = $reader->get();
@@ -158,8 +194,11 @@ final class ResolverFactory
      *
      * @return Option<Resolver<mixed>>
      */
-    private static function readerOf(ReflectedParameter $parameter, ClassScopes $scopes): Option
-    {
+    private static function readerOf(
+        ReflectedParameter $parameter,
+        ClassScopes $scopes,
+        ResolverContext $context,
+    ): Option {
         $isMarked = $parameter->attributes(ResolverAttribute::class)->first()->isDefined();
         $isLocked = $parameter->attributes(Locked::class)->first()->isDefined();
         $type = $parameter->type();
@@ -180,7 +219,7 @@ final class ResolverFactory
              * @var class-string<ModelResolver<mixed> & SubjectResolver<Model>> $bare isSubjectResolver has just checked it
              */
             $bare = $declared->name();
-            $options = $scopes->optionsFor($parameter, $bare);
+            $options = $scopes->optionsFor($parameter, $bare, $context);
 
             return Some::create($bare::injected($options));
         }
@@ -192,9 +231,38 @@ final class ResolverFactory
         }
 
         $shape = self::shapeOf($declared)->getOrThrow($unshaped);
-        $options = $scopes->optionsFor($parameter, $subject->get());
+        $options = $scopes->optionsFor($parameter, $subject->get(), $context);
 
         return Some::create(self::readerInShape($subject->get(), $shape)->carrying($options));
+    }
+
+    /**
+     * The subject a parameter reads, when the class is built with a reader for it: a subject in a shape, or a bare
+     * subject; none for a parameter marked #[Resolver] or of any other type.
+     *
+     * @return Option<class-string<SubjectResolver<Model>>>
+     */
+    private static function readerSubjectOf(ReflectedParameter $parameter): Option
+    {
+        $isMarked = $parameter->attributes(ResolverAttribute::class)->first()->isDefined();
+        $type = $parameter->type();
+
+        if ($isMarked || $type->isEmpty()) {
+            return None::create();
+        }
+
+        $declared = $type->get();
+
+        if ($declared->namesClass() && self::isSubjectResolver($declared->name())) {
+            /**
+             * @var class-string<SubjectResolver<Model>> $bare isSubjectResolver has just checked it
+             */
+            $bare = $declared->name();
+
+            return Some::create($bare);
+        }
+
+        return self::subjectOf($declared);
     }
 
     /**

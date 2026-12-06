@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Projects;
 
+use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Projects\Generated\ProjectFolderResolverMakers;
@@ -11,6 +12,7 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\ProjectSubject;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
@@ -40,12 +42,32 @@ use PhpOption\Option;
  * @method static ProjectFolderResolver<bool> hasWorktreesIn(string $projectId)
  * @method static ProjectFolderResolver<array<string, ProjectFolder>> readyForProjects(list<string> $ids)
  */
-class ProjectFolderResolver extends ModelResolver implements SubjectResolver
+class ProjectFolderResolver extends ModelResolver implements ProjectSubject, SubjectResolver
 {
     /**
      * @use ProjectFolderResolverMakers<T>
      */
     use ProjectFolderResolverMakers;
+
+    /**
+     * Keeps the folders of the owner's project; a folder always belongs to one project, so Global keeps none.
+     *
+     * @param  JournalBuilder<*>  $query
+     */
+    public static function restrictToProject(JournalBuilder $query, ProjectOwner $owner): void
+    {
+        if ($owner->isGlobal()) {
+            $query->whereKey([]);
+
+            return;
+        }
+
+        /**
+         * @var JournalBuilder<ProjectFolder> $folders the query of this subject's own model
+         */
+        $folders = $query;
+        $folders->ofProject($owner->projectId());
+    }
 
     /**
      * The project's folder, locked for the change; a project made otherwise has none, and asking for it fails.

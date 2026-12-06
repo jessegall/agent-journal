@@ -14,6 +14,7 @@ use App\Bus\Dtos\EffectiveCommand;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\Pipes\CheckCommandHandlers;
 use App\Bus\Pipes\CheckCommandMiddleware;
+use App\Bus\Pipes\CheckHandlerScopes;
 use App\Bus\Pipes\ReadCommandHandlers;
 use App\Bus\Pipes\RegisterCommands;
 use App\Bus\RegisteredCommand;
@@ -45,6 +46,7 @@ final readonly class CommandRegistry
             [
                 ReadCommandHandlers::class,
                 CheckCommandHandlers::class,
+                CheckHandlerScopes::class,
                 CheckCommandMiddleware::class,
                 RegisterCommands::class,
             ],
