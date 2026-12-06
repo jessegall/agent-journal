@@ -7,12 +7,13 @@ namespace Domain\Tasks\Contracts;
 use App\Bus\Attributes\Listeners\TransactionListenerConsent;
 use App\States\Contracts\Events\Event;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\TaskEntity;
 
 /**
  * A task moved into another state: started, finished, blocked or cancelled.
  */
 #[TransactionListenerConsent]
-interface TaskStateEvent extends Event
+interface TaskStateEvent extends Event, TaskEntity
 {
     public string $taskId { get; }
 
