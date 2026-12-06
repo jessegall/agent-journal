@@ -18,4 +18,5 @@ return [
     'NotificationReceipt::reveal',
     'Inbox::takeMessageNumber',
     'UserPresence::heartbeatAt',
+    'InboxMemberSet::detach',
 ];

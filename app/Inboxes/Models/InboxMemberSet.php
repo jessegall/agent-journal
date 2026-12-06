@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Models;
 
+use App\Inboxes\Events\InboxMemberSetDetached;
 use App\Inboxes\Exceptions\InboxAddressTaken;
 use App\Inboxes\Resources\InboxMemberSetResource;
 use App\Mcp\Concerns\Linkable;
@@ -55,6 +56,7 @@ final class InboxMemberSet extends JournalModel
     public function detach(): void
     {
         $this->deleteAndAssert();
+        $this->raise(new InboxMemberSetDetached($this->inbox_id, $this->member_key));
     }
 
     // ----------[ Transformers ]----------

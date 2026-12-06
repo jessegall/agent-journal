@@ -15,4 +15,5 @@ return [
     'NumberGroup::retire',
     'ShellReceipt::complete',
     'ShellReceipt::refuse',
+    'ShellReceipt::expire',
 ];

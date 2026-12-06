@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Domain\Integrations\Dtos;
+namespace Domain\Integrations\Data;
 
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * One page of the repositories a GitHub account can read, newest updated first, and whether GitHub has another.
  */
-final class GithubRepositoryPage extends Dto
+final class GithubRepositoryPage extends Data
 {
     /**
      * @param  list<GithubRepository>  $repositories

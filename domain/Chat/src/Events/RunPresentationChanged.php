@@ -13,7 +13,7 @@ use Domain\Chat\Enums\RunPresentation;
  * A shown run changed how it stands in the conversation it started from: it shows as running, or it ended. Each change
  * counts the run's presentation revision up, and carries when the run first showed and where it came from.
  */
-final readonly class RunPresentationChanged implements RecordedChange
+final readonly class RunPresentationChanged implements ProcessCardEvent, RecordedChange
 {
     use DefersUntilCommit;
 

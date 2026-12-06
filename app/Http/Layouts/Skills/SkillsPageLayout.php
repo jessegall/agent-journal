@@ -91,6 +91,9 @@ abstract class SkillsPageLayout extends ListPageLayout
         return SkillStateFilter::class;
     }
 
+    /**
+     * The list item that shows the skill.
+     */
     protected function itemOf(SkillItem $item): ListPageItemData
     {
         $address = route(SkillShowPage::ROUTE, ['skill' => $item->key], false);

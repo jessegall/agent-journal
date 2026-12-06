@@ -62,6 +62,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property-read DocumentRevision|null $currentRevision
  * @property-read mixed $dock_card
  * @property-read DocumentDraft|null $draft
+ * @property-read ShareRecordCard $share_card
  * @property-read Collection<int, DocumentRevision> $revisions
  * @property-read int|null $revisions_count
  * @property-read mixed $view
@@ -193,17 +194,6 @@ final class Document extends JournalModel implements
     }
 
     /**
-     * The document's safe card for a share: its current closed revision's title, and that revision's number as the
-     * published version.
-     */
-    public function shareCard(): ShareRecordCard
-    {
-        $revision = $this->currentRevisionOrFail();
-
-        return new ShareRecordCard($this->shareIdentity(), $revision->title, (string) $revision->number);
-    }
-
-    /**
      * The document's current revision; every published document has one from the moment it is created.
      *
      * @throws DocumentMissing
@@ -240,6 +230,21 @@ final class Document extends JournalModel implements
     }
 
     // ----------[ Accessors ]----------
+
+    /**
+     * The document's safe card for a share: its current closed revision's title, and that revision's number as the
+     * published version.
+     *
+     * @return Attribute<ShareRecordCard, never>
+     */
+    protected function shareCard(): Attribute
+    {
+        return Accessor::get(function () {
+            $revision = $this->currentRevisionOrFail();
+
+            return new ShareRecordCard($this->shareIdentity(), $revision->title, (string) $revision->number);
+        });
+    }
 
     /**
      * @return Attribute<PublicationCard, never>

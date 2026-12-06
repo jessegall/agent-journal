@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
-#[Table('module_command_rows')]
+#[Table('module_note_commands')]
 final class NoteCommandRecord extends Model
 {
     public $timestamps = false;

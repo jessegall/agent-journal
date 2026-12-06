@@ -55,6 +55,9 @@ abstract class RulesPageLayout extends ListPageLayout
         return $this->ruleItems->query();
     }
 
+    /**
+     * The list item that shows the rule.
+     */
     protected function itemOf(Rule $model): ListPageItemData
     {
         $rule = $model->asResource();

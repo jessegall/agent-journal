@@ -273,7 +273,7 @@ final readonly class DomainEntry
      * @param  list<class-string<Domain>>  $requires
      * @param  list<class-string<Domain>>  $optionalRequires
      */
-    private static function refuseRequiredTwice(string $name, array $requires, array $optionalRequires): void
+    private static function assertRequiredOnce(string $name, array $requires, array $optionalRequires): void
     {
         $both = array_values(array_intersect($requires, $optionalRequires));
 
@@ -736,7 +736,7 @@ final readonly class DomainEntry
         $folder = dirname($file);
         $requires = self::checkedRequirements($name, $className, $domain->requires());
         $optionalRequires = self::checkedRequirements($name, $className, $domain->optionalRequires());
-        self::refuseRequiredTwice($name, $requires, $optionalRequires);
+        self::assertRequiredOnce($name, $requires, $optionalRequires);
         $exports = ExportsCheck::check($name, $namespace, $domain->exports());
         $settings = self::settingsOf($domain);
         $skills = self::providedSkills($domain, $name, $namespace);

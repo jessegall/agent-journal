@@ -13,5 +13,8 @@ use App\Agents\Enums\AccessType;
  */
 interface RecordPolicy extends Policy
 {
+    /**
+     * Whether the policy decides this access only with the record in hand, never on its model class alone.
+     */
     public static function requiresRecord(AccessType $access): bool;
 }

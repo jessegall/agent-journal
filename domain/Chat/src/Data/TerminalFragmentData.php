@@ -12,7 +12,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class TerminalFragmentData extends Data
 {
     public function __construct(
-        public readonly string $fragmentId,
+        public readonly string $fragmentKey,
         public readonly OutputStream $stream,
         public readonly int $startByte,
         public readonly int $endByte,

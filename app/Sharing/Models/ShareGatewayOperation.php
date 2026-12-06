@@ -7,6 +7,7 @@ namespace App\Sharing\Models;
 use App\Mcp\Concerns\Linkable;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\GatewayOutcome;
+use App\Sharing\Events\ShareGatewayLeaseReleased;
 use App\Sharing\Events\ShareGatewayOperationClaimed;
 use App\Sharing\Events\ShareGatewayOperationFinished;
 use App\Sharing\Resources\ShareGatewayOperationResource;
@@ -124,6 +125,7 @@ final class ShareGatewayOperation extends JournalModel
     {
         $this->lease_ends_at = CarbonImmutable::now();
         $this->saveAndAssert();
+        $this->raise(new ShareGatewayLeaseReleased($this->id));
     }
 
     /**

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Processes\Readers\Dtos;
+namespace App\Scripts\Dtos;
 
 use App\Scripts\Contracts\ScriptKeywordDefinition;
 use Spatie\LaravelData\Dto;

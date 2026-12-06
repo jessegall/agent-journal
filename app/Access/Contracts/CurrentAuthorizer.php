@@ -12,6 +12,9 @@ use App\Agents\Enums\AccessType;
  */
 interface CurrentAuthorizer
 {
+    /**
+     * Whether whoever acts in this request may have this access to the subject.
+     */
     public function isAuthorized(object $subject, AccessType $access): bool;
 
     /** @param class-string $model */

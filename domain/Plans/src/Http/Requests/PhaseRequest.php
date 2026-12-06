@@ -8,11 +8,11 @@ use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use App\Http\Requests\Web\TargetFormRequest;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Data\PlanFiltersData;
-use Domain\Plans\Exceptions\PhaseMissing;
 use Domain\Plans\Http\Requests\Concerns\ReadsOutlinePages;
 use Domain\Plans\Http\Requests\Concerns\ReadsPlanFilters;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Plans\Resolvers\PlanResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -28,8 +28,12 @@ final class PhaseRequest extends TargetFormRequest
     use ReadsPlanFilters;
     use ReadsRouteNumber;
 
-    public function __construct(#[Resolver]
-        private readonly PlanResolver $planResolver) {}
+    public function __construct(
+        #[Resolver]
+        private readonly PlanResolver $planResolver,
+        #[Resolver]
+        private readonly PhaseResolver $phaseResolver,
+    ) {}
 
     /**
      * @return array<string, list<string>>
@@ -63,15 +67,11 @@ final class PhaseRequest extends TargetFormRequest
         $found = $this->planResolver->numbered($this->routeNumber('plan'))->optional()->resolve();
         $plan = $found->getOrThrow(new NotFoundHttpException());
 
-        try {
-            $number = $this->routeNumber('phase');
+        $number = $this->routeNumber('phase');
+        $numbered = $this->phaseResolver->numberedInPlanId($plan->id, $number)->optional()->resolve();
+        $phase = $numbered->getOrThrow(new NotFoundHttpException());
 
-            $phase = $plan->phaseNumbered($number);
-
-            return $phase->setRelation('plan', $plan);
-        } catch (PhaseMissing $missingPhase) {
-            throw new NotFoundHttpException(previous: $missingPhase);
-        }
+        return $phase->setRelation('plan', $plan);
     }
 
     protected function outlinePhase(): int

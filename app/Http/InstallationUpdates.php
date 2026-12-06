@@ -62,9 +62,7 @@ final readonly class InstallationUpdates
     private function updateOf(string $text): InstallationUpdateData
     {
         try {
-            $status = json_decode($text, true, flags: JSON_THROW_ON_ERROR);
-
-            return InstallationUpdateData::from($status);
+            return InstallationUpdateData::from(json_decode($text, true, flags: JSON_THROW_ON_ERROR));
         } catch (JsonException|CannotCreateData|TypeError|ValueError $cause) {
             throw InstallationUpdateInvalid::because($cause);
         }

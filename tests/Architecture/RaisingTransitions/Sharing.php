@@ -21,4 +21,5 @@ return [
     'ShareGatewayOperation::claimFor',
     'ShareGatewayOperation::finish',
     'SharePreview::consumeFor',
+    'ShareGatewayOperation::releaseLease',
 ];

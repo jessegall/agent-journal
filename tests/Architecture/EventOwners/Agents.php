@@ -36,6 +36,7 @@ use App\Sessions\Events\SessionProjectChanged;
 use App\Sessions\Events\SessionProjectReleased;
 use App\Sessions\Events\SessionSettingsChanged;
 use App\Sessions\Events\SessionSkillsHanded;
+use App\Sessions\Events\SessionSwitchRemembered;
 use App\Sessions\Events\SessionTokenIssued;
 use App\Sessions\Events\SessionTokenRevoked;
 use App\Sessions\Events\SessionTokenRotated;
@@ -414,5 +415,12 @@ return [
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new SessionTurnWatched('turn', 'session'),
+    ],
+    SessionSwitchRemembered::class => [
+        'role' => EventRole::RecordFact,
+        'owner' => 'SessionSwitch::remember',
+        'migrated' => true,
+        'builders' => [],
+        'sample' => fn () => new SessionSwitchRemembered('session'),
     ],
 ];

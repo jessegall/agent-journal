@@ -53,4 +53,5 @@ return [
     'TurnDispatch::claim',
     'TurnDispatch::waitUntil',
     'TurnDispatch::finish',
+    'SessionSwitch::remember',
 ];

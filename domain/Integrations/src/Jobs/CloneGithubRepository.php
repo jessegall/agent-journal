@@ -16,7 +16,7 @@ use Domain\Integrations\Commands\FailGithubClone\FailGithubCloneCommand;
 use Domain\Integrations\Commands\FinishGithubClone\FinishGithubCloneCommand;
 use Domain\Integrations\Commands\RecordGithubCloneProgress\RecordGithubCloneProgressCommand;
 use Domain\Integrations\Commands\StartGithubClone\StartGithubCloneCommand;
-use Domain\Integrations\Dtos\GithubRepository;
+use Domain\Integrations\Data\GithubRepository;
 use Domain\Integrations\Enums\GithubImportStatus;
 use Domain\Integrations\Exceptions\CredentialUnreadable;
 use Domain\Integrations\Exceptions\GithubImportRefused;

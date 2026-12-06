@@ -8,6 +8,9 @@ use App\Http\Pages\ChildPages\Data\PagePanelData;
 
 interface PagePanel
 {
+    /**
+     * The panel as a page names it: its key, its label and the component that draws it.
+     */
     public static function descriptor(): PagePanelData;
 
     /** @return array<string, mixed> */

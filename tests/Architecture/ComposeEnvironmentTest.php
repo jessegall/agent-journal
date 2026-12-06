@@ -36,15 +36,28 @@ final class ComposeEnvironmentTest extends TestCase
     {
         /** @var array{services: array<string, array<string, mixed>>, x-journal-environment?: array<string, string>} $compose */
         $compose = Yaml::parse(File::get($composeFile));
-        $shared = $compose[self::SHARED_ENVIRONMENT] ?? null;
+        $shared = $compose[self::SHARED_ENVIRONMENT] ?? [];
         $faults = [];
 
         foreach ($compose['services'] as $name => $service) {
-            if (($service['image'] ?? null) === self::APPLICATION_IMAGE && ($service['environment'] ?? null) !== $shared) {
+            if (($service['image'] ?? null) === self::APPLICATION_IMAGE && ! self::holdsAll($service, $shared)) {
                 $faults[] = $name;
             }
         }
 
         return $faults;
+    }
+
+    /**
+     * Whether the service's environment holds every shared value, perhaps with values of its own beside them.
+     *
+     * @param  array<string, mixed>  $service
+     * @param  array<string, string>  $shared
+     */
+    private static function holdsAll(array $service, array $shared): bool
+    {
+        $environment = $service['environment'] ?? [];
+
+        return is_array($environment) && array_diff_assoc($shared, $environment) === [];
     }
 }

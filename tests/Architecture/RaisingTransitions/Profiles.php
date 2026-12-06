@@ -32,4 +32,6 @@ return [
     'ScriptEditorBinding::admitMessage',
     'ScriptEditorBinding::allowSave',
     'ScriptEditorBinding::consumeSave',
+    'Profile::activateAs',
+    'Profile::useRevision',
 ];

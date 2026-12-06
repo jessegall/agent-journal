@@ -7,8 +7,8 @@ namespace App\Mcp\Tools;
 use App\Actors\Contracts\CurrentActor;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
+use App\Mcp\Support\ContinuationCodec;
 use App\Mcp\Support\McpReadContinuation;
-use App\Mcp\Support\McpReadContinuationCodec;
 use App\Mcp\Support\ToolArguments;
 use App\Projects\Dtos\CataloguePage;
 use App\Projects\ProjectCatalogue;
@@ -31,7 +31,7 @@ final class ProjectsListTool extends JournalReadTool
 
     public function __construct(
         private readonly CurrentActor $actors,
-        private readonly McpReadContinuationCodec $continuations,
+        private readonly ContinuationCodec $continuations,
         private readonly ProjectCatalogue $catalogue,
     ) {}
 

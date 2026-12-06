@@ -7,8 +7,8 @@ namespace Domain\Integrations\Providers;
 use App\Access\Contracts\SystemEntryPolicies;
 use App\Projects\Contracts\RepositoryAccounts;
 use App\Projects\Policies\ConnectionsPolicy;
-use Domain\Integrations\Contracts\GithubCredentialClient;
-use Domain\Integrations\Support\CredentialService\SocketGithubCredentialClient;
+use Domain\Integrations\Contracts\GithubCredentialClient as GithubCredentialClientContract;
+use Domain\Integrations\Support\CredentialService\GithubCredentialClient;
 use Domain\Integrations\Support\GithubRepositoryAccounts;
 use Illuminate\Support\ServiceProvider;
 
@@ -17,7 +17,7 @@ final class IntegrationsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(RepositoryAccounts::class, GithubRepositoryAccounts::class);
-        $this->app->bind(GithubCredentialClient::class, SocketGithubCredentialClient::class);
+        $this->app->bind(GithubCredentialClientContract::class, GithubCredentialClient::class);
     }
 
     public function boot(SystemEntryPolicies $systemEntries): void

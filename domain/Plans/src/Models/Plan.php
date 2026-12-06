@@ -41,7 +41,6 @@ use Domain\Plans\Events\PlanReviewCancelled;
 use Domain\Plans\Events\PlanReviewDecided;
 use Domain\Plans\Events\PlanReviewRequested;
 use Domain\Plans\Events\PlanStarted;
-use Domain\Plans\Exceptions\PhaseMissing;
 use Domain\Plans\Exceptions\PlanReviewRefused;
 use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Exceptions\StartRefused;
@@ -374,16 +373,6 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
             $hasText ? $this->finish_note : null,
             $hasText ? $this->cancel_reason : null,
         );
-    }
-
-    /**
-     * The plan's phase with this number.
-     *
-     * @throws PhaseMissing
-     */
-    public function phaseNumbered(int $number): Phase
-    {
-        return $this->phases()->numbered($number)->firstOr(PhaseMissing::throwing()->numbered($this->number, $number));
     }
 
     // ----------[ Accessors ]----------

@@ -160,7 +160,7 @@ final readonly class TerminalScrollProps
             $anchor,
         );
 
-        return new ScrolledList($resolver, 'fragmentId');
+        return new ScrolledList($resolver, 'fragmentKey');
     }
 
     private function terminalAnchor(): StreamPositionData|null

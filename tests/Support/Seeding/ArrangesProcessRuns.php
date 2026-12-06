@@ -19,6 +19,7 @@ use App\Processes\Models\SegmentRun;
 use App\Processes\Watched\WatchedProcessService;
 use App\Resolvers\Processes\ProcessOutputResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Resolvers\Processes\SegmentRunResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\Event;
@@ -155,7 +156,9 @@ trait ArrangesProcessRuns
      */
     public function segmentOf(string $name, int $node): SegmentRun
     {
-        return $this->processRunCalled($name)->latestAttemptAt($node);
+        $run = $this->processRunCalled($name);
+
+        return SegmentRunResolver::latestAttemptAt($run->id, $node)->one()->resolve();
     }
 
     /**

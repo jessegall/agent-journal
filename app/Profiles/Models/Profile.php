@@ -7,6 +7,8 @@ namespace App\Profiles\Models;
 use App\Accounts\Events\ProfileRetired;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileBase;
+use App\Profiles\Events\ProfileActivated;
+use App\Profiles\Events\ProfileRevisionUsed;
 use App\Profiles\Policies\ProfilePolicy;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileResource;
@@ -70,6 +72,7 @@ final class Profile extends JournalModel
         $this->name($label, $description);
         $this->retired_at = null;
         $this->saveAndAssert();
+        $this->raise(new ProfileActivated($this->id));
     }
 
     /**
@@ -79,6 +82,7 @@ final class Profile extends JournalModel
     {
         $this->current_revision_id = $revision->id;
         $this->saveAndAssert();
+        $this->raise(new ProfileRevisionUsed($this->id, $revision->id));
     }
 
     /**

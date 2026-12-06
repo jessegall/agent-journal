@@ -25,7 +25,7 @@ final readonly class McpOperationReader
 
     public function __construct(
         private OperationRepository $operations,
-        private McpReadContinuationCodec $continuations,
+        private ContinuationCodec $continuations,
         private ResultBudget $budget,
     ) {}
 

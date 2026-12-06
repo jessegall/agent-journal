@@ -12,11 +12,13 @@ use App\Projects\Events\ProjectExportAttemptChanged;
 use App\Projects\Exceptions\FolderReportRefused;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Resources\ProjectExportAttemptResource;
+use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 /**
  * The owner's request to add a folder by its one-line script: it waits for the script to report the folder's real
@@ -36,6 +38,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property CarbonImmutable $expires_at
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
+ * @property-read FolderReportStatus $report_status
  *
  * @mixin \Eloquent
  */
@@ -158,6 +161,16 @@ final class ProjectExportAttempt extends JournalModel
         return ProjectExportAttemptResource::from($this);
     }
 
+    // ----------[ Accessors ]----------
+
+    /**
+     * @return Attribute<FolderReportStatus, never>
+     */
+    protected function reportStatus(): Attribute
+    {
+        return Accessor::get($this->reportStatusNow(...));
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -181,6 +194,21 @@ final class ProjectExportAttempt extends JournalModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * How the folder report stands for its waiting reader, by the attempt's status.
+     */
+    private function reportStatusNow(): FolderReportStatus
+    {
+        return match ($this->status) {
+            ProjectExportAttemptStatus::Waiting => FolderReportStatus::Unavailable,
+            ProjectExportAttemptStatus::Reported => $this->isLive()
+                ? FolderReportStatus::Waiting
+                : FolderReportStatus::Expired,
+            ProjectExportAttemptStatus::Confirmed => FolderReportStatus::Confirmed,
+            ProjectExportAttemptStatus::Cancelled => FolderReportStatus::Refused,
+        };
+    }
 
     private function setReport(string $path, string|null $hostMachineName, string|null $folderKeyDigest): void
     {
@@ -257,18 +285,6 @@ final class ProjectExportAttempt extends JournalModel
     protected function reportedWith(Builder $query, string $codeDigest): void
     {
         $query->where('report_status_digest', self::reportStatusDigestOf($codeDigest));
-    }
-
-    public function reportStatus(): FolderReportStatus
-    {
-        return match ($this->status) {
-            ProjectExportAttemptStatus::Waiting => FolderReportStatus::Unavailable,
-            ProjectExportAttemptStatus::Reported => $this->isLive()
-                ? FolderReportStatus::Waiting
-                : FolderReportStatus::Expired,
-            ProjectExportAttemptStatus::Confirmed => FolderReportStatus::Confirmed,
-            ProjectExportAttemptStatus::Cancelled => FolderReportStatus::Refused,
-        };
     }
 
     private static function reportStatusDigestOf(string $codeDigest): string

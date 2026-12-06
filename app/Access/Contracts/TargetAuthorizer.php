@@ -14,11 +14,17 @@ use App\Agents\Enums\AccessType;
  */
 interface TargetAuthorizer
 {
+    /**
+     * Whether the target actor may have this access to the subject.
+     */
     public function isAuthorized(ActorReference $target, object $subject, AccessType $access): bool;
 
     /** @param class-string $model */
     public function isAuthorizedForModel(ActorReference $target, string $model, AccessType $access): bool;
 
+    /**
+     * Refuses a target actor whose authority the journal does not hold.
+     */
     public function assertStoredAuthority(ActorReference $target): void;
 
     /**

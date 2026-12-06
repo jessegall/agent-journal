@@ -11,11 +11,13 @@ use Tests\Architecture\Support\DomainSwitchCheckScan;
 use Tests\Architecture\Support\OptionalDomainUseScan;
 use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * A domain uses a domain it optionally requires only from handlers and listeners marked #[DependsOn], such a handler
  * returns nothing, and no domain code asks whether a domain is on.
  */
+#[TimeLimit(seconds: 30, reason: 'It parses every PHP file of the app and the domains.')]
 final class OptionalDomainsTest extends TestCase
 {
     private const string FIXTURES = 'Fixtures/Architecture/OptionalDomains';

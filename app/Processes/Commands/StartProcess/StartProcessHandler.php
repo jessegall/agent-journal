@@ -12,7 +12,7 @@ use App\Bus\Contracts\RequestKey;
 use App\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
 use App\Processes\Data\ProcessRefusalData;
 use App\Processes\Data\RecordedProcessRunData;
-use App\Processes\Data\StartedProcessData;
+use App\Processes\Dtos\StartedProcess;
 use App\Processes\Dtos\WatchedLine;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\StartProcessRefused;
@@ -48,7 +48,7 @@ final readonly class StartProcessHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, ClassifyShellCommandCommand|WriteShellCommandReaderCommand|RecordProcessRunCommand, string|RecordedProcessRunData, StartedProcessData|ProcessRefusalData>
+     * @return Generator<int, ClassifyShellCommandCommand|WriteShellCommandReaderCommand|RecordProcessRunCommand, string|RecordedProcessRunData, StartedProcess|ProcessRefusalData>
      *
      * @throws StartProcessRefused
      */
@@ -117,7 +117,7 @@ final readonly class StartProcessHandler implements CommandHandler
         AgentSession $session,
         StartProcessCommand $command,
         WatchedLine $watched,
-    ): StartedProcessData|ProcessRefusalData {
+    ): StartedProcess|ProcessRefusalData {
         $outcome = $result->outcome;
 
         if ($outcome instanceof ProcessRefusalData) {
@@ -129,6 +129,6 @@ final readonly class StartProcessHandler implements CommandHandler
         $output = ProcessOutput::create($run);
         $output->moveOn(0);
 
-        return new StartedProcessData($output->number, $this->noticeOf($watched));
+        return new StartedProcess($output->number, $this->noticeOf($watched));
     }
 }

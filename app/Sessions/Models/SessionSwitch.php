@@ -7,6 +7,7 @@ namespace App\Sessions\Models;
 use App\Agents\Models\AgentSession;
 use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
+use App\Sessions\Events\SessionSwitchRemembered;
 use App\Sessions\Resources\SessionSwitchResource;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\JournalModel;
@@ -61,6 +62,7 @@ final class SessionSwitch extends JournalModel
         $this->model = $model;
         $this->effort = $effort;
         $this->saveAndAssert();
+        $this->raise(new SessionSwitchRemembered($this->session_id));
     }
 
     // ----------[ Transformers ]----------

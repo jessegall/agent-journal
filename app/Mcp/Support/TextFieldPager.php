@@ -16,7 +16,7 @@ final readonly class TextFieldPager implements TextFieldPagerContract
 {
     private const int CHUNK_BYTES = 900;
 
-    public function __construct(private McpReadContinuationCodec $continuations) {}
+    public function __construct(private ContinuationCodec $continuations) {}
 
     /**
      * @param  array<string, string>  $text

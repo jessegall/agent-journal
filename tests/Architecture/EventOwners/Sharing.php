@@ -13,6 +13,7 @@ use App\Sharing\Events\ShareGatewayChanged;
 use App\Sharing\Events\ShareGatewayDefaultLost;
 use App\Sharing\Events\ShareGatewayEndpointFoundHealthy;
 use App\Sharing\Events\ShareGatewayEndpointMoved;
+use App\Sharing\Events\ShareGatewayLeaseReleased;
 use App\Sharing\Events\ShareGatewayMadeDefault;
 use App\Sharing\Events\ShareGatewayOperationClaimed;
 use App\Sharing\Events\ShareGatewayOperationFinished;
@@ -159,5 +160,12 @@ return [
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new SharePreviewConsumed('preview'),
+    ],
+    ShareGatewayLeaseReleased::class => [
+        'role' => EventRole::RecordFact,
+        'owner' => 'ShareGatewayOperation::releaseLease',
+        'migrated' => true,
+        'builders' => [],
+        'sample' => fn () => new ShareGatewayLeaseReleased('operation'),
     ],
 ];

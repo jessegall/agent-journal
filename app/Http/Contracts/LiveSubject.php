@@ -10,5 +10,8 @@ namespace App\Http\Contracts;
  */
 interface LiveSubject
 {
+    /**
+     * The subject the live prop follows now; none while it follows nothing.
+     */
     public function liveSubject(): string|null;
 }

@@ -12,6 +12,9 @@ use App\Processes\Models\SegmentRun;
  */
 interface StoredOutput
 {
+    /**
+     * The bytes of the segment's stream from the first byte on, at most that many.
+     */
     public function range(SegmentRun $segment, OutputStream $stream, int $firstByte, int $length): string;
 
     /**

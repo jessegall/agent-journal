@@ -24,7 +24,7 @@ final readonly class NumberedPageReader implements NumberedPageReaderContract
     public function __construct(
         private ResultBudget $budget,
         private RetainedPages $retained,
-        private McpReadContinuationCodec $continuations,
+        private ContinuationCodec $continuations,
     ) {}
 
     /**

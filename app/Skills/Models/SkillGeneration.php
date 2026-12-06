@@ -6,7 +6,7 @@ namespace App\Skills\Models;
 
 use App\Mcp\Concerns\Linkable;
 use App\Skills\Data\GeneratedSkillData;
-use App\Skills\Data\GenerationReport;
+use App\Skills\Dtos\GenerationReport;
 use App\Skills\Enums\GenerationStatus;
 use App\Skills\Events\SkillGenerationRetired;
 use App\Skills\Exceptions\SkillGenerationImmutable;

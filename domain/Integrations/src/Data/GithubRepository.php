@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Domain\Integrations\Dtos;
+namespace Domain\Integrations\Data;
 
 use App\Data\Attributes\Rules\ExternalId;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * One repository a GitHub account can read, as GitHub lists it: its numeric id, owner/name, whether it is private and
  * its default branch.
  */
-final class GithubRepository extends Dto
+final class GithubRepository extends Data
 {
     public function __construct(
         #[ExternalId('GitHub')]

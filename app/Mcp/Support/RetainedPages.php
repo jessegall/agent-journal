@@ -33,7 +33,7 @@ final readonly class RetainedPages
         return RetainedPage::create(
             $this->agent,
             $references,
-            CarbonImmutable::now()->addMinutes(McpReadContinuationCodec::LIFETIME_MINUTES),
+            CarbonImmutable::now()->addMinutes(ContinuationCodec::LIFETIME_MINUTES),
         )->id;
     }
 

@@ -10,6 +10,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\RecoveryCall;
 use App\Shell\Enums\ReceiptStatus;
 use App\Shell\Events\CommandReceiptCompleted;
+use App\Shell\Events\CommandReceiptExpired;
 use App\Shell\Events\CommandReceiptRefused;
 use App\Shell\Exceptions\RefusalReplayed;
 use App\Shell\Exceptions\RequestKeyExpired;
@@ -118,6 +119,7 @@ final class ShellReceipt extends JournalModel
         $this->refusal_code = null;
         $this->refusal_message = null;
         $this->saveAndAssert();
+        $this->raise(new CommandReceiptExpired($this->id, $this->command));
     }
 
     /**

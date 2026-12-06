@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\RegisterTerminalSession;
 
-use App\Agents\Data\TerminalRegistration;
+use App\Agents\Dtos\TerminalRegistration;
 use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Command;

@@ -14,7 +14,9 @@ use App\Accounts\Events\ProfileRevisionRevoked;
 use App\Accounts\Events\SignInAttemptChanged;
 use App\Drivers\DriverKey;
 use App\Profiles\Enums\ProfileRunStatus;
+use App\Profiles\Events\ProfileActivated;
 use App\Profiles\Events\ProfileDraftChanged;
+use App\Profiles\Events\ProfileRevisionUsed;
 use App\Profiles\Events\ProfileRunFinished;
 use App\Profiles\Events\ProfileRunStarted;
 use App\Profiles\Events\ProfileRunSuspended;
@@ -164,5 +166,19 @@ return [
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new ScriptEditorBindingChanged('binding', ProfileKey::fromString('agent')),
+    ],
+    ProfileActivated::class => [
+        'role' => EventRole::RecordFact,
+        'owner' => 'Profile::activateAs',
+        'migrated' => true,
+        'builders' => [],
+        'sample' => fn () => new ProfileActivated('profile'),
+    ],
+    ProfileRevisionUsed::class => [
+        'role' => EventRole::RecordFact,
+        'owner' => 'Profile::useRevision',
+        'migrated' => true,
+        'builders' => [],
+        'sample' => fn () => new ProfileRevisionUsed('profile', 'revision'),
     ],
 ];

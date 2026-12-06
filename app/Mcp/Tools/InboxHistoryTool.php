@@ -7,11 +7,12 @@ namespace App\Mcp\Tools;
 use App\Actors\Contracts\CurrentActor;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
+use App\Mcp\Support\ContinuationCodec;
 use App\Mcp\Support\McpReadContinuation;
-use App\Mcp\Support\McpReadContinuationCodec;
 use App\Mcp\Support\ToolArguments;
 use App\Messages\Contracts\MessageParticipant;
 use App\Messages\Message\MessageParticipants;
+use App\Messages\Models\Message;
 use App\Messages\ShownMessage;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\Eloquent\JournalBuilder;
@@ -36,7 +37,7 @@ final class InboxHistoryTool extends JournalReadTool
 
     public function __construct(
         private readonly CurrentActor $actors,
-        private readonly McpReadContinuationCodec $continuations,
+        private readonly ContinuationCodec $continuations,
         private readonly MessageParticipants $participants,
         #[Resolver]
         private readonly MessageResolver $messageResolver,
@@ -103,13 +104,32 @@ final class InboxHistoryTool extends JournalReadTool
         $limit = $filters['limit'];
         $beforeNumber = $filters['before_number'];
 
-        $history = $beforeNumber === null
-            ? $this->messageResolver->withScope(fn (JournalBuilder $query) => $query->historyOf($reader, $inboxId)->limit($limit))
-            : $this->messageResolver->withScope(fn (JournalBuilder $query) => $query
-                ->historyOf($reader, $inboxId)
-                ->numberedBelow($beforeNumber)
-                ->limit($limit));
+        $history = $this->messageResolver->withScope(
+            fn (JournalBuilder $query) => $this->historyPage($query, $reader, $inboxId, $limit, $beforeNumber),
+        );
 
         return array_values($history->many()->resolve()->map(ShownMessage::of(...))->all());
+    }
+
+    /**
+     * The reader's history of the inbox, newest first up to the limit, below the message number when one is given.
+     *
+     * @param  JournalBuilder<Message>  $query
+     * @return JournalBuilder<Message>
+     */
+    private function historyPage(
+        JournalBuilder $query,
+        MessageParticipant $reader,
+        string $inboxId,
+        int $limit,
+        int|null $beforeNumber,
+    ): JournalBuilder {
+        $query->historyOf($reader, $inboxId)->limit($limit);
+
+        if ($beforeNumber !== null) {
+            $query->numberedBelow($beforeNumber);
+        }
+
+        return $query;
     }
 }

@@ -10,6 +10,7 @@ use App\Processes\Data\OutputTail;
 use App\Processes\StoredOutput;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Processes\RunOutcomeResolver;
+use App\Resolvers\Processes\SegmentRunResolver;
 use App\Shell\Enums\EvidenceSource;
 use App\Shell\Models\EvidenceRead;
 use App\Support\Resolver\Attributes\Resolver;
@@ -22,12 +23,14 @@ final readonly class ReadOutputTailHandler implements CommandHandler
         private RunOutcomeResolver $runOutcomeResolver,
         #[Resolver]
         private ProcessRunResolver $processRunResolver,
+        #[Resolver]
+        private SegmentRunResolver $segmentRunResolver,
     ) {}
 
     public function handle(ReadOutputTailCommand $command): OutputTail
     {
         $run = $this->processRunResolver->oneById($command->processRunId)->resolve();
-        $attempt = $run->latestAttemptAt($command->segment);
+        $attempt = $this->segmentRunResolver->latestAttemptAt($run->id, $command->segment)->one()->resolve();
         $tail = $this->output->tail($attempt, $command->stream, $command->lines);
 
         $source = EvidenceSource::of($command->stream);

@@ -171,7 +171,7 @@ final class TerminalOutputResolver extends PageDataResolver implements ScrollPag
         $raw = $this->output->range($this->segment, $stream, $start, $end - $start);
 
         return TerminalFragmentData::from([
-            'fragmentId' => "{$this->occurrence->runId}:{$this->segment->id}:{$stream->value}:{$start}",
+            'fragmentKey' => "{$this->occurrence->runId}:{$this->segment->id}:{$stream->value}:{$start}",
             'stream' => $stream,
             'startByte' => $start,
             'endByte' => $start + strlen($raw),

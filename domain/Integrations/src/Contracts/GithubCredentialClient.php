@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Integrations\Contracts;
 
 use App\Actors\ActorReference;
+use Domain\Integrations\Data\GithubRepository;
+use Domain\Integrations\Data\GithubRepositoryPage;
 use Domain\Integrations\Data\HeldCredentialData;
 use Domain\Integrations\Data\SealedGithubLoginData;
-use Domain\Integrations\Dtos\GithubRepository;
-use Domain\Integrations\Dtos\GithubRepositoryPage;
 use Domain\Integrations\Enums\GitBodyEncoding;
 use Domain\Integrations\Exceptions\CredentialUnreadable;
 use Domain\Integrations\Exceptions\GithubTokenRefused;

@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Scripts;
 
 use App\Domains\Contracts\DomainAvailability;
-use App\Processes\Readers\Dtos\RegisteredKeyword;
 use App\Profiles\Enums\KeywordCategory;
 use App\Scripts\Contracts\ScriptKeywordDefinition as ScriptKeywordDefinitionContract;
 use App\Scripts\Contracts\ScriptKeywordRegistry as ScriptKeywordRegistryContract;
 use App\Scripts\Contracts\ScriptStatement;
 use App\Scripts\Contracts\ScriptTrigger;
+use App\Scripts\Dtos\RegisteredKeyword;
 use App\Scripts\Dtos\ScriptKeywordDefinition;
 use App\Scripts\Exceptions\ScriptDefinitionRefused;
 use App\Support\Reflection\Contracts\ReflectorFactory;

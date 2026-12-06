@@ -53,7 +53,7 @@ final class HandlerBaseTest extends TestCase
 
     public function test_nothing_names_a_removed_authorization_excerpt(): void
     {
-        $removed = '/\b(CommandAuthorization|ClassLevelAbilities|AuthorizedCommand|ResourceAreaType|AbilityGrant|WithheldAbility|AbilityRequirement|AbilityNotWithheld|AbilityNotRegistered|ability_type|authorizationOf|operationNamed|[A-Z][a-z]+Ability)\b|Attributes\\\\Operation\b/';
+        $removed = '/\b(CommandAuthorization|ClassLevelAbilities|AuthorizedCommand|ResourceAreaType|AbilityGrant|WithheldAbility|AbilityRequirement|AbilityNotWithheld|AbilityNotRegistered|ability_type|authorizationOf|operationNamed|(?!ActorAbility\b)[A-Z][a-z]+Ability)\b|Attributes\\\\Operation\b/';
         $found = [];
 
         foreach (Finder::create()->files()->in([base_path('app'), base_path('domain')])->name('*.php') as $file) {

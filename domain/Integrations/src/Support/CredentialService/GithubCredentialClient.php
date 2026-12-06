@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support\CredentialService;
 
 use App\Actors\ActorReference;
-use Domain\Integrations\Contracts\GithubCredentialClient;
+use Domain\Integrations\Contracts\GithubCredentialClient as GithubCredentialClientContract;
 use Domain\Integrations\Data\HeldCredentialData;
 use Domain\Integrations\Data\SealedGithubLoginData;
-use Domain\Integrations\Dtos\GithubRepository;
-use Domain\Integrations\Dtos\GithubRepositoryPage;
+use Domain\Integrations\Data\GithubRepository;
+use Domain\Integrations\Data\GithubRepositoryPage;
 use Domain\Integrations\Enums\CredentialServiceOperation;
 use Domain\Integrations\Enums\CredentialServiceRefusal;
 use Domain\Integrations\Enums\GitBodyEncoding;
@@ -25,7 +25,7 @@ use SensitiveParameter;
  * The app's side of the credential service: each operation is one request on the service's Unix socket, and a refusal
  * comes back as its fixed code, never as upstream text.
  */
-final readonly class SocketGithubCredentialClient implements GithubCredentialClient
+final readonly class GithubCredentialClient implements GithubCredentialClientContract
 {
     /**
      * How long a GitHub read through the service may take, the Git reads' own limit included.

@@ -4,7 +4,7 @@ import { terminalLines } from "./terminalLines";
 
 function fragment(stream: TerminalFragmentData["stream"], start: number, bytes: number[]): TerminalFragmentData {
     return {
-        fragmentId: stream + ":" + start,
+        fragmentKey: stream + ":" + start,
         stream,
         startByte: start,
         endByte: start + bytes.length,

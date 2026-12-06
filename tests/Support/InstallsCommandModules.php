@@ -15,8 +15,6 @@ use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
 use App\Records\Numbers\NumberedTypeRegistry;
 use App\Support\CommandRegistry;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Tests\Fixtures\Bus\Policies\FixturePolicy;
 use Tests\Fixtures\Modules\Cards\CardsDomain;
 use Tests\Fixtures\Modules\Ledger\LedgerDomain;
@@ -32,6 +30,9 @@ trait InstallsCommandModules
     /**
      * The test modules a test installs in place of the booted domains' commands.
      */
+    private const string NOTES_COMMANDS_MIGRATION = 'tests/Fixtures/Modules/Notes/database/migrations/'
+        .'2026_11_19_000004_create_module_note_commands.php';
+
     private const array MODULES = [
         CardsDomain::class,
         LedgerDomain::class,
@@ -81,14 +82,8 @@ trait InstallsCommandModules
 
     private function createModuleRecords(): void
     {
-        if (Schema::hasTable('module_command_rows')) {
-            return;
-        }
-
-        Schema::create('module_command_rows', function (Blueprint $table): void {
-            $table->id();
-            $table->string('text');
-        });
+        $migration = require base_path(self::NOTES_COMMANDS_MIGRATION);
+        $migration->up();
     }
 
     /**

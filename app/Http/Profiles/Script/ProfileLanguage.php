@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Profiles\Script;
 
-use App\Processes\Readers\Dtos\RegisteredKeyword;
 use App\Profiles\Data\ProfileLanguageData;
 use App\Profiles\Data\ScriptKeywordData;
 use App\Profiles\Data\ScriptObjectData;
 use App\Scripts\Dtos\ObjectDefinition;
+use App\Scripts\Dtos\RegisteredKeyword;
 use App\Scripts\Dtos\ScriptKeywordDefinition;
 use App\Scripts\ScriptCatalogue;
 use App\Scripts\ScriptChecker;

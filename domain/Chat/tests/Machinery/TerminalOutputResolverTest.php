@@ -28,7 +28,7 @@ final class TerminalOutputResolverTest extends TestCase
         $this->print($run, OutputStream::Stdout, 2, "\xAC\n");
         $next = $this->read($run, $seed->later);
 
-        $this->assertSame($seed->fragments[0]->fragmentId, $next->fragments[0]->fragmentId);
+        $this->assertSame($seed->fragments[0]->fragmentKey, $next->fragments[0]->fragmentKey);
         $this->assertSame("\xE2\x82\xAC\n", base64_decode($next->fragments[0]->bytesBase64));
         $this->assertSame(0, $next->fragments[0]->startByte);
         $this->assertSame(4, $next->fragments[0]->endByte);

@@ -7,6 +7,7 @@ use App\Agents\Models\Agent;
 use App\Inboxes\Events\InboxForwardingStarted;
 use App\Inboxes\Events\InboxJoined;
 use App\Inboxes\Events\InboxLeft;
+use App\Inboxes\Events\InboxMemberSetDetached;
 use App\Inboxes\Events\InboxMessageNumberTaken;
 use App\Inboxes\Events\InboxNameBound;
 use App\Inboxes\Events\InboxOpened;
@@ -219,5 +220,12 @@ return [
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new InboxLeft('inbox', ActorReference::ofClass(Agent::class, 'agent')),
+    ],
+    InboxMemberSetDetached::class => [
+        'role' => EventRole::RecordFact,
+        'owner' => 'InboxMemberSet::detach',
+        'migrated' => true,
+        'builders' => [],
+        'sample' => fn () => new InboxMemberSetDetached('inbox', 'members'),
     ],
 ];

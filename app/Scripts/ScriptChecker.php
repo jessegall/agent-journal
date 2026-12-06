@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Scripts;
 
-use App\Processes\Readers\Dtos\RegisteredKeyword;
 use App\Profiles\Enums\DiagnosticCode;
 use App\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use App\Scripts\Data\ScriptRange;
 use App\Scripts\Data\ScriptSource;
 use App\Scripts\Dtos\ObjectDefinition;
+use App\Scripts\Dtos\RegisteredKeyword;
 use App\Scripts\Dtos\ScriptCheck;
 use App\Scripts\Dtos\ScriptLine;
 use App\Scripts\Exceptions\ScriptSyntaxError;

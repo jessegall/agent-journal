@@ -442,7 +442,7 @@ readonly startedAt: string | null,
 };
 export type TerminalDirection = 'earlier' | 'later';
 export type TerminalFragmentData = {
-readonly fragmentId: string,
+readonly fragmentKey: string,
 readonly stream: OutputStream,
 readonly startByte: number,
 readonly endByte: number,

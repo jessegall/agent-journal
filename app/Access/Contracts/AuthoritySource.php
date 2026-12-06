@@ -21,7 +21,13 @@ interface AuthoritySource
      */
     public function canRunApplicationCommands(): bool;
 
+    /**
+     * Whether an actor under this authority may work in every project of the journal.
+     */
     public function canUseEveryProject(): bool;
 
+    /**
+     * Whether an actor under this authority may work in the projects its agent was given.
+     */
     public function canUseAgentProject(): bool;
 }

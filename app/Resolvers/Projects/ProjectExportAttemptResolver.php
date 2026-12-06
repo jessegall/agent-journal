@@ -108,11 +108,14 @@ class ProjectExportAttemptResolver extends ModelResolver implements SubjectResol
      */
     private static function readFolderReportStatus(JournalBuilder $query, string $codeDigest): FolderReportStatus
     {
-        $attempt = $query->acrossActors()
-            ->reportedWith($codeDigest)
-            ->first();
+        $attempt = $query->acrossActors()->reportedWith($codeDigest)->option();
 
-        return $attempt?->reportStatus() ?? FolderReportStatus::Unavailable;
+        return $attempt->map(self::reportStatusOf(...))->getOrElse(FolderReportStatus::Unavailable);
+    }
+
+    private static function reportStatusOf(ProjectExportAttempt $attempt): FolderReportStatus
+    {
+        return $attempt->report_status;
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Agents\Events\AgentStackStarted;
 use App\Records\Events\NumberGroupRetired;
 use App\Records\Events\NumberTaken;
 use App\Shell\Events\CommandReceiptCompleted;
+use App\Shell\Events\CommandReceiptExpired;
 use App\Shell\Events\CommandReceiptRefused;
 use App\States\Engine\Enums\RefusalCode;
 use App\States\Events\EngineTicked;
@@ -82,5 +83,12 @@ return [
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new CommandReceiptRefused('receipt', RefusalCode::cases()[0]),
+    ],
+    CommandReceiptExpired::class => [
+        'role' => EventRole::RecordFact,
+        'owner' => 'ShellReceipt::expire',
+        'migrated' => true,
+        'builders' => [],
+        'sample' => fn () => new CommandReceiptExpired('receipt'),
     ],
 ];
