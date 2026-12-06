@@ -10,6 +10,7 @@ use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Resolvers\Records\Generated\AssignmentRecordResolverMakers;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
+use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CollectionResolver;
 use App\Support\Resolver\ModelResolver;
@@ -32,6 +33,7 @@ use PhpOption\Option;
  * @implements ResolvesRecordsContract<AssignmentRecord>
  *
  * @method static ScopedRecords<AssignmentRecord, AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>, AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>, AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>, AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>> forRecords(string $type, list<string> $ids)
+ * @method static ScopedRecords<AssignmentRecord, AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>, AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>, AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>, AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>> forRecord(RecordIdentity $record)
  */
 class AssignmentRecordResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -103,5 +105,15 @@ class AssignmentRecordResolver extends ModelResolver implements ResolvesRecordsC
             ->get()
             ->mapWithKeys(fn (AssignmentRecord $assignment) => [$assignment->id => $assignment->toAssignment])
             ->all();
+    }
+
+    /**
+     * The record's assignment.
+     *
+     * @return ScopedRecords<AssignmentRecord, AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>, AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>, AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>, AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>>
+     */
+    protected static function scopeForRecord(RecordIdentity $record): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->forRecord($record));
     }
 }

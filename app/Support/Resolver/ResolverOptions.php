@@ -9,5 +9,5 @@ namespace App\Support\Resolver;
  */
 final readonly class ResolverOptions
 {
-    public function __construct(public bool $lock) {}
+    public function __construct(public bool $isLocked) {}
 }

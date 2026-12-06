@@ -86,7 +86,7 @@ final readonly class ScopedRecords
      */
     public function withOptions(ResolverOptions $options): self
     {
-        if ($options->lock) {
+        if ($options->isLocked) {
             return $this->locked();
         }
 

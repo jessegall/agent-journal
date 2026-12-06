@@ -173,4 +173,22 @@ class SessionTurnResolver extends ModelResolver implements ResolvesRecordsContra
 
         return array_values($uniqueIds);
     }
+
+    /**
+     * How many turns started since the moment.
+     *
+     * @return SessionTurnResolver<int>
+     */
+    public static function countCreatedSince(CarbonImmutable $since): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readCountCreatedSince($query, $since));
+    }
+
+    /**
+     * @param  JournalBuilder<SessionTurn>  $query
+     */
+    private static function readCountCreatedSince(JournalBuilder $query, CarbonImmutable $since): int
+    {
+        return $query->createdSince($since)->count();
+    }
 }

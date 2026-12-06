@@ -6,16 +6,20 @@ namespace App\Http\Controllers;
 
 use App\Profiles\Data\ProfileRunData;
 use App\Profiles\Dtos\ShowProfileRunPayload;
-use App\Profiles\Models\ProfileRun;
+use App\Resolvers\Profiles\ProfileRunResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Answers one of the caller's own profile runs with its recorded steps; another actor's run is not found.
  */
 final readonly class ShowProfileRunController
 {
+    public function __construct(#[Resolver] private ProfileRunResolver $profileRunResolver) {}
+
     public function __invoke(ShowProfileRunPayload $call): ProfileRunData
     {
-        $profileRun = ProfileRun::query()->withResults()->findOrFail(strtolower($call->id));
+        $runId = strtolower($call->id);
+        $profileRun = $this->profileRunResolver->withResults($runId)->one()->resolve();
 
         return ProfileRunData::from($profileRun);
     }

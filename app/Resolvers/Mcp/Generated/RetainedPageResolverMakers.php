@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Mcp\Generated;
+
+use App\Mcp\Models\RetainedPage;
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Mcp\RetainedPageResolver;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of RetainedPageResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type RetainedPageRecordResult RetainedPageResolver<RetainedPage>&RecordResolver<RetainedPage>
+ * @phpstan-type RetainedPageOptionResult RetainedPageResolver<Option<RetainedPage>>&OptionResolver<RetainedPage>
+ * @phpstan-type RetainedPageCollectionResult RetainedPageResolver<Collection<int, RetainedPage>>&CollectionResolver<RetainedPage>
+ * @phpstan-type RetainedPagePaginatorResult RetainedPageResolver<LengthAwarePaginator<int, RetainedPage>>&PaginatorResolver<RetainedPage>
+ */
+trait RetainedPageResolverMakers
+{
+    /**
+     * @use ResolvesRecords<RetainedPage, RetainedPageRecordResult, RetainedPageOptionResult, RetainedPageCollectionResult, RetainedPagePaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return RetainedPageResolver<RetainedPage> & RecordResolver<RetainedPage>
+     */
+    public static function oneById(string $id): RetainedPageResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return RetainedPageResolver<Option<RetainedPage>> & OptionResolver<RetainedPage>
+     */
+    public static function optionalById(string $id): RetainedPageResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return RetainedPageResolver<Collection<int, RetainedPage>> & CollectionResolver<RetainedPage>
+     */
+    public static function manyById(string ...$ids): RetainedPageResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return RetainedPageResolver<LengthAwarePaginator<int, RetainedPage>> & PaginatorResolver<RetainedPage>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): RetainedPageResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<RetainedPage>): mixed) | RecordScope<RetainedPage>  $scope
+     * @return RetainedPageResolver<RetainedPage> & RecordResolver<RetainedPage>
+     */
+    public static function oneInScope(callable|RecordScope $scope): RetainedPageResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<RetainedPage>): mixed) | RecordScope<RetainedPage>  $scope
+     * @return RetainedPageResolver<Option<RetainedPage>> & OptionResolver<RetainedPage>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): RetainedPageResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<RetainedPage>): mixed) | RecordScope<RetainedPage>  $scope
+     * @return RetainedPageResolver<Collection<int, RetainedPage>> & CollectionResolver<RetainedPage>
+     */
+    public static function manyInScope(callable|RecordScope $scope): RetainedPageResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<RetainedPage>): mixed) | RecordScope<RetainedPage>  $scope
+     * @return RetainedPageResolver<LengthAwarePaginator<int, RetainedPage>> & PaginatorResolver<RetainedPage>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): RetainedPageResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the RetainedPage records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<RetainedPage>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<RetainedPage>
+     */
+    public static function modelClass(): string
+    {
+        return RetainedPage::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(RetainedPage::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(RetainedPage::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<RetainedPage>): RetainedPage  $read
+     * @return RetainedPageResolver<RetainedPage>&RecordResolver<RetainedPage>
+     */
+    protected static function makeRecord(Closure $read): RetainedPageResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends RetainedPageResolver<RetainedPage>
+             *
+             * @implements RecordResolver<RetainedPage>
+             */
+            class($read) extends RetainedPageResolver implements RecordResolver
+            {
+                final public function resolve(): RetainedPage
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<RetainedPage>): Option<RetainedPage>  $read
+     * @return RetainedPageResolver<Option<RetainedPage>>&OptionResolver<RetainedPage>
+     */
+    protected static function makeOption(Closure $read): RetainedPageResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends RetainedPageResolver<Option<RetainedPage>>
+             *
+             * @implements OptionResolver<RetainedPage>
+             */
+            class($read) extends RetainedPageResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<RetainedPage>): Collection<int, RetainedPage>  $read
+     * @return RetainedPageResolver<Collection<int, RetainedPage>>&CollectionResolver<RetainedPage>
+     */
+    protected static function makeCollection(Closure $read): RetainedPageResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends RetainedPageResolver<Collection<int, RetainedPage>>
+             *
+             * @implements CollectionResolver<RetainedPage>
+             */
+            class($read) extends RetainedPageResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<RetainedPage>): LengthAwarePaginator<int, RetainedPage>  $read
+     * @return RetainedPageResolver<LengthAwarePaginator<int, RetainedPage>>&PaginatorResolver<RetainedPage>
+     */
+    protected static function makePaginator(Closure $read): RetainedPageResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends RetainedPageResolver<LengthAwarePaginator<int, RetainedPage>>
+             *
+             * @implements PaginatorResolver<RetainedPage>
+             */
+            class($read) extends RetainedPageResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(RetainedPage::query());
+    }
+}

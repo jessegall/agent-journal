@@ -8,7 +8,15 @@ use App\Profiles\Models\ProfileRun;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Resolvers\Profiles\Generated\ProfileRunResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ProfileRun records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -19,6 +27,8 @@ use App\Support\Resolver\ModelResolver;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<ProfileRun>
+ *
+ * @method static ScopedRecords<ProfileRun, ProfileRunResolver<ProfileRun> & RecordResolver<ProfileRun>, ProfileRunResolver<Option<ProfileRun>> & OptionResolver<ProfileRun>, ProfileRunResolver<Collection<int, ProfileRun>> & CollectionResolver<ProfileRun>, ProfileRunResolver<LengthAwarePaginator<int, ProfileRun>> & PaginatorResolver<ProfileRun>> withResults(string $id)
  */
 class ProfileRunResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -43,5 +53,15 @@ class ProfileRunResolver extends ModelResolver implements ResolvesRecordsContrac
     private static function readLockedForStep(JournalBuilder $query, string $runId): ProfileRun
     {
         return $query->locked()->acrossActors()->whereKey($runId)->firstOrFail();
+    }
+
+    /**
+     * The profile run with its results.
+     *
+     * @return ScopedRecords<ProfileRun, ProfileRunResolver<ProfileRun> & RecordResolver<ProfileRun>, ProfileRunResolver<Option<ProfileRun>> & OptionResolver<ProfileRun>, ProfileRunResolver<Collection<int, ProfileRun>> & CollectionResolver<ProfileRun>, ProfileRunResolver<LengthAwarePaginator<int, ProfileRun>> & PaginatorResolver<ProfileRun>>
+     */
+    protected static function scopeWithResults(string $id): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->withResults()->whereKey($id));
     }
 }

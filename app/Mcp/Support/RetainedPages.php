@@ -7,6 +7,8 @@ namespace App\Mcp\Support;
 use App\Agents\AgentContext;
 use App\Mcp\Exceptions\ContinuationStale;
 use App\Mcp\Models\RetainedPage;
+use App\Resolvers\Mcp\RetainedPageResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Closure;
 
@@ -17,7 +19,11 @@ use Closure;
  */
 final readonly class RetainedPages
 {
-    public function __construct(private AgentContext $agent) {}
+    public function __construct(
+        private AgentContext $agent,
+        #[Resolver]
+        private RetainedPageResolver $retainedPageResolver,
+    ) {}
 
     /**
      * @param  list<string>  $references
@@ -44,9 +50,9 @@ final readonly class RetainedPages
      */
     public function resolve(string $pageId, int $offset, Closure $read): RetainedEntries
     {
-        $page = RetainedPage::query()->whereKey($pageId)->unexpiredAt(CarbonImmutable::now())->firstOr(
-            ContinuationStale::throwing()->expired(),
-        );
+        $now = CarbonImmutable::now();
+        $stale = ContinuationStale::expired();
+        $page = $this->retainedPageResolver->unexpiredWithId($pageId, $now)->refusing($stale)->one()->resolve();
 
         $references = array_slice($page->references, $offset);
         $found = $read($references);

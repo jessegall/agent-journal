@@ -29,7 +29,7 @@ final class MakeResolverCommandTest extends TestCase
 
     private const string WRITTEN_FOLDER = 'app/Resolvers/Http';
 
-    private const string CUSTOM_MAKER = 'public static function newest(): void {}';
+    private const string CUSTOM_READ = 'public static function newest(): void {}';
 
     protected function tearDown(): void
     {
@@ -53,17 +53,17 @@ final class MakeResolverCommandTest extends TestCase
         $this->assertSame(RequestLogEntry::class, (self::RESOLVER)::modelClass());
     }
 
-    public function test_a_second_run_rewrites_only_the_makers_and_keeps_the_resolvers_own(): void
+    public function test_a_second_run_rewrites_only_the_generated_trait_and_keeps_custom_reads(): void
     {
         $this->mockArtisan('make:resolver', ['model' => self::MODEL])->assertSuccessful();
         $resolver = (string) file_get_contents(base_path(self::WRITTEN));
-        $withCustomMaker = str_replace("    use RequestLogEntryResolverMakers;\n", "    use RequestLogEntryResolverMakers;\n\n    ".self::CUSTOM_MAKER."\n", $resolver);
-        file_put_contents(base_path(self::WRITTEN), $withCustomMaker);
+        $withCustomRead = str_replace("    use RequestLogEntryResolverMakers;\n", "    use RequestLogEntryResolverMakers;\n\n    ".self::CUSTOM_READ."\n", $resolver);
+        file_put_contents(base_path(self::WRITTEN), $withCustomRead);
         file_put_contents(base_path(self::WRITTEN_MAKERS), 'stale');
 
         $this->mockArtisan('make:resolver', ['model' => self::MODEL])->assertSuccessful();
 
-        $this->assertSame($withCustomMaker, file_get_contents(base_path(self::WRITTEN)));
+        $this->assertSame($withCustomRead, file_get_contents(base_path(self::WRITTEN)));
         $this->assertStringContainsString('trait RequestLogEntryResolverMakers', (string) file_get_contents(base_path(self::WRITTEN_MAKERS)));
     }
 

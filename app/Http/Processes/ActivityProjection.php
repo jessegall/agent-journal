@@ -11,6 +11,8 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
 use App\Processes\StoredOutput;
+use App\Resolvers\Processes\OutputChunkResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Filesystem\Factory;
 
@@ -20,7 +22,12 @@ use Illuminate\Contracts\Filesystem\Factory;
  */
 final readonly class ActivityProjection
 {
-    public function __construct(private Factory $disks, private StoredOutput $output) {}
+    public function __construct(
+        private Factory $disks,
+        private StoredOutput $output,
+        #[Resolver]
+        private OutputChunkResolver $outputChunkResolver,
+    ) {}
 
     /**
      * @return list<SegmentActivity>
@@ -34,7 +41,7 @@ final readonly class ActivityProjection
 
     public function ofSegment(SegmentRun $segment): SegmentActivity
     {
-        $newest = OutputChunk::query()->ofSegmentRun($segment->id)->byOffsetDescending()->first();
+        $newest = $this->outputChunkResolver->newestOfSegment($segment->id)->optional()->resolve()->getOrElse(null);
         $started = $segment->started_at ?? $segment->created_at;
         $until = $segment->ended_at ?? CarbonImmutable::now();
 

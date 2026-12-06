@@ -14,15 +14,15 @@ use App\Assignments\Exceptions\AssignmentTransactionRequired;
 use App\Bus\Results\ResultFrames;
 use App\Bus\Transaction;
 use App\Records\Models\AssignmentRecord;
+use App\Resolvers\Records\AssignmentRecordResolver;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
 use App\Support\Assign\AssignmentReference;
 use App\Support\AssignmentResult;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Resolver;
 use Closure;
-use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Core's private writes and reads of the one current holder per record. Every call runs inside an assignment
@@ -30,7 +30,12 @@ use PhpOption\Some;
  */
 final readonly class AssignmentStorage implements AssignmentStorageContract
 {
-    public function __construct(private ResultFrames $replies, private Transaction $transaction) {}
+    public function __construct(
+        private ResultFrames $replies,
+        private Transaction $transaction,
+        #[Resolver(lock: true)]
+        private AssignmentRecordResolver $assignmentRecordResolver,
+    ) {}
 
     /**
      * The record's current assignment, its row locked for update.
@@ -40,13 +45,9 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
     public function lockCurrent(RecordIdentity $record): Option
     {
         $this->assertInTransaction();
-        $assignment = AssignmentRecord::locked()->forRecord($record)->first();
+        $assignment = $this->assignmentRecordResolver->forRecord($record)->optional()->resolve();
 
-        if ($assignment === null) {
-            return None::create();
-        }
-
-        return Some::create($assignment->toAssignment);
+        return $assignment->map(static fn (AssignmentRecord $held) => $held->toAssignment);
     }
 
     /**
@@ -75,7 +76,7 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
         $this->assertInTransaction();
         AssignmentRecord::createForFreeRecord($record, $holder);
 
-        return AssignmentRecord::locked()->forRecord($record)->firstOrFail()->toAssignment;
+        return $this->assignmentRecordResolver->forRecord($record)->one()->resolve()->toAssignment;
     }
 
     /**

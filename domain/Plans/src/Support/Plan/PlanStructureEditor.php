@@ -88,7 +88,7 @@ final readonly class PlanStructureEditor
         $duplicates = array_filter($counts, fn (int $count) => $count > 1);
         $duplicateTaskIds = array_keys($duplicates);
         $placed = $this->phaseTaskResolver->ofTasks($ids)->optional()->resolve();
-        $alreadyPlacedTaskId = $placed->map(static fn (PhaseTask $placement) => $placement->task_id)->getOrElse(null);
+        $alreadyPlacedTaskId = $placed->map(static fn (PhaseTask $phaseTask) => $phaseTask->task_id)->getOrElse(null);
 
         if ($duplicateTaskIds !== [] || $alreadyPlacedTaskId !== null) {
             throw TaskAlreadyInAPhase::forTask((string) ($duplicateTaskIds[0] ?? $alreadyPlacedTaskId));

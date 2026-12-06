@@ -16,6 +16,7 @@ use App\Messages\Message\MessageParticipants;
 use App\Messages\Models\Message;
 use App\Projects\Contracts\ProjectJoinValidator as ProjectJoinValidatorContract;
 use App\Projects\Exceptions\CrossProjectEdge;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
@@ -40,6 +41,8 @@ final readonly class SendMessageHandler implements CommandHandler
         private AgentSessionResolver $agentSessionResolver,
         #[Resolver]
         private MessageResolver $messageResolver,
+        #[Resolver]
+        private AgentResolver $agentResolver,
     ) {}
 
     /**
@@ -97,11 +100,8 @@ final readonly class SendMessageHandler implements CommandHandler
             return;
         }
 
-        $holder = Agent::query()->holdingDefaultInbox($inbox->id)->first();
-
-        if ($holder !== null) {
-            $this->edges->assertJoinable($holder, $sender);
-        }
+        $holder = $this->agentResolver->holdingDefaultInbox($inbox->id)->optional()->resolve();
+        $holder->forAll(fn (Agent $agent) => $this->edges->assertJoinable($agent, $sender));
     }
 
     private function target(SendMessageCommand $command, Inbox $inbox): Message|null

@@ -8,8 +8,16 @@ use App\Drivers\Models\HookCall;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Resolvers\Drivers\Generated\HookCallResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
 use Carbon\CarbonImmutable;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The HookCall records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -20,6 +28,8 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<HookCall>
+ *
+ * @method static ScopedRecords<HookCall, HookCallResolver<HookCall> & RecordResolver<HookCall>, HookCallResolver<Option<HookCall>> & OptionResolver<HookCall>, HookCallResolver<Collection<int, HookCall>> & CollectionResolver<HookCall>, HookCallResolver<LengthAwarePaginator<int, HookCall>> & PaginatorResolver<HookCall>> forHookId(string $hookId)
  */
 class HookCallResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -50,5 +60,15 @@ class HookCallResolver extends ModelResolver implements ResolvesRecordsContract
         }
 
         return CarbonImmutable::parse((string) $last);
+    }
+
+    /**
+     * The recorded call of this hook id.
+     *
+     * @return ScopedRecords<HookCall, HookCallResolver<HookCall> & RecordResolver<HookCall>, HookCallResolver<Option<HookCall>> & OptionResolver<HookCall>, HookCallResolver<Collection<int, HookCall>> & CollectionResolver<HookCall>, HookCallResolver<LengthAwarePaginator<int, HookCall>> & PaginatorResolver<HookCall>>
+     */
+    protected static function scopeForHookId(string $hookId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->forHookId($hookId));
     }
 }

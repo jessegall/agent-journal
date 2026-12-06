@@ -108,4 +108,22 @@ class ProjectResolver extends ModelResolver implements ResolvesRecordsContract
     {
         return $query->whereKey($ids)->limit(max(count($ids), 1))->pluck('label', 'id')->all();
     }
+
+    /**
+     * Whether a project with this key exists.
+     *
+     * @return ProjectResolver<bool>
+     */
+    public static function existsWithKey(string $key): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readExistsWithKey($query, $key));
+    }
+
+    /**
+     * @param  JournalBuilder<Project>  $query
+     */
+    private static function readExistsWithKey(JournalBuilder $query, string $key): bool
+    {
+        return $query->withKey($key)->exists();
+    }
 }

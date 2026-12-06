@@ -32,9 +32,9 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      *
      * @param  list<mixed>  $arguments
      */
-    public static function __callStatic(string $maker, array $arguments): mixed
+    public static function __callStatic(string $scopeName, array $arguments): mixed
     {
-        $method = 'scope'.ucfirst($maker);
+        $method = 'scope'.ucfirst($scopeName);
 
         return static::$method(...$arguments);
     }
@@ -44,9 +44,9 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      *
      * @param  list<mixed>  $arguments
      */
-    public function __call(string $maker, array $arguments): mixed
+    public function __call(string $scopeName, array $arguments): mixed
     {
-        $made = static::__callStatic($maker, $arguments);
+        $made = static::__callStatic($scopeName, $arguments);
 
         if (! $made instanceof ScopedRecords) {
             return $made;

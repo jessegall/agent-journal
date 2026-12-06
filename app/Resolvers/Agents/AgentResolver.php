@@ -35,6 +35,7 @@ use PhpOption\Option;
  * @method static ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> forFolderChange(string $id)
  * @method static ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> unretired(string $id)
  * @method static ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> oldestFirstAmong(list<string> $ids)
+ * @method static ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> holdingDefaultInbox(string $inboxId)
  */
 class AgentResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -325,5 +326,36 @@ class AgentResolver extends ModelResolver implements ResolvesRecordsContract
         $childIds = $query->childrenOf([$agentId])->pluck('id')->all();
 
         return array_values(array_map(strval(...), $childIds));
+    }
+
+    /**
+     * The names of these agents, by agent id.
+     *
+     * @param  list<string>  $ids
+     * @return AgentResolver<array<string, string>>
+     */
+    public static function namesById(array $ids): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readNamesById($query, $ids));
+    }
+
+    /**
+     * @param  JournalBuilder<Agent>  $query
+     * @param  list<string>  $ids
+     * @return array<string, string>
+     */
+    private static function readNamesById(JournalBuilder $query, array $ids): array
+    {
+        return $query->whereKey($ids)->limit(count($ids))->pluck('name', 'id')->all();
+    }
+
+    /**
+     * The agent whose default inbox this is.
+     *
+     * @return ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>>
+     */
+    protected static function scopeHoldingDefaultInbox(string $inboxId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->holdingDefaultInbox($inboxId));
     }
 }

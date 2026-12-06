@@ -7,8 +7,9 @@ namespace App\Http\Accounts;
 use App\Accounts\Data\SignInReceiptData;
 use App\Accounts\Data\SignInReceiptInput;
 use App\Accounts\Enums\SignInReceiptStatus;
-use App\Accounts\Models\SignInAttempt;
+use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Shell\Enums\ReceiptStatus;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Notifies the owner what became of a sign-in start under its request key. It reads only the owner's receipt of that
@@ -16,7 +17,11 @@ use App\Shell\Enums\ReceiptStatus;
  */
 final readonly class SignInReceiptQuery
 {
-    public function __construct(private CallerReceipts $receipts) {}
+    public function __construct(
+        private CallerReceipts $receipts,
+        #[Resolver]
+        private SignInAttemptResolver $signInAttemptResolver,
+    ) {}
 
     public function of(SignInReceiptInput $input): SignInReceiptData
     {
@@ -39,11 +44,13 @@ final readonly class SignInReceiptQuery
 
     private function started(string $attemptId): SignInReceiptData
     {
-        $attempt = SignInAttempt::query()->whereKey($attemptId)->first();
+        $found = $this->signInAttemptResolver->optionalById($attemptId)->resolve();
 
-        if ($attempt === null) {
+        if ($found->isEmpty()) {
             return SignInReceiptData::without(SignInReceiptStatus::Unknown);
         }
+
+        $attempt = $found->get();
 
         return new SignInReceiptData(
             SignInReceiptStatus::Started,
