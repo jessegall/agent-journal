@@ -14,7 +14,7 @@ use Closure;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Eloquent\Model;
 
-final readonly class RemoveDeletedRecordLinks implements CommandMiddleware
+final readonly class UnlinkDeletedRecord implements CommandMiddleware
 {
     public function __construct(
         private CommandNesting $nesting,

@@ -17,14 +17,12 @@ use Illuminate\Support\Collection;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(Link::class, [
-    new SourcedPredicateScope('betweenRecords', Bind::inEntry('records', 'all'), 'array'),
-])]
+#[Scoped(Link::class, [new SourcedPredicateScope('betweenRecords', new Bind('all', 'records'), 'array')])]
 final readonly class RecordLinkReader
 {
     /**
-     * @param LinkResolver<Collection<int, Link>> $between
-     * @param LinkResolver<Collection<int, Link>> $touching
+     * @param  LinkResolver<Collection<int, Link>>  $between
+     * @param  LinkResolver<Collection<int, Link>>  $touching
      */
     public function __construct(
 
@@ -34,7 +32,7 @@ final readonly class RecordLinkReader
         private LinkResolver $between,
 
         #[Resolve(Resolve::COLLECTION), Scoped([
-            new SourcedPredicateScope('touchingRecords', Bind::inEntry('records', 'all'), 'array'),
+            new SourcedPredicateScope('touchingRecords', new Bind('all', 'records'), 'array'),
         ])]
         private LinkResolver $touching,
 

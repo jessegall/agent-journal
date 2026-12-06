@@ -8,7 +8,7 @@ use App\Bus\CommandCall;
 use App\Bus\Contracts\CommandMiddleware;
 use Closure;
 
-final readonly class WriteRecords implements CommandMiddleware
+final readonly class WriteRecord implements CommandMiddleware
 {
     /** @param Closure(CommandCall): void $write */
     public function __construct(private Closure $write) {}

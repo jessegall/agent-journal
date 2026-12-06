@@ -4,31 +4,32 @@ declare(strict_types=1);
 
 namespace Tests\Middleware;
 
-use App\Bus\Middleware\RemoveDeletedRecordLinks;
-use App\Projects\Dtos\ProjectOwner;
+use App\Bus\Middleware\UnlinkDeletedRecord;
 use App\Records\Models\Link;
 use Tests\Fixtures\Modules\DispatchFixture\Commands\ReadDispatchResult\ReadDispatchResultCommand;
 use Tests\Support\Bus\UsesRecordWrites;
 use Tests\Support\Entries\Attributes\TestsMiddleware;
 use Tests\TestCase;
 
-#[TestsMiddleware(RemoveDeletedRecordLinks::class)]
-final class RemoveDeletedRecordLinksTest extends TestCase
+#[TestsMiddleware(UnlinkDeletedRecord::class)]
+final class UnlinkDeletedRecordTest extends TestCase
 {
     use UsesRecordWrites;
 
     public function test_it_removes_both_directions_of_a_deleted_records_links(): void
     {
         $this->journal->owner();
-        $owner = ProjectOwner::ofProject($this->journal->createProject('Work')->id);
-        $first = $this->createTask('First', $owner);
-        $second = $this->createTask('Second', $owner);
-        $third = $this->createTask('Third', $owner);
+        $project = $this->journal->createProject('Work');
+        $first = $this->classify('First', $project);
+        $second = $this->classify('Second', $project);
+        $third = $this->classify('Third', $project);
         $incoming = Link::createForModels($first, $second);
         $outgoing = Link::createForModels($second, $third);
         $kept = Link::createForModels($first, $third);
 
-        $this->writeInsideCommand(fn () => $second->delete());
+        $this->writeInsideCommand(function () use ($second): void {
+            $second->delete();
+        });
         $this->journal->asOwner(new ReadDispatchResultCommand('work'));
 
         $this->assertModelMissing($second);

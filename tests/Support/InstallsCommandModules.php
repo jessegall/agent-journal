@@ -11,6 +11,7 @@ use App\Bus\CommandOwner;
 use App\Bus\Contracts\PipelineRunner;
 use App\Bus\MiddlewareDeclaration;
 use App\CoreCommandCatalogue;
+use App\Domains\Domain;
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
 use App\Records\Numbers\NumberedTypeRegistry;
@@ -42,7 +43,7 @@ trait InstallsCommandModules
     /**
      * The booted domains the test modules require, such as Rules for Notes, which a test of them boots beside core.
      *
-     * @return list<class-string>
+     * @return list<class-string<Domain>>
      */
     protected static function moduleRequirements(): array
     {
@@ -104,7 +105,7 @@ trait InstallsCommandModules
                 $owner->namespace,
                 $owner->domainClass,
                 $owner->commands,
-                [...$owner->middleware, ...$extraNotesMiddleware],
+                [...$owner->middleware, ...array_values($extraNotesMiddleware)],
                 [...$owner->requires, ...$alsoRequired],
             )
             : $owner, $owners);
@@ -160,7 +161,7 @@ trait InstallsCommandModules
     {
         $domains = $this->domainsWith(...$moduleClasses);
         $this->app->instance(DomainRegistry::class, $domains);
-        $this->registerPoliciesOf($domains, $moduleClasses);
+        $this->registerPoliciesOf($domains, array_values($moduleClasses));
         $this->app->instance(CommandRegistry::class, $domains->commandDeclarations(
             CoreCommandCatalogue::owner(),
             $this->app->make(PipelineRunner::class),
@@ -182,6 +183,6 @@ trait InstallsCommandModules
      */
     private function domainsWith(string ...$moduleClasses): DomainRegistry
     {
-        return DomainRegistry::from([...static::bootedDomains(), ...$moduleClasses]);
+        return DomainRegistry::from([...static::bootedDomains(), ...array_values($moduleClasses)]);
     }
 }

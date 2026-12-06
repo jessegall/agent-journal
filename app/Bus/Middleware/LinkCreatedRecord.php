@@ -15,7 +15,7 @@ use Closure;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Eloquent\Model;
 
-final readonly class LinkCreatedRecords implements CommandMiddleware
+final readonly class LinkCreatedRecord implements CommandMiddleware
 {
     public function __construct(
         private CommandNesting $nesting,
@@ -65,7 +65,7 @@ final readonly class LinkCreatedRecords implements CommandMiddleware
     }
 
     /**
-     * @param array<string, Model> $records
+     * @param  array<string, Model>  $records
      * @return array<string, array<string, true>>
      */
     private function linkedPairs(array $records): array

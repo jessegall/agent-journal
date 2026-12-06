@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Support\Bus;
 
+use App\Actors\ActorReference;
 use App\Bus\CommandCall;
 use App\Bus\CommandScope;
 use App\Bus\MiddlewareDeclaration;
-use App\Projects\Dtos\ProjectOwner;
+use App\Projects\Models\Project;
+use App\Records\Contracts\RecordRepository;
+use App\Shell\Enums\ShellCommandGroup;
+use App\Shell\Models\ShellCommandClassification;
 use Closure;
-use Domain\Tasks\Models\Task;
-use Domain\Tasks\TasksDomain;
-use Tests\Fixtures\Modules\Notes\Middleware\WriteRecords;
+use Tests\Fixtures\Modules\Notes\Middleware\WriteRecord;
 use Tests\Support\CommitsHookRecords;
-use Tests\Support\DomainBoot;
 use Tests\Support\InstallsCommandModules;
 
 trait UsesRecordWrites
@@ -21,25 +22,27 @@ trait UsesRecordWrites
     use CommitsHookRecords;
     use InstallsCommandModules;
 
-    protected const array TABLES = ['links', 'tasks'];
+    protected const array TABLES = ['links', 'shell_command_classifications'];
 
     protected static function bootedDomains(): array
     {
-        return array_values(array_unique([
-            ...self::moduleRequirements(),
-            ...DomainBoot::withRequirements(TasksDomain::class),
-        ]));
+        return self::moduleRequirements();
     }
 
     /** @param Closure(CommandCall): void $write */
     protected function writeInsideCommand(Closure $write): void
     {
-        $this->app->instance(WriteRecords::class, new WriteRecords($write));
-        $this->installCommandModules(MiddlewareDeclaration::inside(WriteRecords::class, CommandScope::all()));
+        $this->app->bind(WriteRecord::class, fn () => new WriteRecord($write));
+        $this->installCommandModules(MiddlewareDeclaration::inside(WriteRecord::class, CommandScope::all()));
+        $this->mock(RecordRepository::class)
+            ->shouldReceive('types')
+            ->andReturn([ShellCommandClassification::linkType()]);
     }
 
-    protected function createTask(string $title, ProjectOwner $owner): Task
+    protected function classify(string $program, Project $project): ShellCommandClassification
     {
-        return Task::create($title, '', $this->journal->ownerUser(), $owner);
+        $actor = ActorReference::of($this->journal->ownerUser());
+
+        return ShellCommandClassification::create($project, $program, ShellCommandGroup::Tool, $actor);
     }
 }

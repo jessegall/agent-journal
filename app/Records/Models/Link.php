@@ -162,13 +162,6 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
         ];
     }
 
-    public static function canLink(Model $source, Model $target): bool
-    {
-        $sourceOwner = self::ownerOf($source);
-
-        return $sourceOwner->isGlobal() || $sourceOwner->canJoin(self::ownerOf($target));
-    }
-
     // ----------[ Relations ]----------
 
     /**
@@ -232,6 +225,15 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
         $this->assignOwner($owner);
     }
 
+    // ----------[ Queries ]----------
+
+    public static function canLink(Model $source, Model $target): bool
+    {
+        $sourceOwner = self::ownerOf($source);
+
+        return $sourceOwner->isGlobal() || $sourceOwner->canJoin(self::ownerOf($target));
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -277,7 +279,7 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
     }
 
     /** @param Builder<self> $query
-     *  @param array<string, Model> $records
+     * @param  array<string, Model>  $records
      */
     #[Scope]
     protected function betweenRecords(Builder $query, array $records): void
@@ -287,19 +289,20 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
     }
 
     /** @param Builder<self> $query
-     *  @param array<string, Model> $records
+     * @param  array<string, Model>  $records
      */
     #[Scope]
     protected function touchingRecords(Builder $query, array $records): void
     {
         $groups = self::groupEndpoints($records);
+
         $query->acrossProjects()->where(
             fn (Builder $either) => $either->fromSources($groups)->orWhere->toTargets($groups),
         );
     }
 
     /**
-     * @param array<string, Model> $records
+     * @param  array<string, Model>  $records
      * @return array<string, list<RecordIdentity>>
      */
     private static function groupEndpoints(array $records): array
