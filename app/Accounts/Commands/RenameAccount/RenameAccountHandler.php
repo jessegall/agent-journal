@@ -18,6 +18,9 @@ use App\Support\Resolver\Scopes\IdScope;
 #[Scoped(Account::class, [
     new IdScope(new EntryValue('command.accountId')),
 ])]
+
+// ----------[ Class ]----------
+
 final readonly class RenameAccountHandler implements CommandHandler
 {
     /**

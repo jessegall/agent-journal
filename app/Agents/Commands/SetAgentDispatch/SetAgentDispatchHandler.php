@@ -23,6 +23,9 @@ use App\Support\Resolver\Scopes\IdScope;
 #[Scoped(Agent::class, [
     new IdScope(new EntryValue('command.agentId')),
 ])]
+
+// ----------[ Class ]----------
+
 final readonly class SetAgentDispatchHandler implements CommandHandler
 {
     /**

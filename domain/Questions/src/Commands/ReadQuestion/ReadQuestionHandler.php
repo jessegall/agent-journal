@@ -20,9 +20,6 @@ use Domain\Questions\Resolvers\Scopes\QuestionScope;
 use Domain\Questions\Support\ShownQuestion;
 use PhpOption\Option;
 
-/**
- * Only the question's sender and its target read it.
- */
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(QuestionAnswerNotice::class, [
@@ -32,6 +29,12 @@ use PhpOption\Option;
 #[Scoped(Question::class, [
     new IdScope(new EntryValue('command.questionId')),
 ])]
+
+// ----------[ Class ]----------
+
+/**
+ * Only the question's sender and its target read it.
+ */
 final readonly class ReadQuestionHandler extends QuestionCommandHandler
 {
     /**

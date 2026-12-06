@@ -33,7 +33,7 @@ use Illuminate\Contracts\Bus\Dispatcher;
     new IdScope(new EntryValue('command.stack.agentId')),
 ])]
 
-// ----------[ Attributes ]----------
+// ----------[ Class ]----------
 
 #[AtomicChildren('The closing words are sent in the stop hook\'s own unit, so a refused send fails the share with it.')]
 final readonly class ShareClosingWordsHandler implements CommandHandler

@@ -23,6 +23,9 @@ use PhpOption\Option;
     AuthenticatedActor::class,
     new MessageScope(new EntryValue('command.messageId')),
 ])]
+
+// ----------[ Class ]----------
+
 final readonly class PinMessageHandler extends ChatCommandHandler
 {
     /**

@@ -15,14 +15,17 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\ProjectTargetScope;
 use Illuminate\Contracts\Bus\Dispatcher;
 
-/**
- * Reattaches the target project's folder and prepares it again.
- */
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(ProjectFolder::class, [
     ProjectTargetScope::class,
 ])]
+
+// ----------[ Class ]----------
+
+/**
+ * Reattaches the target project's folder and prepares it again.
+ */
 final readonly class ReattachProjectFolderHandler implements CommandHandler
 {
     /**

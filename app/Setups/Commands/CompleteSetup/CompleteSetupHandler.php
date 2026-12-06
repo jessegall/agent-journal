@@ -20,6 +20,9 @@ use App\Support\Resolver\Scopes\IdScope;
 #[Scoped(SetupRun::class, [
     new IdScope(new EntryValue('command.runId')),
 ])]
+
+// ----------[ Class ]----------
+
 final readonly class CompleteSetupHandler implements CommandHandler
 {
     /**

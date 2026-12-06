@@ -26,17 +26,18 @@ use Domain\Tasks\Contracts\TaskGraphQuery;
 use Domain\Tasks\Data\TaskGraphSuggestion;
 use Generator;
 
-/**
- * Applies the planner's kept suggestion as one change of the plan's waits at the version it was made for, then keeps
- * the inverse change so the planner can undo it.
- */
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(Plan::class, [
     new IdScope(new EntryValue('command.planId')),
 ])]
 
-// ----------[ Attributes ]----------
+// ----------[ Class ]----------
+
+/**
+ * Applies the planner's kept suggestion as one change of the plan's waits at the version it was made for, then keeps
+ * the inverse change so the planner can undo it.
+ */
 
 #[AtomicChildren('The change of the waits is the apply.')]
 final readonly class ApplyPlanGraphHandler extends PlanCommandHandler

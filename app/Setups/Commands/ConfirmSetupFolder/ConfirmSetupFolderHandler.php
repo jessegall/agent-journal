@@ -24,7 +24,7 @@ use Generator;
     new IdScope(new EntryValue('command.runId')),
 ])]
 
-// ----------[ Attributes ]----------
+// ----------[ Class ]----------
 
 #[AtomicChildren('The folder becomes a project in the transaction that moves the run on.')]
 final readonly class ConfirmSetupFolderHandler implements CommandHandler

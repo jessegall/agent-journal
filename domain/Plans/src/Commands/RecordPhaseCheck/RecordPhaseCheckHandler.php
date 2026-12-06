@@ -23,15 +23,18 @@ use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Dtos\TaskSummary;
 
-/**
- * Accepts a check result for a phase only through Core's one result gate: a current receipt (never an evidence run,
- * a run without a result or a superseded receipt) published after the phase's tasks last changed.
- */
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(Phase::class, [
     new IdScope(new EntryValue('command.phaseId')),
 ])]
+
+// ----------[ Class ]----------
+
+/**
+ * Accepts a check result for a phase only through Core's one result gate: a current receipt (never an evidence run,
+ * a run without a result or a superseded receipt) published after the phase's tasks last changed.
+ */
 final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
 {
     /**

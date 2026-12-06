@@ -25,7 +25,7 @@ use Generator;
     new IdScope(new EntryValue('command.runId')),
 ])]
 
-// ----------[ Attributes ]----------
+// ----------[ Class ]----------
 
 #[AtomicChildren('The clone starts in the transaction that moves the run on.')]
 final readonly class ChooseSetupRepositoryHandler implements CommandHandler

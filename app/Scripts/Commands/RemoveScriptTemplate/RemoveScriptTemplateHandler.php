@@ -19,6 +19,9 @@ use App\Support\Resolver\Scopes\IdScope;
 #[Scoped(ScriptTemplate::class, [
     new IdScope(new EntryValue('command.template.id')),
 ])]
+
+// ----------[ Class ]----------
+
 final readonly class RemoveScriptTemplateHandler implements CommandHandler
 {
     /**

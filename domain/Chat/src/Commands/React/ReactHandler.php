@@ -24,6 +24,9 @@ use Generator;
 #[Scoped(Message::class, [
     new IdScope(new EntryValue('command.messageId')),
 ])]
+
+// ----------[ Class ]----------
+
 final readonly class ReactHandler extends ChatCommandHandler
 {
     /**

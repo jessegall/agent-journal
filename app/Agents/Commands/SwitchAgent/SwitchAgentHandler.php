@@ -37,7 +37,7 @@ use Generator;
     new IdScope(new EntryValue('command.accountId')),
 ])]
 
-// ----------[ Attributes ]----------
+// ----------[ Class ]----------
 
 #[AtomicChildren('The switch and its model change commit together.')]
 final readonly class SwitchAgentHandler implements CommandHandler

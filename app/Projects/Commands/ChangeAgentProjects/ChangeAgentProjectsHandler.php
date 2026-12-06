@@ -28,7 +28,7 @@ use Generator;
     new IdScope(new EntryValue('command.agentId')),
 ])]
 
-// ----------[ Attributes ]----------
+// ----------[ Class ]----------
 
 #[AtomicChildren('Project changes and the restart that applies them commit together.')]
 final readonly class ChangeAgentProjectsHandler implements CommandHandler

@@ -17,14 +17,17 @@ use Domain\Questions\Dtos\QuestionNotificationKey;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Resolvers\QuestionResolver;
 
-/**
- * The question becomes one notification for its target alone.
- */
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(Question::class, [
     new IdScope(new EntryValue('command.questionId')),
 ])]
+
+// ----------[ Class ]----------
+
+/**
+ * The question becomes one notification for its target alone.
+ */
 final readonly class NotifyQuestionTargetHandler extends QuestionCommandHandler
 {
     /**

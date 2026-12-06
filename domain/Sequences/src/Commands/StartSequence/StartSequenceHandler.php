@@ -19,15 +19,18 @@ use Domain\Sequences\Resolvers\SequenceRunResolver;
 use Illuminate\Contracts\Events\Dispatcher;
 use PhpOption\Option;
 
-/**
- * Resolves the session after every middleware, then starts the run for it under the run's row lock and puts it on
- * the agent's stack in the same transaction.
- */
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(AgentSession::class, [
     new IdScope(new EntryValue('command.sessionId')),
 ])]
+
+// ----------[ Class ]----------
+
+/**
+ * Resolves the session after every middleware, then starts the run for it under the run's row lock and puts it on
+ * the agent's stack in the same transaction.
+ */
 final readonly class StartSequenceHandler extends SequenceCommandHandler
 {
     /**

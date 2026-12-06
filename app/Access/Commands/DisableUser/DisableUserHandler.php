@@ -19,16 +19,17 @@ use App\Support\Resolver\Scopes\IdScope;
 use Carbon\CarbonImmutable;
 use Generator;
 
-/**
- * Locks the account, disables it, then the user leaves every inbox it departs in the same transaction.
- */
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(User::class, [
     new IdScope(new EntryValue('command.userId')),
 ])]
 
-// ----------[ Attributes ]----------
+// ----------[ Class ]----------
+
+/**
+ * Locks the account, disables it, then the user leaves every inbox it departs in the same transaction.
+ */
 
 #[AtomicChildren('Disabling the account includes leaving its inboxes.')]
 final readonly class DisableUserHandler extends AccessCommandHandler

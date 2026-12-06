@@ -30,7 +30,7 @@ use PhpOption\Option;
     new IdScope(new EntryValue('command.attemptId')),
 ])]
 
-// ----------[ Attributes ]----------
+// ----------[ Class ]----------
 
 #[AtomicChildren('The folder is asked for in the transaction that confirms its request.')]
 final readonly class ConfirmProjectExportAttemptHandler implements CommandHandler

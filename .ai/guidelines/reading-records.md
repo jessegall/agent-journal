@@ -77,13 +77,14 @@ Entity
 
 ## A handler's layout
 
-`tests/Architecture/HandlerConstructorTest.php` fails on a command handler whose constructor is not written this way, and `php tools/refactoring/handler-constructors.php --apply` writes it:
+`tests/Architecture/HandlerConstructorTest.php` fails on a command handler whose constructor is not written this way, and `php tools/refactoring/handler-constructors.php --apply` writes it, as the last step of `composer lint`:
 
 - The resolvers come first, under the divider `// ----------[ Resolvers ]----------`, with a blank line around the divider and between resolvers. The other dependencies follow under `// ----------[ Dependencies ]----------`, with no blank line between them and one after the last.
 - A resolver's attributes stand on one line, `#[ResolvesAs(ModelResolver::ONE), Locked]`; a property's own `#[Scoped]` list joins that line when it fits the width and takes its own line when it does not.
 - A resolver property is named after the last word of its resolver before `Resolver` (`$folder`, `$worktree`, `$agent`), the plural for a collection or a page, and the word before it when that name is taken (`$machine` for a second folder resolver). Two properties of one resolver keep their own names.
 - The constructor's doc comment gives each resolver the type its attribute names.
-- Above the class, each `#[Scoped(Model::class, [...])]` stands under `// ----------[ Resolver Scopes ]----------`, one scope to a line and a blank line between lists, and the other attributes under `// ----------[ Attributes ]----------`.
+- Above the class, each `#[Scoped(Model::class, [...])]` stands under `// ----------[ Resolver Scopes ]----------`, one scope to a line and a blank line between lists, then `// ----------[ Class ]----------` with the class's doc comment, a blank line and the other attributes under it.
+- Pint's rules for multi-line argument lists and for a blank line after a doc comment are off, because Pint cannot skip part of a file; `composer lint:check` fails on a handler the formatter would change.
 
 ## The rules a test holds
 

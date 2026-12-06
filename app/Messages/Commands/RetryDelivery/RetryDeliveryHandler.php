@@ -16,14 +16,17 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
-/**
- * Only the message's own sender may queue it again; anyone else is refused as if the message were not there.
- */
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(Message::class, [
     new IdScope(new EntryValue('command.messageId')),
 ])]
+
+// ----------[ Class ]----------
+
+/**
+ * Only the message's own sender may queue it again; anyone else is refused as if the message were not there.
+ */
 final readonly class RetryDeliveryHandler implements CommandHandler
 {
     /**

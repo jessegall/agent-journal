@@ -17,15 +17,18 @@ use App\Support\Resolver\Scopes\InboxScope;
 use App\Support\Time\Contracts\ServerClock;
 use PhpOption\Option;
 
-/**
- * Attaches the actor to the inbox and moves the inbox's address to its new member set.
- */
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(InboxMember::class, [
     new ActorScope(new EntryValue('command.actor')),
     new InboxScope(new EntryValue('command.inboxId')),
 ])]
+
+// ----------[ Class ]----------
+
+/**
+ * Attaches the actor to the inbox and moves the inbox's address to its new member set.
+ */
 final readonly class JoinInboxHandler implements CommandHandler
 {
     /**

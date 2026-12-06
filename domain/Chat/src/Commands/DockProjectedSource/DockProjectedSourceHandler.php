@@ -27,6 +27,9 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 #[Scoped(Inbox::class, [
     new IdScope(new EntryValue('command.chatId')),
 ])]
+
+// ----------[ Class ]----------
+
 final readonly class DockProjectedSourceHandler extends ChatCommandHandler
 {
     /**

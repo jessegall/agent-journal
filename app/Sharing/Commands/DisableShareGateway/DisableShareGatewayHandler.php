@@ -28,16 +28,19 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
-/**
- * Locks the installation, the configuration and its unended shares by id; revokes every one of them, then cancels the
- * configuration's waiting opens, requests a close when an endpoint still runs, disables the configuration and audits
- * the change, all in one transaction.
- */
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(ShareGatewayConfiguration::class, [
     new IdScope(new EntryValue('command.configurationId')),
 ])]
+
+// ----------[ Class ]----------
+
+/**
+ * Locks the installation, the configuration and its unended shares by id; revokes every one of them, then cancels the
+ * configuration's waiting opens, requests a close when an endpoint still runs, disables the configuration and audits
+ * the change, all in one transaction.
+ */
 final readonly class DisableShareGatewayHandler extends SharingCommandHandler
 {
     /**

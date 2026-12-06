@@ -20,6 +20,9 @@ use Domain\Sequences\Resolvers\SequenceResolver;
 #[Scoped(Sequence::class, [
     new IdScope(new EntryValue('command.sequenceId')),
 ])]
+
+// ----------[ Class ]----------
+
 final readonly class ChangeSequenceHandler extends SequenceCommandHandler
 {
     /**

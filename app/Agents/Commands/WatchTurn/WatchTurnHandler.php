@@ -20,15 +20,18 @@ use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use PhpOption\Option;
 
-/**
- * Settles this very turn when its container exits, never another: a later turn of the session is its own. A run killed
- * for a restart ends as stopped, not failed.
- */
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(SessionTurn::class, [
     new IdScope(new EntryValue('command.turnId')),
 ])]
+
+// ----------[ Class ]----------
+
+/**
+ * Settles this very turn when its container exits, never another: a later turn of the session is its own. A run killed
+ * for a restart ends as stopped, not failed.
+ */
 final readonly class WatchTurnHandler implements CommandHandler
 {
     /**

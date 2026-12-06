@@ -32,7 +32,7 @@ use PhpOption\Option;
     new IdScope(new EntryValue('command.turnId')),
 ])]
 
-// ----------[ Attributes ]----------
+// ----------[ Class ]----------
 
 #[AtomicChildren('A confirmed editor prompt acknowledges only the messages it carried.')]
 final readonly class AcceptTurnPromptHandler implements CommandHandler

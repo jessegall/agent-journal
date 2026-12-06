@@ -19,6 +19,9 @@ use App\Support\Resolver\Scopes\IdScope;
 #[Scoped(ProcessRun::class, [
     new IdScope(new EntryValue('command.processRunId')),
 ])]
+
+// ----------[ Class ]----------
+
 final readonly class RecordEvidenceReadsHandler implements CommandHandler
 {
     /**

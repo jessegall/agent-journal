@@ -13,16 +13,17 @@ use App\Support\Resolver\Scopes\AuthenticatedActor;
 use Tests\Fixtures\ResolverShapes\NoteRecord;
 use Tests\Fixtures\ResolverShapes\NoteRecordResolver;
 
-/**
- * A handler whose constructor is written as the format writes it.
- */
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(NoteRecord::class, [
     AuthenticatedActor::class,
 ])]
 
-// ----------[ Attributes ]----------
+// ----------[ Class ]----------
+
+/**
+ * A handler whose constructor is written as the format writes it.
+ */
 
 #[AtomicChildren('The fixture shows where the other attributes go.')]
 final readonly class FormattedNoteHandler

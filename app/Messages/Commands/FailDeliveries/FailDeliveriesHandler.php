@@ -23,6 +23,9 @@ use Carbon\CarbonImmutable;
 #[Scoped(Agent::class, [
     new IdScope(new EntryValue('command.agentId')),
 ])]
+
+// ----------[ Class ]----------
+
 final readonly class FailDeliveriesHandler implements CommandHandler
 {
     /**

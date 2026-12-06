@@ -31,17 +31,18 @@ use App\Support\Resolver\Scopes\IdScope;
 use Carbon\CarbonImmutable;
 use Generator;
 
-/**
- * Approves and starts the sample run, records the stored bytes as its one segment, records its envelope and its whole
- * stdout as read, and settles the request after it.
- */
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(ShellRequest::class, [
     new IdScope(new EntryValue('command.requestId')),
 ])]
 
-// ----------[ Attributes ]----------
+// ----------[ Class ]----------
+
+/**
+ * Approves and starts the sample run, records the stored bytes as its one segment, records its envelope and its whole
+ * stdout as read, and settles the request after it.
+ */
 
 #[AtomicChildren('A shipped sample is recorded, read and settled together.')]
 final readonly class RecordShippedSampleHandler implements CommandHandler

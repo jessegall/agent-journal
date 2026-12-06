@@ -25,10 +25,6 @@ use Domain\Questions\Models\Question;
 use Generator;
 use PhpOption\Option;
 
-/**
- * The sender and the target are both attached to the inbox, the target can answer questions, and the options fit the
- * question's type; the target is notified in the same transaction.
- */
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(InboxMember::class, [
@@ -36,7 +32,12 @@ use PhpOption\Option;
     new InboxScope(new EntryValue('command.inboxId')),
 ])]
 
-// ----------[ Attributes ]----------
+// ----------[ Class ]----------
+
+/**
+ * The sender and the target are both attached to the inbox, the target can answer questions, and the options fit the
+ * question's type; the target is notified in the same transaction.
+ */
 
 #[AtomicChildren('The notice to the target must agree with the question.')]
 final readonly class PostQuestionHandler extends QuestionCommandHandler

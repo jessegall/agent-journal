@@ -19,6 +19,9 @@ use App\Support\Resolver\Scopes\IdScope;
 #[Scoped(ProjectWorktree::class, [
     new IdScope(new EntryValue('command.treeId')),
 ])]
+
+// ----------[ Class ]----------
+
 final readonly class SettleWorktreeRemovalHandler implements CommandHandler
 {
     /**

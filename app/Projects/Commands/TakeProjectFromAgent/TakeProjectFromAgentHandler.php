@@ -25,7 +25,7 @@ use Generator;
     new IdScope(new EntryValue('command.agentId')),
 ])]
 
-// ----------[ Attributes ]----------
+// ----------[ Class ]----------
 
 #[AtomicChildren('Leaving the project and taking the remaining projects into the next turn commit together.')]
 final readonly class TakeProjectFromAgentHandler implements CommandHandler

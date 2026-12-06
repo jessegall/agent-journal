@@ -2,6 +2,7 @@
     "preset": "laravel",
     "rules": {
         "declare_strict_types": true,
+        "no_blank_lines_after_phpdoc": false,
         "nullable_type_declaration": {
             "syntax": "union"
         },

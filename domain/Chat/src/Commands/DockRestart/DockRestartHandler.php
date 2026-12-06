@@ -22,17 +22,18 @@ use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Support\ChatCatalogue;
 use Generator;
 
-/**
- * Docks the restart in the chat of whoever asked it with the agent, and records its chat mark in the same transaction,
- * so the chat never shows one without the other; with no such chat nothing is shown.
- */
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(AgentRestart::class, [
     new IdScope(new EntryValue('command.restartId')),
 ])]
 
-// ----------[ Attributes ]----------
+// ----------[ Class ]----------
+
+/**
+ * Docks the restart in the chat of whoever asked it with the agent, and records its chat mark in the same transaction,
+ * so the chat never shows one without the other; with no such chat nothing is shown.
+ */
 
 #[AtomicChildren('The docked restart and its chat mark are shown together.')]
 final readonly class DockRestartHandler extends ChatCommandHandler

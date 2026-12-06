@@ -21,17 +21,18 @@ use Domain\Plans\Support\Plan\PlanGraphCache;
 use Domain\Tasks\Commands\ApplyTaskWaits\ApplyTaskWaitsCommand;
 use Generator;
 
-/**
- * Applies the kept inverse change at the version the apply left, then forgets it; a change made meanwhile refuses
- * the undo and keeps the newer waits.
- */
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(Plan::class, [
     new IdScope(new EntryValue('command.planId')),
 ])]
 
-// ----------[ Attributes ]----------
+// ----------[ Class ]----------
+
+/**
+ * Applies the kept inverse change at the version the apply left, then forgets it; a change made meanwhile refuses
+ * the undo and keeps the newer waits.
+ */
 
 #[AtomicChildren('The change of the waits is the undo.')]
 final readonly class UndoPlanGraphHandler extends PlanCommandHandler

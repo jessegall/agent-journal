@@ -23,7 +23,7 @@ use Tests\Support\ScanCache\ParsedFile;
 /**
  * How a command handler is laid out. Its constructor lists the short-named resolvers under a Resolvers divider, each
  * with its attributes on one line and its doc type, then the dependencies under a Dependencies divider. Above the
- * class stand its #[Scoped] lists under a Resolver Scopes divider and its other attributes under an Attributes one.
+ * class stand its #[Scoped] lists under a Resolver Scopes divider, then its doc comment under a Class divider.
  */
 final class HandlerConstructorFormat
 {
@@ -31,11 +31,16 @@ final class HandlerConstructorFormat
 
     private const string SCOPES = '// ----------[ Resolver Scopes ]----------';
 
-    private const string ATTRIBUTES = '// ----------[ Attributes ]----------';
+    private const string CLASS_DIVIDER = '// ----------[ Class ]----------';
 
     private const string DEPENDENCIES = '// ----------[ Dependencies ]----------';
 
     private const int WIDTH = 120;
+
+    /**
+     * The divider and doc comments that stand between a class's last attribute and its declaration.
+     */
+    private const string COMMENTS_BEFORE_CLASS = '/^(?:\s*(?:\/\/[^\n]*|\/\*\*.*?\*\/))*/s';
 
     private const array PLURAL_DELEGATES = [ModelResolver::COLLECTION, ModelResolver::PAGINATOR];
 
@@ -65,7 +70,7 @@ final class HandlerConstructorFormat
 
     /**
      * The code with the handler's attributes laid out above its class: each #[Scoped] under a Resolver Scopes divider,
-     * one scope to a line and a blank line between them, then the other attributes under an Attributes divider.
+     * one scope to a line and a blank line between them, then its doc comment and other attributes under a Class divider.
      */
     private static function withClassAttributes(string $code, ParsedFile $file): string
     {
@@ -78,18 +83,24 @@ final class HandlerConstructorFormat
         }
 
         $others = array_values(array_filter($attributes, fn (Attribute $attribute) => ! self::isScoped($attribute)));
+        $last = $class->attrGroups[count($class->attrGroups) - 1];
+        $rest = substr($code, $last->getEndFilePos() + 1);
+        $declaration = ltrim((string) preg_replace(self::COMMENTS_BEFORE_CLASS, '', $rest));
+        $comment = self::documentOf($class, $rest);
         $lines = [self::SCOPES, ''];
 
         foreach ($scoped as $attribute) {
             $lines = [...$lines, ...self::scopedLines($file->code, $attribute), ''];
         }
 
-        if ($others === []) {
-            array_pop($lines);
+        array_push($lines, self::CLASS_DIVIDER, '');
+
+        if ($comment !== '') {
+            $lines[] = $comment;
         }
 
-        if ($others !== []) {
-            array_push($lines, self::ATTRIBUTES, '');
+        if ($comment !== '' && $others !== []) {
+            $lines[] = '';
         }
 
         foreach ($others as $attribute) {
@@ -97,9 +108,25 @@ final class HandlerConstructorFormat
         }
 
         $start = self::attributesStartOf($class);
-        $last = $class->attrGroups[count($class->attrGroups) - 1];
 
-        return substr($code, 0, $start).implode("\n", $lines).substr($code, $last->getEndFilePos() + 1);
+        return substr($code, 0, $start).implode("\n", $lines)."\n".$declaration;
+    }
+
+    /**
+     * The class's doc comment, wherever it stands: above its attributes, among them, or below the last, in the code
+     * that follows it.
+     */
+    private static function documentOf(Class_ $class, string $rest): string
+    {
+        foreach ([$class, ...$class->attrGroups] as $node) {
+            if ($node->getDocComment() !== null) {
+                return $node->getDocComment()->getText();
+            }
+        }
+
+        $isBelow = preg_match(self::COMMENTS_BEFORE_CLASS, $rest, $before) === 1;
+
+        return $isBelow && preg_match('/\/\*\*.*?\*\//s', $before[0], $found) === 1 ? $found[0] : '';
     }
 
     private static function handlerIn(ParsedFile $file): Class_|null
@@ -119,16 +146,14 @@ final class HandlerConstructorFormat
     }
 
     /**
-     * Where the class's attributes start: at a divider comment above them when one is there, else at the first.
+     * Where the class's head starts: at its doc comment, a divider comment or its first attribute, whichever is first.
      */
     private static function attributesStartOf(Class_ $class): int
     {
         $start = $class->attrGroups[0]->getStartFilePos();
 
         foreach ($class->getComments() as $comment) {
-            if (str_starts_with($comment->getText(), '// -')) {
-                $start = min($start, $comment->getStartFilePos());
-            }
+            $start = min($start, $comment->getStartFilePos());
         }
 
         return $start;

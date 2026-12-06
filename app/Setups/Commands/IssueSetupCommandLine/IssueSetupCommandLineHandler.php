@@ -24,7 +24,7 @@ use Generator;
     new IdScope(new EntryValue('command.runId')),
 ])]
 
-// ----------[ Attributes ]----------
+// ----------[ Class ]----------
 
 #[AtomicChildren('The run waits on the folder request in the transaction that makes it.')]
 final readonly class IssueSetupCommandLineHandler implements CommandHandler

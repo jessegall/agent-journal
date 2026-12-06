@@ -22,17 +22,18 @@ use Domain\Questions\Models\Question;
 use Domain\Questions\Resolvers\QuestionResolver;
 use Generator;
 
-/**
- * Only the target, still attached to the inbox, answers, and only once; the question's row is locked while it does, and
- * the asking agent's notice and work are written in the same transaction.
- */
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(Question::class, [
     new IdScope(new EntryValue('command.questionId')),
 ])]
 
-// ----------[ Attributes ]----------
+// ----------[ Class ]----------
+
+/**
+ * Only the target, still attached to the inbox, answers, and only once; the question's row is locked while it does, and
+ * the asking agent's notice and work are written in the same transaction.
+ */
 
 #[AtomicChildren('The notice and work of the asker must agree with the answer.')]
 final readonly class AnswerQuestionHandler extends QuestionCommandHandler

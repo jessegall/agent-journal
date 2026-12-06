@@ -23,6 +23,9 @@ use Generator;
 #[Scoped(ClassificationRule::class, [
     new IdScope(new EntryValue('command.classificationRuleId')),
 ])]
+
+// ----------[ Class ]----------
+
 final readonly class RetireShellRuleHandler implements CommandHandler
 {
     /**

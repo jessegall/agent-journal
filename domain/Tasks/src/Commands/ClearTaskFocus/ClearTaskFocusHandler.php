@@ -20,6 +20,9 @@ use Domain\Tasks\Resolvers\TaskResolver;
 #[Scoped(Task::class, [
     new IdScope(new EntryValue('command.taskId')),
 ])]
+
+// ----------[ Class ]----------
+
 final readonly class ClearTaskFocusHandler extends TaskCommandHandler
 {
     /**

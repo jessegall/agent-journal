@@ -21,6 +21,9 @@ use Illuminate\Support\Collection;
 #[Scoped(QuestionAnswerNotice::class, [
     new WaitingAnswerNoticeScope(new EntryValue('command.recipient')),
 ])]
+
+// ----------[ Class ]----------
+
 final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionCommandHandler
 {
     /**

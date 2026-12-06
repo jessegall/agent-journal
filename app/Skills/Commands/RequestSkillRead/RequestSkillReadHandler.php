@@ -21,6 +21,9 @@ use App\Support\Resolver\Scopes\IdScope;
 #[Scoped(AgentSession::class, [
     new IdScope(new EntryValue('command.sessionId')),
 ])]
+
+// ----------[ Class ]----------
+
 final readonly class RequestSkillReadHandler implements CommandHandler
 {
     /**

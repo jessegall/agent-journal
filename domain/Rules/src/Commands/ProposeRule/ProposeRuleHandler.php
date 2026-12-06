@@ -20,6 +20,9 @@ use PhpOption\Option;
 #[Scoped(Rule::class, [
     new IdScope(new EntryValue('command.replacedRuleId')),
 ])]
+
+// ----------[ Class ]----------
+
 final readonly class ProposeRuleHandler extends RuleCommandHandler
 {
     /**

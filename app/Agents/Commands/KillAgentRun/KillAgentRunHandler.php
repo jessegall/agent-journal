@@ -25,6 +25,9 @@ use PhpOption\Option;
 #[Scoped(AgentRestart::class, [
     new IdScope(new EntryValue('command.restartId')),
 ])]
+
+// ----------[ Class ]----------
+
 final readonly class KillAgentRunHandler implements CommandHandler
 {
     /**

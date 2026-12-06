@@ -14,14 +14,17 @@ use Domain\Rules\Commands\Support\RuleCommandHandler;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Resolvers\RuleResolver;
 
-/**
- * Removes the rule under its row lock and notifies listeners once that has committed.
- */
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(Rule::class, [
     new IdScope(new EntryValue('command.ruleId')),
 ])]
+
+// ----------[ Class ]----------
+
+/**
+ * Removes the rule under its row lock and notifies listeners once that has committed.
+ */
 final readonly class RemoveRuleHandler extends RuleCommandHandler
 {
     /**

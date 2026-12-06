@@ -23,6 +23,9 @@ use Domain\Plans\Resolvers\PlanReviewEditionResolver;
 #[Scoped(Plan::class, [
     new IdScope(new EntryValue('command.planId')),
 ])]
+
+// ----------[ Class ]----------
+
 final readonly class CancelPlanReviewHandler extends PlanCommandHandler
 {
     /**

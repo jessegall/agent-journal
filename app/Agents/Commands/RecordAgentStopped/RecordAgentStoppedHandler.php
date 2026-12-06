@@ -19,6 +19,9 @@ use App\Support\Resolver\Scopes\IdScope;
 #[Scoped(Agent::class, [
     new IdScope(new EntryValue('command.stack.agentId')),
 ])]
+
+// ----------[ Class ]----------
+
 final readonly class RecordAgentStoppedHandler implements CommandHandler
 {
     /**

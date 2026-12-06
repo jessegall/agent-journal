@@ -17,10 +17,6 @@ use Domain\Questions\Resolvers\QuestionResolver;
 use Domain\Questions\Resolvers\Scopes\QuestionScope;
 use PhpOption\Option;
 
-/**
- * An answer to an agent's question keeps the agent's notice beside it, so the answer never stands without it; an
- * answer to anyone else needs none.
- */
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(Question::class, [
@@ -30,6 +26,13 @@ use PhpOption\Option;
 #[Scoped(QuestionAnswerNotice::class, [
     new QuestionScope(new EntryValue('command.questionId')),
 ])]
+
+// ----------[ Class ]----------
+
+/**
+ * An answer to an agent's question keeps the agent's notice beside it, so the answer never stands without it; an
+ * answer to anyone else needs none.
+ */
 final readonly class RecordQuestionAnswerNoticeHandler extends QuestionCommandHandler
 {
     /**

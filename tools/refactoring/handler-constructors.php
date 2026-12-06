@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Lists the command handlers whose constructor is not written as HandlerConstructorTest asks.
  *
  *   php tools/refactoring/handler-constructors.php
- *       prints each such file.
+ *       prints each such file, and fails when there is one.
  *   php tools/refactoring/handler-constructors.php --apply
  *       writes each constructor so: resolvers first, dividers, short names and doc types.
  */
@@ -45,4 +45,6 @@ function main(array $arguments): void
     }
 
     echo $count.($isApplied ? " constructors written\n" : " constructors to write\n");
+
+    exit($count > 0 && ! $isApplied ? 1 : 0);
 }
