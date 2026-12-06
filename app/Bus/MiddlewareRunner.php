@@ -11,6 +11,7 @@ use App\Bus\Contracts\CommandEnd as CommandEndContract;
 use App\Bus\Contracts\CommandMiddleware;
 use App\Bus\Exceptions\DomainDisabled;
 use App\Domains\Contracts\DomainAvailability;
+use App\Domains\DependedDomains;
 use App\States\Engine\Enums\CommandAdmissionStage;
 use App\States\Engine\Enums\MiddlewareStage;
 use App\Support\CommandRegistry;
@@ -33,6 +34,7 @@ final readonly class MiddlewareRunner
         private CommandAdmission $admission,
         private Publication $publication,
         private CommandEndContract $end,
+        private DependedDomains $dependedDomains,
     ) {}
 
     /**
@@ -142,12 +144,19 @@ final readonly class MiddlewareRunner
     }
 
     /**
-     * Runs the command on when its owner is switched on; a switched-off owner refuses it.
+     * Runs the command on when its owner is switched on; a switched-off owner refuses it, and a handler marked
+     * #[DependsOn] a domain that is off or not installed is skipped with no result.
      */
     private function ifAvailable(string $owner, string $name, CommandCall $current, Closure $next): mixed
     {
         if (! $this->isAvailable($owner)) {
             throw DomainDisabled::for($owner, $name);
+        }
+
+        $handler = $this->registry->handlerOf($name);
+
+        if (! $this->dependedDomains->isRunnable($handler)) {
+            return null;
         }
 
         return $next($current);

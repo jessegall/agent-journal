@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Http;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Domains\Contracts\DomainAvailability;
 use App\Http\Pages\AppContext\Contracts\ShellProps;
 use App\Http\Sharing\PanelReadProps;
 use App\Projects\ConnectionsOwnerCheck;
@@ -24,7 +23,6 @@ final readonly class ChatReadProps implements ShellProps
     public function __construct(
         private CurrentActor $actors,
         private PanelReadProps $reads,
-        private DomainAvailability $domains,
         private ConnectionsOwnerCheck $owner,
         private FoldedChatsLoader $foldedChats,
         private SubagentsLoader $agentBranches,
@@ -34,7 +32,7 @@ final readonly class ChatReadProps implements ShellProps
 
     public function props(): array
     {
-        if (! $this->reads->hasRequest() || ! $this->actors->hasActor() || ! $this->domains->isEnabled('Chat')) {
+        if (! $this->reads->hasRequest() || ! $this->actors->hasActor()) {
             return [];
         }
 

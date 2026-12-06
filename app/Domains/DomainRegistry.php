@@ -26,6 +26,9 @@ use App\Support\ClientDeclarations;
 use App\Support\CommandRegistry;
 use App\Support\Files\Contracts\FileService;
 use App\Support\SearchSource;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Every registered domain by name, checked once when the list is read and never changed after.
@@ -108,6 +111,22 @@ final readonly class DomainRegistry
     public function namesByNamespace(): array
     {
         return array_column($this->all(), 'name', 'namespace');
+    }
+
+    /**
+     * The installed domain whose namespace holds the class; none for a core class.
+     *
+     * @return Option<DomainEntry>
+     */
+    public function ownerOfClass(string $className): Option
+    {
+        foreach ($this->domainsByName as $entry) {
+            if (str_starts_with($className, $entry->namespace.'\\')) {
+                return new Some($entry);
+            }
+        }
+
+        return None::create();
     }
 
     public function has(string $name): bool
@@ -298,7 +317,8 @@ final readonly class DomainRegistry
     }
 
     /**
-     * Walks the required domains depth first and throws when the walk reaches a domain already on its path.
+     * Walks the required and the installed optionally required domains depth first and throws when the walk reaches a
+     * domain already on its path.
      *
      * @param  array<string, DomainEntry>  $domainsByName
      * @param  list<string>  $path
@@ -311,8 +331,11 @@ final readonly class DomainRegistry
             throw DomainCycle::for([...array_slice($path, $position), $entry->name]);
         }
 
-        foreach ($entry->requires as $requiredClass) {
-            $requiredEntry = $domainsByName[DomainEntry::nameOf($requiredClass)];
+        $requiredNames = array_map(DomainEntry::nameOf(...), [...$entry->requires, ...$entry->optionalRequires]);
+        $installedNames = array_filter($requiredNames, static fn (string $name) => array_key_exists($name, $domainsByName));
+
+        foreach ($installedNames as $requiredName) {
+            $requiredEntry = $domainsByName[$requiredName];
 
             self::refuseCycleFrom(
                 $domainsByName,

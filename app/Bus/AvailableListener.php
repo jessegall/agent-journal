@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Domains\Contracts\DomainAvailability;
+use App\Domains\DependedDomains;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 
@@ -29,10 +30,15 @@ final readonly class AvailableListener
     }
 
     /**
-     * Whether the domain that owns the listener is on, asked at each delivery.
+     * Whether the domain that owns the listener is on, and every domain it is marked #[DependsOn] is installed and on,
+     * asked at each delivery.
      */
     public function isAvailable(): bool
     {
-        return Container::getInstance()->make(DomainAvailability::class)->isEnabled($this->owner);
+        $container = Container::getInstance();
+        $listenerClass = explode('@', $this->listener, 2)[0];
+
+        return $container->make(DomainAvailability::class)->isEnabled($this->owner)
+            && $container->make(DependedDomains::class)->isRunnable($listenerClass);
     }
 }

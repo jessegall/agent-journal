@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Sharing;
 
+use App\Domains\Contracts\DomainAvailability;
+use App\Domains\DomainEntry;
+use App\Domains\DomainRegistry;
 use App\Http\Pages\AppContext\Contracts\ShellProps;
 use Illuminate\Contracts\Container\Container;
 
@@ -15,6 +18,8 @@ final readonly class ShellPropsBuilder
     public function __construct(
         private ShellPropsRegistry $registry,
         private Container $container,
+        private DomainRegistry $domains,
+        private DomainAvailability $availability,
     ) {}
 
     /**
@@ -24,11 +29,24 @@ final readonly class ShellPropsBuilder
      */
     public function props(): array
     {
-        $sources = array_map($this->make(...), $this->registry->sources());
+        $running = array_filter($this->registry->sources(), $this->isOwnerOn(...));
+        $sources = array_map($this->make(...), $running);
 
         $props = array_map($this->propsOf(...), $sources);
 
         return array_merge([], ...$props);
+    }
+
+    /**
+     * Whether the domain that adds the source is on; a core source always is.
+     *
+     * @param  class-string<ShellProps>  $source
+     */
+    private function isOwnerOn(string $source): bool
+    {
+        $owner = $this->domains->ownerOfClass($source);
+
+        return $owner->map(fn (DomainEntry $domain) => $this->availability->isEnabled($domain->name))->getOrElse(true);
     }
 
     /**

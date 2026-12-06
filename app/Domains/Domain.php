@@ -46,6 +46,17 @@ abstract class Domain
     abstract public function requires(): array;
 
     /**
+     * The domains this domain uses when they are installed and on; it boots and works without them. Only a handler or
+     * listener marked #[DependsOn] names one of them.
+     *
+     * @return list<class-string<Domain>>
+     */
+    public function optionalRequires(): array
+    {
+        return [];
+    }
+
+    /**
      * The domain's public surface, sorted into events, contracts, values, commands and exceptions, each name written
      * out
      * one by one. Empty exports are a domain nothing outside may use; there is no wildcard.

@@ -70,6 +70,7 @@ final readonly class DomainEntry
 {
     /**
      * @param  list<class-string<Domain>>  $requires
+     * @param  list<class-string<Domain>>  $optionalRequires
      * @param  list<class-string<Skill>>  $skills
      * @param  list<SkillConditionDefinition>  $skillConditions
      */
@@ -79,6 +80,7 @@ final readonly class DomainEntry
         public string $folder,
         public Domain $domain,
         public array $requires,
+        public array $optionalRequires,
         public NamespaceExports $exports,
         public SettingsDefinition $settings,
         private array $skills,
@@ -187,6 +189,11 @@ final readonly class DomainEntry
         return in_array($other->className(), $this->requires, true);
     }
 
+    public function optionallyRequiresDomain(self $other): bool
+    {
+        return in_array($other->className(), $this->optionalRequires, true);
+    }
+
     /**
      * The names of the domains this domain requires.
      *
@@ -258,6 +265,21 @@ final readonly class DomainEntry
     public function migrationFolder(): string
     {
         return $this->laidOutFolder('database/migrations', 'Database/Migrations');
+    }
+
+    /**
+     * Refuses a domain named both as required and as optionally required.
+     *
+     * @param  list<class-string<Domain>>  $requires
+     * @param  list<class-string<Domain>>  $optionalRequires
+     */
+    private static function refuseRequiredTwice(string $name, array $requires, array $optionalRequires): void
+    {
+        $both = array_values(array_intersect($requires, $optionalRequires));
+
+        if ($both !== []) {
+            throw RequiredDomainTwice::for($name, self::nameOf($both[0]));
+        }
     }
 
     /**
@@ -713,6 +735,8 @@ final readonly class DomainEntry
 
         $folder = dirname($file);
         $requires = self::checkedRequirements($name, $className, $domain->requires());
+        $optionalRequires = self::checkedRequirements($name, $className, $domain->optionalRequires());
+        self::refuseRequiredTwice($name, $requires, $optionalRequires);
         $exports = ExportsCheck::check($name, $namespace, $domain->exports());
         $settings = self::settingsOf($domain);
         $skills = self::providedSkills($domain, $name, $namespace);
@@ -725,6 +749,7 @@ final readonly class DomainEntry
             folder: $folder,
             domain: $domain,
             requires: $requires,
+            optionalRequires: $optionalRequires,
             exports: $exports,
             settings: $settings,
             skills: $skills,
