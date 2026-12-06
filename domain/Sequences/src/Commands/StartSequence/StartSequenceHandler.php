@@ -8,6 +8,10 @@ use App\Agents\Models\AgentSession;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\States\Exceptions\StackTargetRefused;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
 use Domain\Sequences\Events\SequenceWorkAccepted;
 use Domain\Sequences\Resolvers\SequenceRunResolver;
@@ -19,12 +23,15 @@ use Illuminate\Contracts\Events\Dispatcher;
  */
 final readonly class StartSequenceHandler extends SequenceCommandHandler
 {
+    /**
+     * @param  AgentSessionResolver<mixed> & OptionResolver<AgentSession>  $agentSession
+     */
     public function __construct(
         private Dispatcher $events,
         #[Resolver]
         private SequenceRunResolver $sequenceRunResolver,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
+        #[Scoped([new IdScope(new EntryValue('command.sessionId'))])]
+        private AgentSessionResolver&OptionResolver $agentSession,
     ) {}
 
     /**
@@ -32,7 +39,7 @@ final readonly class StartSequenceHandler extends SequenceCommandHandler
      */
     public function handle(StartSequenceCommand $command): void
     {
-        $found = $this->agentSessionResolver->optionalById($command->sessionId)->resolve();
+        $found = $this->agentSession->resolve();
         $active = $found->filter(static fn (AgentSession $session) => $session->isActive());
         $refused = StackTargetRefused::forTarget("session {$command->sessionId}");
         $session = $active->getOrThrow($refused);

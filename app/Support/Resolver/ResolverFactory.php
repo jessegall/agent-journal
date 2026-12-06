@@ -23,8 +23,8 @@ use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
 use App\Support\Resolver\Exceptions\ScopeRefused;
-use App\Support\Resolver\Scopes\ScopeCatalogue;
 use App\Support\Resolver\Scopes\ScopeSourceValidator;
+use App\Support\Resolver\Scopes\ScopeTargetValidator;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -38,6 +38,11 @@ use PhpOption\Some;
  */
 final class ResolverFactory
 {
+    /**
+     * The shapes that read one record, which an id scope reads through the target's by-id makers.
+     */
+    private const array SHAPES_BY_ID = [RecordResolver::class, OptionResolver::class];
+
     /**
      * For each result shape, the target's method that reads the records of a scope.
      */
@@ -113,8 +118,9 @@ final class ResolverFactory
             $target = self::readerTargetOf($parameter);
 
             if ($target->isDefined()) {
-                $checked = ScopeCatalogue::checked($target->get(), $scopes->scopesFor($parameter, $target->get()));
-                ScopeSourceValidator::validate($checked, $entries);
+                $declared = $scopes->scopesFor($parameter, $target->get());
+                $fitting = new ScopeTargetValidator($target->get())->validate($declared);
+                new ScopeSourceValidator($entries)->validate($fitting);
             }
         }
     }
@@ -232,7 +238,7 @@ final class ResolverFactory
         $shape = self::shapeOf($declared)->getOrThrow($unshaped);
         $options = $scopes->optionsFor($parameter, $target->get(), $context);
 
-        return Some::create(self::readerInShape($target->get(), $shape)->carrying($options));
+        return Some::create(self::readerInShape($target->get(), $shape, $options)->carrying($options));
     }
 
     /**
@@ -303,8 +309,14 @@ final class ResolverFactory
      * @param  class-string<TargetResolver<Model>>  $target
      * @return RecordsResolver<mixed>
      */
-    private static function readerInShape(string $target, string $shape): RecordsResolver
+    private static function readerInShape(string $target, string $shape, ReadRestriction $options): RecordsResolver
     {
+        $id = $options->selectedId();
+
+        if ($id->isDefined() && in_array($shape, self::SHAPES_BY_ID, true)) {
+            return self::readerById($target, $shape, $id->get());
+        }
+
         $everyRecord = self::everyRecord(...);
 
         return match ($shape) {
@@ -314,6 +326,27 @@ final class ResolverFactory
             PaginatorResolver::class => $target::pageInScope(self::requestedPage(), $everyRecord),
             default => throw ResolverInjectionRefused::shapeNotOffered($target, $shape),
         };
+    }
+
+    /**
+     * The reader of the one record an id scope names: the target's own by-id maker, so a missing record is refused as
+     * the target refuses a missing id.
+     *
+     * @param  class-string<TargetResolver<Model>>  $target
+     * @return RecordsResolver<mixed>
+     */
+    private static function readerById(string $target, string $shape, string $id): RecordsResolver
+    {
+        $unoffered = ResolverInjectionRefused::shapeNotOffered($target, $shape);
+
+        if (! Reflector::extendsType($target, ModelResolver::class)) {
+            throw $unoffered;
+        }
+
+        $method = $shape === RecordResolver::class ? 'oneById' : 'optionalById';
+        $reader = $target::__callStatic($method, [$id]);
+
+        return $reader instanceof RecordsResolver ? $reader : throw $unoffered;
     }
 
     private static function requestedPage(): RecordPage

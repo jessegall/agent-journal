@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Domain\Questions\Commands\ReadQuestion;
 
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use Carbon\CarbonImmutable;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Exceptions\QuestionRefused;
@@ -19,11 +23,14 @@ use Domain\Questions\Support\ShownQuestion;
  */
 final readonly class ReadQuestionHandler extends QuestionCommandHandler
 {
+    /**
+     * @param  QuestionResolver<mixed> & RecordResolver<Question>  $question
+     */
     public function __construct(
         #[Resolver]
         private QuestionAnswerNoticeResolver $questionAnswerNoticeResolver,
-        #[Resolver]
-        private QuestionResolver $questionResolver,
+        #[Scoped([new IdScope(new EntryValue('command.questionId'))])]
+        private QuestionResolver&RecordResolver $question,
     ) {}
 
     /**
@@ -32,7 +39,7 @@ final readonly class ReadQuestionHandler extends QuestionCommandHandler
     public function handle(ReadQuestionCommand $command): ShownQuestion
     {
         $reader = $command->dispatchedBy();
-        $question = $this->questionResolver->oneById($command->questionId)->resolve();
+        $question = $this->question->resolve();
 
         if (! $question->sender->isSameAs($reader) && ! $question->target->isSameAs($reader)) {
             throw QuestionRefused::notInvolved($question->id);

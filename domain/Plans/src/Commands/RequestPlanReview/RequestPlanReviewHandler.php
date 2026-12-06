@@ -6,6 +6,10 @@ namespace Domain\Plans\Commands\RequestPlanReview;
 
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PlanReviewRefused;
 use Domain\Plans\Models\Plan;
@@ -15,9 +19,13 @@ use Domain\Plans\Resolvers\PlanReviewEditionResolver;
 
 final readonly class RequestPlanReviewHandler extends PlanCommandHandler
 {
+    /**
+     * @param  PlanResolver<mixed> & RecordResolver<Plan>  $plan
+     */
     public function __construct(
         #[Locked]
-        private PlanResolver $planResolver,
+        #[Scoped([new IdScope(new EntryValue('command.planId'))])]
+        private PlanResolver&RecordResolver $plan,
         #[Resolver]
         private PlanReviewEditionResolver $planReviewEditionResolver,
     ) {}
@@ -29,7 +37,7 @@ final readonly class RequestPlanReviewHandler extends PlanCommandHandler
      */
     public function handle(RequestPlanReviewCommand $command): string
     {
-        $plan = $this->planResolver->oneById($command->planId)->resolve();
+        $plan = $this->plan->resolve();
         $number = $this->planReviewEditionResolver->nextNumberFor($plan)->resolve();
         $review = PlanReviewEdition::create($plan, $command->dispatchedBy(), $number);
         $plan->openReview($review->id, $command->reviewers);

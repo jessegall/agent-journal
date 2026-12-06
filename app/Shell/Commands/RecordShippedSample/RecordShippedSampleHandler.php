@@ -21,7 +21,12 @@ use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
 use App\Shell\Commands\SettleSample\SettleSampleCommand;
 use App\Shell\Commands\StartSample\StartSampleCommand;
 use App\Shell\Enums\EvidenceSource;
+use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use Carbon\CarbonImmutable;
 use Generator;
 
@@ -32,14 +37,17 @@ use Generator;
 #[AtomicChildren('A shipped sample is recorded, read and settled together.')]
 final readonly class RecordShippedSampleHandler implements CommandHandler
 {
+    /**
+     * @param  ShellRequestResolver<mixed> & RecordResolver<ShellRequest>  $shellRequest
+     */
     public function __construct(
         private OutputRecorder $recorder,
         #[Resolver]
         private ProcessRunResolver $processRunResolver,
         #[Resolver]
         private RunOutcomeResolver $runOutcomeResolver,
-        #[Resolver]
-        private ShellRequestResolver $shellRequestResolver,
+        #[Scoped([new IdScope(new EntryValue('command.requestId'))])]
+        private ShellRequestResolver&RecordResolver $shellRequest,
     ) {}
 
     /**
@@ -49,7 +57,7 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
     {
         $reader = $command->reader;
         $sample = $command->sample;
-        $request = $this->shellRequestResolver->oneById($command->requestId)->resolve();
+        $request = $this->shellRequest->resolve();
         $permit = (yield from Child::run(new ApproveSampleCommand($request->id, 1, $request->source_digest)))->get();
         $runId = (yield from Child::run(new StartSampleCommand($request->id, $permit, "shipped-{$reader->tool}-{$sample->file}")))->get();
 

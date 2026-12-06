@@ -14,23 +14,32 @@ use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Resolvers\Scripts\ScriptTestRunResolver;
 use App\Scripts\Models\ScriptTestRun;
 use App\Scripts\Models\ScriptTestStep;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 
 final readonly class AdvanceScriptTestStepHandler implements CommandHandler
 {
+    /**
+     * @param  ScriptTestRunResolver<mixed> & RecordResolver<ScriptTestRun>  $scriptTestRun
+     */
     public function __construct(
         private ScriptTestDriver $driver,
         #[Resolver]
         private ScriptEditorBindingResolver $scriptEditorBindingResolver,
         #[Resolver]
         private ProfileRevisionRetirementResolver $profileRevisionRetirementResolver,
-        #[Resolver]
-        private ScriptTestRunResolver $scriptTestRunResolver,
+        #[Locked]
+        #[Scoped([new IdScope(new EntryValue('command.runId'))])]
+        private ScriptTestRunResolver&RecordResolver $scriptTestRun,
     ) {}
 
     public function handle(AdvanceScriptTestStepCommand $command): bool
     {
-        $run = $this->scriptTestRunResolver->ofId($command->runId)->locked()->one()->resolve();
+        $run = $this->scriptTestRun->resolve();
         $next = $run->frame->nextOrdinal - 1;
 
         if ($run->cancelled || ! isset($run->scenario->steps[$next])) {

@@ -24,11 +24,18 @@ use App\Sessions\Models\SessionSwitch;
 use App\Support\Lifecycle\AgentLockService;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use Generator;
 
 #[AtomicChildren('The switch and its model change commit together.')]
 final readonly class SwitchAgentHandler implements CommandHandler
 {
+    /**
+     * @param  AccountResolver<mixed> & RecordResolver<Account>  $account
+     */
     public function __construct(
         private DriverService $drivers,
         private AgentSessionService $sessions,
@@ -40,8 +47,8 @@ final readonly class SwitchAgentHandler implements CommandHandler
         private AgentSessionResolver $lockedAgentSessionResolver,
         #[Resolver]
         private SessionSwitchResolver $sessionSwitchResolver,
-        #[Resolver]
-        private AccountResolver $accountResolver,
+        #[Scoped([new IdScope(new EntryValue('command.accountId'))])]
+        private AccountResolver&RecordResolver $account,
     ) {}
 
     /**
@@ -89,7 +96,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
 
     private function accountFor(SwitchAgentCommand $command, AgentDriver $driver): Account
     {
-        $account = $this->accountResolver->oneById($command->accountId)->resolve();
+        $account = $this->account->resolve();
 
         if (! $account->driver->equals($driver->key())) {
             throw StartRefused::accountOfOtherDriver($account->label, $driver->label());

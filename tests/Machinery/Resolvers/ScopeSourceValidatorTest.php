@@ -34,9 +34,9 @@ final class ScopeSourceValidatorTest extends TestCase
             new ActorScope(new UserResolver()),
         ];
 
-        $paths = ScopeSourceValidator::validate($scopes, self::COMMAND_ENTRY);
+        $valid = new ScopeSourceValidator(self::COMMAND_ENTRY)->validate($scopes);
 
-        $this->assertSame(['command.projectId', 'command.version.revision', 'authentication.actor'], $paths);
+        $this->assertSame($scopes, $valid);
     }
 
     public function test_a_renamed_nested_property_is_refused_at_its_first_unknown_word(): void
@@ -44,7 +44,7 @@ final class ScopeSourceValidatorTest extends TestCase
         $scopes = [new VersionScope(new EntryValue('command.version.number'))];
 
         $this->assertThrows(
-            fn () => ScopeSourceValidator::validate($scopes, self::COMMAND_ENTRY),
+            fn () => new ScopeSourceValidator(self::COMMAND_ENTRY)->validate($scopes),
             self::refusedAs(EntryValueRefused::unknownWord('command.version.number', 'number')),
         );
     }
@@ -54,7 +54,7 @@ final class ScopeSourceValidatorTest extends TestCase
         $scopes = [new ProjectScope(new EntryValue('command.projectId'))];
 
         $this->assertThrows(
-            fn () => ScopeSourceValidator::validate($scopes, ['page' => FolderMove::class]),
+            fn () => new ScopeSourceValidator(['page' => FolderMove::class])->validate($scopes),
             self::refusedAs(EntryValueRefused::unknownWord('command.projectId', 'command')),
         );
     }
@@ -64,7 +64,7 @@ final class ScopeSourceValidatorTest extends TestCase
         $scopes = [new ActorScope(new ProjectResolver())];
 
         $this->assertThrows(
-            fn () => ScopeSourceValidator::validate($scopes, self::COMMAND_ENTRY),
+            fn () => new ScopeSourceValidator(self::COMMAND_ENTRY)->validate($scopes),
             self::refusedAs(EntryValueRefused::sourceOfOtherTarget(ActorScope::class, ProjectResolver::class)),
         );
     }

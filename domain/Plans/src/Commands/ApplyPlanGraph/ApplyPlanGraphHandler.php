@@ -8,6 +8,10 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Child;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Dtos\PlanGraphUndo;
 use Domain\Plans\Exceptions\PlanGraphChangeMissing;
@@ -28,12 +32,16 @@ use Generator;
 #[AtomicChildren('The change of the waits is the apply.')]
 final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
 {
+    /**
+     * @param  PlanResolver<mixed> & RecordResolver<Plan>  $plan
+     */
     public function __construct(
         private PlanGraphCache $changes,
         private TaskGraphQuery $graphs,
         private PlanGraphEditor $editor,
         #[Locked]
-        private PlanResolver $planResolver,
+        #[Scoped([new IdScope(new EntryValue('command.planId'))])]
+        private PlanResolver&RecordResolver $plan,
         #[Resolver]
         private PhaseTaskResolver $phaseTaskResolver,
     ) {}
@@ -45,7 +53,7 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
      */
     public function handle(ApplyPlanGraphCommand $command): Generator
     {
-        $plan = $this->planResolver->oneById($command->planId)->resolve();
+        $plan = $this->plan->resolve();
         $actorId = $command->dispatchedBy()->id;
         $suggestion = $this->changes->suggestion($plan->id, $actorId)->getOrThrow(PlanGraphChangeMissing::suggestion());
 

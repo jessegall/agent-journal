@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\ScopeCatalogue;
+namespace Tests\Fixtures\ScopeTargetValidator;
 
 /**
  * The statuses of the fixture's folders.

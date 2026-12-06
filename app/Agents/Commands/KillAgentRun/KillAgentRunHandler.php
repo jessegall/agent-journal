@@ -13,14 +13,22 @@ use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use PhpOption\Option;
 
 final readonly class KillAgentRunHandler implements CommandHandler
 {
+    /**
+     * @param  AgentRestartResolver<mixed> & RecordResolver<AgentRestart>  $agentRestart
+     */
     public function __construct(
         private DriverService $drivers,
         #[Locked]
-        private AgentRestartResolver $agentRestartResolver,
+        #[Scoped([new IdScope(new EntryValue('command.restartId'))])]
+        private AgentRestartResolver&RecordResolver $agentRestart,
         #[Resolver]
         private SessionTurnResolver $sessionTurnResolver,
         #[Resolver]
@@ -33,7 +41,7 @@ final readonly class KillAgentRunHandler implements CommandHandler
      */
     public function handle(KillAgentRunCommand $command): void
     {
-        $restart = $this->agentRestartResolver->oneById($command->restartId)->resolve();
+        $restart = $this->agentRestart->resolve();
         $live = $this->liveTurnOf($restart);
 
         if (! $restart->stage->isOpen() || $live->isEmpty()) {

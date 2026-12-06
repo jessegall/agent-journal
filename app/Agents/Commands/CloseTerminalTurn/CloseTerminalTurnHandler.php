@@ -4,19 +4,28 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\CloseTerminalTurn;
 
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 
 final readonly class CloseTerminalTurnHandler implements CommandHandler
 {
+    /**
+     * @param  AgentSessionResolver<mixed> & RecordResolver<AgentSession>  $agentSession
+     */
     public function __construct(
         #[Resolver]
         private SessionTurnResolver $sessionTurnResolver,
         #[Locked]
-        private AgentSessionResolver $agentSessionResolver,
+        #[Scoped([new IdScope(new EntryValue('command.sessionId'))])]
+        private AgentSessionResolver&RecordResolver $agentSession,
     ) {}
 
     /**
@@ -32,7 +41,7 @@ final readonly class CloseTerminalTurnHandler implements CommandHandler
 
         $turn = $found->get();
 
-        $session = $this->agentSessionResolver->oneById($command->sessionId)->resolve();
+        $session = $this->agentSession->resolve();
         $turn->exit();
         $session->endTurn(true);
     }

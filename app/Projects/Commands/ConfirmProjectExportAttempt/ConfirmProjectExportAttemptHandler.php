@@ -16,15 +16,23 @@ use App\Resolvers\Projects\HostMachineFolderResolver;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use Generator;
 
 #[AtomicChildren('The folder is asked for in the transaction that confirms its request.')]
 final readonly class ConfirmProjectExportAttemptHandler implements CommandHandler
 {
+    /**
+     * @param  ProjectExportAttemptResolver<mixed> & OptionResolver<ProjectExportAttempt>  $projectExportAttempt
+     */
     public function __construct(
         private ProjectExportCatalogue $exports,
         #[Locked]
-        private ProjectExportAttemptResolver $projectExportAttemptResolver,
+        #[Scoped([new IdScope(new EntryValue('command.attemptId'))])]
+        private ProjectExportAttemptResolver&OptionResolver $projectExportAttempt,
         #[Resolver]
         private HostMachineFolderResolver $hostMachineFolderResolver,
     ) {}
@@ -37,7 +45,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
     public function handle(ConfirmProjectExportAttemptCommand $command): Generator
     {
         $refusal = ProjectFolderRefused::attemptEnded();
-        $attempt = $this->projectExportAttemptResolver->optionalById($command->attemptId)->resolve()->getOrThrow($refusal);
+        $attempt = $this->projectExportAttempt->resolve()->getOrThrow($refusal);
 
         if ($attempt->isFromHostMachine()) {
             return $this->linkFromHostMachine($attempt);

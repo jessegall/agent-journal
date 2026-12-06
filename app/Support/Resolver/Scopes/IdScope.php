@@ -9,6 +9,7 @@ use App\Support\Resolver\Contracts\ScopeSource;
 use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;
+use PhpOption\Option;
 
 /**
  * Keeps the record with the id its source gives, by the model's own key, so it fits every model.
@@ -31,9 +32,16 @@ final readonly class IdScope implements SourcedScope
 
     public function restrict(JournalBuilder $query, ResolverContext $context): void
     {
-        $id = $this->sourceValue($context, 'string');
-        $keys = $id->map(strtolower(...))->getOrElse([]);
+        $query->whereKey($this->idIn($context)->getOrElse([]));
+    }
 
-        $query->whereKey($keys);
+    /**
+     * The id its source gives in the running entry, as keys are written.
+     *
+     * @return Option<string>
+     */
+    public function idIn(ResolverContext $context): Option
+    {
+        return $this->sourceValue($context, 'string')->map(strtolower(...));
     }
 }

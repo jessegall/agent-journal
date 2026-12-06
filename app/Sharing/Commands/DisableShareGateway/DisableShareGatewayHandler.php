@@ -22,6 +22,10 @@ use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\ShareEnding;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 
 /**
  * Locks the installation, the configuration and its unended shares by id; revokes every one of them, then cancels the
@@ -30,6 +34,9 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class DisableShareGatewayHandler extends SharingCommandHandler
 {
+    /**
+     * @param  ShareGatewayConfigurationResolver<mixed> & RecordResolver<ShareGatewayConfiguration>  $shareGatewayConfiguration
+     */
     public function __construct(
         private SharePolicy $policy,
         private ShareEnding $endings,
@@ -39,8 +46,9 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
         private ShareGatewayEndpointResolver $shareGatewayEndpointResolver,
         #[Locked]
         private ShareResolver $shareResolver,
-        #[Resolver]
-        private ShareGatewayConfigurationResolver $shareGatewayConfigurationResolver,
+        #[Locked]
+        #[Scoped([new IdScope(new EntryValue('command.configurationId'))])]
+        private ShareGatewayConfigurationResolver&RecordResolver $shareGatewayConfiguration,
     ) {}
 
     public function handle(DisableShareGatewayCommand $command): GatewayConfiguration
@@ -48,7 +56,7 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
         $owner = $command->dispatchedBy();
         $this->policy->assertEditor($owner);
         ShareInstallation::create();
-        $configuration = $this->shareGatewayConfigurationResolver->ofId($command->configurationId)->locked()->one()->resolve();
+        $configuration = $this->shareGatewayConfiguration->resolve();
 
         $this->closeAffected($configuration, $owner);
 

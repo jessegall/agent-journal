@@ -8,6 +8,10 @@ use App\Bus\Contracts\ResultReceiptGate;
 use App\Processes\Dtos\PublishedResult;
 use App\Processes\Enums\ResultOutcome;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PhaseCheckRefused;
 use Domain\Plans\Models\Phase;
@@ -24,11 +28,14 @@ use Domain\Tasks\Dtos\TaskSummary;
  */
 final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
 {
+    /**
+     * @param  PhaseResolver<mixed> & RecordResolver<Phase>  $phase
+     */
     public function __construct(
         private ResultReceiptGate $receipts,
         private TaskVisibility $tasks,
-        #[Resolver]
-        private PhaseResolver $phaseResolver,
+        #[Scoped([new IdScope(new EntryValue('command.phaseId'))])]
+        private PhaseResolver&RecordResolver $phase,
         #[Resolver]
         private PhaseTaskResolver $phaseTaskResolver,
         #[Resolver]
@@ -40,7 +47,7 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
      */
     public function handle(RecordPhaseCheckCommand $command): string
     {
-        $phase = $this->phaseResolver->oneById($command->phaseId)->resolve();
+        $phase = $this->phase->resolve();
         $receipt = $this->availableReceipt($command->receiptId);
         $this->assertCurrentFor($phase, $receipt);
 

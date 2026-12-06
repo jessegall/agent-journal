@@ -5,21 +5,28 @@ declare(strict_types=1);
 namespace App\Accounts\Commands\RemoveAccount;
 
 use App\Accounts\AccountLoginService;
+use App\Accounts\Models\Account;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Accounts\AccountResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 
 final readonly class RemoveAccountHandler implements CommandHandler
 {
+    /**
+     * @param  AccountResolver<mixed> & RecordResolver<Account>  $account
+     */
     public function __construct(
         private AccountLoginService $logins,
-        #[Resolver]
-        private AccountResolver $accountResolver,
+        #[Scoped([new IdScope(new EntryValue('command.accountId'))])]
+        private AccountResolver&RecordResolver $account,
     ) {}
 
     public function handle(RemoveAccountCommand $command): void
     {
-        $account = $this->accountResolver->oneById($command->accountId)->resolve();
+        $account = $this->account->resolve();
         $this->logins->remove($account->id);
         $account->remove();
     }

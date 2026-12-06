@@ -7,8 +7,13 @@ namespace Domain\Plans\Commands\UndoPlanGraph;
 use App\Bus\Attributes\AtomicChildren;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PlanGraphChangeMissing;
+use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Support\Plan\PlanGraphCache;
@@ -22,10 +27,14 @@ use Generator;
 #[AtomicChildren('The change of the waits is the undo.')]
 final readonly class UndoPlanGraphHandler extends PlanCommandHandler
 {
+    /**
+     * @param  PlanResolver<mixed> & RecordResolver<Plan>  $plan
+     */
     public function __construct(
         private PlanGraphCache $changes,
         #[Locked]
-        private PlanResolver $planResolver,
+        #[Scoped([new IdScope(new EntryValue('command.planId'))])]
+        private PlanResolver&RecordResolver $plan,
         #[Resolver]
         private PhaseTaskResolver $phaseTaskResolver,
     ) {}
@@ -37,7 +46,7 @@ final readonly class UndoPlanGraphHandler extends PlanCommandHandler
      */
     public function handle(UndoPlanGraphCommand $command): Generator
     {
-        $plan = $this->planResolver->oneById($command->planId)->resolve();
+        $plan = $this->plan->resolve();
         $actorId = $command->dispatchedBy()->id;
         $undo = $this->changes->undo($plan->id, $actorId)->getOrThrow(PlanGraphChangeMissing::undo());
 

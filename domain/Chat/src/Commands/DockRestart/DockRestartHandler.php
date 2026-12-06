@@ -6,9 +6,14 @@ namespace Domain\Chat\Commands\DockRestart;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
+use App\Agents\Models\AgentRestart;
 use App\Bus\Attributes\AtomicChildren;
 use App\Resolvers\Agents\AgentRestartResolver;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
@@ -23,11 +28,15 @@ use Generator;
 #[AtomicChildren('The docked restart and its chat mark are shown together.')]
 final readonly class DockRestartHandler extends ChatCommandHandler
 {
+    /**
+     * @param  AgentRestartResolver<mixed> & RecordResolver<AgentRestart>  $agentRestart
+     */
     public function __construct(
         private ChatCatalogue $chats,
         private CurrentActor $actors,
         #[Locked]
-        private AgentRestartResolver $agentRestartResolver,
+        #[Scoped([new IdScope(new EntryValue('command.restartId'))])]
+        private AgentRestartResolver&RecordResolver $agentRestart,
     ) {}
 
     /**
@@ -35,7 +44,7 @@ final readonly class DockRestartHandler extends ChatCommandHandler
      */
     public function handle(DockRestartCommand $command): Generator
     {
-        $restart = $this->agentRestartResolver->oneById($command->restartId)->resolve();
+        $restart = $this->agentRestart->resolve();
         $agent = ActorReference::forAgent($restart->agent_id);
         $existing = $this->chats->existingOf([$this->actors->actor(), $agent]);
 

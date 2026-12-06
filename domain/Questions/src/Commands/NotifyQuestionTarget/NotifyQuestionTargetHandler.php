@@ -7,7 +7,10 @@ namespace Domain\Questions\Commands\NotifyQuestionTarget;
 use App\Notifications\Contracts\NotificationDelivery;
 use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Dtos\QuestionNotificationKey;
 use Domain\Questions\Models\Question;
@@ -18,15 +21,18 @@ use Domain\Questions\Resolvers\QuestionResolver;
  */
 final readonly class NotifyQuestionTargetHandler extends QuestionCommandHandler
 {
+    /**
+     * @param  QuestionResolver<mixed> & RecordResolver<Question>  $question
+     */
     public function __construct(
         private NotificationDelivery $delivery,
-        #[Resolver]
-        private QuestionResolver $questionResolver,
+        #[Scoped([new IdScope(new EntryValue('command.questionId'))])]
+        private QuestionResolver&RecordResolver $question,
     ) {}
 
     public function handle(NotifyQuestionTargetCommand $command): void
     {
-        $question = $this->questionResolver->oneById($command->questionId)->resolve();
+        $question = $this->question->resolve();
         $occurrenceKey = QuestionNotificationKey::occurrenceKey($command->questionId);
         $target = new NotificationTarget(QuestionNotificationKey::target(), $command->questionId);
 

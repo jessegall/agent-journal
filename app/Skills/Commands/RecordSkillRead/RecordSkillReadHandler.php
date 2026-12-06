@@ -4,19 +4,28 @@ declare(strict_types=1);
 
 namespace App\Skills\Commands\RecordSkillRead;
 
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Skills\Models\SkillReadEntry;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 
 final readonly class RecordSkillReadHandler implements CommandHandler
 {
-    public function __construct(#[Resolver]
-        private AgentSessionResolver $agentSessionResolver) {}
+    /**
+     * @param  AgentSessionResolver<mixed> & RecordResolver<AgentSession>  $agentSession
+     */
+    public function __construct(
+        #[Scoped([new IdScope(new EntryValue('command.sessionId'))])]
+        private AgentSessionResolver&RecordResolver $agentSession
+    ) {}
 
     public function handle(RecordSkillReadCommand $command): bool
     {
-        $session = $this->agentSessionResolver->oneById($command->sessionId)->resolve();
+        $session = $this->agentSession->resolve();
 
         if (! $session->hasSkill($command->skillKey)) {
             return false;

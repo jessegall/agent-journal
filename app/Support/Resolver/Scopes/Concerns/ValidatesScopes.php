@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support\Resolver\Scopes\Concerns;
+
+use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Contracts\Scope;
+use App\Support\Resolver\Exceptions\ScopeRefused;
+
+/**
+ * Validates a list of scopes one by one: makes each scope given by its class name, then hands every scope to the
+ * validator's own validateScope().
+ */
+trait ValidatesScopes
+{
+    /**
+     * @param  list<Scope | class-string<Scope>>  $scopes
+     * @return list<Scope>
+     *
+     * @throws ScopeRefused
+     */
+    public function validate(array $scopes): array
+    {
+        $made = array_map(self::madeScope(...), $scopes);
+
+        foreach ($made as $scope) {
+            $this->validateScope($scope);
+        }
+
+        return $made;
+    }
+
+    abstract protected function validateScope(Scope $scope): void;
+
+    /**
+     * @param  Scope | class-string<Scope>  $scope
+     *
+     * @throws ScopeRefused
+     */
+    private static function madeScope(Scope|string $scope): Scope
+    {
+        if ($scope instanceof Scope) {
+            return $scope;
+        }
+
+        $constructor = Reflector::of($scope)->constructor();
+
+        if ($constructor->isDefined() && $constructor->get()->requiredParameterCount() > 0) {
+            throw ScopeRefused::needsArguments($scope);
+        }
+
+        return new $scope();
+    }
+}

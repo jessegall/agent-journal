@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\DockProjectedSource;
 
+use App\Inboxes\Models\Inbox;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
@@ -18,9 +23,13 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 
 final readonly class DockProjectedSourceHandler extends ChatCommandHandler
 {
+    /**
+     * @param  InboxResolver<mixed> & RecordResolver<Inbox>  $inbox
+     */
     public function __construct(
         #[Locked]
-        private InboxResolver $inboxResolver,
+        #[Scoped([new IdScope(new EntryValue('command.chatId'))])]
+        private InboxResolver&RecordResolver $inbox,
         #[Locked]
         private DockEntryResolver $dockEntryResolver,
     ) {}
@@ -30,7 +39,7 @@ final readonly class DockProjectedSourceHandler extends ChatCommandHandler
      */
     public function handle(DockProjectedSourceCommand $command): string
     {
-        $inbox = $this->inboxResolver->oneById($command->chatId)->resolve();
+        $inbox = $this->inbox->resolve();
         $found = $this->dockEntryResolver->inInboxForSource($inbox, $command->source)->optional()->resolve();
 
         if ($found->isDefined()) {

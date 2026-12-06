@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ResolverShapes;
 
-use App\Http\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Contracts\RecordResolver;
 
