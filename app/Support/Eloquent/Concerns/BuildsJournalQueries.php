@@ -6,6 +6,7 @@ namespace App\Support\Eloquent\Concerns;
 
 use App\Mcp\Concerns\CountsLoads;
 use App\Support\Eloquent\Contracts\LockingModel;
+use App\Support\Eloquent\HandlerQueryGuard;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Enums\ReadLock;
 use Illuminate\Database\Eloquent\Model;
@@ -56,6 +57,8 @@ trait BuildsJournalQueries
      */
     public function newEloquentBuilder($query): JournalBuilder
     {
+        HandlerQueryGuard::check($this);
+
         $builder = new JournalBuilder($query, $this->lock(...));
 
         foreach ($this->readLocks as $lock) {

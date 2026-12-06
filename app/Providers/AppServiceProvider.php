@@ -21,6 +21,7 @@ use App\Projects\Exceptions\ModelMissing;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\MorphAliasMap;
 use App\Setups\SetupProviderRegistry;
+use App\Support\Eloquent\HandlerQueryGuard;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver as ResolverBase;
 use App\Support\Resolver\ResolverContextStack;
@@ -81,6 +82,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->refuseDestructiveCommandsOutsideTestDatabases();
+        $this->refuseQueriesStartedByHandlers();
         $this->enforceMorphAliases();
         $this->registerAgentTabs($children);
         $this->registerWorkerHeartbeats($heartbeat);
@@ -115,6 +117,16 @@ class AppServiceProvider extends ServiceProvider
         $aliases = MorphAliasMap::core();
 
         Relation::enforceMorphMap($aliases);
+    }
+
+    /**
+     * In development and in tests, a command handler that starts a query on a model itself is refused.
+     */
+    protected function refuseQueriesStartedByHandlers(): void
+    {
+        if ($this->app->environment('local', 'testing')) {
+            HandlerQueryGuard::enable();
+        }
     }
 
     /**

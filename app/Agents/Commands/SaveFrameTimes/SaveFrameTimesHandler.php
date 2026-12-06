@@ -6,6 +6,7 @@ namespace App\Agents\Commands\SaveFrameTimes;
 
 use App\Agents\Dtos\FrameSettlement;
 use App\Agents\Models\EngineFrameTime;
+use App\Bus\Attributes\QueriesModelDirectly;
 use App\Bus\Contracts\CommandHandler;
 use App\States\Engine\Engine\EngineAccess;
 use Illuminate\Support\Str;
@@ -14,6 +15,7 @@ use Illuminate\Support\Str;
  * Checks the engine may address every settled frame's stack, then writes all their checkpoints in one statement,
  * without a stack lock.
  */
+#[QueriesModelDirectly]
 final readonly class SaveFrameTimesHandler implements CommandHandler
 {
     public function __construct(private EngineAccess $access) {}

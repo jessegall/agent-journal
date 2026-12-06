@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\HideLeftInboxNotifications;
 
+use App\Bus\Attributes\QueriesModelDirectly;
 use App\Notifications\Contracts\NotificationService as NotificationServiceContract;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Dtos\QuestionNotificationKey;
 use Domain\Questions\Models\Question;
 
+#[QueriesModelDirectly]
 final readonly class HideLeftInboxNotificationsHandler extends QuestionCommandHandler
 {
     public function __construct(private NotificationServiceContract $notifications) {}
