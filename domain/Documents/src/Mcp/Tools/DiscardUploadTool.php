@@ -14,6 +14,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
+use PhpOption\Option;
 
 #[IsIdempotent]
 #[IsDestructive(true)]
@@ -34,7 +35,10 @@ final class DiscardUploadTool extends JournalWriteTool
         return new DiscardUploadCommand($arguments->ulid('upload_id'));
     }
 
-    protected function present(mixed $commandResult): ToolResult
+    /**
+     * @param  Option<mixed>  $replied
+     */
+    protected function present(Option $replied): ToolResult
     {
         return ToolResult::succeeded([]);
     }

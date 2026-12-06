@@ -39,7 +39,7 @@ final class ReportPanelControllerReportPanelGetTest extends RouteEntryTestCase
             'Description',
             '# Body',
             TestProjects::local()->id,
-        ));
+        ))->get();
 
         return RouteCall::as(Caller::User)->parameters(['recordKey' => $record->number]);
     }

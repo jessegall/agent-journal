@@ -43,7 +43,7 @@ final class LaravelCommandBusDispatchTest extends CommandBusTestCase
 
         $this->assertInstanceOf(LaravelCommandBus::class, $bus);
         $this->assertTrue($bus->hasHandlerFor(new DrawCardCommand('red')));
-        $this->assertSame(self::DRAWN_CARD, $bus->run(new DrawCardCommand('red')));
+        $this->assertSame(self::DRAWN_CARD, $bus->run(new DrawCardCommand('red'))->get());
         $bus->run(new WriteNoteCommand('cleared'));
         $bus->run(new ClearNotesCommand());
         $this->assertSame(0, $this->recordCount());
@@ -56,16 +56,16 @@ final class LaravelCommandBusDispatchTest extends CommandBusTestCase
         $this->assertSame(
             [self::DRAWN_CARD, self::DRAWN_CARD, self::DRAWN_CARD],
             [
-                $bus->run(new ReturnCardCommand('red')),
-                $bus->run(new YieldCardCommand('red')),
-                $bus->run(new TerminalCardCommand('red')),
+                $bus->run(new ReturnCardCommand('red'))->get(),
+                $bus->run(new YieldCardCommand('red'))->get(),
+                $bus->run(new TerminalCardCommand('red'))->get(),
             ],
         );
     }
 
     public function test_queued_work_replies_its_value_and_runs_its_child_at_the_attempts_end(): void
     {
-        $this->assertSame('noted', $this->cardBus()->run(new QueueCardCommand('red', 'noted')));
+        $this->assertSame('noted', $this->cardBus()->run(new QueueCardCommand('red', 'noted'))->get());
     }
 
     public function test_yielded_facts_publish_after_the_commit_in_their_order(): void
@@ -76,7 +76,7 @@ final class LaravelCommandBusDispatchTest extends CommandBusTestCase
             $dealt[] = $fact->card;
         });
 
-        $this->assertSame([self::DRAWN_CARD, self::DRAWN_CARD], $bus->run(new DealCardsCommand('red')));
+        $this->assertSame([self::DRAWN_CARD, self::DRAWN_CARD], $bus->run(new DealCardsCommand('red'))->get());
 
         $this->assertSame([self::DRAWN_CARD, self::DRAWN_CARD], $dealt);
     }

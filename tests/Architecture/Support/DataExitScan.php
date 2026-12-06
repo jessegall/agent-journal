@@ -72,7 +72,7 @@ final readonly class DataExitScan implements FileScan
 
     public function key(): string
     {
-        return 'data-exits-26';
+        return 'data-exits-27';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -196,8 +196,8 @@ final readonly class DataExitScan implements FileScan
     }
 
     /**
-     * The classes a command's @extends Command<...> names as its receipt, resolved through the file's imports and its
-     * own namespace.
+     * The classes a command's @extends Command<...>, or a base command's such as TaskCommand<...>, names as its
+     * receipt, resolved through the file's imports and its own namespace.
      *
      * @return list<string>
      */
@@ -205,7 +205,7 @@ final readonly class DataExitScan implements FileScan
     {
         $comment = (string) $class->getDocComment()?->getText();
 
-        if (preg_match('/@extends\s+Command<(.+)>\s*$/m', $comment, $receipt) !== 1) {
+        if (preg_match('/@extends\s+\w*Command<(.+)>\s*$/m', $comment, $receipt) !== 1) {
             return [];
         }
 

@@ -6,6 +6,7 @@ namespace App\Processes\Commands\ReadNumberedOutput;
 
 use App\Agents\Dtos\EvidenceRange;
 use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Commands\ReadOutputTail\ReadOutputTailCommand;
 use App\Processes\Data\NumberedOutputRead;
@@ -51,7 +52,7 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
         // A run that ran no segment has no newest node: its read is the explicit empty one, still told to its agent.
         if ($this->segmentRunResolver->hasAnyFor($run->id)->resolve()) {
             $newestNode = $this->segmentRunResolver->newestNodeFor($run->id)->resolve();
-            $tail = yield new ReadOutputTailCommand($run->id, $newestNode, $command->stream, $command->lines);
+            $tail = (yield from Child::run(new ReadOutputTailCommand($run->id, $newestNode, $command->stream, $command->lines)))->get();
         }
 
         $segments = $run->segments()->bySyntaxNodeThenAttempt()->limit(ProcessRun::SEGMENT_LIMIT)->get();

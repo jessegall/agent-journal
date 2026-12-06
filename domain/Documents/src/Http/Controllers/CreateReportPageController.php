@@ -33,7 +33,7 @@ final readonly class CreateReportPageController
                 $projectId,
                 $subjects->resolve(),
             ),
-        );
+        )->get();
 
         // The new report opens at its own address beside the list, as a new task opens.
         return $redirect->to(route('documents.report', ['report' => $created->number], false), 303);

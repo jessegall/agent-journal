@@ -27,7 +27,7 @@ final class LoadScriptTemplateTest extends ScriptTemplateTestCase
         $template = $this->saveTemplate($new);
 
         $append = new ScriptTemplateLoad($template->id, TemplateInsertion::Append, 1);
-        $appended = $this->journal->run(new LoadScriptTemplateCommand($profile, $append));
+        $appended = $this->journal->run(new LoadScriptTemplateCommand($profile, $append))->get();
 
         $joined = "{$oldText}\n\n{$newText}";
         $this->assertSame($joined, $appended->source);
@@ -35,7 +35,7 @@ final class LoadScriptTemplateTest extends ScriptTemplateTestCase
         $this->assertSame(1, $appended->revision);
 
         $replace = new ScriptTemplateLoad($template->id, TemplateInsertion::Replace, $appended->workingVersion);
-        $replaced = $this->journal->run(new LoadScriptTemplateCommand($profile, $replace));
+        $replaced = $this->journal->run(new LoadScriptTemplateCommand($profile, $replace))->get();
 
         $this->assertSame($newText, $replaced->source);
         $this->assertSame(['review'], array_column($replaced->commands, 'key'));

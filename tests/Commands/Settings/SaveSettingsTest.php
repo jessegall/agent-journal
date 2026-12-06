@@ -44,7 +44,7 @@ final class SaveSettingsTest extends TestCase
     {
         $this->journal->owner();
 
-        $revision = $this->journal->asOwner($this->save(self::NAME, 0));
+        $revision = $this->journal->asOwner($this->save(self::NAME, 0))->get();
 
         $this->assertSame(1, $revision);
         $this->assertSame(self::NAME, $this->displayName());
@@ -55,7 +55,7 @@ final class SaveSettingsTest extends TestCase
         $this->journal->owner();
         $held = $this->displayName();
 
-        $this->assertSame(0, $this->journal->asOwner($this->save($held, 0)));
+        $this->assertSame(0, $this->journal->asOwner($this->save($held, 0))->get());
     }
 
     public function test_a_page_read_at_an_older_revision_is_refused_with_nothing_changed(): void

@@ -6,9 +6,9 @@ namespace App\Support\Resolver\Scopes;
 
 use App\Actors\Contracts\Actor;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Scopes\Contracts\ScopeSource;
-use App\Support\Resolver\Scopes\Contracts\SourcedScope;
-use App\Support\Resolver\Scopes\Subjects\ActorSubject;
+use App\Support\Resolver\Contracts\ActorSubject;
+use App\Support\Resolver\Contracts\ScopeSource;
+use App\Support\Resolver\Contracts\SourcedScope;
 
 /**
  * Keeps the records of the actor its source gives, through the model's own link: owner, recipient or member.

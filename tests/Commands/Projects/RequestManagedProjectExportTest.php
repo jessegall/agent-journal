@@ -20,9 +20,9 @@ final class RequestManagedProjectExportTest extends TestCase
         $managed = (string) config('project-exports.managed');
         $this->journal->owner()->exportFolders(['clone-orchard' => '/srv/orchard']);
 
-        $first = $this->journal->asSystem(new RequestManagedProjectExportCommand('clone-shop'));
-        $second = $this->journal->asSystem(new RequestManagedProjectExportCommand('clone-shop'));
-        $taken = $this->journal->asSystem(new RequestManagedProjectExportCommand('clone-orchard'));
+        $first = $this->journal->asSystem(new RequestManagedProjectExportCommand('clone-shop'))->get();
+        $second = $this->journal->asSystem(new RequestManagedProjectExportCommand('clone-shop'))->get();
+        $taken = $this->journal->asSystem(new RequestManagedProjectExportCommand('clone-orchard'))->get();
 
         $this->assertSame(['clone-shop', 'clone-shop-2', 'clone-orchard-2'], [$first, $second, $taken]);
         $listed = File::lines(base_path($managed))->filter()->values()->all();

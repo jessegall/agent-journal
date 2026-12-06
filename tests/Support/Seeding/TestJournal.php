@@ -62,6 +62,7 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Str;
+use PhpOption\Option;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Projects\LocalAgentProjects;
 use Tests\Support\Agents\TestAgent;
@@ -356,7 +357,7 @@ final class TestJournal
             'effort' => 'low',
             'brief' => $brief,
         ]);
-        $childId = $this->runAs($parent, new DispatchSubagentCommand($dispatch))->agentId;
+        $childId = $this->runAs($parent, new DispatchSubagentCommand($dispatch))->get()->agentId;
         $session = AgentSessionResolver::latestFor($childId)->optional()->resolve()->getOrElse(null);
         $token = $this->app->make(SessionTokenService::class)->newTokenFor($session);
         $this->agents[$name] = AgentResolver::oneById($childId)->resolve();
@@ -672,12 +673,12 @@ final class TestJournal
     public function linkedFolder(string $path, string $hostMachineName, string $folderKey = ''): HostMachineFolder
     {
         $digest = hash('sha256', "{$hostMachineName}:{$path}");
-        $attemptId = $this->asOwner(new IssueProjectExportAttemptCommand($digest, null));
+        $attemptId = $this->asOwner(new IssueProjectExportAttemptCommand($digest, null))->get();
         $key = $folderKey === '' ? bin2hex(random_bytes(32)) : $folderKey;
         $keyDigest = $this->app->make(OneTimeCode::class)->digestOf($key);
         $report = new RecordProjectExportPathCommand($digest, $path, $hostMachineName, $keyDigest);
         $this->runAsJournal(CommandEntry::FolderReport, 'folder report', $report);
-        $this->asOwner(new ConfirmProjectExportAttemptCommand($attemptId));
+        $this->asOwner(new ConfirmProjectExportAttemptCommand($attemptId))->get();
 
         return HostMachineFolder::query()->acrossActors()->where('path', $path)->sole();
     }
@@ -852,7 +853,7 @@ final class TestJournal
     {
         $this->app->forgetScopedInstances();
 
-        return $this->actAsAgentId($agentId)->runUnkeyed($command);
+        return $this->actAsAgentId($agentId)->runUnkeyed($command)->get();
     }
 
     /**
@@ -1068,9 +1069,9 @@ final class TestJournal
      * @template TResult
      *
      * @param  Command<TResult>  $command
-     * @return TResult
+     * @return Option<TResult>
      */
-    public function runAs(string $name, Command $command): mixed
+    public function runAs(string $name, Command $command): Option
     {
         $select = array_key_exists($name, $this->agents)
             ? fn () => $this->requests->asAgent($this->sessionOf($name)->agent_id, $this->sessionOf($name)->id)

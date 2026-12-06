@@ -38,7 +38,7 @@ final class RunScriptTestTest extends TestCase
             new ScriptScenarioStep('stop', commandResults: [new ScriptScenarioResponse('check-workspace', false)]),
         ]);
 
-        $receipt = $this->journal->asOwner(new RunScriptTestCommand(ProfileKey::fromString('agent'), 0, $scenario));
+        $receipt = $this->journal->asOwner(new RunScriptTestCommand(ProfileKey::fromString('agent'), 0, $scenario))->get();
         $run = ScriptTestRun::locked()->findOrFail($receipt->id)->asResource();
 
         $this->assertSame(0, $receipt->workingVersion);
@@ -62,7 +62,7 @@ final class RunScriptTestTest extends TestCase
 
         foreach ($examples as $example) {
             $scenario = new ScriptScenario($example->scenario->protocol, $example->scenario->steps, $example->key);
-            $receipt = $this->journal->asOwner(new RunScriptTestCommand($profile, 0, $scenario));
+            $receipt = $this->journal->asOwner(new RunScriptTestCommand($profile, 0, $scenario))->get();
             $run = ScriptTestRun::locked()->findOrFail($receipt->id);
             $this->assertSame($example->source, $run->script_source->text, $example->key);
 
@@ -94,7 +94,7 @@ final class RunScriptTestTest extends TestCase
         $fixture = $example->scenario->steps[0];
         $step = new ScriptScenarioStep($fixture->trigger, $fixture->payload, expectsOutcome: false);
         $scenario = new ScriptScenario($example->scenario->protocol, [$step], $example->key);
-        $receipt = $this->journal->asOwner(new RunScriptTestCommand($profile, 0, $scenario));
+        $receipt = $this->journal->asOwner(new RunScriptTestCommand($profile, 0, $scenario))->get();
         $run = ScriptTestRun::locked()->findOrFail($receipt->id);
         $result = $this->app->make(ScriptTestDriver::class)->runStep($run, 0);
         $stored = ScriptTestResult::from($result->toArray());

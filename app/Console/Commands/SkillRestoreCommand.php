@@ -43,7 +43,7 @@ final class SkillRestoreCommand extends Command
                 (int) $this->option('expected-revision'),
                 $requestId,
             ),
-        );
+        )->get();
 
         return $console->savedLines($revision);
     }

@@ -17,6 +17,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
+use PhpOption\Option;
 
 #[IsIdempotent]
 #[IsDestructive(false)]
@@ -52,8 +53,13 @@ final class BeginUploadTool extends JournalWriteTool
         );
     }
 
-    protected function present(mixed $uploadId): ToolResult
+    /**
+     * @param  Option<mixed>  $replied
+     */
+    protected function present(Option $replied): ToolResult
     {
+        $uploadId = $replied->get();
+
         return ToolResult::succeeded(['upload_id' => $uploadId]);
     }
 

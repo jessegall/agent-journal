@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver\Scopes;
 
-use App\Support\Resolver\Scopes\Contracts\Scope;
-use App\Support\Resolver\Scopes\Subjects\TypedSubject;
+use App\Support\Resolver\Contracts\Scope;
+use App\Support\Resolver\Contracts\TypedSubject;
 use BackedEnum;
 
 /**

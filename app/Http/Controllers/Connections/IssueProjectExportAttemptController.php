@@ -27,7 +27,7 @@ final readonly class IssueProjectExportAttemptController
     ): JsonResponse {
         $code = $codes->make();
         $digest = $codes->digestOf($code);
-        $attemptId = $commands->run(new IssueProjectExportAttemptCommand($digest, $request->folderName()));
+        $attemptId = $commands->run(new IssueProjectExportAttemptCommand($digest, $request->folderName()))->get();
 
         return $commandLine->responseFor($code, $attemptId);
     }

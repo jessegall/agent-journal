@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Problems\Commands\RequestProblemHelp;
 
 use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Child;
 use App\Bus\Contracts\RequestKey;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Contracts\ProblemHandoff;
@@ -57,10 +58,10 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
     {
         $problem->assertCurrent($command->problem->version);
         $recipient = $this->help->recipient($command->recipient);
-        $inboxId = yield new OpenInboxCommand([$command->dispatchedBy(), $recipient->actor]);
+        $inboxId = (yield from Child::run(new OpenInboxCommand([$command->dispatchedBy(), $recipient->actor])))->get();
         $problem->handOff($recipient->actor, $inboxId, $key);
         $text = $this->help->text($problem, $command->note);
-        $messageId = yield new SendMessageCommand($inboxId, $text);
+        $messageId = (yield from Child::run(new SendMessageCommand($inboxId, $text)))->get();
 
         yield new LinkRecordsCommand(
             new RecordIdentity(Problem::linkType(), $problem->id),

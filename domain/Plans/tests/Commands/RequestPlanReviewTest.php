@@ -28,6 +28,7 @@ use Domain\Plans\Tests\TestCase;
 use Domain\Tasks\Commands\EditTask\EditTaskCommand;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use PhpOption\Option;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRecords;
@@ -88,7 +89,7 @@ final class RequestPlanReviewTest extends TestCase
     {
         [$plan, $task] = $this->planWithTask();
 
-        $reviewId = $this->runCommand(new RequestPlanReviewCommand($plan->id, [$this->owner()]));
+        $reviewId = $this->runCommand(new RequestPlanReviewCommand($plan->id, [$this->owner()]))->get();
 
         $this->assertSame(PlanStatus::Reviewing, $plan->refresh()->status);
         $this->assertSame(1, PlanReviewEdition::query()->whereKey($reviewId)->sole()->number);
@@ -167,7 +168,10 @@ final class RequestPlanReviewTest extends TestCase
         );
     }
 
-    public function runCommand(object $command): mixed
+    /**
+     * @return Option<mixed>
+     */
+    public function runCommand(object $command): Option
     {
         return $this->app->make(CommandBus::class)->run($command);
     }

@@ -31,8 +31,8 @@ final class StartScriptEditorChatTest extends TestCase
     {
         $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
         $profile = ProfileKey::fromString('agent');
-        $first = $this->journal->asOwner(new StartScriptEditorChatCommand($profile));
-        $again = $this->journal->asOwner(new StartScriptEditorChatCommand($profile));
+        $first = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get();
+        $again = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get();
 
         $this->assertSame($first, $again);
         $binding = ScriptEditorBinding::locked()->findOrFail($first);

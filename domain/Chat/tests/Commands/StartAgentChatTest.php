@@ -39,8 +39,8 @@ final class StartAgentChatTest extends TestCase
         $start = $this->start($account->id, ProfileBase::agent()->key);
         $key = strtolower((string) Str::ulid());
 
-        $inboxId = $this->journal->asOwnerReading(fn () => $this->journal->run($start, $key));
-        $again = $this->journal->asOwnerReading(fn () => $this->journal->run($start, $key));
+        $inboxId = $this->journal->asOwnerReading(fn () => $this->journal->run($start, $key)->get());
+        $again = $this->journal->asOwnerReading(fn () => $this->journal->run($start, $key)->get());
 
         $agent = Agent::query()->where('name', 'Writer')->sole();
         $this->assertSame($inboxId, $again);

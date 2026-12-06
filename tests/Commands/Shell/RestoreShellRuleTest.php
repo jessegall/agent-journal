@@ -51,7 +51,7 @@ final class RestoreShellRuleTest extends TestCase
         $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new RetireShellRuleCommand($rule->id, 1, 'replaced by a script'));
         $this->assertSame(ClassificationStatus::Retired, $rule->refresh()->status);
 
-        $restored = $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new RestoreShellRuleCommand($rule->id, 1, 1, 'restore-1'));
+        $restored = $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new RestoreShellRuleCommand($rule->id, 1, 1, 'restore-1'))->get();
         $this->assertSame(ProposalStatus::Pending, $restored->status);
         $this->assertSame(ClassificationStatus::Retired, $rule->refresh()->status);
 
@@ -73,7 +73,7 @@ final class RestoreShellRuleTest extends TestCase
 
         $save = new SaveShellRuleCommand($requestId, $proposed, $expectedActive, 'reviewed');
 
-        return $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed($save);
+        return $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed($save)->get();
     }
 
     private function proposalId(): string

@@ -82,7 +82,7 @@ final class ReadShownControllerReadPostTest extends GuardedRouteEntryTestCase
         $ada = $journal->actAsAgentIds($start->agent->id, $start->session->id);
 
         $messageIds = array_map(
-            fn (string $question) => $ada->run(new SendMessageCommand($inbox->id, $question)),
+            fn (string $question) => $ada->run(new SendMessageCommand($inbox->id, $question))->get(),
             $questions,
         );
 

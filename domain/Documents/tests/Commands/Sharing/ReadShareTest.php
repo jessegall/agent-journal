@@ -227,7 +227,7 @@ final class ReadShareTest extends SharingTestCase
     ): SharedPage {
         $permit = $this->app->make(ReadPermits::class)->issue($token);
 
-        return $this->journal->throughEntry(new ReadShareCommand($permit->reference, $path, $cursor, $isHead));
+        return $this->journal->throughEntry(new ReadShareCommand($permit->reference, $path, $cursor, $isHead))->get();
     }
 
     /**

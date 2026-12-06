@@ -41,7 +41,7 @@ final class EditPlanTest extends TestCase
         $brief = 'Second brief';
         $revision = $this->journal->run(
             new EditPlanCommand($this->plan->id, 1, brief: $brief, type: PlanType::Fix),
-        );
+        )->get();
 
         $this->plan->refresh();
         $this->assertSame(2, $revision);

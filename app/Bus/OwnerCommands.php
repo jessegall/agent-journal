@@ -7,6 +7,7 @@ namespace App\Bus;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\OwnerCommands as OwnerCommandsContract;
+use PhpOption\Option;
 
 /**
  * Runs a console command's bus command as the configured owner, and ends the owner's turn when it is done.
@@ -18,7 +19,7 @@ final readonly class OwnerCommands implements OwnerCommandsContract
         private CommandBus $commands,
     ) {}
 
-    public function run(Command $command): mixed
+    public function run(Command $command): Option
     {
         return $this->owner->within(fn () => $this->commands->run($command));
     }

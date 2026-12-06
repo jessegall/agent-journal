@@ -32,7 +32,7 @@ final readonly class SaveProfileSettingsController
             $input->settings,
         );
 
-        $next = $commands->run($command);
+        $next = $commands->run($command)->get();
 
         return $responses->backWith('settingsVersion', $next);
     }

@@ -49,7 +49,7 @@ final class GuardCommandProjectTest extends TestCase
         $this->journal->owner()->project('Shop')->agent('Ada')->actAs('Ada');
         $command = new ProposeRuleCommand('stranger', 'a rule for another project', $this->journal->projectCalled('Shop')->id);
 
-        $this->journal->assertRefused(CrossProjectWrite::class, fn () => $this->journal->run($command, 'key-1'));
+        $this->journal->assertRefused(CrossProjectWrite::class, fn () => $this->journal->run($command, 'key-1')->get());
 
         $this->journal->assertReceiptStatus(
             $this->journal->commandReceipt($command, 'key-1'),
@@ -90,7 +90,7 @@ final class GuardCommandProjectTest extends TestCase
         $this->journal->owner()->inAllProjects();
         $command = new ProposeRuleCommand('stranger', 'a rule for a missing project', self::MISSING_PROJECT);
 
-        $this->journal->assertRefused(RecordUnavailable::class, fn () => $this->journal->run($command));
+        $this->journal->assertRefused(RecordUnavailable::class, fn () => $this->journal->run($command)->get());
     }
 
     public function test_work_pinned_to_an_agent_writes_only_that_agents_project(): void

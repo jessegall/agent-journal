@@ -47,6 +47,6 @@ final class WatchSignIn implements ShouldQueueAfterCommit
             CommandEntry::DriverWorker,
             'sign-in watch',
             new WatchSignInCommand($this->attemptId, $started),
-        );
+        )->get();
     }
 }

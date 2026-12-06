@@ -28,7 +28,7 @@ final class RecordProjectExportPathTest extends TestCase
 
     public function test_the_waiting_request_keeps_the_reported_path_and_spends_its_code(): void
     {
-        $attemptId = $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1', null));
+        $attemptId = $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1', null))->get();
 
         $this->recordPath('digest-1');
 
@@ -41,7 +41,7 @@ final class RecordProjectExportPathTest extends TestCase
 
     public function test_a_folder_reported_from_another_machine_keeps_that_machines_name(): void
     {
-        $attemptId = $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1', null));
+        $attemptId = $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1', null))->get();
 
         $this->recordPath('digest-1', 'lees-mac', 'key-digest-1');
 

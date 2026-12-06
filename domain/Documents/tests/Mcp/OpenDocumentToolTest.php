@@ -34,7 +34,7 @@ final class OpenDocumentToolTest extends McpToolEntryTestCase
         $document = $journal->runAs(
             'Writer',
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
-        );
+        )->get();
 
         return ToolCall::by($start)
             ->arguments(['doc_id' => $document->number, 'expected_revision' => 1, 'request_key' => 'documents-1'])

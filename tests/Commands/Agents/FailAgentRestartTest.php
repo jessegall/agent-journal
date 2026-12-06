@@ -35,7 +35,7 @@ final class FailAgentRestartTest extends TestCase
         $request = TurnRequest::forSession($this->journal->sessionCalled('Main'), 'Go on.', []);
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
         $agentId = $this->journal->agentCalled('Main')->id;
-        $this->restartId = $this->journal->asOwner(new RestartAgentCommand($agentId, [RestartSetting::Model]));
+        $this->restartId = $this->journal->asOwner(new RestartAgentCommand($agentId, [RestartSetting::Model]))->get();
     }
 
     public function test_the_restart_fails_with_its_reason(): void

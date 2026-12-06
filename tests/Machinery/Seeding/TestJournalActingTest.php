@@ -162,7 +162,7 @@ final class TestJournalActingTest extends TestCase
         $this->assertSame([$adaBody], array_map(fn (ShownMessage $shown) => $shown->body, $byId->messages));
         $this->assertActor(ActorReference::forAgent($ada));
 
-        $byStart = $this->journal->runAsStart($this->journal->testStartCalled('Bea'), new ReadUnreadMessagesCommand());
+        $byStart = $this->journal->runAsStart($this->journal->testStartCalled('Bea'), new ReadUnreadMessagesCommand())->get();
         $this->assertSame([$beaBody], array_map(fn (ShownMessage $shown) => $shown->body, $byStart->messages));
         $this->assertActor(ActorReference::forAgent($this->journal->agentCalled('Bea')->id));
     }

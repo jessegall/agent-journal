@@ -6,9 +6,9 @@ namespace App\Support\Resolver\Scopes;
 
 use App\Projects\Models\Project;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Scopes\Contracts\ScopeSource;
-use App\Support\Resolver\Scopes\Contracts\SourcedScope;
-use App\Support\Resolver\Scopes\Subjects\ProjectSubject;
+use App\Support\Resolver\Contracts\ProjectSubject;
+use App\Support\Resolver\Contracts\ScopeSource;
+use App\Support\Resolver\Contracts\SourcedScope;
 
 /**
  * Keeps the records of the project its source gives, or of Global when it gives Global.

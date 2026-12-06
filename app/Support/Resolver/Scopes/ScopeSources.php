@@ -6,10 +6,10 @@ namespace App\Support\Resolver\Scopes;
 
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Contracts\Scope;
+use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\Contracts\Scope;
-use App\Support\Resolver\Scopes\Contracts\SourcedScope;
 
 /**
  * Checks where scopes take their values from, before anything reads: each entry value path names properties its entry
@@ -47,7 +47,7 @@ final class ScopeSources
         $source = $scope->source;
 
         if ($source instanceof EntryValue) {
-            self::checkPath($source->path, $entries);
+            self::assertPathDeclared($source->path, $entries);
 
             return [$source->path];
         }
@@ -64,7 +64,7 @@ final class ScopeSources
     /**
      * @param  array<string, class-string>  $entries
      */
-    private static function checkPath(string $path, array $entries): void
+    private static function assertPathDeclared(string $path, array $entries): void
     {
         $words = explode('.', $path);
         $entry = array_shift($words);

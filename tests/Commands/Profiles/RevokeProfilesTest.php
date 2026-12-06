@@ -46,7 +46,7 @@ final class RevokeProfilesTest extends TestCase
         $this->journal->owner()->installProfiles();
         $this->journal->asOwner(new RevokeProfilesCommand([$key]));
 
-        $this->assertSame(1, $this->journal->asOwner(new RevokeProfilesCommand([$key])));
+        $this->assertSame(1, $this->journal->asOwner(new RevokeProfilesCommand([$key]))->get());
         $this->assertSame(1, ProfileRevisionRetirement::query()->count());
     }
 }

@@ -39,7 +39,7 @@ final class CreatePlanTest extends TestCase
         $brief = 'Ship version 6.';
         $planId = $this->journal->run(
             new CreatePlanCommand('Release', $brief, PlanType::Build, $this->localId()),
-        );
+        )->get();
 
         $plan = Plan::query()->findOrFail($planId);
 
@@ -59,7 +59,7 @@ final class CreatePlanTest extends TestCase
         $title = str_repeat('é', Plan::TITLE_CHARACTER_LIMIT);
         $brief = str_repeat('é', Plan::BRIEF_CHARACTER_LIMIT);
 
-        $planId = $this->journal->run(new CreatePlanCommand($title, $brief, PlanType::Build, $this->localId()));
+        $planId = $this->journal->run(new CreatePlanCommand($title, $brief, PlanType::Build, $this->localId()))->get();
 
         $this->assertSame($title, Plan::query()->findOrFail($planId)->title);
     }
@@ -116,7 +116,7 @@ final class CreatePlanTest extends TestCase
         $shop = $this->journal->projectCalled('Shop')->id;
 
         $plan = Plan::query()->findOrFail(
-            $this->journal->run(new CreatePlanCommand('Stock', 'Fill the shelves.', PlanType::Build, $shop)),
+            $this->journal->run(new CreatePlanCommand('Stock', 'Fill the shelves.', PlanType::Build, $shop))->get(),
         );
 
         $phase = $this->app->make(PlanStructureEditor::class)->addPhase($plan, 'First');

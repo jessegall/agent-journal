@@ -19,7 +19,7 @@ final class IssueGithubHandoverTest extends TestCase
 
     public function test_the_owners_handover_waits_on_the_digest_until_its_line_expires(): void
     {
-        $handoverId = $this->journal->owner()->asOwner(new IssueGithubHandoverCommand('digest-1'));
+        $handoverId = $this->journal->owner()->asOwner(new IssueGithubHandoverCommand('digest-1'))->get();
 
         $handover = GithubHandover::query()->acrossActors()->whereKey($handoverId)->sole();
         $this->assertSame([GithubHandoverStatus::Waiting, 'digest-1'], [$handover->status, $handover->code_digest]);

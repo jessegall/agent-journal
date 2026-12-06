@@ -38,7 +38,7 @@ final class DenyRuleControllerDenyPatchTest extends GuardedRouteEntryTestCase
                 'Agents keep forgetting it.',
                 TestProjects::local()->id,
             ),
-        );
+        )->get();
 
         $journal->actAs('Owner');
 

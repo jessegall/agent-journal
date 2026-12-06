@@ -36,7 +36,7 @@ final class CommitUploadToolTest extends McpToolEntryTestCase
         $upload = $journal->runAs(
             'Writer',
             new BeginUploadCommand(UploadType::DocumentBody, 5, hash('sha256', 'notes'), TestProjects::local()->id),
-        );
+        )->get();
 
         $journal->runAs('Writer', new AppendUploadCommand($upload, 0, 'notes', hash('sha256', 'notes')));
 

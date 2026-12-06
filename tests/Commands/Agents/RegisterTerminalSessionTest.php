@@ -88,7 +88,7 @@ final class RegisterTerminalSessionTest extends TestCase
         $digest = SessionTokenService::digestOf(self::TOKEN);
         $command = new RegisterTerminalSessionCommand($this->folder->id, 'claude', 'Shop chat', 'tty-a1b2', $digest, $model, 'low');
 
-        $registration = $this->journal->runAsJournal(CommandEntry::TerminalLink, 'terminal registration', $command);
+        $registration = $this->journal->runAsJournal(CommandEntry::TerminalLink, 'terminal registration', $command)->get();
 
         return $registration->session;
     }

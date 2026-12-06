@@ -243,7 +243,7 @@ final class CreateSkillTest extends TestCase
      */
     private function runCommand(Command $command): SkillRevisionResult
     {
-        return $this->app->make(CommandBus::class)->run($command);
+        return $this->app->make(CommandBus::class)->run($command)->get();
     }
 
     /**

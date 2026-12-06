@@ -34,7 +34,7 @@ final class DiscardUploadToolTest extends McpToolEntryTestCase
         $upload = $journal->runAs(
             'Writer',
             new BeginUploadCommand(UploadType::DocumentBody, 5, hash('sha256', 'notes'), TestProjects::local()->id),
-        );
+        )->get();
 
         return ToolCall::by($start)
             ->arguments(['upload_id' => $upload, 'request_key' => 'documents-1'])

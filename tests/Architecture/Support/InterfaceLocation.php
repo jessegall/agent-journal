@@ -33,11 +33,23 @@ final class InterfaceLocation
     {
         $folder = dirname($path);
 
-        if (basename(dirname($folder)) === 'Contracts' || self::isBaseEvent($path)) {
+        $isInContracts = basename(dirname($folder)) === 'Contracts';
+
+        if ($isInContracts || self::isBaseEvent($path) || self::isSubjectRootContract($path)) {
             return true;
         }
 
         return basename($folder) === 'Contracts' && basename(dirname($folder)) !== 'app';
+    }
+
+    /**
+     * An entity or a target in the root of its subject, such as app/Projects/ProjectEntity.php or ProjectTarget.php,
+     * or the base Entity, CommandEntity and CommandTarget of app and app/Bus.
+     */
+    private static function isSubjectRootContract(string $path): bool
+    {
+        return preg_match('/(Entity|Target)\.php$/', basename($path)) === 1
+            && ! in_array(basename(dirname($path)), ['Contracts', 'Events', 'Models', 'Data', 'Dtos'], true);
     }
 
     /**

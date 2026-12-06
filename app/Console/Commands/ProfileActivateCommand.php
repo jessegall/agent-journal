@@ -56,7 +56,7 @@ final class ProfileActivateCommand extends Command
                 CommandEntry::HostControl,
                 self::TRUSTED_ENTRY,
                 new InstallBuiltInProfilesCommand(),
-            );
+            )->get();
         }
 
         $this->line("Configuration {$activation->configurationDigest}");
@@ -81,6 +81,6 @@ final class ProfileActivateCommand extends Command
         $proposal = ProfileProposal::fromConfiguration($profiles)->withBuiltIns();
         $drafts = array_values(array_filter($this->option('draft'), is_string(...)));
 
-        return $commands->run(new ActivateProfilesCommand($proposal, DraftExpectations::fromOptions($drafts)));
+        return $commands->run(new ActivateProfilesCommand($proposal, DraftExpectations::fromOptions($drafts)))->get();
     }
 }

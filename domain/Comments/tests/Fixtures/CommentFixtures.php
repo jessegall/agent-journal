@@ -31,7 +31,7 @@ final class CommentFixtures
     public function recordComment(string $name, RecordIdentity $target, string $author, string $body): self
     {
         $this->aliases->claim($name);
-        $id = $this->journal->runAs($author, new PostCommentCommand($target, $body, (string) Str::uuid()));
+        $id = $this->journal->runAs($author, new PostCommentCommand($target, $body, (string) Str::uuid()))->get();
         $this->aliases->rememberResult($name, $id, Comment::class);
 
         return $this;
@@ -45,7 +45,7 @@ final class CommentFixtures
         TextRange $range,
     ): self {
         $this->aliases->claim($name);
-        $id = $this->journal->runAs($author, new PostTextCommentCommand($target, $body, $range, (string) Str::uuid()));
+        $id = $this->journal->runAs($author, new PostTextCommentCommand($target, $body, $range, (string) Str::uuid()))->get();
         $this->aliases->rememberResult($name, $id, Comment::class);
 
         return $this;

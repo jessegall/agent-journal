@@ -35,10 +35,10 @@ final class ReplayResultTest extends TestCase
         $first = $this->journal->actAsAgentIds(
             $this->start->agent->id,
             $this->start->session->id,
-        )->runUnkeyed(new AssessSegmentOutputCommand($segment->id));
+        )->runUnkeyed(new AssessSegmentOutputCommand($segment->id))->get();
         $runs = ProcessRun::query()->withoutGlobalScopes()->count();
 
-        $second = $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new ReplayResultCommand($segment->id));
+        $second = $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new ReplayResultCommand($segment->id))->get();
 
         $assessments = OutputAssessment::query()
             ->where('segment_run_id', $segment->id)

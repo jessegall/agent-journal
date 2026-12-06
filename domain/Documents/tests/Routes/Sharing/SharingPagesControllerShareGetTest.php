@@ -50,7 +50,7 @@ final class SharingPagesControllerShareGetTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $document = $journal->owner()->installProfiles()->run(new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id));
+        $document = $journal->owner()->installProfiles()->run(new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id))->get();
         $root = Document::query()->findOrFail($document->id)->shareIdentity();
         $configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
         $journal->shareForADay('Design', $root, $configuration);

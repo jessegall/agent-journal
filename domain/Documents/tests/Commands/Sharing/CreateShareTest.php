@@ -330,11 +330,11 @@ final class CreateShareTest extends SharingTestCase
     {
         $local = Document::query()->findOrFail($this->journal->asOwner(
             new CreateDocumentCommand('Local design', 'Ours', 'Ship it.', TestProjects::local()->id),
-        )->id);
+        )->get()->id);
 
         $global = Document::query()->findOrFail($this->journal->asOwner(
             new CreateDocumentCommand('Shared design', 'Everyone\'s', 'Ship it.', ProjectOwner::GLOBAL_KEY),
-        )->id);
+        )->get()->id);
 
         foreach ([
             $local,
@@ -427,7 +427,7 @@ final class CreateShareTest extends SharingTestCase
 
         $saved = $this->app->make(CommandBus::class)->run(
             new SaveSharePreviewCommand(new RecordIdentity('binders.binder', TestIds::of(1)), [], $second->id),
-        );
+        )->get();
 
         config(['database.connections.second_creator' => config('database.connections.'.config('database.default'))]);
         $secondCreator = DB::connection('second_creator');
@@ -469,7 +469,7 @@ final class CreateShareTest extends SharingTestCase
     {
         return $this->app->make(CommandBus::class)->run(
             new SaveSharePreviewCommand($this->root, $selectedIds, $this->configuration->id),
-        );
+        )->get();
     }
 
     private function create(
@@ -481,7 +481,7 @@ final class CreateShareTest extends SharingTestCase
 
         return $this->app->make(CommandBus::class)->run(
             new CreateShareCommand($saved->previewId, $saved->digest, $minutes, $key),
-        );
+        )->get();
     }
 
     /**
@@ -532,7 +532,7 @@ final class CreateShareTest extends SharingTestCase
 
         $summary = $this->app->make(CommandBus::class)->run(
             new CreateShareCommand($saved->previewId, $saved->digest, ShareDuration::STANDARD_MINUTES, $key),
-        );
+        )->get();
 
         return Share::query()->findOrFail($summary->shareId);
     }

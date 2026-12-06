@@ -8,6 +8,7 @@ use App\Accounts\Commands\StartSignIn\StartSignInCommand;
 use App\Accounts\Commands\SubmitSignInCode\SubmitSignInCodeCommand;
 use App\Accounts\Enums\SignInMethod;
 use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverKey;
 use App\Drivers\Scenario\ScenarioDriver;
@@ -37,7 +38,7 @@ final readonly class EnsureScenarioAccountHandler implements CommandHandler
             return;
         }
 
-        $attemptId = yield new StartSignInCommand($scenarioDriver, SignInMethod::ApiKey);
+        $attemptId = (yield from Child::run(new StartSignInCommand($scenarioDriver, SignInMethod::ApiKey)))->get();
 
         yield new SubmitSignInCodeCommand($attemptId, self::PASTED_WORD);
     }

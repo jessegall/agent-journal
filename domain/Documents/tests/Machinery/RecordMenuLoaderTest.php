@@ -42,7 +42,7 @@ final class RecordMenuLoaderTest extends TestCase
         $this->journal->owner();
         $this->created = $this->journal->asOwner(
             new CreateDocumentCommand('Design', 'What we build', "# Design\n\nThe plan.", TestProjects::local()->id),
-        );
+        )->get();
     }
 
     public function test_the_owner_reads_the_documents_groups_with_links_to_its_numbered_pages(): void

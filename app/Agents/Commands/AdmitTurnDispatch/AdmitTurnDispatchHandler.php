@@ -6,6 +6,7 @@ namespace App\Agents\Commands\AdmitTurnDispatch;
 
 use App\Agents\Commands\PrepareAgentTurn\PrepareAgentTurnCommand;
 use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Resolvers\Sessions\TurnDispatchResolver;
@@ -67,7 +68,7 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
             return false;
         }
 
-        $admission = yield new PrepareAgentTurnCommand($dispatch->request);
+        $admission = (yield from Child::run(new PrepareAgentTurnCommand($dispatch->request)))->get();
 
         return $this->applyAdmission($dispatch, $admission);
     }

@@ -33,7 +33,7 @@ final readonly class CreateGroupChatController
         $viewer = $actors->actor();
 
         $others = $this->otherUsers($input->userIds, $viewer);
-        $inboxId = $commands->run(new StartChatCommand([$viewer, ...$others], $input->title));
+        $inboxId = $commands->run(new StartChatCommand([$viewer, ...$others], $input->title))->get();
 
         return $redirect->route('chat.show', ['chat' => $inboxId], status: 303);
     }

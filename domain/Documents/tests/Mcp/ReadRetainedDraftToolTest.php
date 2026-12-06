@@ -40,9 +40,9 @@ final class ReadRetainedDraftToolTest extends McpToolEntryTestCase
 
         $document = $journal->run(
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
-        );
+        )->get();
 
-        $opened = $journal->run(new OpenDocumentCommand($document->id, 1));
+        $opened = $journal->run(new OpenDocumentCommand($document->id, 1))->get();
 
         $journal->run(new EditDocumentCommand(
             new DraftTarget($document->id, $opened->token, $opened->version),

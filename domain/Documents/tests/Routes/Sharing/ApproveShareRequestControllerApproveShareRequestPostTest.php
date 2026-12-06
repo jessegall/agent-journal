@@ -35,7 +35,7 @@ final class ApproveShareRequestControllerApproveShareRequestPostTest extends Gua
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $document = $journal->owner()->run(new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id));
+        $document = $journal->owner()->run(new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id))->get();
         $root = Document::query()->findOrFail($document->id)->shareIdentity();
         $configuration = $journal->gatewayRevision(FakeShareGateway::settings());
         $start = $journal->signedStart('Writer');
@@ -45,7 +45,7 @@ final class ApproveShareRequestControllerApproveShareRequestPostTest extends Gua
 
         $journal->actAs('Owner');
         $share = Share::query()->sole();
-        $preview = $journal->run(new SaveSharePreviewCommand($root, [], $configuration->id));
+        $preview = $journal->run(new SaveSharePreviewCommand($root, [], $configuration->id))->get();
 
         return RouteCall::as(Caller::User)
             ->parameters(['share' => $share->id])

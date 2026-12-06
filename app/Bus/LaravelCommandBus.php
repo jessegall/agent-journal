@@ -14,6 +14,7 @@ use App\Support\CommandRegistry;
 use Closure;
 use Illuminate\Bus\Dispatcher;
 use Illuminate\Contracts\Container\Container;
+use PhpOption\Option;
 
 /**
  * The command bus of one request: a Laravel dispatcher of its own on this request's container, mapped to the registered
@@ -45,16 +46,31 @@ final readonly class LaravelCommandBus implements CommandBus, GuardedCommandBus
         return new self($dispatcher, $registry, $container, $origins);
     }
 
-    public function run(Command $command): mixed
+    public function run(Command $command): Option
     {
         if (! $this->registry->has($command::class)) {
             throw CommandNotRegistered::for($command::class);
         }
 
-        return $this->dispatcher->dispatchSync(
-            $command,
-            new LazyCommandHandler($this->container, $this->registry->handlerOf($command::class)),
-        );
+        $handler = new LazyCommandHandler($this->container, $this->registry->handlerOf($command::class));
+        $result = $this->dispatcher->dispatchSync($command, $handler);
+
+        return self::optionOf($result);
+    }
+
+    /**
+     * The handler's result as the caller gets it: an Option a handler returned as it is, any other value wrapped in
+     * one, nothing as None.
+     *
+     * @return Option<mixed>
+     */
+    private static function optionOf(mixed $result): Option
+    {
+        if ($result instanceof Option) {
+            return $result;
+        }
+
+        return Option::fromValue($result);
     }
 
     public function guardedReply(Command $command, Closure $check): GuardedReply

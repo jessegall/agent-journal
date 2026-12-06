@@ -135,7 +135,7 @@ final class ApproveShareRequestTest extends SharingTestCase
                 60,
                 '01JD8X0G9M3QZ6V4K2APPROVE1',
             ),
-        );
+        )->get();
 
         $granted = Share::query()->findOrFail($proposal->id);
 
@@ -183,13 +183,13 @@ final class ApproveShareRequestTest extends SharingTestCase
 
         return $this->app->make(CommandBus::class)->run(
             new RequestShareCommand($this->root, $key),
-        );
+        )->get();
     }
 
     private function preview(): SavedSharePreview
     {
         return $this->app->make(CommandBus::class)->run(
             new SaveSharePreviewCommand($this->root, [], $this->configuration->id),
-        );
+        )->get();
     }
 }

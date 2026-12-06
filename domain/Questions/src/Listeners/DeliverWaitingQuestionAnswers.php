@@ -26,7 +26,7 @@ final readonly class DeliverWaitingQuestionAnswers implements Listener
                 CommandEntry::EngineCleanup,
                 self::TRUSTED_ENTRY,
                 new DeliverWaitingQuestionAnswersCommand($event->agentId),
-            );
+            )->get();
         } while ($delivered === DeliverWaitingQuestionAnswersCommand::BATCH);
     }
 }

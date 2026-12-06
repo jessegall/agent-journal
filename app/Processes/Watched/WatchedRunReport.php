@@ -83,7 +83,7 @@ final class WatchedRunReport
                 $offset,
                 $chunk,
             ),
-        );
+        )->get();
     }
 
     public function heartbeat(): void

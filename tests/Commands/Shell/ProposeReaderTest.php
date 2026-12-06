@@ -53,7 +53,7 @@ final class ProposeReaderTest extends TestCase
             self::OPERATION,
             '/projects/acme',
             RequestPauseReason::UnknownCommand,
-        ));
+        ))->get();
         $this->journal->actAs('Test agent')->run(
             new ProposeShellRuleCommand($requestId, 'request-1', AcmeDeclarations::proposedVerify()),
         );
@@ -97,7 +97,7 @@ final class ProposeReaderTest extends TestCase
             $this->request->id,
             $declarationRevision,
             ReaderDefinition::from($definition),
-        ));
+        ))->get();
     }
 
     /**

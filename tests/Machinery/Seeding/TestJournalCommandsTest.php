@@ -40,8 +40,8 @@ final class TestJournalCommandsTest extends TestCase
         $this->journal->owner();
         $command = new SetStringSettingCommand(new SettingReference(SettingRegistry::CORE, 'display_name'), 'Renamed', 0);
 
-        $first = $this->journal->run($command, 'key-1');
-        $again = $this->journal->run($command, 'key-1');
+        $first = $this->journal->run($command, 'key-1')->get();
+        $again = $this->journal->run($command, 'key-1')->get();
 
         $this->journal->assertResult($first, $again);
         $this->assertSame(1, $this->journal->settingsRevision(SettingRegistry::CORE));

@@ -23,7 +23,7 @@ final readonly class AssignmentWriterInTransaction implements AssignmentWriter
 
     public function assign(RecordIdentity $record, AssigneeIdentity $recipient): AssignmentResult
     {
-        return $this->transaction->run(fn () => $this->writer->assign($record, $recipient));
+        return $this->transaction->run(fn () => $this->writer->assign($record, $recipient))->get();
     }
 
     public function reassign(
@@ -31,17 +31,17 @@ final readonly class AssignmentWriterInTransaction implements AssignmentWriter
         AssignmentReference $expected,
         AssigneeIdentity $recipient,
     ): AssignmentResult {
-        return $this->transaction->run(fn () => $this->writer->reassign($record, $expected, $recipient));
+        return $this->transaction->run(fn () => $this->writer->reassign($record, $expected, $recipient))->get();
     }
 
     public function unassign(RecordIdentity $record, AssignmentReference $expected): AssignmentResult
     {
-        return $this->transaction->run(fn () => $this->writer->unassign($record, $expected));
+        return $this->transaction->run(fn () => $this->writer->unassign($record, $expected))->get();
     }
 
     public function assignUnfinished(AssigneeIdentity $recipient, AssignmentGroup $records): AssignmentResult
     {
-        return $this->transaction->run(fn () => $this->writer->assignUnfinished($recipient, $records));
+        return $this->transaction->run(fn () => $this->writer->assignUnfinished($recipient, $records))->get();
     }
 
     public function reassignUnfinished(
@@ -49,11 +49,11 @@ final readonly class AssignmentWriterInTransaction implements AssignmentWriter
         AssigneeIdentity $recipient,
         AssignmentGroup $records,
     ): AssignmentResult {
-        return $this->transaction->run(fn () => $this->writer->reassignUnfinished($expectedRoot, $recipient, $records));
+        return $this->transaction->run(fn () => $this->writer->reassignUnfinished($expectedRoot, $recipient, $records))->get();
     }
 
     public function unassignUnfinished(AssignmentReference $expectedRoot, AssignmentGroup $records): AssignmentResult
     {
-        return $this->transaction->run(fn () => $this->writer->unassignUnfinished($expectedRoot, $records));
+        return $this->transaction->run(fn () => $this->writer->unassignUnfinished($expectedRoot, $records))->get();
     }
 }

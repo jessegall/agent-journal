@@ -61,7 +61,7 @@ final class DeliverWaitingQuestionAnswersTest extends TestCase
             CommandEntry::EngineCleanup,
             self::TRUSTED_ENTRY,
             new DeliverWaitingQuestionAnswersCommand($this->journal->agentCalled('Planner')->id),
-        );
+        )->get();
     }
 
     private function waitingNotice(string $text): QuestionAnswerNotice

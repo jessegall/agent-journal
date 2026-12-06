@@ -45,7 +45,7 @@ final class RequestSkillReadTest extends TestCase
     {
         $session = $this->journal->sessionOf('Writer');
 
-        $requested = $this->journal->asOwner(new RequestSkillReadCommand($session->id, [self::HANDED]));
+        $requested = $this->journal->asOwner(new RequestSkillReadCommand($session->id, [self::HANDED]))->get();
 
         $this->assertEquals(new RequestedSkillReads([self::HANDED]), $requested);
     }

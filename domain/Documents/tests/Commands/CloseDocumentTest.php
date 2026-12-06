@@ -97,12 +97,12 @@ final class CloseDocumentTest extends TestCase
 
     public function test_two_saves_close_into_exactly_one_next_revision(): void
     {
-        $draft = $this->bus()->run(new OpenDocumentCommand('1'));
+        $draft = $this->bus()->run(new OpenDocumentCommand('1'))->get();
 
-        $draft = $this->bus()->run(new EditDocumentCommand($draft->target(), '3', self::RISKS_TEXT));
+        $draft = $this->bus()->run(new EditDocumentCommand($draft->target(), '3', self::RISKS_TEXT))->get();
 
-        $draft = $this->bus()->run(new ChangeDocumentDetailsCommand($draft->target(), 'Design', 'What we build next'));
-        $closed = $this->bus()->run(new CloseDocumentCommand($draft->target()));
+        $draft = $this->bus()->run(new ChangeDocumentDetailsCommand($draft->target(), 'Design', 'What we build next'))->get();
+        $closed = $this->bus()->run(new CloseDocumentCommand($draft->target()))->get();
 
         $this->assertSame(3, $draft->version);
 
@@ -121,11 +121,11 @@ final class CloseDocumentTest extends TestCase
 
     public function test_an_unchanged_draft_adds_no_revision_and_a_repeated_close_returns_the_first_outcome(): void
     {
-        $draft = $this->bus()->run(new OpenDocumentCommand('1'));
-        $draft = $this->bus()->run(new ReplaceDocumentTextCommand($draft->target(), 'One.', 'Two.'));
-        $draft = $this->bus()->run(new ReplaceDocumentTextCommand($draft->target(), 'Two.', 'One.'));
-        $first = $this->bus()->run(new CloseDocumentCommand($draft->target()));
-        $repeated = $this->bus()->run(new CloseDocumentCommand($draft->target()));
+        $draft = $this->bus()->run(new OpenDocumentCommand('1'))->get();
+        $draft = $this->bus()->run(new ReplaceDocumentTextCommand($draft->target(), 'One.', 'Two.'))->get();
+        $draft = $this->bus()->run(new ReplaceDocumentTextCommand($draft->target(), 'Two.', 'One.'))->get();
+        $first = $this->bus()->run(new CloseDocumentCommand($draft->target()))->get();
+        $repeated = $this->bus()->run(new CloseDocumentCommand($draft->target()))->get();
 
         $this->assertSame([1, false], [$first->revisionNumber, $first->isPublished]);
 
@@ -170,8 +170,8 @@ final class CloseDocumentTest extends TestCase
             TestProjects::local()->id,
         ));
 
-        $draft = $this->bus()->run(new OpenDocumentCommand('1'));
-        $draft = $this->bus()->run(new ReplaceDocumentTextCommand($draft->target(), 'Ship it.', 'Ship it soon.'));
+        $draft = $this->bus()->run(new OpenDocumentCommand('1'))->get();
+        $draft = $this->bus()->run(new ReplaceDocumentTextCommand($draft->target(), 'Ship it.', 'Ship it soon.'))->get();
         $this->bus()->run(new CloseDocumentCommand($draft->target()));
 
         $this->assertSame([
@@ -218,7 +218,7 @@ final class CloseDocumentTest extends TestCase
             TestProjects::local()->id,
         ));
 
-        $draft = $this->bus()->run(new OpenDocumentCommand('1'));
+        $draft = $this->bus()->run(new OpenDocumentCommand('1'))->get();
         $this->facts = [];
 
         $this->bus()->run(new CloseDocumentCommand($draft->target()));
@@ -236,7 +236,7 @@ final class CloseDocumentTest extends TestCase
         $this->bus()->run(new CreateDocumentCommand('Notes', 'What we saw', "Text\n", TestProjects::local()->id));
         $this->journal->owner();
         $designer = $this->startedWriter('Designer');
-        $draft = $this->bus()->run(new OpenDocumentCommand('1'));
+        $draft = $this->bus()->run(new OpenDocumentCommand('1'))->get();
         $this->bus()->run(new ReplaceDocumentTextCommand($draft->target(), 'Ship it.', 'Shipped.'));
         $recorder = $this->startedWriter('Recorder');
         $this->bus()->run(new OpenDocumentCommand('2'));

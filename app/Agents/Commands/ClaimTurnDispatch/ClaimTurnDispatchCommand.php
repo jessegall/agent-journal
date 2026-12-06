@@ -12,7 +12,7 @@ use App\Bus\Enums\CommandEntry;
 /**
  * The dispatcher takes the turn due longest under a new claim; none is due when it answers nothing.
  *
- * @extends AgentCommand<TurnDispatchClaim|null>
+ * @extends AgentCommand<TurnDispatchClaim>
  */
 #[CommandEntryAttribute(CommandEntry::DriverWorker)]
 final readonly class ClaimTurnDispatchCommand extends AgentCommand {}

@@ -69,7 +69,7 @@ final class AssignRecordForCleanupTest extends TestCase
             $record,
             $holder,
         ): void {
-            $result = $bus->run(new AssignRecordForCleanupCommand($record, $holder));
+            $result = $bus->run(new AssignRecordForCleanupCommand($record, $holder))->get();
             $assignment = $result->outcomes[0]->current;
             $this->assertNotNull($assignment);
             $this->assertTrue($assignment->holder()->isSameAs($holder));

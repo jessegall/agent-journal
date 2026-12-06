@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Bus\Dtos;
 
 use App\States\Engine\Enums\CommandOriginStatus;
+use PhpOption\Option;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -12,5 +13,8 @@ use Spatie\LaravelData\Dto;
  */
 final class GuardedReply extends Dto
 {
-    public function __construct(public readonly CommandOriginStatus $status, public readonly mixed $value) {}
+    /**
+     * @param  Option<mixed>  $value  the command's result, None when it returns nothing or did not run
+     */
+    public function __construct(public readonly CommandOriginStatus $status, public readonly Option $value) {}
 }

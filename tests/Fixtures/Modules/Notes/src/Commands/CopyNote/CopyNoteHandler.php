@@ -14,6 +14,6 @@ final class CopyNoteHandler implements CommandHandler
 
     public function handle(CopyNoteCommand $command): int
     {
-        return $this->bus->run(new WriteNoteCommand($command->text));
+        return $this->bus->run(new WriteNoteCommand($command->text))->get();
     }
 }

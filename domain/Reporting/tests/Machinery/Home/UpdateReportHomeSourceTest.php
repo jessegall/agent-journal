@@ -38,7 +38,7 @@ final class UpdateReportHomeSourceTest extends TestCase
 
         $until = CarbonImmutable::parse('2026-12-05 12:00');
         $this->journal->owner()->createAgent('Reporter', 'reporter');
-        $this->runs = $this->journal->fixtures(ReporterFixtures::class)->run('Reporter', $until->subHours(4), $until);
+        $this->runs = $this->journal->fixtures(ReporterFixtures::class)->run('Reporter', $until->subHours(4), $until)->get();
     }
 
     public function test_the_newest_filed_report_needs_the_owner_and_opens_in_a_side_panel(): void
@@ -71,7 +71,7 @@ final class UpdateReportHomeSourceTest extends TestCase
     private function fileReport(): CreatedRecord
     {
         $command = new CreateReportCommand(self::REPORT_TITLE, 'What changed', "Text\n", TestProjects::local()->id);
-        $report = $this->journal->asOwner($command);
+        $report = $this->journal->asOwner($command)->get();
         $this->runs->filed('Reporter', $report->id);
 
         return $report;

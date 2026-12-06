@@ -14,6 +14,8 @@ use App\Support\Time\Contracts\Sleeper;
 use App\Support\WorkerHeartbeat;
 use Illuminate\Contracts\Process\InvokedProcess;
 use Illuminate\Process\Factory;
+use PhpOption\None;
+use PhpOption\Option;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -86,11 +88,13 @@ final class TurnDispatcher
             return false;
         }
 
-        $claim = $this->claimNextDue();
+        $claimed = $this->claimNextDue();
 
-        if ($claim === null) {
+        if ($claimed->isEmpty()) {
             return false;
         }
+
+        $claim = $claimed->get();
 
         $command = [
             PHP_BINARY,
@@ -110,7 +114,10 @@ final class TurnDispatcher
         return true;
     }
 
-    private function claimNextDue(): TurnDispatchClaim|null
+    /**
+     * @return Option<TurnDispatchClaim>
+     */
+    private function claimNextDue(): Option
     {
         try {
             return $this->commands->runAsJournal(
@@ -121,7 +128,7 @@ final class TurnDispatcher
         } catch (Throwable $failure) {
             report($failure);
 
-            return null;
+            return None::create();
         }
     }
 

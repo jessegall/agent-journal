@@ -14,6 +14,6 @@ final class CopyLimitNoteHandler implements CommandHandler
 
     public function handle(CopyLimitNoteCommand $command): int
     {
-        return $this->bus->run(new LimitNoteCommand($command->text));
+        return $this->bus->run(new LimitNoteCommand($command->text))->get();
     }
 }

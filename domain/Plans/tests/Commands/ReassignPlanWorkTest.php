@@ -99,6 +99,6 @@ final class ReassignPlanWorkTest extends TestCase
     {
         $this->app->make(RequestKey::class)->set((string) Str::ulid());
 
-        return $this->app->make(CommandBus::class)->run(new AssignPlanWorkCommand($root, $recipient));
+        return $this->app->make(CommandBus::class)->run(new AssignPlanWorkCommand($root, $recipient))->get();
     }
 }

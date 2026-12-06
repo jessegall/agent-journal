@@ -80,7 +80,7 @@ final class ReconcileLostRunsTest extends TestCase
         $this->run->recordHeartbeat();
         $this->travel(RunReconciler::REPLAY_WINDOW_SECONDS + 1)->seconds();
 
-        $lost = $this->journal->asSystem(new ReconcileLostRunsCommand());
+        $lost = $this->journal->asSystem(new ReconcileLostRunsCommand())->get();
 
         $this->assertSame([1, LifecycleStatus::Lost], [$lost, $this->run->refresh()->lifecycle]);
     }

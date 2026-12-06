@@ -31,7 +31,7 @@ final class ConnectGithubAccountTest extends TestCase
     {
         $credential = $this->integrations->sealed('Owner', 'octo-owner', '4242424');
 
-        $accountId = $this->journal->run(new ConnectGithubAccountCommand($credential));
+        $accountId = $this->journal->run(new ConnectGithubAccountCommand($credential))->get();
 
         $account = $this->integrations->githubAccountOf('Owner');
         $this->assertSame($accountId, $account->id);

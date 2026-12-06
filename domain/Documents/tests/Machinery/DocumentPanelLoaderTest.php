@@ -34,7 +34,7 @@ final class DocumentPanelLoaderTest extends TestCase
 
         $this->created = $this->journal->asOwner(
             new CreateDocumentCommand('Design', 'What we build', "# Design\n\nThe plan.", TestProjects::local()->id),
-        );
+        )->get();
     }
 
     public function test_a_document_reads_alike_by_its_number_and_by_its_id(): void

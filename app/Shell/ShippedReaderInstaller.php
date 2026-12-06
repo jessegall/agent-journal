@@ -51,7 +51,7 @@ final readonly class ShippedReaderInstaller
                 continue;
             }
 
-            if ($this->commands->run(new InstallShippedReaderCommand($reader, $folder))) {
+            if ($this->commands->run(new InstallShippedReaderCommand($reader, $folder))->get()) {
                 $done[] = $reader->tool;
             }
         }

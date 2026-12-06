@@ -218,7 +218,7 @@ final class FolderReportScriptTest extends TestCase
         File::put($profile, $previousProfile);
 
         $terminal = $this->terminalAfter(function (string $attempt) use ($folder): void {
-            $linked = $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attempt));
+            $linked = $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attempt))->get();
             $this->assertSame($folder->project_id, $linked);
         });
 
@@ -468,7 +468,7 @@ final class FolderReportScriptTest extends TestCase
     private function terminalWithWaitingMessage(string $body): array
     {
         [$headers, $agent, $inbox] = $this->terminalForWake(0);
-        $message = $this->journal->asOwner(new SendMessageCommand($inbox, $body));
+        $message = $this->journal->asOwner(new SendMessageCommand($inbox, $body))->get();
 
         return [$headers, $agent, $message];
     }
@@ -692,7 +692,7 @@ final class FolderReportScriptTest extends TestCase
         $codes = $this->app->make(OneTimeCode::class);
         $code = $codes->make();
         $digest = $codes->digestOf($code);
-        $attempt = $this->journal->asOwner(new IssueProjectExportAttemptCommand($digest, null));
+        $attempt = $this->journal->asOwner(new IssueProjectExportAttemptCommand($digest, null))->get();
         $script = $this->get(route('connections.projects.folder-script', ['code' => $code]))->assertOk();
         $headers = ['Authorization' => "Bearer {$code}"];
 

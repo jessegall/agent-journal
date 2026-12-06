@@ -44,7 +44,7 @@ final class StartSampleTest extends TestCase
             'acme verify',
             sys_get_temp_dir(),
             RequestPauseReason::UnknownCommand,
-        ));
+        ))->get();
         $this->journal->runAsStart(
             $this->start,
             new ProposeShellRuleCommand($this->requestId, 'request-1', AcmeDeclarations::proposedVerify()),

@@ -42,7 +42,7 @@ final class SkillRetireCommand extends Command
             $skill->id,
             (int) $this->option('expected-revision'),
             $requestId,
-        ));
+        ))->get();
 
         $retired = SkillResolver::oneById($skill->id)->resolve();
 

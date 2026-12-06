@@ -57,7 +57,7 @@ final class RequestPlanChangesTest extends TestCase
         $reviewId = $this->journal->run(
             new RequestPlanChangesCommand($this->plan->id, 1, $key, $decisionReason),
             $key,
-        );
+        )->get();
 
         $review = PlanReviewEdition::query()->findOrFail($reviewId);
 

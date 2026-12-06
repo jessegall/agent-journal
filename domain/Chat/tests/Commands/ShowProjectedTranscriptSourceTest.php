@@ -27,11 +27,11 @@ final class ShowProjectedTranscriptSourceTest extends TestCase
     {
         $this->journal->owner()->agent('Builder');
         $members = [$this->journal->actorCalled('Owner'), $this->journal->actorCalled('Builder')];
-        $chat = $this->journal->actAs('Owner')->run(new StartChatCommand($members));
+        $chat = $this->journal->actAs('Owner')->run(new StartChatCommand($members))->get();
         $run = $this->journal->actAs('Builder')->createProcessRun('Build', 'sleep 1');
 
         $recordId = $this->journal->actAs('Owner')
-            ->run(new ShowProjectedTranscriptSourceCommand($chat, RecordIdentity::of($run), ChatMessageType::Event));
+            ->run(new ShowProjectedTranscriptSourceCommand($chat, RecordIdentity::of($run), ChatMessageType::Event))->get();
 
         $record = ChatMessage::query()->whereKey($recordId)->sole();
         $this->assertSame($chat, $record->inbox_id);

@@ -73,7 +73,7 @@ final class ApplyTaskWaitsTest extends TestCase
             $this->version(),
             [$this->pair(3, 2)],
             [$this->pair(1, 0), $this->pair(2, 0)],
-        ));
+        ))->get();
 
         $this->assertSame([[$this->tasks[3]->id, $this->tasks[2]->id]], $this->waits());
 

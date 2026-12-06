@@ -41,7 +41,7 @@ final class ApplyProfileSettingsTest extends TestCase
             'preferredTier' => ModelTier::Exceptional,
             'preferredDriver' => ProfileDriverPreference::from(['driver' => null]),
         ]);
-        $version = $this->journal->asOwner(new SaveProfileSettingsDraftCommand($key, 0, $current->revision, $settings));
+        $version = $this->journal->asOwner(new SaveProfileSettingsDraftCommand($key, 0, $current->revision, $settings))->get();
 
         $this->journal->asOwner(new ApplyProfileSettingsCommand($key, $version, $current->revision));
 

@@ -31,7 +31,7 @@ final class WatchTurn implements ShouldQueueAfterCommit
             CommandEntry::DriverWorker,
             'turn watch',
             new WatchTurnCommand($this->turnId),
-        );
+        )->get();
 
         if ($isRunning) {
             $jobs->dispatch(new self($this->turnId)->delay(self::SECOND_INTERVAL));

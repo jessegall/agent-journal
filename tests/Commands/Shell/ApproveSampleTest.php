@@ -49,7 +49,7 @@ final class ApproveSampleTest extends TestCase
             'acme verify',
             sys_get_temp_dir(),
             RequestPauseReason::UnknownCommand,
-        ));
+        ))->get();
         $this->journal->runAsStart(
             $this->start,
             new ProposeShellRuleCommand($this->requestId, 'request-1', AcmeDeclarations::proposedVerify()),
@@ -76,7 +76,7 @@ final class ApproveSampleTest extends TestCase
             'acme verify --all',
             sys_get_temp_dir(),
             RequestPauseReason::UnknownCommand,
-        ));
+        ))->get();
         $rule = AcmeDeclarations::verify()->toArray();
         $rule['classes'] = ['classes' => []];
         $noEffects = AcmeDeclarations::proposed(ShellRule::from($rule));
@@ -87,7 +87,7 @@ final class ApproveSampleTest extends TestCase
         $digest = ShellRequest::query()->findOrFail($other)->source_digest;
 
         $this->assertThrows(
-            fn () => $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new ApproveSampleCommand($other, 1, $digest)),
+            fn () => $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new ApproveSampleCommand($other, 1, $digest))->get(),
             SampleRefused::class,
         );
     }

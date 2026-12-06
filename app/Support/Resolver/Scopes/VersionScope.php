@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver\Scopes;
 
-use App\Support\Resolver\Scopes\Contracts\ScopeSource;
-use App\Support\Resolver\Scopes\Contracts\SourcedScope;
-use App\Support\Resolver\Scopes\Subjects\VersionedSubject;
+use App\Support\Resolver\Contracts\ScopeSource;
+use App\Support\Resolver\Contracts\SourcedScope;
+use App\Support\Resolver\Contracts\VersionedSubject;
 
 /**
  * Keeps the records of the version its source gives, such as the version an event carries.

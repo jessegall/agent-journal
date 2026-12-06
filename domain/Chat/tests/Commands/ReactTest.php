@@ -41,7 +41,7 @@ final class ReactTest extends TestCase
 
     public function test_a_reaction_is_one_emoji_sent_as_a_reply_to_the_message(): void
     {
-        $replyId = $this->journal->run(new ReactCommand($this->message->id, '👍'));
+        $replyId = $this->journal->run(new ReactCommand($this->message->id, '👍'))->get();
 
         $reply = Message::query()->findOrFail($replyId);
 

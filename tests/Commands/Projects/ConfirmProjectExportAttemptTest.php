@@ -42,7 +42,7 @@ final class ConfirmProjectExportAttemptTest extends TestCase
         $folder = '/home/lee/My Shop';
         $attemptId = $this->reported($folder);
 
-        $export = $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attemptId));
+        $export = $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attemptId))->get();
 
         $this->assertSame('my-shop-2', $export);
         $waiting = array_map(
@@ -60,7 +60,7 @@ final class ConfirmProjectExportAttemptTest extends TestCase
     {
         $attemptId = $this->reported('/Users/lee/tunler', 'lees-mac');
 
-        $project = $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attemptId));
+        $project = $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attemptId))->get();
 
         $folder = HostMachineFolder::query()->acrossActors()->sole();
         $this->assertSame($folder->project_id, $project);
@@ -72,7 +72,7 @@ final class ConfirmProjectExportAttemptTest extends TestCase
 
     public function test_a_request_that_reported_nothing_is_refused(): void
     {
-        $attemptId = $this->journal->asOwner(new IssueProjectExportAttemptCommand('digest-1', null));
+        $attemptId = $this->journal->asOwner(new IssueProjectExportAttemptCommand('digest-1', null))->get();
 
         $this->expectExceptionObject(ProjectFolderRefused::attemptEnded());
 
@@ -105,7 +105,7 @@ final class ConfirmProjectExportAttemptTest extends TestCase
         string|null $hostMachineName = null,
         string|null $folderKeyDigest = null,
     ): string {
-        $attemptId = $this->journal->asOwner(new IssueProjectExportAttemptCommand('digest-1', null));
+        $attemptId = $this->journal->asOwner(new IssueProjectExportAttemptCommand('digest-1', null))->get();
         $report = new RecordProjectExportPathCommand('digest-1', $path, $hostMachineName, $folderKeyDigest);
         $this->journal->runAsJournal(CommandEntry::FolderReport, 'folder report', $report);
 

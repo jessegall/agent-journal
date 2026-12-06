@@ -37,16 +37,16 @@ final class ProjectChatMarkTest extends TestCase
     public function test_a_new_mark_shows_once_as_an_event_line_and_a_replay_changes_nothing(): void
     {
         $this->journal->owner()->agent('Builder');
-        $chat = $this->journal->run(new StartChatCommand([$this->journal->actorCalled('Owner'), $this->journal->actorCalled('Builder')]));
+        $chat = $this->journal->run(new StartChatCommand([$this->journal->actorCalled('Owner'), $this->journal->actorCalled('Builder')]))->get();
         $change = $this->skillChange($chat, 'Builder');
 
-        $shown = $this->journal->run(new ProjectChatMarkCommand($change));
+        $shown = $this->journal->run(new ProjectChatMarkCommand($change))->get();
         $replayed = $this->journal->run(new ProjectChatMarkCommand($change));
 
         $mark = ActivityMark::query()->sole();
         $line = ChatMessage::query()->where('inbox_id', $chat)->where('source_id', $mark->id)->sole();
         $this->assertEquals(RecordIdentity::of($mark), $shown);
-        $this->assertNull($replayed);
+        $this->assertTrue($replayed->isEmpty());
         $this->assertSame(ChatMessageType::Event, $line->type);
         $this->assertSame($change->snapshot->line, $mark->line);
         $this->assertSame(Icon::Skills, $mark->shown->icon);
@@ -55,11 +55,11 @@ final class ProjectChatMarkTest extends TestCase
     public function test_a_recipient_no_longer_in_the_chat_is_shown_nothing(): void
     {
         $this->journal->owner()->agent('Builder')->agent('Outsider');
-        $chat = $this->journal->run(new StartChatCommand([$this->journal->actorCalled('Owner'), $this->journal->actorCalled('Builder')]));
+        $chat = $this->journal->run(new StartChatCommand([$this->journal->actorCalled('Owner'), $this->journal->actorCalled('Builder')]))->get();
 
         $shown = $this->journal->run(new ProjectChatMarkCommand($this->skillChange($chat, 'Outsider')));
 
-        $this->assertNull($shown);
+        $this->assertTrue($shown->isEmpty());
         $this->assertSame(0, ActivityMark::query()->count());
     }
 

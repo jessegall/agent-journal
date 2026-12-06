@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Commands\RetryProcessRun;
 
 use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
 use App\Processes\Data\ProcessRefusalData;
@@ -36,12 +37,12 @@ final readonly class RetryProcessRunHandler implements CommandHandler
         $lost = $this->processRunResolver->forAnyoneWithId($command->runId)->one()->resolve();
         $this->assertCanRetry($command, $lost);
 
-        $result = yield new RecordProcessRunCommand(
+        $result = (yield from Child::run(new RecordProcessRunCommand(
             $command->line,
             $lost->dialect,
             $lost->working_folder,
             $command->requestKey,
-        );
+        )))->get();
 
         $outcome = $result->outcome;
 

@@ -39,7 +39,7 @@ final class ReadNumberedOutputTest extends TestCase
         $bus->run(new RecordRunChunkCommand($run->id, 2, 1, 'cat', OutputStream::Stdout, 0, base64_encode("second\n")));
         $number = ProcessOutputResolver::forRun($run->id)->optional()->resolve()->getOrElse(null)?->number;
 
-        $read = $bus->run(new ReadNumberedOutputCommand((int) $number, OutputStream::Stdout, 5));
+        $read = $bus->run(new ReadNumberedOutputCommand((int) $number, OutputStream::Stdout, 5))->get();
 
         $this->assertSame([$run->id, 'second', 2], [$read->run, $read->tail->text, count($read->segments)]);
     }
@@ -52,7 +52,7 @@ final class ReadNumberedOutputTest extends TestCase
             ->processRunCalled('Build');
         $number = (int) ProcessOutputResolver::forRun($run->id)->optional()->resolve()->getOrElse(null)?->number;
 
-        $read = $this->app->make(CommandBus::class)->run(new ReadNumberedOutputCommand($number, OutputStream::Stdout, 5));
+        $read = $this->app->make(CommandBus::class)->run(new ReadNumberedOutputCommand($number, OutputStream::Stdout, 5))->get();
 
         $this->assertEquals([[], OutputTail::ofNoSegment(OutputStream::Stdout)], [$read->segments, $read->tail]);
     }

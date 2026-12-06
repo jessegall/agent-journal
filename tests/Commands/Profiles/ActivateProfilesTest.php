@@ -36,7 +36,7 @@ final class ActivateProfilesTest extends TestCase
     public function test_a_new_profile_in_the_proposal_gets_its_first_revision(): void
     {
         $proposal = $this->proposal(['can_dispatch_subagents' => false]);
-        $activation = $this->journal->asOwner(new ActivateProfilesCommand($proposal));
+        $activation = $this->journal->asOwner(new ActivateProfilesCommand($proposal))->get();
 
         $scribe = ProfileResolver::byKey(ProfileKey::fromString('scribe'))->one()->resolve();
         $this->assertNotSame('', $activation->configurationDigest);

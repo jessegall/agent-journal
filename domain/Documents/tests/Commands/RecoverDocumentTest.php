@@ -67,7 +67,7 @@ final class RecoverDocumentTest extends TestCase
     public function test_a_blank_recovery_reason_is_refused_and_the_draft_stays_held(): void
     {
         $this->journal->actAsAgentIds(TestIds::of(9), TestIds::of(90));
-        $draft = $this->bus()->run(new OpenDocumentCommand('1'));
+        $draft = $this->bus()->run(new OpenDocumentCommand('1'))->get();
         $this->journal->actAsUserId(TestIds::of(1));
 
         $this->assertThrows(
@@ -84,8 +84,8 @@ final class RecoverDocumentTest extends TestCase
     {
         $reason = 'Agent gone.';
         $this->journal->actAsAgentIds(TestIds::of(9), TestIds::of(90));
-        $draft = $this->bus()->run(new OpenDocumentCommand('1'));
-        $draft = $this->bus()->run(new ReplaceDocumentTextCommand($draft->target(), 'Ship it.', self::SHIPPED_SOON));
+        $draft = $this->bus()->run(new OpenDocumentCommand('1'))->get();
+        $draft = $this->bus()->run(new ReplaceDocumentTextCommand($draft->target(), 'Ship it.', self::SHIPPED_SOON))->get();
 
         $this->journal->actAsUserId(TestIds::of(1));
         $editing = $this->documents()->inspect(1)->editing;
@@ -100,7 +100,7 @@ final class RecoverDocumentTest extends TestCase
             $this->assertSame(1, $documentDraft);
         }
 
-        $result = $this->bus()->run(new RecoverDocumentCommand($draft->target(), '  Agent gone.  '));
+        $result = $this->bus()->run(new RecoverDocumentCommand($draft->target(), '  Agent gone.  '))->get();
         $close = DocumentClose::query()->sole();
 
         $this->assertSame([2, true], [$result->revisionNumber, $result->isPublished]);
@@ -112,7 +112,7 @@ final class RecoverDocumentTest extends TestCase
             [$close->cause, $close->closer_id, $close->reason],
         );
 
-        $this->assertSame(1, $this->bus()->run(new OpenDocumentCommand('1'))->version);
+        $this->assertSame(1, $this->bus()->run(new OpenDocumentCommand('1'))->get()->version);
     }
 
     public function test_an_agent_cannot_recover_a_draft(): void

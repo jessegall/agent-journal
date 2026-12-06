@@ -23,7 +23,7 @@ final readonly class AssignRecordController
         CommandBus $commands,
         AssigneeRepository $assignees,
     ): JsonResponse {
-        $assignmentChange = $commands->run(new AssignRecordCommand($request->record(), $request->recipient()));
+        $assignmentChange = $commands->run(new AssignRecordCommand($request->record(), $request->recipient()))->get();
 
         return new JsonResponse(
             AssignmentResultData::withHolders($assignmentChange, $assignees),

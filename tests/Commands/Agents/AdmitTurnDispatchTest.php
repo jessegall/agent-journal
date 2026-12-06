@@ -74,7 +74,7 @@ final class AdmitTurnDispatchTest extends TestCase
             CommandEntry::DriverWorker,
             'turn dispatch claim',
             new ClaimTurnDispatchCommand(),
-        );
+        )->get();
 
         return $claim ?? $this->fail('Nothing was due.');
     }
@@ -85,6 +85,6 @@ final class AdmitTurnDispatchTest extends TestCase
             CommandEntry::DriverWorker,
             'turn preparation',
             new AdmitTurnDispatchCommand($claim->id, $claim->claim),
-        );
+        )->get();
     }
 }

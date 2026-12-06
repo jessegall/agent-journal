@@ -17,6 +17,7 @@ use App\Support\AssignmentResult;
 use App\Support\Data\RecordIdentity;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\ObjectType;
+use PhpOption\Option;
 
 /**
  * Summarizes a plan or phase cascade and links to its complete receipted outcomes.
@@ -63,10 +64,12 @@ abstract class PlanCascadeTool extends JournalWriteTool
     }
 
     /**
-     * @param  AssignmentResult  $assignmentResult
+     * @param  Option<AssignmentResult>  $replied
      */
-    final protected function present(mixed $assignmentResult): ToolResult
+    final protected function present(Option $replied): ToolResult
     {
+        $assignmentResult = $replied->get();
+
         return ToolResult::succeeded([
             'changed' => $assignmentResult->count(AssignmentOutcomeType::Changed),
             'unchanged' => $assignmentResult->count(AssignmentOutcomeType::Unchanged),

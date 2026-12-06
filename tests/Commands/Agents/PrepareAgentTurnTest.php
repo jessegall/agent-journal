@@ -41,6 +41,6 @@ final class PrepareAgentTurnTest extends TestCase
             CommandEntry::DriverWorker,
             'turn preparation',
             new PrepareAgentTurnCommand($request),
-        );
+        )->get();
     }
 }

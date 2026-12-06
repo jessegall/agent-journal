@@ -14,6 +14,6 @@ final class EngineCopyNoteHandler implements CommandHandler
 
     public function handle(EngineCopyNoteCommand $command): int
     {
-        return $this->bus->run(new WriteNoteCommand($command->text));
+        return $this->bus->run(new WriteNoteCommand($command->text))->get();
     }
 }

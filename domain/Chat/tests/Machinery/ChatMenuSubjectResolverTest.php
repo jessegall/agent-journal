@@ -35,7 +35,7 @@ final class ChatMenuSubjectResolverTest extends TestCase
         $this->journal->owner()->agent('Planner');
         $chat = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Planner')
             ->pairChatOf('Owner', 'Planner');
-        $messageId = $this->journal->runAs('Owner', new SendMessageCommand($chat->id, 'Run the checks.'));
+        $messageId = $this->journal->runAs('Owner', new SendMessageCommand($chat->id, 'Run the checks.'))->get();
         $this->journal->actAs('Owner');
 
         $reply = $this->read((string) $messageId);

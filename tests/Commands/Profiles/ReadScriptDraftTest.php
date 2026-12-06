@@ -20,7 +20,7 @@ final class ReadScriptDraftTest extends TestCase
     public function test_a_profile_without_a_draft_starts_at_both_zero_versions(): void
     {
         $this->journal->owner()->installProfiles();
-        $draft = $this->journal->run(new ReadScriptDraftCommand(ProfileKey::fromString('agent')));
+        $draft = $this->journal->run(new ReadScriptDraftCommand(ProfileKey::fromString('agent')))->get();
 
         $this->assertSame([0, 0, ''], [$draft->revision, $draft->workingVersion, $draft->source]);
     }

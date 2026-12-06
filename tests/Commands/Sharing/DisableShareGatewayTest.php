@@ -130,7 +130,7 @@ final class DisableShareGatewayTest extends SharingTestCase
 
         $this->assertSame(
             2,
-            $this->journal->asSystem(new ClaimGatewayOperationCommand(self::RUN))?->operation->endpointVersion,
+            $this->journal->asSystem(new ClaimGatewayOperationCommand(self::RUN))->get()?->operation->endpointVersion,
         );
     }
 
@@ -155,7 +155,7 @@ final class DisableShareGatewayTest extends SharingTestCase
 
     private function preview(): SavedSharePreview
     {
-        return $this->asOwner(new SaveSharePreviewCommand($this->root, []));
+        return $this->asOwner(new SaveSharePreviewCommand($this->root, []))->get();
     }
 
     /**
@@ -171,7 +171,7 @@ final class DisableShareGatewayTest extends SharingTestCase
         $requestKey = $this->app->make(RequestKey::class);
         $requestKey->set($key ?? (string) Str::ulid());
 
-        return $this->app->make(CommandBus::class)->run($command);
+        return $this->app->make(CommandBus::class)->run($command)->get();
     }
 
     /**

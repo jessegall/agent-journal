@@ -55,8 +55,8 @@ final class ProcessMarkTest extends TestCase
         $this->journal->owner()->agent('Builder')->agent('Planner');
         $owner = $this->journal->actorCalled('Owner');
         $builder = $this->journal->actorCalled('Builder');
-        $chat = $this->journal->actAs('Owner')->run(new StartChatCommand([$owner, $builder]));
-        $other = $this->journal->actAs('Owner')->run(new StartChatCommand([$owner, $builder, $this->journal->actorCalled('Planner')]));
+        $chat = $this->journal->actAs('Owner')->run(new StartChatCommand([$owner, $builder]))->get();
+        $other = $this->journal->actAs('Owner')->run(new StartChatCommand([$owner, $builder, $this->journal->actorCalled('Planner')]))->get();
         $this->journal->actAs('Owner')->run(new SendMessageCommand($chat, 'Build the viewer.'));
         $reading = $this->app->make(StateBuilder::class)->make(new InboxReading($chat, $builder->actorId()));
         $this->journal->pushState('Builder', $reading);
@@ -85,14 +85,14 @@ final class ProcessMarkTest extends TestCase
         $this->journal->owner()->agent('Builder')->holdSupervisorStarts();
         $owner = $this->journal->actorCalled('Owner');
         $builder = $this->journal->actorCalled('Builder');
-        $chat = $this->journal->actAs('Owner')->run(new StartChatCommand([$owner, $builder]));
+        $chat = $this->journal->actAs('Owner')->run(new StartChatCommand([$owner, $builder]))->get();
         $this->journal->actAs('Owner')->run(new SendMessageCommand($chat, 'Start the server.'));
         $reading = $this->app->make(StateBuilder::class)->make(new InboxReading($chat, $builder->actorId()));
         $this->journal->pushState('Builder', $reading);
         $this->journal->sessionOf('Builder')->runIn('container-1');
 
         $start = new StartProcessCommand('sleep 60', 'start the server', ShellCommandGroup::Tool);
-        $number = $this->journal->runAs('Builder', $start)->output;
+        $number = $this->journal->runAs('Builder', $start)->get()->output;
         $run = $this->journal->assertSupervisorStarted($number)->runOfOutput($number);
         $starting = ActivityMark::query()->sole()->shown;
         $this->spawnRun($run);

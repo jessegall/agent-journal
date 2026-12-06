@@ -55,7 +55,7 @@ final readonly class FixtureInboxes
             CommandEntry::Application,
             self::TRUSTED_ENTRY,
             new OpenInboxCommand([$first, $second], 'Shared'),
-        );
+        )->get();
 
         return Inbox::query()->findOrFail($inboxId);
     }

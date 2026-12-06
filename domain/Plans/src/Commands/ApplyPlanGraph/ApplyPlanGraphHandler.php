@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Commands\ApplyPlanGraph;
 
 use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Child;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Dtos\PlanGraphUndo;
@@ -57,7 +58,7 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
         $added = $this->editor->pairsOnlyIn($suggestion->edges, $now);
         $removed = $this->editor->pairsOnlyIn($now, $suggestion->edges);
 
-        $version = yield new ApplyTaskWaitsCommand($ids, $suggestion->baseVersion, $added, $removed);
+        $version = (yield from Child::run(new ApplyTaskWaitsCommand($ids, $suggestion->baseVersion, $added, $removed)))->get();
 
         $this->changes->keepUndo($plan->id, $actorId, new PlanGraphUndo($version, $removed, $added));
 

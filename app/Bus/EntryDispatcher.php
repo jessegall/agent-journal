@@ -9,6 +9,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\Support\CommandRegistry;
+use PhpOption\Option;
 
 /**
  * The dispatcher of one entry: it runs only that entry's commands, through the shared bus, and answers any other
@@ -27,11 +28,11 @@ final readonly class EntryDispatcher
      * @template TResult
      *
      * @param  Command<TResult>  $command
-     * @return TResult
+     * @return Option<TResult>
      *
      * @throws CommandNotRegistered
      */
-    public function run(Command $command): mixed
+    public function run(Command $command): Option
     {
         if (! $this->registry->has($command::class) || $this->registry->entryOf($command::class) !== $this->entry) {
             throw CommandNotRegistered::for($command::class);

@@ -13,6 +13,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+use PhpOption\Option;
 
 /**
  * shell_requests_propose_reader: a draft reader of a held command request's output, which the agent then proves on
@@ -50,8 +51,13 @@ final class ShellRequestProposeReaderTool extends JournalWriteTool
         );
     }
 
-    protected function present(mixed $reply): ToolResult
+    /**
+     * @param  Option<mixed>  $replied
+     */
+    protected function present(Option $replied): ToolResult
     {
+        $reply = $replied->get();
+
         return ToolResult::succeeded(['reader_revision' => $reply, 'state' => 'draft']);
     }
 }

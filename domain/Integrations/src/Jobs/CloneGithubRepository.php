@@ -162,7 +162,7 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
             CommandEntry::DriverWorker,
             'repository clone',
             new RecordGithubCloneProgressCommand($this->importId, $progress),
-        );
+        )->get();
     }
 
     private function settle(

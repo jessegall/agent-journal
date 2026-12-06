@@ -8,13 +8,19 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\Text\TextPreview;
 use App\Mcp\Tools\JournalWriteTool;
 use Domain\Documents\Support\Mcp\Concerns\PublicationArguments;
+use PhpOption\Option;
 
 abstract class DraftWriteTool extends JournalWriteTool
 {
     use PublicationArguments;
 
-    final protected function present(mixed $view): ToolResult
+    /**
+     * @param  Option<mixed>  $replied
+     */
+    final protected function present(Option $replied): ToolResult
     {
+        $view = $replied->get();
+
         return ToolResult::succeeded([
             'doc_id' => $view->documentNumber,
             'edit_id' => $view->token,

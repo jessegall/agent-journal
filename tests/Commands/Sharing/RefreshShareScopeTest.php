@@ -153,7 +153,7 @@ final class RefreshShareScopeTest extends SharingTestCase
 
         return $this->app->make(CommandBus::class)->run(
             new SaveSharePreviewCommand($root, $selectedIds, $this->configuration->id),
-        );
+        )->get();
     }
 
     /**
@@ -168,6 +168,6 @@ final class RefreshShareScopeTest extends SharingTestCase
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
         $this->app->make(RequestKey::class)->set($key);
 
-        return $this->app->make(CommandBus::class)->run($command($key));
+        return $this->app->make(CommandBus::class)->run($command($key))->get();
     }
 }

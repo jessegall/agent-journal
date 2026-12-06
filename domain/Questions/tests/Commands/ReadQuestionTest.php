@@ -46,14 +46,14 @@ final class ReadQuestionTest extends TestCase
     {
         $this->assertSame(
             $this->question->text,
-            $this->journal->run(new ReadQuestionCommand($this->question->id))->text,
+            $this->journal->run(new ReadQuestionCommand($this->question->id))->get()->text,
         );
 
         $this->journal->actAs('Planner');
 
         $this->assertSame(
             $this->question->text,
-            $this->journal->run(new ReadQuestionCommand($this->question->id))->text,
+            $this->journal->run(new ReadQuestionCommand($this->question->id))->get()->text,
         );
     }
 

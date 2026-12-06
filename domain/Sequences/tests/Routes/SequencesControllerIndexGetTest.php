@@ -29,7 +29,7 @@ final class SequencesControllerIndexGetTest extends GuardedRouteEntryTestCase
 
         $sequenceId = $journal->run(new DefineSequenceCommand('Release', [
             new SequenceStep(id: 'build', title: 'Build', runsWhen: 'held', doneWhen: 'green'),
-        ], TestProjects::localOwner()->key()));
+        ], TestProjects::localOwner()->key()))->get();
 
         $this->actingAs($journal->ownerUser())->get(route('sequences.index'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(SequencesPage::COMPONENT)

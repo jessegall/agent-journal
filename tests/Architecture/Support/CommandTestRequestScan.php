@@ -68,7 +68,7 @@ final readonly class CommandTestRequestScan implements FileScan
 
     public function key(): string
     {
-        return 'command-test-requests-1';
+        return 'command-test-requests-2';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -90,9 +90,12 @@ final readonly class CommandTestRequestScan implements FileScan
         return $call->getStartLine();
     }
 
+    /**
+     * A request call names its route, so a call with no argument, such as an Option's get(), sends none.
+     */
     private static function sendsRequest(Expr\MethodCall $call): bool
     {
-        if (! $call->name instanceof Identifier) {
+        if (! $call->name instanceof Identifier || $call->isFirstClassCallable() || $call->getArgs() === []) {
             return false;
         }
 

@@ -101,13 +101,13 @@ final class UnassignPlanWorkTest extends TestCase
     {
         $this->app->make(RequestKey::class)->set((string) Str::ulid());
 
-        return $this->app->make(CommandBus::class)->run(new AssignPlanWorkCommand($root, $recipient));
+        return $this->app->make(CommandBus::class)->run(new AssignPlanWorkCommand($root, $recipient))->get();
     }
 
     private function unassignWork(RecordIdentity $root, AssignmentReference $expectedRoot): AssignmentResult
     {
         $this->app->make(RequestKey::class)->set((string) Str::ulid());
 
-        return $this->app->make(CommandBus::class)->run(new UnassignPlanWorkCommand($root, $expectedRoot));
+        return $this->app->make(CommandBus::class)->run(new UnassignPlanWorkCommand($root, $expectedRoot))->get();
     }
 }

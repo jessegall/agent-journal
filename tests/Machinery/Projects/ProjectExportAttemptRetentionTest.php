@@ -23,9 +23,9 @@ final class ProjectExportAttemptRetentionTest extends TestCase
     public function test_an_expired_request_goes_and_a_live_one_stays(): void
     {
         $owner = $this->journal->owner();
-        $expiredId = $owner->asOwner(new IssueProjectExportAttemptCommand('digest-1', null));
+        $expiredId = $owner->asOwner(new IssueProjectExportAttemptCommand('digest-1', null))->get();
         $this->travel(ProjectExportAttempt::MINUTE_LIMIT + 1)->minutes();
-        $liveId = $owner->asOwner(new IssueProjectExportAttemptCommand('digest-2', null));
+        $liveId = $owner->asOwner(new IssueProjectExportAttemptCommand('digest-2', null))->get();
 
         $this->app->make(ProjectExportAttemptRetention::class)->prune(CarbonImmutable::now());
 

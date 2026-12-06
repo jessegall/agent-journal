@@ -30,7 +30,7 @@ final class SaveProfileSettingsDraftTest extends TestCase
 
         $command = new SaveProfileSettingsDraftCommand($key, 0, $active, $settings);
 
-        $this->assertSame(1, $this->journal->asOwner($command));
+        $this->assertSame(1, $this->journal->asOwner($command)->get());
         $this->assertSame(0, ProfileDraftResolver::forProfileOrNew($key)->resolve()->working_version);
         $stale = new SaveProfileSettingsDraftCommand(
             $key,

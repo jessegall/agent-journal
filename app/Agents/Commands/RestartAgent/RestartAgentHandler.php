@@ -15,7 +15,9 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 #[AtomicChildren('A restart of an idle session is applied with it.')]
 final readonly class RestartAgentHandler implements CommandHandler
@@ -32,23 +34,25 @@ final readonly class RestartAgentHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, ApplyAgentRestartCommand, mixed, string|null>
+     * @return Generator<int, ApplyAgentRestartCommand, mixed, Option<string>>
      */
     public function handle(RestartAgentCommand $command): Generator
     {
         $live = $this->lockedLiveSession($command->agentId);
 
         if ($live->isEmpty()) {
-            return null;
+            return None::create();
         }
 
         $open = $this->agentRestartResolver->openForAgent($command->agentId)->optional()->resolve();
 
         if ($open->isDefined()) {
-            return $this->widened($open->get(), $command);
+            return Some::create($this->widened($open->get(), $command));
         }
 
-        return yield from $this->restart($live->get(), $command);
+        $restartId = yield from $this->restart($live->get(), $command);
+
+        return Some::create($restartId);
     }
 
     private function widened(AgentRestart $open, RestartAgentCommand $command): string

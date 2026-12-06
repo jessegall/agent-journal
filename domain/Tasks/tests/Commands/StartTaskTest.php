@@ -38,6 +38,7 @@ use Domain\Tasks\Tests\Fixtures\TestTask;
 use Domain\Tasks\Tests\TestCase;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Support\Facades\Event;
+use PhpOption\Option;
 use RuntimeException;
 use Tests\Fixtures\Tasks\FailsInsideStart;
 use Tests\Support\Assertions\StateAssert;
@@ -101,8 +102,8 @@ final class StartTaskTest extends TestCase
     {
         $start = new StartTaskCommand($this->tasks->taskCalled('Owned work')->id);
 
-        $run = $this->journal->actAs('First')->run($start, self::START_KEY);
-        $retry = $this->journal->run($start, self::START_KEY);
+        $run = $this->journal->actAs('First')->run($start, self::START_KEY)->get();
+        $retry = $this->journal->run($start, self::START_KEY)->get();
 
         $this->assertSame([1, 1], [$run, $retry]);
 
@@ -174,7 +175,7 @@ final class StartTaskTest extends TestCase
         $this->runCommand(new StartTaskCommand($this->prerequisite->id));
         $this->runCommand(new FinishTaskCommand($this->prerequisite->id, 1, 'Done.'));
 
-        $this->assertSame(1, $this->runCommand(new StartTaskCommand($this->dependent->id)));
+        $this->assertSame(1, $this->runCommand(new StartTaskCommand($this->dependent->id))->get());
     }
 
     public function test_a_skipped_wait_makes_the_task_startable(): void
@@ -189,7 +190,7 @@ final class StartTaskTest extends TestCase
             new SkipTaskWaitCommand($this->dependent->id, $this->prerequisite->id, 'Done by hand.'),
         );
 
-        $this->assertSame(1, $this->runCommand(new StartTaskCommand($this->dependent->id)));
+        $this->assertSame(1, $this->runCommand(new StartTaskCommand($this->dependent->id))->get());
     }
 
     public function test_a_blocked_task_with_a_new_unmet_wait_cannot_restart_and_a_repeat_start_keeps_the_run(): void
@@ -198,8 +199,8 @@ final class StartTaskTest extends TestCase
         $this->dependent = $this->tasks()->createTask('Publish records');
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
 
-        $this->assertSame(1, $this->runCommand(new StartTaskCommand($this->dependent->id)));
-        $this->assertSame(1, $this->runCommand(new StartTaskCommand($this->dependent->id)));
+        $this->assertSame(1, $this->runCommand(new StartTaskCommand($this->dependent->id))->get());
+        $this->assertSame(1, $this->runCommand(new StartTaskCommand($this->dependent->id))->get());
 
         $this->runCommand(new BlockTaskCommand($this->dependent->id, 1, 'Waits for records.'));
         $this->runCommand(new AddTaskWaitCommand($this->dependent->id, $this->prerequisite->id));
@@ -288,7 +289,10 @@ final class StartTaskTest extends TestCase
         return $this->journal->fixtures(TaskFixtures::class);
     }
 
-    private function runCommand(object $command): mixed
+    /**
+     * @return Option<mixed>
+     */
+    private function runCommand(object $command): Option
     {
         return $this->journal->run($command);
     }

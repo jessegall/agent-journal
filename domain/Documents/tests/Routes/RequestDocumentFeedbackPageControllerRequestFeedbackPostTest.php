@@ -48,7 +48,7 @@ final class RequestDocumentFeedbackPageControllerRequestFeedbackPostTest extends
 
         $document = $journal->run(
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
-        );
+        )->get();
 
         $journal->idleAgent('Reviewer');
 

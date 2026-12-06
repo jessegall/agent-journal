@@ -48,7 +48,7 @@ final class HideLeftInboxNotificationsTest extends TestCase
                 $owner,
                 $this->journal->sharedInboxOf('Owner', 'Planner')->id,
             ),
-        );
+        )->get();
 
         $this->assertSame(1, $hidden);
         $notificationReceipt = NotificationReceipt::query()->whereNull('hidden_at')->count();

@@ -34,9 +34,9 @@ final class EditDocumentToolTest extends McpToolEntryTestCase
         $document = $journal->runAs(
             'Writer',
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
-        );
+        )->get();
 
-        $opened = $journal->runAs('Writer', new OpenDocumentCommand((string) $document->number));
+        $opened = $journal->runAs('Writer', new OpenDocumentCommand((string) $document->number))->get();
 
         return ToolCall::by($start)
             ->arguments([

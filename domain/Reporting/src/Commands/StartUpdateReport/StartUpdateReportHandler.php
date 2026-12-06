@@ -10,6 +10,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Data\AgentText;
 use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Child;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use Domain\Reporting\Commands\Support\ReportingCommandHandler;
@@ -33,13 +34,13 @@ final readonly class StartUpdateReportHandler extends ReportingCommandHandler
     public function handle(StartUpdateReportCommand $command): Generator
     {
         $window = $this->start->window();
-        $agentId = yield new StartAgentCommand($this->start->agent());
+        $agentId = (yield from Child::run(new StartAgentCommand($this->start->agent())))->get();
         $reporter = ActorReference::forAgent($agentId);
         $run = ReporterRun::create($reporter, $window->from, $window->until);
 
         $job = $this->jobFor($window);
 
-        $inboxId = yield new OpenInboxCommand([$this->actor->actor(), $reporter]);
+        $inboxId = (yield from Child::run(new OpenInboxCommand([$this->actor->actor(), $reporter])))->get();
 
         yield new SendMessageCommand($inboxId, $job);
 

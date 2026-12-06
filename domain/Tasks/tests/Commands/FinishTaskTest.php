@@ -64,7 +64,7 @@ final class FinishTaskTest extends TestCase
 
         $this->journal->owner()->agent('First')->agent('Second', 'read-only-subagent');
         $this->task = $this->tasks()->createTask('Owned work', 'Build it.');
-        $this->run = $this->journal->actAs('First')->run(new StartTaskCommand($this->task->id));
+        $this->run = $this->journal->actAs('First')->run(new StartTaskCommand($this->task->id))->get();
     }
 
     public function test_the_runner_finishes_with_its_note_and_works_on_it_no_more(): void

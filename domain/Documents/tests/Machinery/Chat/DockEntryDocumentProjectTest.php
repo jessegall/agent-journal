@@ -85,7 +85,7 @@ final class DockEntryDocumentProjectTest extends TestCase
 
     private function documentIn(string $projectId, string $title): CreatedRecord
     {
-        return $this->journal->asOwner(new CreateDocumentCommand($title, 'What it holds', "# {$title}\nText.", $projectId));
+        return $this->journal->asOwner(new CreateDocumentCommand($title, 'What it holds', "# {$title}\nText.", $projectId))->get();
     }
 
     private function dockOf(CreatedRecord $document): DockSourceCommand
@@ -104,7 +104,7 @@ final class DockEntryDocumentProjectTest extends TestCase
 
         return $this->app->make(RequestKey::class)->within(
             (string) Str::ulid(),
-            fn () => $this->app->make(CommandBus::class)->run($command),
+            fn () => $this->app->make(CommandBus::class)->run($command)->get(),
         );
     }
 }

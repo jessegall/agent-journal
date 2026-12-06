@@ -53,7 +53,7 @@ final class DispatchSubagentTest extends TestCase
 
     public function test_a_child_starts_under_its_parent_with_the_brief_in_their_shared_inbox(): void
     {
-        $dispatched = $this->journal->runAs('Lead', $this->dispatch());
+        $dispatched = $this->journal->runAs('Lead', $this->dispatch())->get();
         $lead = $this->journal->agentCalled('Lead');
         $child = AgentResolver::optionalById($dispatched->agentId)->resolve()->get();
 
@@ -88,7 +88,7 @@ final class DispatchSubagentTest extends TestCase
         $this->assertThrows(fn () => $this->journal->runAs('Scout', $this->dispatch()), CommandAdmissionRefused::class);
 
         $this->journal->asOwner(new SetAgentDispatchCommand($scout->id, DispatchSetting::Journal, true));
-        $dispatched = $this->journal->runAs('Scout', $this->dispatch());
+        $dispatched = $this->journal->runAs('Scout', $this->dispatch())->get();
 
         $this->assertSame($scout->id, AgentResolver::optionalById($dispatched->agentId)->resolve()->get()->parent_agent_id);
     }

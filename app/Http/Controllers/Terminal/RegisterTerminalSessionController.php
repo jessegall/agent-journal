@@ -29,7 +29,7 @@ final readonly class RegisterTerminalSessionController
             $request->effort(),
         );
 
-        $registered = $commands->runAsJournal(CommandEntry::TerminalLink, 'terminal registration', $registration);
+        $registered = $commands->runAsJournal(CommandEntry::TerminalLink, 'terminal registration', $registration)->get();
 
         return new JsonResponse($registered, 200, ['Cache-Control' => 'no-store']);
     }

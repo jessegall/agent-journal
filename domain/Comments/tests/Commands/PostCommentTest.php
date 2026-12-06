@@ -93,7 +93,7 @@ final class PostCommentTest extends TestCase
 
     public function test_a_comment_on_the_whole_record_keeps_its_body_and_author(): void
     {
-        $commentId = $this->journal->run(new PostCommentCommand($this->note, self::QUESTION, (string) Str::uuid()));
+        $commentId = $this->journal->run(new PostCommentCommand($this->note, self::QUESTION, (string) Str::uuid()))->get();
 
         $comment = Comment::query()->findOrFail($commentId);
         $this->assertSame(self::QUESTION, $comment->body);
@@ -104,8 +104,8 @@ final class PostCommentTest extends TestCase
     public function test_the_same_submission_is_one_comment_and_another_body_under_its_key_is_a_conflict(): void
     {
         $key = (string) Str::uuid();
-        $first = $this->journal->run(new PostCommentCommand($this->note, self::QUESTION, $key));
-        $again = $this->journal->run(new PostCommentCommand($this->note, self::QUESTION, $key));
+        $first = $this->journal->run(new PostCommentCommand($this->note, self::QUESTION, $key))->get();
+        $again = $this->journal->run(new PostCommentCommand($this->note, self::QUESTION, $key))->get();
 
         $this->assertSame($first, $again);
 
@@ -135,7 +135,7 @@ final class PostCommentTest extends TestCase
     {
         $commentId = $this->app->make(CommandBus::class)->run(
             new PostCommentCommand($this->target(), self::QUESTION, (string) Str::uuid()),
-        );
+        )->get();
 
         $items = $this->app->make(CommentRepository::class)->list($this->target(), new IdListPage())->comments;
         $location = $this->app->make(CommentRepository::class)->location($this->target(), $commentId);
@@ -152,7 +152,7 @@ final class PostCommentTest extends TestCase
         $ids = array_map(
             fn (int $index) => $this->app->make(CommandBus::class)->run(
                 new PostCommentCommand($this->target(), "Comment {$index}.", (string) Str::uuid()),
-            ),
+            )->get(),
             range(1, 3),
         );
 

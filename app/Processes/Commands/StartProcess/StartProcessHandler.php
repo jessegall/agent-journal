@@ -7,6 +7,7 @@ namespace App\Processes\Commands\StartProcess;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\RequestKey;
 use App\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
@@ -72,12 +73,12 @@ final readonly class StartProcessHandler implements CommandHandler
             yield new WriteShellCommandReaderCommand($program, $command->reader);
         }
 
-        $result = yield new RecordProcessRunCommand(
+        $result = (yield from Child::run(new RecordProcessRunCommand(
             $watched->line,
             ShellDialect::Bash,
             $command->folder ?? '.',
             $requestKey,
-        );
+        )))->get();
 
         return $this->presentStart($result, $session, $command, $watched);
     }

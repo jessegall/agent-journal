@@ -44,7 +44,7 @@ final class SharingPagesControllerSharePreviewGetTest extends GuardedRouteEntryT
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $document = $journal->owner()->installProfiles()->run(new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id));
+        $document = $journal->owner()->installProfiles()->run(new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id))->get();
 
         return RouteCall::as(Caller::User)
             ->parameters(['reference' => "doc {$document->number}"]);

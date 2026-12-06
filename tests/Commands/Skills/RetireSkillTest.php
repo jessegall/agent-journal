@@ -92,6 +92,6 @@ final class RetireSkillTest extends TestCase
         $this->app->forgetScopedInstances();
         $this->app->make(CurrentActorSetter::class)->set(TestActors::user($user), new OwnerAuthority('test'));
 
-        return $this->app->make(CommandBus::class)->run($command);
+        return $this->app->make(CommandBus::class)->run($command)->get();
     }
 }

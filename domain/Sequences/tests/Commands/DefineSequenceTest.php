@@ -31,7 +31,7 @@ final class DefineSequenceTest extends TestCase
 
         $sequenceId = $this->journal->run(
             new DefineSequenceCommand('Release', [self::step('tests')], TestProjects::localOwner()->key()),
-        );
+        )->get();
 
         $sequence = Sequence::query()->findOrFail($sequenceId);
 
@@ -50,7 +50,7 @@ final class DefineSequenceTest extends TestCase
         $this->journal->owner()->project('A')->project('B');
         $projectA = $this->journal->projectCalled('A');
 
-        $sequenceId = $this->journal->run(new DefineSequenceCommand('Release', [self::step('tests')], $projectA->id));
+        $sequenceId = $this->journal->run(new DefineSequenceCommand('Release', [self::step('tests')], $projectA->id))->get();
 
         $this->journal->selectProject('B');
         $sequence = Sequence::query()->whereKey($sequenceId)->exists();

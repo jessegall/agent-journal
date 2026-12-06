@@ -24,7 +24,7 @@ final class MarkAllNotificationsReadTest extends TestCase
 
         $finished = $this->journal->run(
             new MarkAllNotificationsReadCommand($this->journal->notificationCalled('Run 2')->sequence),
-        );
+        )->get();
 
         $this->journal->assertResult(true, $finished)
             ->assertNotificationRead('Run 1')

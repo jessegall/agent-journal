@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\RecoverDraft;
 
+use App\Bus\Child;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
@@ -43,9 +44,9 @@ final readonly class RecoverDraftHandler extends DocumentCommandHandler
             throw DraftHeld::byOther($open->get()->holderLabel);
         }
 
-        $opened = yield new OpenDocumentCommand($document->id, $command->expectedRevision);
+        $opened = (yield from Child::run(new OpenDocumentCommand($document->id, $command->expectedRevision)))->get();
         $target = new DraftTarget($document->id, $opened->token, $opened->version);
 
-        return yield new WriteDraftTextCommand($target, $draft->workingText);
+        return (yield from Child::run(new WriteDraftTextCommand($target, $draft->workingText)))->get();
     }
 }

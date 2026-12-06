@@ -25,7 +25,7 @@ final class LoadScriptTemplateControllerLoadTemplatePostTest extends TestCase
         $journal = $this->journal->owner()->installProfiles();
         $profile = ['profile' => 'agent'];
         $source = new ScriptSource('# Review the branch');
-        $saved = $journal->run(new SaveScriptTemplateCommand('Branch review', 'Ask for the diff.', $source));
+        $saved = $journal->run(new SaveScriptTemplateCommand('Branch review', 'Ask for the diff.', $source))->get();
         $journal->get('scripts.profile-script', $profile)
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->missing('templates')

@@ -54,7 +54,7 @@ final class DocumentFixtures
     ): self {
         $this->aliases->claim($name);
         $owner = TestProjects::ownerOf($this->journal->userOrAgentCalled($author))->key();
-        $created = $this->journal->runAs($author, new CreateDocumentCommand($title ?? $name, $abstract, $body, $owner));
+        $created = $this->journal->runAs($author, new CreateDocumentCommand($title ?? $name, $abstract, $body, $owner))->get();
         $this->aliases->rememberResult($name, $created->id, Document::class);
 
         return $this;
@@ -77,7 +77,7 @@ final class DocumentFixtures
     public function draft(string $name, string $editor, string $body): self
     {
         $number = (string) $this->documentCalled($name)->number;
-        $opened = $this->journal->runAs($editor, new OpenDocumentCommand($number));
+        $opened = $this->journal->runAs($editor, new OpenDocumentCommand($number))->get();
 
         $this->journal->runAs(
             $editor,

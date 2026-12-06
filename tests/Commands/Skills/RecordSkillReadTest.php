@@ -48,7 +48,7 @@ final class RecordSkillReadTest extends TestCase
 
         $isRecorded = $this->journal->asOwner(
             new RecordSkillReadCommand($session->id, self::HANDED, ReadEvidence::FullFileRead, null),
-        );
+        )->get();
 
         $this->assertTrue($isRecorded);
         $this->assertSame([self::HANDED], $this->readKeysOf($session->id));
@@ -60,7 +60,7 @@ final class RecordSkillReadTest extends TestCase
 
         $isRecorded = $this->journal->asOwner(
             new RecordSkillReadCommand($session->id, 'journal-plans', ReadEvidence::FullFileRead, null),
-        );
+        )->get();
 
         $this->assertFalse($isRecorded);
         $this->assertSame([], $this->readKeysOf($session->id));

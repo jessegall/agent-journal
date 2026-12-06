@@ -23,6 +23,7 @@ use Domain\Tasks\Support\TaskHolderService;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Domain\Tasks\Tests\TestCase;
 use Illuminate\Support\Str;
+use PhpOption\Option;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Seeding\StateStack;
@@ -75,7 +76,7 @@ final class ResumeTaskRunTest extends TestCase
         $holding->delete();
 
         $this->assertNull($this->holderOf($task));
-        $this->assertSame(1, $this->runAs($worker, new ResumeTaskRunCommand($run->id)));
+        $this->assertSame(1, $this->runAs($worker, new ResumeTaskRunCommand($run->id))->get());
         $holder = $this->holderOf($task);
         $agent = $worker->agent()->firstOrFail();
         $this->assertTrue($holder !== null && $holder->isSameAs(ActorReference::of($agent)));
@@ -97,7 +98,7 @@ final class ResumeTaskRunTest extends TestCase
         $held = new StateStack($this->app, $worker->target);
         $before = $held->onlyFrameOf($working)->record();
 
-        $this->assertSame(1, $this->runAs($worker, new ResumeTaskRunCommand($run->id)));
+        $this->assertSame(1, $this->runAs($worker, new ResumeTaskRunCommand($run->id))->get());
 
         $after = $held->onlyFrameOf($working)->record();
         $this->assertSame($before->id, $after->id);
@@ -118,7 +119,10 @@ final class ResumeTaskRunTest extends TestCase
         $this->assertThrows(fn () => $this->runAs($worker, new ResumeTaskRunCommand($first->id)), TaskRunStale::class);
     }
 
-    private function runAs(AgentSession $start, StartTaskCommand|ResumeTaskRunCommand|BlockTaskCommand $command): mixed
+    /**
+     * @return Option<mixed>
+     */
+    private function runAs(AgentSession $start, StartTaskCommand|ResumeTaskRunCommand|BlockTaskCommand $command): Option
     {
         $this->journal->actAsAgentIds($start->agent_id, $start->id);
         $this->app->make(RequestKey::class)->set((string) Str::ulid());

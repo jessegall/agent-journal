@@ -41,7 +41,7 @@ final class CreateDocumentTest extends TestCase
 
     public function test_a_document_starts_with_its_first_revision(): void
     {
-        $created = $this->bus()->run(new CreateDocumentCommand('Design', 'What we build', self::GOOD_TEXT, TestProjects::local()->id));
+        $created = $this->bus()->run(new CreateDocumentCommand('Design', 'What we build', self::GOOD_TEXT, TestProjects::local()->id))->get();
 
         $this->assertSame(self::GOOD_TEXT, $this->app->make(DocumentRepository::class)->show($created->number)->body);
     }

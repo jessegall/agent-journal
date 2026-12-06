@@ -29,7 +29,7 @@ final class IssueSetupCommandLineTest extends TestCase
     {
         $run = $this->runAtLocalCommand();
 
-        $attemptId = $this->journal->asOwner(new IssueSetupCommandLineCommand($run->id, 3, 'digest-1'));
+        $attemptId = $this->journal->asOwner(new IssueSetupCommandLineCommand($run->id, 3, 'digest-1'))->get();
 
         $run->refresh();
         $attempt = ProjectExportAttempt::query()->acrossActors()->findOrFail($attemptId);
@@ -40,9 +40,9 @@ final class IssueSetupCommandLineTest extends TestCase
     public function test_a_new_command_replaces_the_request_the_run_waited_on(): void
     {
         $run = $this->runAtLocalCommand();
-        $first = $this->journal->asOwner(new IssueSetupCommandLineCommand($run->id, 3, 'digest-1'));
+        $first = $this->journal->asOwner(new IssueSetupCommandLineCommand($run->id, 3, 'digest-1'))->get();
 
-        $second = $this->journal->asOwner(new IssueSetupCommandLineCommand($run->id, 4, 'digest-2'));
+        $second = $this->journal->asOwner(new IssueSetupCommandLineCommand($run->id, 4, 'digest-2'))->get();
 
         $this->assertSame($second, $run->refresh()->wait_id);
         $this->assertNotSame($first, $second);

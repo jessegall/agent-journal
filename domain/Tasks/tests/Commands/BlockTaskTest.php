@@ -52,7 +52,7 @@ final class BlockTaskTest extends TestCase
 
         $this->journal->owner()->agent('First');
         $this->task = $this->tasks()->createTask('Owned work', 'Build it.');
-        $this->run = $this->journal->actAs('First')->run(new StartTaskCommand($this->task->id));
+        $this->run = $this->journal->actAs('First')->run(new StartTaskCommand($this->task->id))->get();
     }
 
     public function test_a_blocked_task_keeps_the_reason_it_waits(): void

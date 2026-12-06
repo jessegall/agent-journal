@@ -6,6 +6,7 @@ namespace App\Shell\Commands\RecordShippedSample;
 
 use App\Agents\Dtos\EvidenceRange;
 use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Dtos\CapturedChunk;
 use App\Processes\Dtos\SegmentKey;
@@ -49,8 +50,8 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
         $reader = $command->reader;
         $sample = $command->sample;
         $request = $this->shellRequestResolver->oneById($command->requestId)->resolve();
-        $permit = yield new ApproveSampleCommand($request->id, 1, $request->source_digest);
-        $runId = yield new StartSampleCommand($request->id, $permit, "shipped-{$reader->tool}-{$sample->file}");
+        $permit = (yield from Child::run(new ApproveSampleCommand($request->id, 1, $request->source_digest)))->get();
+        $runId = (yield from Child::run(new StartSampleCommand($request->id, $permit, "shipped-{$reader->tool}-{$sample->file}")))->get();
 
         yield $this->recordOutput($runId, $command);
 

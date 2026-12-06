@@ -115,7 +115,7 @@ final class SaveShellRuleTest extends TestCase
 
         $save = new SaveShellRuleCommand($requestId, $proposed, $expectedActive, 'reviewed');
 
-        return $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed($save);
+        return $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed($save)->get();
     }
 
     private function proposalId(): string

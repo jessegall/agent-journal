@@ -79,7 +79,7 @@ final readonly class TurnStartService
     private function startDispatched(string $requestId, string $claim): void
     {
         $admit = new AdmitTurnDispatchCommand($requestId, $claim);
-        $isAdmitted = $this->commands->runAsJournal(CommandEntry::DriverWorker, 'turn preparation', $admit);
+        $isAdmitted = $this->commands->runAsJournal(CommandEntry::DriverWorker, 'turn preparation', $admit)->get();
 
         if ($isAdmitted) {
             $this->startReserved($requestId);
@@ -96,7 +96,7 @@ final readonly class TurnStartService
                 CommandEntry::DriverWorker,
                 self::CLAIM_ENTRY,
                 new ClaimTurnStartCommand($turnId),
-            );
+            )->get();
 
             if (! $isClaimed) {
                 return;

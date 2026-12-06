@@ -31,7 +31,7 @@ final class SignInAgainTest extends TestCase
     {
         $account = $this->journal->createAccount('Work');
 
-        $attempt = SignInAttemptResolver::oneById($this->journal->asOwner(new SignInAgainCommand($account->id)))->resolve();
+        $attempt = SignInAttemptResolver::oneById($this->journal->asOwner(new SignInAgainCommand($account->id))->get())->resolve();
 
         $this->assertSame($account->id, $attempt->account_id);
         $this->assertSame($account->sign_in_method, $attempt->method);

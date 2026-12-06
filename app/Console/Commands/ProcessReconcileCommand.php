@@ -24,7 +24,7 @@ final class ProcessReconcileCommand extends Command
             CommandEntry::HostControl,
             'process reconcile',
             new ReconcileLostRunsCommand(),
-        );
+        )->get();
 
         $this->line("{$lost} runs marked lost.");
 

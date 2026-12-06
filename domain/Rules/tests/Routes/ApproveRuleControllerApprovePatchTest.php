@@ -38,7 +38,7 @@ final class ApproveRuleControllerApprovePatchTest extends GuardedRouteEntryTestC
                 'Agents keep forgetting it.',
                 TestProjects::local()->id,
             ),
-        );
+        )->get();
 
         $journal->actAs('Owner');
 

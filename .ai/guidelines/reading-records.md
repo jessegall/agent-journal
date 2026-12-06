@@ -30,7 +30,7 @@ Entity
   - the named combinations for what recurs: `AuthenticatedActor`, `AuthenticatedUser`, `AuthenticatedAgent` and `ProjectTargetScope`;
   - the value scopes: `IdScope`, `VersionScope`, `PageScope`, `NameScope`, `StatusScope`, `TypeScope`, `DeletedScope`.
 - A value of the running command, event, route or page is an `EntryValue` with its path, such as `new IdScope(new EntryValue('command.phaseId'))`. A one-off source is built in place; only a source many classes use gets a class.
-- A subject resolver supports a scope by implementing the contract the scope names in `Scopes/Subjects` (`ProjectSubject`, `StatusSubject` and the rest). Its method applies the model's own named predicate, the same one its makers use, so one meaning has one query.
+- A subject resolver supports a scope by implementing the contract the scope names in `App\Support\Resolver\Contracts` (`ProjectSubject`, `StatusSubject` and the rest). Its method applies the model's own named predicate, the same one its makers use, so one meaning has one query.
 - `ScopeCatalogue::checked($subject, $scopes)` refuses with `ScopeRefused` a scope the subject does not support, a scope given by class name that takes arguments, and a status or type that is not the subject's own.
 - A new scope needs a meaning no catalogue scope can express. Add it to the catalogue, not beside it.
 - A scope with a source (`ActorScope`, `ProjectScope`, `AgentScope`, `SessionScope`, `IdScope`, `VersionScope`, `PageScope`) implements `SourcedScope`, and says with `acceptsSourceOf()` which model a resolver source may read: an actor scope takes a resolver of an actor, such as `new ActorScope(new UserResolver(scopes: [...]))`; an id scope takes only entry values.

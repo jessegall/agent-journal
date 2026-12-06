@@ -6,9 +6,9 @@ namespace App\Support\Resolver\Scopes;
 
 use App\Agents\Models\AgentSession;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Scopes\Contracts\ScopeSource;
-use App\Support\Resolver\Scopes\Contracts\SourcedScope;
-use App\Support\Resolver\Scopes\Subjects\SessionSubject;
+use App\Support\Resolver\Contracts\ScopeSource;
+use App\Support\Resolver\Contracts\SessionSubject;
+use App\Support\Resolver\Contracts\SourcedScope;
 
 /**
  * Keeps the records of the agent session its source gives.

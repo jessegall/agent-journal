@@ -66,6 +66,6 @@ final class RemoveChatTest extends TestCase
         return $this->journal->asOwner(new StartChatCommand([
             $this->journal->actorCalled('Owner'),
             $this->journal->actorCalled($name),
-        ], firstMessage: 'Read this.'));
+        ], firstMessage: 'Read this.'))->get();
     }
 }

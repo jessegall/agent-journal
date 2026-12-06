@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Cards\Commands\DealCards;
 
+use App\Bus\Child;
 use App\Bus\Results\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
 use Generator;
@@ -18,10 +19,10 @@ final class DealCardsHandler implements CommandHandler
      */
     public function handle(DealCardsCommand $command): Generator
     {
-        $first = yield new DrawCardCommand($command->deck);
+        $first = (yield from Child::run(new DrawCardCommand($command->deck)))->get();
 
         yield new CardPlaced($first)->afterCommit();
-        $second = yield new DrawCardCommand($command->deck);
+        $second = (yield from Child::run(new DrawCardCommand($command->deck)))->get();
 
         yield new CardPlaced($second)->afterCommit();
 

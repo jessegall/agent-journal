@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Resolver\Scopes\Contracts;
+namespace App\Support\Resolver\Contracts;
 
 /**
  * One restriction a resolver's read declares, such as the target project or the signed-in actor; the subject resolver

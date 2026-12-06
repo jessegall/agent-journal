@@ -45,7 +45,7 @@ final class StartProcessTest extends TestCase
         $session = $this->journal->sessionOf('Builder');
         $session->runIn('container-1');
 
-        $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', $name, ShellCommandGroup::Tool))->output;
+        $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', $name, ShellCommandGroup::Tool))->get()->output;
         $run = $this->journal->assertSupervisorStarted($number)->runOfOutput($number);
 
         $this->assertSame(
@@ -79,7 +79,7 @@ final class StartProcessTest extends TestCase
     {
         $this->journal->sessionOf('Builder')->runIn('container-1');
 
-        $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', 'read the composer file', ShellCommandGroup::Tool))->output;
+        $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', 'read the composer file', ShellCommandGroup::Tool))->get()->output;
         $run = $this->journal->runOfOutput($number);
 
         $this->assertTrue(ProcessOutputResolver::forRun($run->id)->optional()->resolve()->getOrElse(null)?->hasMovedOn());
@@ -107,7 +107,7 @@ final class StartProcessTest extends TestCase
         $this->journal->sessionOf('Builder')->runIn('container-1');
 
         $read = 'cat composer.json';
-        $started = $this->journal->runAs('Builder', new StartProcessCommand("{$read} | wc -l", 'read the composer file', ShellCommandGroup::Tool));
+        $started = $this->journal->runAs('Builder', new StartProcessCommand("{$read} | wc -l", 'read the composer file', ShellCommandGroup::Tool))->get();
         $run = $this->journal->runOfOutput($started->output);
 
         $this->assertSame(['bash', '-c', $read], $run->plan->watchedArguments());
@@ -119,7 +119,7 @@ final class StartProcessTest extends TestCase
         $this->journal->sessionOf('Builder')->runIn('container-1');
         $line = 'bash -lc "echo $HOME | tr a-z A-Z; sleep 1"';
 
-        $started = $this->journal->runAs('Builder', new StartProcessCommand($line, 'shout the home folder', ShellCommandGroup::Script));
+        $started = $this->journal->runAs('Builder', new StartProcessCommand($line, 'shout the home folder', ShellCommandGroup::Script))->get();
         $run = $this->journal->runOfOutput($started->output);
 
         $this->assertSame(['bash', '-c', $line], $run->plan->watchedArguments());

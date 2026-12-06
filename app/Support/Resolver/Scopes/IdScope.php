@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Support\Resolver\Scopes;
 
 use App\Resolvers\Contracts\SubjectResolver;
-use App\Support\Resolver\Scopes\Contracts\ScopeSource;
-use App\Support\Resolver\Scopes\Contracts\SourcedScope;
+use App\Support\Resolver\Contracts\ScopeSource;
+use App\Support\Resolver\Contracts\SourcedScope;
 
 /**
  * Keeps the records with the id, or the ids, its source gives.

@@ -6,6 +6,7 @@ namespace Domain\Chat\Commands\StartAgentChat;
 
 use App\Actors\ActorReference;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
+use App\Bus\Child;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Generator;
@@ -20,13 +21,13 @@ final readonly class StartAgentChatHandler extends ChatCommandHandler
      */
     public function handle(StartAgentChatCommand $command): Generator
     {
-        $agentId = yield new StartAgentCommand($command->start);
+        $agentId = (yield from Child::run(new StartAgentCommand($command->start)))->get();
 
         $members = [
             $command->dispatchedBy(),
             ActorReference::forAgent($agentId),
         ];
 
-        return yield new StartChatCommand($members);
+        return (yield from Child::run(new StartChatCommand($members)))->get();
     }
 }

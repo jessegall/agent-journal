@@ -49,7 +49,7 @@ final class CancelPlanReviewTest extends TestCase
     {
         $reviewId = $this->journal->run(
             new RequestPlanReviewCommand($this->plan->id, [$this->journal->actorCalled('Owner')]),
-        );
+        )->get();
 
         $this->journal->run(new CancelPlanReviewCommand($this->plan->id));
 

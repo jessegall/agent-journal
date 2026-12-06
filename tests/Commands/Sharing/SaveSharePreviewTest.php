@@ -173,7 +173,7 @@ final class SaveSharePreviewTest extends SharingTestCase
 
         return $this->app->make(CommandBus::class)->run(
             new SaveSharePreviewCommand($this->root, $selectedIds, $this->configuration->id),
-        );
+        )->get();
     }
 
     private function current(): ShareCandidates

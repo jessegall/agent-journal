@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Commands\SaveShellRule;
 
 use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\SelectedProject;
 use App\Resolvers\Shell\RuleRevisionResolver;
@@ -56,7 +57,7 @@ final readonly class SaveShellRuleHandler implements CommandHandler
             return ApprovalReceipt::of($approved);
         }
 
-        return yield $this->approvalFor($proposal, $command);
+        return (yield from Child::run($this->approvalFor($proposal, $command)))->get();
     }
 
     private function approvalFor(RuleProposal $proposal, SaveShellRuleCommand $command): ApproveRuleProposalCommand

@@ -79,7 +79,7 @@ final class ImportProfileDraftCommand extends Command
             $profile,
             $expectedRevision,
             $scriptSource,
-        ));
+        ))->get();
 
         $this->line("{$profile}: draft revision {$revision}");
 

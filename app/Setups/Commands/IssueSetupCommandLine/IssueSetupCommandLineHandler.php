@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Setups\Commands\IssueSetupCommandLine;
 
 use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
 use App\Resolvers\Setups\SetupRunResolver;
@@ -25,7 +26,7 @@ final readonly class IssueSetupCommandLineHandler implements CommandHandler
         $run = $this->setupRunResolver->oneById($command->runId)->resolve();
         $run->assertRevision($command->revision);
 
-        $attemptId = yield new IssueProjectExportAttemptCommand($command->codeDigest, null);
+        $attemptId = (yield from Child::run(new IssueProjectExportAttemptCommand($command->codeDigest, null)))->get();
 
         $run->waitOn($attemptId);
 

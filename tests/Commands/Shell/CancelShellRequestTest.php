@@ -38,7 +38,7 @@ final class CancelShellRequestTest extends TestCase
         $this->journal->actAsAgentId('agent-1')->run($cancel, 'cancel-first');
         $receipt = $this->journal->commandReceipt($cancel, 'cancel-first');
         $this->assertSame(PlainValue::digestOf($cancel), $receipt->fingerprint);
-        $this->assertSame($first, $this->journal->run($cancel, 'cancel-first'));
+        $this->assertSame($first, $this->journal->run($cancel, 'cancel-first')->get());
 
         $request = ShellRequest::query()->findOrFail($first);
         $this->assertSame('core.shell.shell-request', $request->getMorphClass());

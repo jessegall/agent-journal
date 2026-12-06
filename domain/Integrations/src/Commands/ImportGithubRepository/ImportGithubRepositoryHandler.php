@@ -6,6 +6,7 @@ namespace Domain\Integrations\Commands\ImportGithubRepository;
 
 use App\Actors\ActorReference;
 use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Child;
 use App\Projects\Commands\RequestManagedProjectExport\RequestManagedProjectExportCommand;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
@@ -61,6 +62,6 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
 
         $name = 'clone-'.basename($command->fullName);
 
-        return yield new RequestManagedProjectExportCommand($name);
+        return (yield from Child::run(new RequestManagedProjectExportCommand($name)))->get();
     }
 }

@@ -33,7 +33,7 @@ final class CloseReportToolTest extends McpToolEntryTestCase
         $report = $journal->runAs(
             'Writer',
             new CreateReportCommand('Trace', 'The cause.', "# Trace\nFound it.", TestProjects::local()->id),
-        );
+        )->get();
 
         return ToolCall::by($start)
             ->arguments([

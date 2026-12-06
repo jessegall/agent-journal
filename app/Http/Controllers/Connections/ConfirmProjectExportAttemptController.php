@@ -18,7 +18,7 @@ final readonly class ConfirmProjectExportAttemptController
     #[DispatchesCommand(ConfirmProjectExportAttemptCommand::class)]
     public function __invoke(string $attempt, CommandBus $commands, PageActionResponses $responses): RedirectResponse
     {
-        $id = $commands->run(new ConfirmProjectExportAttemptCommand($attempt));
+        $id = $commands->run(new ConfirmProjectExportAttemptCommand($attempt))->get();
 
         return $responses->backWith('linkedFolderId', $id);
     }

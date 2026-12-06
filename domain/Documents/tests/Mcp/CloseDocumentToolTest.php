@@ -36,9 +36,9 @@ final class CloseDocumentToolTest extends McpToolEntryTestCase
         $document = $journal->runAs(
             'Writer',
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
-        );
+        )->get();
 
-        $opened = $journal->runAs('Writer', new OpenDocumentCommand((string) $document->number));
+        $opened = $journal->runAs('Writer', new OpenDocumentCommand((string) $document->number))->get();
 
         return ToolCall::by($start)
             ->arguments(['doc_id' => $document->number, 'edit_id' => $opened->token, 'request_key' => 'documents-1'])

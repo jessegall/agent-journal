@@ -22,6 +22,7 @@ use Domain\Plans\Tests\TestCase;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Illuminate\Support\Str;
+use PhpOption\Option;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
@@ -79,8 +80,8 @@ final class ApprovePlanReviewTest extends TestCase
 
         $key = (string) Str::uuid();
 
-        $first = $this->journal->run(new ApprovePlanReviewCommand($this->plan->id, 1, $key), $key);
-        $again = $this->journal->run(new ApprovePlanReviewCommand($this->plan->id, 1, $key), $key);
+        $first = $this->journal->run(new ApprovePlanReviewCommand($this->plan->id, 1, $key), $key)->get();
+        $again = $this->journal->run(new ApprovePlanReviewCommand($this->plan->id, 1, $key), $key)->get();
 
         $this->assertSame($first, $again);
         $review = PlanReviewEdition::query()->whereKey($first)->sole();
@@ -110,7 +111,10 @@ final class ApprovePlanReviewTest extends TestCase
         );
     }
 
-    private function runCommand(object $command): mixed
+    /**
+     * @return Option<mixed>
+     */
+    private function runCommand(object $command): Option
     {
         return $this->journal->run($command);
     }

@@ -41,7 +41,7 @@ final class WriteDraftTextTest extends TestCase
         $this->journal->owner();
         $localId = TestProjects::local()->id;
         $this->journal->run(new CreateDocumentCommand('Design', 'What we build', "# Goal\nShip it.\n", $localId));
-        $opened = $this->journal->run(new OpenDocumentCommand('1'));
+        $opened = $this->journal->run(new OpenDocumentCommand('1'))->get();
         $kept = new DraftText('Kept', $abstract, MarkdownText::workingBody(self::BODY));
         $stale = new DraftText('Stale', 'Stale', MarkdownText::workingBody('Stale.'));
 

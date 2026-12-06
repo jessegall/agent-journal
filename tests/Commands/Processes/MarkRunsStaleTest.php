@@ -31,7 +31,7 @@ final class MarkRunsStaleTest extends TestCase
             ->runningSegment('Read', new SegmentKey(1, 1, 'cat'))
             ->processRunCalled('Read');
 
-        $count = $this->app->make(CommandBus::class)->run(new MarkRunsStaleCommand($run->project_id, $staleReason));
+        $count = $this->app->make(CommandBus::class)->run(new MarkRunsStaleCommand($run->project_id, $staleReason))->get();
 
         $this->assertSame(1, $count);
         $this->assertSame([true, $staleReason], [$run->refresh()->isStale(), $run->stale_reason]);

@@ -59,7 +59,7 @@ final class SettleSampleTest extends TestCase
             'acme verify',
             sys_get_temp_dir(),
             RequestPauseReason::UnknownCommand,
-        ));
+        ))->get();
         $this->journal->runAsStart(
             $this->start,
             new ProposeShellRuleCommand($this->requestId, 'request-1', AcmeDeclarations::proposedVerify()),
@@ -68,16 +68,16 @@ final class SettleSampleTest extends TestCase
 
     public function test_the_approved_sample_runs_once_and_the_request_awaits_proof_with_the_run(): void
     {
-        $permitId = $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed($this->approval());
+        $permitId = $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed($this->approval())->get();
         $this->assertSame(RequestStatus::ReadyForSample, $this->request()->status);
 
         $runId = $this->journal->runAsStart(
             $this->start,
             new StartSampleCommand($this->requestId, $permitId, 'first'),
-        );
+        )->get();
         $this->assertSame(
             $runId,
-            $this->journal->runAsStart($this->start, new StartSampleCommand($this->requestId, $permitId, 'first')),
+            $this->journal->runAsStart($this->start, new StartSampleCommand($this->requestId, $permitId, 'first'))->get(),
         );
         $this->assertSame(RequestStatus::CapturingSample, $this->request()->status);
         $this->assertThrows(
@@ -99,11 +99,11 @@ final class SettleSampleTest extends TestCase
 
     public function test_a_failed_capture_returns_the_request_to_the_owner(): void
     {
-        $permitId = $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed($this->approval());
+        $permitId = $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed($this->approval())->get();
         $runId = $this->journal->runAsStart(
             $this->start,
             new StartSampleCommand($this->requestId, $permitId, 'first'),
-        );
+        )->get();
 
         $segment = $this->segment($runId);
         $segment->start('host', 1);
@@ -123,7 +123,7 @@ final class SettleSampleTest extends TestCase
         return $this->journal->actAsAgentIds(
             $this->start->agent->id,
             $this->start->session->id,
-        )->runUnkeyed(new SettleSampleCommand($this->requestId));
+        )->runUnkeyed(new SettleSampleCommand($this->requestId))->get();
     }
 
     private function endRun(string $runId, int $status): void

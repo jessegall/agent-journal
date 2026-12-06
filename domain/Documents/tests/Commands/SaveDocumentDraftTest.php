@@ -68,6 +68,6 @@ final class SaveDocumentDraftTest extends TestCase
         $localId = TestProjects::local()->id;
         $this->journal->run(new CreateDocumentCommand('Design', 'What we build', "# Goal\nShip it.\n", $localId));
 
-        return $this->journal->run(new OpenDocumentCommand('1'));
+        return $this->journal->run(new OpenDocumentCommand('1'))->get();
     }
 }

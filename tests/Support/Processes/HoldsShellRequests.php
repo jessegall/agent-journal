@@ -29,7 +29,7 @@ trait HoldsShellRequests
             'acme verify',
             base_path(),
             RequestPauseReason::UnknownCommand,
-        ));
+        ))->get();
     }
 
     private function declarationFile(string $requestKey): string

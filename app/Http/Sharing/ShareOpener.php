@@ -43,7 +43,7 @@ final readonly class ShareOpener
      */
     private function runAndOpen(Command $command): RedirectResponse
     {
-        $summary = $this->commands->run($command);
+        $summary = $this->commands->run($command)->get();
 
         $address = route('sharing.share', ['share' => $summary->shareId], false);
 

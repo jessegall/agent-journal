@@ -34,9 +34,9 @@ final class SaveDraftPageControllerSaveDraftPostTest extends GuardedRouteEntryTe
 
         $document = $journal->run(
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
-        );
+        )->get();
 
-        $opened = $journal->run(new OpenDocumentCommand((string) $document->number));
+        $opened = $journal->run(new OpenDocumentCommand((string) $document->number))->get();
 
         return RouteCall::as(Caller::User)
             ->parameters(['document' => $document->number])

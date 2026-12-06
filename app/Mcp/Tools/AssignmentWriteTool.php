@@ -12,6 +12,7 @@ use App\Support\AssignmentResult;
 use App\Support\Data\RecordIdentity;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
+use PhpOption\Option;
 
 /**
  * Maps single-record assignment arguments and outcomes for MCP.
@@ -45,10 +46,12 @@ abstract class AssignmentWriteTool extends JournalWriteTool
     }
 
     /**
-     * @param  AssignmentResult  $change
+     * @param  Option<AssignmentResult>  $replied
      */
-    final protected function present(mixed $change): ToolResult
+    final protected function present(Option $replied): ToolResult
     {
+        $change = $replied->get();
+
         $outcome = $change->outcomes[0];
 
         return ToolResult::succeeded([

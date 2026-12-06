@@ -25,7 +25,7 @@ final class RecordProcessRunTest extends TestCase
         $this->journal->runAs('Builder', new RecordProcessRunCommand('cat composer.json', ShellDialect::Bash, '.', 'one-key'));
         $command = new RecordProcessRunCommand('cat package.json', ShellDialect::Bash, '.', 'one-key');
 
-        $admission = $this->journal->runAs('Builder', $command);
+        $admission = $this->journal->runAs('Builder', $command)->get();
 
         $this->assertInstanceOf(ProcessRefusalData::class, $admission->outcome);
     }
@@ -35,7 +35,7 @@ final class RecordProcessRunTest extends TestCase
         $this->journal->owner()->agent('Builder')->observeEvents(UnknownShellCommandAdmitted::class);
         $command = new RecordProcessRunCommand('acme-counter --count 15 | wc -l', ShellDialect::Bash, '.', 'unknown-program');
 
-        $admission = $this->journal->runAs('Builder', $command);
+        $admission = $this->journal->runAs('Builder', $command)->get();
 
         $this->assertNotInstanceOf(ProcessRefusalData::class, $admission->outcome);
         $this->journal->assertEvent(UnknownShellCommandAdmitted::class, fn (UnknownShellCommandAdmitted $ran) => $ran->programs === ['acme-counter']);
@@ -57,7 +57,7 @@ final class RecordProcessRunTest extends TestCase
         $this->journal->owner()->agent('Builder');
         $command = new RecordProcessRunCommand('"$TOOL" --count 15', ShellDialect::Bash, '.', 'dynamic-word');
 
-        $admission = $this->journal->runAs('Builder', $command);
+        $admission = $this->journal->runAs('Builder', $command)->get();
 
         $this->assertNotInstanceOf(ProcessRefusalData::class, $admission->outcome);
     }

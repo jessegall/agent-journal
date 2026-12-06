@@ -13,7 +13,7 @@ use App\Processes\ProcessCommand;
  * The actor who runs a timed command moves it on once it outlasted the foreground wait: the run goes on under a
  * number the agent reads it by, or, when it ended first, its result answers and it gets no number.
  *
- * @extends ProcessCommand<int|null>
+ * @extends ProcessCommand<int>
  */
 #[Authorize(ProcessPolicy::class, AccessType::Edit)]
 final readonly class MoveOutputCommand extends ProcessCommand

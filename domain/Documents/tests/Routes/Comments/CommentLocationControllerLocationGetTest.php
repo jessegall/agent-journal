@@ -36,11 +36,11 @@ final class CommentLocationControllerLocationGetTest extends GuardedRouteEntryTe
 
         $document = $journal->run(
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
-        );
+        )->get();
 
         $reference = "doc {$document->number}";
         $target = $journal->service(RecordRepository::class)->identify(RecordReference::parse($reference));
-        $commentId = $journal->run(new PostCommentCommand($target, 'Is this still open?', (string) Str::uuid()));
+        $commentId = $journal->run(new PostCommentCommand($target, 'Is this still open?', (string) Str::uuid()))->get();
 
         return RouteCall::as(Caller::User)->query(['target' => $reference, 'comment' => $commentId]);
     }

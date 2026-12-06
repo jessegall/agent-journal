@@ -44,7 +44,7 @@ final class ProposeRuleDeclarationTest extends TestCase
             'acme verify',
             '/projects/acme',
             RequestPauseReason::UnknownCommand,
-        ));
+        ))->get();
 
         $receipt = $this->journal->runAsStart($this->start, new ProposeRuleDeclarationCommand(
             $requestId,
@@ -52,7 +52,7 @@ final class ProposeRuleDeclarationTest extends TestCase
                 ['declarations' => [[...$this->declaration()->toArray(), 'request_id' => 'propose-1']]],
                 JSON_THROW_ON_ERROR,
             ),
-        ));
+        ))->get();
 
         $request = ShellRequest::query()->findOrFail($requestId);
         $this->assertSame(RequestStatus::AwaitingSampleApproval, $request->status);

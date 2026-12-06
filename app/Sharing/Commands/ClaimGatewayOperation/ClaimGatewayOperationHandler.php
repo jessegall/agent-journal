@@ -17,6 +17,7 @@ use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Support\ClaimedGatewayOperation;
 use App\Sharing\Support\GatewayRuns;
 use App\Support\Resolver\Attributes\Resolver;
+use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -37,13 +38,16 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
         private ShareGatewayConfigurationResolver $shareGatewayConfigurationResolver,
     ) {}
 
-    public function handle(ClaimGatewayOperationCommand $command): ClaimedGatewayOperation|null
+    /**
+     * @return Option<ClaimedGatewayOperation>
+     */
+    public function handle(ClaimGatewayOperationCommand $command): Option
     {
         $this->runs->hold($command->runId);
         $found = $this->operationIdOf($command);
 
         if ($found->isEmpty()) {
-            return null;
+            return None::create();
         }
 
         return $this->claimById($found->get(), $command->runId);
@@ -65,8 +69,10 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
 
     /**
      * Claims the operation with its configuration locked first, then the operation.
+     *
+     * @return Option<ClaimedGatewayOperation>
      */
-    private function claimById(string $operationId, string $runId): ClaimedGatewayOperation|null
+    private function claimById(string $operationId, string $runId): Option
     {
         $configurationId = $this->shareGatewayOperationResolver->oneById($operationId)->resolve()->share_gateway_configuration_id;
         $configuration = $this->shareGatewayConfigurationResolver->ofId($configurationId)->locked()->one()->resolve();
@@ -76,21 +82,24 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
         return $this->claim($operation, $running, $configuration, $runId);
     }
 
-    /** @param Option<ShareGatewayEndpoint> $running */
+    /**
+     * @param  Option<ShareGatewayEndpoint>  $running
+     * @return Option<ClaimedGatewayOperation>
+     */
     private function claim(
         ShareGatewayOperation $operation,
         Option $running,
         ShareGatewayConfiguration $configuration,
         string $runId,
-    ): ClaimedGatewayOperation|null {
+    ): Option {
         if (! $operation->isClaimable()) {
-            return null;
+            return None::create();
         }
 
         if ($operation->type === GatewayOperationType::Close && $running->isEmpty()) {
             $operation->finish(GatewayOutcome::Succeeded);
 
-            return null;
+            return None::create();
         }
 
         $endpoint = $running->getOrCall(
@@ -103,10 +112,7 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
 
         $claim = $operation->claimFor($runId, $endpoint, $configuration->to_configuration);
 
-        return new ClaimedGatewayOperation(
-            $operation->type,
-            $claim,
-        );
+        return Some::create(new ClaimedGatewayOperation($operation->type, $claim));
     }
 
     /**

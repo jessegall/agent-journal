@@ -25,7 +25,7 @@ final readonly class RequestShareController
     ): ShareProposalStatusData {
         $reference = RecordReference::ofWrittenNumber($call->alias, $call->number);
         $root = $records->identify($reference);
-        $status = $commands->run(new RequestShareCommand($root, $call->requestKey->value));
+        $status = $commands->run(new RequestShareCommand($root, $call->requestKey->value))->get();
 
         return ShareProposalStatusData::from($status);
     }

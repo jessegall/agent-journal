@@ -101,7 +101,7 @@ final class CloseReportTest extends TestCase
             'Design under review.',
             'Published design.',
             TestProjects::local()->id,
-        ));
+        ))->get();
 
         $reviewer = $this->journal->signedStart('Reader', 'read-only-subagent');
         $reviewer->startRequest($this->app);
@@ -114,7 +114,7 @@ final class CloseReportTest extends TestCase
                 hash('sha256', $results),
                 TestProjects::local()->id,
             ),
-        );
+        )->get();
 
         foreach (str_split($results, AppendUploadCommand::CHUNK_BYTE_LIMIT) as $index => $piece) {
             $bus->run(new AppendUploadCommand($upload, $index, $piece, hash('sha256', $piece)));
@@ -129,7 +129,7 @@ final class CloseReportTest extends TestCase
             TestProjects::local()->id,
             [new RecordIdentity(Document::linkType(), $source->id)],
             $upload,
-        ));
+        ))->get();
 
         $id = $filed->id;
 

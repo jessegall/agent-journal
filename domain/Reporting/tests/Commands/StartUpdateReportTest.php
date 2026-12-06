@@ -73,7 +73,7 @@ final class StartUpdateReportTest extends TestCase
 
     private function start(): ReporterRun
     {
-        $runId = $this->journal->asOwner(new StartUpdateReportCommand());
+        $runId = $this->journal->asOwner(new StartUpdateReportCommand())->get();
 
         return ReporterRun::query()->whereKey($runId)->sole();
     }

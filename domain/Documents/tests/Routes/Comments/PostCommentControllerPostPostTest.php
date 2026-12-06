@@ -36,7 +36,7 @@ final class PostCommentControllerPostPostTest extends GuardedRouteEntryTestCase
 
         $document = $this->journal->run(
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
-        );
+        )->get();
 
         $this->journal->recordCommands();
 
@@ -75,7 +75,7 @@ final class PostCommentControllerPostPostTest extends GuardedRouteEntryTestCase
 
         $document = $journal->run(
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
-        );
+        )->get();
 
         $reference = "doc {$document->number}";
         $target = $journal->service(RecordRepository::class)->identify(RecordReference::parse($reference));

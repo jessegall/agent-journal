@@ -181,8 +181,8 @@ final class Resolver extends ResolverBase implements InjectsPropertyValue
             return $this->scrolled();
         }
 
-        if ($events === [] && $valueType === LiveProp::class && $this->hasLiveSubject()) {
-            return $this->read(...);
+        if ($events === [] && $valueType === LiveProp::class) {
+            return $this->read();
         }
 
         $inertiaValue = new $valueType($this->read(...));
@@ -208,15 +208,6 @@ final class Resolver extends ResolverBase implements InjectsPropertyValue
         }
 
         return new ScrolledList($resolver, $this->scrollIdentity);
-    }
-
-    /**
-     * Whether the resolver says which record its value follows; one that follows none sends a plain value, read when
-     * the page is sent.
-     */
-    private function hasLiveSubject(): bool
-    {
-        return Reflector::extendsType($this->resolver, LiveSubject::class);
     }
 
     /**

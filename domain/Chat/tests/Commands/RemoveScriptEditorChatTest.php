@@ -32,7 +32,7 @@ final class RemoveScriptEditorChatTest extends TestCase
     {
         $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
         $profile = ProfileKey::fromString('agent');
-        $first = $this->journal->asOwner(new StartScriptEditorChatCommand($profile));
+        $first = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get();
 
         $this->journal->asOwner(new RemoveScriptEditorChatCommand($profile, $first));
 

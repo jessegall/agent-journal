@@ -47,7 +47,7 @@ final class CommentOnReportTest extends TestCase
     public function test_a_comment_by_number_lands_on_the_report_as_its_author(): void
     {
         $body = 'Looks good.';
-        $commentId = $this->journal->run(new CommentOnReportCommand('1', $body));
+        $commentId = $this->journal->run(new CommentOnReportCommand('1', $body))->get();
 
         $comment = Comment::query()->findOrFail($commentId);
 

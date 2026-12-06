@@ -31,7 +31,7 @@ final readonly class SendMessageController
             $input->targetMessageNumber,
             $input->incomingFiles(),
             $input->editorSaveVersion,
-        ));
+        ))->get();
 
         return $responses->backWith('chatSendReceipt', ['key' => $requestKey->key(), 'messageId' => $messageId]);
     }

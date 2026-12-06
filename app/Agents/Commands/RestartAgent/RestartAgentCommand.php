@@ -15,7 +15,7 @@ use App\Bus\Attributes\Authorize;
  * Settings of the agent changed: its running session restarts on them, after the turn it runs stops, or at once when
  * it runs none. It answers the restart's id, or none when the agent runs no session.
  *
- * @extends AgentCommand<string|null>
+ * @extends AgentCommand<string>
  */
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
 final readonly class RestartAgentCommand extends AgentCommand

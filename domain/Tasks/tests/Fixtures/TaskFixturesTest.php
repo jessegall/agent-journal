@@ -91,7 +91,7 @@ final class TaskFixturesTest extends TestCase
 
         $this->journal->actAs('Ada')->assertRefused(
             TaskWaitsUnmet::class,
-            fn () => $this->journal->run(new StartTaskCommand($this->tasks->taskCalled('Ship')->id)),
+            fn () => $this->journal->run(new StartTaskCommand($this->tasks->taskCalled('Ship')->id))->get(),
         );
 
         $this->tasks->withTask('Ship', fn (TestTask $task) => $task->assertOpenStartWaits(1)->assertStartWaitEnd(null));

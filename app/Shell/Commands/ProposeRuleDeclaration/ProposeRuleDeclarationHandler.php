@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ProposeRuleDeclaration;
 
+use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
 use App\Shell\Data\ProposalReceipt;
@@ -24,10 +25,10 @@ final readonly class ProposeRuleDeclarationHandler implements CommandHandler
     {
         $declared = $this->declarations->readSentFile($command->declarationFile);
 
-        return yield new ProposeShellRuleCommand(
+        return (yield from Child::run(new ProposeShellRuleCommand(
             $command->shellRequestId,
             $declared->requestId,
             $declared->proposed,
-        );
+        )))->get();
     }
 }

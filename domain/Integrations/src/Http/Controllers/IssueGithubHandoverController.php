@@ -25,7 +25,7 @@ final readonly class IssueGithubHandoverController
     {
         $code = $codes->make();
         $digest = $codes->digestOf($code);
-        $handoverId = $commands->run(new IssueGithubHandoverCommand($digest));
+        $handoverId = $commands->run(new IssueGithubHandoverCommand($digest))->get();
         $scriptAddress = $urls->route('integrations.github-handover-script', ['code' => $code]);
         $expiresAt = CarbonImmutable::now()->addMinutes(GithubHandover::MINUTE_LIMIT)->toIso8601String();
         $codeLine = ScriptLine::for($scriptAddress);

@@ -86,7 +86,7 @@ final class AdmitStackTest extends TestCase
         );
         $this->journal->actAsAgentIds(TestIds::of(1), TestIds::of(2));
 
-        $id = $this->app->make(CommandBus::class)->run(new WriteNoteCommand('after'));
+        $id = $this->app->make(CommandBus::class)->run(new WriteNoteCommand('after'))->get();
 
         $this->assertSame('after', $this->recordText($id));
     }
@@ -96,7 +96,7 @@ final class AdmitStackTest extends TestCase
         $this->hold(2);
         $this->journal->actAsAgentIds(TestIds::of(1), TestIds::of(3));
 
-        $id = $this->app->make(CommandBus::class)->run(new WriteNoteCommand(self::OTHER_SESSION));
+        $id = $this->app->make(CommandBus::class)->run(new WriteNoteCommand(self::OTHER_SESSION))->get();
 
         $this->assertSame(self::OTHER_SESSION, $this->recordText($id));
     }
@@ -105,7 +105,7 @@ final class AdmitStackTest extends TestCase
     {
         $this->journal->actAsAgentIds(TestIds::of(1), TestIds::of(2));
 
-        $id = $this->app->make(CommandBus::class)->run(new CopyNoteCommand('nested'));
+        $id = $this->app->make(CommandBus::class)->run(new CopyNoteCommand('nested'))->get();
 
         $this->assertSame('nested', $this->recordText($id));
         $this->assertTrue($this->canTake(2));
@@ -128,7 +128,7 @@ final class AdmitStackTest extends TestCase
         $this->hold(2);
         $this->journal->actAsUserId(TestIds::of(4));
 
-        $id = $this->app->make(CommandBus::class)->run(new WriteNoteCommand('user'));
+        $id = $this->app->make(CommandBus::class)->run(new WriteNoteCommand('user'))->get();
 
         $this->assertSame('user', $this->recordText($id));
     }

@@ -25,7 +25,7 @@ final class ShellTypeProposeToolTest extends McpToolEntryTestCase
         $start = $journal->owner()->signedStart('Runner');
         $request = $this->heldRequest($journal, $start);
         $file = $this->declarationFile('propose-1');
-        $receipt = $journal->runAsStart($start, new ProposeRuleDeclarationCommand($request, $file));
+        $receipt = $journal->runAsStart($start, new ProposeRuleDeclarationCommand($request, $file))->get();
 
         return ToolCall::by($start)
             ->arguments(['request' => $request, 'declaration_file' => $file, 'request_key' => 'propose-2'])

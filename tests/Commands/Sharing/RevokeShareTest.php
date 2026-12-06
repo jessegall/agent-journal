@@ -133,7 +133,7 @@ final class RevokeShareTest extends SharingTestCase
 
         $this->app->make(RequestKey::class)->set((string) Str::ulid());
 
-        return $this->app->make(CommandBus::class)->run($command);
+        return $this->app->make(CommandBus::class)->run($command)->get();
     }
 
     /**

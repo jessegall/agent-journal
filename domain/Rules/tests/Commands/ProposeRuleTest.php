@@ -75,7 +75,7 @@ final class ProposeRuleTest extends TestCase
             ->holdingRule('Old', 'Old rule.', proposer: 'Planner', approver: 'Owner')
             ->ruleCalled('Old');
 
-        $ruleId = $this->journal->run($this->proposal('New rule.', $reason, $old->id));
+        $ruleId = $this->journal->run($this->proposal('New rule.', $reason, $old->id))->get();
 
         $rule = Rule::query()->findOrFail($ruleId);
 
@@ -127,7 +127,7 @@ final class ProposeRuleTest extends TestCase
     {
         $text = str_repeat('é', Rule::TEXT_CHARACTER_LIMIT);
 
-        $ruleId = $this->journal->run($this->proposal($text, str_repeat('é', Rule::REASON_CHARACTER_LIMIT)));
+        $ruleId = $this->journal->run($this->proposal($text, str_repeat('é', Rule::REASON_CHARACTER_LIMIT)))->get();
 
         $this->assertSame($text, Rule::query()->findOrFail($ruleId)->text);
     }
@@ -137,7 +137,7 @@ final class ProposeRuleTest extends TestCase
         $shop = $this->journal->project('Shop')->agent('Shopper', project: 'Shop')->projectCalled('Shop');
         $this->journal->actAs('Shopper');
 
-        $ruleId = $this->journal->run(new ProposeRuleCommand('Ship on Fridays.', 'Weekends are quiet.', $shop->id));
+        $ruleId = $this->journal->run(new ProposeRuleCommand('Ship on Fridays.', 'Weekends are quiet.', $shop->id))->get();
 
         $this->assertSame($shop->id, Rule::query()->findOrFail($ruleId)->project_id);
     }

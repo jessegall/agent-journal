@@ -59,6 +59,6 @@ final class HandleMessageReadTest extends TestCase
 
     private function handle(string $name): bool
     {
-        return $this->journal->actAs($name)->run(new HandleMessageReadCommand($this->message->id));
+        return $this->journal->actAs($name)->run(new HandleMessageReadCommand($this->message->id))->get();
     }
 }

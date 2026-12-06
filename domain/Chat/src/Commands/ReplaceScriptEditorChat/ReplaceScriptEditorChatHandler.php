@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\ReplaceScriptEditorChat;
 
 use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Child;
 use Domain\Chat\Commands\RemoveScriptEditorChat\RemoveScriptEditorChatCommand;
 use Domain\Chat\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
@@ -20,6 +21,6 @@ final readonly class ReplaceScriptEditorChatHandler extends ChatCommandHandler
     {
         yield new RemoveScriptEditorChatCommand($command->profile, $command->position);
 
-        return yield new StartScriptEditorChatCommand($command->profile);
+        return (yield from Child::run(new StartScriptEditorChatCommand($command->profile)))->get();
     }
 }

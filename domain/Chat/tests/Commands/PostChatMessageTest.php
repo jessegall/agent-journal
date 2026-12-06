@@ -40,7 +40,7 @@ final class PostChatMessageTest extends TestCase
             self::BODY,
             null,
             [$this->incomingFile($files, 'notes.txt'), $this->incomingFile($files, 'plan.txt')],
-        ));
+        ))->get();
 
         $message = Message::query()->findOrFail($messageId);
         $uploads = Upload::query()->acrossActors()->where('message_id', $messageId)->orderBy('name')->get();
@@ -56,7 +56,7 @@ final class PostChatMessageTest extends TestCase
     {
         $inbox = $this->journal->owner()->inboxCalled('Owner');
 
-        $messageId = $this->journal->actAs('Owner')->run(new PostChatMessageCommand($inbox->id, 'Hello.'));
+        $messageId = $this->journal->actAs('Owner')->run(new PostChatMessageCommand($inbox->id, 'Hello.'))->get();
 
         $this->assertSame('Hello.', Message::query()->findOrFail($messageId)->body);
         $this->assertSame(0, Upload::query()->acrossActors()->count());

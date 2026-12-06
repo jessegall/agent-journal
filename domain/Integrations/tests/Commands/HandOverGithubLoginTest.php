@@ -34,7 +34,7 @@ final class HandOverGithubLoginTest extends TestCase
 
     public function test_the_waiting_handover_connects_its_owners_account_and_spends_its_code(): void
     {
-        $handoverId = $this->journal->asOwner(new IssueGithubHandoverCommand('digest-1'));
+        $handoverId = $this->journal->asOwner(new IssueGithubHandoverCommand('digest-1'))->get();
 
         $this->handOver('digest-1');
 
@@ -67,7 +67,7 @@ final class HandOverGithubLoginTest extends TestCase
 
     public function test_an_expired_code_is_refused(): void
     {
-        $handoverId = $this->journal->asOwner(new IssueGithubHandoverCommand('digest-1'));
+        $handoverId = $this->journal->asOwner(new IssueGithubHandoverCommand('digest-1'))->get();
         $handover = GithubHandover::query()->acrossActors()->whereKey($handoverId)->sole();
         $this->journal->travelTo($handover->expires_at->addMinute());
 

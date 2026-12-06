@@ -35,7 +35,7 @@ final class MoveOutputTest extends TestCase
         $output = ProcessOutput::create($run);
         $output->moveOn(10);
 
-        $this->assertSame($output->number, $this->app->make(CommandBus::class)->run(new MoveOutputCommand($run->id)));
+        $this->assertSame($output->number, $this->app->make(CommandBus::class)->run(new MoveOutputCommand($run->id))->get());
     }
 
     public function test_a_number_given_before_the_move_moves_on_once(): void
@@ -52,8 +52,8 @@ final class MoveOutputTest extends TestCase
         $this->travel($run->foreground_seconds + 1)->seconds();
 
         $this->assertSame([$number, $number], [
-            $bus->run(new MoveOutputCommand($run->id)),
-            $bus->run(new MoveOutputCommand($run->id)),
+            $bus->run(new MoveOutputCommand($run->id))->get(),
+            $bus->run(new MoveOutputCommand($run->id))->get(),
         ]);
         $this->assertTrue(ProcessOutputResolver::hasMovedOnFor($run->id)->resolve());
     }
@@ -76,7 +76,7 @@ final class MoveOutputTest extends TestCase
 
         $run->markStopped('ended before its wait');
 
-        $this->assertNull($bus->run(new MoveOutputCommand($run->id)));
+        $this->assertTrue($bus->run(new MoveOutputCommand($run->id))->isEmpty());
     }
 
     public function test_an_unknown_number_and_another_actors_number_are_refused_alike(): void

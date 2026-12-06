@@ -33,7 +33,7 @@ final readonly class CreateDocumentPageController
                 $ownerKey,
                 $subjects->resolve(),
             ),
-        );
+        )->get();
 
         // The new document opens at its own address beside the list, as a new task opens.
         return $redirect->to(route('documents.document', ['document' => $created->number], false), 303);

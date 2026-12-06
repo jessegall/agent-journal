@@ -44,7 +44,7 @@ final class ReplaceDocumentBodyTest extends TestCase
             TestProjects::local()->id,
         ));
 
-        $opened = $this->journal->run(new OpenDocumentCommand('1'));
+        $opened = $this->journal->run(new OpenDocumentCommand('1'))->get();
 
         $this->journal->run(new ReplaceDocumentBodyCommand($opened->target(), self::SECOND_BODY));
 

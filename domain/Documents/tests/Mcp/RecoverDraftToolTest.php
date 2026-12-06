@@ -37,9 +37,9 @@ final class RecoverDraftToolTest extends McpToolEntryTestCase
         $document = $journal->runAs(
             'Writer',
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
-        );
+        )->get();
 
-        $opened = $journal->runAs('Writer', new OpenDocumentCommand((string) $document->number));
+        $opened = $journal->runAs('Writer', new OpenDocumentCommand((string) $document->number))->get();
 
         $documentDraft = DocumentDraft::query()->where('document_id', $document->id)->sole();
 

@@ -22,6 +22,6 @@ final class AdvanceScriptTest implements ShouldQueue
     {
         do {
             $command = new AdvanceScriptTestStepCommand($this->runId);
-        } while ($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $command));
+        } while ($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $command)->get());
     }
 }

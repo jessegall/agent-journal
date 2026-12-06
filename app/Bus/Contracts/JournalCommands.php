@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Bus\Contracts;
 
 use App\Bus\Enums\CommandEntry;
+use PhpOption\Option;
 
 /**
  * Runs a command as the journal itself, through its entry under a named trusted entry, for work no actor asked for,
@@ -16,7 +17,7 @@ interface JournalCommands
      * @template TResult
      *
      * @param  Command<TResult>  $command
-     * @return TResult
+     * @return Option<TResult>
      */
-    public function runAsJournal(CommandEntry $entry, string $trustedEntry, Command $command): mixed;
+    public function runAsJournal(CommandEntry $entry, string $trustedEntry, Command $command): Option;
 }

@@ -23,7 +23,7 @@ final class CancelProjectExportAttemptTest extends TestCase
 
     public function test_a_waiting_request_ends_cancelled_without_its_code(): void
     {
-        $attemptId = $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1', null));
+        $attemptId = $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1', null))->get();
 
         $this->journal->asOwner(new CancelProjectExportAttemptCommand($attemptId));
         $this->journal->asOwner(new CancelProjectExportAttemptCommand($attemptId));

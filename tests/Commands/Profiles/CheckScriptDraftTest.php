@@ -26,7 +26,7 @@ final class CheckScriptDraftTest extends TestCase
         $this->journal->owner()->installProfiles();
         $this->journal->run(new EditScriptDraftCommand($key, new DraftReplacement(0, 0, '', 'UNKNOWN')));
 
-        $draft = $this->journal->run(new CheckScriptDraftCommand($key, 1));
+        $draft = $this->journal->run(new CheckScriptDraftCommand($key, 1))->get();
 
         $this->assertSame('UNKNOWN', $draft->source);
         $this->assertNotEmpty($draft->diagnostics);

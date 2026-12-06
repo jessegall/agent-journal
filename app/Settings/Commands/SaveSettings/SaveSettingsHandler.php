@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Settings\Commands\SaveSettings;
 
+use App\Bus\Child;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandHandler;
 use App\Settings\Commands\SetBooleanSetting\SetBooleanSettingCommand;
@@ -40,7 +41,7 @@ final readonly class SaveSettingsHandler implements CommandHandler
 
         foreach ($this->changedSettings($command->owner, $sent) as $setting) {
             $text = $sent[$setting->identity->key];
-            $change = yield $this->commandFor($setting, $text, $revision);
+            $change = (yield from Child::run($this->commandFor($setting, $text, $revision)))->get();
             $revision = $change->revision;
         }
 

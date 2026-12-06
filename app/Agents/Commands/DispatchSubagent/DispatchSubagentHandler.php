@@ -9,6 +9,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Data\DispatchedAgentData;
 use App\Agents\Exceptions\StartRefused;
+use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
@@ -32,10 +33,10 @@ final readonly class DispatchSubagentHandler implements CommandHandler
         }
 
         $dispatch = $command->dispatch;
-        $childId = yield new StartAgentCommand($dispatch->start());
+        $childId = (yield from Child::run(new StartAgentCommand($dispatch->start())))->get();
         $child = ActorReference::forAgent($childId);
-        $inboxId = yield new OpenInboxCommand([$parent, $child]);
-        $messageId = yield new SendMessageCommand($inboxId, $dispatch->brief);
+        $inboxId = (yield from Child::run(new OpenInboxCommand([$parent, $child])))->get();
+        $messageId = (yield from Child::run(new SendMessageCommand($inboxId, $dispatch->brief)))->get();
 
         return new DispatchedAgentData($childId, $inboxId, $messageId);
     }

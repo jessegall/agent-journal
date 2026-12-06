@@ -7,6 +7,7 @@ namespace App\Agents\Commands\PrepareAgentTurn;
 use App\Agents\Commands\ResumeAgent\ResumeAgentCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\TurnAdmission;
@@ -23,8 +24,8 @@ final readonly class PrepareAgentTurnHandler implements CommandHandler
      */
     public function handle(PrepareAgentTurnCommand $command): Generator
     {
-        $request = yield new ResumeAgentCommand($command->request);
+        $request = (yield from Child::run(new ResumeAgentCommand($command->request)))->get();
 
-        return yield new StartTurnCommand($request);
+        return (yield from Child::run(new StartTurnCommand($request)))->get();
     }
 }

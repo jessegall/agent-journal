@@ -24,7 +24,7 @@ final readonly class ApplyProfileSettingsController
         $version = $request->toData();
         $key = ProfileKey::fromString($profile);
         $command = new ApplyProfileSettingsCommand($key, $version->settingsVersion, $version->activeRevision);
-        $next = $commands->run($command);
+        $next = $commands->run($command)->get();
 
         return $responses->backWith('settingsVersion', $next);
     }

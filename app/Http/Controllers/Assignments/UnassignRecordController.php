@@ -24,7 +24,7 @@ final readonly class UnassignRecordController
         CommandBus $commands,
         AssigneeRepository $assignees,
     ): JsonResponse {
-        $assignmentChange = $commands->run(new UnassignRecordCommand($request->record(), $request->expected()));
+        $assignmentChange = $commands->run(new UnassignRecordCommand($request->record(), $request->expected()))->get();
 
         return new JsonResponse(
             AssignmentResultData::withHolders($assignmentChange, $assignees),

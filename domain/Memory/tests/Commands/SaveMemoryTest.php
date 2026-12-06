@@ -46,7 +46,7 @@ final class SaveMemoryTest extends TestCase
     public function test_a_saved_memory_keeps_its_text_and_weight_for_the_agent_that_saved_it(): void
     {
         $text = 'Run migrate:fresh after a create-migration edit.';
-        $memoryId = $this->journal->run(new SaveMemoryCommand($text, 7));
+        $memoryId = $this->journal->run(new SaveMemoryCommand($text, 7))->get();
 
         $memory = Memory::query()->findOrFail($memoryId);
 
@@ -63,8 +63,8 @@ final class SaveMemoryTest extends TestCase
 
     public function test_the_same_request_sent_again_keeps_one_memory(): void
     {
-        $first = $this->journal->run(new SaveMemoryCommand('Once.', 5), self::REQUEST_KEY);
-        $second = $this->journal->run(new SaveMemoryCommand('Once.', 5), self::REQUEST_KEY);
+        $first = $this->journal->run(new SaveMemoryCommand('Once.', 5), self::REQUEST_KEY)->get();
+        $second = $this->journal->run(new SaveMemoryCommand('Once.', 5), self::REQUEST_KEY)->get();
 
         $this->assertSame($first, $second);
         $memory = Memory::query()->count();

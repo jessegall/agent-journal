@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\React;
 
+use App\Bus\Child;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Enums\MessagePurpose;
 use App\Resolvers\Messages\MessageResolver;
@@ -31,11 +32,11 @@ final readonly class ReactHandler extends ChatCommandHandler
 
         $message = $this->messageResolver->oneById($command->messageId)->resolve();
 
-        return yield new SendMessageCommand(
+        return (yield from Child::run(new SendMessageCommand(
             $message->inbox_id,
             $command->emoji,
             $message->number,
             MessagePurpose::Reaction,
-        );
+        )))->get();
     }
 }

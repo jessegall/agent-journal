@@ -95,7 +95,7 @@ final class ReviseSkillTest extends TestCase
                 'create-1',
                 new SkillDraft('Review notes', 'Read.', [new SectionDraft('notes', 'Notes', 'Text.')], ''),
             ),
-        );
+        )->get();
 
         $this->journal->assertRefused(CommandAdmissionRefused::class, fn () => $this->journal->runAsStart($start, new ReviseSkillCommand(
             $created->skillId,
@@ -122,7 +122,7 @@ final class ReviseSkillTest extends TestCase
      */
     private function runCommand(Command $command): SkillRevisionResult
     {
-        return $this->app->make(CommandBus::class)->run($command);
+        return $this->app->make(CommandBus::class)->run($command)->get();
     }
 
     /**

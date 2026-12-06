@@ -96,8 +96,8 @@ final class SendMessageTest extends TestCase
     public function test_a_sent_message_keeps_its_text_and_sender_under_the_inboxs_next_number(): void
     {
         Event::fake([MessageSent::class]);
-        $firstId = $this->journal->run(new SendMessageCommand($this->ownedInboxId, 'First.'));
-        $messageId = $this->journal->run(new SendMessageCommand($this->ownedInboxId, self::BUILD_NOTICE));
+        $firstId = $this->journal->run(new SendMessageCommand($this->ownedInboxId, 'First.'))->get();
+        $messageId = $this->journal->run(new SendMessageCommand($this->ownedInboxId, self::BUILD_NOTICE))->get();
 
         $message = Message::query()->findOrFail($messageId);
         $this->assertSame(self::BUILD_NOTICE, $message->body);
@@ -109,10 +109,10 @@ final class SendMessageTest extends TestCase
 
     public function test_a_reply_names_its_target_by_number_and_an_unknown_number_sends_nothing(): void
     {
-        $targetId = $this->journal->run(new SendMessageCommand($this->ownedInboxId, 'Ready?'));
+        $targetId = $this->journal->run(new SendMessageCommand($this->ownedInboxId, 'Ready?'))->get();
         $target = Message::query()->findOrFail($targetId);
 
-        $replyId = $this->journal->run(new SendMessageCommand($this->ownedInboxId, 'Yes.', $target->number));
+        $replyId = $this->journal->run(new SendMessageCommand($this->ownedInboxId, 'Yes.', $target->number))->get();
 
         $this->assertSame($targetId, Message::query()->findOrFail($replyId)->target_message_id);
 
@@ -129,9 +129,9 @@ final class SendMessageTest extends TestCase
         $key = (string) Str::ulid();
         $command = new SendMessageCommand($this->ownedInboxId, 'Once.');
 
-        $first = $this->journal->run($command, $key);
+        $first = $this->journal->run($command, $key)->get();
         $this->journal->actAs('Owner');
-        $second = $this->journal->run($command, $key);
+        $second = $this->journal->run($command, $key)->get();
 
         $this->assertSame($first, $second);
         $this->assertSame(1, Message::query()->count());
@@ -203,7 +203,7 @@ final class SendMessageTest extends TestCase
         $key = (string) Str::ulid();
         $command = new SendMessageCommand($this->pairInboxId(), 'Once.');
 
-        $first = $this->journal->run($command, $key);
+        $first = $this->journal->run($command, $key)->get();
         $this->journal->run($command, $key);
 
         $this->assertSame([$first], $this->received);
@@ -244,10 +244,10 @@ final class SendMessageTest extends TestCase
     {
         $builder = $this->journal->agentCalled('Builder');
         InboxMember::create($this->ownedInboxId, ActorReference::of($builder), CarbonImmutable::now());
-        $ownersId = $this->journal->run(new SendMessageCommand($this->ownedInboxId, 'Build it.'));
+        $ownersId = $this->journal->run(new SendMessageCommand($this->ownedInboxId, 'Build it.'))->get();
         $this->journal->actAsAgentId($builder->id);
 
-        $buildersId = $this->journal->run(new SendMessageCommand($this->ownedInboxId, 'The build is green.'));
+        $buildersId = $this->journal->run(new SendMessageCommand($this->ownedInboxId, 'The build is green.'))->get();
 
         $this->assertNull(Message::query()->findOrFail($ownersId)->driver_key);
         $this->assertEquals(
@@ -289,7 +289,7 @@ final class SendMessageTest extends TestCase
         $this->journal->project('Shop')->agent('Cy', 'agent', 'Shop')->sharedInbox('Owner', 'Cy');
         $chat = $this->journal->sharedInboxOf('Owner', 'Cy');
 
-        $messageId = $this->journal->actAs('Owner')->run(new SendMessageCommand($chat->id, 'To both.'));
+        $messageId = $this->journal->actAs('Owner')->run(new SendMessageCommand($chat->id, 'To both.'))->get();
 
         $this->assertSame($chat->id, Message::query()->withoutGlobalScopes()->findOrFail($messageId)->inbox_id);
     }

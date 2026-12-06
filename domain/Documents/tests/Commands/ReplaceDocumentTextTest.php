@@ -73,7 +73,7 @@ final class ReplaceDocumentTextTest extends TestCase
 
     public function test_a_save_on_an_old_version_is_refused_and_the_first_save_stands(): void
     {
-        $opened = $this->bus()->run(new OpenDocumentCommand('1'));
+        $opened = $this->bus()->run(new OpenDocumentCommand('1'))->get();
         $this->bus()->run(new ReplaceDocumentTextCommand($opened->target(), 'One.', 'Two.'));
 
         try {
@@ -86,7 +86,7 @@ final class ReplaceDocumentTextTest extends TestCase
 
     public function test_refused_edits_name_their_cause_and_change_nothing(): void
     {
-        $draft = $this->bus()->run(new OpenDocumentCommand('1'));
+        $draft = $this->bus()->run(new OpenDocumentCommand('1'))->get();
 
         $refusals = [
             [

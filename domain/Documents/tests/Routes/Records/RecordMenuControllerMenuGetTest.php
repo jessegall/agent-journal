@@ -38,7 +38,7 @@ final class RecordMenuControllerMenuGetTest extends RouteEntryTestCase
             'Description',
             '# Body',
             TestProjects::local()->id,
-        ));
+        ))->get();
 
         return RouteCall::as(Caller::User)->query([
             'key' => DocumentsDomain::DOCUMENT_ACTIONS,

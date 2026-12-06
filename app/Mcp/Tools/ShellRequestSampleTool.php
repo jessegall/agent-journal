@@ -12,6 +12,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+use PhpOption\Option;
 
 /**
  * Runs the one evidence sample a held command request waits on, under the permit the owner's approval gave.
@@ -45,8 +46,13 @@ final class ShellRequestSampleTool extends JournalWriteTool
         );
     }
 
-    protected function present(mixed $reply): ToolResult
+    /**
+     * @param  Option<mixed>  $replied
+     */
+    protected function present(Option $replied): ToolResult
     {
+        $reply = $replied->get();
+
         return ToolResult::succeeded(['run_id' => $reply]);
     }
 }

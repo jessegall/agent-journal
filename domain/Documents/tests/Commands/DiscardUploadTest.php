@@ -77,7 +77,7 @@ final class DiscardUploadTest extends TestCase
                 hash('sha256', $text),
                 TestProjects::local()->id,
             ),
-        );
+        )->get();
     }
 
     /**
@@ -89,12 +89,12 @@ final class DiscardUploadTest extends TestCase
         $projectId = TestProjects::local()->id;
 
         if ($type === UploadType::ReportBody) {
-            $created = $bus->run(new CreateReportCommand('Findings', 'What was found', null, $projectId, [], $id));
+            $created = $bus->run(new CreateReportCommand('Findings', 'What was found', null, $projectId, [], $id))->get();
 
             return $this->app->make(ReportRepository::class)->show($created->number)->body;
         }
 
-        $created = $bus->run(new CreateDocumentCommand('Design', 'What we build', null, $projectId, [], $id));
+        $created = $bus->run(new CreateDocumentCommand('Design', 'What we build', null, $projectId, [], $id))->get();
 
         return $this->app->make(DocumentRepository::class)->show($created->number)->body;
     }

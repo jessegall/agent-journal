@@ -57,12 +57,12 @@ final class UnassignRecordTest extends TestCase
         $task = Task::factory()->create()->assignmentIdentity();
         $bus = $this->app->make(CommandBus::class);
         $this->app->make(RequestKey::class)->set('assign-the-builder');
-        $first = $bus->run(new AssignRecordCommand($task, $agent->assigneeIdentity()));
+        $first = $bus->run(new AssignRecordCommand($task, $agent->assigneeIdentity()))->get();
         $this->app->make(RequestKey::class)->set('unassign-the-builder');
         $bus->run(new UnassignRecordCommand($task, $first->outcomes[0]->current->reference));
 
         $this->app->make(RequestKey::class)->set('assign-the-builder');
-        $retry = $bus->run(new AssignRecordCommand($task, $agent->assigneeIdentity()));
+        $retry = $bus->run(new AssignRecordCommand($task, $agent->assigneeIdentity()))->get();
 
         $this->assertEquals($first, $retry);
         $this->assertSame(0, AssignmentRecord::query()->forRecord($task)->count());

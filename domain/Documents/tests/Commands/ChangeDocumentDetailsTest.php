@@ -59,7 +59,7 @@ final class ChangeDocumentDetailsTest extends TestCase
 
     public function test_a_title_over_its_limit_is_refused_and_the_draft_keeps_its_text(): void
     {
-        $draft = $this->bus()->run(new OpenDocumentCommand('1'));
+        $draft = $this->bus()->run(new OpenDocumentCommand('1'))->get();
 
         $tooLong = new ChangeDocumentDetailsCommand(
             $draft->target(),

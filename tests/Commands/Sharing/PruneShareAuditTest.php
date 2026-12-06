@@ -80,7 +80,7 @@ final class PruneShareAuditTest extends SharingTestCase
 
     private function prune(): AuditPruning
     {
-        return $this->journal->asSystem(new PruneShareAuditCommand());
+        return $this->journal->asSystem(new PruneShareAuditCommand())->get();
     }
 
     /**

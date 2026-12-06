@@ -164,7 +164,7 @@ final class ConfigureShareGatewayTest extends SharingTestCase
                 $shouldMakeDefault,
                 $key,
             ),
-        );
+        )->get();
     }
 
     /**

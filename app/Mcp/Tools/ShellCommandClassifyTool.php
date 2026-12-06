@@ -13,6 +13,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+use PhpOption\Option;
 
 /**
  * Puts a program no rule knows, which the agent ran, into a group of work.
@@ -44,10 +45,12 @@ final class ShellCommandClassifyTool extends JournalWriteTool
     }
 
     /**
-     * @param  string  $reply
+     * @param  Option<string>  $replied
      */
-    protected function present(mixed $reply): ToolResult
+    protected function present(Option $replied): ToolResult
     {
+        $reply = $replied->get();
+
         return ToolResult::succeeded(['classification' => $reply]);
     }
 }

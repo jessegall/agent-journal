@@ -25,7 +25,7 @@ final class ProcessCatchUpReadersCommand extends Command
             CommandEntry::HostControl,
             'process catch-up readers',
             new CatchUpLiveReadersCommand(),
-        );
+        )->get();
 
         $this->line("{$looked} written parts read on.");
 

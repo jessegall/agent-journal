@@ -10,6 +10,7 @@ use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Models\TurnDispatch;
+use PhpOption\Option;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -33,17 +34,20 @@ final class ClaimTurnDispatchTest extends TestCase
         $second = $this->claim();
 
         $dispatch = TurnDispatch::query()->findOrFail($request->id);
-        $this->assertSame([$request->id, $dispatch->claim, null], [$first?->id, $first?->claim, $second]);
+        $this->assertSame([$request->id, $dispatch->claim, true], [$first->get()->id, $first->get()->claim, $second->isEmpty()]);
     }
 
     public function test_nothing_is_taken_while_no_turn_is_due(): void
     {
         $this->journal->owner();
 
-        $this->assertNull($this->claim());
+        $this->assertTrue($this->claim()->isEmpty());
     }
 
-    private function claim(): TurnDispatchClaim|null
+    /**
+     * @return Option<TurnDispatchClaim>
+     */
+    private function claim(): Option
     {
         return $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn dispatch claim', new ClaimTurnDispatchCommand());
     }

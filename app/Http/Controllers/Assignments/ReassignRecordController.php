@@ -28,7 +28,7 @@ final readonly class ReassignRecordController
             $request->record(),
             $request->expected(),
             $request->recipient(),
-        ));
+        ))->get();
 
         return new JsonResponse(
             AssignmentResultData::withHolders($assignmentChange, $assignees),

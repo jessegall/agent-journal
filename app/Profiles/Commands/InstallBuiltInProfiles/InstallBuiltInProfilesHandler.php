@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Commands\InstallBuiltInProfiles;
 
+use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Commands\ApplyProfileProposal\ApplyProfileProposalCommand;
 use App\Profiles\Data\ProfileActivation;
@@ -32,6 +33,6 @@ final readonly class InstallBuiltInProfilesHandler implements CommandHandler
     {
         $proposal = ProfileProposal::fromConfiguration($this->profiles)->withBuiltIns();
 
-        return yield new ApplyProfileProposalCommand($proposal);
+        return (yield from Child::run(new ApplyProfileProposalCommand($proposal)))->get();
     }
 }

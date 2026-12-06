@@ -25,7 +25,7 @@ final class DocumentSummariesTest extends TestCase
 
         $document = $this->journal->run(
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
-        );
+        )->get();
 
         $summary = $this->app->make(DocumentSummaries::class)->requireReadable($document->id);
 

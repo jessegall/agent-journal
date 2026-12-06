@@ -29,7 +29,7 @@ final class RequestMessageAttentionTest extends TestCase
         $this->journal->owner()->agent('Planner')->agent('Writer')->sharedInbox('Writer', 'Planner');
         $inbox = $this->journal->sharedInboxOf('Writer', 'Planner');
 
-        $id = $this->journal->actAs('Writer')->run(new SendMessageCommand($inbox->id, 'Build it.'));
+        $id = $this->journal->actAs('Writer')->run(new SendMessageCommand($inbox->id, 'Build it.'))->get();
         $this->journal->asSystem(new RequestMessageAttentionCommand($this->journal->actorCalled('Planner'), $id));
 
         $states = $this->app->make(StateBuilder::class);

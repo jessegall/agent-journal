@@ -27,7 +27,7 @@ trait MessageWorkSetup
     {
         $this->journal->owner()->agent('Planner')->agent('Reviewer')->agent('Stranger');
         $members = array_map($this->journal->actorCalled(...), ['Owner', 'Planner', 'Reviewer']);
-        $inbox = Inbox::query()->findOrFail($this->journal->run(new OpenInboxCommand($members, 'Team')));
+        $inbox = Inbox::query()->findOrFail($this->journal->run(new OpenInboxCommand($members, 'Team'))->get());
         $this->message = $this->journal->postMessage('Owner', $inbox, 'Who takes the build?');
     }
 

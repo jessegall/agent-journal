@@ -33,7 +33,7 @@ final class ReactControllerReactPostTest extends GuardedRouteEntryTestCase
         $inbox = $chats->pairChatOf('Owner', 'Ada');
 
         $messageId = $journal->actAsAgentIds($start->agent->id, $start->session->id)
-            ->run(new SendMessageCommand($inbox->id, 'Which port?'));
+            ->run(new SendMessageCommand($inbox->id, 'Which port?'))->get();
 
         $journal->actAs('Owner');
 

@@ -41,7 +41,7 @@ final class StoreUploadTest extends TestCase
             'size' => strlen(self::BYTES),
         ]);
 
-        $uploadId = $this->journal->actAs('Owner')->run(new StoreUploadCommand($incoming));
+        $uploadId = $this->journal->actAs('Owner')->run(new StoreUploadCommand($incoming))->get();
 
         $upload = Upload::query()->findOrFail($uploadId);
         $this->assertSame(

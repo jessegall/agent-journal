@@ -32,7 +32,7 @@ final class MarkContextStartTest extends TestCase
     {
         $this->journal->owner()->agent('Builder');
         $members = [$this->journal->actorCalled('Owner'), $this->journal->actorCalled('Builder')];
-        $chat = $this->journal->run(new StartChatCommand($members));
+        $chat = $this->journal->run(new StartChatCommand($members))->get();
         $builder = $this->journal->actorCalled('Builder');
 
         $this->journal->run(new MarkContextStartCommand($builder, ContextStartType::Start));

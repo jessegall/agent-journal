@@ -45,7 +45,7 @@ final class ExpireSharesTest extends SharingTestCase
             CommandEntry::ShareGateway,
             self::TRUSTED_ENTRY,
             new ExpireSharesCommand(),
-        );
+        )->get();
 
         $this->assertEquals(new ShareExpiry(1, false), $expiry);
         $this->assertSame(ShareStatus::Expired, $due->refresh()->status);

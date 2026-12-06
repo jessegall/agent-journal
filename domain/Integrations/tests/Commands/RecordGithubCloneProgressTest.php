@@ -29,7 +29,7 @@ final class RecordGithubCloneProgressTest extends TestCase
             CommandEntry::DriverWorker,
             'repository clone',
             new RecordGithubCloneProgressCommand($import->id, $progress),
-        );
+        )->get();
 
         $this->assertTrue($result);
         $import->refresh();

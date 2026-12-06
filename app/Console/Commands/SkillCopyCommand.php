@@ -39,7 +39,7 @@ final class SkillCopyCommand extends Command
                 (string) $this->argument('new-key'),
                 $requestId,
             ),
-        );
+        )->get();
 
         return $console->savedLines($revision);
     }

@@ -42,7 +42,7 @@ final class ShareCreateCommand extends Command
     {
         $preview = SharePreviewResolver::oneById((string) $this->argument('preview'))->resolve();
         $minutes = $this->minutes();
-        $summary = $commands->run(new CreateShareCommand($preview->id, $preview->checksum, $minutes, $key));
+        $summary = $commands->run(new CreateShareCommand($preview->id, $preview->checksum, $minutes, $key))->get();
 
         $this->line("Share {$summary->number} ({$summary->shareId}) is {$summary->status->value}.");
 

@@ -9,6 +9,7 @@ use App\Actors\ActorReference;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Dtos\AgentStart;
 use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Child;
 use App\Drivers\DriverService;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Exceptions\ProfileDraftRefused;
@@ -54,8 +55,8 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
             return $current->id;
         }
 
-        $agent = yield new StartAgentCommand($this->startFor($command->profile));
-        $inbox = yield new StartChatCommand([$owner, ActorReference::forAgent($agent)]);
+        $agent = (yield from Child::run(new StartAgentCommand($this->startFor($command->profile))))->get();
+        $inbox = (yield from Child::run(new StartChatCommand([$owner, ActorReference::forAgent($agent)])))->get();
 
         return $this->bindEditor($command->profile, $owner, $agent, $inbox);
     }

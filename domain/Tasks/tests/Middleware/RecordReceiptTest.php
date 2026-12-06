@@ -82,8 +82,8 @@ final class RecordReceiptTest extends TestCase
         $this->prepareCommandReceipt();
         $bus = $this->app->make(CommandBus::class);
 
-        $first = $bus->run(new WriteNoteCommand('once'));
-        $repeat = $bus->run(new WriteNoteCommand('once'));
+        $first = $bus->run(new WriteNoteCommand('once'))->get();
+        $repeat = $bus->run(new WriteNoteCommand('once'))->get();
 
         $this->assertSame($first, $repeat);
         $this->assertSame(1, $this->recordCount());
@@ -101,8 +101,8 @@ final class RecordReceiptTest extends TestCase
         $bus = $this->app->make(CommandBus::class);
         $command = new AssignRecordCommand($task->assignmentIdentity(), AssigneeIdentity::of($this->start->agent));
 
-        $first = $bus->run($command);
-        $repeat = $bus->run($command);
+        $first = $bus->run($command)->get();
+        $repeat = $bus->run($command)->get();
 
         $this->assertEquals($first, $repeat);
         $this->assertSame(1, AssignmentRecord::query()->count());
@@ -166,7 +166,7 @@ final class RecordReceiptTest extends TestCase
         $this->journal->actAsAgentIds($agentId, $sessionId);
         $this->app->make(RequestKey::class)->set(self::KEY_RETAINEDREQUESTKEY);
 
-        return $this->app->make(CommandBus::class)->run(new RetainNoteCommand($text));
+        return $this->app->make(CommandBus::class)->run(new RetainNoteCommand($text))->get();
     }
 
     public function test_an_owner_call_with_a_key_runs_once_and_its_repeat_returns_the_same_result(): void
@@ -175,8 +175,8 @@ final class RecordReceiptTest extends TestCase
         $this->app->make(RequestKey::class)->set(self::KEY_OWNERRECEIPT);
         $bus = $this->app->make(CommandBus::class);
 
-        $first = $bus->run(new KeepNoteCommand('once'));
-        $repeat = $bus->run(new KeepNoteCommand('once'));
+        $first = $bus->run(new KeepNoteCommand('once'))->get();
+        $repeat = $bus->run(new KeepNoteCommand('once'))->get();
 
         $this->assertSame($first, $repeat);
         $this->assertSame(1, $this->recordCount());
@@ -327,8 +327,8 @@ final class RecordReceiptTest extends TestCase
         $this->prepareCommandReceipt();
         $bus = $this->app->make(CommandBus::class);
 
-        $first = $bus->run(new CapacityNoteCommand($this->members(), 'Room'));
-        $replay = $bus->run(new CapacityNoteCommand($this->members(), 'Room'));
+        $first = $bus->run(new CapacityNoteCommand($this->members(), 'Room'))->get();
+        $replay = $bus->run(new CapacityNoteCommand($this->members(), 'Room'))->get();
 
         $this->assertSame([$first, 1], [$replay, $this->recordCount()]);
 
@@ -343,7 +343,7 @@ final class RecordReceiptTest extends TestCase
         $this->prepareCommandReceipt();
         $other = [ActorReference::forAgent($this->start->agent->id)];
 
-        $rooms = $this->app->make(CommandBus::class)->run(new TwoRoomsNoteCommand($this->members(), $other));
+        $rooms = $this->app->make(CommandBus::class)->run(new TwoRoomsNoteCommand($this->members(), $other))->get();
 
         $this->assertCount(2, array_unique($rooms));
 

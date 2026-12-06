@@ -34,7 +34,7 @@ final class SaveScriptRevisionTest extends TestCase
 
         $valid = '# Valid';
         $this->journal->run(new EditScriptDraftCommand($key, new DraftReplacement(1, 0, 'UNKNOWN', $valid)));
-        $this->assertSame(1, $this->journal->run(new SaveScriptRevisionCommand($key, 2, 0)));
+        $this->assertSame(1, $this->journal->run(new SaveScriptRevisionCommand($key, 2, 0))->get());
         $this->journal->assertRefused(
             ProfileDraftRefused::class,
             fn () => $this->journal->run(new SaveScriptRevisionCommand($key, 1, 1)),

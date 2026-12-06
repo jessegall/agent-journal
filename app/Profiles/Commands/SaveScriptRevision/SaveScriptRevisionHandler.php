@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Profiles\Commands\SaveScriptRevision;
 
 use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use App\Profiles\ProfileDraftService;
@@ -30,11 +31,11 @@ final readonly class SaveScriptRevisionHandler implements CommandHandler
         $draft = $this->profileDrafts->lockedDraftOf($command->profile);
         $draft->assertWorkingVersion($command->workingVersion);
 
-        return yield new SaveProfileDraftCommand(
+        return (yield from Child::run(new SaveProfileDraftCommand(
             $command->profile,
             $command->savedRevision,
             $draft->workingSource(),
             $command->workingVersion,
-        );
+        )))->get();
     }
 }

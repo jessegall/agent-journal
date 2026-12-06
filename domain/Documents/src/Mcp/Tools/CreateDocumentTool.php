@@ -17,6 +17,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 use PhpOption\None;
+use PhpOption\Option;
 
 #[IsIdempotent]
 #[IsDestructive(false)]
@@ -54,8 +55,13 @@ final class CreateDocumentTool extends JournalWriteTool
         );
     }
 
-    protected function present(mixed $document): ToolResult
+    /**
+     * @param  Option<mixed>  $replied
+     */
+    protected function present(Option $replied): ToolResult
     {
+        $document = $replied->get();
+
         return ToolResult::succeeded([
             'doc_id' => $document->number,
             'document_id' => $document->id,

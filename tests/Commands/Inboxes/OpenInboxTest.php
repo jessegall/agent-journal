@@ -88,6 +88,6 @@ final class OpenInboxTest extends TestCase
      */
     private function open(array $names, string $title): string
     {
-        return $this->journal->run(new OpenInboxCommand(array_map($this->journal->actorCalled(...), $names), $title));
+        return $this->journal->run(new OpenInboxCommand(array_map($this->journal->actorCalled(...), $names), $title))->get();
     }
 }

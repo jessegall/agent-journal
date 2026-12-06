@@ -56,7 +56,7 @@ final class SettleTurnDispatchTest extends TestCase
             CommandEntry::DriverWorker,
             'turn dispatch claim',
             new ClaimTurnDispatchCommand(),
-        ) ?? $this->fail('Nothing was due.');
+        )->getOrCall(fn () => $this->fail('Nothing was due.'));
         $admit = new AdmitTurnDispatchCommand($claim->id, $claim->claim);
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn preparation', $admit);
 

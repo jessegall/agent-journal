@@ -30,7 +30,7 @@ final class TaskLogReadToolTest extends McpToolEntryTestCase
         $start = $journal->owner()->signedStart('Builder');
         $tasks = $journal->fixtures(TaskFixtures::class)->task('Ship the dock')->startRun('Ship the dock', 'Builder');
         $task = $tasks->taskCalled('Ship the dock');
-        $entry = $journal->actAs('Builder')->run(new LogTaskRunCommand($task->id, 1, 'Wired the route.'));
+        $entry = $journal->actAs('Builder')->run(new LogTaskRunCommand($task->id, 1, 'Wired the route.'))->get();
 
         return ToolCall::by($start)->arguments(['task_id' => $task->id, 'entry_id' => $entry]);
     }

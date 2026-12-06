@@ -29,16 +29,16 @@ final class AdvanceScriptTestStepTest extends TestCase
         Queue::fake([AdvanceScriptTest::class]);
         $this->journal->owner()->installProfiles();
         $scenario = new ScriptScenario('claude-code', [new ScriptScenarioStep('stop')]);
-        $run = $this->journal->asOwner(new RunScriptTestCommand(ProfileKey::fromString('agent'), 0, $scenario));
+        $run = $this->journal->asOwner(new RunScriptTestCommand(ProfileKey::fromString('agent'), 0, $scenario))->get();
         $pending = ScriptTestRun::locked()->findOrFail($run->id);
         $target = $pending->frame->target();
         $journal = $this->app->make(JournalCommands::class);
 
         $first = new AdvanceScriptTestStepCommand($run->id);
-        $this->assertTrue($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $first));
+        $this->assertTrue($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $first)->get());
 
         $next = new AdvanceScriptTestStepCommand($run->id);
-        $this->assertFalse($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $next));
+        $this->assertFalse($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $next)->get());
 
         $stored = ScriptTestRun::locked()->findOrFail($run->id);
         $this->assertTrue($target->isSameAs($stored->frame->target()));
@@ -70,12 +70,12 @@ final class AdvanceScriptTestStepTest extends TestCase
             'messageId' => 'message', 'inboxId' => 'inbox', 'reader' => ['type' => 'agent', 'id' => 'other'],
         ]);
         $scenario = new ScriptScenario('claude-code', [$first, $second]);
-        $run = $this->journal->asOwner(new RunScriptTestCommand($profile, 1, $scenario));
+        $run = $this->journal->asOwner(new RunScriptTestCommand($profile, 1, $scenario))->get();
         $journal = $this->app->make(JournalCommands::class);
         $step = new AdvanceScriptTestStepCommand($run->id);
 
-        $this->assertTrue($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $step));
-        $this->assertTrue($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $step));
+        $this->assertTrue($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $step)->get());
+        $this->assertTrue($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $step)->get());
 
         $results = ScriptTestRun::locked()->findOrFail($run->id)->asResource()->results;
         $this->assertSame(['matched', 'missed'], array_column($results, 'stdout'));

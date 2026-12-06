@@ -26,9 +26,9 @@ final class ResetSettingsOverridesTest extends TestCase
     {
         $this->journal->owner();
         $renamed = [new SubmittedSetting('display_name', 'Renamed')];
-        $saved = $this->journal->asOwner(new SaveSettingsCommand('Core', $renamed, 0));
+        $saved = $this->journal->asOwner(new SaveSettingsCommand('Core', $renamed, 0))->get();
 
-        $revision = $this->journal->asOwner(new ResetSettingsOverridesCommand('Core', 'general', $saved));
+        $revision = $this->journal->asOwner(new ResetSettingsOverridesCommand('Core', 'general', $saved))->get();
 
         $this->assertSame($saved + 1, $revision);
         $this->assertSame(SettingSource::Default, $this->displayNameSource());
@@ -38,7 +38,7 @@ final class ResetSettingsOverridesTest extends TestCase
     {
         $this->journal->owner();
 
-        $this->assertSame(0, $this->journal->asOwner(new ResetSettingsOverridesCommand('Core', 'general', 0)));
+        $this->assertSame(0, $this->journal->asOwner(new ResetSettingsOverridesCommand('Core', 'general', 0))->get());
     }
 
     private function displayNameSource(): SettingSource

@@ -26,7 +26,7 @@ final class HandOverInboxTest extends TestCase
         $this->journal->owner()->agent('Planner')->agent('Builder');
         $planner = $this->journal->actorCalled('Planner');
         $builder = $this->journal->actorCalled('Builder');
-        $inboxId = $this->journal->run(new OpenInboxCommand([$this->journal->actorCalled('Owner'), $planner], 'Room'));
+        $inboxId = $this->journal->run(new OpenInboxCommand([$this->journal->actorCalled('Owner'), $planner], 'Room'))->get();
 
         $this->journal->run(new HandOverInboxCommand($inboxId, $planner, $builder));
 

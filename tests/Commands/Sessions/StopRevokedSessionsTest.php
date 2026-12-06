@@ -37,7 +37,7 @@ final class StopRevokedSessionsTest extends TestCase
             CommandEntry::DriverWorker,
             'retired profile revision',
             new StopRevokedSessionsCommand(ProfileKey::fromString('agent'), $revision),
-        ));
+        )->get());
 
         $this->journal->asOwner(new RevokeProfilesCommand([ProfileKey::fromString('agent')]));
 

@@ -28,7 +28,7 @@ final readonly class OpenSetupOnEntry
             return $next($request);
         }
 
-        $entry = $this->commands->run(new EnterSetupsCommand());
+        $entry = $this->commands->run(new EnterSetupsCommand())->get();
 
         if (! $entry->hasOpenRun()) {
             return $next($request);

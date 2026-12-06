@@ -34,6 +34,6 @@ final class WatchTurnTest extends TestCase
 
     private function watch(string $turnId): bool
     {
-        return $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn watch', new WatchTurnCommand($turnId));
+        return $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn watch', new WatchTurnCommand($turnId))->get();
     }
 }

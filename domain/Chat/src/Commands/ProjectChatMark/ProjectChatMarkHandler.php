@@ -20,6 +20,9 @@ use Domain\Chat\Resolvers\ActivityMarkResolver;
 use Domain\Chat\Resolvers\ChatMessageResolver;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Generator;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 #[AtomicChildren('A mark and the chat line that shows it commit together.')]
 final readonly class ProjectChatMarkHandler extends ChatCommandHandler
@@ -40,21 +43,21 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
      * record it stands for docked once and its one row refreshed after; a chat that is gone, a recipient no longer in
      * it, or a version already shown changes nothing. Answers the mark it changed.
      *
-     * @return Generator<int, DockProjectedSourceCommand|ShowProjectedTranscriptSourceCommand, mixed, RecordIdentity|null>
+     * @return Generator<int, DockProjectedSourceCommand|ShowProjectedTranscriptSourceCommand, mixed, Option<RecordIdentity>>
      */
     public function handle(ProjectChatMarkCommand $command): Generator
     {
         $change = $command->change;
 
         if (! $this->admits($change)) {
-            return null;
+            return None::create();
         }
 
         $existing = $this->activityMarkResolver->forChangedSource($change)->optional()->resolve();
         $mark = $existing->getOrCall(static fn () => ActivityMark::createForChange($change));
 
         if (! $mark->show($change)) {
-            return null;
+            return None::create();
         }
 
         $shown = RecordIdentity::of($mark);
@@ -65,7 +68,7 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
             yield new ShowProjectedTranscriptSourceCommand($change->chatId(), $shown, ChatMessageType::Event);
         }
 
-        return $shown;
+        return Some::create($shown);
     }
 
     /**

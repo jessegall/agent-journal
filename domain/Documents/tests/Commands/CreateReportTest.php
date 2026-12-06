@@ -63,7 +63,7 @@ final class CreateReportTest extends TestCase
             'What we found',
             self::GOOD_REPORT,
             TestProjects::local()->id,
-        ));
+        ))->get();
 
         $this->assertSame(self::FIRST_REPORT, $report->label());
         $this->assertSame(self::GOOD_REPORT, $this->app->make(ReportRepository::class)->show(1)->body);
@@ -75,7 +75,7 @@ final class CreateReportTest extends TestCase
     public function test_a_related_record_named_twice_is_linked_once(): void
     {
         $localId = TestProjects::local()->id;
-        $document = $this->bus()->run(new CreateDocumentCommand('Design', 'What we build', "Text\n", $localId));
+        $document = $this->bus()->run(new CreateDocumentCommand('Design', 'What we build', "Text\n", $localId))->get();
         $target = new RecordIdentity(Document::linkType(), $document->id);
 
         $report = $this->bus()->run(new CreateReportCommand(
@@ -84,7 +84,7 @@ final class CreateReportTest extends TestCase
             self::GOOD_REPORT,
             TestProjects::local()->id,
             [$target, $target],
-        ));
+        ))->get();
 
         $source = Report::query()->findOrFail($report->id);
         $this->assertSame(1, Link::query()->where('source_id', $source->id)->count());

@@ -6,8 +6,8 @@ namespace Tests\Fixtures\ScopeCatalogue;
 
 use App\Projects\Dtos\ProjectOwner;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Scopes\Subjects\ProjectSubject;
-use App\Support\Resolver\Scopes\Subjects\StatusSubject;
+use App\Support\Resolver\Contracts\ProjectSubject;
+use App\Support\Resolver\Contracts\StatusSubject;
 use BackedEnum;
 
 /**

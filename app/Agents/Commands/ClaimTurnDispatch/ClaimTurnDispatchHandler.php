@@ -7,23 +7,27 @@ namespace App\Agents\Commands\ClaimTurnDispatch;
 use App\Agents\Data\TurnDispatchClaim;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Sessions\TurnDispatchResolver;
+use App\Sessions\Models\TurnDispatch;
 use App\Support\Resolver\Attributes\Resolver;
+use PhpOption\Option;
 
 final readonly class ClaimTurnDispatchHandler implements CommandHandler
 {
     public function __construct(#[Resolver]
         private TurnDispatchResolver $turnDispatchResolver) {}
 
-    public function handle(ClaimTurnDispatchCommand $command): TurnDispatchClaim|null
+    /**
+     * @return Option<TurnDispatchClaim>
+     */
+    public function handle(ClaimTurnDispatchCommand $command): Option
     {
         $found = $this->turnDispatchResolver->nextDue()->optional()->resolve();
 
-        if ($found->isEmpty()) {
-            return null;
-        }
+        return $found->map(self::claimed(...));
+    }
 
-        $dispatch = $found->get();
-
+    private static function claimed(TurnDispatch $dispatch): TurnDispatchClaim
+    {
         $dispatch->claim();
 
         return new TurnDispatchClaim($dispatch->id, (string) $dispatch->claim);

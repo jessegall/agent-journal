@@ -12,7 +12,9 @@ use App\Resolvers\Processes\ProcessOutputResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Under the run's lock: a run already numbered answers its number again, a run that ended first answers none, and
@@ -28,9 +30,11 @@ final readonly class MoveOutputHandler implements CommandHandler
     ) {}
 
     /**
+     * @return Option<int>
+     *
      * @throws MoveRefused
      */
-    public function handle(MoveOutputCommand $command): int|null
+    public function handle(MoveOutputCommand $command): Option
     {
         $run = $this->processRunResolver->forAnyoneWithId($command->runId)->one()->resolve();
 
@@ -42,16 +46,16 @@ final readonly class MoveOutputHandler implements CommandHandler
         $movedOn = $numbered->filter(static fn (ProcessOutput $output) => $output->hasMovedOn());
 
         if ($movedOn->isDefined()) {
-            return $movedOn->get()->number;
+            return Some::create($movedOn->get()->number);
         }
 
         if ($run->lifecycle->isFinal()) {
-            return null;
+            return None::create();
         }
 
         $this->assertWaitElapsed($run);
 
-        return $this->moveNumberedOutput($run, $numbered);
+        return Some::create($this->moveNumberedOutput($run, $numbered));
     }
 
     /**

@@ -17,6 +17,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
+use PhpOption\Option;
 
 #[IsIdempotent]
 #[IsDestructive(false)]
@@ -44,10 +45,12 @@ final class DispatchSubagentTool extends JournalWriteTool
     }
 
     /**
-     * @param  DispatchedAgentData  $dispatched
+     * @param  Option<DispatchedAgentData>  $replied
      */
-    protected function present(mixed $dispatched): ToolResult
+    protected function present(Option $replied): ToolResult
     {
+        $dispatched = $replied->get();
+
         return ToolResult::succeeded($dispatched, []);
     }
 }

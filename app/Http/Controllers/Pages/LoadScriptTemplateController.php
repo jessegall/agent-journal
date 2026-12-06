@@ -23,7 +23,7 @@ final readonly class LoadScriptTemplateController
     ): RedirectResponse {
         $key = ProfileKey::fromString($profile);
         $input = $request->toData();
-        $draft = $commands->run(new LoadScriptTemplateCommand($key, $input));
+        $draft = $commands->run(new LoadScriptTemplateCommand($key, $input))->get();
 
         return $responses->backWithAndNotice('editedDraft', $draft, 'Template loaded into the working copy.');
     }

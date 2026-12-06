@@ -85,8 +85,8 @@ final class SettleDocumentTest extends TestCase
         $this->assertSame(AttentionStatus::Settled, $inspection->attention);
         $this->assertSame(['Shipped.'], array_map(fn ($settlement) => $settlement->reason, $inspection->settlements));
 
-        $draft = $this->bus()->run(new OpenDocumentCommand('1'));
-        $draft = $this->bus()->run(new ReplaceDocumentTextCommand($draft->target(), 'Ship it.', 'Ship it again.'));
+        $draft = $this->bus()->run(new OpenDocumentCommand('1'))->get();
+        $draft = $this->bus()->run(new ReplaceDocumentTextCommand($draft->target(), 'Ship it.', 'Ship it again.'))->get();
         $this->bus()->run(new CloseDocumentCommand($draft->target()));
 
         $this->assertSame(AttentionStatus::Active, $this->documents()->inspect(1)->attention);

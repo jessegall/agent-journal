@@ -28,7 +28,7 @@ final class ShareRevokeCommand extends Command
 
     private function revokeShare(CommandBus $commands, string $key): int
     {
-        $summary = $commands->run(new RevokeShareCommand((string) $this->argument('share'), $key));
+        $summary = $commands->run(new RevokeShareCommand((string) $this->argument('share'), $key))->get();
 
         $this->line("Share {$summary->number} is {$summary->status->value}.");
 

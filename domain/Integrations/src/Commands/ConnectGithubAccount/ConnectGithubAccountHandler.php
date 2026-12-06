@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Commands\ConnectGithubAccount;
 
 use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Child;
 use Domain\Integrations\Commands\HoldGithubCredential\HoldGithubCredentialCommand;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Generator;
@@ -17,6 +18,6 @@ final readonly class ConnectGithubAccountHandler extends IntegrationCommandHandl
      */
     public function handle(ConnectGithubAccountCommand $command): Generator
     {
-        return yield new HoldGithubCredentialCommand($command->dispatchedBy(), $command->credential);
+        return (yield from Child::run(new HoldGithubCredentialCommand($command->dispatchedBy(), $command->credential)))->get();
     }
 }

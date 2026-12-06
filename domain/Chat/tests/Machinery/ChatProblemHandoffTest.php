@@ -39,7 +39,7 @@ final class ChatProblemHandoffTest extends TestCase
         $this->journal->owner()->idleAgent('Agent 2', 'agent');
         $agent = ActorReference::forAgent($this->journal->agentCalled('Agent 2')->id);
         $owner = ActorReference::forUser($this->journal->ownerUser()->id);
-        $inboxId = $this->journal->asOwner(new OpenInboxCommand([$owner, $agent]));
+        $inboxId = $this->journal->asOwner(new OpenInboxCommand([$owner, $agent]))->get();
 
         $url = $this->journal->asOwnerReading(
             fn () => $this->app->make(ProblemHandoff::class)->authorizedUrl($inboxId),

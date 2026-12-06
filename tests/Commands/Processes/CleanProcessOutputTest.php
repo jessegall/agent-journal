@@ -41,7 +41,7 @@ final class CleanProcessOutputTest extends TestCase
     {
         $this->storedRun()->markStopped('done');
 
-        $preview = $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new CleanProcessOutputCommand([$this->segment->process_run_id], true));
+        $preview = $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new CleanProcessOutputCommand([$this->segment->process_run_id], true))->get();
         $this->assertSame([$this->segment->id], $preview->segmentRunIds);
         $this->assertSame(strlen(self::PASSED_OUTPUT), $preview->bytes);
         $this->assertSame(CaptureStatus::Complete, $this->segment->refresh()->capture_state);

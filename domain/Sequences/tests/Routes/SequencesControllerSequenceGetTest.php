@@ -29,7 +29,7 @@ final class SequencesControllerSequenceGetTest extends GuardedRouteEntryTestCase
 
         $sequenceId = $journal->run(new DefineSequenceCommand('Release', [
             new SequenceStep(id: 'build', title: 'Build', runsWhen: 'held', doneWhen: 'green'),
-        ], TestProjects::localOwner()->key()));
+        ], TestProjects::localOwner()->key()))->get();
 
         $this->actingAs($journal->ownerUser())->get(route('sequences.sequence', ['sequence' => $sequenceId]))
             ->assertInertia(fn (AssertableInertia $page) => $page->component(SequencesPage::COMPONENT)
@@ -50,7 +50,7 @@ final class SequencesControllerSequenceGetTest extends GuardedRouteEntryTestCase
 
         $sequenceId = $journal->run(new DefineSequenceCommand('Release', [
             new SequenceStep(id: 'build', title: 'Build', runsWhen: 'held', doneWhen: 'green'),
-        ], TestProjects::localOwner()->key()));
+        ], TestProjects::localOwner()->key()))->get();
 
         return RouteCall::as(Caller::User)
             ->parameters(['sequence' => $sequenceId]);

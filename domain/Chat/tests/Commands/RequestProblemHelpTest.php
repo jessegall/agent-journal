@@ -68,7 +68,7 @@ final class RequestProblemHelpTest extends TestCase
         $problem = $this->problem();
 
         $note = 'It started after I moved the Mac.';
-        $url = $this->journal->run($this->requestCommand($problem, $note), 'ask-1');
+        $url = $this->journal->run($this->requestCommand($problem, $note), 'ask-1')->get();
 
         $linked = Problem::query()->findOrFail($problem->id);
         $messages = Message::query()->inInbox((string) $linked->inbox_id)->get();
@@ -86,9 +86,9 @@ final class RequestProblemHelpTest extends TestCase
         $problem = $this->problem();
         $command = $this->requestCommand($problem, '');
 
-        $first = $this->journal->run($command, 'ask-1');
-        $retry = $this->journal->run($command, 'ask-1');
-        $otherTab = $this->journal->run($command, 'ask-2');
+        $first = $this->journal->run($command, 'ask-1')->get();
+        $retry = $this->journal->run($command, 'ask-1')->get();
+        $otherTab = $this->journal->run($command, 'ask-2')->get();
 
         $linked = Problem::query()->findOrFail($problem->id);
         $this->assertSame([$first, $first], [$retry, $otherTab]);

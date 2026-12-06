@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver\Scopes;
 
-use App\Support\Resolver\Scopes\Contracts\Scope;
-use App\Support\Resolver\Scopes\Subjects\NamedSubject;
+use App\Support\Resolver\Contracts\NamedSubject;
+use App\Support\Resolver\Contracts\Scope;
 
 /**
  * Keeps the records with exactly this name, such as the user named jesse.

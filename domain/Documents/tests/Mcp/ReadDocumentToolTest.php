@@ -32,7 +32,7 @@ final class ReadDocumentToolTest extends McpToolEntryTestCase
         $document = $journal->runAs(
             'Writer',
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
-        );
+        )->get();
 
         return ToolCall::by($start)->arguments(['doc_id' => $document->number]);
     }

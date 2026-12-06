@@ -36,11 +36,11 @@ final class RecordShippedSampleTest extends TestCase
             $reader->invocation,
             base_path(),
             RequestPauseReason::ReaderRequired,
-        ));
+        ))->get();
         $this->journal->asOwner(new ProposeShellRuleCommand($requestId, 'shipped', $reader->proposalReplacing($core)));
         $sample = $reader->samples()[0];
 
-        $runId = $this->journal->asOwner(new RecordShippedSampleCommand($requestId, $reader, $sample));
+        $runId = $this->journal->asOwner(new RecordShippedSampleCommand($requestId, $reader, $sample))->get();
 
         $this->assertSame(1, ProcessRun::query()->withoutGlobalScopes()->findOrFail($runId)->segments()->count());
     }

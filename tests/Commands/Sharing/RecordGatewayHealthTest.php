@@ -61,7 +61,7 @@ final class RecordGatewayHealthTest extends SharingTestCase
 
     private function claim(string $runId): ClaimedGatewayOperation|null
     {
-        return $this->journal->asSystem(new ClaimGatewayOperationCommand($runId));
+        return $this->journal->asSystem(new ClaimGatewayOperationCommand($runId))->get();
     }
 
     private function outcome(string $runId, ClaimedGatewayOperation|null $claim, GatewayOutcome $outcome): void

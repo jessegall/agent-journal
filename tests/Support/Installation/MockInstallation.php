@@ -127,7 +127,7 @@ final readonly class MockInstallation
      */
     public function update(): Process
     {
-        return $this->run('update.sh');
+        return $this->run('update.sh')->get();
     }
 
     public function supervisor(): MockHostSupervisor
@@ -155,7 +155,7 @@ final readonly class MockInstallation
      */
     public function runLoopOnce(): Process
     {
-        return $this->run('loop.sh');
+        return $this->run('loop.sh')->get();
     }
 
     /**
@@ -163,7 +163,7 @@ final readonly class MockInstallation
      */
     public function factoryReset(): Process
     {
-        return $this->run('factory-reset.sh');
+        return $this->run('factory-reset.sh')->get();
     }
 
     /**
@@ -171,7 +171,7 @@ final readonly class MockInstallation
      */
     public function repair(): Process
     {
-        return $this->run('repair.sh', ['JOURNAL_REPAIR_PAUSE_SECONDS' => '0']);
+        return $this->run('repair.sh', ['JOURNAL_REPAIR_PAUSE_SECONDS' => '0'])->get();
     }
 
     /**

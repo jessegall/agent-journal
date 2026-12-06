@@ -76,22 +76,22 @@ final class LockingNumberAllocatorTest extends TestCase
 
     public function test_each_group_counts_separately(): void
     {
-        $first = $this->commands->run(new OpenLedgerCommand('first'));
-        $second = $this->commands->run(new OpenLedgerCommand('second'));
+        $first = $this->commands->run(new OpenLedgerCommand('first'))->get();
+        $second = $this->commands->run(new OpenLedgerCommand('second'))->get();
 
         $this->assertSame(
             [1, 2],
             [Ledger::query()->findOrFail($first)->number, Ledger::query()->findOrFail($second)->number],
         );
 
-        $this->assertSame(1, $this->commands->run(new WriteEntryCommand($first, 'a')));
-        $this->assertSame(2, $this->commands->run(new WriteEntryCommand($first, 'b')));
-        $this->assertSame(1, $this->commands->run(new WriteEntryCommand($second, 'c')));
+        $this->assertSame(1, $this->commands->run(new WriteEntryCommand($first, 'a'))->get());
+        $this->assertSame(2, $this->commands->run(new WriteEntryCommand($first, 'b'))->get());
+        $this->assertSame(1, $this->commands->run(new WriteEntryCommand($second, 'c'))->get());
     }
 
     public function test_a_refused_command_takes_its_number_back_with_it(): void
     {
-        $ledger = $this->commands->run(new OpenLedgerCommand('ledger'));
+        $ledger = $this->commands->run(new OpenLedgerCommand('ledger'))->get();
 
         try {
             $this->commands->run(new WriteEntryCommand($ledger, 'refused', isRefusedAfterSave: true));
@@ -100,12 +100,12 @@ final class LockingNumberAllocatorTest extends TestCase
             $this->assertSame(0, LedgerEntry::query()->count());
         }
 
-        $this->assertSame(1, $this->commands->run(new WriteEntryCommand($ledger, 'kept')));
+        $this->assertSame(1, $this->commands->run(new WriteEntryCommand($ledger, 'kept'))->get());
     }
 
     public function test_a_saved_number_never_changes(): void
     {
-        $ledger = Ledger::query()->findOrFail($this->commands->run(new OpenLedgerCommand('ledger')));
+        $ledger = Ledger::query()->findOrFail($this->commands->run(new OpenLedgerCommand('ledger'))->get());
         $ledger->number = 7;
 
         $this->expectException(NumberChanged::class);
@@ -116,7 +116,7 @@ final class LockingNumberAllocatorTest extends TestCase
     public function test_a_held_group_lock_ends_in_the_bus_lock_timeout(): void
     {
         $this->app->instance(StackOperationDeadline::class, new StackOperationDeadline(500));
-        $ledger = $this->commands->run(new OpenLedgerCommand('ledger'));
+        $ledger = $this->commands->run(new OpenLedgerCommand('ledger'))->get();
         $this->commands->run(new WriteEntryCommand($ledger, 'first'));
         config(['database.connections.second_writer' => config('database.connections.'.config('database.default'))]);
         $secondWriter = DB::connection('second_writer');
@@ -138,7 +138,7 @@ final class LockingNumberAllocatorTest extends TestCase
 
     public function test_the_last_number_refuses_instead_of_wrapping(): void
     {
-        $ledger = $this->commands->run(new OpenLedgerCommand('ledger'));
+        $ledger = $this->commands->run(new OpenLedgerCommand('ledger'))->get();
         $this->commands->run(new WriteEntryCommand($ledger, 'first'));
 
         NumberGroup::query()->where('holder_id', $ledger)->update(

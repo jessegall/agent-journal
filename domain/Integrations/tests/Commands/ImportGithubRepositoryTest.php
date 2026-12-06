@@ -26,8 +26,8 @@ final class ImportGithubRepositoryTest extends TestCase
         Queue::fake();
         $this->journal->owner()->fixtures(IntegrationFixtures::class)->githubAccount('Owner');
 
-        $first = $this->journal->asOwner(new ImportGithubRepositoryCommand('9000', 'octo-owner/shop'));
-        $second = $this->journal->asOwner(new ImportGithubRepositoryCommand('9000', 'octo-owner/shop'));
+        $first = $this->journal->asOwner(new ImportGithubRepositoryCommand('9000', 'octo-owner/shop'))->get();
+        $second = $this->journal->asOwner(new ImportGithubRepositoryCommand('9000', 'octo-owner/shop'))->get();
 
         $imports = GithubImport::query()->acrossActors()->whereKey([$first, $second])->orderBy('export_id')->get();
         $this->assertSame(['clone-shop', 'clone-shop-2'], $imports->pluck('export_id')->all());

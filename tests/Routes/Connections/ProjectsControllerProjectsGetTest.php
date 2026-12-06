@@ -51,7 +51,7 @@ final class ProjectsControllerProjectsGetTest extends GuardedRouteEntryTestCase
     public function test_the_page_sends_the_owners_open_folder_request_and_where_the_journal_runs(): void
     {
         $journal = $this->journal->owner();
-        $attemptId = $journal->asOwner(new IssueProjectExportAttemptCommand('digest-1', 'shop'));
+        $attemptId = $journal->asOwner(new IssueProjectExportAttemptCommand('digest-1', 'shop'))->get();
 
         $this->actingAs($journal->ownerUser())->get(route('connections.projects'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(ProjectsPageLayout::COMPONENT)

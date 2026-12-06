@@ -43,7 +43,7 @@ final class SubmitSignInCodeControllerSubmitCodePostTest extends GuardedRouteEnt
     public function test_a_command_refusal_redirects_with_a_one_visit_notice_and_field_errors(): void
     {
         $this->journal->owner()->installProfiles()->setupsSetAside();
-        $attempt = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('claude'), SignInMethod::ProviderToken));
+        $attempt = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('claude'), SignInMethod::ProviderToken))->get();
         $this->journal->asOwner(new CancelSignInCommand($attempt));
 
         $this->actingAs($this->journal->ownerUser())

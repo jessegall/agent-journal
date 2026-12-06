@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Commands\InstallShippedReader;
 
 use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Shell\RuleProposalResolver;
 use App\Shell\ActiveRules;
@@ -61,13 +62,13 @@ final readonly class InstallShippedReaderHandler implements CommandHandler
         $reader = $command->reader;
         $bindingDigest = hash('sha256', $reader->invocation);
 
-        $requestId = yield new OpenShellRequestCommand(
+        $requestId = (yield from Child::run(new OpenShellRequestCommand(
             $reader->invocation,
             $bindingDigest,
             $reader->invocation,
             $command->folder,
             RequestPauseReason::ReaderRequired,
-        );
+        )))->get();
 
         $draftKey = "shipped-{$reader->tool}-{$reader->version}";
 
@@ -76,12 +77,12 @@ final readonly class InstallShippedReaderHandler implements CommandHandler
 
         foreach ($reader->samples() as $sample) {
             if ($sample->provesABranch()) {
-                $runs[] = yield new RecordShippedSampleCommand($requestId, $reader, $sample);
+                $runs[] = (yield from Child::run(new RecordShippedSampleCommand($requestId, $reader, $sample)))->get();
             }
         }
 
-        $readerId = yield new ProposeReaderCommand($requestId, 1, $reader->reader);
-        $proofId = yield new ProveReaderCommand($requestId, $readerId, $runs);
+        $readerId = (yield from Child::run(new ProposeReaderCommand($requestId, 1, $reader->reader)))->get();
+        $proofId = (yield from Child::run(new ProveReaderCommand($requestId, $readerId, $runs)))->get();
         $proposal = $this->ruleProposalResolver->forShellRequest($requestId)->one()->resolve();
 
         if ($proposal->status !== ProposalStatus::Approved) {

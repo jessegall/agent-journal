@@ -8,6 +8,7 @@ use App\Bus\CommandMiddleware\GuardCommandOrigin;
 use App\Bus\Contracts\GuardedCommandBus;
 use App\Bus\Dtos\GuardedReply;
 use App\States\Engine\Enums\CommandOriginStatus;
+use PhpOption\None;
 use Tests\Fixtures\Modules\Notes\Commands\ClearNotes\ClearNotesCommand;
 use Tests\Fixtures\Modules\Notes\Commands\CopyNote\CopyNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
@@ -65,14 +66,14 @@ final class GuardCommandOriginTest extends TestCase
     {
         $reply = $this->guarded()->guardedReply(new ClearNotesCommand(), fn () => CommandOriginStatus::Eligible);
 
-        $this->assertEquals(new GuardedReply(CommandOriginStatus::Eligible, null), $reply);
+        $this->assertEquals(new GuardedReply(CommandOriginStatus::Eligible, None::create()), $reply);
     }
 
     public function test_a_dropped_origin_replies_its_status_and_the_command_never_runs(): void
     {
         $reply = $this->guarded()->guardedReply(new WriteNoteCommand('stale'), fn () => CommandOriginStatus::Stale);
 
-        $this->assertEquals(new GuardedReply(CommandOriginStatus::Stale, null), $reply);
+        $this->assertEquals(new GuardedReply(CommandOriginStatus::Stale, None::create()), $reply);
         $this->assertSame(0, $this->recordCount());
     }
 

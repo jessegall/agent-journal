@@ -59,7 +59,7 @@ final class ApproveRuleProposalTest extends TestCase
 
         $receipt = $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(
             new ApproveRuleProposalCommand($this->proposalId(), $this->approval($reader, $proof, 0)),
-        );
+        )->get();
 
         $this->assertSame('project.acme.verify', $receipt->ruleId);
         $this->assertSame(1, $receipt->revision);
@@ -134,7 +134,7 @@ final class ApproveRuleProposalTest extends TestCase
             $this->journal->runAsStart(
                 $this->start,
                 new ProveReaderCommand($this->requestId, $reader, [$passed, $results]),
-            ),
+            )->get(),
         ];
     }
 

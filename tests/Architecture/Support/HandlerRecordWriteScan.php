@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use PhpOption\None;
+use PhpOption\Some;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\MethodCall;
@@ -12,6 +14,7 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Expr\Yield_;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
@@ -44,7 +47,7 @@ final readonly class HandlerRecordWriteScan implements FileScan
 
     public function key(): string
     {
-        return 'handler-record-writes-2';
+        return 'handler-record-writes-3';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -197,9 +200,14 @@ final readonly class HandlerRecordWriteScan implements FileScan
         return [...array_values($creations), ...array_values($changes)];
     }
 
+    /**
+     * A model's create, never an Option's: Some::create and None::create make no record.
+     */
     private static function isCreation(StaticCall $call): bool
     {
-        return $call->name instanceof Identifier && $call->name->toString() === 'create';
+        $isOption = $call->class instanceof Name && in_array($call->class->toString(), [Some::class, None::class], true);
+
+        return ! $isOption && $call->name instanceof Identifier && $call->name->toString() === 'create';
     }
 
     private static function isRecordWrite(MethodCall $call): bool

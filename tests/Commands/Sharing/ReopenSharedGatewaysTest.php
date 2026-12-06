@@ -56,7 +56,7 @@ final class ReopenSharedGatewaysTest extends SharingTestCase
             CommandEntry::ShareGateway,
             self::TRUSTED_ENTRY,
             new ReopenSharedGatewaysCommand((string) Str::ulid()),
-        );
+        )->get();
     }
 
     /**

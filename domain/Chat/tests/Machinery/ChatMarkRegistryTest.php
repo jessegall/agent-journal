@@ -8,7 +8,6 @@ use App\Skills\Contracts\SkillSessionEvent;
 use App\Skills\Events\SkillEvent;
 use App\Skills\Events\SkillReadRequested;
 use Domain\Chat\Exceptions\AmbiguousChatMark;
-use Domain\Chat\Exceptions\InvalidChatMarkRegistration;
 use Domain\Chat\Exceptions\RepeatedChatMark;
 use Domain\Chat\Support\Marks\ChatMarkRegistry;
 use Domain\Chat\Tests\Fixtures\Marks\ExactMarkFactory;
@@ -18,7 +17,6 @@ use Domain\Memory\Events\MemoryEvent;
 use Domain\Memory\Events\MemoryRevised;
 use Domain\Memory\Events\MemorySaved;
 use Domain\Memory\Events\MemoryWeighed;
-use Domain\Questions\Events\QuestionAnswerRead;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 
 /**
@@ -69,12 +67,5 @@ final class ChatMarkRegistryTest extends TestCase
         $this->expectException(RepeatedChatMark::class);
 
         $registry->register(MemorySaved::class, GroupMarkFactory::class);
-    }
-
-    public function test_an_event_another_domain_keeps_to_itself_is_refused(): void
-    {
-        $this->expectException(InvalidChatMarkRegistration::class);
-
-        $this->app->make(ChatMarkRegistry::class)->register(QuestionAnswerRead::class, ExactMarkFactory::class);
     }
 }

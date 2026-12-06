@@ -32,7 +32,7 @@ final class BeginUploadTest extends TestCase
             strlen($text),
             hash('sha256', $text),
             TestProjects::local()->id,
-        ));
+        ))->get();
 
         $upload = TextUpload::query()->findOrFail($uploadId);
 

@@ -65,7 +65,7 @@ final class CheckEntryTest extends TestCase
         $this->installCommandModules();
         $this->actAsEngine();
 
-        $written = $this->asTick(fn () => $this->app->make(CommandBus::class)->run(new EngineNoteCommand('tick')));
+        $written = $this->asTick(fn () => $this->app->make(CommandBus::class)->run(new EngineNoteCommand('tick'))->get());
 
         $this->assertSame(4, $written);
     }

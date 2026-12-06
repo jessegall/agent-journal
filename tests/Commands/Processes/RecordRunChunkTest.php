@@ -41,7 +41,7 @@ final class RecordRunChunkTest extends TestCase
         $bus = $this->app->make(CommandBus::class);
         $chunk = fn (int $offset, string $text) => $bus->run(
             new RecordRunChunkCommand($run->id, 1, 1, 'cat', OutputStream::Stdout, $offset, base64_encode($text)),
-        );
+        )->get();
 
         $this->assertSame(6, $chunk(0, 'hello '));
         $this->assertThrows(fn () => $chunk(6, 'world'), OutputStorageFailed::class);
@@ -57,7 +57,7 @@ final class RecordRunChunkTest extends TestCase
         $bus = $this->app->make(CommandBus::class);
         $chunk = fn (int $offset, string $text) => $bus->run(
             new RecordRunChunkCommand($run->id, 1, 1, 'cat', OutputStream::Stdout, $offset, base64_encode($text)),
-        );
+        )->get();
 
         $this->assertSame(6, $chunk(0, 'hello '));
         $this->assertSame(11, $chunk(6, 'world'));
@@ -104,6 +104,6 @@ final class RecordRunChunkTest extends TestCase
             OutputStream::Stdout,
             $offset,
             $text === null ? '%%%' : base64_encode($text),
-        ));
+        ))->get();
     }
 }

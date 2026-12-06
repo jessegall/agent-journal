@@ -39,7 +39,7 @@ final readonly class StartPairChatController
         ];
 
         $existing = $chats->existingOf($members)->map(static fn (Inbox $chat) => $chat->id);
-        $inboxId = $existing->getOrCall(static fn () => $commands->run(new StartChatCommand($members)));
+        $inboxId = $existing->getOrCall(static fn () => $commands->run(new StartChatCommand($members))->get());
 
         return $redirect->route('chat.show', ['chat' => $inboxId], 303);
     }

@@ -10,6 +10,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\JournalCommands as JournalCommandsContract;
 use App\Bus\Enums\CommandEntry;
 use App\Support\CommandRegistry;
+use PhpOption\Option;
 
 /**
  * Gives each trusted entry its own dispatcher; Core's transports and jobs ask for their entry's dispatcher by name, and
@@ -35,9 +36,9 @@ final readonly class JournalCommands implements JournalCommandsContract
      * @template TResult
      *
      * @param  Command<TResult>  $command
-     * @return TResult
+     * @return Option<TResult>
      */
-    public function runAsJournal(CommandEntry $entry, string $trustedEntry, Command $command): mixed
+    public function runAsJournal(CommandEntry $entry, string $trustedEntry, Command $command): Option
     {
         $dispatcher = $this->for($entry);
 

@@ -12,7 +12,7 @@ use Domain\Chat\Dtos\MarkChange;
 /**
  * Shows one change of a chat mark in the chat its fact named; only the chat domain's own mark listener runs it.
  *
- * @extends ChatCommand<RecordIdentity|null>
+ * @extends ChatCommand<RecordIdentity>
  */
 #[ReadsOneSnapshot]
 final readonly class ProjectChatMarkCommand extends ChatCommand

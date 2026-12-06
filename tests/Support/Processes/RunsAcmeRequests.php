@@ -75,7 +75,7 @@ trait RunsAcmeRequests
             'acme verify',
             sys_get_temp_dir(),
             RequestPauseReason::UnknownCommand,
-        ));
+        ))->get();
         $this->journal->runAsStart(
             $this->start,
             new ProposeShellRuleCommand($this->requestId, 'request-1', AcmeDeclarations::proposedVerify()),
@@ -96,7 +96,7 @@ trait RunsAcmeRequests
         return $this->journal->runAsStart(
             $this->start,
             new ProposeReaderCommand($this->requestId, 1, $definition),
-        );
+        )->get();
     }
 
     /**
@@ -104,11 +104,11 @@ trait RunsAcmeRequests
      */
     private function sample(int $status, string $output, bool $isRead): string
     {
-        $permit = $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new ApproveSampleCommand($this->requestId, 1, $this->request()->source_digest));
+        $permit = $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new ApproveSampleCommand($this->requestId, 1, $this->request()->source_digest))->get();
         $runId = $this->journal->runAsStart(
             $this->start,
             new StartSampleCommand($this->requestId, $permit, "sample-{$status}"),
-        );
+        )->get();
         $segment = SegmentRun::create(
             ProcessRun::query()->withoutGlobalScopes()->findOrFail($runId),
             new SegmentKey(1, 1, 'acme verify'),
@@ -158,7 +158,7 @@ trait RunsAcmeRequests
         $proof = $this->journal->runAsStart(
             $this->start,
             new ProveReaderCommand($this->requestId, $reader, [$passed, $results]),
-        );
+        )->get();
         $approval = new OwnerApproval(1, 0, [new ReaderApproval($reader, $proof)], 'proven');
 
         $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new ApproveRuleProposalCommand(RuleProposal::query()->sole()->id, $approval));

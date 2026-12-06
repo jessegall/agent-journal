@@ -72,7 +72,7 @@ final class ValidateCommandTest extends TestCase
 
     public function test_a_value_within_its_limit_runs_unchanged(): void
     {
-        $id = $this->app->make(CommandBus::class)->run(new LimitNoteCommand('five5', 'label'));
+        $id = $this->app->make(CommandBus::class)->run(new LimitNoteCommand('five5', 'label'))->get();
 
         $this->assertSame('five5', $this->recordText($id));
     }
@@ -81,7 +81,7 @@ final class ValidateCommandTest extends TestCase
     {
         $bus = $this->app->make(CommandBus::class);
 
-        $id = $bus->run(new LimitNoteCommand('note'));
+        $id = $bus->run(new LimitNoteCommand('note'))->get();
 
         $this->assertSame('note', $this->recordText($id));
         $this->assertThrows(
@@ -111,7 +111,7 @@ final class ValidateCommandTest extends TestCase
             OperationUnavailable::class,
         );
 
-        $id = $bus->run(new LimitNoteCommand('fixed'));
+        $id = $bus->run(new LimitNoteCommand('fixed'))->get();
 
         $this->assertSame('fixed', $this->recordText($id));
     }

@@ -39,7 +39,7 @@ final class ApplyAgentRestartTest extends TestCase
         $request = TurnRequest::forSession($this->journal->sessionCalled('Main'), 'Go on.', []);
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
         $agentId = $this->journal->agentCalled('Main')->id;
-        $this->restartId = $this->journal->asOwner(new RestartAgentCommand($agentId, [RestartSetting::Model]));
+        $this->restartId = $this->journal->asOwner(new RestartAgentCommand($agentId, [RestartSetting::Model]))->get();
     }
 
     public function test_the_stopped_agent_is_woken_and_the_restart_is_done(): void

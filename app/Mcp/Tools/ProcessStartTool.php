@@ -17,6 +17,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+use PhpOption\Option;
 
 /**
  * Starts one plain command in the agent's own container, watched by the journal, and answers its output number at once.
@@ -58,8 +59,13 @@ final class ProcessStartTool extends JournalWriteTool
         return new StartProcessCommand($line, $name, $group, $folder, $reader);
     }
 
-    protected function present(mixed $commandReply): ToolResult
+    /**
+     * @param  Option<mixed>  $replied
+     */
+    protected function present(Option $replied): ToolResult
     {
+        $commandReply = $replied->get();
+
         if ($commandReply instanceof ProcessRefusalData) {
             throw StartProcessRefused::refused($commandReply->code, $commandReply->message);
         }

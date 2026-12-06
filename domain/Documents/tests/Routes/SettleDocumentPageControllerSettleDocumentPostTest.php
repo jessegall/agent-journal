@@ -32,7 +32,7 @@ final class SettleDocumentPageControllerSettleDocumentPostTest extends GuardedRo
 
         $document = $journal->run(
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
-        );
+        )->get();
 
         return RouteCall::as(Caller::User)
             ->parameters(['document' => $document->number])
@@ -40,7 +40,7 @@ final class SettleDocumentPageControllerSettleDocumentPostTest extends GuardedRo
             ->expects(SettleDocumentCommand::class, [
                 'documentNumber' => $document->number,
                 'expectedRevision' => 1,
-                'reason' => 'Built.',
+                'reason' => 'Built and checked.',
             ]);
     }
 }

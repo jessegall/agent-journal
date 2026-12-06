@@ -57,9 +57,9 @@ final class EditDocumentTest extends TestCase
             'The next design.',
             "# Design\nOld text.\n",
             TestProjects::local()->id,
-        ));
+        ))->get();
 
-        $draft = $bus->run(new OpenDocumentCommand($created->id, 1));
+        $draft = $bus->run(new OpenDocumentCommand($created->id, 1))->get();
         $target = new DraftTarget($created->id, $draft->token, 1);
         $replacement = str_repeat('a', 1024 * 1024);
 
@@ -68,7 +68,7 @@ final class EditDocumentTest extends TestCase
             strlen($replacement),
             hash('sha256', $replacement),
             TestProjects::local()->id,
-        ));
+        ))->get();
 
         foreach (str_split($replacement, AppendUploadCommand::CHUNK_BYTE_LIMIT) as $index => $chunk) {
             $bus->run(new AppendUploadCommand($id, $index, $chunk, hash('sha256', $chunk)));
@@ -82,7 +82,7 @@ final class EditDocumentTest extends TestCase
         );
 
         $bus->run(new EditDocumentCommand($target, '1', null, $id));
-        $closed = $bus->run(new CloseDocumentCommand(new DraftTarget($created->id, $draft->token)));
+        $closed = $bus->run(new CloseDocumentCommand(new DraftTarget($created->id, $draft->token)))->get();
         $this->assertSame(2, $closed->revisionNumber);
         $published = $this->app->make(DocumentRepository::class)->show($created->number);
         $this->assertSame($replacement, trim(substr($published->body, strlen("# Design\n"))));
@@ -100,9 +100,9 @@ final class EditDocumentTest extends TestCase
             'The next design.',
             "# Design\nOld text.\n",
             TestProjects::local()->id,
-        ));
+        ))->get();
 
-        $draft = $bus->run(new OpenDocumentCommand($created->id, 1));
+        $draft = $bus->run(new OpenDocumentCommand($created->id, 1))->get();
 
         $other->startRequest($this->app);
         $this->assertThrows(fn () => $bus->run(new OpenDocumentCommand($created->id, 1)), DraftHeld::class);

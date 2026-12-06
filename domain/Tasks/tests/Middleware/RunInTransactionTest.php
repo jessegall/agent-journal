@@ -117,10 +117,10 @@ final class RunInTransactionTest extends TestCase
         $this->journal->actAsUserId(TestIds::of(1));
         $bus = $this->app->make(CommandBus::class);
 
-        $id = $bus->run(new WriteNoteCommand('kept'));
+        $id = $bus->run(new WriteNoteCommand('kept'))->get();
 
         $this->assertSame('kept', $this->recordText($id));
-        $this->assertSame(self::ISOLATION, $bus->run(new PinNoteCommand($id)));
+        $this->assertSame(self::ISOLATION, $bus->run(new PinNoteCommand($id))->get());
         $this->assertSame(0, $this->app->make(ConnectionInterface::class)->transactionLevel());
     }
 
@@ -129,7 +129,7 @@ final class RunInTransactionTest extends TestCase
         $this->installCommandModules();
         $this->journal->actAsUserId(TestIds::of(1));
 
-        $id = $this->app->make(CommandBus::class)->run(new CopyNoteCommand('copied'));
+        $id = $this->app->make(CommandBus::class)->run(new CopyNoteCommand('copied'))->get();
 
         $this->assertSame('copied', $this->recordText($id));
     }
@@ -180,7 +180,7 @@ final class RunInTransactionTest extends TestCase
         $this->journal->actAsUserId(TestIds::of(1));
         $bus = $this->app->make(CommandBus::class);
 
-        $id = $this->app->make(StackTransaction::class)->run(fn () => $bus->run(new WriteNoteCommand('joined')));
+        $id = $this->app->make(StackTransaction::class)->run(fn () => $bus->run(new WriteNoteCommand('joined')))->get();
         $this->assertSame('joined', $this->recordText($id));
 
         $this->expectException(CommandTransactionMismatch::class);

@@ -14,6 +14,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\ResponseFactory;
+use PhpOption\Option;
 
 /**
  * A journal tool that changes something: it hands its checked arguments to one bus command and answers with the
@@ -48,9 +49,12 @@ abstract class JournalWriteTool extends JournalTool
     abstract protected function command(ToolArguments $arguments): Command;
 
     /**
-     * The tool's answer from the reply of the command it ran.
+     * The tool's answer from the reply of the command it ran: an Option of its result, None for a command that
+     * returns nothing.
+     *
+     * @param  Option<mixed>  $commandReply
      */
-    abstract protected function present(mixed $commandReply): ToolResult;
+    abstract protected function present(Option $commandReply): ToolResult;
 
     private function writeWithinKey(Request $request, CommandBus $bus, RequestKey $key): ToolResult
     {

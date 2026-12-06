@@ -14,6 +14,9 @@ use App\States\Decisions\ContextLine;
 use App\States\Decisions\MessageLine;
 use App\States\Decisions\StateReplyDecision;
 use App\Support\Reflection\Reflector;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Name;
@@ -57,7 +60,7 @@ final readonly class HandlerReplyTypeScan implements DependentFileScan
 
     public function key(): string
     {
-        return 'handler-answer-types-2';
+        return 'handler-answer-types-5';
     }
 
     /**
@@ -126,6 +129,10 @@ final readonly class HandlerReplyTypeScan implements DependentFileScan
         $value = self::carriedValue($return->expr);
 
         $returned = $value === null ? ['null'] : $this->types->typesOf($value);
+
+        if ($returned !== [] && array_all($returned, self::isOption(...))) {
+            return null;
+        }
 
         foreach ($returned as $type) {
             if (self::isA($type, Command::class)) {
@@ -199,7 +206,8 @@ final readonly class HandlerReplyTypeScan implements DependentFileScan
     }
 
     /**
-     * The result a command class declares in its Command<TResult> tag; none when it declares none.
+     * The result a command class declares in its Command<TResult> tag, or its base command's such as
+     * TaskCommand<TResult>; none when it declares none.
      *
      * @return list<string>|null
      */
@@ -212,7 +220,9 @@ final readonly class HandlerReplyTypeScan implements DependentFileScan
         foreach (Reflector::of($command)->lineage() as $class) {
             $comment = $class->documentationComment()->getOrElse('');
 
-            if (preg_match('/@(?:extends|implements)\s+\\\\?(?:\w+\\\\)*Command<(.+?)>\s*$/m', $comment, $tag) === 1) {
+            $declares = preg_match('/@(?:extends|implements)\s+\\\\?(?:\w+\\\\)*\w*Command<(.+)>[^<>]*$/m', $comment, $tag) === 1;
+
+            if ($declares && $tag[1] !== 'TResult') {
                 return array_map(fn (string $type) => self::resolvedName(trim($type), $class), explode('|', $tag[1]));
             }
         }
@@ -288,5 +298,13 @@ final readonly class HandlerReplyTypeScan implements DependentFileScan
     private static function isA(string $type, string $parent): bool
     {
         return Reflector::matchesType($type, $parent);
+    }
+
+    /**
+     * An Option a handler returns holds its command's declared result, which the bus hands on as it is.
+     */
+    private static function isOption(string $type): bool
+    {
+        return in_array($type, [Option::class, Some::class, None::class], true);
     }
 }

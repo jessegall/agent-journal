@@ -81,8 +81,8 @@ final class TestJournalRecordsCommandsTest extends TestCase
         $this->journal->recorderReply(SendMessageCommand::class, 'message-1');
         $command = new SendMessageCommand($inbox->id, 'Hi');
 
-        $first = $this->journal->run($command, 'key-1');
-        $again = $this->journal->run($command, 'key-1');
+        $first = $this->journal->run($command, 'key-1')->get();
+        $again = $this->journal->run($command, 'key-1')->get();
 
         $this->assertSame(['message-1', 'message-1'], [$first, $again]);
         $this->journal->assertDispatched(SendMessageCommand::class, ['inboxId' => $inbox->id, 'body' => 'Hi'])
@@ -149,7 +149,7 @@ final class TestJournalRecordsCommandsTest extends TestCase
         $inbox = $this->journal->sharedInboxOf('Owner', 'Ada');
         $this->journal->recorderReplies([SendMessageCommand::class => 'message-1']);
 
-        $this->assertSame('message-1', $this->journal->run(new SendMessageCommand($inbox->id, 'Hi')));
+        $this->assertSame('message-1', $this->journal->run(new SendMessageCommand($inbox->id, 'Hi'))->get());
     }
 
     public function test_a_start_that_sent_a_heartbeat_just_now_records_it_on_its_session(): void
@@ -226,7 +226,7 @@ final class TestJournalRecordsCommandsTest extends TestCase
         $this->journal->recorderReply(OpenInboxCommand::class, $id);
         $members = [ActorReference::of($this->journal->agentCalled('Ada'))];
 
-        $this->assertSame((string) $id, $this->journal->run(new OpenInboxCommand($members, 'Notes')));
+        $this->assertSame((string) $id, $this->journal->run(new OpenInboxCommand($members, 'Notes'))->get());
     }
 
     public function test_a_reply_its_handler_could_not_give_is_refused(): void
@@ -241,7 +241,7 @@ final class TestJournalRecordsCommandsTest extends TestCase
             RecordedReplyRefused::class,
         );
         $this->assertThrows(
-            fn () => $this->journal->run(new OpenInboxCommand($members, 'Notes')),
+            fn () => $this->journal->run(new OpenInboxCommand($members, 'Notes'))->get(),
             RecordedReplyRefused::class,
         );
     }

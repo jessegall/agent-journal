@@ -55,6 +55,6 @@ final class EnsureInstallationOwnerTest extends TestCase
             CommandEntry::HostControl,
             'installation owner',
             new EnsureInstallationOwnerCommand(self::EMAIL, $password, 'Owner'),
-        );
+        )->get();
     }
 }

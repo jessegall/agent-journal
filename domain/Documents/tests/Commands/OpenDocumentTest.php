@@ -76,8 +76,8 @@ final class OpenDocumentTest extends TestCase
 
     public function test_an_open_starts_at_version_one_and_opening_again_returns_the_same_draft(): void
     {
-        $opened = $this->bus()->run(new OpenDocumentCommand('1'));
-        $again = $this->bus()->run(new OpenDocumentCommand('1'));
+        $opened = $this->bus()->run(new OpenDocumentCommand('1'))->get();
+        $again = $this->bus()->run(new OpenDocumentCommand('1'))->get();
 
         $this->assertSame([1, 1], [$opened->version, $opened->baseRevisionNumber]);
 
@@ -93,7 +93,7 @@ final class OpenDocumentTest extends TestCase
     {
         $this->journal->owner()->agent('Writer')->actAs('Writer');
 
-        $opened = $this->bus()->run(new OpenDocumentCommand('1'));
+        $opened = $this->bus()->run(new OpenDocumentCommand('1'))->get();
         $draft = DocumentDraft::query()->ofDocument(DocumentResolver::locking()->forReferenceWithCurrentRevision(1)->resolve()->id)->withToken($opened->token)->sole();
         $editing = $this->app->make(StateBuilder::class)->make(new DocumentEditStart($draft->id, 1, 1));
 

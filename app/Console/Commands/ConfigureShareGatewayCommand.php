@@ -53,7 +53,7 @@ final class ConfigureShareGatewayCommand extends Command
             $references,
             (bool) $this->option('default'),
             $key,
-        ));
+        ))->get();
 
         $this->line(
             "The {$configuration->gatewayKey()} gateway is at version {$configuration->configurationVersion}.",

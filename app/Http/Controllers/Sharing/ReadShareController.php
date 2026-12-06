@@ -39,7 +39,7 @@ final readonly class ReadShareController
             $request->wantsHeadOnly(),
         );
 
-        $page = $dispatchers->runAsJournal(CommandEntry::ShareGateway, 'share read', $read);
+        $page = $dispatchers->runAsJournal(CommandEntry::ShareGateway, 'share read', $read)->get();
 
         return $responses->page($page);
     }

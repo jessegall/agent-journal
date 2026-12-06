@@ -54,12 +54,12 @@ final class ReassignRecordTest extends TestCase
         $bus = $this->app->make(CommandBus::class);
 
         $this->app->make(RequestKey::class)->set((string) Str::ulid());
-        $toAgent = $bus->run(new AssignRecordCommand($task, $agent->assigneeIdentity()))->outcomes[0]->current;
+        $toAgent = $bus->run(new AssignRecordCommand($task, $agent->assigneeIdentity()))->get()->outcomes[0]->current;
         $this->assertTrue($toAgent->holder()->isSameAs(new AssigneeIdentity('agent', $agent->id)));
 
         $this->app->make(RequestKey::class)->set((string) Str::ulid());
 
-        $toUser = $bus->run(new ReassignRecordCommand($task, $toAgent->reference, $owner->assigneeIdentity()))
+        $toUser = $bus->run(new ReassignRecordCommand($task, $toAgent->reference, $owner->assigneeIdentity()))->get()
             ->outcomes[0]->current;
 
         $this->assertTrue($toUser->holder()->isSameAs(new AssigneeIdentity('user', (string) $owner->id)));
@@ -78,7 +78,7 @@ final class ReassignRecordTest extends TestCase
         $this->journal->actAsUserId($owner->id);
         $bus = $this->app->make(CommandBus::class);
         $this->app->make(RequestKey::class)->set((string) Str::ulid());
-        $held = $bus->run(new AssignRecordCommand($task, $agent->assigneeIdentity()))->outcomes[0]->current;
+        $held = $bus->run(new AssignRecordCommand($task, $agent->assigneeIdentity()))->get()->outcomes[0]->current;
 
         $this->app->make(RequestKey::class)->set((string) Str::ulid());
 

@@ -25,7 +25,7 @@ final class TestJournalReceiptsTest extends TestCase
     {
         $this->journal->owner();
         $command = new SetStringSettingCommand(new SettingReference(SettingRegistry::CORE, 'display_name'), 'Renamed', 0);
-        $reply = $this->journal->run($command, 'key-1');
+        $reply = $this->journal->run($command, 'key-1')->get();
 
         $receipt = $this->journal->commandReceipt($command, 'key-1');
 

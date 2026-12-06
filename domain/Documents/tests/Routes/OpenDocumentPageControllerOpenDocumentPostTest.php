@@ -33,7 +33,7 @@ final class OpenDocumentPageControllerOpenDocumentPostTest extends GuardedRouteE
 
         $document = $journal->run(
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
-        );
+        )->get();
 
         return RouteCall::as(Caller::User)
             ->parameters(['document' => $document->number])

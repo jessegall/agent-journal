@@ -41,7 +41,7 @@ final class ReadOutputTailTest extends TestCase
             base64_encode(implode("\n", $lines)."\n"),
         ));
 
-        $tail = $bus->run(new ReadOutputTailCommand($run->id, 1, OutputStream::Stdout, 2));
+        $tail = $bus->run(new ReadOutputTailCommand($run->id, 1, OutputStream::Stdout, 2))->get();
 
         $this->assertSame(implode("\n", array_slice($lines, 1)), $tail->text);
         $read = EvidenceRead::query()->sole();
@@ -61,7 +61,7 @@ final class ReadOutputTailTest extends TestCase
         $bus = $this->app->make(CommandBus::class);
         $bus->run(new RecordRunChunkCommand($run->id, 1, 1, 'cat', OutputStream::Stdout, 0, base64_encode($bytes)));
 
-        $tail = $bus->run(new ReadOutputTailCommand($run->id, 1, OutputStream::Stdout, 2));
+        $tail = $bus->run(new ReadOutputTailCommand($run->id, 1, OutputStream::Stdout, 2))->get();
 
         $this->assertSame([str_repeat('z', StoredOutput::PREVIEW_CHARACTER_LIMIT), 20_000, strlen($bytes)], [
             $tail->text,
@@ -79,7 +79,7 @@ final class ReadOutputTailTest extends TestCase
         $bus = $this->app->make(CommandBus::class);
         $bus->run(new RecordRunChunkCommand($run->id, 1, 1, 'uname', OutputStream::Stdout, 0, base64_encode("Linux\n")));
 
-        $tail = $bus->run(new ReadOutputTailCommand($run->id, 1, OutputStream::Stdout, 1));
+        $tail = $bus->run(new ReadOutputTailCommand($run->id, 1, OutputStream::Stdout, 1))->get();
 
         $this->assertSame(['Linux', null], [$tail->text, EvidenceRead::query()->withoutGlobalScopes()->sole()->project_id]);
     }

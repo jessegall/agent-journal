@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Resolver\Scopes\Subjects;
+namespace App\Support\Resolver\Contracts;
 
 use App\Actors\ActorReference;
 use App\Support\Eloquent\JournalBuilder;

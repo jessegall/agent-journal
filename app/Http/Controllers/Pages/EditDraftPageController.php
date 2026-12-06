@@ -22,7 +22,7 @@ final readonly class EditDraftPageController
         PageActionResponses $responses,
     ): RedirectResponse {
         $key = ProfileKey::fromString($profile);
-        $draft = $commands->run(new EditScriptDraftCommand($key, $request->toData()));
+        $draft = $commands->run(new EditScriptDraftCommand($key, $request->toData()))->get();
 
         return $responses->backWith('editedDraft', $draft);
     }

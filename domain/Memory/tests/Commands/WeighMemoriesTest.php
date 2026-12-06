@@ -46,7 +46,7 @@ final class WeighMemoriesTest extends TestCase
         $weighed = $this->journal->run(new WeighMemoriesCommand([
             new MemoryWeight($this->first->id, 9),
             new MemoryWeight($this->second->id, MemoryWeightLimit::Forgotten->value),
-        ]));
+        ]))->get();
 
         $this->assertSame(2, $weighed);
         $this->assertSame([9, 0], [$this->first->refresh()->weight, $this->second->refresh()->weight]);

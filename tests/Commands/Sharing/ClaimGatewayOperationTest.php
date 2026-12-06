@@ -12,6 +12,7 @@ use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Support\ClaimedGatewayOperation;
 use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
+use PhpOption\Option;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Sharing\FakeShareGateway;
@@ -46,7 +47,7 @@ final class ClaimGatewayOperationTest extends SharingTestCase
 
     public function test_a_claim_takes_the_operation_under_a_ninety_second_lease_on_a_new_endpoint_version(): void
     {
-        $claim = $this->claim(self::FIRST_RUN);
+        $claim = $this->claim(self::FIRST_RUN)->get();
 
         $this->assertSame(GatewayOperationType::Open, $claim->type);
         $this->assertSame(1, $claim->operation->endpointVersion);
@@ -59,10 +60,13 @@ final class ClaimGatewayOperationTest extends SharingTestCase
         );
 
         $this->assertSame($this->configuration->id, $claim->operation->configurationId());
-        $this->assertNull($this->claim(self::FIRST_RUN), self::HELD_OPERATION);
+        $this->assertTrue($this->claim(self::FIRST_RUN)->isEmpty(), self::HELD_OPERATION);
     }
 
-    private function claim(string $runId): ClaimedGatewayOperation|null
+    /**
+     * @return Option<ClaimedGatewayOperation>
+     */
+    private function claim(string $runId): Option
     {
         return $this->journal->asSystem(new ClaimGatewayOperationCommand($runId));
     }

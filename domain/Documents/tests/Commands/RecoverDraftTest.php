@@ -35,7 +35,7 @@ final class RecoverDraftTest extends TestCase
     {
         $retainedId = $this->leaveUnsaveableDraft();
 
-        $reference = $this->journal->asOwner(new RecoverDraftCommand($retainedId, 1));
+        $reference = $this->journal->asOwner(new RecoverDraftCommand($retainedId, 1))->get();
 
         $this->assertInstanceOf(DraftReference::class, $reference);
         $this->assertSame(1, $reference->documentNumber);
@@ -60,8 +60,8 @@ final class RecoverDraftTest extends TestCase
         $this->journal->actAsAgentIds($subagent->id, $editor->session->id);
         $document = $this->journal->run(
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
-        );
-        $opened = $this->journal->run(new OpenDocumentCommand($document->id, 1));
+        )->get();
+        $opened = $this->journal->run(new OpenDocumentCommand($document->id, 1))->get();
         $target = new DraftTarget($document->id, $opened->token, $opened->version);
         $this->journal->run(new EditDocumentCommand($target, '1', self::INVALID_TABLE));
         $this->journal->asOwner(new StopAgentCommand($subagent->id));

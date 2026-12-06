@@ -114,7 +114,8 @@ final readonly class CommandGrammar
     }
 
     /**
-     * Why a handler method's declared return type falls outside the grammar, or null when it fits.
+     * Why a handler method's declared return type falls outside the grammar, or null when it fits; an Option result
+     * holds its command's declared result type.
      */
     public function problemWithResult(ReflectedMethod $handle): string|null
     {
@@ -124,6 +125,10 @@ final readonly class CommandGrammar
             if ($type->isDefined() && $type->get()->isNamedAs($name)) {
                 return null;
             }
+        }
+
+        if ($type->isDefined() && $type->get()->isNamedAs(Option::class)) {
+            return null;
         }
 
         return $this->problemWithType($type, null, []);
@@ -311,7 +316,7 @@ final readonly class CommandGrammar
             return null;
         }
 
-        return "holds {$name}, which the owner neither owns nor has exported to it";
+        return "holds {$name}, which the owner neither owns nor requires";
     }
 
     /**
@@ -347,7 +352,7 @@ final readonly class CommandGrammar
         }
 
         if (! ($this->canName)($name)) {
-            return "holds {$name}, which the owner neither owns nor has exported to it";
+            return "holds {$name}, which the owner neither owns nor requires";
         }
 
         if (in_array($name, $seen, true)) {

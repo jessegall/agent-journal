@@ -6,11 +6,17 @@ namespace Domain\Memory\Mcp\Tools;
 
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Tools\JournalWriteTool;
+use PhpOption\Option;
 
 abstract class MemoryWriteTool extends JournalWriteTool
 {
-    final protected function present(mixed $memoryId): ToolResult
+    /**
+     * @param  Option<mixed>  $replied
+     */
+    final protected function present(Option $replied): ToolResult
     {
+        $memoryId = $replied->get();
+
         return ToolResult::succeeded(['memory_id' => $memoryId]);
     }
 }

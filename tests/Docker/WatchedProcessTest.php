@@ -72,7 +72,7 @@ final class WatchedProcessTest extends TestCase
             ->holdSupervisorStarts();
         $this->journal->sessionOf('Builder')->runIn($this->startedContainer());
 
-        $number = $this->journal->runAs('Builder', new StartProcessCommand('ls / /journal-missing', 'list two folders', ShellCommandGroup::Tool))->output;
+        $number = $this->journal->runAs('Builder', new StartProcessCommand('ls / /journal-missing', 'list two folders', ShellCommandGroup::Tool))->get()->output;
         $run = $this->journal->superviseOutput($number)->runOfOutput($number);
         $piece = $run->segments()->sole();
         $stored = $this->app->make(StoredOutput::class);
@@ -90,7 +90,7 @@ final class WatchedProcessTest extends TestCase
         $this->journal->owner()->idleAgent('Builder')->startSession('Builder', 'Builder', TestDriver::KEY)
             ->holdSupervisorStarts();
         $this->journal->sessionOf('Builder')->runIn($this->startedContainer());
-        $number = $this->journal->runAs('Builder', new StartProcessCommand('sleep 300', 'wait five minutes', ShellCommandGroup::Tool))->output;
+        $number = $this->journal->runAs('Builder', new StartProcessCommand('sleep 300', 'wait five minutes', ShellCommandGroup::Tool))->get()->output;
         $startedAt = microtime(true);
 
         $run = $this->journal->stopOutputAt($number, ProcessRunSpawned::class, 'owner-stop')
@@ -108,7 +108,7 @@ final class WatchedProcessTest extends TestCase
             ->holdSupervisorStarts();
         $turnContainer = $this->startedContainer();
         $this->journal->sessionOf('Builder')->runIn($turnContainer);
-        $number = $this->journal->runAs('Builder', new StartProcessCommand('sleep 3', 'wait three seconds', ShellCommandGroup::Tool))->output;
+        $number = $this->journal->runAs('Builder', new StartProcessCommand('sleep 3', 'wait three seconds', ShellCommandGroup::Tool))->get()->output;
         $this->app->make(Docker::class)->removeContainer($turnContainer);
         $this->containerId = null;
 

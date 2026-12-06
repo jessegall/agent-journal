@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Commands\ActivateProfiles;
 
+use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Commands\ApplyProfileProposal\ApplyProfileProposalCommand;
 use App\Profiles\Data\ProfileActivation;
@@ -19,6 +20,6 @@ final readonly class ActivateProfilesHandler implements CommandHandler
      */
     public function handle(ActivateProfilesCommand $command): Generator
     {
-        return yield new ApplyProfileProposalCommand($command->proposal, $command->drafts);
+        return (yield from Child::run(new ApplyProfileProposalCommand($command->proposal, $command->drafts)))->get();
     }
 }

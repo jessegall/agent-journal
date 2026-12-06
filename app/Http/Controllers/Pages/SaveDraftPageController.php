@@ -34,7 +34,7 @@ final readonly class SaveDraftPageController
             $call->profile,
             $call->expectedRevision,
             $call->scriptSource(),
-        ));
+        ))->get();
 
         $checked = $drafts->checked($call->profile, $revision, $call->scriptSource());
 

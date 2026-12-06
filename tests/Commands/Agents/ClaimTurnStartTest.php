@@ -35,7 +35,7 @@ final class ClaimTurnStartTest extends TestCase
         $request = $this->admitted($agent->id);
         $this->journal->asOwner(new RevokeProfilesCommand([ProfileKey::fromString('agent')]));
 
-        $claimed = $this->journal->asSystem(new ClaimTurnStartCommand($request->id));
+        $claimed = $this->journal->asSystem(new ClaimTurnStartCommand($request->id))->get();
 
         $this->assertFalse($claimed);
         $this->assertNotSame(SessionTurnStatus::Running, SessionTurnResolver::optionalById($request->id)->resolve()->getOrElse(null)?->status);
@@ -46,7 +46,7 @@ final class ClaimTurnStartTest extends TestCase
         $request = $this->admitted($this->journal->owner()->createAgent('Main')->id);
 
         $claim = new ClaimTurnStartCommand($request->id);
-        $isClaimed = $this->journal->runAsJournal(CommandEntry::DriverWorker, TurnStartService::CLAIM_ENTRY, $claim);
+        $isClaimed = $this->journal->runAsJournal(CommandEntry::DriverWorker, TurnStartService::CLAIM_ENTRY, $claim)->get();
 
         $turn = SessionTurnResolver::optionalById($request->id)->resolve()->getOrElse(null) ?? $this->fail('No turn.');
         $this->assertTrue($isClaimed);
@@ -59,7 +59,7 @@ final class ClaimTurnStartTest extends TestCase
         $request = $this->admitted($this->journal->owner()->createAgent('Main')->id);
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($request->id));
 
-        $this->assertFalse($this->journal->asSystem(new ClaimTurnStartCommand($request->id)));
+        $this->assertFalse($this->journal->asSystem(new ClaimTurnStartCommand($request->id))->get());
 
         $this->assertSame(SessionTurnStatus::Failed, SessionTurnResolver::optionalById($request->id)->resolve()->getOrElse(null)?->status);
     }

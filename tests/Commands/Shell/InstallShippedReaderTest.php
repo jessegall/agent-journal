@@ -27,8 +27,8 @@ final class InstallShippedReaderTest extends TestCase
         $this->journal->owner();
         $this->localProject();
 
-        $installed = $this->journal->asOwner(new InstallShippedReaderCommand($reader, base_path()));
-        $again = $this->journal->asOwner(new InstallShippedReaderCommand($reader, base_path()));
+        $installed = $this->journal->asOwner(new InstallShippedReaderCommand($reader, base_path()))->get();
+        $again = $this->journal->asOwner(new InstallShippedReaderCommand($reader, base_path()))->get();
 
         $this->assertSame([true, false], [$installed, $again]);
         $this->assertSame(ProposalStatus::Approved, RuleProposal::query()->sole()->status);

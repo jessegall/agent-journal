@@ -36,7 +36,7 @@ final class RuleFixturesTest extends TestCase
 
         $this->journal->assertRefused(
             CommandAdmissionRefused::class,
-            fn () => $this->journal->runAs('Planner', new RemoveRuleCommand($this->rules->ruleCalled('Held')->id)),
+            fn () => $this->journal->runAs('Planner', new RemoveRuleCommand($this->rules->ruleCalled('Held')->id))->get(),
         );
 
         $this->rules->assertHolds('Held');

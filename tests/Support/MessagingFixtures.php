@@ -101,7 +101,7 @@ trait MessagingFixtures
      */
     protected function ownerSends(string $inboxId, string $body): string
     {
-        return $this->journal->run(new SendMessageCommand($inboxId, $body));
+        return $this->journal->run(new SendMessageCommand($inboxId, $body))->get();
     }
 
     private function start(string $name): AgentSession

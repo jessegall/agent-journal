@@ -22,6 +22,6 @@ abstract class ScriptTemplateTestCase extends TestCase
 
     protected function saveTemplate(ScriptSource $source): RecordIdentity
     {
-        return $this->journal->run(new SaveScriptTemplateCommand(self::TEMPLATE_NAME, self::TEMPLATE_DESCRIPTION, $source));
+        return $this->journal->run(new SaveScriptTemplateCommand(self::TEMPLATE_NAME, self::TEMPLATE_DESCRIPTION, $source))->get();
     }
 }

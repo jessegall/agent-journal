@@ -28,12 +28,12 @@ final class DockProjectedSourceTest extends TestCase
     {
         $this->journal->owner()->agent('Builder');
         $builder = $this->journal->actorCalled('Builder');
-        $chat = $this->journal->actAs('Owner')->run(new StartChatCommand([$this->journal->actorCalled('Owner'), $builder]));
+        $chat = $this->journal->actAs('Owner')->run(new StartChatCommand([$this->journal->actorCalled('Owner'), $builder]))->get();
         $run = $this->journal->actAs('Builder')->createProcessRun('Build', 'sleep 1');
         $command = new DockProjectedSourceCommand($chat, DockIdentity::of($run), $builder);
 
-        $first = $this->journal->run($command);
-        $again = $this->journal->run($command);
+        $first = $this->journal->run($command)->get();
+        $again = $this->journal->run($command)->get();
 
         $entry = DockEntry::query()->where('inbox_id', $chat)->sole();
         $this->assertSame($first, $again);

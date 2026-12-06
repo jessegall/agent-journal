@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Tests\Machinery\Bus;
+namespace Tests\Machinery\Projects;
 
-use App\Bus\Command;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
+use App\Projects\ReadsProjectTarget;
 use Tests\Fixtures\Projects\OwnedWrite;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
-#[TestsMachinery(Command::class)]
-final class CommandTest extends TestCase
+#[TestsMachinery(ReadsProjectTarget::class)]
+final class ReadsProjectTargetTest extends TestCase
 {
     use RefreshHookDatabase;
 

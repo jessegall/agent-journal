@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Mcp\Data\ToolResult;
+use PhpOption\Option;
 
 /**
  * A messaging write: one command run under the request key the caller sends, so sending it again under the same key
@@ -12,8 +13,13 @@ use App\Mcp\Data\ToolResult;
  */
 abstract class MessageWriteTool extends JournalWriteTool
 {
-    final protected function present(mixed $reply): ToolResult
+    /**
+     * @param  Option<mixed>  $replied
+     */
+    final protected function present(Option $replied): ToolResult
     {
+        $reply = $replied->get();
+
         return ToolResult::succeeded($this->payload($reply), []);
     }
 

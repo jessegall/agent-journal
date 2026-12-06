@@ -17,6 +17,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
+use PhpOption\Option;
 
 #[IsIdempotent]
 #[IsDestructive(false)]
@@ -55,8 +56,13 @@ final class CreateReportTool extends JournalWriteTool
         );
     }
 
-    protected function present(mixed $createdReport): ToolResult
+    /**
+     * @param  Option<mixed>  $replied
+     */
+    protected function present(Option $replied): ToolResult
     {
+        $createdReport = $replied->get();
+
         return ToolResult::succeeded(['report_id' => $createdReport->number, 'record_id' => $createdReport->id]);
     }
 

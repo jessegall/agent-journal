@@ -40,12 +40,12 @@ final class LinkRecordsTest extends TestCase
     {
         $this->journal->owner();
         $localId = TestProjects::local()->id;
-        $document = $this->journal->run(new CreateDocumentCommand('Design', 'What we build', "Text\n", $localId));
+        $document = $this->journal->run(new CreateDocumentCommand('Design', 'What we build', "Text\n", $localId))->get();
         $target = new RecordIdentity(Document::linkType(), $document->id);
 
         $report = $this->journal->run(
             new CreateReportCommand('Check', 'What we found', "All good\n", $localId, [$target]),
-        );
+        )->get();
 
         $this->assertTrue(Link::query()->withSourceKey(Report::linkType(), $report->id)->exists());
     }
@@ -54,8 +54,8 @@ final class LinkRecordsTest extends TestCase
     {
         $this->journal->owner();
         $localId = TestProjects::local()->id;
-        $document = $this->journal->run(new CreateDocumentCommand('Design', 'What we build', "Text\n", $localId));
-        $report = $this->journal->run(new CreateReportCommand('Check', 'What we found', "All good\n", $localId));
+        $document = $this->journal->run(new CreateDocumentCommand('Design', 'What we build', "Text\n", $localId))->get();
+        $report = $this->journal->run(new CreateReportCommand('Check', 'What we found', "All good\n", $localId))->get();
         $source = new RecordIdentity(Report::linkType(), $report->id);
         $target = new RecordIdentity(Document::linkType(), $document->id);
 
@@ -69,8 +69,8 @@ final class LinkRecordsTest extends TestCase
     {
         $this->journal->owner();
         $localId = TestProjects::local()->id;
-        $design = $this->journal->run(new CreateDocumentCommand('Design', 'What we build', "Text\n", $localId));
-        $notes = $this->journal->run(new CreateDocumentCommand('Notes', 'What we noted', "Text\n", $localId));
+        $design = $this->journal->run(new CreateDocumentCommand('Design', 'What we build', "Text\n", $localId))->get();
+        $notes = $this->journal->run(new CreateDocumentCommand('Notes', 'What we noted', "Text\n", $localId))->get();
         $source = new RecordIdentity(Document::linkType(), $design->id);
         $target = new RecordIdentity(Document::linkType(), $notes->id);
         $missing = new RecordIdentity(Document::linkType(), strtolower((string) Str::ulid()));

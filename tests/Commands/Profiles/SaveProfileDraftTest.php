@@ -54,10 +54,10 @@ final class SaveProfileDraftTest extends TestCase
             fn () => $commands->run(new SaveProfileDraftCommand($profile, 0, new ScriptSource('syntax error'))),
             InvalidScript::class,
         );
-        $this->assertSame(1, $commands->run(new SaveProfileDraftCommand($profile, 0, ScriptSource::none())));
+        $this->assertSame(1, $commands->run(new SaveProfileDraftCommand($profile, 0, ScriptSource::none()))->get());
 
         $draft = ScriptSource::fromDefinitions("ON STOP\nRUN tests\nEND", self::COMMANDS);
-        $this->assertSame(2, $commands->run(new SaveProfileDraftCommand($profile, 1, $draft)));
+        $this->assertSame(2, $commands->run(new SaveProfileDraftCommand($profile, 1, $draft))->get());
         $this->assertThrows(
             fn () => $commands->run(new SaveProfileDraftCommand($profile, 1, ScriptSource::none())),
             ProfileDraftRefused::class,
@@ -86,7 +86,7 @@ final class SaveProfileDraftTest extends TestCase
 
         $commands->run(new SaveProfileDraftCommand($profile, 0, ScriptSource::none()));
         $activation = new ActivateProfilesCommand($this->proposal(), DraftExpectations::fromOptions(['draft-test=1']));
-        $first = $commands->run($activation);
+        $first = $commands->run($activation)->get();
         $this->assertTrue($first->profiles[0]->script->after->isEmpty());
 
         $commands->run(new SaveProfileDraftCommand($profile, 1, new ScriptSource('# Second draft')));

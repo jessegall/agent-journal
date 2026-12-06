@@ -17,6 +17,7 @@ use App\Bus\RequestKey;
 use App\Support\CommandRegistry;
 use Closure;
 use Illuminate\Support\Str;
+use PhpOption\Option;
 use PHPUnit\Framework\Assert;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\Bus\RecordedListenerFailures;
@@ -34,9 +35,9 @@ trait RunsCommands
      * @template TResult
      *
      * @param  Command<TResult>  $command
-     * @return TResult
+     * @return Option<TResult>
      */
-    public function run(Command $command, string|null $requestKey = null): mixed
+    public function run(Command $command, string|null $requestKey = null): Option
     {
         return $this->app->make(RequestKey::class)->within(
             $requestKey ?? (string) Str::ulid(),
@@ -64,9 +65,9 @@ trait RunsCommands
      * @template TResult
      *
      * @param  Command<TResult>  $command
-     * @return TResult
+     * @return Option<TResult>
      */
-    public function runUnkeyed(Command $command): mixed
+    public function runUnkeyed(Command $command): Option
     {
         return $this->refusingOutsideWrites(fn (): mixed => $this->app->make(CommandBus::class)->run($command));
     }
@@ -77,9 +78,9 @@ trait RunsCommands
      * @template TResult
      *
      * @param  Command<TResult>  $command
-     * @return TResult
+     * @return Option<TResult>
      */
-    public function runAsStart(TestStart $start, Command $command): mixed
+    public function runAsStart(TestStart $start, Command $command): Option
     {
         $this->requests->asAgent($start->agent->id, $start->session->id);
 
@@ -93,13 +94,13 @@ trait RunsCommands
      * @template TResult
      *
      * @param  Command<TResult>  $command
-     * @return TResult
+     * @return Option<TResult>
      */
-    public function runAsJournal(CommandEntry $entry, string $trustedEntry, Command $command): mixed
+    public function runAsJournal(CommandEntry $entry, string $trustedEntry, Command $command): Option
     {
         try {
             return $this->refusingOutsideWrites(
-                fn (): mixed => $this->app->make(JournalCommandsContract::class)->runAsJournal(
+                fn (): Option => $this->app->make(JournalCommandsContract::class)->runAsJournal(
                     $entry,
                     $trustedEntry,
                     $command,
@@ -116,9 +117,9 @@ trait RunsCommands
      * @template TResult
      *
      * @param  Command<TResult>  $command
-     * @return TResult
+     * @return Option<TResult>
      */
-    public function throughEntry(Command $command): mixed
+    public function throughEntry(Command $command): Option
     {
         $entry = $this->app->make(CommandRegistry::class)->entryOf($command::class);
         $dispatcher = $this->app->make(JournalCommands::class)->for($entry);
@@ -168,9 +169,9 @@ trait RunsCommands
      * @template TResult
      *
      * @param  Command<TResult>  $command
-     * @return TResult
+     * @return Option<TResult>
      */
-    public function asSystem(Command $command): mixed
+    public function asSystem(Command $command): Option
     {
         $this->app->forgetScopedInstances();
 
@@ -206,7 +207,13 @@ trait RunsCommands
         return $this->requests->during(fn () => $this->requests->asUser($owner), $read);
     }
 
-    public function asOwner(Command $command): mixed
+    /**
+     * @template TResult
+     *
+     * @param  Command<TResult>  $command
+     * @return Option<TResult>
+     */
+    public function asOwner(Command $command): Option
     {
         $owner = $this->ownerUser();
 

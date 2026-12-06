@@ -81,7 +81,7 @@ final class RecordRefusalReceiptTest extends TestCase
             fn () => $this->app->make(OperationRepository::class)->operation(self::KEY),
             OperationUnavailable::class,
         );
-        $id = $bus->run(new WriteNoteCommand('retried'));
+        $id = $bus->run(new WriteNoteCommand('retried'))->get();
         $this->assertSame('retried', $this->recordText($id));
     }
 }

@@ -12,6 +12,7 @@ use App\Agents\Enums\RestartStage;
 use App\Agents\Models\AgentRestart;
 use App\Bus\Enums\CommandEntry;
 use App\Sessions\Data\TurnRequest;
+use PhpOption\Option;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -47,8 +48,8 @@ final class RestartAgentTest extends TestCase
     {
         $this->admitTurn();
 
-        $first = $this->restartWith(RestartSetting::Model);
-        $second = $this->restartWith(RestartSetting::Projects);
+        $first = $this->restartWith(RestartSetting::Model)->get();
+        $second = $this->restartWith(RestartSetting::Projects)->get();
 
         $this->assertSame($first, $second);
         $this->assertEquals([RestartSetting::Model, RestartSetting::Projects], AgentRestart::query()->sole()->settings->all());
@@ -65,11 +66,14 @@ final class RestartAgentTest extends TestCase
     {
         $this->journal->asOwner(new StopAgentCommand($this->journal->agentCalled('Main')->id));
 
-        $this->assertNull($this->restartWith(RestartSetting::Model));
+        $this->assertTrue($this->restartWith(RestartSetting::Model)->isEmpty());
         $this->assertSame(0, AgentRestart::query()->count());
     }
 
-    private function restartWith(RestartSetting $setting): string|null
+    /**
+     * @return Option<string>
+     */
+    private function restartWith(RestartSetting $setting): Option
     {
         return $this->journal->asOwner(new RestartAgentCommand($this->journal->agentCalled('Main')->id, [$setting]));
     }

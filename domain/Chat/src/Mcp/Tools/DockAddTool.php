@@ -16,6 +16,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
+use PhpOption\Option;
 
 #[IsIdempotent]
 #[Name('dock_add')]
@@ -42,10 +43,12 @@ final class DockAddTool extends JournalWriteTool
     }
 
     /**
-     * @param  DockResult  $commandReply
+     * @param  Option<DockResult>  $replied
      */
-    protected function present(mixed $commandReply): ToolResult
+    protected function present(Option $replied): ToolResult
     {
+        $commandReply = $replied->get();
+
         return ToolResult::succeeded(DockReplyData::from($commandReply));
     }
 }

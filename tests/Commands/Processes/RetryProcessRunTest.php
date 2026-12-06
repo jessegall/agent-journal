@@ -63,7 +63,7 @@ final class RetryProcessRunTest extends TestCase
 
         $other = new RetryProcessRunCommand($this->run->id, 'cat README.md', 'key-2');
         $this->assertThrows(fn () => $bus->run($other), RetryRefused::class);
-        $retried = $bus->run(new RetryProcessRunCommand($this->run->id, 'cat composer.json', 'key-2'));
+        $retried = $bus->run(new RetryProcessRunCommand($this->run->id, 'cat composer.json', 'key-2'))->get();
         $bus->run(new StopLeftoverProcessesCommand($this->run->id));
 
         $this->assertNotSame($this->run->id, $retried);

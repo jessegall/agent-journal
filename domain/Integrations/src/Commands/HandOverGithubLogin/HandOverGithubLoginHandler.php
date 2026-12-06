@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Commands\HandOverGithubLogin;
 
 use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Child;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Integrations\Commands\HoldGithubCredential\HoldGithubCredentialCommand;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
@@ -30,6 +31,6 @@ final readonly class HandOverGithubLoginHandler extends IntegrationCommandHandle
 
         $handover->handOver();
 
-        return yield new HoldGithubCredentialCommand($handover->owningActor(), $command->credential);
+        return (yield from Child::run(new HoldGithubCredentialCommand($handover->owningActor(), $command->credential)))->get();
     }
 }

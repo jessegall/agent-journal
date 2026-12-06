@@ -6,9 +6,9 @@ namespace App\Support\Resolver\Scopes;
 
 use App\Agents\Models\Agent;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Scopes\Contracts\ScopeSource;
-use App\Support\Resolver\Scopes\Contracts\SourcedScope;
-use App\Support\Resolver\Scopes\Subjects\AgentSubject;
+use App\Support\Resolver\Contracts\AgentSubject;
+use App\Support\Resolver\Contracts\ScopeSource;
+use App\Support\Resolver\Contracts\SourcedScope;
 
 /**
  * Keeps the records of the agent its source gives.

@@ -42,7 +42,7 @@ final class MessageRootStateTest extends TestCase
         $agent = $this->journal->agentCalled('Planner');
         $states = $this->app->make(StateBuilder::class);
 
-        $messageId = $this->journal->actAs('Owner')->run(new SendMessageCommand($inbox->id, 'Plan the release.'));
+        $messageId = $this->journal->actAs('Owner')->run(new SendMessageCommand($inbox->id, 'Plan the release.'))->get();
         $reading = $states->make(new InboxReading($inbox->id, $agent->id));
         $this->journal->stateOn('Planner', $reading, fn (StateHandle $state) => $state);
 

@@ -6,6 +6,7 @@ namespace Domain\Chat\Commands\PostChatMessage;
 
 use App\Actors\ActorReference;
 use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Child;
 use App\Messages\Commands\AttachUploads\AttachUploadsCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Commands\StoreUpload\StoreUploadCommand;
@@ -42,10 +43,10 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
         $uploadIds = [];
 
         foreach ($command->files as $file) {
-            $uploadIds[] = yield new StoreUploadCommand($file);
+            $uploadIds[] = (yield from Child::run(new StoreUploadCommand($file)))->get();
         }
 
-        $messageId = yield new SendMessageCommand($command->inboxId, $command->body, $command->targetMessageNumber);
+        $messageId = (yield from Child::run(new SendMessageCommand($command->inboxId, $command->body, $command->targetMessageNumber)))->get();
 
         if ($uploadIds !== []) {
             yield new AttachUploadsCommand($messageId, $uploadIds);

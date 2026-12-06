@@ -32,7 +32,7 @@ final class ListCommentsControllerListGetTest extends GuardedRouteEntryTestCase
 
         $document = $journal->run(
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
-        );
+        )->get();
 
         return RouteCall::as(Caller::User)->query(['target' => "doc {$document->number}"]);
     }

@@ -269,7 +269,7 @@ final class DockSourceTest extends TestCase
     {
         $this->journal->actAsUserId($this->owner->id);
 
-        return $this->app->make(RequestKey::class)->within($key, fn () => $this->app->make(CommandBus::class)->run($command));
+        return $this->app->make(RequestKey::class)->within($key, fn () => $this->app->make(CommandBus::class)->run($command)->get());
     }
 
     /**

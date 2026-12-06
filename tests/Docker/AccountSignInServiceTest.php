@@ -77,7 +77,7 @@ final class AccountSignInServiceTest extends TestCase
     {
         $this->journal->owner();
         $attempt = SignInAttemptResolver::oneById(
-            $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('test-driver'), SignInMethod::OAuth)),
+            $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('test-driver'), SignInMethod::OAuth))->get(),
         )->resolve();
 
         $driver = $this->app->make(TestDriver::class);

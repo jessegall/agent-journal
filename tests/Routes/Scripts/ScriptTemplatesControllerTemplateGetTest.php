@@ -44,7 +44,7 @@ final class ScriptTemplatesControllerTemplateGetTest extends TestCase
     private function savedTemplate(): ScriptTemplate
     {
         $source = new ScriptSource('# Review the branch');
-        $saved = $this->journal->run(new SaveScriptTemplateCommand('Branch review', 'Ask for the diff.', $source));
+        $saved = $this->journal->run(new SaveScriptTemplateCommand('Branch review', 'Ask for the diff.', $source))->get();
 
         return ScriptTemplate::query()->findOrFail($saved->id);
     }

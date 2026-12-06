@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\SaveDocumentDraft;
 
+use App\Bus\Child;
 use Domain\Documents\Commands\ChangeDocumentDetails\ChangeDocumentDetailsCommand;
 use Domain\Documents\Commands\ReplaceDocumentBody\ReplaceDocumentBodyCommand;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
@@ -20,8 +21,8 @@ final readonly class SaveDocumentDraftHandler extends DocumentCommandHandler
      */
     public function handle(SaveDocumentDraftCommand $command): Generator
     {
-        $saved = yield new ChangeDocumentDetailsCommand($command->draft, $command->title, $command->abstract);
+        $saved = (yield from Child::run(new ChangeDocumentDetailsCommand($command->draft, $command->title, $command->abstract)))->get();
 
-        return yield new ReplaceDocumentBodyCommand($saved->target(), $command->body);
+        return (yield from Child::run(new ReplaceDocumentBodyCommand($saved->target(), $command->body)))->get();
     }
 }

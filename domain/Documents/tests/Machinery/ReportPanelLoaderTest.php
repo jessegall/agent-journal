@@ -28,7 +28,7 @@ final class ReportPanelLoaderTest extends TestCase
         $this->journal->owner();
         $created = $this->journal->asOwner(
             new CreateReportCommand('Update', 'What changed', "# Update\n\nAll good.", TestProjects::local()->id),
-        );
+        )->get();
         $loader = $this->app->make(ReportPanelLoader::class);
 
         $shown = $loader(ReportPanelInput::validateAndCreate(['recordKey' => (string) $created->number]));

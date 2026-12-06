@@ -8,6 +8,7 @@ use App\Bus\Contracts\Command;
 use App\Bus\Dtos\GuardedReply;
 use Closure;
 use Illuminate\Container\Attributes\Scoped;
+use PhpOption\Option;
 
 /**
  * Supplies the innermost submitted command's origin check to its transaction.
@@ -21,7 +22,7 @@ final class CommandOriginChecks
     private array $active = [];
 
     /**
-     * @param  Closure(): mixed  $dispatch
+     * @param  Closure(): Option<mixed>  $dispatch
      */
     public function during(CommandOriginCheck $check, Closure $dispatch): GuardedReply
     {

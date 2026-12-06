@@ -44,7 +44,7 @@ final class ProvisionOwnerCommand extends Command
             CommandEntry::HostControl,
             'installation owner',
             new EnsureInstallationOwnerCommand($email, $password, (string) $this->option('name')),
-        );
+        )->get();
 
         if ($provisioned->wasCreated) {
             $this->info("Created the owner account {$email}.");

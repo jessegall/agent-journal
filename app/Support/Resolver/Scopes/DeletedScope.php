@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver\Scopes;
 
-use App\Support\Resolver\Scopes\Contracts\Scope;
-use App\Support\Resolver\Scopes\Subjects\DeletableSubject;
+use App\Support\Resolver\Contracts\DeletableSubject;
+use App\Support\Resolver\Contracts\Scope;
 
 /**
  * Keeps the deleted records, or the records not deleted.

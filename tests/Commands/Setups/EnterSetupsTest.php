@@ -20,7 +20,7 @@ final class EnterSetupsTest extends TestCase
     {
         $this->journal->owner();
 
-        $entry = $this->journal->asOwner(new EnterSetupsCommand());
+        $entry = $this->journal->asOwner(new EnterSetupsCommand())->get();
 
         $welcome = SetupRun::query()->acrossActors()->where('setup_key', WelcomeSetup::KEY)->sole();
         $this->assertSame([$welcome->id], $entry->openRunIds);
@@ -30,6 +30,6 @@ final class EnterSetupsTest extends TestCase
     {
         $this->journal->owner()->setupsSetAside();
 
-        $this->assertFalse($this->journal->asOwner(new EnterSetupsCommand())->hasOpenRun());
+        $this->assertFalse($this->journal->asOwner(new EnterSetupsCommand())->get()->hasOpenRun());
     }
 }

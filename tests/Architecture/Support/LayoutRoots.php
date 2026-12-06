@@ -11,6 +11,7 @@ namespace Tests\Architecture\Support;
 final readonly class LayoutRoots
 {
     private const array CORE_ROOT_FILES = [
+        'Entity.php',
         'CoreCommands.php',
         'CorePages.php',
         'CoreMcpTools.php',
@@ -112,10 +113,21 @@ final readonly class LayoutRoots
      */
     public function misplaced(array $folders, array $files, array $rootFiles): array
     {
+        $looseFiles = array_filter(array_diff($files, $rootFiles), self::isNotSubjectRootFile(...));
+
         return [
             ...array_values(array_diff($folders, self::ROLE_FOLDERS, self::SUBJECT_FOLDERS)),
-            ...array_values(array_diff($files, $rootFiles)),
+            ...array_values($looseFiles),
         ];
+    }
+
+    /**
+     * A subject's root holds its entity, its base command, its targets and their readers, such as ProjectEntity.php,
+     * ProjectCommand.php, ProjectTarget.php and ReadsProjectTarget.php.
+     */
+    private static function isNotSubjectRootFile(string $file): bool
+    {
+        return preg_match('/^(Reads\w+Target|\w+(Entity|Command|Target))\.php$/', $file) !== 1;
     }
 
     /**

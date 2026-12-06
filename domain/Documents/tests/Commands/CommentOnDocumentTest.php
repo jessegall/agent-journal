@@ -86,7 +86,7 @@ final class CommentOnDocumentTest extends TestCase
     public function test_a_comment_by_number_lands_on_the_document_as_its_author(): void
     {
         $body = 'Looks good.';
-        $commentId = $this->journal->run(new CommentOnDocumentCommand('1', $body));
+        $commentId = $this->journal->run(new CommentOnDocumentCommand('1', $body))->get();
 
         $comment = Comment::query()->findOrFail($commentId);
 
@@ -156,7 +156,7 @@ final class CommentOnDocumentTest extends TestCase
                 TextRange::section('1', 3),
                 (string) Str::uuid(),
             ),
-        );
+        )->get();
 
         $lines = $this->bus()->run(
             new PostTextCommentCommand(
@@ -165,13 +165,13 @@ final class CommentOnDocumentTest extends TestCase
                 TextRange::lines('1', 2, 5),
                 (string) Str::uuid(),
             ),
-        );
+        )->get();
 
-        $draft = $this->bus()->run(new OpenDocumentCommand('2'));
+        $draft = $this->bus()->run(new OpenDocumentCommand('2'))->get();
 
         $draft = $this->bus()->run(
             new ReplaceDocumentTextCommand($draft->target(), self::THIRD_EXCERPT, 'A rewritten third part.'),
-        );
+        )->get();
 
         $this->bus()->run(new CloseDocumentCommand($draft->target()));
 

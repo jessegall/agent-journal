@@ -166,7 +166,7 @@ final class RecordGatewayOutcomeTest extends SharingTestCase
             $this->received[] = $event;
         });
 
-        $claim = $this->journal->asSystem(new ClaimGatewayOperationCommand(self::RUN));
+        $claim = $this->journal->asSystem(new ClaimGatewayOperationCommand(self::RUN))->get();
         $this->assertInstanceOf(ClaimedGatewayOperation::class, $claim);
 
         $outcome = new RecordGatewayOutcomeCommand(
@@ -201,7 +201,7 @@ final class RecordGatewayOutcomeTest extends SharingTestCase
 
     public function test_activating_a_share_sends_the_owner_a_page_change_with_nothing_in_it(): void
     {
-        $claim = $this->journal->asSystem(new ClaimGatewayOperationCommand(self::RUN));
+        $claim = $this->journal->asSystem(new ClaimGatewayOperationCommand(self::RUN))->get();
         $this->assertInstanceOf(ClaimedGatewayOperation::class, $claim);
         Event::fake([PageChanged::class]);
 
@@ -223,7 +223,7 @@ final class RecordGatewayOutcomeTest extends SharingTestCase
 
     private function claim(string $runId): ClaimedGatewayOperation|null
     {
-        return $this->journal->asSystem(new ClaimGatewayOperationCommand($runId));
+        return $this->journal->asSystem(new ClaimGatewayOperationCommand($runId))->get();
     }
 
     private function outcome(string $runId, ClaimedGatewayOperation|null $claim, GatewayOutcome $outcome): void

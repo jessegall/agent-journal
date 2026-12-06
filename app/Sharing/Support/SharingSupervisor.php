@@ -27,6 +27,7 @@ use App\Sharing\Support\Gateways\GatewayEndpoint;
 use App\Sharing\Support\Gateways\GatewayOperation;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Support\Str;
+use PhpOption\Option;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -55,7 +56,7 @@ final class SharingSupervisor
      */
     public function begin(): int
     {
-        return $this->asSystem(new ReopenSharedGatewaysCommand($this->runId));
+        return $this->asSystem(new ReopenSharedGatewaysCommand($this->runId))->get();
     }
 
     /**
@@ -66,12 +67,24 @@ final class SharingSupervisor
     public function work(): bool
     {
         $this->assertNoTransaction();
-        $claim = $this->asSystem(new ClaimGatewayOperationCommand($this->runId));
+        $claimed = $this->asSystem(new ClaimGatewayOperationCommand($this->runId));
 
-        if ($claim === null) {
+        if ($claimed->isEmpty()) {
             return false;
         }
 
+        $this->carryOut($claimed->get());
+
+        return true;
+    }
+
+    /**
+     * Carries the claimed operation out on its gateway and records the outcome; a lost lease closes the endpoint.
+     *
+     * @throws GatewayRunStale when a newer run holds the gateways
+     */
+    private function carryOut(ClaimedGatewayOperation $claim): void
+    {
         $endpoint = GatewayEndpoint::forOperation($claim->operation);
         $gateway = $this->gateways->forOperation($claim->operation);
 
@@ -84,8 +97,6 @@ final class SharingSupervisor
 
             throw $lost;
         }
-
-        return true;
     }
 
     /**
@@ -114,7 +125,7 @@ final class SharingSupervisor
     public function expire(): void
     {
         do {
-            $expiry = $this->asSystem(new ExpireSharesCommand());
+            $expiry = $this->asSystem(new ExpireSharesCommand())->get();
         } while ($expiry->hasMore);
     }
 
@@ -124,7 +135,7 @@ final class SharingSupervisor
     public function pruneAudit(): void
     {
         do {
-            $pruning = $this->asSystem(new PruneShareAuditCommand());
+            $pruning = $this->asSystem(new PruneShareAuditCommand())->get();
         } while ($pruning->hasMore);
     }
 
@@ -178,9 +189,9 @@ final class SharingSupervisor
      * @template TResult
      *
      * @param  Command<TResult>  $command
-     * @return TResult
+     * @return Option<TResult>
      */
-    private function asSystem(Command $command): mixed
+    private function asSystem(Command $command): Option
     {
         return $this->dispatchers->runAsJournal(CommandEntry::ShareGateway, 'sharing supervisor', $command);
     }

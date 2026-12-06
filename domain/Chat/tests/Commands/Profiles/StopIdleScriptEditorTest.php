@@ -31,7 +31,7 @@ final class StopIdleScriptEditorTest extends TestCase
     {
         $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
         $profile = ProfileKey::fromString('agent');
-        $id = $this->journal->asOwner(new StartScriptEditorChatCommand($profile));
+        $id = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get();
 
         $this->journal->runAsJournal(
             CommandEntry::DriverWorker,

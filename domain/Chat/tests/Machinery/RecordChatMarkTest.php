@@ -64,8 +64,8 @@ final class RecordChatMarkTest extends TestCase
         $this->readerWithSkills();
         $owner = $this->journal->actorCalled('Owner');
         $reader = $this->journal->actorCalled('Reader');
-        $chat = $this->journal->actAs('Owner')->run(new StartChatCommand([$owner, $reader]));
-        $other = $this->journal->actAs('Owner')->run(new StartChatCommand([$owner, $reader, $this->journal->actorCalled('Planner')]));
+        $chat = $this->journal->actAs('Owner')->run(new StartChatCommand([$owner, $reader]))->get();
+        $other = $this->journal->actAs('Owner')->run(new StartChatCommand([$owner, $reader, $this->journal->actorCalled('Planner')]))->get();
         $this->journal->actAs('Owner')->run(new SendMessageCommand($chat, 'Load the journal skill.'));
         $reading = $this->app->make(StateBuilder::class)->make(new InboxReading($chat, $reader->actorId()));
 
@@ -98,7 +98,7 @@ final class RecordChatMarkTest extends TestCase
         $this->readerWithSkills();
         $owner = $this->journal->actorCalled('Owner');
         $reader = $this->journal->actorCalled('Reader');
-        $chat = $this->journal->actAs('Owner')->run(new StartChatCommand([$owner, $reader]));
+        $chat = $this->journal->actAs('Owner')->run(new StartChatCommand([$owner, $reader]))->get();
         $this->journal->actAs('Owner')->run(new SendMessageCommand($chat, 'Load the journal skill.'));
         $reading = $this->app->make(StateBuilder::class)->make(new InboxReading($chat, $reader->actorId()));
         $this->journal->stateOn('Reader', $reading, fn (StateHandle $state) => $state

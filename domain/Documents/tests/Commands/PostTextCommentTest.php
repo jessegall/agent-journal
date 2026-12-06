@@ -60,8 +60,8 @@ final class PostTextCommentTest extends TestCase
         $goal = TextRange::section('1', 1);
         $command = new PostTextCommentCommand($this->document(), self::GOAL_COMMENT, $goal, $submissionKey);
 
-        $firstId = $this->journal->run($command);
-        $retryId = $this->journal->run($command);
+        $firstId = $this->journal->run($command)->get();
+        $retryId = $this->journal->run($command)->get();
 
         $this->assertSame($firstId, $retryId);
         $this->assertSame(self::GOAL_COMMENT, Comment::query()->findOrFail($firstId)->body);

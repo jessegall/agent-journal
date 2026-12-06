@@ -28,7 +28,7 @@ final class ProfileRevokeCommand extends Command
     private function revokeProfiles(CommandBus $commands): int
     {
         $keys = array_map(fn (mixed $key) => ProfileKey::fromString((string) $key), (array) $this->argument('keys'));
-        $revoked = $commands->run(new RevokeProfilesCommand(array_values($keys)));
+        $revoked = $commands->run(new RevokeProfilesCommand(array_values($keys)))->get();
 
         $this->line("Revoked {$revoked} profiles.");
 

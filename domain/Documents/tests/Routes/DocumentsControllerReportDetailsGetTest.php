@@ -46,7 +46,7 @@ final class DocumentsControllerReportDetailsGetTest extends GuardedRouteEntryTes
 
         $report = $journal->run(
             new CreateReportCommand('Trace', 'The cause.', "# Trace\nFound it.", TestProjects::local()->id),
-        );
+        )->get();
 
         return RouteCall::as(Caller::User)
             ->parameters(['report' => $report->number]);

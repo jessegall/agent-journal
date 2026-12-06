@@ -33,7 +33,7 @@ final readonly class CreatePlanPageController
             $request->brief(),
             $request->type(),
             $projectId,
-        ));
+        ))->get();
 
         return $redirect->to(route('plans.plan', ['plan' => PlanResolver::oneById($id)->resolve()->number], false), 303);
     }

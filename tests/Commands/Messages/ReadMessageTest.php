@@ -40,7 +40,7 @@ final class ReadMessageTest extends TestCase
     {
         $message = $this->journal->postMessage('Owner', $this->journal->sharedInboxOf('Owner', 'Planner'), 'Start the build.');
 
-        $shown = $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->id));
+        $shown = $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->id))->get();
 
         $this->assertSame($message->id, $shown->id);
         $entry = MessageReadEntry::query()->sole();
@@ -64,7 +64,7 @@ final class ReadMessageTest extends TestCase
     public function test_two_members_each_get_their_receipt_and_one_fact(): void
     {
         $members = array_map($this->journal->actorCalled(...), ['Owner', 'Planner', 'Reviewer']);
-        $inbox = Inbox::query()->findOrFail($this->journal->run(new OpenInboxCommand($members, 'Team')));
+        $inbox = Inbox::query()->findOrFail($this->journal->run(new OpenInboxCommand($members, 'Team'))->get());
         $message = $this->journal->postMessage('Owner', $inbox, 'Start the build.');
         Event::fake([MessageRead::class]);
 

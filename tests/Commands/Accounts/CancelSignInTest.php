@@ -36,7 +36,7 @@ final class CancelSignInTest extends TestCase
 
     public function test_a_waiting_sign_in_is_cancelled(): void
     {
-        $attemptId = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('claude'), SignInMethod::ProviderToken));
+        $attemptId = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('claude'), SignInMethod::ProviderToken))->get();
 
         $this->journal->asOwner(new CancelSignInCommand($attemptId));
 
@@ -45,7 +45,7 @@ final class CancelSignInTest extends TestCase
 
     public function test_a_finished_sign_in_stays_finished(): void
     {
-        $attemptId = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('claude'), SignInMethod::ProviderToken));
+        $attemptId = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('claude'), SignInMethod::ProviderToken))->get();
         $this->journal->asOwner(new SubmitSignInCodeCommand($attemptId, 'fake-setup-token'));
 
         $this->journal->asOwner(new CancelSignInCommand($attemptId));

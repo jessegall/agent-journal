@@ -13,7 +13,7 @@ use App\Sharing\Support\ClaimedGatewayOperation;
  * The sharing supervisor's run claims a gateway operation, the one named or the oldest waiting, under a 90-second
  * lease; a run newer than the holder takes the gateways over first. Null when nothing waits.
  *
- * @extends SharingCommand<ClaimedGatewayOperation|null>
+ * @extends SharingCommand<ClaimedGatewayOperation>
  */
 #[CommandEntryAttribute(CommandEntry::ShareGateway)]
 final readonly class ClaimGatewayOperationCommand extends SharingCommand

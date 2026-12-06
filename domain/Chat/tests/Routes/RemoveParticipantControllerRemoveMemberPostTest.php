@@ -54,7 +54,7 @@ final class RemoveParticipantControllerRemoveMemberPostTest extends GuardedRoute
         return $journal->run(new OpenInboxCommand([
             $journal->actorCalled('Owner'),
             $journal->actorCalled('Sam'),
-        ], 'Design'));
+        ], 'Design'))->get();
     }
 
     /**

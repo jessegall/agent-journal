@@ -33,9 +33,9 @@ final class CreateTaskTest extends TestCase
     {
         $brief = 'Second brief';
         $projectId = TestProjects::local()->id;
-        $firstId = $this->journal->asOwner(new CreateTaskCommand('First', 'First brief', $projectId));
+        $firstId = $this->journal->asOwner(new CreateTaskCommand('First', 'First brief', $projectId))->get();
 
-        $secondId = $this->journal->asOwner(new CreateTaskCommand('Second', $brief, $projectId));
+        $secondId = $this->journal->asOwner(new CreateTaskCommand('Second', $brief, $projectId))->get();
 
         $first = Task::query()->findOrFail($firstId);
         $second = Task::query()->findOrFail($secondId);

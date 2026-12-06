@@ -76,7 +76,7 @@ final class SkillEditCommand extends Command
 
         $revision = $commands->run(
             new ReviseSkillCommand($skill->id, (int) $this->option('expected-revision'), $requestId, $draft),
-        );
+        )->get();
 
         return $console->savedLines($revision);
     }

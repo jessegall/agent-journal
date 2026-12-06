@@ -23,7 +23,7 @@ final readonly class SaveScriptRevisionPageController
     ): RedirectResponse {
         $key = ProfileKey::fromString($profile);
         $input = $request->toData();
-        $revision = $commands->run(new SaveScriptRevisionCommand($key, $input->workingVersion, $input->savedRevision));
+        $revision = $commands->run(new SaveScriptRevisionCommand($key, $input->workingVersion, $input->savedRevision))->get();
 
         return $responses->backWith('savedRevision', $revision);
     }

@@ -37,7 +37,7 @@ final class RemoveMemoryTest extends TestCase
 
     public function test_an_agent_removes_its_memory(): void
     {
-        $removed = $this->journal->run(new RemoveMemoryCommand($this->memory->id));
+        $removed = $this->journal->run(new RemoveMemoryCommand($this->memory->id))->get();
 
         $this->assertSame($this->memory->id, $removed);
         $memory = Memory::query()->count();

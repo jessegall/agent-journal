@@ -31,7 +31,7 @@ final class AttachUploadsTest extends TestCase
     {
         $this->journal->owner()->agent('Planner')->sharedInbox('Owner', 'Planner');
         $chat = $this->journal->sharedInboxOf('Owner', 'Planner');
-        $uploadId = $this->journal->actAs('Owner')->run(new StoreUploadCommand($this->incomingFile()));
+        $uploadId = $this->journal->actAs('Owner')->run(new StoreUploadCommand($this->incomingFile()))->get();
         $message = $this->journal->postMessage('Owner', $chat, 'See the notes.');
 
         $this->journal->actAs('Owner')->run(new AttachUploadsCommand($message->id, [$uploadId]));
@@ -44,19 +44,19 @@ final class AttachUploadsTest extends TestCase
     {
         $this->journal->owner()->agent('Planner')->sharedInbox('Owner', 'Planner');
         $chat = $this->journal->sharedInboxOf('Owner', 'Planner');
-        $uploadId = $this->journal->actAs('Owner')->run(new StoreUploadCommand($this->incomingFile()));
+        $uploadId = $this->journal->actAs('Owner')->run(new StoreUploadCommand($this->incomingFile()))->get();
         $first = $this->journal->postMessage('Owner', $chat, 'First.');
         $second = $this->journal->postMessage('Owner', $chat, 'Second.');
 
         $this->assertThrows(
-            fn () => $this->journal->runAs('Planner', new AttachUploadsCommand($first->id, [$uploadId])),
+            fn () => $this->journal->runAs('Planner', new AttachUploadsCommand($first->id, [$uploadId]))->get(),
             UploadUnavailable::class,
         );
 
         $this->journal->actAs('Owner')->run(new AttachUploadsCommand($first->id, [$uploadId]));
 
         $this->assertThrows(
-            fn () => $this->journal->actAs('Owner')->run(new AttachUploadsCommand($second->id, [$uploadId])),
+            fn () => $this->journal->actAs('Owner')->run(new AttachUploadsCommand($second->id, [$uploadId]))->get(),
             UploadUnavailable::class,
         );
         $this->assertSame($first->id, Upload::query()->acrossActors()->findOrFail($uploadId)->message_id);

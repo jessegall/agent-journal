@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\CommentOnDocument;
 
+use App\Bus\Child;
 use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
 use App\Support\Resolver\Attributes\Resolver;
@@ -26,11 +27,13 @@ final readonly class CommentOnDocumentHandler extends DocumentCommandHandler
         $reference = RecordReference::idOrNumber($command->documentId);
         $id = $this->id($reference);
 
-        return yield $this->comments->commentOn(
+        $comment = $this->comments->commentOn(
             new RecordIdentity(Document::linkType(), $id),
             $command->body,
             CommentOnDocumentCommand::class,
         );
+
+        return (yield from Child::run($comment))->get();
     }
 
     private function id(int|string $reference): string

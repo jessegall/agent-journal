@@ -90,7 +90,7 @@ final class AssignRecordTest extends TestCase
         $task = Task::factory()->create()->assignmentIdentity();
 
         $this->app->make(RequestKey::class)->set((string) Str::ulid());
-        $result = $this->app->make(CommandBus::class)->run(new AssignRecordCommand($task, $agent->assigneeIdentity()));
+        $result = $this->app->make(CommandBus::class)->run(new AssignRecordCommand($task, $agent->assigneeIdentity()))->get();
 
         $held = AssignmentRecord::query()->forRecord($task)->sole()->toAssignment->holder();
         $this->assertTrue($held->isSameAs($main->assigneeIdentity()));

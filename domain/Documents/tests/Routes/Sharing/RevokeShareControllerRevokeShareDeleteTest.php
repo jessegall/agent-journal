@@ -32,7 +32,7 @@ final class RevokeShareControllerRevokeShareDeleteTest extends GuardedRouteEntry
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $document = $journal->owner()->run(new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id));
+        $document = $journal->owner()->run(new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id))->get();
         $root = Document::query()->findOrFail($document->id)->shareIdentity();
         $configuration = $journal->gatewayRevision(FakeShareGateway::settings());
         $journal->shareForADay('Design', $root, $configuration);

@@ -32,8 +32,8 @@ final class ReadUnreadMessagesTest extends TestCase
         $this->journal->postMessage('Owner', $chat, $firstBody);
         $this->journal->postMessage('Owner', $chat, $secondBody);
 
-        $first = $this->journal->actAs('Planner')->run(new ReadUnreadMessagesCommand());
-        $second = $this->journal->run(new ReadUnreadMessagesCommand());
+        $first = $this->journal->actAs('Planner')->run(new ReadUnreadMessagesCommand())->get();
+        $second = $this->journal->run(new ReadUnreadMessagesCommand())->get();
 
         $this->assertSame(
             [$firstBody, $secondBody],
@@ -53,7 +53,7 @@ final class ReadUnreadMessagesTest extends TestCase
 
         Event::fake([MessageRead::class]);
 
-        $shown = $this->journal->actAs('Planner')->run(new ReadUnreadMessagesCommand());
+        $shown = $this->journal->actAs('Planner')->run(new ReadUnreadMessagesCommand())->get();
 
         Event::assertDispatchedTimes(MessageRead::class, ReadUnreadMessagesCommand::LIMIT);
         $this->assertSame(

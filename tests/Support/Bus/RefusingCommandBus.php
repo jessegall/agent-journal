@@ -10,6 +10,7 @@ use App\Bus\Contracts\GuardedCommandBus;
 use App\Bus\Dtos\GuardedReply;
 use App\States\Engine\Enums\CommandOriginStatus;
 use Closure;
+use PhpOption\Option;
 use Tests\Support\Exceptions\BusUsedInUnitTest;
 
 /**
@@ -19,7 +20,7 @@ final readonly class RefusingCommandBus implements CommandBus, GuardedCommandBus
 {
     public function __construct(private string $testClass) {}
 
-    public function run(Command $command): mixed
+    public function run(Command $command): Option
     {
         throw BusUsedInUnitTest::by($this->testClass);
     }

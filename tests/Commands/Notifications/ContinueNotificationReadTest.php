@@ -27,17 +27,17 @@ final class ContinueNotificationReadTest extends TestCase
         $this->journal->owner()->notifyRunOutcomes('Owner', 1, $limit + 2);
         $through = $this->journal->notificationCalled($firstPending);
 
-        $finished = $this->journal->run(new MarkAllNotificationsReadCommand($through->sequence));
+        $finished = $this->journal->run(new MarkAllNotificationsReadCommand($through->sequence))->get();
         $this->journal->assertResult(false, $finished)
             ->assertNotificationUnread($firstPending)
             ->assertUnreadNotifications('Owner', 2);
 
         $command = new ContinueNotificationReadCommand($through->scope_id);
 
-        $this->journal->assertResult(true, $this->journal->asSystem($command))
+        $this->journal->assertResult(true, $this->journal->asSystem($command)->get())
             ->assertNotificationRead($firstPending)
             ->assertNotificationUnread($later)
             ->assertUnreadNotifications('Owner', 1);
-        $this->journal->assertResult(true, $this->journal->asSystem($command));
+        $this->journal->assertResult(true, $this->journal->asSystem($command)->get());
     }
 }

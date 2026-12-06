@@ -51,7 +51,7 @@ final class ProvisionActorInboxTest extends TestCase
             CommandEntry::Application,
             self::TRUSTED_ENTRY,
             new OpenInboxCommand([$actor], 'Notes'),
-        );
+        )->get();
 
         $this->assertSame($this->defaultInboxOf($actor), $opened);
     }

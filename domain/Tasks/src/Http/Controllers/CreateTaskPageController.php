@@ -38,7 +38,7 @@ final readonly class CreateTaskPageController
             $title,
             $brief,
             $projectId,
-        ));
+        ))->get();
 
         return $redirect->to(route('tasks.task', ['task' => $this->taskResolver->numberFor($id)->resolve()], false), 303);
     }

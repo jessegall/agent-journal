@@ -29,8 +29,8 @@ final class EditScriptDraftTest extends TestCase
 
         $firstWord = 'gamma';
         $secondWord = 'delta';
-        $first = $this->journal->run(new EditScriptDraftCommand($key, new DraftReplacement($initial, 2, 'α', $firstWord)));
-        $second = $this->journal->run(new EditScriptDraftCommand($key, new DraftReplacement($initial, 7, 'β', $secondWord)));
+        $first = $this->journal->run(new EditScriptDraftCommand($key, new DraftReplacement($initial, 2, 'α', $firstWord)))->get();
+        $second = $this->journal->run(new EditScriptDraftCommand($key, new DraftReplacement($initial, 7, 'β', $secondWord)))->get();
 
         $this->assertSame([$first->workingVersion + 1, 1], [$second->workingVersion, $second->revision]);
         $edited = str_replace(['α', 'β'], [$firstWord, $secondWord], $source);
