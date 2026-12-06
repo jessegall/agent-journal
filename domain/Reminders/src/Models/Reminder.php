@@ -84,7 +84,7 @@ final class Reminder extends JournalModel
         $this->raise(new ReminderFinished($this->id));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -108,7 +108,7 @@ final class Reminder extends JournalModel
         }
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * Open reminders first, each group by the moment it is due.

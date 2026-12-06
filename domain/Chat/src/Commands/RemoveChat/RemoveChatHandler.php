@@ -8,7 +8,7 @@ use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use App\Agents\Models\Agent;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Results\AfterCommit;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Inboxes\Models\Inbox;
@@ -21,7 +21,7 @@ use Domain\Chat\Jobs\FinishChatRemoval;
 use Domain\Chat\Support\ChatCatalogue;
 use Generator;
 
-#[AtomicChildren('Deleting the chat agents and requesting removal belong together.')]
+#[Atomic]
 final readonly class RemoveChatHandler extends ChatCommandHandler
 {
     public function __construct(

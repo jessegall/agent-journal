@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Commands\RemoveProject;
 
 use App\Agents\AgentProjectAssignment;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Commands\RequestProjectRemoval\RequestProjectRemovalCommand;
 use App\Projects\Exceptions\ProjectFolderRefused;
@@ -18,7 +18,7 @@ use App\Resolvers\Projects\ProjectWorktreeResolver;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 
-#[AtomicChildren('Asking the sessions that hold the project is part of removing it.')]
+#[Atomic]
 final readonly class RemoveProjectHandler implements CommandHandler
 {
     /**

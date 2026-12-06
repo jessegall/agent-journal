@@ -44,7 +44,7 @@ final class TurnOriginReceipt extends JournalModel
         $receipt->insertIfAbsent();
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -54,7 +54,7 @@ final class TurnOriginReceipt extends JournalModel
         return TurnOriginReceiptResource::from($this);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -65,8 +65,6 @@ final class TurnOriginReceipt extends JournalModel
     {
         $query->where('turn_id', $turn->id)->whereIn('origin_key', $keys);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The receipts of a turn whose origin is the message of the outer query: its key is the hash of the prefix, the

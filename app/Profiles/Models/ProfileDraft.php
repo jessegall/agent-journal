@@ -169,7 +169,7 @@ final class ProfileDraft extends JournalModel
 
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -272,7 +272,7 @@ final class ProfileDraft extends JournalModel
         }
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The profile's draft.
@@ -284,8 +284,6 @@ final class ProfileDraft extends JournalModel
     {
         $query->where('profile_key', $profile->key);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The drafts of the profiles.

@@ -14,6 +14,7 @@ use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\Contracts\LockingModel;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
@@ -49,7 +50,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-final class Phase extends JournalModel implements Assignable, Numbered, ProjectOwned
+final class Phase extends JournalModel implements Assignable, Numbered, ProjectOwned, RootModel
 {
     use HasNumber;
     use HasProjectRecordMetadata;
@@ -127,7 +128,7 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
         $this->raise(new PhaseProgressRecorded($this->plan_id, $this->id));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -223,7 +224,7 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
         }
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The phases of a plan with their numbers, for ordering what they hold.
@@ -235,8 +236,6 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
     {
         $query->ofPlan($planId)->select(['id', 'number']);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The phase that holds the task, if any.

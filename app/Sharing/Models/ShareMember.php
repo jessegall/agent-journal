@@ -78,7 +78,7 @@ final class ShareMember extends JournalModel
         return self::insertRecords($members);
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -98,7 +98,7 @@ final class ShareMember extends JournalModel
         return Accessor::get(fn () => new RecordIdentity($this->target_type, $this->target_id));
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -109,8 +109,6 @@ final class ShareMember extends JournalModel
     {
         $query->whereIn('link_id', $ids);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

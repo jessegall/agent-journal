@@ -92,7 +92,7 @@ final class ResultReceipt extends JournalModel implements ProjectOwned
         return $this->superseded_by_id === null;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.

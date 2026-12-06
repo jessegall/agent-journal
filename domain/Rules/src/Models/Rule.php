@@ -12,6 +12,7 @@ use App\Projects\Exceptions\CrossProjectEdge;
 use App\Records\Contracts\Numbered;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Concerns\HasNumber;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
 use App\Support\TextSearch;
@@ -43,7 +44,7 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class Rule extends JournalModel implements Numbered, ProjectOwned
+final class Rule extends JournalModel implements Numbered, ProjectOwned, RootModel
 {
     use HasNumber;
     use Linkable;
@@ -139,7 +140,7 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned
         return $this->status === RuleStatus::Proposed;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -240,7 +241,7 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned
         $this->status = RuleStatus::Proposed;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -250,8 +251,6 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned
     {
         TextSearch::filter($query, 'text', $search);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The rules in one of these statuses; every rule when none is named.

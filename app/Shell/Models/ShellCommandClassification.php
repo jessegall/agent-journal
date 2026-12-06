@@ -128,7 +128,7 @@ final class ShellCommandClassification extends JournalModel implements EventSour
         $this->actor_id = $classifier->actorId();
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -138,8 +138,6 @@ final class ShellCommandClassification extends JournalModel implements EventSour
     {
         $query->where('program', $program);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

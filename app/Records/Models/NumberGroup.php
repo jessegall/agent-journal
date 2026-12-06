@@ -91,7 +91,7 @@ final class NumberGroup extends JournalModel
         $this->raise(new NumberGroupRetired($this->id));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.

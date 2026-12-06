@@ -85,7 +85,7 @@ final class EvidenceRead extends JournalModel implements ProjectOwned
         return $inserted;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -95,7 +95,7 @@ final class EvidenceRead extends JournalModel implements ProjectOwned
         return EvidenceReadResource::from($this);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

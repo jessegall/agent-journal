@@ -17,6 +17,7 @@ use App\Support\Concerns\ParticipatesInMessages;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\LockingModel;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\HasUlidKey;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
@@ -74,7 +75,8 @@ class User extends Authenticatable implements
     MessageSender,
     MustVerifyEmail,
     PasskeyUser,
-    RecipientActor
+    RecipientActor,
+    RootModel
 {
     use BuildsJournalQueries;
     use HasDefaultInbox;
@@ -186,14 +188,12 @@ class User extends Authenticatable implements
         return $this->disabled_at !== null;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     public function assigneeIdentity(): AssigneeIdentity
     {
         return AssigneeIdentity::of($this);
     }
-
-    // ----------[ Answers ]----------
 
     public function actorType(): string
     {

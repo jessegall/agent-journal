@@ -107,7 +107,7 @@ final class ReaderPosition extends JournalModel
         return $this->interpretation === InterpretationStatus::ReaderFailed;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -117,7 +117,7 @@ final class ReaderPosition extends JournalModel
         return ReaderPositionResource::from($this);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The reader revision's position on the segment for that purpose.
@@ -135,8 +135,6 @@ final class ReaderPosition extends JournalModel
             ->where('reader_revision_id', $revision->id)
             ->where('purpose', $purpose);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The rows of the given purpose.

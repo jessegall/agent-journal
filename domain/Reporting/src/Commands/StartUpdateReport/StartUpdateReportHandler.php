@@ -9,7 +9,7 @@ use App\Actors\Contracts\AgentTextRenderer;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Dtos\AgentText;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
@@ -19,7 +19,7 @@ use Domain\Reporting\Support\ReporterStart;
 use Domain\Reporting\Support\ReporterWindow;
 use Generator;
 
-#[AtomicChildren('The reporter starts with its run and its job, or not at all.')]
+#[Atomic]
 final readonly class StartUpdateReportHandler extends ReportingCommandHandler
 {
     public function __construct(

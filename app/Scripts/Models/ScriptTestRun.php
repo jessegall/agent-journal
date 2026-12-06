@@ -109,13 +109,23 @@ final class ScriptTestRun extends JournalModel
         $this->raise(new ScriptTestProgressed($this->id));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): ScriptTestRunResource
     {
         $this->loadMissing('steps');
 
         return ScriptTestRunResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return HasMany<ScriptTestStep, $this>
+     */
+    public function steps(): HasMany
+    {
+        return $this->hasMany(ScriptTestStep::class, 'run_id')->orderBy('ordinal');
     }
 
     // ----------[ Internals ]----------
@@ -142,16 +152,6 @@ final class ScriptTestRun extends JournalModel
         $this->author_id = $author->id;
         $this->cancelled = false;
         $this->frame = ScriptTestFrame::begin();
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * @return HasMany<ScriptTestStep, $this>
-     */
-    public function steps(): HasMany
-    {
-        return $this->hasMany(ScriptTestStep::class, 'run_id')->orderBy('ordinal');
     }
 
     // ----------[ Scopes ]----------

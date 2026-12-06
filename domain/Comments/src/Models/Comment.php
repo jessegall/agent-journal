@@ -11,6 +11,7 @@ use App\Records\Contracts\Shareable;
 use App\Records\Dtos\ShareRelationSet;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Comments\Data\TextAnchor;
@@ -41,7 +42,7 @@ use Override;
  *
  * @mixin \Eloquent
  */
-final class Comment extends JournalModel implements Shareable
+final class Comment extends JournalModel implements RootModel, Shareable
 {
     use Linkable;
 
@@ -73,7 +74,7 @@ final class Comment extends JournalModel implements Shareable
         return $comment;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The comment as it is sent out.

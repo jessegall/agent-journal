@@ -35,7 +35,7 @@ final class EngineFrameTime extends JournalModel
         ];
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -45,7 +45,7 @@ final class EngineFrameTime extends JournalModel
         return EngineFrameTimeResource::from($this);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The times of the frames.

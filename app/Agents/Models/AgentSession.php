@@ -31,6 +31,7 @@ use App\States\Data\StackTarget;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Casts\StringValueCast;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -71,7 +72,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  *
  * @mixin \Eloquent
  */
-final class AgentSession extends JournalModel
+final class AgentSession extends JournalModel implements RootModel
 {
     use Linkable;
     use OrdersById;
@@ -311,7 +312,7 @@ final class AgentSession extends JournalModel
         return in_array($key, $this->skill_keys, true);
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * What the session runs on, for a session that follows it.
@@ -404,7 +405,7 @@ final class AgentSession extends JournalModel
         $this->turn_status = TurnStatus::Idle;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * One row for each agent.
@@ -416,8 +417,6 @@ final class AgentSession extends JournalModel
     {
         $query->groupBy('agent_id');
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

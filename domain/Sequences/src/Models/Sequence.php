@@ -7,6 +7,7 @@ namespace Domain\Sequences\Models;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
 use Carbon\CarbonImmutable;
@@ -36,7 +37,7 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class Sequence extends JournalModel implements ProjectOwned
+final class Sequence extends JournalModel implements ProjectOwned, RootModel
 {
     use Linkable;
     use ProjectOrGlobalMembership;
@@ -116,7 +117,7 @@ final class Sequence extends JournalModel implements ProjectOwned
         $this->step_scripts = SequenceStepScriptPair::collect($scripts, DataCollection::class);
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -134,7 +135,7 @@ final class Sequence extends JournalModel implements ProjectOwned
         return $this->steps->items();
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Relations ]----------
 
     /**
      * @return HasMany<SequenceRun, $this>
@@ -143,6 +144,8 @@ final class Sequence extends JournalModel implements ProjectOwned
     {
         return $this->hasMany(SequenceRun::class);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The rows of the given name.

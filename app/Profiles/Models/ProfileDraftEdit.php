@@ -50,7 +50,7 @@ final class ProfileDraftEdit extends JournalModel
         return $edit;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): ProfileDraftEditResource
     {
@@ -85,7 +85,7 @@ final class ProfileDraftEdit extends JournalModel
         $this->author_id = $author->id;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

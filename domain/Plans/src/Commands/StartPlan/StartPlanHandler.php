@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\StartPlan;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\States\Contracts\Work\CallerStackTargetReader;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
@@ -18,7 +18,7 @@ use Illuminate\Contracts\Events\Dispatcher;
  * Starts the plan once, under its row lock, by the same rule the plans read offers; a start that changed the plan
  * puts its working frame on the starting agent's stack in the same transaction.
  */
-#[AtomicChildren('The work frame belongs to the plan start.')]
+#[Atomic]
 final readonly class StartPlanHandler extends PlanCommandHandler
 {
     public function __construct(

@@ -70,7 +70,7 @@ final class DisabledSkill extends JournalModel
         $this->raise(new SkillEnabled($this->skill_key));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -80,7 +80,7 @@ final class DisabledSkill extends JournalModel
         return DisabledSkillResource::from($this);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

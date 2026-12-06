@@ -232,7 +232,7 @@ final class SessionTurn extends JournalModel implements SessionRecord
         return hash('sha256', trim($prompt));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -284,7 +284,7 @@ final class SessionTurn extends JournalModel implements SessionRecord
         $this->prompt_digest = self::digestOf($request->prompt);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -294,8 +294,6 @@ final class SessionTurn extends JournalModel implements SessionRecord
     {
         $query->where('status', SessionTurnStatus::Reserved);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

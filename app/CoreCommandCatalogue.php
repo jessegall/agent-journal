@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App;
 
-use App\Bus\CommandMiddleware\GuardTickOrigin;
 use App\Bus\CommandOwner;
 use App\Bus\CommandScope;
 use App\Bus\Contracts\Command;
 use App\Bus\Dtos\TrustedChildEdge;
+use App\Bus\Middleware\GuardTickOrigin;
 use App\Bus\MiddlewareDeclaration;
 use App\Support\ProjectCode;
 

@@ -136,7 +136,7 @@ final class NotificationReceipt extends JournalModel
         return $this->read_at === null && $this->hidden_at === null;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -156,7 +156,7 @@ final class NotificationReceipt extends JournalModel
         return $this->belongsTo(NotificationOccurrence::class, 'occurrence_id');
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The scope's receipts.
@@ -168,8 +168,6 @@ final class NotificationReceipt extends JournalModel
     {
         $query->where('scope_id', $scopeId);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The receipts not hidden.

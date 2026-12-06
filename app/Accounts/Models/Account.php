@@ -17,6 +17,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\Contracts\EventSource;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -42,7 +43,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class Account extends JournalModel implements EventSource
+final class Account extends JournalModel implements EventSource, RootModel
 {
     use Linkable;
 
@@ -130,7 +131,7 @@ final class Account extends JournalModel implements EventSource
         $this->raise(new AccountRemoved($this->id, $this->driver));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -161,7 +162,7 @@ final class Account extends JournalModel implements EventSource
         return AccountLoginService::generationFolder($this->credential_generation);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The accounts in the order of their labels.
@@ -173,8 +174,6 @@ final class Account extends JournalModel implements EventSource
     {
         $query->orderBy('label');
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

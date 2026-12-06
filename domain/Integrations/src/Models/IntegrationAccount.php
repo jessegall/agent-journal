@@ -7,6 +7,7 @@ namespace Domain\Integrations\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\BelongsToOneActor;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Domain\Integrations\Dtos\VerifiedCredential;
 use Domain\Integrations\Enums\CredentialSource;
@@ -29,7 +30,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property int $authorization_epoch
  * @property string $credential_ref
  */
-final class IntegrationAccount extends JournalModel
+final class IntegrationAccount extends JournalModel implements RootModel
 {
     use BelongsToOneActor;
     use Linkable;
@@ -90,14 +91,14 @@ final class IntegrationAccount extends JournalModel
         $this->raise(new IntegrationAccountDisconnected($this->id));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): IntegrationAccountResource
     {
         return IntegrationAccountResource::from($this);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

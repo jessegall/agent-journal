@@ -10,6 +10,7 @@ use App\Messages\Events\UploadAttached;
 use App\Messages\Events\UploadStored;
 use App\Messages\Resources\UploadResource;
 use App\Support\Eloquent\BelongsToOneActor;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -33,7 +34,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-final class Upload extends JournalModel
+final class Upload extends JournalModel implements RootModel
 {
     use BelongsToOneActor;
     use Linkable;
@@ -77,7 +78,7 @@ final class Upload extends JournalModel
         $this->raise(new UploadAttached($this->id, $messageId));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -108,7 +109,7 @@ final class Upload extends JournalModel
         $this->stored_path = $storedPath;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The uploads attached to messages selected by this query.
@@ -121,8 +122,6 @@ final class Upload extends JournalModel
     {
         $query->whereIn('message_id', (clone $messages)->select('id'));
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The uploads no message carries yet.

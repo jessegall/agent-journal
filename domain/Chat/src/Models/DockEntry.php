@@ -99,7 +99,7 @@ final class DockEntry extends JournalModel implements ProjectOwned
         return DockDefinition::DEFAULT_PRESENTATION;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -138,7 +138,7 @@ final class DockEntry extends JournalModel implements ProjectOwned
         $this->assigned_at = CarbonImmutable::now();
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -148,8 +148,6 @@ final class DockEntry extends JournalModel implements ProjectOwned
     {
         $query->where('inbox_id', $inbox->id);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * Entries after the given one in newest-first order; all of them when none is given.

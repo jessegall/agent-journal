@@ -9,7 +9,7 @@ use App\Actors\ActorReference;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Dtos\AgentStart;
 use App\Agents\Dtos\AgentStartConfiguration;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Results\AfterCommit;
 use App\Drivers\DriverService;
@@ -27,7 +27,7 @@ use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Generator;
 
-#[AtomicChildren('An editor agent and its private chat are recorded together.')]
+#[Atomic]
 final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
 {
     /**

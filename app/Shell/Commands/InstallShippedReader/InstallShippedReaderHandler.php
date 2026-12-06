@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\InstallShippedReader;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Shell\RuleProposalResolver;
@@ -29,7 +29,7 @@ use Generator;
  * Opens the reader's request, proposes the core rule with the shipped contract, records each sample that proves a
  * branch, proposes and proves the reader, then approves the rule unless the proof already did; all or nothing.
  */
-#[AtomicChildren('An installed reader includes its approved proof samples.')]
+#[Atomic]
 final readonly class InstallShippedReaderHandler implements CommandHandler
 {
     public function __construct(

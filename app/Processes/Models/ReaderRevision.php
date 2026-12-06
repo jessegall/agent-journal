@@ -86,7 +86,7 @@ final class ReaderRevision extends JournalModel implements ProjectOwned
         return $this->proofs()->exists();
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.

@@ -92,7 +92,7 @@ final class SkillReadEntry extends JournalModel implements SessionRecord
         $this->raise(new SkillReadForgotten($this->session_id, $this->skill_key));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -120,7 +120,7 @@ final class SkillReadEntry extends JournalModel implements SessionRecord
         $this->evidence = $evidence;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -130,6 +130,4 @@ final class SkillReadEntry extends JournalModel implements SessionRecord
     {
         $query->where('agent_id', $agentId);
     }
-
-    // ----------[ Scopes ]----------
 }

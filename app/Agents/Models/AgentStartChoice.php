@@ -82,7 +82,7 @@ final class AgentStartChoice extends JournalModel
         $this->raise(new AgentStartChoiceMade($this->agent_id));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -91,18 +91,6 @@ final class AgentStartChoice extends JournalModel
     {
         return AgentStartChoiceResource::from($this);
     }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<Agent, $this>
-     */
-    public function agent(): BelongsTo
-    {
-        return $this->belongsTo(Agent::class);
-    }
-
-    // ----------[ Queries ]----------
 
     /**
      * The account chosen with it and the sign-in revision seen then; none for the driver's default account.
@@ -114,6 +102,16 @@ final class AgentStartChoice extends JournalModel
         }
 
         return new ChosenAccount($this->account_id, $this->account_revision);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Agent, $this>
+     */
+    public function agent(): BelongsTo
+    {
+        return $this->belongsTo(Agent::class);
     }
 
     // ----------[ Scopes ]----------

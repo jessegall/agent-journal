@@ -54,7 +54,7 @@ final class RunResultConflict extends JournalModel
         return $conflict;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.

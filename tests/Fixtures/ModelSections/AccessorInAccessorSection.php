@@ -19,7 +19,7 @@ final class AccessorInAccessorSection extends Model
         return true;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * @return list<int>
@@ -28,8 +28,6 @@ final class AccessorInAccessorSection extends Model
     {
         return [1];
     }
-
-    // ----------[ Answers ]----------
 
     public function stepAt(int $index): int
     {

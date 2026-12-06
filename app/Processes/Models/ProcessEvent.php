@@ -57,7 +57,7 @@ final class ProcessEvent extends JournalModel
         return $processEvent;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -67,7 +67,7 @@ final class ProcessEvent extends JournalModel
         return ProcessEventResource::from($this);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -77,8 +77,6 @@ final class ProcessEvent extends JournalModel
     {
         $query->where('process_run_id', $run->id);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The event at that place in its run.

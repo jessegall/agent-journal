@@ -104,7 +104,7 @@ final class DocumentRevision extends JournalModel implements Numbered
         return $this->document()->sole();
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -167,7 +167,7 @@ final class DocumentRevision extends JournalModel implements Numbered
         $this->setRelation('document', $document);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -177,8 +177,6 @@ final class DocumentRevision extends JournalModel implements Numbered
     {
         $query->where('author_type', $actor->actorType())->where('author_id', $actor->actorId());
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * Only the columns a record card shows, so a list never loads revision bodies.

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Setups\Commands\ConfirmSetupFolder;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
 use App\Resolvers\Setups\SetupRunResolver;
@@ -14,7 +14,7 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
-#[AtomicChildren('The folder becomes a project in the transaction that moves the run on.')]
+#[Atomic]
 final readonly class ConfirmSetupFolderHandler implements CommandHandler
 {
     /**

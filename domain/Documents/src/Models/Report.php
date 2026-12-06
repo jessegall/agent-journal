@@ -19,6 +19,7 @@ use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\FindsChangedRecords;
 use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\Contracts\EventSource;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use App\Support\MarkdownText;
@@ -71,6 +72,7 @@ final class Report extends JournalModel implements
     EventSource,
     Numbered,
     ProjectOwned,
+    RootModel,
     Shareable,
     TextContent
 {
@@ -123,7 +125,7 @@ final class Report extends JournalModel implements
         return $report;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -131,6 +133,26 @@ final class Report extends JournalModel implements
     public function asResource(): ReportResource
     {
         return ReportResource::from($this);
+    }
+
+    /**
+     * The report as a search found it: its card with an excerpt around the words.
+     */
+    public function searchResult(string $words): PublicationCard
+    {
+        return PublicationCard::from([
+            ...$this->card->all(),
+            'excerpt' => $this->excerptFor($words),
+            'foundIn' => 'report',
+        ]);
+    }
+
+    /**
+     * A report's text, filed once: version 1 is its only version.
+     */
+    public function textVersion(string|null $version = null): TextVersion
+    {
+        return TextVersion::ofOnlyMarkdown($version, 'Report', $this->body);
     }
 
     // ----------[ Accessors ]----------
@@ -199,28 +221,6 @@ final class Report extends JournalModel implements
         $this->creator_type = $author->actorType();
         $this->creator_id = $author->actorId();
         $this->filed_at = CarbonImmutable::now();
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * The report as a search found it: its card with an excerpt around the words.
-     */
-    public function searchResult(string $words): PublicationCard
-    {
-        return PublicationCard::from([
-            ...$this->card->all(),
-            'excerpt' => $this->excerptFor($words),
-            'foundIn' => 'report',
-        ]);
-    }
-
-    /**
-     * A report's text, filed once: version 1 is its only version.
-     */
-    public function textVersion(string|null $version = null): TextVersion
-    {
-        return TextVersion::ofOnlyMarkdown($version, 'Report', $this->body);
     }
 
     // ----------[ Scopes ]----------

@@ -95,7 +95,7 @@ final class AgentFocus extends JournalModel
         return $this->focused_type === $record->type && $this->focused_id === $record->id;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -115,7 +115,7 @@ final class AgentFocus extends JournalModel
         return Accessor::get(fn () => new RecordIdentity($this->focused_type, $this->focused_id));
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The focuses on any of the records.
@@ -128,8 +128,6 @@ final class AgentFocus extends JournalModel
     {
         $query->where(fn (Builder $any) => $any->focusedOnAnyOf($records));
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The agent's focus.

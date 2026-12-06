@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Commands\ImportGithubRepository;
 
 use App\Actors\ActorReference;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Results\AfterCommit;
 use App\Projects\Commands\RequestManagedProjectExport\RequestManagedProjectExportCommand;
@@ -18,7 +18,7 @@ use Domain\Integrations\Resolvers\GithubImportResolver;
 use Domain\Integrations\Support\GithubRepositoryReader;
 use Generator;
 
-#[AtomicChildren('the clone is asked for only with the managed folder it is cloned into')]
+#[Atomic]
 final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHandler
 {
     public function __construct(

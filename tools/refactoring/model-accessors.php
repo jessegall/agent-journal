@@ -255,7 +255,7 @@ function belongsInAccessor(string $source, string $class, Class_ $model, ClassMe
         && $method->params === []
         && givesAccessorValue($source, $returned)
         && ! str_starts_with($method->name->toString(), '__')
-        && in_array(sectionOf($method, $body), ['Answers', 'Transformers'], true)
+        && sectionOf($method, $body) === 'Getters'
         && preg_match(SIDE_EFFECTS, $body) !== 1
         && ! readsRows($source, $class, $model, $method, [])
         && ! str_contains((string) $method->getDocComment()?->getText(), '@throws')
@@ -300,7 +300,7 @@ function accessorFaultsOf(string $source, string $class, Class_ $model): array
                 .'App\\Support\\Eloquent\\Accessor';
         }
 
-        $isReply = isAccessor($method) || sectionOf($method, $body) === 'Transformers';
+        $isReply = isAccessor($method) || (sectionOf($method, $body) === 'Getters' && ! returnsScalar($method));
 
         if ($isReply && returnsModel($source, $method)) {
             $faults[] = "{$method->getStartLine()}\tmethod {$name} gives a model; reach another model through a relation";

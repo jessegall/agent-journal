@@ -6,7 +6,7 @@ namespace App\Agents\Commands\ShareClosingWords;
 
 use App\Agents\Dtos\TaggedReply;
 use App\Agents\Models\Agent;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
@@ -23,7 +23,7 @@ use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
 
-#[AtomicChildren('The closing words are sent in the stop hook\'s own unit, so a refused send fails the share with it.')]
+#[Atomic]
 final readonly class ShareClosingWordsHandler implements CommandHandler
 {
     /**

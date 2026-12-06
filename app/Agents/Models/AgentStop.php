@@ -49,7 +49,7 @@ final class AgentStop extends JournalModel
         }
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.

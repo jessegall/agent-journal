@@ -121,7 +121,7 @@ final class RuleRevision extends JournalModel implements ProjectOwned
             && $this->rule_id === $rule->rule_id;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -190,7 +190,7 @@ final class RuleRevision extends JournalModel implements ProjectOwned
         $this->approver_id = $approver->id;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The rows of the given revision.
@@ -202,8 +202,6 @@ final class RuleRevision extends JournalModel implements ProjectOwned
     {
         $query->where('revision', $revision);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The rows of the given rule proposal revision.

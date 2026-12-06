@@ -76,7 +76,7 @@ final class ProblemIgnore extends JournalModel
         $this->raise(new ProblemPreferencesChanged($owner));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.

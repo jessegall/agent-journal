@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\OpenSession;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Sessions\Commands\OpenSessionStack\OpenSessionStackCommand;
@@ -14,7 +14,7 @@ use Generator;
 /**
  * Makes the agent's session and opens its stack, so the session can act.
  */
-#[AtomicChildren('A session opens only together with the making of it.')]
+#[Atomic]
 final readonly class OpenSessionHandler implements CommandHandler
 {
     /**

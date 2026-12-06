@@ -10,6 +10,7 @@ use App\Records\Contracts\Numbered;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\Concerns\FindsForUpdate;
 use App\Support\Eloquent\Concerns\HasNumber;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Memory\Enums\MemoryWeightLimit;
@@ -34,7 +35,7 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class Memory extends JournalModel implements Numbered
+final class Memory extends JournalModel implements Numbered, RootModel
 {
     use BelongsToOneActor;
     use FindsForUpdate;
@@ -107,6 +108,13 @@ final class Memory extends JournalModel implements Numbered
         $this->revise(null, $this->weight - 1);
     }
 
+    public function saveFor(ActorReference $actor): void
+    {
+        $this->belongTo($actor);
+        $this->saveAndAssert();
+        $this->raise(new MemorySaved($this->id, $this->owningActor(), $this->number));
+    }
+
     // ----------[ Predicates ]----------
 
     public function isAtRevision(int $expectedRevision): bool
@@ -114,7 +122,7 @@ final class Memory extends JournalModel implements Numbered
         return $this->revision === $expectedRevision;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -124,14 +132,7 @@ final class Memory extends JournalModel implements Numbered
         return MemoryResource::from($this);
     }
 
-    // ----------[ Queries ]----------
-
-    public function saveFor(ActorReference $actor): void
-    {
-        $this->belongTo($actor);
-        $this->saveAndAssert();
-        $this->raise(new MemorySaved($this->id, $this->owningActor(), $this->number));
-    }
+    // ----------[ Scopes ]----------
 
     /**
      * The rows by weight descending, then id.

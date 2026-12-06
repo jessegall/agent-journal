@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Commands\StartSequenceRun;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Support\Resolver\Attributes\Bind;
 use Domain\Sequences\Commands\StartSequence\StartSequenceCommand;
@@ -14,7 +14,7 @@ use Domain\Sequences\Models\SequenceRun;
 use Domain\Sequences\Resolvers\SequenceResolver;
 use Generator;
 
-#[AtomicChildren('A sequence run is recorded only when it starts.')]
+#[Atomic]
 final readonly class StartSequenceRunHandler extends SequenceCommandHandler
 {
     /**

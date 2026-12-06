@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\RecordRunEvents;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Commands\AssessSegmentOutput\AssessSegmentOutputCommand;
 use App\Processes\Data\RunEvent;
@@ -19,7 +19,7 @@ use App\Resolvers\Processes\SegmentRunResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
-#[AtomicChildren('An ended segment is assessed in the transaction that records its end.')]
+#[Atomic]
 final readonly class RecordRunEventsHandler implements CommandHandler
 {
     public function __construct(

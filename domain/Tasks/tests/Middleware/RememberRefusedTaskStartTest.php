@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Middleware;
 
-use Domain\Tasks\CommandMiddleware\RememberRefusedTaskStart;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
 use Domain\Tasks\Exceptions\TaskWaitsUnmet;
+use Domain\Tasks\Middleware\RememberRefusedTaskStart;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\Fixtures\TestTask;
 use Domain\Tasks\Tests\TestCase;

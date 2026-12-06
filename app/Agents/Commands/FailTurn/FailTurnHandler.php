@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\FailTurn;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Commands\FailDeliveries\FailDeliveriesCommand;
 use App\Resolvers\Agents\AgentSessionResolver;
@@ -16,7 +16,7 @@ use App\Support\Resolver\Attributes\Optional;
 use Generator;
 use PhpOption\Option;
 
-#[AtomicChildren('A failed reservation and its waiting deliveries settle together.')]
+#[Atomic]
 final readonly class FailTurnHandler implements CommandHandler
 {
     /**

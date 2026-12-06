@@ -12,6 +12,7 @@ use App\States\Data\StackTarget;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\Concerns\HasNumber;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Sequences\Data\SequenceStepData;
@@ -48,7 +49,7 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class SequenceRun extends JournalModel implements AuthoredModel, Numbered
+final class SequenceRun extends JournalModel implements AuthoredModel, Numbered, RootModel
 {
     use BelongsToOneActor;
     use HasNumber;
@@ -179,7 +180,7 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered
         $this->raise(new SequenceEnded($this->id, $this->owningActor(), $this->status));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -188,8 +189,6 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered
     {
         return SequenceRunResource::from($this);
     }
-
-    // ----------[ Answers ]----------
 
     public function currentStep(): string
     {

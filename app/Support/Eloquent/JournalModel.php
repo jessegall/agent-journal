@@ -27,7 +27,7 @@ abstract class JournalModel extends Model implements EventSource, Identifiable, 
     use HasUlidKey;
     use RaisesEvents;
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, made from itself: the only way its fields leave the server.

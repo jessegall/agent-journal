@@ -91,7 +91,7 @@ final class AgentToolCall extends JournalModel
         return $this->outcome !== self::OUTCOME_SUCCEEDED;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -113,7 +113,7 @@ final class AgentToolCall extends JournalModel
         $this->belongTo($agent);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * Calls in the order they were made, the newest first.
@@ -125,8 +125,6 @@ final class AgentToolCall extends JournalModel
     {
         $query->whereBetween('created_at', [$from, $until]);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

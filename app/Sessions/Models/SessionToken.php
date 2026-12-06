@@ -92,7 +92,7 @@ final class SessionToken extends JournalModel
         return $this->revoked_at !== null;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.

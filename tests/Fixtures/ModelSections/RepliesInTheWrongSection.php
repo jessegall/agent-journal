@@ -19,14 +19,12 @@ final class RepliesInTheWrongSection extends Model
         return $prefix;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     public function isOpen(): bool
     {
         return true;
     }
-
-    // ----------[ Answers ]----------
 
     /**
      * @return list<string>

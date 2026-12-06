@@ -19,6 +19,7 @@ use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\FindsChangedRecords;
 use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\Contracts\EventSource;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
 use App\Support\ShareRecordCard;
@@ -76,6 +77,7 @@ final class Document extends JournalModel implements
     EventSource,
     Numbered,
     ProjectOwned,
+    RootModel,
     Shareable,
     TextContent
 {
@@ -160,7 +162,7 @@ final class Document extends JournalModel implements
         $this->raise(new DocumentPublished($this->id, $this->number, $revision->number));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -293,7 +295,7 @@ final class Document extends JournalModel implements
         return $matchingRevision ?? DocumentRevisionReader::current($this);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The published documents and reports as library entries, one list read from both tables.
@@ -305,8 +307,6 @@ final class Document extends JournalModel implements
     {
         $query->asLibraryEntries()->unionAll(Report::query()->asLibraryEntries());
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The published documents as library entries: their type, id, the revision they show, attention and creation.

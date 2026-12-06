@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Commands\RecordShippedSample;
 
 use App\Agents\Dtos\EvidenceRange;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Dtos\CapturedChunk;
@@ -31,7 +31,7 @@ use Generator;
  * Approves and starts the sample run, records the stored bytes as its one segment, records its envelope and its whole
  * stdout as read, and settles the request after it.
  */
-#[AtomicChildren('A shipped sample is recorded, read and settled together.')]
+#[Atomic]
 final readonly class RecordShippedSampleHandler implements CommandHandler
 {
     /**

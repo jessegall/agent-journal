@@ -59,7 +59,7 @@ final class MessagePin extends JournalModel
         return $pin;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -80,7 +80,7 @@ final class MessagePin extends JournalModel
         $this->belongTo($owner);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The pins of the inbox's message.
@@ -103,8 +103,6 @@ final class MessagePin extends JournalModel
     {
         $query->where('message_id', $messageId);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The rows by pinned at descending, then id descending.

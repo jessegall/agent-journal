@@ -75,7 +75,7 @@ final class HookCall extends JournalModel
         return $this->event_id === $hook->hookId && hash_equals($this->input_digest, $hook->inputDigest);
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -85,7 +85,7 @@ final class HookCall extends JournalModel
         return HookCallResource::from($this);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -95,8 +95,6 @@ final class HookCall extends JournalModel
     {
         $query->where('event_id', $hookId);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The administrator's read across every agent and session, which lifts the current-agent limit.

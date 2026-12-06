@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\Reporting\Commands\FinishUpdateReport;
 
 use App\Agents\Commands\StopAgent\StopAgentCommand;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Reporting\Commands\Support\ReportingCommandHandler;
 use Domain\Reporting\Models\ReporterRun;
 use Domain\Reporting\Resolvers\ReporterRunResolver;
 use Generator;
 
-#[AtomicChildren('The run takes its report and its agent stops together.')]
+#[Atomic]
 final readonly class FinishUpdateReportHandler extends ReportingCommandHandler
 {
     /**

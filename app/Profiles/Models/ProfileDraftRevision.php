@@ -56,7 +56,7 @@ final class ProfileDraftRevision extends JournalModel
         return $profileDraftRevision;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.

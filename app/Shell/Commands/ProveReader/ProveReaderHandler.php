@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ProveReader;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ReaderProof;
 use App\Processes\Models\ReaderRevision;
@@ -35,7 +35,7 @@ use Generator;
  * approval, or approves it by the proof when it only adds a reader; a failing check keeps the request awaiting proof
  * and names what failed.
  */
-#[AtomicChildren('A proof that approves its reader includes the approval.')]
+#[Atomic]
 final readonly class ProveReaderHandler implements CommandHandler
 {
     /**

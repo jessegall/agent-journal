@@ -6,7 +6,7 @@ namespace App\Processes\Commands\StartProcess;
 
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Models\AgentSession;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\RequestKey;
@@ -33,7 +33,7 @@ use Generator;
  * Starts the run in the agent's own container and gives back its output number. A started process runs on behind
  * the agent from the start, so its output is moved on at once and its work attached: the agent is told when it ends.
  */
-#[AtomicChildren('A refused admission and its reason commit with the process request.')]
+#[Atomic]
 final readonly class StartProcessHandler implements CommandHandler
 {
     public function __construct(

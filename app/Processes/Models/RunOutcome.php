@@ -91,7 +91,7 @@ final class RunOutcome extends JournalModel
         return $this->result === $result;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.

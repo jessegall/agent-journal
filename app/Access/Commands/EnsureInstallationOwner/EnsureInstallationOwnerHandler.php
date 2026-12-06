@@ -9,7 +9,7 @@ use App\Access\Data\InstallationOwnerResult;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
@@ -19,7 +19,7 @@ use Illuminate\Contracts\Hashing\Hasher;
  * Finds or makes the owner, sets the configured password when it no longer matches, and ensures the owner's default
  * inbox in the same transaction, so a bootstrap that failed before the inbox repairs it on the next run.
  */
-#[AtomicChildren('The owner account includes its default inbox.')]
+#[Atomic]
 final readonly class EnsureInstallationOwnerHandler extends AccessCommandHandler
 {
     public function __construct(

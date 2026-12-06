@@ -74,7 +74,7 @@ final class RetainedPage extends JournalModel
         return $page;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.

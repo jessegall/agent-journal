@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\PostChatMessage;
 
 use App\Actors\ActorReference;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Results\AfterCommit;
 use App\Messages\Commands\AttachUploads\AttachUploadsCommand;
@@ -23,7 +23,7 @@ use Generator;
 /**
  * Keeps each attached file as the sender's upload, sends the message, and gives it the uploads, in one transaction.
  */
-#[AtomicChildren('A message and the files sent with it are kept together or not at all.')]
+#[Atomic]
 final readonly class PostChatMessageHandler extends ChatCommandHandler
 {
     /**

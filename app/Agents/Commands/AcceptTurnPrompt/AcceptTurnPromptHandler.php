@@ -7,7 +7,7 @@ namespace App\Agents\Commands\AcceptTurnPrompt;
 use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
 use App\Actors\Enums\ActorAbility;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Models\Message;
@@ -24,7 +24,7 @@ use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 use PhpOption\Option;
 
-#[AtomicChildren('A confirmed editor prompt acknowledges only the messages it carried.')]
+#[Atomic]
 final readonly class AcceptTurnPromptHandler implements CommandHandler
 {
     private const int EDITOR_MESSAGE_LIMIT = 20;

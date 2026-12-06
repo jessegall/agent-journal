@@ -8,14 +8,14 @@ use App\Agents\AgentProjectAssignment;
 use App\Agents\Commands\RestartAgent\RestartAgentCommand;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Models\Agent;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
-#[AtomicChildren('Leaving the project and taking the remaining projects into the next turn commit together.')]
+#[Atomic]
 final readonly class TakeProjectFromAgentHandler implements CommandHandler
 {
     /**

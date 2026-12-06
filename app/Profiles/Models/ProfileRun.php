@@ -159,7 +159,7 @@ final class ProfileRun extends JournalModel
         return $this->results()->forStep($reference)->exists();
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -241,7 +241,7 @@ final class ProfileRun extends JournalModel
         $this->save();
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The runs about the work.
@@ -253,8 +253,6 @@ final class ProfileRun extends JournalModel
     {
         $query->where('work', $work);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The run its trigger started under that reference.

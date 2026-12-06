@@ -25,7 +25,7 @@ final readonly class LayoutRootList
         'Api',
         'Attributes',
         'Casts',
-        'CommandMiddleware',
+        'Middleware',
         'Commands',
         'Concerns',
         'Console',

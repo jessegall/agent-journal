@@ -13,6 +13,7 @@ use App\Setups\Exceptions\SetupRefused;
 use App\Setups\Resources\SetupRunResource;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -42,7 +43,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @mixin \Eloquent
  */
 #[Table('setup_runs')]
-final class SetupRun extends JournalModel
+final class SetupRun extends JournalModel implements RootModel
 {
     use BelongsToOneActor;
     use InsertsAbsentRecords;
@@ -178,7 +179,7 @@ final class SetupRun extends JournalModel
         $this->raise(new SetupChanged($this->id, $this->revision));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -187,8 +188,6 @@ final class SetupRun extends JournalModel
     {
         return SetupRunResource::from($this);
     }
-
-    // ----------[ Answers ]----------
 
     /**
      * The request the run's step waits on.
@@ -270,7 +269,7 @@ final class SetupRun extends JournalModel
         $this->revision++;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * Runs in the order the Setups list shows them: by their setup's key.
@@ -282,8 +281,6 @@ final class SetupRun extends JournalModel
     {
         $query->orderBy('setup_key');
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * Runs neither set aside nor finished.

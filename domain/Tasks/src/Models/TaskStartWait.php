@@ -105,7 +105,7 @@ final class TaskStartWait extends JournalModel
         return $this->ended_at !== null;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -115,7 +115,7 @@ final class TaskStartWait extends JournalModel
         return TaskStartWaitResource::from($this);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The caller's open waits to start one task.

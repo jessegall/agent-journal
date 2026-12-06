@@ -57,7 +57,7 @@ final class ProfileStepResult extends JournalModel
         return $result;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.

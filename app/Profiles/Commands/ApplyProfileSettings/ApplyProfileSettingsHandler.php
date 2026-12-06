@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Commands\ApplyProfileSettings;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\Data\ProfileActivation;
@@ -29,7 +29,11 @@ use Generator;
 
 #[Scoped(ProfileDraft::class, new ProfileDraftScope())]
 
-#[AtomicChildren('The profile revision and its skills change together.')]
+/**
+ * Applies the settings of a profile's draft to the profile and activates the result.
+ */
+
+#[Atomic]
 final readonly class ApplyProfileSettingsHandler implements CommandHandler
 {
     /**

@@ -7,7 +7,7 @@ namespace App\Accounts\Commands\EnsureScenarioAccount;
 use App\Accounts\Commands\StartSignIn\StartSignInCommand;
 use App\Accounts\Commands\SubmitSignInCode\SubmitSignInCodeCommand;
 use App\Accounts\Enums\SignInMethod;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverKey;
@@ -16,7 +16,7 @@ use App\Resolvers\Accounts\AccountResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
-#[AtomicChildren('the replay account is signed in whole or not at all')]
+#[Atomic]
 final readonly class EnsureScenarioAccountHandler implements CommandHandler
 {
     /**

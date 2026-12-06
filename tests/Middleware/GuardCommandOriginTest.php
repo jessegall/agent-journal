@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Middleware;
 
-use App\Bus\CommandMiddleware\GuardCommandOrigin;
 use App\Bus\Contracts\GuardedCommandBus;
 use App\Bus\Dtos\GuardedReply;
+use App\Bus\Middleware\GuardCommandOrigin;
 use App\States\Engine\Enums\CommandOriginStatus;
 use PhpOption\None;
 use Tests\Fixtures\Modules\Notes\Commands\ClearNotes\ClearNotesCommand;

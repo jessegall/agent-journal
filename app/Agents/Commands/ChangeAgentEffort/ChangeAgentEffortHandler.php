@@ -7,7 +7,7 @@ namespace App\Agents\Commands\ChangeAgentEffort;
 use App\Agents\Commands\RestartAgent\RestartAgentCommand;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Exceptions\SessionSettingRefused;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\DriverService;
@@ -15,7 +15,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
-#[AtomicChildren('The new effort and the restart that takes it commit together.')]
+#[Atomic]
 final readonly class ChangeAgentEffortHandler implements CommandHandler
 {
     public function __construct(

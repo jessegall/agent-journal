@@ -59,7 +59,7 @@ final class InboxMemberSet extends JournalModel
         $this->raise(new InboxMemberSetDetached($this->inbox_id, $this->member_key));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -81,7 +81,7 @@ final class InboxMemberSet extends JournalModel
         }
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The address the inbox holds.
@@ -93,8 +93,6 @@ final class InboxMemberSet extends JournalModel
     {
         $query->where('inbox_id', $inboxId);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * Only the inbox of the address with this key, as a subquery.

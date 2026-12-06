@@ -89,7 +89,7 @@ final class QuestionAnswerNotice extends JournalModel
         $this->raise(new QuestionAnswerRead($this->id, $this->question_id));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -130,7 +130,7 @@ final class QuestionAnswerNotice extends JournalModel
         $this->recipient_id = $recipient->id;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -140,8 +140,6 @@ final class QuestionAnswerNotice extends JournalModel
     {
         $query->where('question_id', $questionId);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

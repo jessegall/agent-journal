@@ -111,7 +111,7 @@ final class ShareGatewayEndpoint extends JournalModel
         return $this->endpoint_version === $version;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -142,7 +142,7 @@ final class ShareGatewayEndpoint extends JournalModel
         return new GatewayEndpoint($this->run_id, $this->endpoint_version, $this->public_origin, $reference);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -152,8 +152,6 @@ final class ShareGatewayEndpoint extends JournalModel
     {
         $query->where('share_gateway_configuration_id', $configurationId);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

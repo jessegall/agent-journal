@@ -12,7 +12,7 @@ use App\Agents\Data\TerminalRegistration;
 use App\Agents\Exceptions\SessionSettingRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\Contracts\TerminalDriver;
@@ -40,7 +40,11 @@ use Generator;
 
 #[Scoped(HostMachineFolder::class, [new PredicateScope('linkedOfAnyActor')])]
 
-#[AtomicChildren('A terminal agent, its inbox and its inbox shared with the owner are made in its folder together.')]
+/**
+ * Registers the terminal agent a linked folder's launcher started.
+ */
+
+#[Atomic]
 final readonly class RegisterTerminalSessionHandler implements CommandHandler
 {
     /**

@@ -104,7 +104,7 @@ final class ActivityEntry extends JournalModel implements ProjectOwned
         return $entry;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.

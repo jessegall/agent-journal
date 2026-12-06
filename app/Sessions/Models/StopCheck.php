@@ -125,7 +125,7 @@ final class StopCheck extends JournalModel
         return $this->certified_at !== null;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -134,8 +134,6 @@ final class StopCheck extends JournalModel
     {
         return StopCheckResource::from($this);
     }
-
-    // ----------[ Answers ]----------
 
     /**
      * The attempt's outcome: the same for two attempts that settled alike, with the same failures under the same
@@ -186,7 +184,7 @@ final class StopCheck extends JournalModel
         $this->status = StopCheckStatus::Pending;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The attempt of the stop hook.
@@ -198,8 +196,6 @@ final class StopCheck extends JournalModel
     {
         $query->where('session_id', $stop->sessionId)->where('stop_id', $stop->stopId);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The attempts of the sessions.

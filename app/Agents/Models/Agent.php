@@ -39,6 +39,7 @@ use App\Support\Concerns\OrdersById;
 use App\Support\Concerns\ParticipatesInMessages;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\Contracts\EventSource;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectScope;
 use Carbon\CarbonImmutable;
@@ -87,7 +88,8 @@ final class Agent extends JournalModel implements
     MessageReceiver,
     MessageSender,
     ProjectOwned,
-    RecipientActor
+    RecipientActor,
+    RootModel
 {
     use HasDefaultInbox;
     use HasProjectColumn;
@@ -295,7 +297,7 @@ final class Agent extends JournalModel implements
         return $this->parent_agent_id !== null;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * This agent, refused when it is retired.
@@ -331,8 +333,6 @@ final class Agent extends JournalModel implements
     {
         return $this->projectRecords->firstWhere('project_id', $projectId)?->mode;
     }
-
-    // ----------[ Answers ]----------
 
     public function actorType(): string
     {

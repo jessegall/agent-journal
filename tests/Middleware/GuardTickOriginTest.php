@@ -8,7 +8,7 @@ use App\Agents\Commands\SaveFrameTimes\SaveFrameTimesCommand;
 use App\Agents\Dtos\FrameSettlement;
 use App\Agents\Events\StateTypesRequested;
 use App\Agents\Models\Agent;
-use App\Bus\CommandMiddleware\GuardTickOrigin;
+use App\Bus\Middleware\GuardTickOrigin;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;
 use App\Resolvers\Agents\EngineFrameTimeResolver;

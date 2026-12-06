@@ -71,6 +71,14 @@ final class InboxMember extends JournalModel
     // ----------[ Mutations ]----------
 
     /**
+     * The actor this membership belongs to.
+     */
+    public function actor(): ActorReference
+    {
+        return ActorReference::fromStored($this->actor_type, $this->actor_id);
+    }
+
+    /**
      * Detaches the member from its inbox.
      */
     public function leave(CarbonImmutable $at): void
@@ -80,7 +88,7 @@ final class InboxMember extends JournalModel
         $this->raise(new InboxLeft($this->inbox_id, ActorReference::fromStored($this->actor_type, $this->actor_id)));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -91,6 +99,17 @@ final class InboxMember extends JournalModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The inboxes with this many active members, as a subquery of their ids.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inboxIdsWithMemberCount(Builder $query, int $count): void
+    {
+        $query->active()->select('inbox_id')->groupBy('inbox_id')->havingRaw('count(*) = ?', [$count]);
+    }
 
     /**
      * The inboxes whose active members are exactly these, as a subquery of their ids.

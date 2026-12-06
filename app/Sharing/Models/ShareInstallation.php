@@ -8,6 +8,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Sharing\Events\ShareInstallationHeld;
 use App\Sharing\Exceptions\GatewayRunStale;
 use App\Sharing\Resources\ShareInstallationResource;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -23,7 +24,7 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class ShareInstallation extends JournalModel
+final class ShareInstallation extends JournalModel implements RootModel
 {
     use Linkable;
 
@@ -89,7 +90,7 @@ final class ShareInstallation extends JournalModel
         return $this->run_id === $runId;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -113,7 +114,7 @@ final class ShareInstallation extends JournalModel
         }
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -123,8 +124,6 @@ final class ShareInstallation extends JournalModel
     {
         $query->where('name', $name);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The installation while a run holds an unexpired lease on it.

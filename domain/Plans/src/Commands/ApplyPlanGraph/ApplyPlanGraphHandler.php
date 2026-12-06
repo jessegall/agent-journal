@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\ApplyPlanGraph;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
@@ -26,7 +26,7 @@ use Generator;
  * Applies the planner's kept suggestion as one change of the plan's waits at the version it was made for, then keeps
  * the inverse change so the planner can undo it.
  */
-#[AtomicChildren('The change of the waits is the apply.')]
+#[Atomic]
 final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
 {
     /**

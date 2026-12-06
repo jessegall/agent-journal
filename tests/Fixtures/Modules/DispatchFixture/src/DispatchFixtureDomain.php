@@ -12,7 +12,7 @@ use App\Bus\Contracts\CommandMiddlewareProvider;
 use App\Bus\Contracts\CommandProvider;
 use App\Bus\MiddlewareDeclaration;
 use App\Domains\Domain;
-use Tests\Fixtures\Modules\DispatchFixture\CommandMiddleware\RecordFixtureDispatch;
+use Tests\Fixtures\Modules\DispatchFixture\Middleware\RecordFixtureDispatch;
 use Tests\Fixtures\Modules\DispatchFixture\Commands\FinishDispatch\FinishDispatchCommand;
 use Tests\Fixtures\Modules\DispatchFixture\Commands\PrivateDispatch\PrivateDispatchCommand;
 use Tests\Fixtures\Modules\DispatchFixture\Commands\QueueDispatch\QueueDispatchCommand;

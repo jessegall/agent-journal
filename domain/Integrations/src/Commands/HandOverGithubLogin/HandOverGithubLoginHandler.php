@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\HandOverGithubLogin;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Integrations\Commands\HoldGithubCredential\HoldGithubCredentialCommand;
@@ -14,7 +14,7 @@ use Domain\Integrations\Models\GithubHandover;
 use Domain\Integrations\Resolvers\GithubHandoverResolver;
 use Generator;
 
-#[AtomicChildren('the handover is spent only with the account holding its credential')]
+#[Atomic]
 final readonly class HandOverGithubLoginHandler extends IntegrationCommandHandler
 {
     /**

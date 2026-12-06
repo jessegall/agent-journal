@@ -165,6 +165,13 @@ final class SessionProject extends JournalModel implements SessionRecord
         return $this->admitted_at !== null && $this->released_at === null;
     }
 
+    // ----------[ Getters ]----------
+
+    public function asResource(): SessionProjectResource
+    {
+        return SessionProjectResource::from($this);
+    }
+
     // ----------[ Accessors ]----------
 
     /**
@@ -198,13 +205,6 @@ final class SessionProject extends JournalModel implements SessionRecord
         $this->is_main = $isMain;
         $this->revision = 0;
         $this->worktree = self::worktreeOf($workspace, $session->agent_id);
-    }
-
-    // ----------[ Queries ]----------
-
-    public function asResource(): SessionProjectResource
-    {
-        return SessionProjectResource::from($this);
     }
 
     // ----------[ Scopes ]----------

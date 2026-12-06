@@ -6,8 +6,8 @@ namespace Domain\Rules\Tests\Middleware;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\CommandCall;
-use App\Bus\CommandMiddleware\GuardCommandProject;
 use App\Bus\Exceptions\CrossProjectWrite;
+use App\Bus\Middleware\GuardCommandProject;
 use App\Projects\CurrentProject;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Dtos\ProjectSelection;

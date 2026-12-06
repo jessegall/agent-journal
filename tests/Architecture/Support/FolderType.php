@@ -38,7 +38,7 @@ enum FolderType: string
     case Providers = 'Providers';
     case Commands = 'Commands';
     case Handlers = 'Handlers';
-    case CommandMiddleware = 'CommandMiddleware';
+    case CommandMiddleware = 'Middleware';
     case CommandPair = 'CommandPair';
     case ArtisanCommands = 'ArtisanCommands';
 
