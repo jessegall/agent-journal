@@ -11,10 +11,9 @@ use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Events\ScriptEditorBindingChanged;
 use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ScriptEditorBindingResource;
-use App\Resolvers\Profiles\ProfileResolver;
-use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnOriginReceipt;
 use App\Support\Eloquent\Casts\StringValueCast;
@@ -169,10 +168,12 @@ final class ScriptEditorBinding extends JournalModel
 
     public static function assertAccessTo(ProfileKey $profile, ActorReference $actor): void
     {
-        ProfileResolver::byKey($profile)->locked()->one()->resolve();
+        Profile::locked()->withKey($profile)->firstOr(ProfileMissing::throwing()->for($profile));
 
         if (ActorAbility::EditsScriptsThroughBinding->isHeldBy($actor)) {
-            ScriptEditorBindingResolver::forAgent($profile, $actor)->locked()->one()->resolve();
+            self::locked()->current()->forProfile($profile)->ofAgent($actor->id)->firstOr(
+                ProfileDraftRefused::throwing()->scriptEditorNotBound(),
+            );
         }
     }
 

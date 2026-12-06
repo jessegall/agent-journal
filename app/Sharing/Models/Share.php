@@ -9,7 +9,6 @@ use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\Numbered;
-use App\Resolvers\Sharing\ShareGatewayEndpointResolver;
 use App\Sharing\Concerns\BelongsToOneRoot;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Events\ShareActivated;
@@ -321,9 +320,13 @@ final class Share extends JournalModel implements Numbered, ProjectOwned
             $this->share_gateway_configuration_id,
         );
 
-        return ShareGatewayEndpointResolver::newestRunningOf(
-            $shareGatewayConfiguration,
-        )->optional()->resolve();
+        $endpoint = ShareGatewayEndpoint::query()
+            ->ofConfiguration($shareGatewayConfiguration->id)
+            ->stillRunning()
+            ->newestVersionFirst()
+            ->first();
+
+        return Option::fromValue($endpoint);
     }
 
     /**

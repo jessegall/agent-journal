@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Sharing\Models;
 
 use App\Mcp\Concerns\Linkable;
-use App\Resolvers\Sharing\ShareGatewayEndpointResolver;
 use App\Sharing\Events\ShareGatewayChanged;
 use App\Sharing\Events\ShareGatewayDefaultLost;
 use App\Sharing\Events\ShareGatewayMadeDefault;
@@ -129,9 +128,9 @@ final class ShareGatewayConfiguration extends JournalModel
      */
     public function endpointHealth(): bool|null
     {
-        return ShareGatewayEndpointResolver::newestRunningOf($this)->optional()->resolve()
-            ->map(fn (ShareGatewayEndpoint $endpoint) => $endpoint->isHealthy())
-            ->getOrElse(null);
+        $endpoint = ShareGatewayEndpoint::query()->ofConfiguration($this->id)->stillRunning()->newestVersionFirst()->first();
+
+        return $endpoint?->isHealthy();
     }
 
     /**

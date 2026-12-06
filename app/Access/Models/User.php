@@ -12,7 +12,6 @@ use App\Inboxes\Models\InboxMember;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
-use App\Resolvers\Access\UserResolver;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\ParticipatesInMessages;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
@@ -130,7 +129,7 @@ class User extends Authenticatable implements
             return $owner;
         }
 
-        return UserResolver::withEmail($email)->one()->resolve();
+        return self::query()->withEmail($email)->sole();
     }
 
     // ----------[ Mutations ]----------

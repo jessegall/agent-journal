@@ -12,7 +12,6 @@ use Carbon\CarbonImmutable;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Enums\TaskWaitChange;
 use Domain\Tasks\Events\TaskWaitChanged;
-use Domain\Tasks\Resolvers\TaskWaitResolver;
 use Domain\Tasks\Resources\TaskWaitResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -195,7 +194,7 @@ final class TaskWait extends JournalModel
 
         $among = array_flip($ids);
 
-        $waits = TaskWaitResolver::waitsOfTasks($ids)->many()->resolve();
+        $waits = self::query()->ofDependents($ids)->get();
 
         $within = array_filter($waits->all(), fn (self $wait) => isset($among[$wait->prerequisite_task_id]));
 

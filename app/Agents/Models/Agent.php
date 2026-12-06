@@ -38,7 +38,6 @@ use App\Projects\Exceptions\ModelMissing;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
-use App\Resolvers\Agents\AgentProjectResolver;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\OrdersByCreation;
 use App\Support\Concerns\OrdersById;
@@ -323,7 +322,7 @@ final class Agent extends JournalModel implements
      */
     public function desiredWorkspaces(): array
     {
-        $records = array_values(AgentProjectResolver::ofAgent($this->id)->many()->resolve()->all());
+        $records = array_values(AgentProject::query()->ofAgent($this->id)->mainFirst()->get()->all());
         $projectIds = array_map(fn (AgentProject $record) => $record->project_id, $records);
         $folders = ProjectFolder::findReadyOfProjects($projectIds);
         self::assertFoldersReady($projectIds, $folders);

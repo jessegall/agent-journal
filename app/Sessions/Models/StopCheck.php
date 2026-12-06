@@ -8,7 +8,6 @@ use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
-use App\Resolvers\Sessions\StopCheckResolver;
 use App\Scripts\Dtos\StopCheckReference;
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Dtos\StopIdentity;
@@ -87,7 +86,7 @@ final class StopCheck extends JournalModel
             $attempt->raise(new StopCheckOpened($attempt->id, $attempt->session_id));
         }
 
-        return StopCheckResolver::ofStop($stop)->one()->resolve();
+        return self::query()->withoutGlobalScope(AgentSessionScope::class)->ofStop($stop)->sole();
     }
 
     // ----------[ Mutations ]----------

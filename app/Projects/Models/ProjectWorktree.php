@@ -11,7 +11,6 @@ use App\Projects\Enums\ProjectWorktreeStatus;
 use App\Projects\Events\ProjectWorktreeChanged;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Resources\ProjectWorktreeResource;
-use App\Resolvers\Projects\ProjectWorktreeResolver;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Files\Dtos\RelativeWorkspacePath;
@@ -78,7 +77,7 @@ final class ProjectWorktree extends JournalModel
         $tree->prepare($folder, $agentId, $projectId);
         $tree->insertIfAbsent();
 
-        return ProjectWorktreeResolver::ofAgentIn($projectId, $agentId)->one()->resolve();
+        return self::query()->ofAgentIn($projectId, $agentId)->sole();
     }
 
     // ----------[ Mutations ]----------

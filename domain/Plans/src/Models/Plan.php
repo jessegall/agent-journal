@@ -45,7 +45,6 @@ use Domain\Plans\Exceptions\PlanReviewRefused;
 use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Exceptions\StartRefused;
 use Domain\Plans\Policies\PlanPolicy;
-use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Resources\PlanResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -518,7 +517,7 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
      */
     public static function findLockedForChange(string $planId): self
     {
-        $plan = PlanResolver::structure($planId)->locked()->one()->resolve();
+        $plan = self::locked()->findOrFail($planId);
         $plan->assertNotUnderReview();
 
         return $plan;

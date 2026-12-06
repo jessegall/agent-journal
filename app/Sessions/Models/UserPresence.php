@@ -6,7 +6,6 @@ namespace App\Sessions\Models;
 
 use App\Actors\PresenceWindow;
 use App\Mcp\Concerns\Linkable;
-use App\Resolvers\Sessions\UserPresenceResolver;
 use App\Sessions\Events\UserPresenceConfirmed;
 use App\Sessions\Resources\UserPresenceResource;
 use App\Support\Eloquent\JournalModel;
@@ -51,7 +50,7 @@ final class UserPresence extends JournalModel
         $presence->last_heartbeat_at = $time;
         $presence->insertIfAbsent();
 
-        return UserPresenceResolver::ofUser($userId)->locked()->one()->resolve();
+        return self::locked()->ofUser($userId)->sole();
     }
 
     // ----------[ Mutations ]----------
