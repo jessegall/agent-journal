@@ -11,9 +11,9 @@ use App\Support\Resolver\ResolverContext;
 use Domain\Chat\Support\Cards\DockIdentity;
 
 /**
- * Keeps the chats that dock the record a deletion fact names.
+ * Keeps the chats that dock the record a fact names.
  */
-final readonly class DeletedSourceScope implements Scope
+final readonly class DockedSourceScope implements Scope
 {
     public function predicate(): string
     {

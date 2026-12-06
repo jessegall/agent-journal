@@ -7,10 +7,18 @@ namespace Domain\Chat\Listeners;
 use App\Bus\Contracts\Events\Listener;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Records\Contracts\RecordChanged;
-use Domain\Chat\Contracts\Docking\DockedSourceQuery as DockedSourceQueryContract;
+use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Chat\Events\DockedSourceChanged;
-use Domain\Chat\Support\Cards\DockIdentity;
+use Domain\Chat\Models\Chat;
+use Domain\Chat\Resolvers\ChatResolver;
+use Domain\Chat\Resolvers\Scopes\DockedSourceScope;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Database\Eloquent\Collection;
+
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Chat::class, DockedSourceScope::class)]
 
 /**
  * Turns a committed change of a docked source into a change of each chat docking it, so the docks showing it read
@@ -18,9 +26,20 @@ use Illuminate\Contracts\Events\Dispatcher;
  */
 final readonly class BroadcastDockedSourceChange implements Listener
 {
+    /**
+     * @param  ChatResolver<Collection<int, Chat>>  $chats
+     */
     public function __construct(
-        private DockedSourceQueryContract $docked,
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolve(Resolve::COLLECTION)]
+        private ChatResolver $chats,
+
+        // ----------[ Dependencies ]----------
+
         private Dispatcher $events,
+
     ) {}
 
     public function handle(RecordChanged $fact): void
@@ -29,10 +48,8 @@ final readonly class BroadcastDockedSourceChange implements Listener
             return;
         }
 
-        $source = new DockIdentity($fact->recordType(), $fact->recordId());
-
-        foreach ($this->docked->inboxesDocking($source) as $inboxId) {
-            $this->events->dispatch(new DockedSourceChanged($inboxId));
+        foreach ($this->chats->resolve() as $chat) {
+            $this->events->dispatch(new DockedSourceChanged($chat->id));
         }
     }
 }

@@ -13,13 +13,13 @@ use Domain\Chat\Contracts\RecordDeleted;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Resolvers\ChatResolver;
-use Domain\Chat\Resolvers\Scopes\DeletedSourceScope;
+use Domain\Chat\Resolvers\Scopes\DockedSourceScope;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Database\Eloquent\Collection;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(Chat::class, DeletedSourceScope::class)]
+#[Scoped(Chat::class, DockedSourceScope::class)]
 
 /**
  * A deleted source leaves every chat it was docked in.

@@ -57,6 +57,18 @@ final class ResolverFactory
     }
 
     /**
+     * Whether the class is built with at least one model resolver.
+     *
+     * @param  class-string  $class
+     */
+    public static function hasReaders(string $class): bool
+    {
+        $constructor = Reflector::of($class)->constructor();
+
+        return $constructor->isDefined() && array_any($constructor->get()->parameters(), self::isReaderParameter(...));
+    }
+
+    /**
      * The reader of each model resolver constructor parameter of the class with what it is marked, by
      * parameter name, for the container to build the class with; each reads inside its scopes in the running entry.
      *
