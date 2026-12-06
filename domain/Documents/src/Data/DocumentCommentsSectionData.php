@@ -9,7 +9,6 @@ use Domain\Comments\Data\TextCommentView;
 use Domain\Documents\Support\MarkdownBlockParser;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
-use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -35,7 +34,7 @@ final class DocumentCommentsSectionData extends Data
         public readonly array $threads,
         #[DataCollectionOf(DocumentRecipientData::class)]
         public readonly array $recipients = [],
-        public readonly string|Optional $feedbackAddress = new Optional(),
+        public readonly string|null $feedbackAddress = null,
     ) {}
 
     /**
@@ -80,7 +79,7 @@ final class DocumentCommentsSectionData extends Data
             $blocks,
             $threadList,
             $recipients,
-            $feedbackAddress ?? Optional::create(),
+            $feedbackAddress,
         );
     }
 }

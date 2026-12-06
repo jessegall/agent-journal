@@ -20,6 +20,7 @@ function part(overrides: Partial<DocumentCommentsSectionData> = {}): DocumentCom
         })),
         threads: [],
         recipients: [],
+        feedbackAddress: null,
         ...overrides,
     };
 }

@@ -39,8 +39,7 @@ final class SessionSwitch extends JournalModel implements ReadableModel
         string $model,
         string $effort,
     ): void {
-        $switch = self::findFor($session) ?? new self();
-        $switch->session_id = $session->id;
+        $switch = self::query()->firstOrNew(['session_id' => $session->id]);
         $switch->driver = $driver;
         $switch->account_id = $accountId;
         $switch->model = $model;

@@ -50,7 +50,7 @@ readonly commentAddress: string,
 readonly blocks: DocumentBlockData[],
 readonly threads: DocumentThreadData[],
 readonly recipients: DocumentRecipientData[],
-readonly feedbackAddress?: string,
+readonly feedbackAddress: string | null,
 };
 export type DocumentDetailsPage = {
 details: RecordInspection,

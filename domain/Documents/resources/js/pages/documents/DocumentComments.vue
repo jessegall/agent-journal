@@ -23,7 +23,7 @@ const recordProps = useRecordProps();
 
 const state = ref<"idle" | "sending" | "failed">("idle");
 const feedback = useTemplateRef<HTMLElement>("feedback");
-const hasFeedback = computed(() => props.feedbackAddress !== undefined && props.recipients.length > 0);
+const hasFeedback = computed(() => props.feedbackAddress !== null && props.recipients.length > 0);
 
 /** The place, from one, of the block that holds a line of the revision. */
 function blockOf(line: number): number {
@@ -66,7 +66,7 @@ function send(from: number, to: number, close: () => void): void {
 }
 
 function sendFeedback(recipientId: string, from: number, to: number): void {
-    if (props.feedbackAddress === undefined) {
+    if (props.feedbackAddress === null) {
         return;
     }
 

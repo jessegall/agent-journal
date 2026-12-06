@@ -237,7 +237,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
                 $definition,
                 $author,
                 $change,
-                new ScriptDiff($current[$definition->key->key] ?? ScriptSource::none(), $source),
+                new ScriptDiff($current[$definition->key->key], $source),
                 $script,
             ),
             $definitions,

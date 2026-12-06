@@ -68,6 +68,7 @@ function statusOf(facts: Partial<AgentStatusData> = {}): AgentStatusData {
         label: "Idle",
         reason: null,
         remedy: null,
+        operation: null,
         commandOutcome: null,
         observationAgeSeconds: null,
         actions: [],

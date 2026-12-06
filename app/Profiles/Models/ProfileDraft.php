@@ -200,7 +200,13 @@ final class ProfileDraft extends JournalModel implements ReadableModel
     {
         $this->assertAtRevision($expected);
 
-        return $this->currentRevision->script_source ?? ScriptSource::none();
+        $revision = $this->currentRevision;
+
+        if ($revision === null) {
+            return ScriptSource::none();
+        }
+
+        return $revision->script_source;
     }
 
     // ----------[ Relations ]----------

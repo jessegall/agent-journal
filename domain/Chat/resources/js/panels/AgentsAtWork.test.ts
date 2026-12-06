@@ -25,6 +25,7 @@ function child(id: string, name: string, sessionStatus: SessionActivityStatus, l
             label,
             reason: null,
             remedy: null,
+            operation: null,
             commandOutcome: null,
             observationAgeSeconds: null,
             actions: [],

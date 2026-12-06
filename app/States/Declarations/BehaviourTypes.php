@@ -55,8 +55,8 @@ final class BehaviourTypes
         $traverser = new NodeTraverser(new NameResolver());
 
         try {
-            $nodes = $parser->parse($source);
-            $resolved = $traverser->traverse($nodes ?? []);
+            $nodes = $parser->parse($source) ?? throw BehaviourDeclarationUnreadable::missingSource($owner);
+            $resolved = $traverser->traverse($nodes);
         } catch (Error $failure) {
             throw BehaviourDeclarationUnreadable::malformedSource($owner, $failure);
         }
