@@ -44,9 +44,9 @@ final readonly class RecordActivityMarkHandler extends ChatCommandHandler
     ) {}
 
     /**
-     * Keeps the mark and shows it as an event line in each chat the agent takes part in; answers the mark's id.
+     * Keeps the mark and shows it as an event line in each chat the agent takes part in; answers the mark.
      *
-     * @return Generator<int, CreateChatMessageCommand, string, string>
+     * @return Generator<int, CreateChatMessageCommand, mixed, ActivityMark>
      */
     public function handle(RecordActivityMarkCommand $command): Generator
     {
@@ -56,6 +56,6 @@ final readonly class RecordActivityMarkHandler extends ChatCommandHandler
             yield CreateChatMessageCommand::of($chat->id, $mark, ChatMessageType::Event);
         }
 
-        return $mark->id;
+        return $mark;
     }
 }

@@ -218,8 +218,8 @@ final class CurrentProjectTest extends TestCase
                 $this->reads++;
 
                 return [
-                    CurrentProjectTest::AGENT_OF_A => ProjectOwner::ofProject(CurrentProjectTest::PROJECT_A),
-                    CurrentProjectTest::AGENT_OF_B => ProjectOwner::ofProject(CurrentProjectTest::PROJECT_B),
+                    CurrentProjectTest::AGENT_OF_A => ProjectOwner::forProject(CurrentProjectTest::PROJECT_A),
+                    CurrentProjectTest::AGENT_OF_B => ProjectOwner::forProject(CurrentProjectTest::PROJECT_B),
                     CurrentProjectTest::AGENT_WITHOUT_PROJECT => ProjectOwner::global(),
                 ][$agentId];
             }

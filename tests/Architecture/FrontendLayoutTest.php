@@ -34,6 +34,6 @@ final class FrontendLayoutTest extends TestCase
 
     public function test_every_vue_file_of_the_project_follows_the_layout(): void
     {
-        $this->assertSame([], FrontendLayout::ofProject(dirname(__DIR__, 2))->faults());
+        $this->assertSame([], FrontendLayout::forProject(dirname(__DIR__, 2))->faults());
     }
 }

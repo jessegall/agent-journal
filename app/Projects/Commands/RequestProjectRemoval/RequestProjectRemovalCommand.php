@@ -25,6 +25,6 @@ final readonly class RequestProjectRemovalCommand extends ProjectCommand impleme
 
     public function owner(): ProjectOwner
     {
-        return ProjectOwner::ofProject($this->projectId);
+        return ProjectOwner::forProject($this->projectId);
     }
 }

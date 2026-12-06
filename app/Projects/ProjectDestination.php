@@ -46,6 +46,6 @@ final readonly class ProjectDestination implements ProjectDestinationContract
             return ProjectOwner::global();
         }
 
-        return ProjectOwner::ofProject($selection->projectId());
+        return ProjectOwner::forProject($selection->projectId());
     }
 }

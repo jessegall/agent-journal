@@ -93,7 +93,7 @@ class ScriptEditorBindingResolver extends ModelResolver
      */
     protected static function scopeForInbox(string $inbox): ScopedRecordSelection
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofInbox($inbox));
+        return self::withScope(static fn (JournalBuilder $query) => $query->forInbox($inbox));
     }
 
     /**
@@ -111,7 +111,7 @@ class ScriptEditorBindingResolver extends ModelResolver
      */
     private static function readIsEditorInbox(JournalBuilder $query, string $inbox): bool
     {
-        return $query->ofInbox($inbox)->exists();
+        return $query->forInbox($inbox)->exists();
     }
 
     /**
@@ -135,7 +135,7 @@ class ScriptEditorBindingResolver extends ModelResolver
         string $owner,
         string $inbox,
     ): bool {
-        return $query->whereKey($position)->current()->ofOwner($owner)->ofInbox($inbox)->exists();
+        return $query->whereKey($position)->current()->ofOwner($owner)->forInbox($inbox)->exists();
     }
 
     /**

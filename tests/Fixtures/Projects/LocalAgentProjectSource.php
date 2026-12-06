@@ -19,13 +19,13 @@ final class LocalAgentProjectSource implements AgentProjects
     public function projectOf(string $agentId): ProjectOwner
     {
         return AgentResolver::option($agentId)->resolve()->map(fn (Agent $agent) => $agent->projectOwner())
-            ->getOrCall(fn () => ProjectOwner::ofProject(TestProjectFactory::local()->id));
+            ->getOrCall(fn () => ProjectOwner::forProject(TestProjectFactory::local()->id));
     }
 
     public function projectsOf(array $agentIds): array
     {
         $owners = AgentResolver::projectOwnersFor($agentIds)->resolve();
-        $local = ProjectOwner::ofProject(TestProjectFactory::local()->id);
+        $local = ProjectOwner::forProject(TestProjectFactory::local()->id);
 
         return array_replace(array_fill_keys($agentIds, $local), $owners);
     }

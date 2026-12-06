@@ -49,8 +49,8 @@ final class ProjectSelectionTest extends TestCase
         $global = ProjectOwner::global();
 
         $this->assertTrue($global->isGlobal());
-        $this->assertFalse(ProjectOwner::ofProject(self::PROJECT)->isGlobal());
-        $this->assertSame(self::PROJECT, ProjectOwner::ofProject(self::PROJECT)->projectId());
+        $this->assertFalse(ProjectOwner::forProject(self::PROJECT)->isGlobal());
+        $this->assertSame(self::PROJECT, ProjectOwner::forProject(self::PROJECT)->projectId());
 
         $this->expectException(ProjectNotChosen::class);
 
@@ -59,11 +59,11 @@ final class ProjectSelectionTest extends TestCase
 
     public function test_an_owner_joins_its_project_and_global_only(): void
     {
-        $owner = ProjectOwner::ofProject(self::PROJECT);
+        $owner = ProjectOwner::forProject(self::PROJECT);
 
-        $this->assertTrue($owner->canJoin(ProjectOwner::ofProject(self::PROJECT)));
+        $this->assertTrue($owner->canJoin(ProjectOwner::forProject(self::PROJECT)));
         $this->assertTrue($owner->canJoin(ProjectOwner::global()));
-        $this->assertFalse($owner->canJoin(ProjectOwner::ofProject(self::OTHER_PROJECT)));
+        $this->assertFalse($owner->canJoin(ProjectOwner::forProject(self::OTHER_PROJECT)));
         $this->assertTrue(ProjectOwner::global()->canJoin(ProjectOwner::global()));
         $this->assertFalse(ProjectOwner::global()->canJoin($owner));
     }

@@ -12,7 +12,7 @@ use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;
 
 /**
- * Keeps the records of the inbox its source gives, such as its members, through the model's ofInbox predicate.
+ * Keeps the records of the inbox its source gives, such as its members, through the model's forInbox predicate.
  */
 final readonly class InboxScope implements SourcedScope
 {
@@ -25,7 +25,7 @@ final readonly class InboxScope implements SourcedScope
 
     public function predicate(): string
     {
-        return 'ofInbox';
+        return 'forInbox';
     }
 
     public function acceptsSourceOf(string $model): bool

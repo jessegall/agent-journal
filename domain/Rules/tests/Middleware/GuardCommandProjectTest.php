@@ -64,7 +64,7 @@ final class GuardCommandProjectTest extends TestCase
         $this->journal->owner()->agent('Ada')->actAs('Ada');
         $agentProject = $this->journal->agentCalled('Ada')->project_id;
 
-        $this->assertSame(self::PASSED, $this->guard(ProjectOwner::ofProject($agentProject)));
+        $this->assertSame(self::PASSED, $this->guard(ProjectOwner::forProject($agentProject)));
         $this->assertGuardRefuses(ProjectOwner::global());
     }
 
@@ -72,16 +72,16 @@ final class GuardCommandProjectTest extends TestCase
     {
         $this->journal->owner()->project('Shop')->project('Blog')->selectProject('Shop');
 
-        $this->assertSame(self::PASSED, $this->guard(ProjectOwner::ofProject($this->projectId('Shop'))));
+        $this->assertSame(self::PASSED, $this->guard(ProjectOwner::forProject($this->projectId('Shop'))));
         $this->assertSame(self::PASSED, $this->guard(ProjectOwner::global()));
-        $this->assertGuardRefuses(ProjectOwner::ofProject($this->projectId('Blog')));
+        $this->assertGuardRefuses(ProjectOwner::forProject($this->projectId('Blog')));
     }
 
     public function test_the_owner_in_all_projects_writes_any_existing_project_or_global(): void
     {
         $this->journal->owner()->project('Shop')->inAllProjects();
 
-        $this->assertSame(self::PASSED, $this->guard(ProjectOwner::ofProject($this->projectId('Shop'))));
+        $this->assertSame(self::PASSED, $this->guard(ProjectOwner::forProject($this->projectId('Shop'))));
         $this->assertSame(self::PASSED, $this->guard(ProjectOwner::global()));
     }
 
@@ -100,8 +100,8 @@ final class GuardCommandProjectTest extends TestCase
         $store = $this->app->make(CurrentProject::class);
 
         $store->within(ProjectSelection::of($agentProject), function () use ($agentProject): void {
-            $this->assertSame(self::PASSED, $this->guard(ProjectOwner::ofProject($agentProject)));
-            $this->assertGuardRefuses(ProjectOwner::ofProject($this->projectId('Shop')));
+            $this->assertSame(self::PASSED, $this->guard(ProjectOwner::forProject($agentProject)));
+            $this->assertGuardRefuses(ProjectOwner::forProject($this->projectId('Shop')));
         });
     }
 
@@ -110,7 +110,7 @@ final class GuardCommandProjectTest extends TestCase
         $this->journal->owner()->agent('Ada', project: new NoProject())->actAs('Ada');
 
         $this->assertSame(self::PASSED, $this->guard(ProjectOwner::global()));
-        $this->assertGuardRefuses(ProjectOwner::ofProject($this->localProject()->id));
+        $this->assertGuardRefuses(ProjectOwner::forProject($this->localProject()->id));
 
         $current = $this->app->make(CurrentProject::class);
 
@@ -128,7 +128,7 @@ final class GuardCommandProjectTest extends TestCase
         $this->journal->owner()->project('Shop');
 
         $this->app->make(CurrentProject::class)->within(ProjectSelection::none(), function (): void {
-            $this->assertGuardRefuses(ProjectOwner::ofProject($this->projectId('Shop')));
+            $this->assertGuardRefuses(ProjectOwner::forProject($this->projectId('Shop')));
             $this->assertGuardRefuses(ProjectOwner::global());
         });
     }

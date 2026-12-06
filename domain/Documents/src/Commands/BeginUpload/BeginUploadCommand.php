@@ -36,6 +36,6 @@ final readonly class BeginUploadCommand extends DocumentCommand implements Proje
 
     public function owner(): ProjectOwner
     {
-        return ProjectOwner::ofProject($this->projectId);
+        return ProjectOwner::forProject($this->projectId);
     }
 }

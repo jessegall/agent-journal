@@ -278,7 +278,7 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofInbox(Builder $query, string $inboxId): void
+    protected function forInbox(Builder $query, string $inboxId): void
     {
         $query->where('inbox_id', $inboxId);
     }
