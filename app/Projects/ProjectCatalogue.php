@@ -7,6 +7,7 @@ namespace App\Projects;
 use App\Agents\Models\Agent;
 use App\Projects\Dtos\CataloguePage;
 use App\Projects\Models\Project;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Support\Resolver\Attributes\Resolver;
 
@@ -22,7 +23,7 @@ final readonly class ProjectCatalogue
     {
         $projects = array_values($this->projectResolver->cataloguePage($afterId, $limit + 1)->many()->resolve()->all());
         $page = array_slice($projects, 0, $limit);
-        $agent = Agent::query()->findOrFail($agentId);
+        $agent = AgentResolver::oneById($agentId)->resolve();
 
         $listed = array_map(fn (Project $project) => [
             'id' => $project->id,

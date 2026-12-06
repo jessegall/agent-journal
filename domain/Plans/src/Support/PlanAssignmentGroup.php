@@ -13,6 +13,7 @@ use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Tasks\Contracts\TaskAssignmentRepository;
 use Illuminate\Database\Eloquent\Collection;
@@ -54,7 +55,7 @@ final readonly class PlanAssignmentGroup
 
     private function forPhase(RecordIdentity $root): AssignmentGroup
     {
-        $phase = Phase::query()->findOr($root->id, RecordUnavailable::throwing()->for($root));
+        $phase = PhaseResolver::ofId($root->id)->refusing(RecordUnavailable::for($root))->one()->resolve();
         $this->planResolver->structure($phase->plan_id)->one()->resolve();
         self::assertWithinLimit(1 + $phase->total_tasks);
 

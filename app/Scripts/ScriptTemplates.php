@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Scripts;
 
 use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Resolvers\Scripts\ScriptTemplateResolver;
 use App\Scripts\Data\ScriptSource;
-use App\Scripts\Models\ScriptTemplate;
 use Illuminate\Support\Str;
 
 final readonly class ScriptTemplates
@@ -16,9 +16,7 @@ final readonly class ScriptTemplates
     public function sourceFor(string $id): ScriptSource
     {
         if (Str::isUlid($id)) {
-            $template = ScriptTemplate::query()->whereKey($id)->firstOr(
-                ProfileDraftRefused::throwing()->templateMissing(),
-            );
+            $template = ScriptTemplateResolver::ofId($id)->refusing(ProfileDraftRefused::templateMissing())->one()->resolve();
 
             return $template->script_source;
         }

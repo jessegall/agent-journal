@@ -10,6 +10,7 @@ use App\Records\Contracts\ShareBudget as ShareBudgetContract;
 use App\Records\Enums\ShareRelationType;
 use App\Records\Exceptions\ShareBudgetExceeded;
 use App\Resolvers\Sharing\ShareMemberResolver;
+use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Exceptions\ShareReadNested;
@@ -54,6 +55,8 @@ final readonly class ReadShareHandler extends SharingCommandHandler
         private ReadMeter $meter,
         #[Resolver]
         private ShareMemberResolver $shareMemberResolver,
+        #[Resolver]
+        private ShareResolver $shareResolver,
     ) {}
 
     /**
@@ -67,7 +70,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
         }
 
         $permit = $this->permits->take($command->permitReference);
-        $share = Share::locked()->findOrFail($permit->shareId);
+        $share = $this->shareResolver->ofId($permit->shareId)->locked()->one()->resolve();
         $root = $share->root;
 
         if (! $share->isReadableNow()

@@ -12,8 +12,10 @@ use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
 use App\Records\Commands\LinkRecords\LinkRecordsCommand;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
 use Domain\Problems\Models\Problem;
+use Domain\Problems\Resolvers\ProblemResolver;
 use Domain\Problems\Support\ProblemHelp;
 use Generator;
 
@@ -29,6 +31,8 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
         private ProblemHelp $help,
         private ProblemHandoff $handoff,
         private RequestKey $keys,
+        #[Resolver]
+        private ProblemResolver $problemResolver,
     ) {}
 
     /**
@@ -38,7 +42,7 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
     {
         $this->handoff->assertAvailable();
         $key = $this->keys->requireFor(RequestProblemHelpCommand::class);
-        $problem = Problem::locked()->findOrFail($command->problem->id);
+        $problem = $this->problemResolver->ofId($command->problem->id)->locked()->one()->resolve();
         $handedTo = $problem->handoffInboxFor($key, $command->problem->version);
 
         if ($handedTo !== null) {

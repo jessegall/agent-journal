@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Messages\Commands\FailDeliveries;
 
-use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Models\Message;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Sessions\Enums\StartRefusalType;
 use App\Support\Resolver\Attributes\Resolver;
@@ -19,11 +19,16 @@ final readonly class FailDeliveriesHandler implements CommandHandler
      */
     public const int MESSAGE_LIMIT = 100;
 
-    public function __construct(#[Resolver] private MessageResolver $messageResolver) {}
+    public function __construct(
+        #[Resolver]
+        private MessageResolver $messageResolver,
+        #[Resolver]
+        private AgentResolver $agentResolver,
+    ) {}
 
     public function handle(FailDeliveriesCommand $command): void
     {
-        $agent = Agent::query()->findOrFail($command->agentId);
+        $agent = $this->agentResolver->oneById($command->agentId)->resolve();
         $reason = StartRefusalType::ContainerUnavailable->explanation();
         $at = CarbonImmutable::now();
 

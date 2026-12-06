@@ -13,6 +13,7 @@ use App\Projects\Exceptions\ProjectFolderReceiptMissing;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Project\ProjectExportCatalogue;
 use App\Projects\Project\ProjectFolderService;
+use App\Resolvers\Projects\ProjectFolderResolver;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
 
@@ -31,7 +32,7 @@ final class PrepareProjectFolder implements ShouldQueueAfterCommit
         ProjectExportCatalogue $exports,
         JournalCommands $commands,
     ): void {
-        $folder = ProjectFolder::query()->findOrFail($this->folderId);
+        $folder = ProjectFolderResolver::oneById($this->folderId)->resolve();
         $source = $exports->find($folder->export_id)->get()->daemonPath;
 
         try {

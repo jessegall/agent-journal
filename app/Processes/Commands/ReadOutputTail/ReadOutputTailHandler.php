@@ -7,8 +7,8 @@ namespace App\Processes\Commands\ReadOutputTail;
 use App\Agents\Dtos\EvidenceRange;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Data\OutputTail;
-use App\Processes\Models\ProcessRun;
 use App\Processes\StoredOutput;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Processes\RunOutcomeResolver;
 use App\Shell\Enums\EvidenceSource;
 use App\Shell\Models\EvidenceRead;
@@ -20,11 +20,13 @@ final readonly class ReadOutputTailHandler implements CommandHandler
         private StoredOutput $output,
         #[Resolver]
         private RunOutcomeResolver $runOutcomeResolver,
+        #[Resolver]
+        private ProcessRunResolver $processRunResolver,
     ) {}
 
     public function handle(ReadOutputTailCommand $command): OutputTail
     {
-        $run = ProcessRun::query()->whereKey($command->processRunId)->sole();
+        $run = $this->processRunResolver->oneById($command->processRunId)->resolve();
         $attempt = $run->latestAttemptAt($command->segment);
         $tail = $this->output->tail($attempt, $command->stream, $command->lines);
 

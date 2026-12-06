@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Sharing\Support;
 
 use App\Actors\ActorReference;
+use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareAudit;
-use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Support\Resolver\Attributes\Resolver;
 
@@ -68,7 +68,7 @@ final readonly class ShareEnding
         $configurationId = $share->share_gateway_configuration_id;
 
         if ($wasLive && $configurationId !== null && ! $this->shareResolver->hasAnyLiveOn($configurationId)->resolve()) {
-            $configuration = ShareGatewayConfiguration::query()->findOrFail($share->share_gateway_configuration_id);
+            $configuration = ShareGatewayConfigurationResolver::oneById($share->share_gateway_configuration_id)->resolve();
             ShareGatewayOperation::create($configuration, GatewayOperationType::Close);
         }
 

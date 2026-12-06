@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\AddPhaseTasks;
 
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Models\Phase;
+use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Plans\Support\Plan\PlanStructureEditor;
 use Domain\Tasks\Contracts\TaskVisibility;
 
@@ -18,11 +20,13 @@ final readonly class AddPhaseTasksHandler extends PlanCommandHandler
     public function __construct(
         private TaskVisibility $tasks,
         private PlanStructureEditor $structure,
+        #[Resolver]
+        private PhaseResolver $phaseResolver,
     ) {}
 
     public function handle(AddPhaseTasksCommand $command): void
     {
-        $phase = Phase::query()->findOrFail($command->phaseId);
+        $phase = $this->phaseResolver->oneById($command->phaseId)->resolve();
         $this->tasks->requireAllVisibleBeside($command->taskIds, $phase);
 
         $this->structure->addTasksAtRevision(

@@ -52,9 +52,7 @@ final readonly class ReportShareProvider implements ShareRecordProvider
      */
     public function ownerOf(RecordIdentity $record): ProjectOwner
     {
-        $report = Report::query()
-            ->whereKey($record->id)
-            ->firstOr(RecordUnavailable::throwing()->forActor($record));
+        $report = ReportResolver::ofId($record->id)->refusing(RecordUnavailable::forActor($record))->one()->resolve();
 
         return $report->projectOwner();
     }

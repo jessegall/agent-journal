@@ -16,6 +16,7 @@ use Domain\Plans\Dtos\PlanCard;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Repositories\PlanRepository;
+use Domain\Plans\Resolvers\PlanResolver;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -34,16 +35,14 @@ final readonly class PlanSummaries implements SummaryProvider
 
     public function requireReadable(string $id): RecordSummary
     {
-        $plan = Plan::query()->whereKey($id)->firstOr(RecordUnavailable::throwing()->forModel(Plan::class, $id));
+        $plan = PlanResolver::ofId($id)->refusing(RecordUnavailable::forModel(Plan::class, $id))->one()->resolve();
 
         return $this->summaries($plan->newCollection([$plan]))[0];
     }
 
     public function ownerOf(string $id): ProjectOwner
     {
-        $plan = Plan::query()
-            ->whereKey($id)
-            ->firstOr(RecordUnavailable::throwing()->forModel(Plan::class, $id));
+        $plan = PlanResolver::ofId($id)->refusing(RecordUnavailable::forModel(Plan::class, $id))->one()->resolve();
 
         return $plan->projectOwner();
     }

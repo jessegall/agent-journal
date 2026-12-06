@@ -9,6 +9,7 @@ use App\Messages\Enums\ReaderAction;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageHandling;
 use App\Resolvers\Messages\MessageHandlingResolver;
+use App\Resolvers\Messages\MessageResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 
@@ -30,7 +31,7 @@ final readonly class MessageWork
      */
     public function admit(string $messageId, ActorReference $reader): bool
     {
-        $message = Message::locked()->findOrFail($messageId);
+        $message = MessageResolver::ofId($messageId)->locked()->one()->resolve();
 
         if (! $this->access->allows($message, $reader, ReaderAction::Participate)) {
             return false;

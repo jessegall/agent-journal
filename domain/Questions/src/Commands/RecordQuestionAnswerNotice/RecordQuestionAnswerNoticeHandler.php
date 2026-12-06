@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\RecordQuestionAnswerNotice;
 
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Models\QuestionAnswerNotice;
+use Domain\Questions\Resolvers\QuestionResolver;
 
 /**
  * An answer to an agent's question keeps the agent's notice beside it, so the answer never stands without it; an
@@ -14,9 +16,11 @@ use Domain\Questions\Models\QuestionAnswerNotice;
  */
 final readonly class RecordQuestionAnswerNoticeHandler extends QuestionCommandHandler
 {
+    public function __construct(#[Resolver] private QuestionResolver $questionResolver) {}
+
     public function handle(RecordQuestionAnswerNoticeCommand $command): void
     {
-        $question = Question::query()->findOrFail($command->questionId);
+        $question = $this->questionResolver->oneById($command->questionId)->resolve();
         $sender = $question->sender;
 
         if ($sender->isAgent()) {

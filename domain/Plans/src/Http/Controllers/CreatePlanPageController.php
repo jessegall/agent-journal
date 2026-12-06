@@ -10,6 +10,7 @@ use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Http\Requests\CreatePlanRequest;
 use Domain\Plans\Http\Resolvers\PlanProjectResolver;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\PlanResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -34,6 +35,6 @@ final readonly class CreatePlanPageController
             $projectId,
         ));
 
-        return $redirect->to(route('plans.plan', ['plan' => Plan::query()->findOrFail($id)->number], false), 303);
+        return $redirect->to(route('plans.plan', ['plan' => PlanResolver::oneById($id)->resolve()->number], false), 303);
     }
 }

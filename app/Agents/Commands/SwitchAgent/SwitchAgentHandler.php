@@ -16,6 +16,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\DriverService;
+use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionSwitchResolver;
 use App\Sessions\AgentSessionService;
@@ -36,6 +37,8 @@ final readonly class SwitchAgentHandler implements CommandHandler
         private AgentSessionResolver $agentSessionResolver,
         #[Resolver]
         private SessionSwitchResolver $sessionSwitchResolver,
+        #[Resolver]
+        private AccountResolver $accountResolver,
     ) {}
 
     /**
@@ -83,7 +86,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
 
     private function accountFor(SwitchAgentCommand $command, AgentDriver $driver): Account
     {
-        $account = Account::query()->findOrFail($command->accountId);
+        $account = $this->accountResolver->oneById($command->accountId)->resolve();
 
         if (! $account->driver->equals($driver->key())) {
             throw StartRefused::accountOfOtherDriver($account->label, $driver->label());

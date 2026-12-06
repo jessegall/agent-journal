@@ -16,6 +16,7 @@ use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Assign\AssignmentHolder;
 use App\Support\AssignmentHolders;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -33,16 +34,14 @@ final readonly class TaskSummaries implements SummaryProvider
 
     public function requireReadable(string $id): RecordSummary
     {
-        $task = Task::query()->whereKey($id)->firstOr(RecordUnavailable::throwing()->forModel(Task::class, $id));
+        $task = TaskResolver::ofId($id)->refusing(RecordUnavailable::forModel(Task::class, $id))->one()->resolve();
 
         return $this->summaries($task->newCollection([$task]))[0];
     }
 
     public function ownerOf(string $id): ProjectOwner
     {
-        $task = Task::query()
-            ->whereKey($id)
-            ->firstOr(RecordUnavailable::throwing()->forModel(Task::class, $id));
+        $task = TaskResolver::ofId($id)->refusing(RecordUnavailable::forModel(Task::class, $id))->one()->resolve();
 
         return $task->projectOwner();
     }

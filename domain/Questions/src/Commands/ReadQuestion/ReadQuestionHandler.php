@@ -10,6 +10,7 @@ use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Resolvers\QuestionAnswerNoticeResolver;
+use Domain\Questions\Resolvers\QuestionResolver;
 use Domain\Questions\Support\ShownQuestion;
 
 /**
@@ -17,7 +18,12 @@ use Domain\Questions\Support\ShownQuestion;
  */
 final readonly class ReadQuestionHandler extends QuestionCommandHandler
 {
-    public function __construct(#[Resolver] private QuestionAnswerNoticeResolver $questionAnswerNoticeResolver) {}
+    public function __construct(
+        #[Resolver]
+        private QuestionAnswerNoticeResolver $questionAnswerNoticeResolver,
+        #[Resolver]
+        private QuestionResolver $questionResolver,
+    ) {}
 
     /**
      * @throws QuestionRefused
@@ -25,7 +31,7 @@ final readonly class ReadQuestionHandler extends QuestionCommandHandler
     public function handle(ReadQuestionCommand $command): ShownQuestion
     {
         $reader = $command->dispatchedBy();
-        $question = Question::query()->findOrFail($command->questionId);
+        $question = $this->questionResolver->oneById($command->questionId)->resolve();
 
         if (! $question->sender->isSameAs($reader) && ! $question->target->isSameAs($reader)) {
             throw QuestionRefused::notInvolved($question->id);

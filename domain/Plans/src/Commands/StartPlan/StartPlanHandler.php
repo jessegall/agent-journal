@@ -6,10 +6,12 @@ namespace Domain\Plans\Commands\StartPlan;
 
 use App\Bus\Attributes\AtomicChildren;
 use App\States\Contracts\Work\CallerStackTargets;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Events\PlanWorkAccepted;
 use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\PlanResolver;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
@@ -19,13 +21,16 @@ use Illuminate\Contracts\Events\Dispatcher;
 #[AtomicChildren('The work frame belongs to the plan start.')]
 final readonly class StartPlanHandler extends PlanCommandHandler
 {
-    public function __construct(private CallerStackTargets $targets, private Dispatcher $events) {}
+    public function __construct(
+        private CallerStackTargets $targets,
+        private Dispatcher $events,
+        #[Resolver]
+        private PlanResolver $planResolver,
+    ) {}
 
     public function handle(StartPlanCommand $command): void
     {
-        $plan = Plan::locked()->whereKey($command->planId)->firstOr(
-            PlanMissing::throwing()->withId($command->planId),
-        );
+        $plan = $this->planResolver->ofId($command->planId)->locked()->refusing(PlanMissing::withId($command->planId))->one()->resolve();
 
         if (! $plan->startOnce($command->dispatchedBy())) {
             return;

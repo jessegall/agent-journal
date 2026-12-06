@@ -14,12 +14,12 @@ use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Processes\RunOutcomeResolver;
+use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Commands\ApproveSample\ApproveSampleCommand;
 use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
 use App\Shell\Commands\SettleSample\SettleSampleCommand;
 use App\Shell\Commands\StartSample\StartSampleCommand;
 use App\Shell\Enums\EvidenceSource;
-use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Generator;
@@ -37,6 +37,8 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
         private ProcessRunResolver $processRunResolver,
         #[Resolver]
         private RunOutcomeResolver $runOutcomeResolver,
+        #[Resolver]
+        private ShellRequestResolver $shellRequestResolver,
     ) {}
 
     /**
@@ -46,7 +48,7 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
     {
         $reader = $command->reader;
         $sample = $command->sample;
-        $request = ShellRequest::query()->findOrFail($command->requestId);
+        $request = $this->shellRequestResolver->oneById($command->requestId)->resolve();
         $permit = yield new ApproveSampleCommand($request->id, 1, $request->source_digest);
         $runId = yield new StartSampleCommand($request->id, $permit, "shipped-{$reader->tool}-{$sample->file}");
 

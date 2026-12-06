@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Agents\Models\Agent;
+use App\Resolvers\Agents\AgentResolver;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Data\SkillAgentSelection;
 use App\Skills\Dtos\SkillKey;
@@ -42,7 +43,7 @@ final class SkillPreviewCommand extends Command
             $skill = $resolver->find(SkillKey::fromString((string) $this->argument('key')));
 
             if ($this->option('agent') !== null) {
-                $agent = Agent::query()->whereKey((string) $this->option('agent'))->firstOrFail();
+                $agent = AgentResolver::oneById((string) $this->option('agent'))->resolve();
                 $reply = $preview->forAgent($skill, $resolver->all(), $agent);
 
                 return $this->printReply($reply);

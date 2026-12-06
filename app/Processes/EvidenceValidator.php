@@ -20,8 +20,9 @@ use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Resolvers\Processes\SegmentRunResolver;
+use App\Resolvers\Shell\RuleRevisionResolver;
 use App\Shell\Enums\Outcome;
-use App\Shell\Models\RuleRevision;
 use App\Support\Resolver\Attributes\Resolver;
 
 /**
@@ -68,14 +69,14 @@ final readonly class EvidenceValidator
      */
     public function verify(OutputAssessment $result): VerifiedOutput
     {
-        $segment = SegmentRun::query()->findOrFail($result->segment_run_id);
+        $segment = SegmentRunResolver::oneById($result->segment_run_id)->resolve();
         $run = $this->processRunResolver->forAnyActor($segment->process_run_id)->one()->resolve();
 
         if (! $result->isValid() || $this->runProblems($run, $segment) !== []) {
             throw EvidenceRefused::notValid($result->id);
         }
 
-        $declaration = RuleRevision::query()->findOrFail($result->rule_revision_id);
+        $declaration = RuleRevisionResolver::oneById($result->rule_revision_id)->resolve();
         $manifest = hash('sha256', json_encode($segment->manifestDigests(), JSON_THROW_ON_ERROR));
 
         return new VerifiedOutput($run, $segment, $declaration, $result, $manifest);

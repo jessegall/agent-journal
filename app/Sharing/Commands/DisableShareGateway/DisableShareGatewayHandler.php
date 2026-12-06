@@ -6,6 +6,7 @@ namespace App\Sharing\Commands\DisableShareGateway;
 
 use App\Access\Contracts\SharePolicy;
 use App\Actors\ActorReference;
+use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Resolvers\Sharing\ShareGatewayEndpointResolver;
 use App\Resolvers\Sharing\ShareGatewayOperationResolver;
 use App\Resolvers\Sharing\ShareResolver;
@@ -37,6 +38,8 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
         private ShareGatewayEndpointResolver $shareGatewayEndpointResolver,
         #[Resolver]
         private ShareResolver $shareResolver,
+        #[Resolver]
+        private ShareGatewayConfigurationResolver $shareGatewayConfigurationResolver,
     ) {}
 
     public function handle(DisableShareGatewayCommand $command): GatewayConfiguration
@@ -44,7 +47,7 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
         $owner = $command->dispatchedBy();
         $this->policy->assertEditor($owner);
         ShareInstallation::create();
-        $configuration = ShareGatewayConfiguration::locked()->findOrFail($command->configurationId);
+        $configuration = $this->shareGatewayConfigurationResolver->ofId($command->configurationId)->locked()->one()->resolve();
 
         $this->closeAffected($configuration, $owner);
 

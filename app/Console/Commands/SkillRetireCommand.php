@@ -7,6 +7,7 @@ namespace App\Console\Commands;
 use App\Bus\Contracts\CommandBus;
 use App\Console\Concerns\NamesStoredSkill;
 use App\Console\Concerns\PrintsSkillRefusals;
+use App\Resolvers\Skills\SkillResolver;
 use App\Skills\Commands\RetireSkill\RetireSkillCommand;
 use App\Skills\Models\Skill;
 use App\Skills\SkillAuthoringService;
@@ -39,7 +40,7 @@ final class SkillRetireCommand extends Command
                 $requestId,
             ));
 
-            $retired = Skill::query()->whereKey($skill->id)->firstOrFail();
+            $retired = SkillResolver::oneById($skill->id)->resolve();
 
             return [
                 "Skill {$retiredSkill->number} ({$skill->key}) is retired.",

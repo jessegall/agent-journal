@@ -6,7 +6,6 @@ namespace App\Messages\Commands\RecordReplyDelivery;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Message\MessageParticipants;
-use App\Messages\Models\Message;
 use App\Resolvers\Messages\MessageHandlingResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\Resolver\Attributes\Resolver;
@@ -25,7 +24,7 @@ final readonly class RecordReplyDeliveryHandler implements CommandHandler
 
     public function handle(RecordReplyDeliveryCommand $command): void
     {
-        $message = Message::locked()->findOrFail($command->messageId);
+        $message = $this->messageResolver->ofId($command->messageId)->locked()->one()->resolve();
         $grant = $this->messageHandlingResolver->ofReader($message->id, $command->reader)->optional()->resolve()->getOrElse(null);
 
         if ($grant === null || $grant->delivered_at !== null) {

@@ -17,6 +17,7 @@ use App\Support\ShareRelationRequest;
 use App\Support\ShareSelection;
 use App\Support\ShareTargetRequest;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\PlanResolver;
 
 /**
  * Plans for a public share, as summary roots: the title and state only, never a phase or a task. The records linked
@@ -40,9 +41,7 @@ final readonly class PlanShareProvider implements ShareRecordProvider
      */
     public function ownerOf(RecordIdentity $record): ProjectOwner
     {
-        $plan = Plan::query()
-            ->whereKey($record->id)
-            ->firstOr(RecordUnavailable::throwing()->forActor($record));
+        $plan = PlanResolver::ofId($record->id)->refusing(RecordUnavailable::forActor($record))->one()->resolve();
 
         return $plan->projectOwner();
     }
@@ -107,7 +106,7 @@ final readonly class PlanShareProvider implements ShareRecordProvider
             throw RecordUnavailable::forActor($record);
         }
 
-        $plan = Plan::query()->whereKey($record->id)->firstOr(RecordUnavailable::throwing()->forActor($record));
+        $plan = PlanResolver::ofId($record->id)->refusing(RecordUnavailable::forActor($record))->one()->resolve();
         $budget->chargeMetadata($plan->title);
 
         return $plan;

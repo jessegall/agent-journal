@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Lifecycle;
 
 use App\Agents\Models\Agent;
+use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Exceptions\AgentNotAvailable;
 
 /**
@@ -19,9 +20,7 @@ final readonly class AgentLockService
      */
     public function lockShared(string $agentId): Agent
     {
-        $agent = Agent::locked()->whereKey($agentId)->firstOr(
-            AgentNotAvailable::throwing()->forAgent($agentId),
-        );
+        $agent = AgentResolver::ofId($agentId)->locked()->refusing(AgentNotAvailable::forAgent($agentId))->one()->resolve();
 
         if ($agent->isRetired()) {
             throw AgentNotAvailable::forAgent($agentId);
@@ -35,9 +34,7 @@ final readonly class AgentLockService
      */
     public function lockExclusive(string $agentId): Agent
     {
-        return Agent::locked()->whereKey($agentId)->firstOr(
-            AgentNotAvailable::throwing()->forAgent($agentId),
-        );
+        return AgentResolver::ofId($agentId)->locked()->refusing(AgentNotAvailable::forAgent($agentId))->one()->resolve();
     }
 
     /**

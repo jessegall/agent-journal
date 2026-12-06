@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Processes;
 
 use App\Processes\Dtos\VerifiedOutput;
-use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ResultReceipt;
+use App\Resolvers\Processes\OutputAssessmentResolver;
 
 /**
  * Writes a result receipt only after reading the stored assessment and its run again through the validator, and
@@ -18,7 +18,7 @@ final readonly class ReceiptPublisher
 
     public function publish(VerifiedOutput $verified): ResultReceipt
     {
-        $stored = OutputAssessment::query()->findOrFail($verified->result->id);
+        $stored = OutputAssessmentResolver::oneById($verified->result->id)->resolve();
         $checked = $this->validator->verify($stored);
 
         $earlier = ResultReceipt::locked()

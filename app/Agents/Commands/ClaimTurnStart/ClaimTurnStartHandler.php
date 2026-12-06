@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\ClaimTurnStart;
 
-use App\Accounts\Models\Account;
 use App\Agents\Exceptions\ProfileRefused;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
+use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Profiles\ProfileRevisionRetirementResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
@@ -27,6 +27,8 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
         private AgentSessionResolver $agentSessionResolver,
         #[Resolver]
         private ProfileRevisionRetirementResolver $profileRevisionRetirementResolver,
+        #[Resolver]
+        private AccountResolver $accountResolver,
     ) {}
 
     public function handle(ClaimTurnStartCommand $command): bool
@@ -59,7 +61,7 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
         }
 
         $this->skills->hand($session);
-        $account = Account::query()->findOrFail($session->account_id);
+        $account = $this->accountResolver->oneById($session->account_id)->resolve();
         $locked->claimStart($account->login_folder);
     }
 }

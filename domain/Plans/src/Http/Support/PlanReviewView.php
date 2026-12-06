@@ -18,6 +18,7 @@ use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Models\PlanReviewEdition;
+use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Resolvers\PlanReviewEditionResolver;
 use Spatie\LaravelData\Optional;
 
@@ -39,7 +40,7 @@ final readonly class PlanReviewView
 
     public function of(string $planId): PlanReviewData
     {
-        $plan = Plan::query()->whereKey($planId)->sole();
+        $plan = PlanResolver::oneById($planId)->resolve();
 
         $canEdit = $this->authorizer->isAuthorized($plan, AccessType::Edit);
         $canDecide = $this->authorizer->isAuthorized($plan, AccessType::Admin);

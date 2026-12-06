@@ -8,6 +8,7 @@ use App\Processes\Enums\OutputStream;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Projects\Dtos\ProjectOwner;
+use App\Resolvers\Processes\ProcessRunResolver;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
@@ -44,9 +45,7 @@ final readonly class OutputDockableProvider implements DockableProvider
     {
         $runId = self::parsed($id)->getOrThrow(DockSourceUnavailable::of($definition->type, $id))[0];
 
-        $processRun = ProcessRun::query()
-            ->whereKey($runId)
-            ->firstOr(DockSourceUnavailable::throwing()->of($definition->type, $id));
+        $processRun = ProcessRunResolver::ofId($runId)->refusing(DockSourceUnavailable::of($definition->type, $id))->one()->resolve();
 
         return $processRun->projectOwner();
     }

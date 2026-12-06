@@ -12,6 +12,7 @@ use App\Records\Dtos\SummaryLine;
 use App\Records\Dtos\SummaryPage;
 use App\Records\Exceptions\RecordUnavailable;
 use Domain\Documents\Models\Document;
+use Domain\Documents\Resolvers\DocumentResolver;
 
 /**
  * Published documents as a short card shows them: the current title, the revision and where the document stands, with
@@ -37,9 +38,7 @@ final readonly class DocumentSummaries implements SummaryProvider
 
     public function ownerOf(string $id): ProjectOwner
     {
-        $document = Document::query()
-            ->whereKey($id)
-            ->firstOr(RecordUnavailable::throwing()->forModel(Document::class, $id));
+        $document = DocumentResolver::ofId($id)->refusing(RecordUnavailable::forModel(Document::class, $id))->one()->resolve();
 
         return $document->projectOwner();
     }

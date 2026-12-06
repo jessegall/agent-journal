@@ -6,7 +6,7 @@ namespace App\Http\Pages\ScriptTemplates;
 
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Scripts\ScriptTemplatePageRequest;
-use App\Scripts\Models\ScriptTemplate;
+use App\Resolvers\Scripts\ScriptTemplateResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -21,7 +21,7 @@ final class ScriptTemplatePageTargetResolver extends PageDataResolver
 
     protected function resolveValue(): ScriptTemplatePageTargetData
     {
-        $template = ScriptTemplate::query()->findOrFail($this->request->targetId());
+        $template = ScriptTemplateResolver::oneById($this->request->targetId())->resolve();
 
         return ScriptTemplatePageTargetData::ofTemplate($template);
     }

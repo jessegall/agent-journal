@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Shell;
 
 use App\Processes\Models\ReaderRevision;
+use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Data\ShellRequestShown;
 use App\Shell\Models\RuleProposal;
-use App\Shell\Models\ShellRequest;
 
 /**
  * A held command request of the current project as a call and a tool show it: its line, state, steps and next
@@ -17,9 +17,7 @@ final readonly class ShellRequestViews
 {
     public function show(string $requestId): ShellRequestShown
     {
-        $request = ShellRequest::query()
-            ->whereKey($requestId)
-            ->firstOrFail();
+        $request = ShellRequestResolver::oneById($requestId)->resolve();
 
         $next = $request->nextStep;
         $proposals = RuleProposal::query()->ofShellRequest($request->id)->limit(50)->get();

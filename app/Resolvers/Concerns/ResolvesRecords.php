@@ -90,4 +90,15 @@ trait ResolvesRecords
     {
         return new ScopedRecords(static::class, $scope);
     }
+
+    /**
+     * This subject's record with this id, as scoped records; the answer comes from one(), optional() or many(), each
+     * after locked() when the read must lock.
+     *
+     * @return ScopedRecords<M, RecordResult, OptionResult, CollectionResult, PaginatorResult>
+     */
+    public static function ofId(string $id): ScopedRecords
+    {
+        return static::withScope(static fn (JournalBuilder $query) => $query->whereKey($id));
+    }
 }

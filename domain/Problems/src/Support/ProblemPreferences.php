@@ -9,6 +9,7 @@ use Domain\Problems\Dtos\ProblemVersion;
 use Domain\Problems\Exceptions\ProblemRefused;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Models\ProblemIgnore;
+use Domain\Problems\Resolvers\ProblemResolver;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -84,7 +85,7 @@ final readonly class ProblemPreferences
      */
     private function current(ProblemVersion $shown): Problem
     {
-        $problem = Problem::locked()->findOrFail($shown->id);
+        $problem = ProblemResolver::ofId($shown->id)->locked()->one()->resolve();
         $problem->assertCurrent($shown->version);
 
         return $problem;

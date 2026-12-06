@@ -10,6 +10,7 @@ use App\Bus\Enums\CommandEntry;
 use Domain\Questions\Commands\DeliverWaitingQuestionAnswers\DeliverWaitingQuestionAnswersCommand;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Models\Question;
+use Domain\Questions\Resolvers\QuestionResolver;
 
 /**
  * Once an answer to an agent's question is committed, its notice goes to the agent's running session at once; an
@@ -23,7 +24,7 @@ final readonly class DeliverQuestionAnswer implements Listener
 
     public function handle(QuestionAnswered $event): void
     {
-        $sender = Question::query()->findOrFail($event->questionId)->sender;
+        $sender = QuestionResolver::oneById($event->questionId)->resolve()->sender;
 
         if ($sender->isAgent()) {
             $this->journal->runAsJournal(

@@ -9,20 +9,26 @@ use App\Bus\Contracts\CommandHandler;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Message\MessageParticipants;
 use App\Messages\Models\Message;
+use App\Resolvers\Messages\MessageResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Only the message's own sender may queue it again; anyone else is refused as if the message were not there.
  */
 final readonly class RetryDeliveryHandler implements CommandHandler
 {
-    public function __construct(private MessageParticipants $participants) {}
+    public function __construct(
+        private MessageParticipants $participants,
+        #[Resolver]
+        private MessageResolver $messageResolver,
+    ) {}
 
     /**
      * @throws InboxUnavailable
      */
     public function handle(RetryDeliveryCommand $command): void
     {
-        $message = Message::query()->findOrFail($command->messageId);
+        $message = $this->messageResolver->oneById($command->messageId)->resolve();
         $sender = ActorReference::of($this->participants->sender($command->dispatchedBy()));
 
         if (! $message->sender->isSameAs($sender)) {

@@ -11,6 +11,7 @@ use App\Bus\Contracts\Events\Listener;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Events\MessageSent;
+use App\Resolvers\Inboxes\InboxResolver;
 
 /**
  * Records an agent's message into an inbox a user is attached to as a post in the agent's activity, under the
@@ -36,7 +37,7 @@ final readonly class RecordAgentPost implements Listener
             return;
         }
 
-        $inbox = Inbox::query()->findOrFail($fact->inboxId);
+        $inbox = InboxResolver::oneById($fact->inboxId)->resolve();
         $this->activity->record($fact->sender, ActivityType::Posted, $inbox->label);
     }
 }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\StartAgent;
 
-use App\Accounts\Models\Account;
 use App\Actors\ActorReference;
 use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
 use App\Actors\Contracts\CurrentActor;
@@ -20,6 +19,8 @@ use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\DriverService;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Accounts\AccountResolver;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\AgentSessionService;
 use App\Sessions\Contracts\ProfileRepository;
@@ -41,6 +42,10 @@ final readonly class StartAgentHandler implements CommandHandler
         private CurrentActor $actors,
         #[Resolver]
         private AgentSessionResolver $agentSessionResolver,
+        #[Resolver]
+        private AgentResolver $agentResolver,
+        #[Resolver]
+        private AccountResolver $accountResolver,
     ) {}
 
     /**
@@ -80,7 +85,7 @@ final readonly class StartAgentHandler implements CommandHandler
             throw StartRefused::accountOfAnotherOwner($start->accountId);
         }
 
-        $parent = Agent::query()->findOrFail($starter->id);
+        $parent = $this->agentResolver->oneById($starter->id)->resolve();
         $authorization = $this->agentProfiles->profileAuthorizationOf($parent);
 
         if ($parent->isDispatchSetOff($authorization)) {
@@ -92,7 +97,7 @@ final readonly class StartAgentHandler implements CommandHandler
 
     private function assertOwnerAccountFits(string $accountId, AgentDriver $driver): void
     {
-        $account = Account::query()->findOrFail($accountId);
+        $account = $this->accountResolver->oneById($accountId)->resolve();
 
         if (! $account->driver->equals($driver->key())) {
             throw StartRefused::accountOfOtherDriver($account->label, $driver->label());

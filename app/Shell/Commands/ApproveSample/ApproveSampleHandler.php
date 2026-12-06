@@ -6,11 +6,11 @@ namespace App\Shell\Commands\ApproveSample;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\EvidenceRuns;
+use App\Resolvers\Shell\RuleProposalResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Exceptions\EvidencePermitRefused;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\SampleRefused;
-use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Resolver;
@@ -25,6 +25,8 @@ final readonly class ApproveSampleHandler implements CommandHandler
         private EvidenceRuns $evidence,
         #[Resolver(lock: true)]
         private ShellRequestResolver $shellRequestResolver,
+        #[Resolver]
+        private RuleProposalResolver $ruleProposalResolver,
     ) {}
 
     /**
@@ -56,7 +58,7 @@ final readonly class ApproveSampleHandler implements CommandHandler
             throw SampleRefused::declarationMissing($request->id, $revision);
         }
 
-        $proposal = RuleProposal::query()->whereKey($declaration->rule_proposal_id)->sole();
+        $proposal = $this->ruleProposalResolver->oneById($declaration->rule_proposal_id)->resolve();
 
         if ($proposal->current_revision !== $revision) {
             throw SampleRefused::stale($request->id, $revision, $proposal->current_revision);

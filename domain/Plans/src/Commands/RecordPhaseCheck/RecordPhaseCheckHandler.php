@@ -6,10 +6,12 @@ namespace Domain\Plans\Commands\RecordPhaseCheck;
 
 use App\Bus\Contracts\ResultReceipts;
 use App\Processes\Enums\ResultOutcome;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PhaseCheckRefused;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseCheck;
+use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Dtos\TaskSummary;
 
@@ -22,6 +24,8 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
     public function __construct(
         private ResultReceipts $receipts,
         private TaskVisibility $tasks,
+        #[Resolver]
+        private PhaseResolver $phaseResolver,
     ) {}
 
     /**
@@ -29,7 +33,7 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
      */
     public function handle(RecordPhaseCheckCommand $command): string
     {
-        $phase = Phase::query()->whereKey($command->phaseId)->sole();
+        $phase = $this->phaseResolver->oneById($command->phaseId)->resolve();
         $missingReceipt = PhaseCheckRefused::noReceipt($command->receiptId);
         $receipt = $this->receipts->find($command->receiptId)->getOrThrow($missingReceipt);
 

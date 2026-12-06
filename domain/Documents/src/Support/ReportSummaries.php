@@ -12,6 +12,7 @@ use App\Records\Dtos\SummaryLine;
 use App\Records\Dtos\SummaryPage;
 use App\Records\Exceptions\RecordUnavailable;
 use Domain\Documents\Models\Report;
+use Domain\Documents\Resolvers\ReportResolver;
 
 /**
  * Filed reports as a short card shows them: the title, where the report stands and the start of its abstract, with its
@@ -41,9 +42,7 @@ final readonly class ReportSummaries implements SummaryProvider
 
     public function ownerOf(string $id): ProjectOwner
     {
-        $report = Report::query()
-            ->whereKey($id)
-            ->firstOr(RecordUnavailable::throwing()->forModel(Report::class, $id));
+        $report = ReportResolver::ofId($id)->refusing(RecordUnavailable::forModel(Report::class, $id))->one()->resolve();
 
         return $report->projectOwner();
     }

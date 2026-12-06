@@ -10,6 +10,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Drivers\ScriptTest\ScriptTestDriver;
 use App\Resolvers\Profiles\ProfileRevisionRetirementResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
+use App\Resolvers\Scripts\ScriptTestRunResolver;
 use App\Scripts\Models\ScriptTestRun;
 use App\Scripts\Models\ScriptTestStep;
 use App\Support\Resolver\Attributes\Resolver;
@@ -22,11 +23,13 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
         private ScriptEditorBindingResolver $scriptEditorBindingResolver,
         #[Resolver]
         private ProfileRevisionRetirementResolver $profileRevisionRetirementResolver,
+        #[Resolver]
+        private ScriptTestRunResolver $scriptTestRunResolver,
     ) {}
 
     public function handle(AdvanceScriptTestStepCommand $command): bool
     {
-        $run = ScriptTestRun::locked()->findOrFail($command->runId);
+        $run = $this->scriptTestRunResolver->ofId($command->runId)->locked()->one()->resolve();
         $next = $run->frame->nextOrdinal - 1;
 
         if ($run->cancelled || ! isset($run->scenario->steps[$next])) {

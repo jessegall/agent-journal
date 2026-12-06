@@ -15,6 +15,7 @@ use App\Messages\Models\MessageReadEntry;
 use App\Messages\ShownMessage;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Messages\MessageReadEntryResolver;
+use App\Resolvers\Messages\MessageResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
@@ -33,6 +34,8 @@ final readonly class ReadMessageHandler implements CommandHandler
         private MessageReadEntryResolver $messageReadEntryResolver,
         #[Resolver]
         private InboxMemberResolver $inboxMemberResolver,
+        #[Resolver]
+        private MessageResolver $messageResolver,
     ) {}
 
     /**
@@ -43,7 +46,7 @@ final readonly class ReadMessageHandler implements CommandHandler
     public function handle(ReadMessageCommand $command): Generator
     {
         $reader = $this->participants->reader($command->dispatchedBy());
-        $message = Message::locked()->findOrFail($command->messageId);
+        $message = $this->messageResolver->ofId($command->messageId)->locked()->one()->resolve();
 
         if (! $this->inboxMemberResolver->isAttached($message->inbox_id, ActorReference::of($reader))->resolve()) {
             throw InboxUnavailable::forActor($message->inbox_id);

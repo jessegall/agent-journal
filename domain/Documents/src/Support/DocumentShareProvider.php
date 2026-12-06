@@ -19,6 +19,7 @@ use Domain\Comments\Contracts\PublicCommentRepository;
 use Domain\Documents\Concerns\SharesPublishedRecords;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentRevision;
+use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Resolvers\DocumentRevisionResolver;
 
 /**
@@ -47,9 +48,7 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
      */
     public function ownerOf(RecordIdentity $record): ProjectOwner
     {
-        $document = Document::query()
-            ->whereKey($record->id)
-            ->firstOr(RecordUnavailable::throwing()->forActor($record));
+        $document = DocumentResolver::ofId($record->id)->refusing(RecordUnavailable::forActor($record))->one()->resolve();
 
         return $document->projectOwner();
     }

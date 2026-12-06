@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\AddPhase;
 
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Support\Plan\PlanStructureEditor;
 
 /**
@@ -14,11 +16,15 @@ use Domain\Plans\Support\Plan\PlanStructureEditor;
  */
 final readonly class AddPhaseHandler extends PlanCommandHandler
 {
-    public function __construct(private PlanStructureEditor $structure) {}
+    public function __construct(
+        private PlanStructureEditor $structure,
+        #[Resolver]
+        private PlanResolver $planResolver,
+    ) {}
 
     public function handle(AddPhaseCommand $command): string
     {
-        $plan = Plan::query()->findOr($command->planId, PlanMissing::throwing()->withId($command->planId));
+        $plan = $this->planResolver->ofId($command->planId)->refusing(PlanMissing::withId($command->planId))->one()->resolve();
 
         return $this->structure->addPhase($plan, $command->title)->getKey();
     }
