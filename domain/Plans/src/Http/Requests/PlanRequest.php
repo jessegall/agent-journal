@@ -11,6 +11,7 @@ use Domain\Plans\Data\PlanFiltersData;
 use Domain\Plans\Http\Requests\Concerns\ReadsOutlinePages;
 use Domain\Plans\Http\Requests\Concerns\ReadsPlanFilters;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\PlanResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -67,6 +68,6 @@ final class PlanRequest extends TargetFormRequest
     {
         $number = RouteNumber::of($value);
 
-        return Plan::resolveIdOfNumber($number) ?? throw new NotFoundHttpException();
+        return PlanResolver::numbered($number)->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
     }
 }

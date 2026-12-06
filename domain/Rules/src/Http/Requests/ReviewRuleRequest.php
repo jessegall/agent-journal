@@ -7,6 +7,7 @@ namespace Domain\Rules\Http\Requests;
 use App\Http\Requests\Concerns\ReadsChosenProject;
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use Domain\Rules\Models\Rule;
+use Domain\Rules\Resolvers\RuleResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -31,6 +32,6 @@ final class ReviewRuleRequest extends FormRequest
 
     public function ruleId(): string
     {
-        return Rule::resolveIdOfNumber($this->routeNumber('rule')) ?? throw new NotFoundHttpException();
+        return RuleResolver::numbered($this->routeNumber('rule'))->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
     }
 }

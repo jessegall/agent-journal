@@ -7,6 +7,7 @@ namespace Domain\Tasks\Http\Requests;
 use App\Http\Requests\Concerns\ReadsIdempotencyKey;
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -43,14 +44,15 @@ final class TaskWaitRequest extends FormRequest
 
     public function taskId(): string
     {
-        return Task::resolveIdOfNumber($this->routeNumber('task')) ?? throw new NotFoundHttpException();
+        return TaskResolver::numbered($this->routeNumber('task'))->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
     }
 
     public function prerequisiteId(): string
     {
-        return Task::resolveIdOfNumber(
-            (int) $this->string('prerequisite')->toString(),
-        ) ?? throw new NotFoundHttpException();
+        $number = (int) $this->string('prerequisite')->toString();
+        $prerequisite = TaskResolver::numbered($number)->optional()->resolve();
+
+        return $prerequisite->getOrThrow(new NotFoundHttpException())->id;
     }
 
     public function reason(): string

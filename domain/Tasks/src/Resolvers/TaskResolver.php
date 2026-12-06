@@ -35,6 +35,7 @@ use PhpOption\Option;
  *
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> forId(string $id)
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> byId(string $id)
+ * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> numbered(int $number)
  */
 class TaskResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -141,5 +142,15 @@ class TaskResolver extends ModelResolver implements ResolvesRecordsContract
     private static function readNumberOf(JournalBuilder $query, string $id): int
     {
         return (int) $query->whereKey($id)->value('number');
+    }
+
+    /**
+     * The task with this journal number.
+     *
+     * @return ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
+     */
+    protected static function scopeNumbered(int $number): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->numberedInJournal($number));
     }
 }

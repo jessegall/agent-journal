@@ -30,6 +30,7 @@ use PhpOption\Option;
  * @implements ResolvesRecordsContract<Skill>
  *
  * @method static ScopedRecords<Skill, SkillResolver<Skill> & RecordResolver<Skill>, SkillResolver<Option<Skill>> & OptionResolver<Skill>, SkillResolver<Collection<int, Skill>> & CollectionResolver<Skill>, SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill>> activeIn(string $environment, int $limit)
+ * @method static ScopedRecords<Skill, SkillResolver<Skill> & RecordResolver<Skill>, SkillResolver<Option<Skill>> & OptionResolver<Skill>, SkillResolver<Collection<int, Skill>> & CollectionResolver<Skill>, SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill>> numbered(int $number)
  */
 class SkillResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -85,5 +86,15 @@ class SkillResolver extends ModelResolver implements ResolvesRecordsContract
             ->visibleIn(SkillRecipient::ENVIRONMENT)
             ->whereKey($skillId)
             ->firstOrFail();
+    }
+
+    /**
+     * The skill with this journal number.
+     *
+     * @return ScopedRecords<Skill, SkillResolver<Skill> & RecordResolver<Skill>, SkillResolver<Option<Skill>> & OptionResolver<Skill>, SkillResolver<Collection<int, Skill>> & CollectionResolver<Skill>, SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill>>
+     */
+    protected static function scopeNumbered(int $number): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->numberedInJournal($number));
     }
 }

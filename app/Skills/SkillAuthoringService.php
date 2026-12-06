@@ -67,15 +67,9 @@ final readonly class SkillAuthoringService
     public function storedSkill(string $numberOrKey): Skill
     {
         if (ctype_digit($numberOrKey)) {
-            $id = Skill::resolveIdOfNumber((int) $numberOrKey);
+            $number = (int) $numberOrKey;
 
-            if ($id === null) {
-                throw SkillMissing::forNumber(
-                    (int) $numberOrKey,
-                );
-            }
-
-            return SkillResolver::oneById($id)->resolve();
+            return SkillResolver::numbered($number)->refusing(SkillMissing::forNumber($number))->one()->resolve();
         }
 
         $key = SkillKey::fromString($numberOrKey);

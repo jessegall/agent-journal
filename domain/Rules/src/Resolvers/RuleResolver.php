@@ -30,6 +30,7 @@ use PhpOption\Option;
  * @implements ResolvesRecordsContract<Rule>
  *
  * @method static ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>> byId(string $ruleId)
+ * @method static ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>> numbered(int $number)
  */
 class RuleResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -86,5 +87,15 @@ class RuleResolver extends ModelResolver implements ResolvesRecordsContract
     private static function readActiveOldestFirst(JournalBuilder $query): array
     {
         return array_values($query->active()->oldestFirst()->get(['id', 'number', 'text'])->all());
+    }
+
+    /**
+     * The rule with this journal number.
+     *
+     * @return ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>>
+     */
+    protected static function scopeNumbered(int $number): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->numberedInJournal($number));
     }
 }

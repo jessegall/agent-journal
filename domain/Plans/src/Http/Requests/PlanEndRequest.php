@@ -7,6 +7,7 @@ namespace Domain\Plans\Http\Requests;
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\PlanResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -46,7 +47,7 @@ final class PlanEndRequest extends FormRequest
 
     public function planId(): string
     {
-        return Plan::resolveIdOfNumber($this->routeNumber('plan')) ?? throw new NotFoundHttpException();
+        return PlanResolver::numbered($this->routeNumber('plan'))->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
     }
 
     public function expectedRevision(): int

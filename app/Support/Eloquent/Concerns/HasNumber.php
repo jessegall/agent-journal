@@ -42,20 +42,6 @@ trait HasNumber
     }
 
     /**
-     * The id of the record with this number, for a model numbered across the journal; none when no record has it.
-     */
-    public static function resolveIdOfNumber(int $number): string|null
-    {
-        $id = static::query()->where('number', $number)->value((new static())->getKeyName());
-
-        if (is_string($id)) {
-            return $id;
-        }
-
-        return null;
-    }
-
-    /**
      * The record with this number in the journal's group for its type, found in one statement through the unique
      * (number_group_id, number) index; the group is read inside it, never created.
      *

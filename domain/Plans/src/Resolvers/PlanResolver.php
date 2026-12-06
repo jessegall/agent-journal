@@ -30,6 +30,7 @@ use PhpOption\Option;
  * @implements ResolvesRecordsContract<Plan>
  *
  * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> structure(string $planId)
+ * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> numbered(int $number)
  */
 class PlanResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -72,5 +73,15 @@ class PlanResolver extends ModelResolver implements ResolvesRecordsContract
         $plan->assertNotUnderReview();
 
         return $plan;
+    }
+
+    /**
+     * The plan with this journal number.
+     *
+     * @return ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>>
+     */
+    protected static function scopeNumbered(int $number): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->numberedInJournal($number));
     }
 }

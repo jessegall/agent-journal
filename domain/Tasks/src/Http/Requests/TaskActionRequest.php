@@ -6,6 +6,7 @@ namespace Domain\Tasks\Http\Requests;
 
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -45,7 +46,7 @@ final class TaskActionRequest extends FormRequest
 
     public function taskId(): string
     {
-        return Task::resolveIdOfNumber($this->routeNumber('task')) ?? throw new NotFoundHttpException();
+        return TaskResolver::numbered($this->routeNumber('task'))->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
     }
 
     public function reason(): string

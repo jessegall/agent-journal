@@ -13,6 +13,7 @@ use Domain\Tasks\Dtos\TaskBriefLocation;
 use Domain\Tasks\Exceptions\TaskLocationUnavailable;
 use Domain\Tasks\Http\Requests\Concerns\ReadsTaskFilters;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -127,6 +128,6 @@ final class TaskRequest extends TargetFormRequest
     {
         $number = RouteNumber::of($value);
 
-        return Task::resolveIdOfNumber($number) ?? throw new NotFoundHttpException();
+        return TaskResolver::numbered($number)->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
     }
 }
