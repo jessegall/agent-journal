@@ -45,7 +45,6 @@ final class AssignmentRegistryTest extends TestCase
         parent::setUp();
 
         $this->registry = new AssignmentRegistry();
-        $this->registry->registerOwner('Tests', []);
     }
 
     public function test_a_record_type_is_declared_once_with_an_assignable_provider(): void
@@ -53,12 +52,12 @@ final class AssignmentRegistryTest extends TestCase
         $provider = $this->createStub(AssignableProvider::class);
         $this->app->instance($provider::class, $provider);
 
-        $this->registry->registerRecord('tests.record', $provider::class, 'Tests');
+        $this->registry->registerRecord('tests.record', $provider::class);
 
         $this->assertSame($provider, $this->registry->recordProvider('tests.record'));
         $this->expectException(AssignmentTypeRepeated::class);
 
-        $this->registry->registerRecord('tests.record', $provider::class, 'Tests');
+        $this->registry->registerRecord('tests.record', $provider::class);
     }
 
     public function test_a_type_that_is_no_alias_or_a_provider_of_the_wrong_type_is_refused(): void
@@ -66,7 +65,7 @@ final class AssignmentRegistryTest extends TestCase
         $provider = $this->createStub(AssignableProvider::class)::class;
 
         $this->assertThrows(
-            fn () => $this->registry->registerRecord('Tasks', $provider, 'Tests'),
+            fn () => $this->registry->registerRecord('Tasks', $provider),
             InvalidRecordIdentity::class,
         );
 
@@ -75,7 +74,6 @@ final class AssignmentRegistryTest extends TestCase
             fn () => $this->registry->registerRecord(
                 'tests.record',
                 self::class, // @phpstan-ignore argument.type
-                'Tests'
             ),
             AssignmentProviderInvalid::class,
         );
@@ -121,7 +119,7 @@ final class AssignmentRegistryTest extends TestCase
     public function test_an_alias_registered_after_the_type_passes_once_its_model_is_assignable(): void
     {
         $provider = $this->createStub(AssignableProvider::class)::class;
-        $this->registry->registerRecord('tests.late-record', $provider, 'Tests');
+        $this->registry->registerRecord('tests.late-record', $provider);
 
         $this->assertThrows(
             fn () => $this->registry->checkRecordModels($this->app->make(LinkTypeRegistry::class)),

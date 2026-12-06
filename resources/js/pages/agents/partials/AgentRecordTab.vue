@@ -35,6 +35,7 @@ const nextOptions = computed(() => {
     };
 });
 const searching = computed(() => props.records.search !== "");
+const isFirstPageOffered = computed(() => props.records.page > 1 && items.value.length <= 25);
 const closingLine = computed(() =>
     searching.value ? `${items.value.length} of ${total.value} ${props.list.label.toLowerCase()}` : `All ${total.value} ${props.list.label.toLowerCase()}`,
 );
@@ -80,9 +81,11 @@ onScopeDispose(() => {
                 {{ searching ? `Nothing matches "${words.trim()}"` : list.emptyNotice }}
             </p>
         </template>
-        <Button v-if="records.page > 1 && items.length <= 25" variant="bare" @click="rebase">
-            Start at first page
-        </Button>
+        <template v-if="isFirstPageOffered">
+            <Button variant="bare" @click="rebase">
+                Start at first page
+            </Button>
+        </template>
         <InfiniteScroll
             v-if="ready && page.scrollProps?.records"
             :key="`${target.id}:${list.key}:${records.search}`"

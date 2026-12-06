@@ -34,18 +34,6 @@ final class CommandStopsTimeTest extends TestCase
 
     private const array TABLES = [];
 
-    public function test_the_engine_auto_assignment_limits_are_process_configuration(): void
-    {
-        $this->assertSame([
-            'interval_seconds' => 5,
-            'facts_per_pass' => 20,
-            'claims_per_pass' => 5,
-            'max_slice_ms' => 100,
-            'slice_share' => 0.2,
-            'ordered_ids_max' => 1000,
-        ], $this->app->make('config')->get('journal.engine.auto_assignments'));
-    }
-
     public function test_a_retry_gets_the_time_left_until_the_stop_not_a_fresh_budget(): void
     {
         $stops = $this->app->make(CommandStops::class);

@@ -12,7 +12,6 @@ App\Bus\Contracts\MapsRefusals RefusalMapper
 App\Communication\Contracts\NamesInboxes NamedInboxes
 App\Domains\Contracts\ProvidesAssignables AssignableContributor
 App\Domains\Contracts\ProvidesAssignees AssigneeContributor
-App\Assignments\Contracts\ProvidesAutoAssignments AutoAssignmentProvider
 App\Bus\Contracts\ProvidesCommandMiddleware CommandMiddlewareProvider
 App\Processes\Contracts\ProvidesCommandRules CommandRuleProvider
 App\Bus\Contracts\ProvidesCommands CommandProvider

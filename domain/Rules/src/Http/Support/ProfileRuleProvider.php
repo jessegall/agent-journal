@@ -10,6 +10,7 @@ use App\Sessions\Data\ProfileRule;
 use App\Sessions\Data\ProfileRuleGroup;
 use App\Sessions\Data\ProfileRuleGroups;
 use Domain\Rules\Models\Rule;
+use Domain\Rules\Support\ActiveRuleReader;
 
 /**
  * The rules a profile works under: every rule that holds applies to every agent, so each profile has the one group of

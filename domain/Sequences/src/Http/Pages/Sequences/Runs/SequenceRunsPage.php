@@ -52,6 +52,8 @@ final class SequenceRunsPage extends ListPageLayout
         public readonly ClosureLazy|SequenceRunItem|Optional $run,
         #[Hidden, FromContainer(SequenceRunsRequest::class)]
         public readonly SequenceRunsRequest $request,
+        #[Hidden, FromContainer(SequenceRunResolver::class)]
+        public readonly SequenceRunResolver $requestedRun,
         #[Hidden, FromContainer(SequenceRunReader::class)]
         public readonly SequenceRunReader $runs,
         #[Hidden, FromContainer(ActorVisibility::class)]
@@ -104,11 +106,7 @@ final class SequenceRunsPage extends ListPageLayout
 
     protected function selectedKey(): string|null
     {
-        if ($this->run instanceof SequenceRunItem) {
-            return $this->run->id;
-        }
-
-        return null;
+        return $this->requestedRun->resolve()?->id;
     }
 
     /**

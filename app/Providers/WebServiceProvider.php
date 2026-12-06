@@ -7,8 +7,6 @@ namespace App\Providers;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
-use App\Assignments\Contracts\AutoAssignmentAccess;
-use App\Assignments\OwnerAutoAssignmentAccess;
 use App\Bus\Contracts\CommandRefusal;
 use App\Bus\Contracts\Refusals\StartRefusal;
 use App\Console\Commands\GenerateClientManifest;
@@ -277,7 +275,6 @@ final class WebServiceProvider extends ServiceProvider
 
         $this->app->bind(ClientOwnerAvailabilityContract::class, ClientOwnerAvailability::class);
         $this->app->bind(SettingsAccessPolicy::class, OwnerSettingsAccess::class);
-        $this->app->bind(AutoAssignmentAccess::class, OwnerAutoAssignmentAccess::class);
     }
 
     private function bindPageDeclarations(): void

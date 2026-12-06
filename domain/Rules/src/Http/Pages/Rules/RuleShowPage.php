@@ -11,6 +11,8 @@ use App\Http\Pages\ListPage\Data\PageNoticeData;
 use Domain\Rules\Data\RuleView;
 use Domain\Rules\Http\Layouts\Rules\RulesPageLayout;
 use Domain\Rules\Http\Pages\Rules\Resolvers\RuleViewResolver;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Optional;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -27,6 +29,9 @@ final class RuleShowPage extends RulesPageLayout
     #[Resolver(RuleViewResolver::class)]
     public ClosureLazy|RuleView|Optional $target;
 
+    #[Hidden, FromContainer(RuleViewResolver::class)]
+    public RuleViewResolver $rule;
+
     protected function slotComponent(): PageComponentData
     {
         return new PageComponentData('Rules', 'pages/rules/partials/RuleReader');
@@ -34,7 +39,7 @@ final class RuleShowPage extends RulesPageLayout
 
     protected function startNotice(): PageNoticeData
     {
-        if (! $this->target instanceof RuleView) {
+        if (! $this->rule->resolve() instanceof RuleView) {
             return new PageNoticeData(Icon::Rules, 'This rule does not exist.', 'It may have been removed. Choose another rule.');
         }
 
@@ -43,10 +48,12 @@ final class RuleShowPage extends RulesPageLayout
 
     protected function selectedKey(): string|null
     {
-        if (! $this->target instanceof RuleView) {
+        $rule = $this->rule->resolve();
+
+        if (! $rule instanceof RuleView) {
             return null;
         }
 
-        return $this->target->id;
+        return $rule->id;
     }
 }

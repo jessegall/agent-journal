@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace App\Assignments\Contracts;
 
-use App\Assignments\CandidatesDefinition;
 use App\Assignments\Exceptions\AssignmentProviderInvalid;
 use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 
 /**
- * The provider, auto-assigner, work provider or candidates factory that answers for a record type, an actor type or candidates
- * key, built for this request, and who owns each. Core-private: the writer, the readers and auto-assignment ask it;
- * only the composition sites register them.
+ * The provider that answers for a record type or an actor type, built for this request. Core-private: the writer and
+ * the readers ask it; only the composition sites register them.
  */
 interface AssignmentProviders
 {
@@ -38,58 +36,4 @@ interface AssignmentProviders
      * @throws AssignmentProviderInvalid
      */
     public function assigneeProvider(string $type): AssigneeProvider;
-
-    /**
-     * Whether actors of the type may take work automatically now, as their owner answers it.
-     *
-     * @throws AssignmentTypeUnavailable
-     * @throws AssignmentProviderInvalid
-     */
-    public function activity(string $type): AutoAssignmentActivity;
-
-    /**
-     * @throws AssignmentTypeUnavailable
-     * @throws AssignmentProviderInvalid
-     */
-    public function autoAssigner(string $type): AutoAssigner;
-
-    /**
-     * @return class-string<AutoAssigner>
-     *
-     * @throws AssignmentProviderInvalid
-     */
-    public function autoAssignerClass(string $type): string;
-
-    /**
-     * @throws AssignmentTypeUnavailable
-     * @throws AssignmentProviderInvalid
-     */
-    public function assignedWork(string $type): AssignedWorkProvider;
-
-    /**
-     * @throws AssignmentTypeUnavailable
-     * @throws AssignmentProviderInvalid
-     */
-    public function candidatesFactory(string $key): AssignmentCandidatesFactory;
-
-    /**
-     * The name of the domain that registered the record type.
-     *
-     * @throws AssignmentTypeUnavailable
-     */
-    public function recordOwner(string $type): string;
-
-    /**
-     * The name of the domain that declared the candidates.
-     *
-     * @throws AssignmentTypeUnavailable
-     */
-    public function candidatesOwner(string $key): string;
-
-    /**
-     * The candidate sets that hold records of the type, in the order they were declared; none when no candidates holds it.
-     *
-     * @return list<CandidatesDefinition>
-     */
-    public function candidates(string $type): array;
 }

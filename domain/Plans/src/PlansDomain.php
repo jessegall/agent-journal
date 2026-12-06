@@ -7,9 +7,7 @@ namespace Domain\Plans;
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
-use App\Assignments\CandidatesDefinition;
 use App\Assignments\Contracts\AssignableContributor;
-use App\Assignments\Contracts\AutoAssignmentProvider;
 use App\Domains\Concerns\HasAssignableRecords;
 use App\Domains\Concerns\HasLinkRecords;
 use App\Domains\Concerns\HasStates;
@@ -58,7 +56,6 @@ use Domain\Plans\Mcp\Resources\PlanResource;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Policies\PlanPolicy;
-use Domain\Plans\Support\Assignments\PlanTaskCandidatesFactory;
 use Domain\Plans\Support\Mcp\HeldPlansOverview;
 use Domain\Plans\Support\PhaseAssignmentProvider;
 use Domain\Plans\Support\PhaseRecords;
@@ -73,12 +70,10 @@ use Domain\Plans\Support\Skills\PlanSkill;
 use Domain\Plans\Support\States\PlanRootState;
 use Domain\Plans\Support\States\ReviewPlanState;
 use Domain\Plans\Support\States\WorkOnPlansState;
-use Domain\Tasks\Support\TaskType;
 use Domain\Tasks\TasksDomain;
 
 final class PlansDomain extends Domain implements
     AssignableContributor,
-    AutoAssignmentProvider,
     BaseStateProvider,
     DraftBuilderProvider,
     LinkRecordProvider,
@@ -157,23 +152,6 @@ final class PlansDomain extends Domain implements
         return [
             Plan::linkType() => PlanAssignmentProvider::class,
             Phase::linkType() => PhaseAssignmentProvider::class,
-        ];
-    }
-
-    public function autoAssigners(): array
-    {
-        return [];
-    }
-
-    public function assignmentCandidates(): array
-    {
-        return [
-            new CandidatesDefinition(
-                PlanTaskCandidatesFactory::KEY,
-                TaskType::linkType(),
-                PlanTaskCandidatesFactory::class,
-                'Tasks in a started plan',
-            ),
         ];
     }
 

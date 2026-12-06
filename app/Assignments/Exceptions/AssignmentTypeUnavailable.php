@@ -19,21 +19,6 @@ final class AssignmentTypeUnavailable extends RuntimeException implements CodedR
         return new self("Records of type {$type} cannot be assigned here.");
     }
 
-    public static function forAutoAssignment(string $type): self
-    {
-        return new self("Records of type {$type} cannot be assigned automatically here.");
-    }
-
-    public static function forCandidates(string $key): self
-    {
-        return new self("No pool {$key} exists here.");
-    }
-
-    public static function forActorType(string $type): self
-    {
-        return new self("An actor of type {$type} cannot hold records here.");
-    }
-
     protected function status(): int
     {
         return 404;

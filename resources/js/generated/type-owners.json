@@ -372,30 +372,6 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Assignments\\Enums\\AutoAssignmentOutcomeType",
-        "owner": "core",
-        "symbol": "AutoAssignmentOutcomeType",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Assignments\\Enums\\AutoAssignmentStatus",
-        "owner": "core",
-        "symbol": "AutoAssignmentStatus",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Assignments\\Enums\\CandidatesInputType",
-        "owner": "core",
-        "symbol": "CandidatesInputType",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Assignments\\Enums\\CandidatesMembersType",
-        "owner": "core",
-        "symbol": "CandidatesMembersType",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Bus\\Enums\\CommandEntry",
         "owner": "core",
         "symbol": "CommandEntry",
@@ -2334,12 +2310,6 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Records\\Resources\\AutoAssignmentResource",
-        "owner": "core",
-        "symbol": "AutoAssignmentResource",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Records\\Resources\\GlobalGroupResource",
         "owner": "core",
         "symbol": "GlobalGroupResource",
@@ -3702,21 +3672,9 @@
         "module": "generated/types/chat/index.ts"
     },
     {
-        "class": "Domain\\Chat\\Data\\EarlierOutputData",
-        "owner": "chat",
-        "symbol": "EarlierOutputData",
-        "module": "generated/types/chat/index.ts"
-    },
-    {
         "class": "Domain\\Chat\\Data\\FoldedChatsInput",
         "owner": "chat",
         "symbol": "FoldedChatsInput",
-        "module": "generated/types/chat/index.ts"
-    },
-    {
-        "class": "Domain\\Chat\\Data\\LaterOutputData",
-        "owner": "chat",
-        "symbol": "LaterOutputData",
         "module": "generated/types/chat/index.ts"
     },
     {
@@ -3729,12 +3687,6 @@
         "class": "Domain\\Chat\\Data\\MessageInput",
         "owner": "chat",
         "symbol": "MessageInput",
-        "module": "generated/types/chat/index.ts"
-    },
-    {
-        "class": "Domain\\Chat\\Data\\OutputBlockData",
-        "owner": "chat",
-        "symbol": "OutputBlockData",
         "module": "generated/types/chat/index.ts"
     },
     {
@@ -3837,12 +3789,6 @@
         "class": "Domain\\Chat\\Data\\TerminalLinesPageData",
         "owner": "chat",
         "symbol": "TerminalLinesPageData",
-        "module": "generated/types/chat/index.ts"
-    },
-    {
-        "class": "Domain\\Chat\\Data\\TerminalOutputData",
-        "owner": "chat",
-        "symbol": "TerminalOutputData",
         "module": "generated/types/chat/index.ts"
     },
     {

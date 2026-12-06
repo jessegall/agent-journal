@@ -12,9 +12,7 @@ use App\Actors\Repositories\Support\ActorNameReader;
 use App\Agents\Enums\AccessType;
 use App\Assignments\AssigneeLocks;
 use App\Assignments\AssignmentAdmissionService;
-use App\Assignments\AssignmentCapacity;
 use App\Assignments\AssignmentRegistry;
-use App\Assignments\Contracts\AssignedWorkQuery as AssignedWorkResolverContract;
 use App\Assignments\Contracts\AssigneeLocks as AssigneeLocksContract;
 use App\Assignments\Contracts\AssigneeRepository as AssigneeResolverContract;
 use App\Assignments\Contracts\AssignmentProviders;
@@ -24,13 +22,9 @@ use App\Assignments\Contracts\AssignmentRepository as AssignmentResolverContract
 use App\Assignments\Contracts\AssignmentStorage as AssignmentStorageContract;
 use App\Assignments\Contracts\AssignmentTransaction as AssignmentTransactionContract;
 use App\Assignments\Contracts\AssignmentWriter;
-use App\Assignments\Contracts\AutoAssignmentAccess;
 use App\Assignments\Contracts\CleanupAssignmentWriter;
-use App\Assignments\DenyAllAutoAssignmentAccess;
 use App\Assignments\Policies\AssignmentPolicy;
-use App\Assignments\Queries\AssignedWorkQuery;
 use App\Assignments\Repositories\AssignmentRepository;
-use App\Assignments\Repositories\AutoAssignmentRepository;
 use App\Assignments\Storage\AssignmentQuery;
 use App\Assignments\Storage\AssignmentStorage;
 use App\Assignments\Storage\AssignmentTransaction;
@@ -79,14 +73,12 @@ final class AssignmentsServiceProvider extends ServiceProvider
         $this->app->booted(function (): void {
             $registry = $this->app->make(AssignmentRegistry::class);
             $registry->checkRecordModels($this->app->make(LinkTypeRegistry::class));
-            $registry->assertCandidates();
         });
     }
 
     private function bindRegistration(): void
     {
         $this->app->singleton(AssignmentRegistry::class);
-        $this->app->bindIf(AutoAssignmentAccess::class, DenyAllAutoAssignmentAccess::class);
         $this->app->bind(AssignmentRegistration::class, AssignmentRegistry::class);
         $this->app->bind(AssignmentProviders::class, AssignmentRegistry::class);
     }
@@ -106,8 +98,5 @@ final class AssignmentsServiceProvider extends ServiceProvider
         $this->app->scoped(AssignmentResolverContract::class, AssignmentRepository::class);
         $this->app->scoped(AssigneeResolverContract::class, ActorNameReader::class);
         $this->app->scoped(AssignmentQueryContract::class, AssignmentQuery::class);
-        $this->app->scoped(AssignedWorkResolverContract::class, AssignedWorkQuery::class);
-        $this->app->scoped(AssignmentCapacity::class);
-        $this->app->scoped(AutoAssignmentRepository::class);
     }
 }
