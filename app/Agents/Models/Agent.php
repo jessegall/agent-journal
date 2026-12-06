@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
-use App\Actors\ActorReference;
 use App\Actors\Concerns\HasDefaultInbox;
 use App\Actors\Contracts\DefaultInboxHolder;
 use App\Actors\Contracts\RecipientActor;
@@ -21,8 +20,6 @@ use App\Agents\Exceptions\DispatchSettingRefused;
 use App\Agents\Policies\AgentPolicy;
 use App\Agents\Resources\AgentResource;
 use App\Assignments\Contracts\Assignee;
-use App\Inboxes\Dtos\InboxMembers;
-use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageReceiver;
@@ -382,22 +379,6 @@ final class Agent extends JournalModel implements
     {
         return 'agent';
     }
-
-    /**
-     * The inbox a subagent shares with the agent that dispatched it, opened with the brief; none for an agent no other
-     * agent dispatched.
-     */
-    public function findInboxSharedWithParent(): Inbox|null
-    {
-        if (! $this->isSubagent()) {
-            return null;
-        }
-
-        $members = InboxMembers::of([ActorReference::forAgent($this->parent_agent_id), ActorReference::of($this)]);
-
-        return Inbox::query()->addressedTo($members)->first();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

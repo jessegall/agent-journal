@@ -8,6 +8,7 @@ use App\Agents\Models\Agent;
 use App\Inboxes\Models\Inbox;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Agents\AgentResolver;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Data\AgentInput;
 use Domain\Chat\Data\ChatItemsPageData;
@@ -26,6 +27,8 @@ final readonly class SubagentChatLoader
         private ChatWindowReader $pages,
         #[Resolver]
         private AgentResolver $agentResolver,
+        #[Resolver]
+        private InboxResolver $inboxResolver,
     ) {}
 
     public function __invoke(AgentInput $input): ChatItemsPageData
@@ -43,6 +46,8 @@ final readonly class SubagentChatLoader
             throw SubagentViewRefused::notSubagent($child->id);
         }
 
-        return $child->findInboxSharedWithParent() ?? throw ModelMissing::for(Inbox::class, $child->id);
+        $missing = ModelMissing::for(Inbox::class, $child->id);
+
+        return $this->inboxResolver->sharedWithParentOf($child)->resolve()->getOrThrow($missing);
     }
 }

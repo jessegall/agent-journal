@@ -10,7 +10,6 @@ use App\Projects\Data\GitObservationReceiptData;
 use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Models\Project;
-use App\Resolvers\Projects\ProjectResolver;
 use App\Sessions\Data\SessionProjectVersion;
 use App\Sessions\Events\SessionGitStartRecorded;
 use App\Sessions\Events\SessionProjectAdmitted;
@@ -84,7 +83,7 @@ final class SessionProject extends JournalModel
      * The session's container took the project, with its first admitted turn or the first after a release; a later
      * turn finds it taken.
      */
-    public function admit(): void
+    public function admit(string $containerFolder): void
     {
         if ($this->isHolding()) {
             return;
@@ -94,14 +93,13 @@ final class SessionProject extends JournalModel
         $this->released_at = null;
         $this->revision++;
         $this->saveAndAssert();
-        $folder = ProjectResolver::oneById($this->project_id)->resolve()->container_folder;
-        $this->raise(new SessionProjectAdmitted($this->version, $folder));
+        $this->raise(new SessionProjectAdmitted($this->version, $containerFolder));
     }
 
     /**
      * The agent's projects changed while the session runs: it now works in the project this way.
      */
-    public function changeTo(ProjectWorkspace $workspace, bool $isMain, string $agentId): void
+    public function changeTo(ProjectWorkspace $workspace, bool $isMain, string $agentId, string $containerFolder): void
     {
         $this->folder_id = $workspace->folderId;
         $this->mode = $workspace->mode;
@@ -109,8 +107,7 @@ final class SessionProject extends JournalModel
         $this->worktree = self::worktreeOf($workspace, $agentId);
         $this->revision++;
         $this->saveAndAssert();
-        $folder = ProjectResolver::oneById($this->project_id)->resolve()->container_folder;
-        $this->raise(new SessionProjectChanged($this->version, $folder));
+        $this->raise(new SessionProjectChanged($this->version, $containerFolder));
     }
 
     /**

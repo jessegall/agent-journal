@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Inboxes;
 
 use App\Actors\ActorReference;
+use App\Agents\Models\Agent;
 use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Models\Inbox;
@@ -21,6 +22,7 @@ use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -132,5 +134,31 @@ class InboxResolver extends ModelResolver implements ResolvesRecordsContract
     protected static function scopeNamedAmong(array $ids): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->named()->whereKey($ids)->oldestFirst());
+    }
+
+    /**
+     * The inbox a subagent shares with the agent that dispatched it, opened with the brief; none for an agent no other
+     * agent dispatched.
+     *
+     * @return InboxResolver<Option<Inbox>>
+     */
+    public static function sharedWithParentOf(Agent $agent): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readSharedWithParentOf($query, $agent));
+    }
+
+    /**
+     * @param  JournalBuilder<Inbox>  $query
+     * @return Option<Inbox>
+     */
+    private static function readSharedWithParentOf(JournalBuilder $query, Agent $agent): Option
+    {
+        if (! $agent->isSubagent()) {
+            return None::create();
+        }
+
+        $members = InboxMembers::of([ActorReference::forAgent($agent->parent_agent_id), ActorReference::of($agent)]);
+
+        return Option::fromValue($query->addressedTo($members)->first());
     }
 }

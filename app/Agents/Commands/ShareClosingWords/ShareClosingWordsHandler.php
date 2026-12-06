@@ -13,6 +13,7 @@ use App\Messages\Models\Message;
 use App\Profiles\Jobs\StopIdleScriptEditor;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Resolvers\Agents\AgentResolver;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\Resolver\Attributes\Resolver;
@@ -32,6 +33,8 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
         private MessageResolver $messageResolver,
         #[Resolver]
         private AgentResolver $agentResolver,
+        #[Resolver]
+        private InboxResolver $inboxResolver,
     ) {}
 
     /**
@@ -49,10 +52,10 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
             return;
         }
 
-        $inbox = $agent->findInboxSharedWithParent();
+        $inbox = $this->inboxResolver->sharedWithParentOf($agent)->resolve();
 
-        if ($inbox !== null) {
-            yield new SendMessageCommand($inbox->id, $command->closingWords);
+        if ($inbox->isDefined()) {
+            yield new SendMessageCommand($inbox->get()->id, $command->closingWords);
         }
     }
 

@@ -38,7 +38,7 @@ final class ProjectRootStateTest extends TestCase
         $record = array_values(SessionProjectResolver::ofSession($session->id)->many()->resolve()->all())[0];
         $path = ProjectResolver::oneById($record->project_id)->resolve()->container_folder;
 
-        $record->admit();
+        $record->admit($path);
         $first = $record->version;
         $root = new ProjectRootState(new SessionStart($session->target));
         $work = new ProjectState(new ProjectStart($session->target, $record->project_id, $path, $first->revision, $record->id));
@@ -48,7 +48,7 @@ final class ProjectRootStateTest extends TestCase
 
         $record->release();
         $oldRelease = new SessionProjectReleased($record->version);
-        $record->admit();
+        $record->admit($path);
         $current = $record->version;
         $this->journal->stateOn('Writer', $work, fn (StateHandle $state) => $state
             ->event(

@@ -118,7 +118,7 @@ final readonly class ProjectService
     public function admit(AgentSession $session): void
     {
         foreach (array_values($this->sessionProjectResolver->ofSession($session->id)->many()->resolve()->all()) as $record) {
-            $record->admit();
+            $record->admit($this->containerFolderOf($record->project_id));
         }
     }
 
@@ -139,7 +139,7 @@ final readonly class ProjectService
             unset($records[$workspace->projectId]);
 
             if ($hasTaken) {
-                $record->admit();
+                $record->admit($this->containerFolderOf($record->project_id));
             }
         }
 
@@ -233,8 +233,14 @@ final readonly class ProjectService
             return SessionProject::create($session, $workspace, $isMain);
         }
 
-        $record->changeTo($workspace, $isMain, $session->agent_id);
+        $containerFolder = $this->containerFolderOf($record->project_id);
+        $record->changeTo($workspace, $isMain, $session->agent_id, $containerFolder);
 
         return $record;
+    }
+
+    private function containerFolderOf(string $projectId): string
+    {
+        return $this->projectResolver->oneById($projectId)->resolve()->container_folder;
     }
 }

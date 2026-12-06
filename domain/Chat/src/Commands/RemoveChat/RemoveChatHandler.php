@@ -13,6 +13,7 @@ use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxMemberResolver;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Lifecycle\AgentLockService;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
@@ -32,6 +33,8 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
         private InboxMemberResolver $inboxMemberResolver,
         #[Resolver]
         private AgentResolver $agentResolver,
+        #[Resolver]
+        private InboxResolver $inboxResolver,
     ) {}
 
     /**
@@ -112,10 +115,10 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
                 continue;
             }
 
-            $privateChat = $agent->findInboxSharedWithParent();
+            $privateChat = $this->inboxResolver->sharedWithParentOf($agent)->resolve();
 
-            if ($privateChat !== null) {
-                $inboxes[] = $privateChat->id;
+            if ($privateChat->isDefined()) {
+                $inboxes[] = $privateChat->get()->id;
             }
         }
 
