@@ -38,9 +38,7 @@ use Generator;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(HostMachineFolder::class, [
-    new PredicateScope('linkedOfAnyActor'),
-])]
+#[Scoped(HostMachineFolder::class, [new PredicateScope('linkedOfAnyActor')])]
 
 // ----------[ Class ]----------
 

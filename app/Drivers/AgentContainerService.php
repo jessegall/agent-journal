@@ -147,6 +147,7 @@ final readonly class AgentContainerService
         AgentContainerAccess $access,
     ): string {
         $plan = $this->withExportLock(fn () => $this->plan($driver, $session, $turn, $access));
+
         $container = $this->preparation->untilBound(
             $session->id,
             fn () => $this->prepareLocked($plan),

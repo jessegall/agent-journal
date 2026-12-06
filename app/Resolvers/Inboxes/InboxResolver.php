@@ -148,7 +148,10 @@ class InboxResolver extends ModelResolver
             return None::create();
         }
 
-        $members = InboxMemberGroup::of([ActorReference::forAgent($agent->parent_agent_id), ActorReference::of($agent)]);
+        $members = InboxMemberGroup::of([
+            ActorReference::forAgent($agent->parent_agent_id),
+            ActorReference::of($agent),
+        ]);
 
         return Option::fromValue($query->addressedTo($members)->first());
     }

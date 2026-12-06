@@ -31,7 +31,10 @@ function main(array $arguments): void
     $isApplied = in_array('--apply', $arguments, true);
     $count = 0;
 
-    foreach ([...phpFiles($root.'app'), ...array_merge(...array_map(phpFiles(...), glob($root.'domain/*/src') ?: []))] as $file) {
+    foreach ([
+        ...phpFiles($root.'app'),
+        ...array_merge(...array_map(phpFiles(...), glob($root.'domain/*/src') ?: [])),
+    ] as $file) {
         $parsed = ParsedFile::fromPath($file);
         $laidOut = YieldedCommandLayout::wrapped(ResolverConstructorFormat::formatted($parsed));
         $formatted = YieldSpacing::spaced($laidOut);

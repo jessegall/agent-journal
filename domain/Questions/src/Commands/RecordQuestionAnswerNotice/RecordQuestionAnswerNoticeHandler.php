@@ -18,9 +18,7 @@ use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(QuestionAnswerNotice::class, [
-    new QuestionScope('questionId'),
-])]
+#[Scoped(QuestionAnswerNotice::class, [new QuestionScope('questionId')])]
 
 // ----------[ Class ]----------
 

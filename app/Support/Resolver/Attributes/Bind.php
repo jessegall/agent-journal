@@ -36,7 +36,11 @@ final readonly class Bind implements ScopeSource
      */
     public function orNamed(string $path): self
     {
-        return $this->path === '' ? new self($path, $this->entry) : $this;
+        if ($this->path === '') {
+            return new self($path, $this->entry);
+        }
+
+        return $this;
     }
 
     /**

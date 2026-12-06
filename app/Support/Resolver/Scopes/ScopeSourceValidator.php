@@ -93,6 +93,10 @@ final readonly class ScopeSourceValidator implements ScopeValidator
 
     private static function nameOf(DeclaredType $type): string
     {
-        return $type->isNamed() ? $type->name() : 'mixed';
+        if ($type->isNamed()) {
+            return $type->name();
+        }
+
+        return 'mixed';
     }
 }

@@ -16,9 +16,7 @@ use Illuminate\Support\Collection;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(QuestionAnswerNotice::class, [
-    new WaitingAnswerNoticeScope('recipient'),
-])]
+#[Scoped(QuestionAnswerNotice::class, [new WaitingAnswerNoticeScope('recipient')])]
 
 final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionCommandHandler
 {

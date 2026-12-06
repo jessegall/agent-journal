@@ -35,10 +35,7 @@ use Illuminate\Support\Collection;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(AgentSession::class, [
-    new AgentScope(),
-    new PredicateScope('withSessionToken'),
-])]
+#[Scoped(AgentSession::class, [new AgentScope(), new PredicateScope('withSessionToken')])]
 
 // ----------[ Class ]----------
 

@@ -21,7 +21,12 @@ use PhpOption\Option;
  */
 final readonly class ResolverContext
 {
-    private const array SUBJECTS = ['command', 'event', 'route', 'page'];
+    private const array SUBJECTS = [
+        'command',
+        'event',
+        'route',
+        'page',
+    ];
 
     /**
      * @param  array<string, object>  $entries  the entry's values by name

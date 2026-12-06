@@ -51,23 +51,18 @@ final readonly class EndAgentSessionHandler implements CommandHandler
             return;
         }
 
-        $this->exitLiveTurn($session);
+        $successor = $this->successorOptions($session);
+        $session->switch?->delete();
+        $session->liveTurn?->exit();
 
         yield new ReleaseSessionProjectsCommand($session->id);
         yield new CloseSessionStackCommand($session->id);
 
         $this->end($session);
 
-        $session->switch?->delete();
-
-        foreach ($this->successorOptions($session) as $options) {
-            yield new OpenSessionCommand($session->agent_id, $options);
+        if ($successor->isDefined()) {
+            yield new OpenSessionCommand($session->agent_id, $successor->get());
         }
-    }
-
-    private function exitLiveTurn(AgentSession $session): void
-    {
-        $session->liveTurn?->exit();
     }
 
     /**

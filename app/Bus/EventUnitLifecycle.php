@@ -270,6 +270,7 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
                 $result = $this->runWork($unit, $results, $work, $owner, null, $logical);
             } else {
                 $connection = $attempt->connection;
+
                 $result = $this->transaction->runOn(
                     $connection,
                     fn () => $this->runWork($unit, $results, $work, $owner, $attempt, null),
@@ -284,7 +285,10 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
 
         $unit->markReady();
 
-        return [$result, $unit];
+        return [
+            $result,
+            $unit,
+        ];
     }
 
     /**
@@ -303,11 +307,13 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
     ): mixed {
         try {
             $attempt?->open();
+
             $result = $this->effects->within(
                 $results->effects,
                 fn (string $step) => $this->admitEffect($step, $results, $attempt, $logical),
                 fn () => $this->finishWork($unit, $results, $work, $owner),
             );
+
             $results->effects->seal();
             $attempt?->markCommitting();
 

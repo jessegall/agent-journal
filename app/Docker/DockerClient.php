@@ -276,7 +276,11 @@ final readonly class DockerClient implements DockerApi
         $response = $this->endpoint()->get('info')->throw();
         $id = $response->json('ID');
 
-        return is_string($id) ? $id : '';
+        if (is_string($id)) {
+            return $id;
+        }
+
+        return '';
     }
 
     /**

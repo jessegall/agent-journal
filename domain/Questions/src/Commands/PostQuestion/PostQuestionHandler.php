@@ -25,10 +25,7 @@ use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(InboxMember::class, [
-    AuthenticatedActor::class,
-    new InboxScope(),
-])]
+#[Scoped(InboxMember::class, [AuthenticatedActor::class, new InboxScope()])]
 
 // ----------[ Class ]----------
 

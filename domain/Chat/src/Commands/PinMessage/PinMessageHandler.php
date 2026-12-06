@@ -17,10 +17,7 @@ use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(MessagePin::class, [
-    AuthenticatedActor::class,
-    new MessageScope(),
-])]
+#[Scoped(MessagePin::class, [AuthenticatedActor::class, new MessageScope()])]
 
 final readonly class PinMessageHandler extends ChatCommandHandler
 {
