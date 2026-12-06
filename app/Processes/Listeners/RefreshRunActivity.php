@@ -26,7 +26,7 @@ final readonly class RefreshRunActivity implements Listener
 
     public function handle(OutputChunkCommitted $committed): void
     {
-        $segment = $this->segmentRunResolver->optionalById($committed->segmentRunId)->resolve();
+        $segment = $this->segmentRunResolver->option($committed->segmentRunId)->resolve();
         $segment->forAll($this->updates->progressed(...));
     }
 }

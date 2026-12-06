@@ -119,7 +119,7 @@ final readonly class DockRequestCheck
      */
     public function lockedInbox(string|null $chat): Inbox
     {
-        return $this->inboxResolver->oneById($this->chosenInbox($chat)->id)->resolve();
+        return $this->inboxResolver->one($this->chosenInbox($chat)->id)->resolve();
     }
 
     /**

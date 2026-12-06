@@ -13,8 +13,9 @@ use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use PhpOption\Option;
@@ -23,12 +24,13 @@ use PhpOption\Option;
 final readonly class KillAgentRunHandler implements CommandHandler
 {
     /**
-     * @param  AgentRestartResolver<AgentRestart> & RecordResolver<AgentRestart>  $agentRestart
+     * @param  AgentRestartResolver<AgentRestart>  $agentRestart
      */
     public function __construct(
         private DriverService $drivers,
         #[Locked]
-        private AgentRestartResolver&RecordResolver $agentRestart,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private AgentRestartResolver $agentRestart,
         #[Resolver]
         private SessionTurnResolver $sessionTurnResolver,
         #[Resolver]
@@ -50,7 +52,7 @@ final readonly class KillAgentRunHandler implements CommandHandler
 
         $turn = $live->get();
 
-        $session = $this->agentSessionResolver->oneById($restart->session_id)->resolve();
+        $session = $this->agentSessionResolver->one($restart->session_id)->resolve();
         $this->drivers->get($session->driver_key)->endRun($turn);
         $restart->markKillRequested();
     }
@@ -62,7 +64,7 @@ final readonly class KillAgentRunHandler implements CommandHandler
      */
     private function liveTurnOf(AgentRestart $restart): Option
     {
-        $found = $this->sessionTurnResolver->optionalById((string) $restart->turn_id)->resolve();
+        $found = $this->sessionTurnResolver->option((string) $restart->turn_id)->resolve();
 
         return $found->filter(static fn (SessionTurn $turn) => $turn->status->isLive());
     }

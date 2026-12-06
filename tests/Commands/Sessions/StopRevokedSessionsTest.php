@@ -41,6 +41,6 @@ final class StopRevokedSessionsTest extends TestCase
 
         $this->journal->asOwner(new RevokeProfilesCommand([ProfileKey::fromString('agent')]));
 
-        $this->assertSame(SessionStatus::Ended, AgentSessionResolver::oneById($session->id)->resolve()->status);
+        $this->assertSame(SessionStatus::Ended, AgentSessionResolver::one($session->id)->resolve()->status);
     }
 }

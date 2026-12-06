@@ -61,7 +61,7 @@ final readonly class StoredSkillWriter
             $earlier = $found->get();
 
             if ($earlier->hasInputDigest($inputDigest)) {
-                $earlierRevision = $this->skillRevisionResolver->oneById($earlier->skill_revision_id)->resolve();
+                $earlierRevision = $this->skillRevisionResolver->one($earlier->skill_revision_id)->resolve();
 
                 return $this->resultOf($earlierRevision, $requestId);
             }
@@ -127,7 +127,7 @@ final readonly class StoredSkillWriter
     {
         $revisionResource = $revision->asResource();
 
-        $skill = $this->skillResolver->oneById($revisionResource->skillId)->resolve();
+        $skill = $this->skillResolver->one($revisionResource->skillId)->resolve();
         $skillResource = $skill->asResource();
 
         return new SkillRevisionResult(

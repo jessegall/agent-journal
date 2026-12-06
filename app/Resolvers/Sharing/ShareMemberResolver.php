@@ -5,55 +5,49 @@ declare(strict_types=1);
 namespace App\Resolvers\Sharing;
 
 use App\Records\Models\Link;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Sharing\Generated\ShareMemberResolverMakers;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareMember;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The ShareMember records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in ShareMemberResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, ShareMember>
  *
- * @implements TargetResolver<ShareMember>
- *
- * @method ShareMemberResolver oneById(string $id)
- * @method ShareMemberResolver optionalById(string $id)
- * @method ShareMemberResolver manyById(string ...$ids)
- * @method ShareMemberResolver pageById(RecordPage $page, string ...$ids)
+ * @method ShareMemberResolver one(string $id)
+ * @method ShareMemberResolver option(string $id)
+ * @method ShareMemberResolver collection(string ...$ids)
+ * @method ShareMemberResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection currentFor(Share $share)
  * @method ShareMemberResolver approvedLinkIdsFor(Share $share)
  * @method ShareMemberResolver isApprovedInLiveShare(RecordIdentity $record)
  * @method ShareMemberResolver isApprovedOverLiveLink(Share $share, RecordIdentity $source, RecordIdentity $target)
  * @method ShareMemberResolver approvedTargetsFrom(Share $share, RecordIdentity $source)
  */
-class ShareMemberResolver extends ModelResolver implements TargetResolver
+class ShareMemberResolver extends ModelResolver
 {
     /**
-     * @use ShareMemberResolverMakers<T>
+     * @return class-string<ShareMember>
      */
-    use ShareMemberResolverMakers;
+    public static function modelClass(): string
+    {
+        return ShareMember::class;
+    }
 
     /**
      * The members the share's current scope still approves.
      *
-     * @return ScopedRecordSelection<ShareMember, ShareMemberResolver<ShareMember> & RecordResolver<ShareMember>, ShareMemberResolver<Option<ShareMember>> & OptionResolver<ShareMember>, ShareMemberResolver<Collection<int, ShareMember>> & CollectionResolver<ShareMember>, ShareMemberResolver<LengthAwarePaginator<int, ShareMember>> & PaginatorResolver<ShareMember>>
+     * @return ScopedRecordSelection<ShareMember>
      */
     protected static function scopeCurrentFor(Share $share): ScopedRecordSelection
     {

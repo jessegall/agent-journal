@@ -5,49 +5,43 @@ declare(strict_types=1);
 namespace App\Resolvers\Agents;
 
 use App\Agents\Models\AgentFocus;
-use App\Resolvers\Agents\Generated\AgentFocusResolverMakers;
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The AgentFocus records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in AgentFocusResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, AgentFocus>
  *
- * @implements TargetResolver<AgentFocus>
- *
- * @method AgentFocusResolver oneById(string $id)
- * @method AgentFocusResolver optionalById(string $id)
- * @method AgentFocusResolver manyById(string ...$ids)
- * @method AgentFocusResolver pageById(RecordPage $page, string ...$ids)
+ * @method AgentFocusResolver one(string $id)
+ * @method AgentFocusResolver option(string $id)
+ * @method AgentFocusResolver collection(string ...$ids)
+ * @method AgentFocusResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forAgent(string $agentId)
  * @method ScopedRecordSelection onRecords(list $records)
  */
-class AgentFocusResolver extends ModelResolver implements TargetResolver
+class AgentFocusResolver extends ModelResolver
 {
     /**
-     * @use AgentFocusResolverMakers<T>
+     * @return class-string<AgentFocus>
      */
-    use AgentFocusResolverMakers;
+    public static function modelClass(): string
+    {
+        return AgentFocus::class;
+    }
 
     /**
      * The agent's focus, locked; none before its first.
      *
-     * @return ScopedRecordSelection<AgentFocus, AgentFocusResolver<AgentFocus> & RecordResolver<AgentFocus>, AgentFocusResolver<Option<AgentFocus>> & OptionResolver<AgentFocus>, AgentFocusResolver<Collection<int, AgentFocus>> & CollectionResolver<AgentFocus>, AgentFocusResolver<LengthAwarePaginator<int, AgentFocus>> & PaginatorResolver<AgentFocus>>
+     * @return ScopedRecordSelection<AgentFocus>
      */
     protected static function scopeForAgent(string $agentId): ScopedRecordSelection
     {
@@ -58,7 +52,7 @@ class AgentFocusResolver extends ModelResolver implements TargetResolver
      * The focuses on these records, one at most for each.
      *
      * @param  list<RecordIdentity>  $records
-     * @return ScopedRecordSelection<AgentFocus, AgentFocusResolver<AgentFocus> & RecordResolver<AgentFocus>, AgentFocusResolver<Option<AgentFocus>> & OptionResolver<AgentFocus>, AgentFocusResolver<Collection<int, AgentFocus>> & CollectionResolver<AgentFocus>, AgentFocusResolver<LengthAwarePaginator<int, AgentFocus>> & PaginatorResolver<AgentFocus>>
+     * @return ScopedRecordSelection<AgentFocus>
      */
     protected static function scopeOnRecords(array $records): ScopedRecordSelection
     {

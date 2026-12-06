@@ -5,49 +5,43 @@ declare(strict_types=1);
 namespace App\Resolvers\Shell;
 
 use App\Projects\Models\Project;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Shell\Generated\ShellCommandClassificationResolverMakers;
 use App\Shell\Models\ShellCommandClassification;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The ShellCommandClassification records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in ShellCommandClassificationResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, ShellCommandClassification>
  *
- * @implements TargetResolver<ShellCommandClassification>
- *
- * @method ShellCommandClassificationResolver oneById(string $id)
- * @method ShellCommandClassificationResolver optionalById(string $id)
- * @method ShellCommandClassificationResolver manyById(string ...$ids)
- * @method ShellCommandClassificationResolver pageById(RecordPage $page, string ...$ids)
+ * @method ShellCommandClassificationResolver one(string $id)
+ * @method ShellCommandClassificationResolver option(string $id)
+ * @method ShellCommandClassificationResolver collection(string ...$ids)
+ * @method ShellCommandClassificationResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forProgram(string $program)
  * @method ShellCommandClassificationResolver classifiedAmong(list $programs)
  */
-class ShellCommandClassificationResolver extends ModelResolver implements TargetResolver
+class ShellCommandClassificationResolver extends ModelResolver
 {
     /**
-     * @use ShellCommandClassificationResolverMakers<T>
+     * @return class-string<ShellCommandClassification>
      */
-    use ShellCommandClassificationResolverMakers;
+    public static function modelClass(): string
+    {
+        return ShellCommandClassification::class;
+    }
 
     /**
      * The current project's classification of the program, or none.
      *
-     * @return ScopedRecordSelection<ShellCommandClassification, ShellCommandClassificationResolver<ShellCommandClassification> & RecordResolver<ShellCommandClassification>, ShellCommandClassificationResolver<Option<ShellCommandClassification>> & OptionResolver<ShellCommandClassification>, ShellCommandClassificationResolver<Collection<int, ShellCommandClassification>> & CollectionResolver<ShellCommandClassification>, ShellCommandClassificationResolver<LengthAwarePaginator<int, ShellCommandClassification>> & PaginatorResolver<ShellCommandClassification>>
+     * @return ScopedRecordSelection<ShellCommandClassification>
      */
     protected static function scopeForProgram(string $program): ScopedRecordSelection
     {

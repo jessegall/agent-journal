@@ -4,49 +4,43 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Resolvers;
 
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Integrations\Models\GithubHandover;
-use Domain\Integrations\Resolvers\Generated\GithubHandoverResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The GithubHandover records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in GithubHandoverResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, GithubHandover>
  *
- * @implements TargetResolver<GithubHandover>
- *
- * @method GithubHandoverResolver oneById(string $id)
- * @method GithubHandoverResolver optionalById(string $id)
- * @method GithubHandoverResolver manyById(string ...$ids)
- * @method GithubHandoverResolver pageById(RecordPage $page, string ...$ids)
+ * @method GithubHandoverResolver one(string $id)
+ * @method GithubHandoverResolver option(string $id)
+ * @method GithubHandoverResolver collection(string ...$ids)
+ * @method GithubHandoverResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection waitingOn(string $codeDigest)
  * @method GithubHandoverResolver isWaitingFor(string $codeDigest)
  */
-class GithubHandoverResolver extends ModelResolver implements TargetResolver
+class GithubHandoverResolver extends ModelResolver
 {
     /**
-     * @use GithubHandoverResolverMakers<T>
+     * @return class-string<GithubHandover>
      */
-    use GithubHandoverResolverMakers;
+    public static function modelClass(): string
+    {
+        return GithubHandover::class;
+    }
 
     /**
      * The live handover waiting on the code of this digest; none when no handover waits on it.
      *
-     * @return ScopedRecordSelection<GithubHandover, GithubHandoverResolver<GithubHandover> & RecordResolver<GithubHandover>, GithubHandoverResolver<Option<GithubHandover>> & OptionResolver<GithubHandover>, GithubHandoverResolver<Collection<int, GithubHandover>> & CollectionResolver<GithubHandover>, GithubHandoverResolver<LengthAwarePaginator<int, GithubHandover>> & PaginatorResolver<GithubHandover>>
+     * @return ScopedRecordSelection<GithubHandover>
      */
     protected static function scopeWaitingOn(string $codeDigest): ScopedRecordSelection
     {

@@ -64,7 +64,7 @@ final readonly class DockedRestart implements Dockable
         }
 
         $resource = $this->restart->asResource();
-        $sessionRecord = AgentSessionResolver::oneById($resource->sessionId)->resolve();
+        $sessionRecord = AgentSessionResolver::one($resource->sessionId)->resolve();
         $session = $sessionRecord->asResource();
         $values = [];
 

@@ -44,12 +44,12 @@ final readonly class InboxMembershipService
     public function open(InboxMemberGroup $members, string|null $title): Inbox
     {
         $key = $members->key();
-        $found = InboxMemberSetResolver::locking()->optionalById($key)->resolve();
+        $found = InboxMemberSetResolver::locking()->option($key)->resolve();
 
         if ($found->isDefined()) {
             $address = $found->get();
 
-            return $this->inboxResolver->oneById($address->inbox_id)->resolve();
+            return $this->inboxResolver->one($address->inbox_id)->resolve();
         }
 
         $existing = $this->inboxes->oldestWithExactly($members);
@@ -71,7 +71,7 @@ final readonly class InboxMembershipService
      */
     public function changeMembers(string $inboxId, Closure $change): void
     {
-        $inbox = $this->inboxResolver->oneById($inboxId)->resolve();
+        $inbox = $this->inboxResolver->one($inboxId)->resolve();
         $address = $this->inboxMemberSetResolver->forInbox($inbox->id)->optional()->resolve();
         $address->forAll(static fn (InboxMemberSet $set) => $set->detach());
 

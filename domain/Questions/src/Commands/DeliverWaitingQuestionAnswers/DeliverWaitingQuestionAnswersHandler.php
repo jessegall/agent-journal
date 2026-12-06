@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Domain\Questions\Commands\DeliverWaitingQuestionAnswers;
 
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Models\QuestionAnswerNotice;
@@ -19,12 +20,13 @@ use Illuminate\Support\Collection;
 final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionCommandHandler
 {
     /**
-     * @param  QuestionAnswerNoticeResolver<Collection<int, QuestionAnswerNotice>> & CollectionResolver<QuestionAnswerNotice>  $waitingNotices
+     * @param  QuestionAnswerNoticeResolver<Collection<int, QuestionAnswerNotice>>  $waitingNotices
      */
     public function __construct(
         private AnswerNoticeSender $notices,
         #[Locked]
-        private QuestionAnswerNoticeResolver&CollectionResolver $waitingNotices,
+        #[ResolvesAs(ModelResolver::COLLECTION)]
+        private QuestionAnswerNoticeResolver $waitingNotices,
     ) {}
 
     public function handle(DeliverWaitingQuestionAnswersCommand $command): int

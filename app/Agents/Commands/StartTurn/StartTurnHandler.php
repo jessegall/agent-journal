@@ -41,7 +41,7 @@ final readonly class StartTurnHandler implements CommandHandler
     public function handle(StartTurnCommand $command): TurnAdmission
     {
         $request = $command->request;
-        $session = $this->agentSessionResolver->oneById($request->sessionId)->resolve();
+        $session = $this->agentSessionResolver->one($request->sessionId)->resolve();
 
         if ($session->isDeparting() && $this->scriptEditorBindingResolver->currentForAgent($session->agent_id)->optional()->resolve()->isDefined()) {
             return TurnAdmission::Busy;
@@ -56,7 +56,7 @@ final readonly class StartTurnHandler implements CommandHandler
 
     private function reserveTurn(TurnRequest $request, AgentSession $session): TurnAdmission
     {
-        $earlier = $this->sessionTurnResolver->optionalById($request->id)->resolve();
+        $earlier = $this->sessionTurnResolver->option($request->id)->resolve();
         $turn = $earlier->getOrCall(fn () => $this->newTurn($request));
 
         if ($turn === null) {

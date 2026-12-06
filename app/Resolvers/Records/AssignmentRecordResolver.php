@@ -6,38 +6,29 @@ namespace App\Resolvers\Records;
 
 use App\Records\Models\AssignmentRecord;
 use App\Records\Support\Eloquent\SignedInScope;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Records\Generated\AssignmentRecordResolverMakers;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The AssignmentRecord records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in AssignmentRecordResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, AssignmentRecord>
  *
- * @implements TargetResolver<AssignmentRecord>
- *
- * @method AssignmentRecordResolver oneById(string $id)
- * @method AssignmentRecordResolver optionalById(string $id)
- * @method AssignmentRecordResolver manyById(string ...$ids)
- * @method AssignmentRecordResolver pageById(RecordPage $page, string ...$ids)
+ * @method AssignmentRecordResolver one(string $id)
+ * @method AssignmentRecordResolver option(string $id)
+ * @method AssignmentRecordResolver collection(string ...$ids)
+ * @method AssignmentRecordResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forRecords(string $type, list $ids)
  * @method AssignmentRecordResolver holdersFor(list $ids)
  * @method AssignmentRecordResolver assignmentsFor(list $ids)
@@ -46,18 +37,21 @@ use PhpOption\Option;
  * @method AssignmentRecordResolver heldOrSharedRecordIds(AssigneeIdentity $holder, array $shared, string $type, string|null $after, int $limit)
  * @method ScopedRecordSelection heldForRetirement(AssigneeIdentity $holder)
  */
-class AssignmentRecordResolver extends ModelResolver implements TargetResolver
+class AssignmentRecordResolver extends ModelResolver
 {
     /**
-     * @use AssignmentRecordResolverMakers<T>
+     * @return class-string<AssignmentRecord>
      */
-    use AssignmentRecordResolverMakers;
+    public static function modelClass(): string
+    {
+        return AssignmentRecord::class;
+    }
 
     /**
      * The current assignments of these records of one type, read by a trusted provider path.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<AssignmentRecord, AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>, AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>, AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>, AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>>
+     * @return ScopedRecordSelection<AssignmentRecord>
      */
     protected static function scopeForRecords(string $type, array $ids): ScopedRecordSelection
     {
@@ -121,7 +115,7 @@ class AssignmentRecordResolver extends ModelResolver implements TargetResolver
     /**
      * The record's assignment.
      *
-     * @return ScopedRecordSelection<AssignmentRecord, AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>, AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>, AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>, AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>>
+     * @return ScopedRecordSelection<AssignmentRecord>
      */
     protected static function scopeForRecord(RecordIdentity $record): ScopedRecordSelection
     {
@@ -132,7 +126,7 @@ class AssignmentRecordResolver extends ModelResolver implements TargetResolver
      * The assignments of any of these records, oldest first, at most this many.
      *
      * @param  array<string, list<string>>  $idsByType
-     * @return ScopedRecordSelection<AssignmentRecord, AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>, AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>, AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>, AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>>
+     * @return ScopedRecordSelection<AssignmentRecord>
      */
     protected static function scopeForAnyRecordsOldest(array $idsByType, int $limit): ScopedRecordSelection
     {
@@ -195,7 +189,7 @@ class AssignmentRecordResolver extends ModelResolver implements TargetResolver
     /**
      * Every assignment the holder holds, oldest first, for its retirement.
      *
-     * @return ScopedRecordSelection<AssignmentRecord, AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>, AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>, AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>, AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>>
+     * @return ScopedRecordSelection<AssignmentRecord>
      */
     protected static function scopeHeldForRetirement(AssigneeIdentity $holder): ScopedRecordSelection
     {

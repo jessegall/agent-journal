@@ -4,21 +4,15 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver\Attributes;
 
-use App\Resolvers\Contracts\TargetResolver;
-use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\Contracts\RecordScope;
 use App\Support\Resolver\Contracts\Resolver as ResolverContract;
+use App\Support\Resolver\Delegates\ModelResolverDelegate;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ReadRestriction;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ResolverFactory;
 use Attribute;
 use Illuminate\Container\Container;
@@ -27,9 +21,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 
 /**
- * Gives a constructor parameter its resolver. A parameter typed as a target and a shape, such as
- * UserResolver&OptionResolver, gets the target's method for that shape, reading the route value of the parameter's name
- * (or of `route`) or a scope (`scope`); one typed as a resolver class, such as AuthenticatedUserResolver, is made.
+ * Gives a constructor parameter its resolver. A model resolver marked #[ResolvesAs], such as UserResolver, reads
+ * through that delegate the route value of the parameter's name (or of `route`) or a scope (`scope`); one typed as a
+ * resolver class, such as AuthenticatedUserResolver, is made.
  *
  * @template T
  *
@@ -38,16 +32,6 @@ use Illuminate\Http\Request;
 #[Attribute(Attribute::TARGET_PARAMETER | Attribute::TARGET_PROPERTY)]
 class Resolver extends AbstractResolver implements ContextualAttribute
 {
-    /**
-     * For each shape, the target's method that reads one record id.
-     */
-    private const array METHODS_BY_ID = [
-        RecordResolver::class => 'oneById',
-        OptionResolver::class => 'optionalById',
-        CollectionResolver::class => 'manyById',
-        PaginatorResolver::class => 'pageById',
-    ];
-
     private Container $container;
 
     private Request $request;
@@ -95,16 +79,21 @@ class Resolver extends AbstractResolver implements ContextualAttribute
      */
     private function resolverForParameter(): ResolverContract
     {
-        $untyped = ResolverInjectionRefused::notTargetAndShape($this->parameter->name());
+        $untyped = ResolverInjectionRefused::withoutResolvesAs($this->parameter->name());
         $type = $this->parameter->type()->getOrThrow($untyped);
 
         if ($type->namesClass() && ResolverFactory::isTargetResolver($type->name())) {
             /**
-             * @var class-string<ModelResolver<mixed>> $target isTargetResolver has just checked it
+             * @var class-string<ModelResolver<mixed, Model>> $target isTargetResolver has just checked it
              */
             $target = $type->name();
+            $resolved = $this->parameter->attributes(ResolvesAs::class)->first();
 
-            return $target::injected(ReadRestriction::unlocked());
+            if ($resolved->isEmpty()) {
+                return $target::injected(ReadRestriction::unlocked());
+            }
+
+            return $target::delegateTo($this->delegateOf($resolved->get()->delegate));
         }
 
         if ($type->namesClass() && Reflector::extendsType($type->name(), ResolverContract::class)) {
@@ -116,46 +105,29 @@ class Resolver extends AbstractResolver implements ContextualAttribute
             return ResolverFactory::make($resolverClass);
         }
 
-        return $this->madeByTarget($type);
+        throw $untyped;
     }
 
     /**
-     * @return ResolverContract<mixed>
+     * The delegate selecting the records of the attribute's scope, or else the record of the route's id.
+     *
+     * @param  class-string<ModelResolverDelegate<mixed>>  $delegate
+     * @return ModelResolverDelegate<mixed>
      */
-    private function madeByTarget(DeclaredType $type): ResolverContract
+    private function delegateOf(string $delegate): ModelResolverDelegate
     {
-        $unshaped = ResolverInjectionRefused::notTargetAndShape($this->parameter->name());
-        $target = ResolverFactory::targetOf($type)->getOrThrow($unshaped);
-        $shape = ResolverFactory::shapeOf($type)->getOrThrow($unshaped);
-
-        if ($this->scope !== null) {
-            return $this->inScope($target, $shape, $this->scope);
+        if ($this->scope === null) {
+            return $delegate::byId($this->routeId());
         }
 
-        return $this->byRouteId($target, $shape);
-    }
-
-    /**
-     * @param  class-string<TargetResolver<Model>>  $target
-     * @param  class-string<RecordScope<*>>  $class
-     * @return ResolverContract<mixed>
-     */
-    private function inScope(string $target, string $shape, string $class): ResolverContract
-    {
         if ($this->route !== null) {
             throw ResolverInjectionRefused::conflictingInputs($this->parameter->name());
         }
 
-        $scope = $this->container->make($class);
-
-        return $this->madeByTargetMethod($target, $shape, ResolverFactory::METHODS_IN_SCOPE, $scope);
+        return $delegate::inScope($this->container->make($this->scope));
     }
 
-    /**
-     * @param  class-string<TargetResolver<Model>>  $target
-     * @return ResolverContract<mixed>
-     */
-    private function byRouteId(string $target, string $shape): ResolverContract
+    private function routeId(): string
     {
         $key = $this->route ?? $this->parameter->name();
         $id = $this->request->route($key);
@@ -164,31 +136,6 @@ class Resolver extends AbstractResolver implements ContextualAttribute
             throw ResolverInjectionRefused::routeValueMissing($key);
         }
 
-        return $this->madeByTargetMethod($target, $shape, self::METHODS_BY_ID, $id);
-    }
-
-    /**
-     * The resolver the target's method for the shape makes from the input; a page method is given the requested page
-     * first.
-     *
-     * @param  class-string<TargetResolver<Model>>  $target
-     * @param  array<string, string>  $methods
-     * @return ResolverContract<mixed>
-     */
-    private function madeByTargetMethod(string $target, string $shape, array $methods, mixed $input): ResolverContract
-    {
-        $method = $methods[$shape];
-
-        $arguments = $shape === PaginatorResolver::class ? [
-            $this->requestedPage(),
-            $input,
-        ] : [$input];
-
-        return $target::$method(...$arguments);
-    }
-
-    private function requestedPage(): RecordPage
-    {
-        return RecordPage::fromRequest($this->request);
+        return $id;
     }
 }

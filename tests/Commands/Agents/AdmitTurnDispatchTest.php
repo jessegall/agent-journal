@@ -38,7 +38,7 @@ final class AdmitTurnDispatchTest extends TestCase
 
         $waiting = TurnDispatch::query()->findOrFail($second->id);
         $this->assertSame([true, false], [$isFirstAdmitted, $isSecondAdmitted]);
-        $this->assertSame(SessionTurnStatus::Reserved, SessionTurnResolver::optionalById($first->id)->resolve()->getOrElse(null)?->status);
+        $this->assertSame(SessionTurnStatus::Reserved, SessionTurnResolver::option($first->id)->resolve()->getOrElse(null)?->status);
         $this->assertSame([null, true], [$waiting->claim, $waiting->due_at?->isFuture()]);
     }
 
@@ -50,7 +50,7 @@ final class AdmitTurnDispatchTest extends TestCase
         $isAdmitted = $this->admit(new TurnDispatchClaim($request->id, '00000000-0000-4000-8000-000000000000'));
 
         $this->assertFalse($isAdmitted);
-        $this->assertNull(SessionTurnResolver::optionalById($request->id)->resolve()->getOrElse(null));
+        $this->assertNull(SessionTurnResolver::option($request->id)->resolve()->getOrElse(null));
     }
 
     private function sessionOfMain(): AgentSession

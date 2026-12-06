@@ -4,36 +4,35 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use Domain\Documents\Models\DocumentRevision;
-use Domain\Documents\Resolvers\Generated\DocumentRevisionResolverMakers;
 
 /**
  * The DocumentRevision records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in DocumentRevisionResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, DocumentRevision>
  *
- * @implements TargetResolver<DocumentRevision>
- *
- * @method DocumentRevisionResolver oneById(string $id)
- * @method DocumentRevisionResolver optionalById(string $id)
- * @method DocumentRevisionResolver manyById(string ...$ids)
- * @method DocumentRevisionResolver pageById(RecordPage $page, string ...$ids)
+ * @method DocumentRevisionResolver one(string $id)
+ * @method DocumentRevisionResolver option(string $id)
+ * @method DocumentRevisionResolver collection(string ...$ids)
+ * @method DocumentRevisionResolver paginator(RecordPage $page, string ...$ids)
  * @method DocumentRevisionResolver bodyBytesFor(string $id)
  * @method DocumentRevisionResolver bodyFor(string $id)
  */
-class DocumentRevisionResolver extends ModelResolver implements TargetResolver
+class DocumentRevisionResolver extends ModelResolver
 {
     /**
-     * @use DocumentRevisionResolverMakers<T>
+     * @return class-string<DocumentRevision>
      */
-    use DocumentRevisionResolverMakers;
+    public static function modelClass(): string
+    {
+        return DocumentRevision::class;
+    }
 
     /**
      * The revision body's stored length in bytes, without loading the body.

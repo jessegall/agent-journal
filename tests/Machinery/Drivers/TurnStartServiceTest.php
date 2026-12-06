@@ -31,7 +31,7 @@ final class TurnStartServiceTest extends TestCase
         $this->start($request);
         $this->start($request);
 
-        $turn = SessionTurnResolver::oneById($request->id)->resolve();
+        $turn = SessionTurnResolver::one($request->id)->resolve();
         $this->assertSame(SessionTurnStatus::Running, $turn->status);
         $this->assertSame(AgentContainerRecording::CONTAINER, $turn->container_id);
         $this->assertSame(1, $recording->creates);
@@ -48,7 +48,7 @@ final class TurnStartServiceTest extends TestCase
 
         $this->start($request);
 
-        $turn = SessionTurnResolver::oneById($request->id)->resolve();
+        $turn = SessionTurnResolver::one($request->id)->resolve();
         $this->assertSame(SessionTurnStatus::Failed, $turn->status);
         $this->assertSame(1, $recording->creates);
         $this->assertSame(0, $recording->starts);
@@ -72,7 +72,7 @@ final class TurnStartServiceTest extends TestCase
 
     private function assertClaimed(TurnRequest $request): void
     {
-        $turn = SessionTurnResolver::oneById($request->id)->resolve();
+        $turn = SessionTurnResolver::one($request->id)->resolve();
         $this->assertSame(SessionTurnStatus::Reserved, $turn->status);
         $this->assertSame(AgentContainerRecording::CONTAINER, $turn->container_id);
         $this->assertNotNull($turn->start_claimed_at);

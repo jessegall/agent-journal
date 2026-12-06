@@ -4,53 +4,47 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Resolvers;
 
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Tasks\Exceptions\TaskRunMissing;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
-use Domain\Tasks\Resolvers\Generated\TaskRunResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\None;
 use PhpOption\Option;
 
 /**
  * The TaskRun records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in TaskRunResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, TaskRun>
  *
- * @implements TargetResolver<TaskRun>
- *
- * @method TaskRunResolver oneById(string $id)
- * @method TaskRunResolver optionalById(string $id)
- * @method TaskRunResolver manyById(string ...$ids)
- * @method TaskRunResolver pageById(RecordPage $page, string ...$ids)
+ * @method TaskRunResolver one(string $id)
+ * @method TaskRunResolver option(string $id)
+ * @method TaskRunResolver collection(string ...$ids)
+ * @method TaskRunResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection numberedFor(Task $task, int $number)
  * @method TaskRunResolver forPairs(list $pairs)
  * @method TaskRunResolver currentFor(Task $task)
  */
-class TaskRunResolver extends ModelResolver implements TargetResolver
+class TaskRunResolver extends ModelResolver
 {
     /**
-     * @use TaskRunResolverMakers<T>
+     * @return class-string<TaskRun>
      */
-    use TaskRunResolverMakers;
+    public static function modelClass(): string
+    {
+        return TaskRun::class;
+    }
 
     /**
      * The task's run of that number, which must exist.
      *
-     * @return ScopedRecordSelection<TaskRun, TaskRunResolver<TaskRun> & RecordResolver<TaskRun>, TaskRunResolver<Option<TaskRun>> & OptionResolver<TaskRun>, TaskRunResolver<Collection<int, TaskRun>> & CollectionResolver<TaskRun>, TaskRunResolver<LengthAwarePaginator<int, TaskRun>> & PaginatorResolver<TaskRun>>
+     * @return ScopedRecordSelection<TaskRun>
      */
     protected static function scopeNumberedFor(Task $task, int $number): ScopedRecordSelection
     {

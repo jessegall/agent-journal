@@ -4,36 +4,27 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sharing;
 
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Sharing\Generated\ShareGatewayConfigurationResolverMakers;
 use App\Sharing\Exceptions\ShareGatewayUnavailable;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The ShareGatewayConfiguration records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in ShareGatewayConfigurationResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, ShareGatewayConfiguration>
  *
- * @implements TargetResolver<ShareGatewayConfiguration>
- *
- * @method ShareGatewayConfigurationResolver oneById(string $id)
- * @method ShareGatewayConfigurationResolver optionalById(string $id)
- * @method ShareGatewayConfigurationResolver manyById(string ...$ids)
- * @method ShareGatewayConfigurationResolver pageById(RecordPage $page, string ...$ids)
+ * @method ShareGatewayConfigurationResolver one(string $id)
+ * @method ShareGatewayConfigurationResolver option(string $id)
+ * @method ShareGatewayConfigurationResolver collection(string ...$ids)
+ * @method ShareGatewayConfigurationResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection enabledWithId(string $configurationId)
  * @method ScopedRecordSelection defaultsOtherThan(string $configurationId)
  * @method ScopedRecordSelection allById(list $ids)
@@ -43,17 +34,20 @@ use PhpOption\Option;
  * @method ShareGatewayConfigurationResolver nextVersionFor(string $gatewayKey)
  * @method ShareGatewayConfigurationResolver gatewayKeyFor(string $configurationId)
  */
-class ShareGatewayConfigurationResolver extends ModelResolver implements TargetResolver
+class ShareGatewayConfigurationResolver extends ModelResolver
 {
     /**
-     * @use ShareGatewayConfigurationResolverMakers<T>
+     * @return class-string<ShareGatewayConfiguration>
      */
-    use ShareGatewayConfigurationResolverMakers;
+    public static function modelClass(): string
+    {
+        return ShareGatewayConfiguration::class;
+    }
 
     /**
      * The enabled configuration of this id.
      *
-     * @return ScopedRecordSelection<ShareGatewayConfiguration, ShareGatewayConfigurationResolver<ShareGatewayConfiguration> & RecordResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>> & OptionResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>> & CollectionResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<LengthAwarePaginator<int, ShareGatewayConfiguration>> & PaginatorResolver<ShareGatewayConfiguration>>
+     * @return ScopedRecordSelection<ShareGatewayConfiguration>
      */
     protected static function scopeEnabledWithId(string $configurationId): ScopedRecordSelection
     {
@@ -66,7 +60,7 @@ class ShareGatewayConfigurationResolver extends ModelResolver implements TargetR
     /**
      * The configurations marked default other than the one given, locked for a change.
      *
-     * @return ScopedRecordSelection<ShareGatewayConfiguration, ShareGatewayConfigurationResolver<ShareGatewayConfiguration> & RecordResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>> & OptionResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>> & CollectionResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<LengthAwarePaginator<int, ShareGatewayConfiguration>> & PaginatorResolver<ShareGatewayConfiguration>>
+     * @return ScopedRecordSelection<ShareGatewayConfiguration>
      */
     protected static function scopeDefaultsOtherThan(string $configurationId): ScopedRecordSelection
     {
@@ -77,7 +71,7 @@ class ShareGatewayConfigurationResolver extends ModelResolver implements TargetR
      * The configurations of these ids, locked together in id order, so two runs take their locks in the same order.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<ShareGatewayConfiguration, ShareGatewayConfigurationResolver<ShareGatewayConfiguration> & RecordResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>> & OptionResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>> & CollectionResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<LengthAwarePaginator<int, ShareGatewayConfiguration>> & PaginatorResolver<ShareGatewayConfiguration>>
+     * @return ScopedRecordSelection<ShareGatewayConfiguration>
      */
     protected static function scopeAllById(array $ids): ScopedRecordSelection
     {
@@ -89,7 +83,7 @@ class ShareGatewayConfigurationResolver extends ModelResolver implements TargetR
     /**
      * The enabled configuration the owner made the default.
      *
-     * @return ScopedRecordSelection<ShareGatewayConfiguration, ShareGatewayConfigurationResolver<ShareGatewayConfiguration> & RecordResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>> & OptionResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>> & CollectionResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<LengthAwarePaginator<int, ShareGatewayConfiguration>> & PaginatorResolver<ShareGatewayConfiguration>>
+     * @return ScopedRecordSelection<ShareGatewayConfiguration>
      */
     protected static function scopeUsableDefault(): ScopedRecordSelection
     {

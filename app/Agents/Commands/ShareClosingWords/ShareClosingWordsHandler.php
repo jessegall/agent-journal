@@ -18,8 +18,9 @@ use App\Resolvers\Messages\MessageResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use App\Support\Time\Contracts\ServerClock;
@@ -31,7 +32,7 @@ use Illuminate\Contracts\Bus\Dispatcher;
 final readonly class ShareClosingWordsHandler implements CommandHandler
 {
     /**
-     * @param  AgentResolver<Agent> & RecordResolver<Agent>  $agent
+     * @param  AgentResolver<Agent>  $agent
      */
     public function __construct(
         private ServerClock $clock,
@@ -40,7 +41,8 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
         private ScriptEditorBindingResolver $scriptEditorBindingResolver,
         #[Resolver]
         private MessageResolver $messageResolver,
-        private AgentResolver&RecordResolver $agent,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private AgentResolver $agent,
         #[Resolver]
         private InboxResolver $inboxResolver,
     ) {}

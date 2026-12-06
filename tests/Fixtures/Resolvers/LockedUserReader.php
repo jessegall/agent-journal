@@ -17,7 +17,7 @@ final readonly class LockedUserReader
 
     public function userWithId(string $id): User
     {
-        return $this->userResolver->oneById($id)->resolve();
+        return $this->userResolver->one($id)->resolve();
     }
 
     public function userWithEmail(string $email): User

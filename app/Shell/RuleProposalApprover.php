@@ -152,7 +152,7 @@ final readonly class RuleProposalApprover
             return true;
         }
 
-        $proven = $this->ruleProposalRevisionResolver->oneById($proof->rule_proposal_revision_id)->resolve();
+        $proven = $this->ruleProposalRevisionResolver->one($proof->rule_proposal_revision_id)->resolve();
 
         return $proven->payload->digest() === $declaration->payload->digest();
     }

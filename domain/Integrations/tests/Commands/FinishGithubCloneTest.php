@@ -32,6 +32,6 @@ final class FinishGithubCloneTest extends TestCase
         $this->assertSame([GithubImportStatus::Cloned, null], [$import->refresh()->status, $import->credential_digest]);
         $folder = ProjectFolderResolver::forExport('clone-shop')->optional()->resolve()->getOrElse(null);
         $this->assertNotNull($folder);
-        $this->assertSame('shop', ProjectResolver::oneById($folder->project_id)->resolve()->label);
+        $this->assertSame('shop', ProjectResolver::one($folder->project_id)->resolve()->label);
     }
 }

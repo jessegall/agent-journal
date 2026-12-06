@@ -8,8 +8,9 @@ use App\Accounts\AccountSignInService;
 use App\Accounts\Models\Account;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Accounts\AccountResolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
@@ -17,11 +18,12 @@ use App\Support\Resolver\Scopes\IdScope;
 final readonly class SignInAgainHandler implements CommandHandler
 {
     /**
-     * @param  AccountResolver<Account> & RecordResolver<Account>  $account
+     * @param  AccountResolver<Account>  $account
      */
     public function __construct(
         private AccountSignInService $signIns,
-        private AccountResolver&RecordResolver $account,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private AccountResolver $account,
     ) {}
 
     public function handle(SignInAgainCommand $command): string

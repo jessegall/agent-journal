@@ -6,35 +6,26 @@ namespace App\Resolvers\Processes;
 
 use App\Actors\ActorReference;
 use App\Processes\Models\ProcessRun;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Processes\Generated\ProcessRunResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The ProcessRun records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in ProcessRunResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, ProcessRun>
  *
- * @implements TargetResolver<ProcessRun>
- *
- * @method ProcessRunResolver oneById(string $id)
- * @method ProcessRunResolver optionalById(string $id)
- * @method ProcessRunResolver manyById(string ...$ids)
- * @method ProcessRunResolver pageById(RecordPage $page, string ...$ids)
+ * @method ProcessRunResolver one(string $id)
+ * @method ProcessRunResolver option(string $id)
+ * @method ProcessRunResolver collection(string ...$ids)
+ * @method ProcessRunResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forAnyoneWithId(string $runId)
  * @method ScopedRecordSelection newestForActor(string $actorId, int $limit)
  * @method ProcessRunResolver lockedForAnyActor(string $id)
@@ -51,17 +42,20 @@ use PhpOption\Option;
  * @method ScopedRecordSelection forAnyoneAmong(list $ids, int $limit)
  * @method ScopedRecordSelection withAllSegmentsById(list $ids)
  */
-class ProcessRunResolver extends ModelResolver implements TargetResolver
+class ProcessRunResolver extends ModelResolver
 {
     /**
-     * @use ProcessRunResolverMakers<T>
+     * @return class-string<ProcessRun>
      */
-    use ProcessRunResolverMakers;
+    public static function modelClass(): string
+    {
+        return ProcessRun::class;
+    }
 
     /**
      * The run of this id locked for a change, whoever started it; the system stops and moves any actor's runs.
      *
-     * @return ScopedRecordSelection<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>>
+     * @return ScopedRecordSelection<ProcessRun>
      */
     protected static function scopeForAnyoneWithId(string $runId): ScopedRecordSelection
     {
@@ -74,7 +68,7 @@ class ProcessRunResolver extends ModelResolver implements TargetResolver
     /**
      * The actor's newest runs, with their segments, newest first.
      *
-     * @return ScopedRecordSelection<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>>
+     * @return ScopedRecordSelection<ProcessRun>
      */
     protected static function scopeNewestForActor(string $actorId, int $limit): ScopedRecordSelection
     {
@@ -107,7 +101,7 @@ class ProcessRunResolver extends ModelResolver implements TargetResolver
     /**
      * The project's unfinished runs, whoever started them, at most the limit.
      *
-     * @return ScopedRecordSelection<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>>
+     * @return ScopedRecordSelection<ProcessRun>
      */
     protected static function scopeUnfinishedInProject(string $projectId, int $limit): ScopedRecordSelection
     {
@@ -121,7 +115,7 @@ class ProcessRunResolver extends ModelResolver implements TargetResolver
     /**
      * The runs of any actor that sent nothing since the moment, at most the limit.
      *
-     * @return ScopedRecordSelection<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>>
+     * @return ScopedRecordSelection<ProcessRun>
      */
     protected static function scopeSilentSince(CarbonImmutable $moment, int $limit): ScopedRecordSelection
     {
@@ -134,7 +128,7 @@ class ProcessRunResolver extends ModelResolver implements TargetResolver
     /**
      * The run, of any actor, when it still sent nothing since the moment.
      *
-     * @return ScopedRecordSelection<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>>
+     * @return ScopedRecordSelection<ProcessRun>
      */
     protected static function scopeSilentSinceWithId(CarbonImmutable $moment, string $runId): ScopedRecordSelection
     {
@@ -148,7 +142,7 @@ class ProcessRunResolver extends ModelResolver implements TargetResolver
      * The actor's own runs among these, at most the limit.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>>
+     * @return ScopedRecordSelection<ProcessRun>
      */
     protected static function scopeOwnedAmong(ActorReference $actor, array $ids, int $limit): ScopedRecordSelection
     {
@@ -161,7 +155,7 @@ class ProcessRunResolver extends ModelResolver implements TargetResolver
     /**
      * The actor's run admitted under this request key.
      *
-     * @return ScopedRecordSelection<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>>
+     * @return ScopedRecordSelection<ProcessRun>
      */
     protected static function scopeForAdmission(ActorReference $actor, string $requestKey): ScopedRecordSelection
     {
@@ -172,7 +166,7 @@ class ProcessRunResolver extends ModelResolver implements TargetResolver
      * These runs of any actor, with all their segments.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>>
+     * @return ScopedRecordSelection<ProcessRun>
      */
     protected static function scopeWithAllSegmentsAmong(array $ids): ScopedRecordSelection
     {
@@ -209,7 +203,7 @@ class ProcessRunResolver extends ModelResolver implements TargetResolver
     /**
      * The actor's own run with this id.
      *
-     * @return ScopedRecordSelection<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>>
+     * @return ScopedRecordSelection<ProcessRun>
      */
     protected static function scopeOwnedWithId(ActorReference $actor, string $id): ScopedRecordSelection
     {
@@ -219,7 +213,7 @@ class ProcessRunResolver extends ModelResolver implements TargetResolver
     /**
      * The run with this id whichever actor started it, within the chosen project.
      *
-     * @return ScopedRecordSelection<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>>
+     * @return ScopedRecordSelection<ProcessRun>
      */
     protected static function scopeForAnyoneInProjectWithId(string $runId): ScopedRecordSelection
     {
@@ -248,7 +242,7 @@ class ProcessRunResolver extends ModelResolver implements TargetResolver
      * These runs whoever started them, at most this many.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>>
+     * @return ScopedRecordSelection<ProcessRun>
      */
     protected static function scopeForAnyoneAmong(array $ids, int $limit): ScopedRecordSelection
     {
@@ -262,7 +256,7 @@ class ProcessRunResolver extends ModelResolver implements TargetResolver
      * These runs with all their segments.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>>
+     * @return ScopedRecordSelection<ProcessRun>
      */
     protected static function scopeWithAllSegmentsById(array $ids): ScopedRecordSelection
     {

@@ -29,7 +29,7 @@ final readonly class ReadOutputLive implements Listener
 
     public function handle(OutputChunkCommitted $committed): void
     {
-        $found = $this->segmentRunResolver->optionalById($committed->segmentRunId)->resolve();
+        $found = $this->segmentRunResolver->option($committed->segmentRunId)->resolve();
 
         if ($found->isEmpty()) {
             return;

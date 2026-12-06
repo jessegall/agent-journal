@@ -6,50 +6,44 @@ namespace App\Resolvers\Http;
 
 use App\Http\Models\RequestLogEntry;
 use App\Http\Requests\Log\Dtos\RequestLogFilter;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Http\Generated\RequestLogEntryResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The RequestLogEntry records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in RequestLogEntryResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, RequestLogEntry>
  *
- * @implements TargetResolver<RequestLogEntry>
- *
- * @method RequestLogEntryResolver oneById(string $id)
- * @method RequestLogEntryResolver optionalById(string $id)
- * @method RequestLogEntryResolver manyById(string ...$ids)
- * @method RequestLogEntryResolver pageById(RecordPage $page, string ...$ids)
+ * @method RequestLogEntryResolver one(string $id)
+ * @method RequestLogEntryResolver option(string $id)
+ * @method RequestLogEntryResolver collection(string ...$ids)
+ * @method RequestLogEntryResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection page(RequestLogFilter $filter, string|null $beforeId, int $limit)
  * @method RequestLogEntryResolver withId(string $id)
  * @method RequestLogEntryResolver countMatching(RequestLogFilter $filter)
  * @method RequestLogEntryResolver countAll()
  */
-class RequestLogEntryResolver extends ModelResolver implements TargetResolver
+class RequestLogEntryResolver extends ModelResolver
 {
     /**
-     * @use RequestLogEntryResolverMakers<T>
+     * @return class-string<RequestLogEntry>
      */
-    use RequestLogEntryResolverMakers;
+    public static function modelClass(): string
+    {
+        return RequestLogEntry::class;
+    }
 
     /**
      * A page of the requests the filter keeps, newest first, older than the request of this id when one is given.
      *
-     * @return ScopedRecordSelection<RequestLogEntry, RequestLogEntryResolver<RequestLogEntry> & RecordResolver<RequestLogEntry>, RequestLogEntryResolver<Option<RequestLogEntry>> & OptionResolver<RequestLogEntry>, RequestLogEntryResolver<Collection<int, RequestLogEntry>> & CollectionResolver<RequestLogEntry>, RequestLogEntryResolver<LengthAwarePaginator<int, RequestLogEntry>> & PaginatorResolver<RequestLogEntry>>
+     * @return ScopedRecordSelection<RequestLogEntry>
      */
     protected static function scopePage(RequestLogFilter $filter, string|null $beforeId, int $limit): ScopedRecordSelection
     {

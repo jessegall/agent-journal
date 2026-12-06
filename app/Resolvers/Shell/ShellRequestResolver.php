@@ -5,50 +5,44 @@ declare(strict_types=1);
 namespace App\Resolvers\Shell;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Shell\Generated\ShellRequestResolverMakers;
 use App\Shell\Models\ShellRequest;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The ShellRequest records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in ShellRequestResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, ShellRequest>
  *
- * @implements TargetResolver<ShellRequest>
- *
- * @method ShellRequestResolver oneById(string $id)
- * @method ShellRequestResolver optionalById(string $id)
- * @method ShellRequestResolver manyById(string ...$ids)
- * @method ShellRequestResolver pageById(RecordPage $page, string ...$ids)
+ * @method ShellRequestResolver one(string $id)
+ * @method ShellRequestResolver option(string $id)
+ * @method ShellRequestResolver collection(string ...$ids)
+ * @method ShellRequestResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection withIdAndProject(string $id)
  * @method ScopedRecordSelection openForOperation(string $operation)
  * @method ScopedRecordSelection openFor(ActorReference $actor, string $operation, string $bindingDigest)
  */
-class ShellRequestResolver extends ModelResolver implements TargetResolver
+class ShellRequestResolver extends ModelResolver
 {
     /**
-     * @use ShellRequestResolverMakers<T>
+     * @return class-string<ShellRequest>
      */
-    use ShellRequestResolverMakers;
+    public static function modelClass(): string
+    {
+        return ShellRequest::class;
+    }
 
     /**
      * The ShellRequest records named forChange.
      *
-     * @return ScopedRecordSelection<ShellRequest, ShellRequestResolver<ShellRequest> & RecordResolver<ShellRequest>, ShellRequestResolver<Option<ShellRequest>> & OptionResolver<ShellRequest>, ShellRequestResolver<Collection<int, ShellRequest>> & CollectionResolver<ShellRequest>, ShellRequestResolver<LengthAwarePaginator<int, ShellRequest>> & PaginatorResolver<ShellRequest>>
+     * @return ScopedRecordSelection<ShellRequest>
      */
     protected static function scopeWithIdAndProject(string $id): ScopedRecordSelection
     {
@@ -58,7 +52,7 @@ class ShellRequestResolver extends ModelResolver implements TargetResolver
     /**
      * The caller's open request of the operation, such as the one a run without a reader opened, if there is one.
      *
-     * @return ScopedRecordSelection<ShellRequest, ShellRequestResolver<ShellRequest> & RecordResolver<ShellRequest>, ShellRequestResolver<Option<ShellRequest>> & OptionResolver<ShellRequest>, ShellRequestResolver<Collection<int, ShellRequest>> & CollectionResolver<ShellRequest>, ShellRequestResolver<LengthAwarePaginator<int, ShellRequest>> & PaginatorResolver<ShellRequest>>
+     * @return ScopedRecordSelection<ShellRequest>
      */
     protected static function scopeOpenForOperation(string $operation): ScopedRecordSelection
     {
@@ -68,7 +62,7 @@ class ShellRequestResolver extends ModelResolver implements TargetResolver
     /**
      * The actor's request for this operation and binding that is still open.
      *
-     * @return ScopedRecordSelection<ShellRequest, ShellRequestResolver<ShellRequest> & RecordResolver<ShellRequest>, ShellRequestResolver<Option<ShellRequest>> & OptionResolver<ShellRequest>, ShellRequestResolver<Collection<int, ShellRequest>> & CollectionResolver<ShellRequest>, ShellRequestResolver<LengthAwarePaginator<int, ShellRequest>> & PaginatorResolver<ShellRequest>>
+     * @return ScopedRecordSelection<ShellRequest>
      */
     protected static function scopeOpenFor(
         ActorReference $actor,

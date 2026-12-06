@@ -40,7 +40,7 @@ final readonly class PlanReviewView
 
     public function of(string $planId): PlanReviewData
     {
-        $plan = PlanResolver::oneById($planId)->resolve();
+        $plan = PlanResolver::one($planId)->resolve();
 
         $canEdit = $this->authorizer->isAuthorized($plan, AccessType::Edit);
         $canDecide = $this->authorizer->isAuthorized($plan, AccessType::Admin);

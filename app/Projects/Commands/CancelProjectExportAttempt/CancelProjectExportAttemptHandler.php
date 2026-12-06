@@ -8,8 +8,9 @@ use App\Bus\Contracts\CommandHandler;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use PhpOption\Option;
@@ -18,11 +19,12 @@ use PhpOption\Option;
 final readonly class CancelProjectExportAttemptHandler implements CommandHandler
 {
     /**
-     * @param  ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt>  $projectExportAttempt
+     * @param  ProjectExportAttemptResolver<Option<ProjectExportAttempt>>  $projectExportAttempt
      */
     public function __construct(
         #[Locked]
-        private ProjectExportAttemptResolver&OptionResolver $projectExportAttempt,
+        #[ResolvesAs(ModelResolver::OPTION)]
+        private ProjectExportAttemptResolver $projectExportAttempt,
     ) {}
 
     public function handle(CancelProjectExportAttemptCommand $command): void

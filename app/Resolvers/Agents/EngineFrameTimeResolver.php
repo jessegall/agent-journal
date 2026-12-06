@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Resolvers\Agents;
 
 use App\Agents\Models\EngineFrameTime;
-use App\Resolvers\Agents\Generated\EngineFrameTimeResolverMakers;
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
@@ -14,26 +12,27 @@ use Carbon\CarbonImmutable;
 
 /**
  * The EngineFrameTime records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in EngineFrameTimeResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, EngineFrameTime>
  *
- * @implements TargetResolver<EngineFrameTime>
- *
- * @method EngineFrameTimeResolver oneById(string $id)
- * @method EngineFrameTimeResolver optionalById(string $id)
- * @method EngineFrameTimeResolver manyById(string ...$ids)
- * @method EngineFrameTimeResolver pageById(RecordPage $page, string ...$ids)
+ * @method EngineFrameTimeResolver one(string $id)
+ * @method EngineFrameTimeResolver option(string $id)
+ * @method EngineFrameTimeResolver collection(string ...$ids)
+ * @method EngineFrameTimeResolver paginator(RecordPage $page, string ...$ids)
  * @method EngineFrameTimeResolver settledAtFor(list $ids)
  */
-class EngineFrameTimeResolver extends ModelResolver implements TargetResolver
+class EngineFrameTimeResolver extends ModelResolver
 {
     /**
-     * @use EngineFrameTimeResolverMakers<T>
+     * @return class-string<EngineFrameTime>
      */
-    use EngineFrameTimeResolverMakers;
+    public static function modelClass(): string
+    {
+        return EngineFrameTime::class;
+    }
 
     /**
      * The settled time of each frame that has one, by frame id, in one read.

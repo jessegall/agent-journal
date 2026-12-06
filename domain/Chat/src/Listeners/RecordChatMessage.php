@@ -25,7 +25,7 @@ final readonly class RecordChatMessage implements Listener
 
     public function handle(MessageSent $event): void
     {
-        $message = MessageResolver::oneById($event->messageId)->resolve();
+        $message = MessageResolver::one($event->messageId)->resolve();
 
         $type = $event->targetMessageId !== null && Emoji::isOne($message->body)
             ? ChatMessageType::Reaction

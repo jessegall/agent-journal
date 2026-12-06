@@ -40,7 +40,7 @@ final class ShareCreateCommand extends Command
 
     private function createShare(CommandBus $commands, string $key): int
     {
-        $preview = SharePreviewResolver::oneById((string) $this->argument('preview'))->resolve();
+        $preview = SharePreviewResolver::one((string) $this->argument('preview'))->resolve();
         $minutes = $this->minutes();
         $summary = $commands->run(new CreateShareCommand($preview->id, $preview->checksum, $minutes, $key))->get();
 

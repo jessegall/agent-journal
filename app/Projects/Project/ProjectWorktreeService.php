@@ -66,7 +66,7 @@ final readonly class ProjectWorktreeService
      */
     public function remove(string $treeId): ProjectWorktree
     {
-        $tree = ProjectWorktreeResolver::locking()->oneById($treeId)->resolve();
+        $tree = ProjectWorktreeResolver::locking()->one($treeId)->resolve();
 
         if ($this->agentSessionResolver->liveFor($tree->agent_id)->optional()->resolve()->isDefined()) {
             throw ProjectFolderRefused::worktreeInUse($tree->id);

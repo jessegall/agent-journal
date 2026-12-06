@@ -28,7 +28,7 @@ final class ClaimContainerStartTest extends TestCase
         $this->journal->asSystem(new StartTurnCommand($request));
         $this->journal->withSessionDriverLock($session, fn () => $this->claim($request));
 
-        $turn = SessionTurnResolver::oneById($request->id)->resolve();
+        $turn = SessionTurnResolver::one($request->id)->resolve();
         $this->assertNotNull($turn->start_claimed_at);
         $this->assertSame(SessionTurnStatus::Reserved, $turn->status);
     }

@@ -8,8 +8,9 @@ use App\Agents\Models\AgentSession;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\States\Exceptions\StackTargetRefused;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
@@ -26,13 +27,14 @@ use PhpOption\Option;
 final readonly class StartSequenceHandler extends SequenceCommandHandler
 {
     /**
-     * @param  AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>  $agentSession
+     * @param  AgentSessionResolver<Option<AgentSession>>  $agentSession
      */
     public function __construct(
         private Dispatcher $events,
         #[Resolver]
         private SequenceRunResolver $sequenceRunResolver,
-        private AgentSessionResolver&OptionResolver $agentSession,
+        #[ResolvesAs(ModelResolver::OPTION)]
+        private AgentSessionResolver $agentSession,
     ) {}
 
     /**

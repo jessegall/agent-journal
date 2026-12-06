@@ -93,7 +93,7 @@ final class ResumeTaskRunTest extends TestCase
         $this->runAs($worker, new StartTaskCommand($first->id));
         $this->runAs($worker, new StartTaskCommand($second->id));
         $run = TaskRun::query()->where('task_id', $first->id)->sole();
-        $work = new TaskWorkStart(TaskResolver::oneById($first->id)->resolve());
+        $work = new TaskWorkStart(TaskResolver::one($first->id)->resolve());
         $working = $this->app->make(StateBuilder::class)->make($work);
         $held = new StateStack($this->app, $worker->target);
         $before = $held->onlyFrameOf($working)->record();

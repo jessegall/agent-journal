@@ -7,35 +7,26 @@ namespace App\Resolvers\Accounts;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Models\SignInAttempt;
 use App\Drivers\DriverKey;
-use App\Resolvers\Accounts\Generated\SignInAttemptResolverMakers;
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The SignInAttempt records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in SignInAttemptResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, SignInAttempt>
  *
- * @implements TargetResolver<SignInAttempt>
- *
- * @method SignInAttemptResolver oneById(string $id)
- * @method SignInAttemptResolver optionalById(string $id)
- * @method SignInAttemptResolver manyById(string ...$ids)
- * @method SignInAttemptResolver pageById(RecordPage $page, string ...$ids)
+ * @method SignInAttemptResolver one(string $id)
+ * @method SignInAttemptResolver option(string $id)
+ * @method SignInAttemptResolver collection(string ...$ids)
+ * @method SignInAttemptResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection shown()
  * @method ScopedRecordSelection liveFor(DriverKey $driver, SignInMethod $method, string|null $accountId)
  * @method ScopedRecordSelection liveForAccount(string $accountId)
@@ -43,17 +34,20 @@ use PhpOption\Option;
  * @method SignInAttemptResolver cleanupIds()
  * @method SignInAttemptResolver orphanedGenerationIds()
  */
-class SignInAttemptResolver extends ModelResolver implements TargetResolver
+class SignInAttemptResolver extends ModelResolver
 {
     /**
-     * @use SignInAttemptResolverMakers<T>
+     * @return class-string<SignInAttempt>
      */
-    use SignInAttemptResolverMakers;
+    public static function modelClass(): string
+    {
+        return SignInAttempt::class;
+    }
 
     /**
      * The sign-ins the Accounts page shows: the live ones and those that ended in the last minutes, newest first.
      *
-     * @return ScopedRecordSelection<SignInAttempt, SignInAttemptResolver<SignInAttempt> & RecordResolver<SignInAttempt>, SignInAttemptResolver<Option<SignInAttempt>> & OptionResolver<SignInAttempt>, SignInAttemptResolver<Collection<int, SignInAttempt>> & CollectionResolver<SignInAttempt>, SignInAttemptResolver<LengthAwarePaginator<int, SignInAttempt>> & PaginatorResolver<SignInAttempt>>
+     * @return ScopedRecordSelection<SignInAttempt>
      */
     protected static function scopeShown(): ScopedRecordSelection
     {
@@ -66,7 +60,7 @@ class SignInAttemptResolver extends ModelResolver implements TargetResolver
     /**
      * The sign-in of the driver by the method, for the account or a new one, that still runs; none when there is none.
      *
-     * @return ScopedRecordSelection<SignInAttempt, SignInAttemptResolver<SignInAttempt> & RecordResolver<SignInAttempt>, SignInAttemptResolver<Option<SignInAttempt>> & OptionResolver<SignInAttempt>, SignInAttemptResolver<Collection<int, SignInAttempt>> & CollectionResolver<SignInAttempt>, SignInAttemptResolver<LengthAwarePaginator<int, SignInAttempt>> & PaginatorResolver<SignInAttempt>>
+     * @return ScopedRecordSelection<SignInAttempt>
      */
     protected static function scopeLiveFor(
         DriverKey $driver,
@@ -82,7 +76,7 @@ class SignInAttemptResolver extends ModelResolver implements TargetResolver
     /**
      * The SignInAttempt records named liveOfAccount.
      *
-     * @return ScopedRecordSelection<SignInAttempt, SignInAttemptResolver<SignInAttempt> & RecordResolver<SignInAttempt>, SignInAttemptResolver<Option<SignInAttempt>> & OptionResolver<SignInAttempt>, SignInAttemptResolver<Collection<int, SignInAttempt>> & CollectionResolver<SignInAttempt>, SignInAttemptResolver<LengthAwarePaginator<int, SignInAttempt>> & PaginatorResolver<SignInAttempt>>
+     * @return ScopedRecordSelection<SignInAttempt>
      */
     protected static function scopeLiveForAccount(string $accountId): ScopedRecordSelection
     {

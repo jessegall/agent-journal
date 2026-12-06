@@ -6,36 +6,27 @@ namespace Domain\Plans\Resolvers;
 
 use App\Records\Contracts\Numbered;
 use App\Records\Exceptions\RecordUnavailable;
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Plans\Models\Phase;
-use Domain\Plans\Resolvers\Generated\PhaseResolverMakers;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The Phase records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in PhaseResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, Phase>
  *
- * @implements TargetResolver<Phase>
- *
- * @method PhaseResolver oneById(string $id)
- * @method PhaseResolver optionalById(string $id)
- * @method PhaseResolver manyById(string ...$ids)
- * @method PhaseResolver pageById(RecordPage $page, string ...$ids)
+ * @method PhaseResolver one(string $id)
+ * @method PhaseResolver option(string $id)
+ * @method PhaseResolver collection(string ...$ids)
+ * @method PhaseResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection numberedInPlanId(string $planId, int $number)
  * @method PhaseResolver currentNumbersFor(list $planIds)
  * @method PhaseResolver headingsIn(string $planId, int $after, int $limit)
@@ -44,17 +35,20 @@ use PhpOption\Option;
  * @method PhaseResolver existingIdsAmong(list $ids)
  * @method ScopedRecordSelection forPlans(list $ids)
  */
-class PhaseResolver extends ModelResolver implements TargetResolver
+class PhaseResolver extends ModelResolver
 {
     /**
-     * @use PhaseResolverMakers<T>
+     * @return class-string<Phase>
      */
-    use PhaseResolverMakers;
+    public static function modelClass(): string
+    {
+        return Phase::class;
+    }
 
     /**
      * The phase with this number in the plan, counted within the plan; none is refused as unavailable.
      *
-     * @return ScopedRecordSelection<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>>
+     * @return ScopedRecordSelection<Phase>
      */
     protected static function scopeNumberedInPlanId(string $planId, int $number): ScopedRecordSelection
     {
@@ -119,7 +113,7 @@ class PhaseResolver extends ModelResolver implements TargetResolver
     /**
      * The phase that holds the task, with its plan.
      *
-     * @return ScopedRecordSelection<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>>
+     * @return ScopedRecordSelection<Phase>
      */
     protected static function scopeHoldingTask(string $taskId): ScopedRecordSelection
     {
@@ -129,7 +123,7 @@ class PhaseResolver extends ModelResolver implements TargetResolver
     /**
      * The plan's phases in their order.
      *
-     * @return ScopedRecordSelection<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>>
+     * @return ScopedRecordSelection<Phase>
      */
     protected static function scopeForPlanByNumber(string $planId): ScopedRecordSelection
     {
@@ -163,7 +157,7 @@ class PhaseResolver extends ModelResolver implements TargetResolver
      * The phases of these plans with only their plan, number and title.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>>
+     * @return ScopedRecordSelection<Phase>
      */
     protected static function scopeForPlans(array $ids): ScopedRecordSelection
     {

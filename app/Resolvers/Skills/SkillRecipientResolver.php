@@ -35,7 +35,7 @@ final class SkillRecipientResolver extends AbstractResolver
     protected function resolveValue(): SkillRecipient
     {
         $resource = $this->session->asResource();
-        $agent = AgentResolver::oneById($this->session->agent_id)->resolve();
+        $agent = AgentResolver::one($this->session->agent_id)->resolve();
         $actor = ActorReference::of($agent);
         $driver = $resource->driverKey;
         $profile = $this->profile();

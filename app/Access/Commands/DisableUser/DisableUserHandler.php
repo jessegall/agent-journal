@@ -11,8 +11,9 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Inboxes\Commands\EndActorInboxParticipation\EndActorInboxParticipationCommand;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Carbon\CarbonImmutable;
@@ -26,11 +27,12 @@ use Generator;
 final readonly class DisableUserHandler extends AccessCommandHandler
 {
     /**
-     * @param  UserResolver<User> & RecordResolver<User>  $user
+     * @param  UserResolver<User>  $user
      */
     public function __construct(
         #[Locked]
-        private UserResolver&RecordResolver $user
+        #[ResolvesAs(ModelResolver::ONE)]
+        private UserResolver $user
     ) {}
 
     /**

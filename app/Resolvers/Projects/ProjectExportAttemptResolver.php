@@ -6,51 +6,45 @@ namespace App\Resolvers\Projects;
 
 use App\Projects\Enums\FolderReportStatus;
 use App\Projects\Models\ProjectExportAttempt;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Projects\Generated\ProjectExportAttemptResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The ProjectExportAttempt records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in ProjectExportAttemptResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, ProjectExportAttempt>
  *
- * @implements TargetResolver<ProjectExportAttempt>
- *
- * @method ProjectExportAttemptResolver oneById(string $id)
- * @method ProjectExportAttemptResolver optionalById(string $id)
- * @method ProjectExportAttemptResolver manyById(string ...$ids)
- * @method ProjectExportAttemptResolver pageById(RecordPage $page, string ...$ids)
+ * @method ProjectExportAttemptResolver one(string $id)
+ * @method ProjectExportAttemptResolver option(string $id)
+ * @method ProjectExportAttemptResolver collection(string ...$ids)
+ * @method ProjectExportAttemptResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection openForActor()
  * @method ScopedRecordSelection waitingByDigest(string $codeDigest)
  * @method ProjectExportAttemptResolver isWaitingFor(string $codeDigest)
  * @method ProjectExportAttemptResolver folderReportStatus(string $codeDigest)
  * @method ProjectExportAttemptResolver liveForActor()
  */
-class ProjectExportAttemptResolver extends ModelResolver implements TargetResolver
+class ProjectExportAttemptResolver extends ModelResolver
 {
     /**
-     * @use ProjectExportAttemptResolverMakers<T>
+     * @return class-string<ProjectExportAttempt>
      */
-    use ProjectExportAttemptResolverMakers;
+    public static function modelClass(): string
+    {
+        return ProjectExportAttempt::class;
+    }
 
     /**
      * The acting owner's requests that still wait, which a new request replaces.
      *
-     * @return ScopedRecordSelection<ProjectExportAttempt, ProjectExportAttemptResolver<ProjectExportAttempt> & RecordResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> & CollectionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>> & PaginatorResolver<ProjectExportAttempt>>
+     * @return ScopedRecordSelection<ProjectExportAttempt>
      */
     protected static function scopeOpenForActor(): ScopedRecordSelection
     {
@@ -60,7 +54,7 @@ class ProjectExportAttemptResolver extends ModelResolver implements TargetResolv
     /**
      * The waiting request whose one-time code has this digest, whoever made it, locked for its report.
      *
-     * @return ScopedRecordSelection<ProjectExportAttempt, ProjectExportAttemptResolver<ProjectExportAttempt> & RecordResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> & CollectionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>> & PaginatorResolver<ProjectExportAttempt>>
+     * @return ScopedRecordSelection<ProjectExportAttempt>
      */
     protected static function scopeWaitingByDigest(string $codeDigest): ScopedRecordSelection
     {

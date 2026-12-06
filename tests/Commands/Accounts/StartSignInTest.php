@@ -37,7 +37,7 @@ final class StartSignInTest extends TestCase
     {
         $attemptId = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('claude'), SignInMethod::ProviderToken))->get();
 
-        $attempt = SignInAttemptResolver::oneById($attemptId)->resolve();
+        $attempt = SignInAttemptResolver::one($attemptId)->resolve();
         $this->assertSame(SignInStatus::Waiting, $attempt->status);
         $this->assertNull($attempt->account_id);
         Queue::assertNotPushed(WatchSignIn::class);
@@ -47,7 +47,7 @@ final class StartSignInTest extends TestCase
     {
         $attemptId = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('codex'), SignInMethod::OAuth))->get();
 
-        $this->assertSame(SignInStatus::Starting, SignInAttemptResolver::oneById($attemptId)->resolve()->status);
+        $this->assertSame(SignInStatus::Starting, SignInAttemptResolver::one($attemptId)->resolve()->status);
         Queue::assertPushed(WatchSignIn::class);
     }
 

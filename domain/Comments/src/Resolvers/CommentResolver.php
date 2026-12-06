@@ -5,36 +5,27 @@ declare(strict_types=1);
 namespace Domain\Comments\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
 use Domain\Comments\Models\Comment;
-use Domain\Comments\Resolvers\Generated\CommentResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The Comment records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in CommentResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, Comment>
  *
- * @implements TargetResolver<Comment>
- *
- * @method CommentResolver oneById(string $id)
- * @method CommentResolver optionalById(string $id)
- * @method CommentResolver manyById(string ...$ids)
- * @method CommentResolver pageById(RecordPage $page, string ...$ids)
+ * @method CommentResolver one(string $id)
+ * @method CommentResolver option(string $id)
+ * @method CommentResolver collection(string ...$ids)
+ * @method CommentResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection submittedAs(ActorReference $actor, string $submissionKey)
  * @method ScopedRecordSelection onTarget(string $type, string $id, int $limit)
  * @method ScopedRecordSelection onTargetAfter(string $type, string $id, string $afterId, int $limit)
@@ -44,17 +35,20 @@ use PhpOption\Option;
  * @method ScopedRecordSelection amongWithTargets(list $ids)
  * @method ScopedRecordSelection amongWithAnchors(list $ids)
  */
-class CommentResolver extends ModelResolver implements TargetResolver
+class CommentResolver extends ModelResolver
 {
     /**
-     * @use CommentResolverMakers<T>
+     * @return class-string<Comment>
      */
-    use CommentResolverMakers;
+    public static function modelClass(): string
+    {
+        return Comment::class;
+    }
 
     /**
      * The actor's comment sent under this submission key.
      *
-     * @return ScopedRecordSelection<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>>
+     * @return ScopedRecordSelection<Comment>
      */
     protected static function scopeSubmittedAs(ActorReference $actor, string $submissionKey): ScopedRecordSelection
     {
@@ -64,7 +58,7 @@ class CommentResolver extends ModelResolver implements TargetResolver
     /**
      * The first comments on the record, oldest first, with their anchors.
      *
-     * @return ScopedRecordSelection<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>>
+     * @return ScopedRecordSelection<Comment>
      */
     protected static function scopeOnTarget(string $type, string $id, int $limit): ScopedRecordSelection
     {
@@ -77,7 +71,7 @@ class CommentResolver extends ModelResolver implements TargetResolver
     /**
      * The comments on the record after this one, oldest first, with their anchors.
      *
-     * @return ScopedRecordSelection<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>>
+     * @return ScopedRecordSelection<Comment>
      */
     protected static function scopeOnTargetAfter(string $type, string $id, string $afterId, int $limit): ScopedRecordSelection
     {
@@ -91,7 +85,7 @@ class CommentResolver extends ModelResolver implements TargetResolver
     /**
      * The comment with this id on the record, with its anchor.
      *
-     * @return ScopedRecordSelection<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>>
+     * @return ScopedRecordSelection<Comment>
      */
     protected static function scopeOnTargetWithId(string $type, string $id, string $commentId): ScopedRecordSelection
     {
@@ -104,7 +98,7 @@ class CommentResolver extends ModelResolver implements TargetResolver
     /**
      * The first public comments on the record as excerpts, in order.
      *
-     * @return ScopedRecordSelection<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>>
+     * @return ScopedRecordSelection<Comment>
      */
     protected static function scopePublicExcerpts(string $type, string $id, int $characters, int $limit): ScopedRecordSelection
     {
@@ -117,7 +111,7 @@ class CommentResolver extends ModelResolver implements TargetResolver
     /**
      * The public comments on the record written after this point, as excerpts, in order.
      *
-     * @return ScopedRecordSelection<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>>
+     * @return ScopedRecordSelection<Comment>
      */
     protected static function scopePublicExcerptsAfter(
         string $type,
@@ -138,7 +132,7 @@ class CommentResolver extends ModelResolver implements TargetResolver
      * These comments with only the record each is on.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>>
+     * @return ScopedRecordSelection<Comment>
      */
     protected static function scopeAmongWithTargets(array $ids): ScopedRecordSelection
     {
@@ -151,7 +145,7 @@ class CommentResolver extends ModelResolver implements TargetResolver
      * These comments with their anchors.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>>
+     * @return ScopedRecordSelection<Comment>
      */
     protected static function scopeAmongWithAnchors(array $ids): ScopedRecordSelection
     {

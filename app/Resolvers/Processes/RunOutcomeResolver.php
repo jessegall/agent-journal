@@ -7,51 +7,45 @@ namespace App\Resolvers\Processes;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\RunOutcome;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Processes\Generated\RunOutcomeResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The RunOutcome records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in RunOutcomeResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, RunOutcome>
  *
- * @implements TargetResolver<RunOutcome>
- *
- * @method RunOutcomeResolver oneById(string $id)
- * @method RunOutcomeResolver optionalById(string $id)
- * @method RunOutcomeResolver manyById(string ...$ids)
- * @method RunOutcomeResolver pageById(RecordPage $page, string ...$ids)
+ * @method RunOutcomeResolver one(string $id)
+ * @method RunOutcomeResolver option(string $id)
+ * @method RunOutcomeResolver collection(string ...$ids)
+ * @method RunOutcomeResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forRun(ProcessRun $run)
  * @method ScopedRecordSelection forAttempt(string $attemptId)
  * @method RunOutcomeResolver versionFor(string $runId)
  * @method RunOutcomeResolver newestNumberedForActor(string $actorId)
  */
-class RunOutcomeResolver extends ModelResolver implements TargetResolver
+class RunOutcomeResolver extends ModelResolver
 {
     /**
-     * @use RunOutcomeResolverMakers<T>
+     * @return class-string<RunOutcome>
      */
-    use RunOutcomeResolverMakers;
+    public static function modelClass(): string
+    {
+        return RunOutcome::class;
+    }
 
     /**
      * The result of the run's current attempt, when one was recorded.
      *
-     * @return ScopedRecordSelection<RunOutcome, RunOutcomeResolver<RunOutcome> & RecordResolver<RunOutcome>, RunOutcomeResolver<Option<RunOutcome>> & OptionResolver<RunOutcome>, RunOutcomeResolver<Collection<int, RunOutcome>> & CollectionResolver<RunOutcome>, RunOutcomeResolver<LengthAwarePaginator<int, RunOutcome>> & PaginatorResolver<RunOutcome>>
+     * @return ScopedRecordSelection<RunOutcome>
      */
     protected static function scopeForRun(ProcessRun $run): ScopedRecordSelection
     {
@@ -61,7 +55,7 @@ class RunOutcomeResolver extends ModelResolver implements TargetResolver
     /**
      * The attempt's result under its row lock, when one was recorded.
      *
-     * @return ScopedRecordSelection<RunOutcome, RunOutcomeResolver<RunOutcome> & RecordResolver<RunOutcome>, RunOutcomeResolver<Option<RunOutcome>> & OptionResolver<RunOutcome>, RunOutcomeResolver<Collection<int, RunOutcome>> & CollectionResolver<RunOutcome>, RunOutcomeResolver<LengthAwarePaginator<int, RunOutcome>> & PaginatorResolver<RunOutcome>>
+     * @return ScopedRecordSelection<RunOutcome>
      */
     protected static function scopeForAttempt(string $attemptId): ScopedRecordSelection
     {

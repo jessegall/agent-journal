@@ -24,8 +24,9 @@ use App\Sessions\Models\SessionSwitch;
 use App\Support\Lifecycle\AgentLockService;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Generator;
@@ -35,7 +36,7 @@ use Generator;
 final readonly class SwitchAgentHandler implements CommandHandler
 {
     /**
-     * @param  AccountResolver<Account> & RecordResolver<Account>  $account
+     * @param  AccountResolver<Account>  $account
      */
     public function __construct(
         private DriverService $drivers,
@@ -48,7 +49,8 @@ final readonly class SwitchAgentHandler implements CommandHandler
         private AgentSessionResolver $lockedAgentSessionResolver,
         #[Resolver]
         private SessionSwitchResolver $sessionSwitchResolver,
-        private AccountResolver&RecordResolver $account,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private AccountResolver $account,
     ) {}
 
     /**
@@ -119,7 +121,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
         $effort = $session->effort ?? $driver->defaultEffort();
 
         if ($session !== null) {
-            $departing = $this->lockedAgentSessionResolver->oneById($session->id)->resolve();
+            $departing = $this->lockedAgentSessionResolver->one($session->id)->resolve();
 
             $switch = $this->sessionSwitchResolver->for($departing)->optional()->resolve()->getOrCall(
                 static fn () => SessionSwitch::create($departing),

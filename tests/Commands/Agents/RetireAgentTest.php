@@ -29,7 +29,7 @@ final class RetireAgentTest extends TestCase
 
         $this->journal->asOwner(new RetireAgentCommand($writer->id));
 
-        $this->assertTrue(AgentResolver::optionalById($writer->id)->resolve()->get()->isRetired());
+        $this->assertTrue(AgentResolver::option($writer->id)->resolve()->get()->isRetired());
         $this->assertNull(AgentSessionResolver::liveFor($writer->id)->optional()->resolve()->getOrElse(null));
     }
 }

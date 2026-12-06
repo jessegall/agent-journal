@@ -5,34 +5,25 @@ declare(strict_types=1);
 namespace App\Resolvers\Projects;
 
 use App\Projects\Models\Project;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Projects\Generated\ProjectResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The Project records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in ProjectResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, Project>
  *
- * @implements TargetResolver<Project>
- *
- * @method ProjectResolver oneById(string $id)
- * @method ProjectResolver optionalById(string $id)
- * @method ProjectResolver manyById(string ...$ids)
- * @method ProjectResolver pageById(RecordPage $page, string ...$ids)
+ * @method ProjectResolver one(string $id)
+ * @method ProjectResolver option(string $id)
+ * @method ProjectResolver collection(string ...$ids)
+ * @method ProjectResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection listed()
  * @method ScopedRecordSelection cataloguePage(string|null $afterId, int $limit)
  * @method ScopedRecordSelection withKey(string $key)
@@ -40,17 +31,20 @@ use PhpOption\Option;
  * @method ProjectResolver labelsFor(list $ids)
  * @method ProjectResolver existsWithKey(string $key)
  */
-class ProjectResolver extends ModelResolver implements TargetResolver
+class ProjectResolver extends ModelResolver
 {
     /**
-     * @use ProjectResolverMakers<T>
+     * @return class-string<Project>
      */
-    use ProjectResolverMakers;
+    public static function modelClass(): string
+    {
+        return Project::class;
+    }
 
     /**
      * Every connected project, by label, without those whose folder the owner removed; an installation connects a handful.
      *
-     * @return ScopedRecordSelection<Project, ProjectResolver<Project> & RecordResolver<Project>, ProjectResolver<Option<Project>> & OptionResolver<Project>, ProjectResolver<Collection<int, Project>> & CollectionResolver<Project>, ProjectResolver<LengthAwarePaginator<int, Project>> & PaginatorResolver<Project>>
+     * @return ScopedRecordSelection<Project>
      */
     protected static function scopeListed(): ScopedRecordSelection
     {
@@ -60,7 +54,7 @@ class ProjectResolver extends ModelResolver implements TargetResolver
     /**
      * A page of the installation owner's projects in id order, after this id: the catalogue every agent may list, whatever its own project.
      *
-     * @return ScopedRecordSelection<Project, ProjectResolver<Project> & RecordResolver<Project>, ProjectResolver<Option<Project>> & OptionResolver<Project>, ProjectResolver<Collection<int, Project>> & CollectionResolver<Project>, ProjectResolver<LengthAwarePaginator<int, Project>> & PaginatorResolver<Project>>
+     * @return ScopedRecordSelection<Project>
      */
     protected static function scopeCataloguePage(string|null $afterId, int $limit): ScopedRecordSelection
     {
@@ -70,7 +64,7 @@ class ProjectResolver extends ModelResolver implements TargetResolver
     /**
      * The project under the key; none before it is made.
      *
-     * @return ScopedRecordSelection<Project, ProjectResolver<Project> & RecordResolver<Project>, ProjectResolver<Option<Project>> & OptionResolver<Project>, ProjectResolver<Collection<int, Project>> & CollectionResolver<Project>, ProjectResolver<LengthAwarePaginator<int, Project>> & PaginatorResolver<Project>>
+     * @return ScopedRecordSelection<Project>
      */
     protected static function scopeWithKey(string $key): ScopedRecordSelection
     {

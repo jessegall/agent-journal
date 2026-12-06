@@ -6,50 +6,44 @@ namespace App\Resolvers\Profiles;
 
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\ProfileKey;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Profiles\Generated\ProfileDraftResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The ProfileDraft records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in ProfileDraftResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, ProfileDraft>
  *
- * @implements TargetResolver<ProfileDraft>
- *
- * @method ProfileDraftResolver oneById(string $id)
- * @method ProfileDraftResolver optionalById(string $id)
- * @method ProfileDraftResolver manyById(string ...$ids)
- * @method ProfileDraftResolver pageById(RecordPage $page, string ...$ids)
+ * @method ProfileDraftResolver one(string $id)
+ * @method ProfileDraftResolver option(string $id)
+ * @method ProfileDraftResolver collection(string ...$ids)
+ * @method ProfileDraftResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forProfile(ProfileKey $profile)
  * @method ProfileDraftResolver forProfileOrNew(ProfileKey $profile)
  * @method ProfileDraftResolver lockedFor(ProfileKey $profile)
  * @method ProfileDraftResolver lockedForProfiles(list $profiles)
  */
-class ProfileDraftResolver extends ModelResolver implements TargetResolver
+class ProfileDraftResolver extends ModelResolver
 {
     /**
-     * @use ProfileDraftResolverMakers<T>
+     * @return class-string<ProfileDraft>
      */
-    use ProfileDraftResolverMakers;
+    public static function modelClass(): string
+    {
+        return ProfileDraft::class;
+    }
 
     /**
      * The profile's draft with its current revision; none before the first.
      *
-     * @return ScopedRecordSelection<ProfileDraft, ProfileDraftResolver<ProfileDraft> & RecordResolver<ProfileDraft>, ProfileDraftResolver<Option<ProfileDraft>> & OptionResolver<ProfileDraft>, ProfileDraftResolver<Collection<int, ProfileDraft>> & CollectionResolver<ProfileDraft>, ProfileDraftResolver<LengthAwarePaginator<int, ProfileDraft>> & PaginatorResolver<ProfileDraft>>
+     * @return ScopedRecordSelection<ProfileDraft>
      */
     protected static function scopeForProfile(ProfileKey $profile): ScopedRecordSelection
     {

@@ -7,8 +7,9 @@ namespace Domain\Questions\Commands\NotifyQuestionTarget;
 use App\Notifications\Contracts\NotificationDelivery;
 use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
@@ -23,11 +24,12 @@ use Domain\Questions\Resolvers\QuestionResolver;
 final readonly class NotifyQuestionTargetHandler extends QuestionCommandHandler
 {
     /**
-     * @param  QuestionResolver<Question> & RecordResolver<Question>  $question
+     * @param  QuestionResolver<Question>  $question
      */
     public function __construct(
         private NotificationDelivery $delivery,
-        private QuestionResolver&RecordResolver $question,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private QuestionResolver $question,
     ) {}
 
     public function handle(NotifyQuestionTargetCommand $command): void

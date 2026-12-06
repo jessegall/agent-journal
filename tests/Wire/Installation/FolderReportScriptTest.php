@@ -492,8 +492,8 @@ final class FolderReportScriptTest extends TestCase
         ]);
         $headers = ['Authorization' => 'Bearer '.$token];
         $this->recordedClaudeHook('session start', $headers)->assertOk();
-        $session = AgentSessionResolver::oneById($registration['session'])->resolve();
-        $agent = AgentResolver::oneById($session->agent_id)->resolve();
+        $session = AgentSessionResolver::one($registration['session'])->resolve();
+        $agent = AgentResolver::one($session->agent_id)->resolve();
         $members = InboxMemberGroup::of([ActorReference::of($agent), ActorReference::of($this->journal->ownerUser())]);
         $inbox = InboxResolver::addressedTo($members)->optional()->resolve()->getOrElse(null);
         $this->assertNotNull($inbox);

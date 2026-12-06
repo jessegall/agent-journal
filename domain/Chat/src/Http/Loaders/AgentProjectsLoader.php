@@ -38,7 +38,7 @@ final readonly class AgentProjectsLoader
     public function __invoke(AgentInput $input): AgentProjectsData
     {
         $this->agents->visibleAgent($input->agentId);
-        $agent = $this->agentResolver->oneById($input->agentId)->resolve();
+        $agent = $this->agentResolver->one($input->agentId)->resolve();
         $session = $this->agentSessionResolver->latestFor($agent->id)->optional()->resolve()->getOrElse(null);
         $folderId = $session?->host_machine_folder_id;
         $assigned = array_values($this->agentProjectResolver->forAgent($agent->id)->many()->resolve()->all());

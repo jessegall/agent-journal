@@ -42,7 +42,7 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
 
         $unavailable = RecordUnavailable::for($record);
 
-        return $this->assignablePhases->optionalById($record->id)->resolve()->getOrThrow($unavailable);
+        return $this->assignablePhases->option($record->id)->resolve()->getOrThrow($unavailable);
     }
 
     /**

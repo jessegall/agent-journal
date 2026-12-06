@@ -11,7 +11,7 @@ use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * How a model resolver is injected, used and defined: a class names the shape it reads, never calls a maker, a static
+ * How a model resolver is injected, used and defined: a class names what each resolves as, never calls a maker, a static
  * read or a hand-written scope, and a resolver keeps no method that takes a context or names a lock. What breaks a rule
  * today is listed in a baseline that only shrinks.
  */
@@ -28,7 +28,7 @@ final class ResolverShapeTest extends TestCase
         $rules = array_values(array_unique(array_map(self::ruleOf(...), array_keys($found))));
         sort($rules);
 
-        $this->assertSame(range(1, 15), $rules);
+        $this->assertSame(range(1, 16), $rules);
         $this->assertSame([], array_filter(array_keys($found), self::isRightlyShapedFixture(...)));
     }
 

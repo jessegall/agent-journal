@@ -5,70 +5,64 @@ declare(strict_types=1);
 namespace Domain\Sequences\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\ActorScope;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Sequences\Exceptions\SequenceRunMissing;
 use Domain\Sequences\Models\SequenceRun;
-use Domain\Sequences\Resolvers\Generated\SequenceRunResolverMakers;
 use Exception;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The SequenceRun records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in SequenceRunResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, SequenceRun>
  *
- * @implements TargetResolver<SequenceRun>
- *
- * @method SequenceRunResolver oneById(string $id)
- * @method SequenceRunResolver optionalById(string $id)
- * @method SequenceRunResolver manyById(string ...$ids)
- * @method SequenceRunResolver pageById(RecordPage $page, string ...$ids)
+ * @method SequenceRunResolver one(string $id)
+ * @method SequenceRunResolver option(string $id)
+ * @method SequenceRunResolver collection(string ...$ids)
+ * @method SequenceRunResolver paginator(RecordPage $page, string ...$ids)
  * @method SequenceRunResolver numbered(int $number)
  * @method SequenceRunResolver followedBy(ActorReference $follower, string $runId)
  * @method SequenceRunResolver lockedById(string $id)
  * @method ScopedRecordSelection forAnyoneWithId(string $id)
  * @method ScopedRecordSelection forAnyoneAmong(list $ids)
  */
-class SequenceRunResolver extends ModelResolver implements TargetResolver
+class SequenceRunResolver extends ModelResolver
 {
     /**
-     * @use SequenceRunResolverMakers<T>
+     * @return class-string<SequenceRun>
      */
-    use SequenceRunResolverMakers;
+    public static function modelClass(): string
+    {
+        return SequenceRun::class;
+    }
 
     /**
      * The run of this number among those the caller may read.
      *
-     * @return SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun>
+     * @return SequenceRunResolver<SequenceRun>
      */
-    protected static function scopeNumbered(int $number): SequenceRunResolver&RecordResolver
+    protected static function scopeNumbered(int $number): SequenceRunResolver
     {
-        return self::makeRecord(static fn (JournalBuilder $query) => $query->forActor()->numberedInJournal($number)
+        return self::reading(static fn (JournalBuilder $query) => $query->forActor()->numberedInJournal($number)
             ->firstOr(SequenceRunMissing::throwing()->forNumber($number)));
     }
 
     /**
      * The journal's own read of a run the actor follows, outside that actor's requests.
      *
-     * @return SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun>
+     * @return SequenceRunResolver<SequenceRun>
      */
-    protected static function scopeFollowedBy(ActorReference $follower, string $runId): SequenceRunResolver&RecordResolver
+    protected static function scopeFollowedBy(ActorReference $follower, string $runId): SequenceRunResolver
     {
-        return self::makeRecord(static fn (JournalBuilder $query) => $query->ownedBy($follower)
+        return self::reading(static fn (JournalBuilder $query) => $query->ownedBy($follower)
             ->findOr($runId, SequenceRunMissing::throwing()->forId($runId)));
     }
 
@@ -104,7 +98,7 @@ class SequenceRunResolver extends ModelResolver implements TargetResolver
     /**
      * The run with this id, whoever follows it.
      *
-     * @return ScopedRecordSelection<SequenceRun, SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun>, SequenceRunResolver<Option<SequenceRun>> & OptionResolver<SequenceRun>, SequenceRunResolver<Collection<int, SequenceRun>> & CollectionResolver<SequenceRun>, SequenceRunResolver<LengthAwarePaginator<int, SequenceRun>> & PaginatorResolver<SequenceRun>>
+     * @return ScopedRecordSelection<SequenceRun>
      */
     protected static function scopeForAnyoneWithId(string $id): ScopedRecordSelection
     {
@@ -115,7 +109,7 @@ class SequenceRunResolver extends ModelResolver implements TargetResolver
      * The runs among these, whoever follows them.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<SequenceRun, SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun>, SequenceRunResolver<Option<SequenceRun>> & OptionResolver<SequenceRun>, SequenceRunResolver<Collection<int, SequenceRun>> & CollectionResolver<SequenceRun>, SequenceRunResolver<LengthAwarePaginator<int, SequenceRun>> & PaginatorResolver<SequenceRun>>
+     * @return ScopedRecordSelection<SequenceRun>
      */
     protected static function scopeForAnyoneAmong(array $ids): ScopedRecordSelection
     {

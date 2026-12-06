@@ -136,7 +136,7 @@ final readonly class AccountSignInService
 
     public function prepareContainer(string $attemptId): string|null
     {
-        $attempt = $this->signInAttemptResolver->oneById($attemptId)->resolve();
+        $attempt = $this->signInAttemptResolver->one($attemptId)->resolve();
 
         if (! $attempt->isLive() || $attempt->container_id !== null || $attempt->hasExpired(CarbonImmutable::now())) {
             return null;
@@ -169,7 +169,7 @@ final readonly class AccountSignInService
 
     private function cleanTerminalAttempt(string $attemptId): void
     {
-        $attempt = $this->signInAttemptResolver->oneById($attemptId)->resolve();
+        $attempt = $this->signInAttemptResolver->one($attemptId)->resolve();
 
         if ($attempt->isLive()) {
             return;

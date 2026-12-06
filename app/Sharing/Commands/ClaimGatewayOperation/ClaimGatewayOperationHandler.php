@@ -75,7 +75,7 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
      */
     private function claimById(string $operationId, string $runId): Option
     {
-        $configurationId = $this->shareGatewayOperationResolver->oneById($operationId)->resolve()->share_gateway_configuration_id;
+        $configurationId = $this->shareGatewayOperationResolver->one($operationId)->resolve()->share_gateway_configuration_id;
         $configuration = $this->shareGatewayConfigurationResolver->ofId($configurationId)->locked()->one()->resolve();
         $running = $this->shareGatewayEndpointResolver->runningFor($configuration, $runId)->optional()->resolve();
         $operation = $this->shareGatewayOperationResolver->ofId($operationId)->locked()->one()->resolve();

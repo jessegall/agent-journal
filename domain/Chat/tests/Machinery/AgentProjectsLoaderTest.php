@@ -39,7 +39,7 @@ final class AgentProjectsLoaderTest extends TestCase
         $projects = $this->read('Writer');
 
         $this->assertSame([$folder->project_id], array_map(fn (AgentProjectResource $project) => $project->projectId, $projects->assigned));
-        $this->assertSame(AgentResolver::oneById($writer->id)->resolve()->project_revision, $projects->revision);
+        $this->assertSame(AgentResolver::one($writer->id)->resolve()->project_revision, $projects->revision);
         $this->assertFalse($projects->isTerminal);
     }
 

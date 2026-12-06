@@ -95,7 +95,7 @@ final readonly class RetireAgentHandler implements CommandHandler
         foreach ($sessions->filter(fn (AgentSession $session) => $session->isActive()) as $session) {
             $switch = $this->sessionSwitchResolver->for($session)->optional()->resolve();
             $switch->forAll(static fn (SessionSwitch $pending) => $pending->delete());
-            $locked = $this->agentSessionResolver->oneById($session->id)->resolve();
+            $locked = $this->agentSessionResolver->one($session->id)->resolve();
             $this->stops->stop($locked);
         }
     }

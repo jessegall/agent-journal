@@ -7,55 +7,49 @@ namespace App\Resolvers\Sessions;
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Sessions\Generated\StopCheckResolverMakers;
 use App\Scripts\Dtos\StopCheckReference;
 use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Models\StopCheck;
 use App\Support\Eloquent\AgentSessionScope;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The StopCheck records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in StopCheckResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, StopCheck>
  *
- * @implements TargetResolver<StopCheck>
- *
- * @method StopCheckResolver oneById(string $id)
- * @method StopCheckResolver optionalById(string $id)
- * @method StopCheckResolver manyById(string ...$ids)
- * @method StopCheckResolver pageById(RecordPage $page, string ...$ids)
+ * @method StopCheckResolver one(string $id)
+ * @method StopCheckResolver option(string $id)
+ * @method StopCheckResolver collection(string ...$ids)
+ * @method StopCheckResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection passedUncertified(int $limit)
  * @method ScopedRecordSelection forStop(StopIdentity $stop)
  * @method StopCheckResolver agentFor(StopCheckReference $attempt)
  * @method ScopedRecordSelection withIdAndResults(string $attemptId)
  */
-class StopCheckResolver extends ModelResolver implements TargetResolver
+class StopCheckResolver extends ModelResolver
 {
     /**
-     * @use StopCheckResolverMakers<T>
+     * @return class-string<StopCheck>
      */
-    use StopCheckResolverMakers;
+    public static function modelClass(): string
+    {
+        return StopCheck::class;
+    }
 
     /**
      * Attempts whose final checks passed and whose work is not yet certified, oldest first: their stop was answered before the host reported, or never came back.
      *
-     * @return ScopedRecordSelection<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>>
+     * @return ScopedRecordSelection<StopCheck>
      */
     protected static function scopePassedUncertified(int $limit): ScopedRecordSelection
     {
@@ -70,7 +64,7 @@ class StopCheckResolver extends ModelResolver implements TargetResolver
     /**
      * The check of this stop, whichever session's.
      *
-     * @return ScopedRecordSelection<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>>
+     * @return ScopedRecordSelection<StopCheck>
      */
     protected static function scopeForStop(StopIdentity $stop): ScopedRecordSelection
     {
@@ -97,13 +91,13 @@ class StopCheckResolver extends ModelResolver implements TargetResolver
         $sessionId = $query->withoutGlobalScope(AgentSessionScope::class)->findOrFail($attempt->attemptId)
             ->session_id;
 
-        return ActorReference::ofClass(Agent::class, AgentSessionResolver::oneById($sessionId)->resolve()->agent_id);
+        return ActorReference::ofClass(Agent::class, AgentSessionResolver::one($sessionId)->resolve()->agent_id);
     }
 
     /**
      * The stop check with this id and its results.
      *
-     * @return ScopedRecordSelection<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>>
+     * @return ScopedRecordSelection<StopCheck>
      */
     protected static function scopeWithIdAndResults(string $attemptId): ScopedRecordSelection
     {

@@ -44,7 +44,7 @@ final readonly class SignInReceiptQuery
 
     private function started(string $attemptId): SignInReceiptData
     {
-        $found = $this->signInAttemptResolver->optionalById($attemptId)->resolve();
+        $found = $this->signInAttemptResolver->option($attemptId)->resolve();
 
         if ($found->isEmpty()) {
             return SignInReceiptData::without(SignInReceiptStatus::Unknown);

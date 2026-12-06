@@ -36,7 +36,7 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
 
     public function handle(ClaimTurnStartCommand $command): bool
     {
-        $turn = $this->sessionTurnResolver->optionalById($command->turnId)->resolve();
+        $turn = $this->sessionTurnResolver->option($command->turnId)->resolve();
 
         return $turn->map($this->isClaimedFor(...))->getOrElse(false);
     }
@@ -47,7 +47,7 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
     private function isClaimedFor(SessionTurn $turn): bool
     {
         $this->locks->assertHeld($turn->session_id);
-        $session = $this->agentSessionResolver->oneById($turn->session_id)->resolve();
+        $session = $this->agentSessionResolver->one($turn->session_id)->resolve();
         $locked = $this->sessionTurnResolver->reservedWithId($turn->id)->locked()->optional()->resolve();
 
         if ($locked->isEmpty() || ! $session->isTakingTurns()) {
@@ -68,7 +68,7 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
         }
 
         $this->skills->hand($session);
-        $account = $this->accountResolver->oneById($session->account_id)->resolve();
+        $account = $this->accountResolver->one($session->account_id)->resolve();
         $locked->claimStart($account->login_folder);
     }
 }

@@ -6,34 +6,33 @@ namespace App\Resolvers\Profiles;
 
 use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Profiles\ProfileKey;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Profiles\Generated\ProfileRevisionRetirementResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 
 /**
  * The ProfileRevisionRetirement records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in ProfileRevisionRetirementResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, ProfileRevisionRetirement>
  *
- * @implements TargetResolver<ProfileRevisionRetirement>
- *
- * @method ProfileRevisionRetirementResolver oneById(string $id)
- * @method ProfileRevisionRetirementResolver optionalById(string $id)
- * @method ProfileRevisionRetirementResolver manyById(string ...$ids)
- * @method ProfileRevisionRetirementResolver pageById(RecordPage $page, string ...$ids)
+ * @method ProfileRevisionRetirementResolver one(string $id)
+ * @method ProfileRevisionRetirementResolver option(string $id)
+ * @method ProfileRevisionRetirementResolver collection(string ...$ids)
+ * @method ProfileRevisionRetirementResolver paginator(RecordPage $page, string ...$ids)
  * @method ProfileRevisionRetirementResolver isRetired(ProfileKey $key, int $revision)
  */
-class ProfileRevisionRetirementResolver extends ModelResolver implements TargetResolver
+class ProfileRevisionRetirementResolver extends ModelResolver
 {
     /**
-     * @use ProfileRevisionRetirementResolverMakers<T>
+     * @return class-string<ProfileRevisionRetirement>
      */
-    use ProfileRevisionRetirementResolverMakers;
+    public static function modelClass(): string
+    {
+        return ProfileRevisionRetirement::class;
+    }
 
     /**
      * Whether this revision of the profile was retired.

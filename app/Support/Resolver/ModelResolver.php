@@ -4,19 +4,23 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver;
 
+use App\Projects\Exceptions\ModelMissing;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\Contracts\RecordScope;
 use App\Support\Resolver\Contracts\RecordsResolver;
 use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\Contracts\ScopeSource;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\ModelResolverDelegate;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Delegates\PaginatorResolver;
+use App\Support\Resolver\Delegates\QueryCallbackResolver;
 use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\Exceptions\RecordSelectionRefused;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
 use App\Support\Resolver\Exceptions\ScopeRefused;
 use App\Support\Resolver\Scopes\ScopeTargetValidator;
 use Closure;
@@ -29,10 +33,11 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * The base of every target that resolves a model's records: a target's methods each give an anonymous subclass that
- * implements one result shape and reads through the target's delegate.
+ * The base of every target that resolves a model's records. Each maker gives the target delegating its read to one
+ * delegate, which selects the records and names the result: one record, an option, a collection or a page.
  *
  * @template T
+ * @template M of Model
  *
  * @extends DelegatingResolver<T>
  *
@@ -40,20 +45,42 @@ use PhpOption\Some;
  */
 abstract class ModelResolver extends DelegatingResolver implements RecordsResolver, ScopeSource
 {
+    /**
+     * What #[ResolvesAs] names for one record; a missing one is refused.
+     *
+     * @var class-string<OneResolver>
+     */
+    public const string ONE = OneResolver::class;
+
+    /**
+     * What #[ResolvesAs] names for a record or none.
+     *
+     * @var class-string<OptionResolver>
+     */
+    public const string OPTION = OptionResolver::class;
+
+    /**
+     * What #[ResolvesAs] names for every record.
+     *
+     * @var class-string<CollectionResolver>
+     */
+    public const string COLLECTION = CollectionResolver::class;
+
+    /**
+     * What #[ResolvesAs] names for one page of the records.
+     *
+     * @var class-string<PaginatorResolver>
+     */
+    public const string PAGINATOR = PaginatorResolver::class;
+
     private ReadRestriction $options;
 
     /**
-     * How a made resolver reads its records from the target's query; a bare target, made only for its scopes, has none.
-     */
-    private Closure $read;
-
-    /**
-     * The records a made resolver reads, as a narrowed query with no result taken: known for a reader made from a scope
-     * or from ids, and none for one made from a hand-written read.
+     * What a made resolver delegates its read to; a bare target, made only for its scopes, has none.
      *
-     * @var Option<Closure>
+     * @var Option<ModelResolverDelegate<mixed>>
      */
-    private Option $selection;
+    private Option $delegate;
 
     /**
      * @param  list<Scope | class-string<Scope>>  $scopes  the records this target is limited to, each scope one predicate
@@ -61,7 +88,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     final public function __construct(public readonly array $scopes = [])
     {
         $this->options = ReadRestriction::unlocked();
-        $this->selection = None::create();
+        $this->delegate = None::create();
     }
 
     /**
@@ -123,7 +150,16 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      */
     public static function injected(ReadRestriction $options): static
     {
-        return clone (new static(), ['options' => $options]);
+        return clone (self::bare(), ['options' => $options]);
+    }
+
+    /**
+     * This target with no scopes, no lock and no delegate.
+     */
+    private static function bare(): static
+    {
+        // @phpstan-ignore return.type (new static() is the calling resolver, whose model the check cannot follow)
+        return new static();
     }
 
     /**
@@ -138,36 +174,158 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     }
 
     /**
-     * This resolver, reading its records with the closure, given the target's query; a resolver is made bare, then
-     * given its read.
+     * This target reading through the delegate: what the container builds for #[ResolvesAs], and what every maker of
+     * a target builds.
+     *
+     * @param  ModelResolverDelegate<mixed>  $delegate
      */
-    final protected function withRead(Closure $read): static
+    public static function delegateTo(ModelResolverDelegate $delegate): static
     {
-        return clone ($this, ['read' => $read]);
+        $refusing = $delegate->refusingWith(static::missing(...), static::missingInScope(...));
+
+        return clone (self::bare(), ['delegate' => Some::create($refusing)]);
     }
 
     /**
-     * This resolver, knowing the records it reads as the narrowed query the closure gives, so it can ask whether there
-     * are any without reading them.
+     * The record of the id; a missing one is refused by name.
      *
-     * @param  Closure  $select  given the target's query, narrows it to the records read
+     * @return ModelResolver<M, M>
      */
-    final protected function selecting(Closure $select): static
+    protected static function scopeOne(string $id): self
     {
-        return clone ($this, ['selection' => Some::create($select)]);
+        return static::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The record of the id, or none.
+     *
+     * @return ModelResolver<Option<M>, M>
+     */
+    protected static function scopeOption(string $id): self
+    {
+        return static::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every record of the ids, in key order; a missing one is refused by name.
+     *
+     * @return ModelResolver<Collection<int, M>, M>
+     */
+    protected static function scopeCollection(string ...$ids): self
+    {
+        return static::delegateTo(CollectionResolver::byId(...$ids));
+    }
+
+    /**
+     * One page of the records of the ids; a missing one is refused by name.
+     *
+     * @return ModelResolver<LengthAwarePaginator<int, M>, M>
+     */
+    protected static function scopePaginator(RecordPage $page, string ...$ids): self
+    {
+        $delegate = PaginatorResolver::byId(...$ids);
+
+        return static::delegateTo($delegate->onPage($page));
+    }
+
+    /**
+     * The first record of the scope; an empty scope is refused by name.
+     *
+     * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
+     * @return ModelResolver<M, M>
+     */
+    public static function oneInScope(callable|RecordScope $scope): self
+    {
+        return static::delegateTo(OneResolver::inScope($scope));
+    }
+
+    /**
+     * The first record of the scope, or none.
+     *
+     * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
+     * @return ModelResolver<Option<M>, M>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): self
+    {
+        return static::delegateTo(OptionResolver::inScope($scope));
+    }
+
+    /**
+     * Every record of the scope, in its order.
+     *
+     * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
+     * @return ModelResolver<Collection<int, M>, M>
+     */
+    public static function manyInScope(callable|RecordScope $scope): self
+    {
+        return static::delegateTo(CollectionResolver::inScope($scope));
+    }
+
+    /**
+     * One page of the records of the scope, in its order.
+     *
+     * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
+     * @return ModelResolver<LengthAwarePaginator<int, M>, M>
+     */
+    public static function pageInScope(RecordPage $page, callable|RecordScope $scope): self
+    {
+        $delegate = PaginatorResolver::inScope($scope);
+
+        return static::delegateTo($delegate->onPage($page));
+    }
+
+    /**
+     * This target's records picked out by a scope, such as fn (JournalBuilder $query) => $query->byName($name) or a
+     * RecordScope; the answer comes from one(), optional(), many() or page(), each after locked() when the read must
+     * lock.
+     *
+     * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
+     * @return ScopedRecordSelection<M>
+     */
+    public static function withScope(callable|RecordScope $scope): ScopedRecordSelection
+    {
+        return new ScopedRecordSelection(static::class, $scope);
+    }
+
+    /**
+     * This target's record with this id, refused as missing by that id; the answer comes from one(), optional() or
+     * many(), each after locked() when the read must lock.
+     *
+     * @return ScopedRecordSelection<M>
+     */
+    public static function ofId(string $id): ScopedRecordSelection
+    {
+        $missing = static::missing($id);
+
+        return static::withScope(static fn (JournalBuilder $query) => $query->whereKey($id))->refusing($missing);
+    }
+
+    /**
+     * This target reading with the closure, given the target's query: a hand-written read, such as a count.
+     *
+     * @param  Closure(JournalBuilder<M>): mixed  $read
+     */
+    final protected static function reading(Closure $read): static
+    {
+        return static::delegateTo(QueryCallbackResolver::from($read));
     }
 
     /**
      * Whether any of the records this resolver reads is there, asked with one EXISTS query that reads none of them; a
-     * reader made from a hand-written read cannot be asked and is refused.
+     * hand-written read cannot be asked and is refused.
      */
     final public function exists(): bool
     {
-        $refusal = RecordSelectionRefused::withoutSelection(static::class);
-        $select = $this->selection->getOrThrow($refusal);
+        $bare = RecordSelectionRefused::withoutDelegate(static::class);
+        $delegate = $this->delegate->getOrThrow($bare);
+
+        if (! $delegate->selectsRecords()) {
+            throw RecordSelectionRefused::withoutSelection(static::class);
+        }
+
         $query = $this->options->restrict(self::targetQuery(), static::class);
 
-        return $select($query)->exists();
+        return $delegate->selected($query)->exists();
     }
 
     /**
@@ -192,7 +350,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     /**
      * A fresh query of the target's model, which reads through the journal's builder.
      *
-     * @return JournalBuilder<Model>
+     * @return JournalBuilder<M>
      */
     private static function targetQuery(): JournalBuilder
     {
@@ -219,45 +377,21 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     }
 
     /**
-     * The narrowed query of the records a scope picks out, for a reader made from that scope.
+     * The delegate reading this target's query, inside its scopes and under its lock; a bare target has none and is
+     * refused.
      *
-     * @param  callable | RecordScope<*>  $scope
+     * @return Resolver<T>
      */
-    final protected static function scopeSelection(callable|RecordScope $scope): Closure
+    final protected function delegate(): Resolver
     {
-        return static fn (JournalBuilder $query): JournalBuilder => self::scopedQuery($query, $scope);
-    }
+        $bare = RecordSelectionRefused::withoutDelegate(static::class);
+        $query = $this->readQuery(self::targetQuery());
 
-    /**
-     * The narrowed query of the records with these ids, for a reader made from them.
-     *
-     * @param  list<string>  $ids
-     */
-    final protected static function idSelection(array $ids): Closure
-    {
-        $keys = array_map(strtolower(...), $ids);
-
-        return static fn (JournalBuilder $query): JournalBuilder => $query->whereKey($keys);
-    }
-
-    /**
-     * The records the read takes from the query; a bare target has no read and is refused.
-     *
-     * @param  JournalBuilder<*>  $query
-     */
-    final protected function readFrom(JournalBuilder $query): mixed
-    {
-        if (! isset($this->read)) {
-            throw RecordSelectionRefused::withoutShape(static::class);
-        }
-
-        return ($this->read)($query);
+        return $this->delegate->getOrThrow($bare)->withQuery($query);
     }
 
     /**
      * The query a made resolver reads: under a lock when an injected locked resolver made it.
-     *
-     * @template M of Model
      *
      * @param  JournalBuilder<M>  $query
      * @return JournalBuilder<M>
@@ -281,43 +415,25 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     }
 
     /**
-     * @return class-string<Model>
+     * @return class-string<M>
      */
     abstract public static function modelClass(): string;
 
     /**
      * The failure a read of one record by this id throws when the record is not there.
      */
-    abstract protected static function missing(string $id): Exception;
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(static::modelClass(), $id);
+    }
 
     /**
      * The failure a read of one record throws when its scope holds none.
      */
-    abstract protected static function missingInScope(): Exception;
-
-    /**
-     * @param  Closure(JournalBuilder<Model>): Model  $read
-     * @return ModelResolver<Model>&RecordResolver<Model>
-     */
-    abstract protected static function makeRecord(Closure $read): ModelResolver&RecordResolver;
-
-    /**
-     * @param  Closure(JournalBuilder<Model>): Option<Model>  $read
-     * @return ModelResolver<Option<Model>>&OptionResolver<Model>
-     */
-    abstract protected static function makeOption(Closure $read): ModelResolver&OptionResolver;
-
-    /**
-     * @param  Closure(JournalBuilder<Model>): Collection<int, Model>  $read
-     * @return ModelResolver<Collection<int, Model>>&CollectionResolver<Model>
-     */
-    abstract protected static function makeCollection(Closure $read): ModelResolver&CollectionResolver;
-
-    /**
-     * @param  Closure(JournalBuilder<Model>): LengthAwarePaginator<int, Model>  $read
-     * @return ModelResolver<LengthAwarePaginator<int, Model>>&PaginatorResolver<Model>
-     */
-    abstract protected static function makePaginator(Closure $read): ModelResolver&PaginatorResolver;
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(static::modelClass());
+    }
 
     /**
      * The ids a read plucked, as strings in their order.
@@ -333,13 +449,13 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     /**
      * The query with the scope's filters and order, ordered by key when the scope names no order.
      *
-     * @template M of Model
+     * @template Q of Model
      *
-     * @param  JournalBuilder<M>  $query
+     * @param  JournalBuilder<Q>  $query
      * @param  callable | RecordScope<*>  $scope
-     * @return JournalBuilder<M>
+     * @return JournalBuilder<Q>
      */
-    final protected static function scopedQuery(JournalBuilder $query, callable|RecordScope $scope): JournalBuilder
+    final public static function scopedQuery(JournalBuilder $query, callable|RecordScope $scope): JournalBuilder
     {
         ScopedRecordSelection::apply($query, $scope);
 
@@ -348,40 +464,6 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
         }
 
         return $query;
-    }
-
-    /**
-     * Every record of the ids, in key order, read at once; a missing one is refused by name.
-     *
-     * @template M of Model
-     *
-     * @param  JournalBuilder<M>  $query
-     * @param  list<string>  $ids
-     * @return Collection<int, M>
-     */
-    final protected static function requireAll(JournalBuilder $query, array $ids): Collection
-    {
-        $requested = array_values(array_unique($ids));
-
-        if ($requested === []) {
-            return new Collection();
-        }
-
-        $key = $query->getModel()->getQualifiedKeyName();
-        $found = $query->whereKey($requested)->reorder($key)->get()->keyBy(self::keyOf(...));
-
-        foreach ($requested as $id) {
-            if (! $found->has($id)) {
-                throw static::missing($id);
-            }
-        }
-
-        return $found->values()->toBase();
-    }
-
-    private static function keyOf(Model $record): string
-    {
-        return (string) $record->getKey();
     }
 
     /**

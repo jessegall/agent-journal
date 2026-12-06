@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Resolvers;
 
+use App\Support\Resolver\ModelResolver;
+use Illuminate\Support\Collection;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Access\Models\User;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
@@ -18,13 +21,15 @@ use App\Support\Resolver\Scopes\IdScope;
 final readonly class PickedUserReader
 {
     /**
-     * @param  UserResolver<mixed> & CollectionResolver<User>  $users
-     * @param  UserResolver<mixed> & CollectionResolver<User>  $everyUser
+     * @param  UserResolver<Collection<int, User>>  $users
+     * @param  UserResolver<Collection<int, User>>  $everyUser
      */
     public function __construct(
-        private UserResolver&CollectionResolver $users,
+        #[ResolvesAs(ModelResolver::COLLECTION)]
+        private UserResolver $users,
         #[Scoped]
-        private UserResolver&CollectionResolver $everyUser,
+        #[ResolvesAs(ModelResolver::COLLECTION)]
+        private UserResolver $everyUser,
     ) {}
 
     /**

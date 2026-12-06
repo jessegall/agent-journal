@@ -11,8 +11,9 @@ use App\Resolvers\Sessions\SessionPolicyResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
@@ -20,11 +21,12 @@ use App\Support\Resolver\Scopes\IdScope;
 final readonly class OpenObservedTurnHandler implements CommandHandler
 {
     /**
-     * @param  AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>  $agentSession
+     * @param  AgentSessionResolver<AgentSession>  $agentSession
      */
     public function __construct(
         #[Locked]
-        private AgentSessionResolver&RecordResolver $agentSession,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private AgentSessionResolver $agentSession,
         #[Resolver]
         private SessionPolicyResolver $sessionPolicyResolver,
     ) {}

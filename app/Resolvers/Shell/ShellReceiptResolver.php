@@ -4,37 +4,28 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Shell;
 
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Shell\Generated\ShellReceiptResolverMakers;
 use App\Shell\Models\ShellReceipt;
 use App\Shell\ReceiptCaller;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The ShellReceipt records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in ShellReceiptResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, ShellReceipt>
  *
- * @implements TargetResolver<ShellReceipt>
- *
- * @method ShellReceiptResolver oneById(string $id)
- * @method ShellReceiptResolver optionalById(string $id)
- * @method ShellReceiptResolver manyById(string ...$ids)
- * @method ShellReceiptResolver pageById(RecordPage $page, string ...$ids)
+ * @method ShellReceiptResolver one(string $id)
+ * @method ShellReceiptResolver option(string $id)
+ * @method ShellReceiptResolver collection(string ...$ids)
+ * @method ShellReceiptResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection pastRetention(CarbonImmutable $now, int $batch)
  * @method ShellReceiptResolver readableKeysFor(list $ids)
  * @method ShellReceiptResolver hasCommandBySince(string $command, string $authorId, CarbonImmutable $since)
@@ -43,17 +34,20 @@ use PhpOption\Option;
  * @method ScopedRecordSelection withRequestKey(string $requestKey)
  * @method ScopedRecordSelection currentWithRequestKey(string $requestKey)
  */
-class ShellReceiptResolver extends ModelResolver implements TargetResolver
+class ShellReceiptResolver extends ModelResolver
 {
     /**
-     * @use ShellReceiptResolverMakers<T>
+     * @return class-string<ShellReceipt>
      */
-    use ShellReceiptResolverMakers;
+    public static function modelClass(): string
+    {
+        return ShellReceipt::class;
+    }
 
     /**
      * The next receipts past their retention, at most the batch given, locked for a change.
      *
-     * @return ScopedRecordSelection<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>>
+     * @return ScopedRecordSelection<ShellReceipt>
      */
     protected static function scopePastRetention(CarbonImmutable $now, int $batch): ScopedRecordSelection
     {
@@ -172,7 +166,7 @@ class ShellReceiptResolver extends ModelResolver implements TargetResolver
     /**
      * The receipt of the request with this key.
      *
-     * @return ScopedRecordSelection<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>>
+     * @return ScopedRecordSelection<ShellReceipt>
      */
     protected static function scopeWithRequestKey(string $requestKey): ScopedRecordSelection
     {
@@ -182,7 +176,7 @@ class ShellReceiptResolver extends ModelResolver implements TargetResolver
     /**
      * The newest receipt of this request key under the current contract.
      *
-     * @return ScopedRecordSelection<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>>
+     * @return ScopedRecordSelection<ShellReceipt>
      */
     protected static function scopeCurrentWithRequestKey(string $requestKey): ScopedRecordSelection
     {

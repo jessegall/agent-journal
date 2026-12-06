@@ -4,19 +4,12 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Skills\Generated\DisabledSkillResolverMakers;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\DisabledSkill;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -25,28 +18,29 @@ use PhpOption\Option;
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, DisabledSkill>
  *
- * @implements TargetResolver<DisabledSkill>
- *
- * @method DisabledSkillResolver oneById(string $id)
- * @method DisabledSkillResolver optionalById(string $id)
- * @method DisabledSkillResolver manyById(string ...$ids)
- * @method DisabledSkillResolver pageById(RecordPage $page, string ...$ids)
+ * @method DisabledSkillResolver one(string $id)
+ * @method DisabledSkillResolver option(string $id)
+ * @method DisabledSkillResolver collection(string ...$ids)
+ * @method DisabledSkillResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection of(SkillKey $key)
  * @method DisabledSkillResolver keys()
  */
-class DisabledSkillResolver extends ModelResolver implements TargetResolver
+class DisabledSkillResolver extends ModelResolver
 {
     /**
-     * @use DisabledSkillResolverMakers<T>
+     * @return class-string<DisabledSkill>
      */
-    use DisabledSkillResolverMakers;
+    public static function modelClass(): string
+    {
+        return DisabledSkill::class;
+    }
 
     /**
      * The DisabledSkill records named of.
      *
-     * @return ScopedRecordSelection<DisabledSkill, DisabledSkillResolver<DisabledSkill> & RecordResolver<DisabledSkill>, DisabledSkillResolver<Option<DisabledSkill>> & OptionResolver<DisabledSkill>, DisabledSkillResolver<Collection<int, DisabledSkill>> & CollectionResolver<DisabledSkill>, DisabledSkillResolver<LengthAwarePaginator<int, DisabledSkill>> & PaginatorResolver<DisabledSkill>>
+     * @return ScopedRecordSelection<DisabledSkill>
      */
     protected static function scopeOf(SkillKey $key): ScopedRecordSelection
     {

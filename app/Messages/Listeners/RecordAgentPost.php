@@ -40,7 +40,7 @@ final readonly class RecordAgentPost implements Listener
             return;
         }
 
-        $inbox = $this->inboxResolver->oneById($fact->inboxId)->resolve();
+        $inbox = $this->inboxResolver->one($fact->inboxId)->resolve();
         $this->activity->record($fact->sender, ActivityType::Posted, $inbox->label);
     }
 }

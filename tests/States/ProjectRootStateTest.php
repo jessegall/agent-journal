@@ -36,7 +36,7 @@ final class ProjectRootStateTest extends TestCase
         $this->journal->startSession('Writer', 'Writer');
         $session = $this->journal->sessionOf('Writer');
         $record = array_values(SessionProjectResolver::forSession($session->id)->many()->resolve()->all())[0];
-        $path = ProjectResolver::oneById($record->project_id)->resolve()->container_folder;
+        $path = ProjectResolver::one($record->project_id)->resolve()->container_folder;
 
         $record->admit($path);
         $first = $record->version;

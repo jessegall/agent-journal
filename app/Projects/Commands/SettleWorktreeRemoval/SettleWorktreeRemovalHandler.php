@@ -8,8 +8,9 @@ use App\Bus\Contracts\CommandHandler;
 use App\Projects\Models\ProjectWorktree;
 use App\Resolvers\Projects\ProjectWorktreeResolver;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
@@ -17,11 +18,12 @@ use App\Support\Resolver\Scopes\IdScope;
 final readonly class SettleWorktreeRemovalHandler implements CommandHandler
 {
     /**
-     * @param  ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree>  $projectWorktree
+     * @param  ProjectWorktreeResolver<ProjectWorktree>  $projectWorktree
      */
     public function __construct(
         #[Locked]
-        private ProjectWorktreeResolver&RecordResolver $projectWorktree
+        #[ResolvesAs(ModelResolver::ONE)]
+        private ProjectWorktreeResolver $projectWorktree
     ) {}
 
     public function handle(SettleWorktreeRemovalCommand $command): void

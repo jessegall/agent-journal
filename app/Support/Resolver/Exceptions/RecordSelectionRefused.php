@@ -11,9 +11,9 @@ use RuntimeException;
  */
 final class RecordSelectionRefused extends RuntimeException
 {
-    public static function withoutShape(string $target): self
+    public static function withoutDelegate(string $target): self
     {
-        return new self(class_basename($target).' is a target only: give it a shape, such as a record or a collection, to read.');
+        return new self(class_basename($target).' is a target only: name what it resolves as, such as one record or a collection, to read.');
     }
 
     public static function withoutSelection(string $resolver): self

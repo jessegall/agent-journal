@@ -28,7 +28,7 @@ final readonly class UserActorLabelProvider implements ActorLabelProvider
         $uniqueIds = array_unique($actorIds);
         $ids = array_values($uniqueIds);
 
-        return $this->userResolver->manyById(...$ids)->resolve()
+        return $this->userResolver->collection(...$ids)->resolve()
             ->mapWithKeys(fn (User $user) => [$user->id => $user->name])
             ->all();
     }

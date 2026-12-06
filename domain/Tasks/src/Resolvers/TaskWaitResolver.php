@@ -4,35 +4,26 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Resolvers;
 
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Tasks\Models\TaskWait;
-use Domain\Tasks\Resolvers\Generated\TaskWaitResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The TaskWait records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in TaskWaitResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, TaskWait>
  *
- * @implements TargetResolver<TaskWait>
- *
- * @method TaskWaitResolver oneById(string $id)
- * @method TaskWaitResolver optionalById(string $id)
- * @method TaskWaitResolver manyById(string ...$ids)
- * @method TaskWaitResolver pageById(RecordPage $page, string ...$ids)
+ * @method TaskWaitResolver one(string $id)
+ * @method TaskWaitResolver option(string $id)
+ * @method TaskWaitResolver collection(string ...$ids)
+ * @method TaskWaitResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forDependent(string $dependentId, int $limit)
  * @method ScopedRecordSelection onPrerequisite(string $prerequisiteId, int $limit)
  * @method ScopedRecordSelection forDependents(list $ids)
@@ -41,17 +32,20 @@ use PhpOption\Option;
  * @method TaskWaitResolver dependentIdsAmong(list $ids)
  * @method TaskWaitResolver within(list $ids)
  */
-class TaskWaitResolver extends ModelResolver implements TargetResolver
+class TaskWaitResolver extends ModelResolver
 {
     /**
-     * @use TaskWaitResolverMakers<T>
+     * @return class-string<TaskWait>
      */
-    use TaskWaitResolverMakers;
+    public static function modelClass(): string
+    {
+        return TaskWait::class;
+    }
 
     /**
      * The TaskWait records named waitsOf.
      *
-     * @return ScopedRecordSelection<TaskWait, TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>, TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>, TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>, TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>>
+     * @return ScopedRecordSelection<TaskWait>
      */
     protected static function scopeForDependent(string $dependentId, int $limit): ScopedRecordSelection
     {
@@ -64,7 +58,7 @@ class TaskWaitResolver extends ModelResolver implements TargetResolver
     /**
      * The TaskWait records named holdersOf.
      *
-     * @return ScopedRecordSelection<TaskWait, TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>, TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>, TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>, TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>>
+     * @return ScopedRecordSelection<TaskWait>
      */
     protected static function scopeOnPrerequisite(string $prerequisiteId, int $limit): ScopedRecordSelection
     {
@@ -78,7 +72,7 @@ class TaskWaitResolver extends ModelResolver implements TargetResolver
      * The waits of these dependent tasks.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<TaskWait, TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>, TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>, TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>, TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>>
+     * @return ScopedRecordSelection<TaskWait>
      */
     protected static function scopeForDependents(array $ids): ScopedRecordSelection
     {
@@ -88,7 +82,7 @@ class TaskWaitResolver extends ModelResolver implements TargetResolver
     /**
      * The wait of the dependent on the prerequisite, if there is one.
      *
-     * @return ScopedRecordSelection<TaskWait, TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>, TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>, TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>, TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>>
+     * @return ScopedRecordSelection<TaskWait>
      */
     protected static function scopeBetween(string $dependentId, string $prerequisiteId): ScopedRecordSelection
     {

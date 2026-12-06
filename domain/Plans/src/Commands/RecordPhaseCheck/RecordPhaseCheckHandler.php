@@ -8,8 +8,9 @@ use App\Bus\Contracts\ResultReceiptGate;
 use App\Processes\Dtos\PublishedResult;
 use App\Processes\Enums\ResultOutcome;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
@@ -30,12 +31,13 @@ use Domain\Tasks\Dtos\TaskSummary;
 final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
 {
     /**
-     * @param  PhaseResolver<Phase> & RecordResolver<Phase>  $phase
+     * @param  PhaseResolver<Phase>  $phase
      */
     public function __construct(
         private ResultReceiptGate $receipts,
         private TaskVisibility $tasks,
-        private PhaseResolver&RecordResolver $phase,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private PhaseResolver $phase,
         #[Resolver]
         private PhaseTaskResolver $phaseTaskResolver,
         #[Resolver]

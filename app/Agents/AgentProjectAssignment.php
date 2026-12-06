@@ -93,7 +93,7 @@ final readonly class AgentProjectAssignment
 
     public function restore(string $agentId, AgentProjectChangeData $change): bool
     {
-        $agent = $this->agentResolver->oneById($agentId)->resolve();
+        $agent = $this->agentResolver->one($agentId)->resolve();
 
         if ($agent->project_revision !== $change->revision) {
             return false;

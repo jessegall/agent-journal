@@ -105,7 +105,7 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
 
     private function agentForFolder(string $name, HostMachineFolder $folder): Agent
     {
-        $project = $this->projectResolver->oneById($folder->project_id)->resolve();
+        $project = $this->projectResolver->one($folder->project_id)->resolve();
 
         return Agent::create($name, ProfileBase::agent()->key, $project);
     }

@@ -5,50 +5,44 @@ declare(strict_types=1);
 namespace App\Resolvers\Shell;
 
 use App\Projects\Models\Project;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Shell\Generated\ModuleRuleBundleResolverMakers;
 use App\Shell\Dtos\RuleBundle;
 use App\Shell\Models\ModuleRuleBundle;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The ModuleRuleBundle records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in ModuleRuleBundleResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, ModuleRuleBundle>
  *
- * @implements TargetResolver<ModuleRuleBundle>
- *
- * @method ModuleRuleBundleResolver oneById(string $id)
- * @method ModuleRuleBundleResolver optionalById(string $id)
- * @method ModuleRuleBundleResolver manyById(string ...$ids)
- * @method ModuleRuleBundleResolver pageById(RecordPage $page, string ...$ids)
+ * @method ModuleRuleBundleResolver one(string $id)
+ * @method ModuleRuleBundleResolver option(string $id)
+ * @method ModuleRuleBundleResolver collection(string ...$ids)
+ * @method ModuleRuleBundleResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forBundle(Project $project, RuleBundle $bundle)
  * @method ScopedRecordSelection atMost(int $limit)
  */
-class ModuleRuleBundleResolver extends ModelResolver implements TargetResolver
+class ModuleRuleBundleResolver extends ModelResolver
 {
     /**
-     * @use ModuleRuleBundleResolverMakers<T>
+     * @return class-string<ModuleRuleBundle>
      */
-    use ModuleRuleBundleResolverMakers;
+    public static function modelClass(): string
+    {
+        return ModuleRuleBundle::class;
+    }
 
     /**
      * The project's approval of this bundle.
      *
-     * @return ScopedRecordSelection<ModuleRuleBundle, ModuleRuleBundleResolver<ModuleRuleBundle> & RecordResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<Option<ModuleRuleBundle>> & OptionResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<Collection<int, ModuleRuleBundle>> & CollectionResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<LengthAwarePaginator<int, ModuleRuleBundle>> & PaginatorResolver<ModuleRuleBundle>>
+     * @return ScopedRecordSelection<ModuleRuleBundle>
      */
     protected static function scopeForBundle(Project $project, RuleBundle $bundle): ScopedRecordSelection
     {
@@ -58,7 +52,7 @@ class ModuleRuleBundleResolver extends ModelResolver implements TargetResolver
     /**
      * The module rule bundles, at most this many.
      *
-     * @return ScopedRecordSelection<ModuleRuleBundle, ModuleRuleBundleResolver<ModuleRuleBundle> & RecordResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<Option<ModuleRuleBundle>> & OptionResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<Collection<int, ModuleRuleBundle>> & CollectionResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<LengthAwarePaginator<int, ModuleRuleBundle>> & PaginatorResolver<ModuleRuleBundle>>
+     * @return ScopedRecordSelection<ModuleRuleBundle>
      */
     protected static function scopeAtMost(int $limit): ScopedRecordSelection
     {

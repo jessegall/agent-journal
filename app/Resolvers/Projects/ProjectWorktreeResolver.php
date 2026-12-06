@@ -6,13 +6,7 @@ namespace App\Resolvers\Projects;
 
 use App\Agents\Models\Agent;
 use App\Projects\Models\ProjectWorktree;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Projects\Generated\ProjectWorktreeResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
@@ -22,30 +16,31 @@ use PhpOption\Option;
 
 /**
  * The ProjectWorktree records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in ProjectWorktreeResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, ProjectWorktree>
  *
- * @implements TargetResolver<ProjectWorktree>
- *
- * @method ProjectWorktreeResolver oneById(string $id)
- * @method ProjectWorktreeResolver optionalById(string $id)
- * @method ProjectWorktreeResolver manyById(string ...$ids)
- * @method ProjectWorktreeResolver pageById(RecordPage $page, string ...$ids)
+ * @method ProjectWorktreeResolver one(string $id)
+ * @method ProjectWorktreeResolver option(string $id)
+ * @method ProjectWorktreeResolver collection(string ...$ids)
+ * @method ProjectWorktreeResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forAgentIn(string $projectId, string $agentId)
  * @method ScopedRecordSelection removingByOperation(string $treeId, string $operationId)
  * @method ProjectWorktreeResolver pageForProject(string $projectId, int $page)
  * @method ProjectWorktreeResolver hasRetainedIn(string $projectId)
  * @method ProjectWorktreeResolver pendingRemovals()
  */
-class ProjectWorktreeResolver extends ModelResolver implements TargetResolver
+class ProjectWorktreeResolver extends ModelResolver
 {
     /**
-     * @use ProjectWorktreeResolverMakers<T>
+     * @return class-string<ProjectWorktree>
      */
-    use ProjectWorktreeResolverMakers;
+    public static function modelClass(): string
+    {
+        return ProjectWorktree::class;
+    }
 
     /**
      * The most worktrees one page of the Projects page shows.
@@ -57,7 +52,7 @@ class ProjectWorktreeResolver extends ModelResolver implements TargetResolver
     /**
      * The agent's worktree of the project, once it is reserved.
      *
-     * @return ScopedRecordSelection<ProjectWorktree, ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree>, ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree>, ProjectWorktreeResolver<Collection<int, ProjectWorktree>> & CollectionResolver<ProjectWorktree>, ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> & PaginatorResolver<ProjectWorktree>>
+     * @return ScopedRecordSelection<ProjectWorktree>
      */
     protected static function scopeForAgentIn(string $projectId, string $agentId): ScopedRecordSelection
     {
@@ -67,7 +62,7 @@ class ProjectWorktreeResolver extends ModelResolver implements TargetResolver
     /**
      * The ProjectWorktree records named removal.
      *
-     * @return ScopedRecordSelection<ProjectWorktree, ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree>, ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree>, ProjectWorktreeResolver<Collection<int, ProjectWorktree>> & CollectionResolver<ProjectWorktree>, ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> & PaginatorResolver<ProjectWorktree>>
+     * @return ScopedRecordSelection<ProjectWorktree>
      */
     protected static function scopeRemovingByOperation(string $treeId, string $operationId): ScopedRecordSelection
     {

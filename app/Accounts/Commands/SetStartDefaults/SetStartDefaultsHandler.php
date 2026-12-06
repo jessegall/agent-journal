@@ -19,7 +19,7 @@ final readonly class SetStartDefaultsHandler implements CommandHandler
      */
     public function handle(SetStartDefaultsCommand $command): void
     {
-        $account = $this->accountResolver->oneById($command->accountId)->resolve();
+        $account = $this->accountResolver->one($command->accountId)->resolve();
 
         if ($command->isDefault) {
             foreach (array_values($this->accountResolver->defaultsFor($account->driver)->many()->resolve()->all()) as $default) {

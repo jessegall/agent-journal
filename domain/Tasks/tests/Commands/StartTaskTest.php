@@ -110,7 +110,7 @@ final class StartTaskTest extends TestCase
         $this->tasks->assertStarted('Owned work', holderName: 'First')->withTask('Owned work', fn (TestTask $task) => $task
             ->assertRunCount(1));
 
-        $work = new TaskWorkStart(TaskResolver::oneById($start->taskId)->resolve());
+        $work = new TaskWorkStart(TaskResolver::one($start->taskId)->resolve());
         $working = $this->app->make(StateBuilder::class)->make($work);
         $this->journal->stateOn('First', $working, fn (StateHandle $state) => $state->steps(
             [],

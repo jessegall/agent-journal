@@ -4,37 +4,28 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Resolvers;
 
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Models\PlanReviewEdition;
-use Domain\Plans\Resolvers\Generated\PlanReviewEditionResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The PlanReviewEdition records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in PlanReviewEditionResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, PlanReviewEdition>
  *
- * @implements TargetResolver<PlanReviewEdition>
- *
- * @method PlanReviewEditionResolver oneById(string $id)
- * @method PlanReviewEditionResolver optionalById(string $id)
- * @method PlanReviewEditionResolver manyById(string ...$ids)
- * @method PlanReviewEditionResolver pageById(RecordPage $page, string ...$ids)
+ * @method PlanReviewEditionResolver one(string $id)
+ * @method PlanReviewEditionResolver option(string $id)
+ * @method PlanReviewEditionResolver collection(string ...$ids)
+ * @method PlanReviewEditionResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection requestedFor(string $planId)
  * @method ScopedRecordSelection numberedIn(string $planId, int $number)
  * @method ScopedRecordSelection latestFor(string $planId)
@@ -42,17 +33,20 @@ use PhpOption\Option;
  * @method ScopedRecordSelection currentApprovalFor(string $planId)
  * @method PlanReviewEditionResolver nextNumberFor(Plan $plan)
  */
-class PlanReviewEditionResolver extends ModelResolver implements TargetResolver
+class PlanReviewEditionResolver extends ModelResolver
 {
     /**
-     * @use PlanReviewEditionResolverMakers<T>
+     * @return class-string<PlanReviewEdition>
      */
-    use PlanReviewEditionResolverMakers;
+    public static function modelClass(): string
+    {
+        return PlanReviewEdition::class;
+    }
 
     /**
      * The plan's edition still asked for, if any.
      *
-     * @return ScopedRecordSelection<PlanReviewEdition, PlanReviewEditionResolver<PlanReviewEdition> & RecordResolver<PlanReviewEdition>, PlanReviewEditionResolver<Option<PlanReviewEdition>> & OptionResolver<PlanReviewEdition>, PlanReviewEditionResolver<Collection<int, PlanReviewEdition>> & CollectionResolver<PlanReviewEdition>, PlanReviewEditionResolver<LengthAwarePaginator<int, PlanReviewEdition>> & PaginatorResolver<PlanReviewEdition>>
+     * @return ScopedRecordSelection<PlanReviewEdition>
      */
     protected static function scopeRequestedFor(string $planId): ScopedRecordSelection
     {
@@ -65,7 +59,7 @@ class PlanReviewEditionResolver extends ModelResolver implements TargetResolver
     /**
      * The plan's edition with this number, if any.
      *
-     * @return ScopedRecordSelection<PlanReviewEdition, PlanReviewEditionResolver<PlanReviewEdition> & RecordResolver<PlanReviewEdition>, PlanReviewEditionResolver<Option<PlanReviewEdition>> & OptionResolver<PlanReviewEdition>, PlanReviewEditionResolver<Collection<int, PlanReviewEdition>> & CollectionResolver<PlanReviewEdition>, PlanReviewEditionResolver<LengthAwarePaginator<int, PlanReviewEdition>> & PaginatorResolver<PlanReviewEdition>>
+     * @return ScopedRecordSelection<PlanReviewEdition>
      */
     protected static function scopeNumberedIn(string $planId, int $number): ScopedRecordSelection
     {
@@ -75,7 +69,7 @@ class PlanReviewEditionResolver extends ModelResolver implements TargetResolver
     /**
      * The plan's latest edition, whatever its state, if any.
      *
-     * @return ScopedRecordSelection<PlanReviewEdition, PlanReviewEditionResolver<PlanReviewEdition> & RecordResolver<PlanReviewEdition>, PlanReviewEditionResolver<Option<PlanReviewEdition>> & OptionResolver<PlanReviewEdition>, PlanReviewEditionResolver<Collection<int, PlanReviewEdition>> & CollectionResolver<PlanReviewEdition>, PlanReviewEditionResolver<LengthAwarePaginator<int, PlanReviewEdition>> & PaginatorResolver<PlanReviewEdition>>
+     * @return ScopedRecordSelection<PlanReviewEdition>
      */
     protected static function scopeLatestFor(string $planId): ScopedRecordSelection
     {
@@ -85,7 +79,7 @@ class PlanReviewEditionResolver extends ModelResolver implements TargetResolver
     /**
      * The plan's latest approved edition, current or historical, if any.
      *
-     * @return ScopedRecordSelection<PlanReviewEdition, PlanReviewEditionResolver<PlanReviewEdition> & RecordResolver<PlanReviewEdition>, PlanReviewEditionResolver<Option<PlanReviewEdition>> & OptionResolver<PlanReviewEdition>, PlanReviewEditionResolver<Collection<int, PlanReviewEdition>> & CollectionResolver<PlanReviewEdition>, PlanReviewEditionResolver<LengthAwarePaginator<int, PlanReviewEdition>> & PaginatorResolver<PlanReviewEdition>>
+     * @return ScopedRecordSelection<PlanReviewEdition>
      */
     protected static function scopeLatestApprovalFor(string $planId): ScopedRecordSelection
     {
@@ -98,7 +92,7 @@ class PlanReviewEditionResolver extends ModelResolver implements TargetResolver
     /**
      * The plan's latest approved edition that still matches the plan, if any.
      *
-     * @return ScopedRecordSelection<PlanReviewEdition, PlanReviewEditionResolver<PlanReviewEdition> & RecordResolver<PlanReviewEdition>, PlanReviewEditionResolver<Option<PlanReviewEdition>> & OptionResolver<PlanReviewEdition>, PlanReviewEditionResolver<Collection<int, PlanReviewEdition>> & CollectionResolver<PlanReviewEdition>, PlanReviewEditionResolver<LengthAwarePaginator<int, PlanReviewEdition>> & PaginatorResolver<PlanReviewEdition>>
+     * @return ScopedRecordSelection<PlanReviewEdition>
      */
     protected static function scopeCurrentApprovalFor(string $planId): ScopedRecordSelection
     {

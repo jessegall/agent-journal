@@ -181,7 +181,7 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
 
     private function readUnreadPage(): RecordInboxDeliveryCommand
     {
-        $agent = AgentResolver::oneById($this->agentId)->resolve();
+        $agent = AgentResolver::one($this->agentId)->resolve();
         $unread = MessageResolver::unreadIn($this->inboxId, $agent, self::UNREAD_PAGE_LIMIT)->many()->resolve();
         $this->unreadIds = array_values($unread->pluck('id')->map(strval(...))->all());
         $reader = ActorReference::of($agent);
@@ -191,7 +191,7 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
 
     private function replyFor(string $messageId): ReplyMessageState|null
     {
-        $agent = AgentResolver::oneById($this->agentId)->resolve();
+        $agent = AgentResolver::one($this->agentId)->resolve();
         $found = MessageResolver::grantedUnansweredInInboxWithId($agent, $this->inboxId, $messageId)->optional()->resolve();
 
         if ($found->isEmpty()) {
@@ -240,7 +240,7 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
 
     private function unreadCount(): int
     {
-        $agent = AgentResolver::oneById($this->agentId)->resolve();
+        $agent = AgentResolver::one($this->agentId)->resolve();
 
         return MessageResolver::countUnreadIn($this->inboxId, $agent)->resolve();
     }

@@ -50,7 +50,7 @@ final readonly class AgentStopService
 
     private function stopDriver(string $sessionId): void
     {
-        $session = $this->agentSessionResolver->oneById($sessionId)->resolve();
+        $session = $this->agentSessionResolver->one($sessionId)->resolve();
 
         if (! $session->isDeparting()) {
             return;

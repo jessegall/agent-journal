@@ -18,7 +18,7 @@ final readonly class ProcessRunRepository implements ProcessRunResolverContract
 {
     public function actorOf(string $runId): Option
     {
-        $found = ProcessRunResolver::optionalById($runId)->resolve();
+        $found = ProcessRunResolver::option($runId)->resolve();
 
         if ($found->isEmpty() || $found->get()->actor_type === null || $found->get()->actor_id === null) {
             return None::create();

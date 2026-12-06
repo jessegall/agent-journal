@@ -77,7 +77,7 @@ final readonly class ScriptEditorChat
         ];
 
         $agent = $this->agents->visibleAgent($resource->agentId);
-        $inbox = $this->inboxResolver->oneById($resource->inboxId)->resolve();
+        $inbox = $this->inboxResolver->one($resource->inboxId)->resolve();
         $activity = new AgentChatSummary($inbox->id, 0, null, false);
         $option = AgentOptionData::fromAgentOption($agent, $activity, '', false, false, []);
         $conversation = $this->pages->pageFor($agent, $inbox);

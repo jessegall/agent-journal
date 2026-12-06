@@ -44,7 +44,7 @@ final class SkillRetireCommand extends Command
             $requestId,
         ))->get();
 
-        $retired = SkillResolver::oneById($skill->id)->resolve();
+        $retired = SkillResolver::one($skill->id)->resolve();
 
         return [
             "Skill {$retiredSkill->number} ({$skill->key}) is retired.",

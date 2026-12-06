@@ -4,49 +4,43 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Resolvers;
 
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseCheck;
-use Domain\Plans\Resolvers\Generated\PhaseCheckResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The PhaseCheck records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in PhaseCheckResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, PhaseCheck>
  *
- * @implements TargetResolver<PhaseCheck>
- *
- * @method PhaseCheckResolver oneById(string $id)
- * @method PhaseCheckResolver optionalById(string $id)
- * @method PhaseCheckResolver manyById(string ...$ids)
- * @method PhaseCheckResolver pageById(RecordPage $page, string ...$ids)
+ * @method PhaseCheckResolver one(string $id)
+ * @method PhaseCheckResolver option(string $id)
+ * @method PhaseCheckResolver collection(string ...$ids)
+ * @method PhaseCheckResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forReceipt(Phase $phase, string $receiptId)
  */
-class PhaseCheckResolver extends ModelResolver implements TargetResolver
+class PhaseCheckResolver extends ModelResolver
 {
     /**
-     * @use PhaseCheckResolverMakers<T>
+     * @return class-string<PhaseCheck>
      */
-    use PhaseCheckResolverMakers;
+    public static function modelClass(): string
+    {
+        return PhaseCheck::class;
+    }
 
     /**
      * The phase's check recorded from this receipt.
      *
-     * @return ScopedRecordSelection<PhaseCheck, PhaseCheckResolver<PhaseCheck> & RecordResolver<PhaseCheck>, PhaseCheckResolver<Option<PhaseCheck>> & OptionResolver<PhaseCheck>, PhaseCheckResolver<Collection<int, PhaseCheck>> & CollectionResolver<PhaseCheck>, PhaseCheckResolver<LengthAwarePaginator<int, PhaseCheck>> & PaginatorResolver<PhaseCheck>>
+     * @return ScopedRecordSelection<PhaseCheck>
      */
     protected static function scopeForReceipt(Phase $phase, string $receiptId): ScopedRecordSelection
     {

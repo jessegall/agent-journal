@@ -10,8 +10,9 @@ use App\Agents\Models\AgentRestart;
 use App\Bus\Attributes\AtomicChildren;
 use App\Resolvers\Agents\AgentRestartResolver;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
@@ -30,13 +31,14 @@ use Generator;
 final readonly class DockRestartHandler extends ChatCommandHandler
 {
     /**
-     * @param  AgentRestartResolver<AgentRestart> & RecordResolver<AgentRestart>  $agentRestart
+     * @param  AgentRestartResolver<AgentRestart>  $agentRestart
      */
     public function __construct(
         private ChatCatalogue $chats,
         private CurrentActor $actors,
         #[Locked]
-        private AgentRestartResolver&RecordResolver $agentRestart,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private AgentRestartResolver $agentRestart,
     ) {}
 
     /**

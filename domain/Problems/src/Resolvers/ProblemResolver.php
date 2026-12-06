@@ -5,54 +5,48 @@ declare(strict_types=1);
 namespace Domain\Problems\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Problems\Data\ProblemSubject;
 use Domain\Problems\Enums\ProblemStatus;
 use Domain\Problems\Models\Problem;
-use Domain\Problems\Resolvers\Generated\ProblemResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The Problem records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in ProblemResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, Problem>
  *
- * @implements TargetResolver<Problem>
- *
- * @method ProblemResolver oneById(string $id)
- * @method ProblemResolver optionalById(string $id)
- * @method ProblemResolver manyById(string ...$ids)
- * @method ProblemResolver pageById(RecordPage $page, string ...$ids)
+ * @method ProblemResolver one(string $id)
+ * @method ProblemResolver option(string $id)
+ * @method ProblemResolver collection(string ...$ids)
+ * @method ProblemResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection active(ProblemSubject $subject)
  * @method ProblemResolver isHandoffMessage(ActorReference $reader, string $messageId)
  * @method ProblemResolver countClosedAs(ProblemStatus $status)
  * @method ProblemResolver countHiddenFrom(ActorReference $owner)
  * @method ProblemResolver activeKeysAmong(list $keys)
  */
-class ProblemResolver extends ModelResolver implements TargetResolver
+class ProblemResolver extends ModelResolver
 {
     /**
-     * @use ProblemResolverMakers<T>
+     * @return class-string<Problem>
      */
-    use ProblemResolverMakers;
+    public static function modelClass(): string
+    {
+        return Problem::class;
+    }
 
     /**
      * The subject's active occurrence, locked for update; none when the subject has no open problem.
      *
-     * @return ScopedRecordSelection<Problem, ProblemResolver<Problem> & RecordResolver<Problem>, ProblemResolver<Option<Problem>> & OptionResolver<Problem>, ProblemResolver<Collection<int, Problem>> & CollectionResolver<Problem>, ProblemResolver<LengthAwarePaginator<int, Problem>> & PaginatorResolver<Problem>>
+     * @return ScopedRecordSelection<Problem>
      */
     protected static function scopeActive(ProblemSubject $subject): ScopedRecordSelection
     {

@@ -59,7 +59,7 @@ final readonly class TurnStartService
 
     public function startReserved(string $turnId): void
     {
-        $found = $this->sessionTurnResolver->optionalById($turnId)->resolve();
+        $found = $this->sessionTurnResolver->option($turnId)->resolve();
 
         if ($found->isDefined()) {
             $turn = $found->get();
@@ -103,8 +103,8 @@ final readonly class TurnStartService
                 return;
             }
 
-            $turn = $this->sessionTurnResolver->oneById($turnId)->resolve();
-            $session = $this->agentSessionResolver->oneById($turn->session_id)->resolve();
+            $turn = $this->sessionTurnResolver->one($turnId)->resolve();
+            $session = $this->agentSessionResolver->one($turn->session_id)->resolve();
             $driver = $this->drivers->get($session->driver_key);
             $reserved = $turn;
             $access = AgentContainerAccess::Observe;
@@ -114,7 +114,7 @@ final readonly class TurnStartService
                 $reserve = new ReserveContainerStartCommand($turnId, $digest);
                 $result = $this->commands->runAsJournal(CommandEntry::DriverWorker, 'container start reservation', $reserve);
                 $access = $result->get() ? AgentContainerAccess::Create : AgentContainerAccess::Observe;
-                $reserved = $this->sessionTurnResolver->oneById($turnId)->resolve();
+                $reserved = $this->sessionTurnResolver->one($turnId)->resolve();
             }
 
             $containerId = $driver->start($session, $reserved, $access);

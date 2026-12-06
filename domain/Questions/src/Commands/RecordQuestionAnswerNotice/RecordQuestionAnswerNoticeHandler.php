@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\RecordQuestionAnswerNotice;
 
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
@@ -26,12 +26,14 @@ use PhpOption\Option;
 final readonly class RecordQuestionAnswerNoticeHandler extends QuestionCommandHandler
 {
     /**
-     * @param  QuestionResolver<Question> & RecordResolver<Question>  $question
-     * @param  QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>> & OptionResolver<QuestionAnswerNotice>  $answerNotice
+     * @param  QuestionResolver<Question>  $question
+     * @param  QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>>  $answerNotice
      */
     public function __construct(
-        private QuestionResolver&RecordResolver $question,
-        private QuestionAnswerNoticeResolver&OptionResolver $answerNotice,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private QuestionResolver $question,
+        #[ResolvesAs(ModelResolver::OPTION)]
+        private QuestionAnswerNoticeResolver $answerNotice,
     ) {}
 
     public function handle(RecordQuestionAnswerNoticeCommand $command): void

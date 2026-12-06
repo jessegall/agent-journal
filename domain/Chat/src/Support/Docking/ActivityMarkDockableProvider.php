@@ -40,7 +40,7 @@ final readonly class ActivityMarkDockableProvider implements DockableProvider
     {
         $mark = $this->markOf($definition, $id);
 
-        $agent = $this->agentResolver->oneById($mark->actor_id)->resolve();
+        $agent = $this->agentResolver->one($mark->actor_id)->resolve();
 
         return $agent->projectOwner();
     }
@@ -49,7 +49,7 @@ final readonly class ActivityMarkDockableProvider implements DockableProvider
     {
         $cards = [];
 
-        foreach ($this->activityMarkResolver->manyById(...$ids)->resolve() as $mark) {
+        foreach ($this->activityMarkResolver->collection(...$ids)->resolve() as $mark) {
             $docked = new DockedActivityMark($mark, $this->contents);
             $cards[] = new ComposedCard($docked->identifyFor($definition), $docked->composeDockCard($context));
         }

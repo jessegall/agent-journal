@@ -4,22 +4,18 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver;
 
-use App\Resolvers\Contracts\TargetResolver;
-use App\States\Engine\Enums\TypeShape;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
-use App\Support\Resolver\Contracts\RecordsResolver;
 use App\Support\Resolver\Contracts\Resolver;
+use App\Support\Resolver\Delegates\ModelResolverDelegate;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
 use App\Support\Resolver\Exceptions\ScopeRefused;
@@ -27,36 +23,25 @@ use App\Support\Resolver\Scopes\ScopeSourceValidator;
 use App\Support\Resolver\Scopes\ScopeTargetValidator;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Http\Request;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
 /**
  * Makes every resolver and builds the classes that take them: a resolver's private constructor is called by the
- * container with the inputs its maker gives by name, and a class's target-and-shape parameters are given their readers.
+ * container with the inputs its maker gives by name, and a class's model resolver parameters are given their readers.
  */
 final class ResolverFactory
 {
     /**
-     * The shapes that read one record, which an id scope reads through the target's by-id makers.
+     * The delegates that read one record, which an id scope gives the id itself.
      */
-    private const array SHAPES_BY_ID = [RecordResolver::class, OptionResolver::class];
+    private const array DELEGATES_BY_ID = [OneResolver::class, OptionResolver::class];
 
     /**
-     * For each result shape, the target's method that reads the records of a scope.
-     */
-    public const array METHODS_IN_SCOPE = [
-        RecordResolver::class => 'oneInScope',
-        OptionResolver::class => 'optionalInScope',
-        CollectionResolver::class => 'manyInScope',
-        PaginatorResolver::class => 'pageInScope',
-    ];
-
-    /**
-     * Builds a class, giving each parameter typed as a target and a shape, such as ProjectFolderResolver &
-     * CollectionResolver, the target's reader in that shape inside the class's #[Scoped] scopes; a parameter marked
-     * #[Resolver] keeps the attribute's way, and a target with no shape is refused.
+     * Builds a class, giving each model resolver parameter marked #[ResolvesAs], such as a ProjectFolderResolver that
+     * resolves as a CollectionResolver, the resolver reading through that delegate inside the class's #[Scoped] scopes;
+     * a parameter marked #[Resolver] keeps the attribute's way, and a model resolver with neither is refused.
      *
      * @template C of object
      *
@@ -71,7 +56,7 @@ final class ResolverFactory
     }
 
     /**
-     * The reader of each constructor parameter of the class typed as a target and a shape, or marked #[Locked], by
+     * The reader of each model resolver constructor parameter of the class marked #[ResolvesAs] or #[Locked], by
      * parameter name, for the container to build the class with; each reads inside its scopes in the running entry.
      *
      * @param  class-string  $class
@@ -126,44 +111,7 @@ final class ResolverFactory
     }
 
     /**
-     * The record target an intersection type names: a model's target resolver, which reads in every shape.
-     *
-     * @return Option<class-string<TargetResolver<Model>>>
-     */
-    public static function targetOf(DeclaredType $type): Option
-    {
-        foreach (self::memberNamesOf($type) as $name) {
-            if (Reflector::extendsType($name, TargetResolver::class)) {
-                /**
-                 * @var class-string<TargetResolver<Model>> $name extendsType has just checked it
-                 */
-                return Some::create($name);
-            }
-        }
-
-        return None::create();
-    }
-
-    /**
-     * The result shape an intersection type names.
-     *
-     * @return Option<string>
-     */
-    public static function shapeOf(DeclaredType $type): Option
-    {
-        $shapes = array_keys(self::METHODS_IN_SCOPE);
-
-        foreach (self::memberNamesOf($type) as $name) {
-            if (in_array($name, $shapes, true)) {
-                return Some::create($name);
-            }
-        }
-
-        return None::create();
-    }
-
-    /**
-     * Whether the class is a model's target resolver, which reads nothing until it is given a shape; a complete
+     * Whether the class is a model's target resolver, which reads nothing until it is given a delegate; a complete
      * resolver that extends one, such as the signed-in user, is made whole instead.
      */
     public static function isTargetResolver(string $class): bool
@@ -174,7 +122,7 @@ final class ResolverFactory
     }
 
     /**
-     * The reader of each parameter typed as a target and a shape, by parameter name.
+     * The reader of each model resolver parameter, by parameter name.
      *
      * @return array<string, Resolver<mixed>>
      */
@@ -194,8 +142,8 @@ final class ResolverFactory
     }
 
     /**
-     * The parameter's reader inside its scopes: the target's reader in the parameter's shape, or for a bare target
-     * marked #[Locked] the target whose makers carry the scopes and the lock.
+     * The parameter's reader inside its scopes: the target reading through the delegate #[ResolvesAs] names, or for
+     * a target marked only #[Locked] the target whose makers carry the scopes and the lock.
      *
      * @return Option<Resolver<mixed>>
      */
@@ -204,45 +152,30 @@ final class ResolverFactory
         ClassScopeDeclaration $scopes,
         ResolverContext $context,
     ): Option {
-        $isMarked = $parameter->attributes(ResolverAttribute::class)->first()->isDefined();
-        $isLocked = $parameter->attributes(Locked::class)->first()->isDefined();
-        $type = $parameter->type();
-
-        if ($isMarked || $type->isEmpty()) {
-            return None::create();
-        }
-
-        $declared = $type->get();
-        $unshaped = ResolverInjectionRefused::notTargetAndShape($parameter->name());
-
-        if ($declared->namesClass() && self::isTargetResolver($declared->name())) {
-            if (! $isLocked) {
-                throw $unshaped;
-            }
-
-            /**
-             * @var class-string<ModelResolver<mixed> & TargetResolver<Model>> $bare isTargetResolver has just checked it
-             */
-            $bare = $declared->name();
-            $options = $scopes->optionsFor($parameter, $bare, $context);
-
-            return Some::create($bare::injected($options));
-        }
-
-        $target = self::targetOf($declared);
+        $target = self::readerTargetOf($parameter);
 
         if ($target->isEmpty()) {
             return None::create();
         }
 
-        $shape = self::shapeOf($declared)->getOrThrow($unshaped);
         $options = $scopes->optionsFor($parameter, $target->get(), $context);
+        $resolved = $parameter->attributes(ResolvesAs::class)->first();
 
-        return Some::create(self::readerInShape($target->get(), $shape, $options)->carrying($options));
+        if ($resolved->isDefined()) {
+            $delegate = self::delegateWithin($resolved->get()->delegate, $options);
+
+            return Some::create($target->get()::delegateTo($delegate)->carrying($options));
+        }
+
+        if ($parameter->attributes(Locked::class)->first()->isEmpty()) {
+            throw ResolverInjectionRefused::withoutResolvesAs($parameter->name());
+        }
+
+        return Some::create($target->get()::injected($options));
     }
 
     /**
-     * Whether the parameter is one the factory gives a reader: a target in a shape, or a bare target marked #[Locked].
+     * Whether the parameter is one the factory gives a reader: a model resolver that is not marked #[Resolver].
      */
     public static function isReaderParameter(ReflectedParameter $parameter): bool
     {
@@ -277,10 +210,10 @@ final class ResolverFactory
     }
 
     /**
-     * The target a parameter reads, when the class is built with a reader for it: a target in a shape, or a bare
-     * target; none for a parameter marked #[Resolver] or of any other type.
+     * The target a parameter reads, when the class is built with a reader for it: a model resolver; none for a
+     * parameter marked #[Resolver] or of any other type.
      *
-     * @return Option<class-string<TargetResolver<Model>>>
+     * @return Option<class-string<ModelResolver<mixed, Model>>>
      */
     private static function readerTargetOf(ReflectedParameter $parameter): Option
     {
@@ -293,67 +226,34 @@ final class ResolverFactory
 
         $declared = $type->get();
 
-        if ($declared->namesClass() && self::isTargetResolver($declared->name())) {
-            /**
-             * @var class-string<TargetResolver<Model>> $bare isTargetResolver has just checked it
-             */
-            $bare = $declared->name();
-
-            return Some::create($bare);
+        if (! $declared->namesClass() || ! self::isTargetResolver($declared->name())) {
+            return None::create();
         }
 
-        return self::targetOf($declared);
+        /**
+         * @var class-string<ModelResolver<mixed, Model>> $target isTargetResolver has just checked it
+         */
+        $target = $declared->name();
+
+        return Some::create($target);
     }
 
     /**
-     * @param  class-string<TargetResolver<Model>>  $target
-     * @return RecordsResolver<mixed>
+     * The delegate selecting what the scopes keep: the record of the id an id scope names, so a missing one is
+     * refused by that id, or else every record inside the scopes.
+     *
+     * @param  class-string<ModelResolverDelegate<mixed>>  $delegate
+     * @return ModelResolverDelegate<mixed>
      */
-    private static function readerInShape(string $target, string $shape, ReadRestriction $options): RecordsResolver
+    private static function delegateWithin(string $delegate, ReadRestriction $options): ModelResolverDelegate
     {
         $id = $options->selectedId();
 
-        if ($id->isDefined() && in_array($shape, self::SHAPES_BY_ID, true)) {
-            return self::readerById($target, $shape, $id->get());
+        if ($id->isDefined() && in_array($delegate, self::DELEGATES_BY_ID, true)) {
+            return $delegate::byId($id->get());
         }
 
-        $everyRecord = self::everyRecord(...);
-
-        return match ($shape) {
-            RecordResolver::class => $target::oneInScope($everyRecord),
-            OptionResolver::class => $target::optionalInScope($everyRecord),
-            CollectionResolver::class => $target::manyInScope($everyRecord),
-            PaginatorResolver::class => $target::pageInScope(self::requestedPage(), $everyRecord),
-            default => throw ResolverInjectionRefused::shapeNotOffered($target, $shape),
-        };
-    }
-
-    /**
-     * The reader of the one record an id scope names: the target's own by-id maker, so a missing record is refused as
-     * the target refuses a missing id.
-     *
-     * @param  class-string<TargetResolver<Model>>  $target
-     * @return RecordsResolver<mixed>
-     */
-    private static function readerById(string $target, string $shape, string $id): RecordsResolver
-    {
-        $unoffered = ResolverInjectionRefused::shapeNotOffered($target, $shape);
-
-        if (! Reflector::extendsType($target, ModelResolver::class)) {
-            throw $unoffered;
-        }
-
-        $method = $shape === RecordResolver::class ? 'oneById' : 'optionalById';
-        $reader = $target::__callStatic($method, [$id]);
-
-        return $reader instanceof RecordsResolver ? $reader : throw $unoffered;
-    }
-
-    private static function requestedPage(): RecordPage
-    {
-        $request = Container::getInstance()->make(Request::class);
-
-        return RecordPage::fromRequest($request);
+        return $delegate::inScope(self::everyRecord(...));
     }
 
     /**
@@ -362,25 +262,6 @@ final class ResolverFactory
      * @param  JournalBuilder<Model>  $query
      */
     private static function everyRecord(JournalBuilder $query): void {}
-
-    /**
-     * The class names of a two-member intersection type; any other type names none.
-     *
-     * @return list<string>
-     */
-    private static function memberNamesOf(DeclaredType $type): array
-    {
-        if ($type->shape !== TypeShape::Intersection || count($type->members) !== 2) {
-            return [];
-        }
-
-        return array_map(self::nameOf(...), $type->members);
-    }
-
-    private static function nameOf(DeclaredType $member): string
-    {
-        return $member->name();
-    }
 
     /**
      * @template R of Resolver<mixed>

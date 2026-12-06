@@ -24,7 +24,7 @@ final readonly class DeliverQuestionAnswer implements Listener
 
     public function handle(QuestionAnswered $event): void
     {
-        $sender = QuestionResolver::oneById($event->questionId)->resolve()->sender;
+        $sender = QuestionResolver::one($event->questionId)->resolve()->sender;
 
         if ($sender->isAgent()) {
             $this->journal->runAsJournal(

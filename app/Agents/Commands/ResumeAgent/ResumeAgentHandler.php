@@ -38,7 +38,7 @@ final readonly class ResumeAgentHandler implements CommandHandler
         }
 
         $found = $this->agentSessionResolver->latestFor($request->agentId)->optional()->resolve();
-        $agent = $this->agentResolver->oneById($request->agentId)->resolve();
+        $agent = $this->agentResolver->one($request->agentId)->resolve();
 
         if ($found->isEmpty() || $agent->isRetired()) {
             return $request;

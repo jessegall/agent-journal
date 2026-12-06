@@ -34,7 +34,7 @@ final class StartAgentTest extends TestCase
 
         $agentId = $this->journal->asOwner($this->start($account->id, ProfileBase::agent()->key))->get();
 
-        $this->assertTrue(ProfileBase::agent()->key->equals(AgentResolver::optionalById($agentId)->resolve()->get()->profile_key));
+        $this->assertTrue(ProfileBase::agent()->key->equals(AgentResolver::option($agentId)->resolve()->get()->profile_key));
     }
 
     public function test_a_profile_that_runs_only_as_a_subagent_is_refused(): void

@@ -9,50 +9,44 @@ use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageReadEntry;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Messages\Generated\MessageReadEntryResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The MessageReadEntry records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in MessageReadEntryResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, MessageReadEntry>
  *
- * @implements TargetResolver<MessageReadEntry>
- *
- * @method MessageReadEntryResolver oneById(string $id)
- * @method MessageReadEntryResolver optionalById(string $id)
- * @method MessageReadEntryResolver manyById(string ...$ids)
- * @method MessageReadEntryResolver pageById(RecordPage $page, string ...$ids)
+ * @method MessageReadEntryResolver one(string $id)
+ * @method MessageReadEntryResolver option(string $id)
+ * @method MessageReadEntryResolver collection(string ...$ids)
+ * @method MessageReadEntryResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forReader(Message $message, MessageSender&MessageReceiver $reader)
  * @method MessageReadEntryResolver messageIdsReadBy(MessageParticipant $reader, list $ids)
  * @method MessageReadEntryResolver messageIdsReadByOthers(MessageParticipant $reader, list $ids)
  * @method ScopedRecordSelection forMessages(list $ids)
  */
-class MessageReadEntryResolver extends ModelResolver implements TargetResolver
+class MessageReadEntryResolver extends ModelResolver
 {
     /**
-     * @use MessageReadEntryResolverMakers<T>
+     * @return class-string<MessageReadEntry>
      */
-    use MessageReadEntryResolverMakers;
+    public static function modelClass(): string
+    {
+        return MessageReadEntry::class;
+    }
 
     /**
      * The reader's entry for the message; none before the first read.
      *
-     * @return ScopedRecordSelection<MessageReadEntry, MessageReadEntryResolver<MessageReadEntry> & RecordResolver<MessageReadEntry>, MessageReadEntryResolver<Option<MessageReadEntry>> & OptionResolver<MessageReadEntry>, MessageReadEntryResolver<Collection<int, MessageReadEntry>> & CollectionResolver<MessageReadEntry>, MessageReadEntryResolver<LengthAwarePaginator<int, MessageReadEntry>> & PaginatorResolver<MessageReadEntry>>
+     * @return ScopedRecordSelection<MessageReadEntry>
      */
     protected static function scopeForReader(Message $message, MessageSender&MessageReceiver $reader): ScopedRecordSelection
     {
@@ -119,7 +113,7 @@ class MessageReadEntryResolver extends ModelResolver implements TargetResolver
      * Who read these messages, with only the message and the reader.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<MessageReadEntry, MessageReadEntryResolver<MessageReadEntry> & RecordResolver<MessageReadEntry>, MessageReadEntryResolver<Option<MessageReadEntry>> & OptionResolver<MessageReadEntry>, MessageReadEntryResolver<Collection<int, MessageReadEntry>> & CollectionResolver<MessageReadEntry>, MessageReadEntryResolver<LengthAwarePaginator<int, MessageReadEntry>> & PaginatorResolver<MessageReadEntry>>
+     * @return ScopedRecordSelection<MessageReadEntry>
      */
     protected static function scopeForMessages(array $ids): ScopedRecordSelection
     {

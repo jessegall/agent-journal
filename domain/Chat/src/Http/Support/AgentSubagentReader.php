@@ -23,7 +23,7 @@ final readonly class AgentSubagentReader
     public function of(string $agentId): SubagentsData
     {
         $this->agents->visibleAgent($agentId);
-        $parent = $this->agentResolver->oneById($agentId)->resolve();
+        $parent = $this->agentResolver->one($agentId)->resolve();
         $childCounts = [];
 
         foreach ($this->agentResolver->listedChildrenFor($parent)->resolve() as $child) {

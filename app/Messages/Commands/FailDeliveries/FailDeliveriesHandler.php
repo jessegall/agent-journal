@@ -11,8 +11,9 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Sessions\Enums\StartRefusalType;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Carbon\CarbonImmutable;
@@ -26,12 +27,13 @@ final readonly class FailDeliveriesHandler implements CommandHandler
     public const int MESSAGE_LIMIT = 100;
 
     /**
-     * @param  AgentResolver<Agent> & RecordResolver<Agent>  $agent
+     * @param  AgentResolver<Agent>  $agent
      */
     public function __construct(
         #[Resolver]
         private MessageResolver $messageResolver,
-        private AgentResolver&RecordResolver $agent,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private AgentResolver $agent,
     ) {}
 
     public function handle(FailDeliveriesCommand $command): void

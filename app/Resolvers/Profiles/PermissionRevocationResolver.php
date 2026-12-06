@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Resolvers\Profiles;
 
 use App\Profiles\Models\PermissionRevocation;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Profiles\Generated\PermissionRevocationResolverMakers;
 use App\Shell\Dtos\ShellPermission;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
@@ -15,26 +13,27 @@ use Illuminate\Support\Collection;
 
 /**
  * The PermissionRevocation records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in PermissionRevocationResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, PermissionRevocation>
  *
- * @implements TargetResolver<PermissionRevocation>
- *
- * @method PermissionRevocationResolver oneById(string $id)
- * @method PermissionRevocationResolver optionalById(string $id)
- * @method PermissionRevocationResolver manyById(string ...$ids)
- * @method PermissionRevocationResolver pageById(RecordPage $page, string ...$ids)
+ * @method PermissionRevocationResolver one(string $id)
+ * @method PermissionRevocationResolver option(string $id)
+ * @method PermissionRevocationResolver collection(string ...$ids)
+ * @method PermissionRevocationResolver paginator(RecordPage $page, string ...$ids)
  * @method PermissionRevocationResolver afterRevocations(ShellPermission $permissions)
  */
-class PermissionRevocationResolver extends ModelResolver implements TargetResolver
+class PermissionRevocationResolver extends ModelResolver
 {
     /**
-     * @use PermissionRevocationResolverMakers<T>
+     * @return class-string<PermissionRevocation>
      */
-    use PermissionRevocationResolverMakers;
+    public static function modelClass(): string
+    {
+        return PermissionRevocation::class;
+    }
 
     /**
      * The permissions narrowed by every revocation of their source.

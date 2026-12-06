@@ -16,8 +16,9 @@ use App\Scripts\Models\ScriptTestRun;
 use App\Scripts\Models\ScriptTestStep;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
@@ -25,7 +26,7 @@ use App\Support\Resolver\Scopes\IdScope;
 final readonly class AdvanceScriptTestStepHandler implements CommandHandler
 {
     /**
-     * @param  ScriptTestRunResolver<ScriptTestRun> & RecordResolver<ScriptTestRun>  $scriptTestRun
+     * @param  ScriptTestRunResolver<ScriptTestRun>  $scriptTestRun
      */
     public function __construct(
         private ScriptTestDriver $driver,
@@ -34,7 +35,8 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
         #[Resolver]
         private ProfileRevisionRetirementResolver $profileRevisionRetirementResolver,
         #[Locked]
-        private ScriptTestRunResolver&RecordResolver $scriptTestRun,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private ScriptTestRunResolver $scriptTestRun,
     ) {}
 
     public function handle(AdvanceScriptTestStepCommand $command): bool

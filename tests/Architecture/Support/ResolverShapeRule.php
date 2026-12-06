@@ -8,21 +8,30 @@ use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\Contracts\Resolver;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Delegates\PaginatorResolver;
 use App\Support\Resolver\ModelResolver;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 /**
- * Judges what ResolverShapeScan found in a file against the fifteen rules on how a model resolver is injected, used
+ * Judges what ResolverShapeScan found in a file against the sixteen rules on how a model resolver is injected, used
  * and defined, and names each fault as "rule n: what".
  */
 final class ResolverShapeRule
 {
-    private const array SHAPES = [RecordResolver::class, OptionResolver::class, CollectionResolver::class, PaginatorResolver::class];
+    /**
+     * For each delegate #[ResolvesAs] may name, the result a resolver's doc type gives, with %s for the model.
+     */
+    private const array RESULT_TYPES = [
+        OneResolver::class => '%s',
+        OptionResolver::class => 'Option<%s>',
+        CollectionResolver::class => 'Collection<int, %s>',
+        PaginatorResolver::class => 'LengthAwarePaginator<int, %s>',
+    ];
 
     private const array READS = ['resolve', 'exists'];
 
@@ -110,7 +119,7 @@ final class ResolverShapeRule
     }
 
     /**
-     * Rules 1 to 5 and 15: where a model resolver is injected and where its scopes stand.
+     * Rules 1 to 5, 15 and 16: where a model resolver is injected, what it resolves as and where its scopes stand.
      *
      * @param  array<string, mixed>  $fact
      * @param  array<string, list<string>>  $scopedModels
@@ -133,8 +142,14 @@ final class ResolverShapeRule
         $short = class_basename($resolver);
         $faults = [];
 
-        if (! $fact['isIntersection'] || array_intersect(self::SHAPES, $fact['types']) === []) {
-            $faults[] = "rule 1: {$short} {$name} names no shape";
+        $expected = self::documentedTypeOf($resolver, $fact['resolvesAs']);
+
+        if ($expected === '') {
+            $faults[] = "rule 1: {$short} {$name} has no #[ResolvesAs]";
+        }
+
+        if ($expected !== '' && $fact['documentedType'] !== $expected) {
+            $faults[] = "rule 16: {$short} {$name} is not documented as {$expected}";
         }
 
         if (in_array(ResolverAttribute::class, $attributes, true)) {
@@ -157,6 +172,22 @@ final class ResolverShapeRule
         }
 
         return $faults;
+    }
+
+    /**
+     * The doc type a model resolver has when it resolves as the delegate, such as AgentResolver<Option<Agent>>; nothing
+     * for no delegate or one #[ResolvesAs] may not name.
+     */
+    public static function documentedTypeOf(string $resolver, string $delegate): string
+    {
+        if (! array_key_exists($delegate, self::RESULT_TYPES) || ! self::isModelResolver($resolver)) {
+            return '';
+        }
+
+        $model = class_basename($resolver::modelClass());
+        $result = sprintf(self::RESULT_TYPES[$delegate], $model);
+
+        return class_basename($resolver)."<{$result}>";
     }
 
     /**
@@ -313,7 +344,7 @@ final class ResolverShapeRule
     }
 
     /**
-     * @phpstan-assert-if-true class-string $name
+     * @phpstan-assert-if-true class-string<ModelResolver<mixed, Model>> $name
      */
     private static function isModelResolver(string $name): bool
     {

@@ -22,8 +22,9 @@ use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\ShareEnding;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
@@ -36,7 +37,7 @@ use App\Support\Resolver\Scopes\IdScope;
 final readonly class DisableShareGatewayHandler extends SharingCommandHandler
 {
     /**
-     * @param  ShareGatewayConfigurationResolver<ShareGatewayConfiguration> & RecordResolver<ShareGatewayConfiguration>  $shareGatewayConfiguration
+     * @param  ShareGatewayConfigurationResolver<ShareGatewayConfiguration>  $shareGatewayConfiguration
      */
     public function __construct(
         private SharePolicy $policy,
@@ -48,7 +49,8 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
         #[Locked]
         private ShareResolver $shareResolver,
         #[Locked]
-        private ShareGatewayConfigurationResolver&RecordResolver $shareGatewayConfiguration,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private ShareGatewayConfigurationResolver $shareGatewayConfiguration,
     ) {}
 
     public function handle(DisableShareGatewayCommand $command): GatewayConfiguration

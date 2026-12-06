@@ -6,7 +6,6 @@ namespace App\Console\Commands;
 
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\RecordPage;
@@ -25,15 +24,12 @@ use PhpParser\ParserFactory;
 use PhpParser\PrettyPrinter\Standard;
 
 /**
- * Writes a model's target resolver: the generated Generated/<Model>ResolverMakers trait with every standard maker,
- * rewritten on each run, and the <Model>Resolver that uses it, written once and then left to its own makers; the
- * method lines at its top, one for each of its scope makers, are written anew on each run.
+ * Writes a model's target resolver, once, and then leaves it to its own makers; the method lines at its top, one for
+ * each maker by id and each of its scope makers, are written anew on each run.
  */
 final class MakeResolverCommand extends Command
 {
     private const string STUB = 'stubs/resolver.stub';
-
-    private const string MAKERS_STUB = 'stubs/resolver-makers.stub';
 
     private const string DOMAIN_PREFIX = 'Domain\\';
 
@@ -59,27 +55,13 @@ final class MakeResolverCommand extends Command
             return self::FAILURE;
         }
 
-        $this->writeMakers($files, $model);
         $this->writeResolver($files, $model);
 
         return self::SUCCESS;
     }
 
     /**
-     * Writes the model's generated makers trait anew.
-     *
-     * @param  class-string  $model
-     */
-    private function writeMakers(FileService $files, string $model): void
-    {
-        $makersPath = FilePath::in(RootFolder::Project, $this->makersPathOf($model));
-        $files->makeFolder($makersPath->parent(), Permission::Shared);
-        $files->write($makersPath, $this->fromStub($files, self::MAKERS_STUB, $model));
-        $this->info("Wrote {$this->makersPathOf($model)}.");
-    }
-
-    /**
-     * Writes the model's resolver from its stub, or keeps the one there and has it use its makers.
+     * Writes the model's resolver from its stub, or keeps the one there.
      *
      * @param  class-string  $model
      */
@@ -88,9 +70,8 @@ final class MakeResolverCommand extends Command
         $path = FilePath::in(RootFolder::Project, $this->pathOf($model));
 
         if ($files->exists($path)) {
-            $resolver = $this->withMakers($files->read($path), $model);
-            $files->write($path, $this->withMethodLines($resolver, $model));
-            $this->info("Kept {$this->pathOf($model)}, using its makers.");
+            $files->write($path, $this->withMethodLines($files->read($path), $model));
+            $this->info("Kept {$this->pathOf($model)}.");
 
             return;
         }
@@ -147,36 +128,6 @@ final class MakeResolverCommand extends Command
         $folder = str_replace('\\', '/', Str::after($namespace, 'App\\'));
 
         return "app/{$folder}/{$file}";
-    }
-
-    private function makersPathOf(string $model): string
-    {
-        $folder = Str::beforeLast($this->pathOf($model), '/');
-        $file = class_basename($model).'ResolverMakers.php';
-
-        return "{$folder}/Generated/{$file}";
-    }
-
-    /**
-     * The existing resolver with its generated makers trait in use; a resolver that already uses it is left as it is.
-     *
-     * @param  class-string  $model
-     */
-    private function withMakers(string $resolver, string $model): string
-    {
-        $trait = class_basename($model).'ResolverMakers';
-
-        if (str_contains($resolver, "use {$trait};")) {
-            return $resolver;
-        }
-
-        $import = "use {$this->namespaceOf($model)}\\Generated\\{$trait};";
-        $useLine = "    /**\n     * @use {$trait}<T>\n     */\n    use {$trait};\n";
-        $imported = Str::replaceFirst("\nuse ", "\n{$import}\nuse ", $resolver);
-        $opening = Str::after($imported, 'Resolver extends ModelResolver');
-        $braceAt = strlen($imported) - strlen($opening) + (int) strpos($opening, "{\n") + 2;
-
-        return substr($imported, 0, $braceAt).$useLine.substr($imported, $braceAt);
     }
 
     /**
@@ -237,7 +188,7 @@ final class MakeResolverCommand extends Command
     }
 
     /**
-     * The generated makers of one record, an option, a collection and a page by id, with what each answers.
+     * The base's makers of one record, an option, a collection and a page by id, with what each answers.
      *
      * @param  class-string  $model
      * @return list<array{name: string, parameters: string, returnType: string}>
@@ -249,24 +200,24 @@ final class MakeResolverCommand extends Command
 
         return [
             [
-                'name' => 'oneById',
+                'name' => 'one',
                 'parameters' => 'string $id',
-                'returnType' => "{$resolver}<{$target}> & RecordResolver<{$target}>",
+                'returnType' => "{$resolver}<{$target}>",
             ],
             [
-                'name' => 'optionalById',
+                'name' => 'option',
                 'parameters' => 'string $id',
-                'returnType' => "{$resolver}<Option<{$target}>> & OptionResolver<{$target}>",
+                'returnType' => "{$resolver}<Option<{$target}>>",
             ],
             [
-                'name' => 'manyById',
+                'name' => 'collection',
                 'parameters' => 'string ...$ids',
-                'returnType' => "{$resolver}<Collection<int, {$target}>> & CollectionResolver<{$target}>",
+                'returnType' => "{$resolver}<Collection<int, {$target}>>",
             ],
             [
-                'name' => 'pageById',
+                'name' => 'paginator',
                 'parameters' => 'RecordPage $page, string ...$ids',
-                'returnType' => "{$resolver}<LengthAwarePaginator<int, {$target}>> & PaginatorResolver<{$target}>",
+                'returnType' => "{$resolver}<LengthAwarePaginator<int, {$target}>>",
             ],
         ];
     }

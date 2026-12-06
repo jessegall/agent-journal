@@ -68,7 +68,7 @@ final readonly class ReplayResultHandler implements CommandHandler
 
         $previous = $found->get();
 
-        $assessedUnder = $this->ruleRevisionResolver->oneById($previous->rule_revision_id)->resolve()->payload->contracts;
+        $assessedUnder = $this->ruleRevisionResolver->one($previous->rule_revision_id)->resolve()->payload->contracts;
 
         if ($assessedUnder === [] || $assessedUnder[0]->digest() !== $pair->contract->digest()) {
             throw ReplayRefused::contractChanged($segment->id);

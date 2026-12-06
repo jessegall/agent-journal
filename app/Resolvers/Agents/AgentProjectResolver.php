@@ -8,49 +8,43 @@ use App\Agents\Models\AgentProject;
 use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\ProjectFolder;
-use App\Resolvers\Agents\Generated\AgentProjectResolverMakers;
-use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The AgentProject records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in AgentProjectResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, AgentProject>
  *
- * @implements TargetResolver<AgentProject>
- *
- * @method AgentProjectResolver oneById(string $id)
- * @method AgentProjectResolver optionalById(string $id)
- * @method AgentProjectResolver manyById(string ...$ids)
- * @method AgentProjectResolver pageById(RecordPage $page, string ...$ids)
+ * @method AgentProjectResolver one(string $id)
+ * @method AgentProjectResolver option(string $id)
+ * @method AgentProjectResolver collection(string ...$ids)
+ * @method AgentProjectResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forAgent(string $agentId)
  * @method AgentProjectResolver desiredWorkspacesFor(string $agentId)
  */
-class AgentProjectResolver extends ModelResolver implements TargetResolver
+class AgentProjectResolver extends ModelResolver
 {
     /**
-     * @use AgentProjectResolverMakers<T>
+     * @return class-string<AgentProject>
      */
-    use AgentProjectResolverMakers;
+    public static function modelClass(): string
+    {
+        return AgentProject::class;
+    }
 
     /**
      * The agent's projects, its main one first, then by when it was given each.
      *
-     * @return ScopedRecordSelection<AgentProject, AgentProjectResolver<AgentProject> & RecordResolver<AgentProject>, AgentProjectResolver<Option<AgentProject>> & OptionResolver<AgentProject>, AgentProjectResolver<Collection<int, AgentProject>> & CollectionResolver<AgentProject>, AgentProjectResolver<LengthAwarePaginator<int, AgentProject>> & PaginatorResolver<AgentProject>>
+     * @return ScopedRecordSelection<AgentProject>
      */
     protected static function scopeForAgent(string $agentId): ScopedRecordSelection
     {

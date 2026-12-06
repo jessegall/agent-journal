@@ -5,52 +5,46 @@ declare(strict_types=1);
 namespace App\Resolvers\Sessions;
 
 use App\Projects\Models\Project;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Sessions\Generated\SessionProjectResolverMakers;
 use App\Sessions\Data\SessionProjectVersion;
 use App\Sessions\Models\SessionProject;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The SessionProject records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in SessionProjectResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, SessionProject>
  *
- * @implements TargetResolver<SessionProject>
- *
- * @method SessionProjectResolver oneById(string $id)
- * @method SessionProjectResolver optionalById(string $id)
- * @method SessionProjectResolver manyById(string ...$ids)
- * @method SessionProjectResolver pageById(RecordPage $page, string ...$ids)
+ * @method SessionProjectResolver one(string $id)
+ * @method SessionProjectResolver option(string $id)
+ * @method SessionProjectResolver collection(string ...$ids)
+ * @method SessionProjectResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forSession(string $sessionId)
  * @method SessionProjectResolver holderSessionIds(string $projectId)
  * @method SessionProjectResolver hasVersion(SessionProjectVersion $version)
  * @method SessionProjectResolver hasProject(string $sessionId, string $projectId)
  */
-class SessionProjectResolver extends ModelResolver implements TargetResolver
+class SessionProjectResolver extends ModelResolver
 {
     /**
-     * @use SessionProjectResolverMakers<T>
+     * @return class-string<SessionProject>
      */
-    use SessionProjectResolverMakers;
+    public static function modelClass(): string
+    {
+        return SessionProject::class;
+    }
 
     /**
      * The session's projects, the one it starts in first.
      *
-     * @return ScopedRecordSelection<SessionProject, SessionProjectResolver<SessionProject> & RecordResolver<SessionProject>, SessionProjectResolver<Option<SessionProject>> & OptionResolver<SessionProject>, SessionProjectResolver<Collection<int, SessionProject>> & CollectionResolver<SessionProject>, SessionProjectResolver<LengthAwarePaginator<int, SessionProject>> & PaginatorResolver<SessionProject>>
+     * @return ScopedRecordSelection<SessionProject>
      */
     protected static function scopeForSession(string $sessionId): ScopedRecordSelection
     {

@@ -5,48 +5,42 @@ declare(strict_types=1);
 namespace App\Resolvers\Mcp;
 
 use App\Mcp\Models\RetainedPage;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Mcp\Generated\RetainedPageResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The RetainedPage records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in RetainedPageResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, RetainedPage>
  *
- * @implements TargetResolver<RetainedPage>
- *
- * @method RetainedPageResolver oneById(string $id)
- * @method RetainedPageResolver optionalById(string $id)
- * @method RetainedPageResolver manyById(string ...$ids)
- * @method RetainedPageResolver pageById(RecordPage $page, string ...$ids)
+ * @method RetainedPageResolver one(string $id)
+ * @method RetainedPageResolver option(string $id)
+ * @method RetainedPageResolver collection(string ...$ids)
+ * @method RetainedPageResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection unexpiredWithId(string $pageId, CarbonImmutable $moment)
  */
-class RetainedPageResolver extends ModelResolver implements TargetResolver
+class RetainedPageResolver extends ModelResolver
 {
     /**
-     * @use RetainedPageResolverMakers<T>
+     * @return class-string<RetainedPage>
      */
-    use RetainedPageResolverMakers;
+    public static function modelClass(): string
+    {
+        return RetainedPage::class;
+    }
 
     /**
      * The retained page when it has not expired at the moment.
      *
-     * @return ScopedRecordSelection<RetainedPage, RetainedPageResolver<RetainedPage> & RecordResolver<RetainedPage>, RetainedPageResolver<Option<RetainedPage>> & OptionResolver<RetainedPage>, RetainedPageResolver<Collection<int, RetainedPage>> & CollectionResolver<RetainedPage>, RetainedPageResolver<LengthAwarePaginator<int, RetainedPage>> & PaginatorResolver<RetainedPage>>
+     * @return ScopedRecordSelection<RetainedPage>
      */
     protected static function scopeUnexpiredWithId(string $pageId, CarbonImmutable $moment): ScopedRecordSelection
     {

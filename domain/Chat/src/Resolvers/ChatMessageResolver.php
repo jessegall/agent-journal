@@ -6,37 +6,28 @@ namespace Domain\Chat\Resolvers;
 
 use App\Messages\Models\Message;
 use App\Records\Contracts\AuthoredModel;
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\ChatMessage;
-use Domain\Chat\Resolvers\Generated\ChatMessageResolverMakers;
 use Domain\Questions\Dtos\QuestionNotificationKey;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The ChatMessage records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in ChatMessageResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, ChatMessage>
  *
- * @implements TargetResolver<ChatMessage>
- *
- * @method ChatMessageResolver oneById(string $id)
- * @method ChatMessageResolver optionalById(string $id)
- * @method ChatMessageResolver manyById(string ...$ids)
- * @method ChatMessageResolver pageById(RecordPage $page, string ...$ids)
+ * @method ChatMessageResolver one(string $id)
+ * @method ChatMessageResolver option(string $id)
+ * @method ChatMessageResolver collection(string ...$ids)
+ * @method ChatMessageResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forSource(AuthoredModel $source)
  * @method ScopedRecordSelection forSourceKey(string $sourceType, string $sourceId)
  * @method ScopedRecordSelection forMessage(string $messageId)
@@ -50,17 +41,20 @@ use PhpOption\Option;
  * @method ScopedRecordSelection entriesOrMessagesIn(string $inboxId, list $entryIds, list $messageIds)
  * @method ChatMessageResolver newestQuestionSourceIds(list $inboxIds, int $limit)
  */
-class ChatMessageResolver extends ModelResolver implements TargetResolver
+class ChatMessageResolver extends ModelResolver
 {
     /**
-     * @use ChatMessageResolverMakers<T>
+     * @return class-string<ChatMessage>
      */
-    use ChatMessageResolverMakers;
+    public static function modelClass(): string
+    {
+        return ChatMessage::class;
+    }
 
     /**
      * The entry that shows the source, or none while it is not recorded yet.
      *
-     * @return ScopedRecordSelection<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>>
+     * @return ScopedRecordSelection<ChatMessage>
      */
     protected static function scopeForSource(AuthoredModel $source): ScopedRecordSelection
     {
@@ -70,7 +64,7 @@ class ChatMessageResolver extends ModelResolver implements TargetResolver
     /**
      * The entry that shows the record of this type and id, or none while it is not recorded yet.
      *
-     * @return ScopedRecordSelection<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>>
+     * @return ScopedRecordSelection<ChatMessage>
      */
     protected static function scopeForSourceKey(string $sourceType, string $sourceId): ScopedRecordSelection
     {
@@ -80,7 +74,7 @@ class ChatMessageResolver extends ModelResolver implements TargetResolver
     /**
      * The entry that shows the message, or none while it is not recorded yet.
      *
-     * @return ScopedRecordSelection<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>>
+     * @return ScopedRecordSelection<ChatMessage>
      */
     protected static function scopeForMessage(string $messageId): ScopedRecordSelection
     {
@@ -91,7 +85,7 @@ class ChatMessageResolver extends ModelResolver implements TargetResolver
     /**
      * The card that shows the question, or none while it is not recorded yet.
      *
-     * @return ScopedRecordSelection<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>>
+     * @return ScopedRecordSelection<ChatMessage>
      */
     protected static function scopeForQuestion(string $questionId): ScopedRecordSelection
     {
@@ -102,7 +96,7 @@ class ChatMessageResolver extends ModelResolver implements TargetResolver
     /**
      * The inbox's newest entry, locked so the next entry's group is worked out from it alone; none in an empty inbox.
      *
-     * @return ScopedRecordSelection<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>>
+     * @return ScopedRecordSelection<ChatMessage>
      */
     protected static function scopeNewestInInbox(string $inboxId): ScopedRecordSelection
     {
@@ -130,7 +124,7 @@ class ChatMessageResolver extends ModelResolver implements TargetResolver
     /**
      * The inbox's chat entry with this id.
      *
-     * @return ScopedRecordSelection<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>>
+     * @return ScopedRecordSelection<ChatMessage>
      */
     protected static function scopeInInboxWithId(string $inboxId, string $entryId): ScopedRecordSelection
     {
@@ -140,7 +134,7 @@ class ChatMessageResolver extends ModelResolver implements TargetResolver
     /**
      * The inbox's chat entry with this id, with its source.
      *
-     * @return ScopedRecordSelection<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>>
+     * @return ScopedRecordSelection<ChatMessage>
      */
     protected static function scopeInInboxWithIdAndSource(string $inboxId, string $entryId): ScopedRecordSelection
     {
@@ -153,7 +147,7 @@ class ChatMessageResolver extends ModelResolver implements TargetResolver
     /**
      * The chat items after the cursor, with their sources, at most this many.
      *
-     * @return ScopedRecordSelection<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>>
+     * @return ScopedRecordSelection<ChatMessage>
      */
     protected static function scopePageAfterWithSource(ChatMessage $cursor, int $limit): ScopedRecordSelection
     {
@@ -166,7 +160,7 @@ class ChatMessageResolver extends ModelResolver implements TargetResolver
     /**
      * The inbox's chat items before the cursor, or the newest, with their sources, at most this many.
      *
-     * @return ScopedRecordSelection<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>>
+     * @return ScopedRecordSelection<ChatMessage>
      */
     protected static function scopePageBeforeWithSource(
         string $inboxId,
@@ -184,7 +178,7 @@ class ChatMessageResolver extends ModelResolver implements TargetResolver
      *
      * @param  list<string>  $entryIds
      * @param  list<string>  $messageIds
-     * @return ScopedRecordSelection<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>>
+     * @return ScopedRecordSelection<ChatMessage>
      */
     protected static function scopeEntriesOrMessagesIn(
         string $inboxId,

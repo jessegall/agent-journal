@@ -69,7 +69,7 @@ final readonly class ShareEnding
         $configurationId = $share->share_gateway_configuration_id;
 
         if ($wasLive && $configurationId !== null && ! $this->shareResolver->hasAnyLiveOn($configurationId)->resolve()) {
-            $configuration = ShareGatewayConfigurationResolver::oneById($share->share_gateway_configuration_id)->resolve();
+            $configuration = ShareGatewayConfigurationResolver::one($share->share_gateway_configuration_id)->resolve();
             ShareGatewayOperation::create($configuration, GatewayOperationType::Close);
         }
 

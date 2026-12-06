@@ -5,44 +5,38 @@ declare(strict_types=1);
 namespace App\Resolvers\Processes;
 
 use App\Processes\Models\OutputChunk;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Processes\Generated\OutputChunkResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The OutputChunk records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in OutputChunkResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, OutputChunk>
  *
- * @implements TargetResolver<OutputChunk>
- *
- * @method OutputChunkResolver oneById(string $id)
- * @method OutputChunkResolver optionalById(string $id)
- * @method OutputChunkResolver manyById(string ...$ids)
- * @method OutputChunkResolver pageById(RecordPage $page, string ...$ids)
+ * @method OutputChunkResolver one(string $id)
+ * @method OutputChunkResolver option(string $id)
+ * @method OutputChunkResolver collection(string ...$ids)
+ * @method OutputChunkResolver paginator(RecordPage $page, string ...$ids)
  * @method OutputChunkResolver pageAfter(string $id)
  * @method ScopedRecordSelection newestForSegment(string $runId)
  * @method ScopedRecordSelection forSegmentRunsAtMost(list $ids, int $limit)
  */
-class OutputChunkResolver extends ModelResolver implements TargetResolver
+class OutputChunkResolver extends ModelResolver
 {
     /**
-     * @use OutputChunkResolverMakers<T>
+     * @return class-string<OutputChunk>
      */
-    use OutputChunkResolverMakers;
+    public static function modelClass(): string
+    {
+        return OutputChunk::class;
+    }
 
     /**
      * The most chunks one page of a pass over every chunk holds.
@@ -71,7 +65,7 @@ class OutputChunkResolver extends ModelResolver implements TargetResolver
     /**
      * The segment's chunk with the highest offset.
      *
-     * @return ScopedRecordSelection<OutputChunk, OutputChunkResolver<OutputChunk> & RecordResolver<OutputChunk>, OutputChunkResolver<Option<OutputChunk>> & OptionResolver<OutputChunk>, OutputChunkResolver<Collection<int, OutputChunk>> & CollectionResolver<OutputChunk>, OutputChunkResolver<LengthAwarePaginator<int, OutputChunk>> & PaginatorResolver<OutputChunk>>
+     * @return ScopedRecordSelection<OutputChunk>
      */
     protected static function scopeNewestForSegment(string $runId): ScopedRecordSelection
     {
@@ -82,7 +76,7 @@ class OutputChunkResolver extends ModelResolver implements TargetResolver
      * The output chunks of these segments, at most this many.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<OutputChunk, OutputChunkResolver<OutputChunk> & RecordResolver<OutputChunk>, OutputChunkResolver<Option<OutputChunk>> & OptionResolver<OutputChunk>, OutputChunkResolver<Collection<int, OutputChunk>> & CollectionResolver<OutputChunk>, OutputChunkResolver<LengthAwarePaginator<int, OutputChunk>> & PaginatorResolver<OutputChunk>>
+     * @return ScopedRecordSelection<OutputChunk>
      */
     protected static function scopeForSegmentRunsAtMost(array $ids, int $limit): ScopedRecordSelection
     {

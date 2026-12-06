@@ -239,7 +239,7 @@ final readonly class PlanRepository implements PlanResolverContract
     private function selectedPlan(PlanListSelection $filters): Option
     {
         if ($filters->selectedPlanId !== null) {
-            return $this->planResolver->optionalById($filters->selectedPlanId)->resolve();
+            return $this->planResolver->option($filters->selectedPlanId)->resolve();
         }
 
         return $this->planResolver->numbered((int) $filters->selectedPlanNumber)->optional()->resolve();

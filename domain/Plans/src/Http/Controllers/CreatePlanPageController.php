@@ -35,6 +35,6 @@ final readonly class CreatePlanPageController
             $projectId,
         ))->get();
 
-        return $redirect->to(route('plans.plan', ['plan' => PlanResolver::oneById($id)->resolve()->number], false), 303);
+        return $redirect->to(route('plans.plan', ['plan' => PlanResolver::one($id)->resolve()->number], false), 303);
     }
 }

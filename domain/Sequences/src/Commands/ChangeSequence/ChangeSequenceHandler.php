@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Domain\Sequences\Commands\ChangeSequence;
 
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
@@ -18,11 +19,12 @@ use Domain\Sequences\Resolvers\SequenceResolver;
 final readonly class ChangeSequenceHandler extends SequenceCommandHandler
 {
     /**
-     * @param  SequenceResolver<Sequence> & RecordResolver<Sequence>  $sequence
+     * @param  SequenceResolver<Sequence>  $sequence
      */
     public function __construct(
         #[Locked]
-        private SequenceResolver&RecordResolver $sequence
+        #[ResolvesAs(ModelResolver::ONE)]
+        private SequenceResolver $sequence
     ) {}
 
     public function handle(ChangeSequenceCommand $command): void

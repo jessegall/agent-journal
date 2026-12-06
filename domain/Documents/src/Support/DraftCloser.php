@@ -69,7 +69,7 @@ final readonly class DraftCloser
     public function closeEnded(DocumentDraft $draft): void
     {
         $document = $this->documentResolver->forReferenceWithCurrentRevision($draft->document->number)->resolve();
-        $stillHeld = $this->documentDraftResolver->optionalById($draft->id)->resolve();
+        $stillHeld = $this->documentDraftResolver->option($draft->id)->resolve();
 
         if ($stillHeld->isEmpty()) {
             return;

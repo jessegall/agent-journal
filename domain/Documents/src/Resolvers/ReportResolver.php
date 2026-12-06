@@ -4,37 +4,28 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Exceptions\ReportMissing;
 use Domain\Documents\Models\Report;
-use Domain\Documents\Resolvers\Generated\ReportResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The Report records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in ReportResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, Report>
  *
- * @implements TargetResolver<Report>
- *
- * @method ReportResolver oneById(string $id)
- * @method ReportResolver optionalById(string $id)
- * @method ReportResolver manyById(string ...$ids)
- * @method ReportResolver pageById(RecordPage $page, string ...$ids)
+ * @method ReportResolver one(string $id)
+ * @method ReportResolver option(string $id)
+ * @method ReportResolver collection(string ...$ids)
+ * @method ReportResolver paginator(RecordPage $page, string ...$ids)
  * @method ReportResolver published(int|string $reference)
  * @method ReportResolver forReference(int|string $reference)
  * @method ReportResolver bodyBytesFor(string $id)
@@ -46,12 +37,15 @@ use PhpOption\Option;
  * @method ReportResolver bodyFor(string $id)
  * @method ReportResolver countOpen()
  */
-class ReportResolver extends ModelResolver implements TargetResolver
+class ReportResolver extends ModelResolver
 {
     /**
-     * @use ReportResolverMakers<T>
+     * @return class-string<Report>
      */
-    use ReportResolverMakers;
+    public static function modelClass(): string
+    {
+        return Report::class;
+    }
 
     /**
      * The published report with this number or id; refused when it is missing or hidden.
@@ -126,7 +120,7 @@ class ReportResolver extends ModelResolver implements TargetResolver
     /**
      * The report with this id when it is shared and published.
      *
-     * @return ScopedRecordSelection<Report, ReportResolver<Report> & RecordResolver<Report>, ReportResolver<Option<Report>> & OptionResolver<Report>, ReportResolver<Collection<int, Report>> & CollectionResolver<Report>, ReportResolver<LengthAwarePaginator<int, Report>> & PaginatorResolver<Report>>
+     * @return ScopedRecordSelection<Report>
      */
     protected static function scopeSharedPublishedWithId(string $id): ScopedRecordSelection
     {
@@ -155,7 +149,7 @@ class ReportResolver extends ModelResolver implements TargetResolver
      * The shared and published reports among these.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<Report, ReportResolver<Report> & RecordResolver<Report>, ReportResolver<Option<Report>> & OptionResolver<Report>, ReportResolver<Collection<int, Report>> & CollectionResolver<Report>, ReportResolver<LengthAwarePaginator<int, Report>> & PaginatorResolver<Report>>
+     * @return ScopedRecordSelection<Report>
      */
     protected static function scopeSharedPublishedAmong(array $ids): ScopedRecordSelection
     {
@@ -167,7 +161,7 @@ class ReportResolver extends ModelResolver implements TargetResolver
      *
      * @param  list<string>  $ids
      * @param  list<string>  $columns
-     * @return ScopedRecordSelection<Report, ReportResolver<Report> & RecordResolver<Report>, ReportResolver<Option<Report>> & OptionResolver<Report>, ReportResolver<Collection<int, Report>> & CollectionResolver<Report>, ReportResolver<LengthAwarePaginator<int, Report>> & PaginatorResolver<Report>>
+     * @return ScopedRecordSelection<Report>
      */
     protected static function scopeSharedPublishedAmongWithColumns(array $ids, array $columns): ScopedRecordSelection
     {
@@ -178,7 +172,7 @@ class ReportResolver extends ModelResolver implements TargetResolver
      * The shared and published reports with these numbers.
      *
      * @param  list<int>  $numbers
-     * @return ScopedRecordSelection<Report, ReportResolver<Report> & RecordResolver<Report>, ReportResolver<Option<Report>> & OptionResolver<Report>, ReportResolver<Collection<int, Report>> & CollectionResolver<Report>, ReportResolver<LengthAwarePaginator<int, Report>> & PaginatorResolver<Report>>
+     * @return ScopedRecordSelection<Report>
      */
     protected static function scopeSharedPublishedNumbered(array $numbers): ScopedRecordSelection
     {

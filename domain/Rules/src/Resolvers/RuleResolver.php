@@ -4,38 +4,29 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Resolvers;
 
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Models\Rule;
-use Domain\Rules\Resolvers\Generated\RuleResolverMakers;
 use Exception;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The Rule records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in RuleResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, Rule>
  *
- * @implements TargetResolver<Rule>
- *
- * @method RuleResolver oneById(string $id)
- * @method RuleResolver optionalById(string $id)
- * @method RuleResolver manyById(string ...$ids)
- * @method RuleResolver pageById(RecordPage $page, string ...$ids)
+ * @method RuleResolver one(string $id)
+ * @method RuleResolver option(string $id)
+ * @method RuleResolver collection(string ...$ids)
+ * @method RuleResolver paginator(RecordPage $page, string ...$ids)
  * @method RuleResolver ownerKeyFor(string $id)
  * @method RuleResolver activeOldestFirst()
  * @method ScopedRecordSelection numbered(int $number)
@@ -45,12 +36,15 @@ use PhpOption\Option;
  * @method RuleResolver isAnyAwaitingReview()
  * @method RuleResolver countActive()
  */
-class RuleResolver extends ModelResolver implements TargetResolver
+class RuleResolver extends ModelResolver
 {
     /**
-     * @use RuleResolverMakers<T>
+     * @return class-string<Rule>
      */
-    use RuleResolverMakers;
+    public static function modelClass(): string
+    {
+        return Rule::class;
+    }
 
     /**
      * The owner key of the rule's own project, the owner an approval names when it chooses no other.
@@ -94,7 +88,7 @@ class RuleResolver extends ModelResolver implements TargetResolver
     /**
      * The rule with this journal number.
      *
-     * @return ScopedRecordSelection<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>>
+     * @return ScopedRecordSelection<Rule>
      */
     protected static function scopeNumbered(int $number): ScopedRecordSelection
     {
@@ -104,7 +98,7 @@ class RuleResolver extends ModelResolver implements TargetResolver
     /**
      * Every rule, newest first.
      *
-     * @return ScopedRecordSelection<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>>
+     * @return ScopedRecordSelection<Rule>
      */
     protected static function scopeNewestFirst(): ScopedRecordSelection
     {
@@ -115,7 +109,7 @@ class RuleResolver extends ModelResolver implements TargetResolver
      * One page of the rules that match the search and statuses, newest first.
      *
      * @param  list<RuleStatus>  $statuses
-     * @return ScopedRecordSelection<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>>
+     * @return ScopedRecordSelection<Rule>
      */
     protected static function scopeListedPage(string $search, array $statuses, int $page, int $size): ScopedRecordSelection
     {

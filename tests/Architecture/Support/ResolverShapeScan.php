@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
@@ -17,7 +18,6 @@ use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
-use PhpParser\Node\IntersectionType;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
@@ -32,7 +32,7 @@ use Tests\Support\ScanCache\ParsedFile;
  * one, each static and scope call, each model a class declares scopes for and each method. Which class is a model
  * resolver is decided where the rules are judged.
  *
- * @phpstan-type TypedValue array{fact: 'typed', class: string, line: int, method: string, name: string, place: string, types: list<string>, isIntersection: bool, attributes: list<string>}
+ * @phpstan-type TypedValue array{fact: 'typed', class: string, line: int, method: string, name: string, place: string, types: list<string>, resolvesAs: string, documentedType: string, attributes: list<string>}
  * @phpstan-type CallOnValue array{fact: 'call', class: string, line: int, method: string, name: string, called: string, arguments: int, isLowercased: bool}
  * @phpstan-type StaticCallOn array{fact: 'static', class: string, line: int, target: string, called: string, isLowercased: bool}
  * @phpstan-type ScopeCall array{fact: 'scope', class: string, line: int, called: string}
@@ -51,7 +51,7 @@ final readonly class ResolverShapeScan implements FileScan
 
     public function key(): string
     {
-        return 'resolver-shapes-3';
+        return 'resolver-shapes-5';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -121,7 +121,7 @@ final readonly class ResolverShapeScan implements FileScan
         $facts = [];
 
         foreach ($property->props as $item) {
-            $facts[] = self::typed($class, '', $item->name->toString(), 'property', $property->type, $property->attrGroups, $property->getStartLine());
+            $facts[] = self::typed($class, '', $item->name->toString(), 'property', $property->type, $property->attrGroups, $property->getStartLine(), self::varTypeIn($property));
         }
 
         return $facts;
@@ -137,7 +137,9 @@ final readonly class ResolverShapeScan implements FileScan
 
         foreach ($method->params as $parameter) {
             $position = $parameter->flags !== 0 ? 'promoted' : 'parameter';
-            $facts[] = self::typed($class, $methodName, self::parameterName($parameter), $position, $parameter->type, $parameter->attrGroups, $parameter->getStartLine());
+            $name = self::parameterName($parameter);
+            $documentedType = self::parameterTypeIn($method, $name);
+            $facts[] = self::typed($class, $methodName, $name, $position, $parameter->type, $parameter->attrGroups, $parameter->getStartLine(), $documentedType);
         }
 
         return $facts;
@@ -195,9 +197,71 @@ final readonly class ResolverShapeScan implements FileScan
      * @param  array<Node\AttributeGroup>  $groups
      * @return TypedValue
      */
-    private static function typed(string $class, string $method, string $name, string $position, Node|null $type, array $groups, int $line): array
+    private static function typed(string $class, string $method, string $name, string $position, Node|null $type, array $groups, int $line, string $documentedType): array
     {
-        return ['fact' => 'typed', 'class' => $class, 'line' => $line, 'method' => $method, 'name' => $name, 'place' => $position, 'types' => self::typeNames($type), 'isIntersection' => $type instanceof IntersectionType, 'attributes' => self::attributeNames($groups)];
+        return ['fact' => 'typed', 'class' => $class, 'line' => $line, 'method' => $method, 'name' => $name, 'place' => $position, 'types' => self::typeNames($type), 'resolvesAs' => self::delegateIn($groups), 'documentedType' => $documentedType, 'attributes' => self::attributeNames($groups)];
+    }
+
+    /**
+     * The delegate class #[ResolvesAs] names among the attributes, or nothing.
+     *
+     * @param  array<Node\AttributeGroup>  $groups
+     */
+    private static function delegateIn(array $groups): string
+    {
+        foreach ($groups as $group) {
+            foreach ($group->attrs as $attribute) {
+                $first = $attribute->args[0]->value ?? null;
+                $isResolvesAs = $attribute->name->toString() === ResolvesAs::class;
+
+                if ($isResolvesAs && $first instanceof ClassConstFetch && $first->class instanceof Name) {
+                    return self::delegateNamedBy($first->class->toString(), self::identifierOf($first->name));
+                }
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * The delegate class a constant names: the class itself for X::class, or what a constant such as
+     * ModelResolver::ONE holds.
+     */
+    private static function delegateNamedBy(string $class, string $constant): string
+    {
+        if ($constant === 'class') {
+            return $class;
+        }
+
+        $name = $class.'::'.$constant;
+
+        return defined($name) && is_string(constant($name)) ? constant($name) : '';
+    }
+
+    /**
+     * The type a method's doc comment gives its parameter, with single spaces, or nothing.
+     */
+    private static function parameterTypeIn(ClassMethod $method, string $name): string
+    {
+        $comment = $method->getDocComment()?->getText() ?? '';
+        $pattern = '/@param\s+(.+?)\s+\$'.preg_quote($name, '/').'(?:\s|$)/m';
+
+        return preg_match($pattern, $comment, $match) === 1 ? self::singleSpaced($match[1]) : '';
+    }
+
+    /**
+     * The type a property's doc comment gives it, with single spaces, or nothing.
+     */
+    private static function varTypeIn(Property $property): string
+    {
+        $comment = $property->getDocComment()?->getText() ?? '';
+
+        return preg_match('/@var\s+(.+?)\s*(?:\*\/|$)/m', $comment, $match) === 1 ? self::singleSpaced($match[1]) : '';
+    }
+
+    private static function singleSpaced(string $type): string
+    {
+        return trim((string) preg_replace('/\s+/', ' ', $type));
     }
 
     /**

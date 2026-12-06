@@ -4,25 +4,24 @@ declare(strict_types=1);
 
 namespace {{ namespace }};
 
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Resolver\ModelResolver;
 use {{ modelClass }};
-use {{ namespace }}\Generated\{{ model }}ResolverMakers;
 
 /**
  * The {{ model }} records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in {{ model }}ResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
- *
- * @implements TargetResolver<{{ model }}>
+ * @extends ModelResolver<T, {{ model }}>
  */
-class {{ model }}Resolver extends ModelResolver implements TargetResolver
+class {{ model }}Resolver extends ModelResolver
 {
     /**
-     * @use {{ model }}ResolverMakers<T>
+     * @return class-string<{{ model }}>
      */
-    use {{ model }}ResolverMakers;
+    public static function modelClass(): string
+    {
+        return {{ model }}::class;
+    }
 }

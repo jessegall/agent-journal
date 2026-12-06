@@ -6,18 +6,11 @@ namespace App\Resolvers\Agents;
 
 use App\Agents\Exceptions\StackMissing;
 use App\Agents\Models\AgentStackRecord;
-use App\Resolvers\Agents\Generated\AgentStackRecordResolverMakers;
-use App\Resolvers\Contracts\TargetResolver;
 use App\States\Data\StackTarget;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\None;
 use PhpOption\Option;
@@ -25,18 +18,16 @@ use PhpOption\Some;
 
 /**
  * The AgentStackRecord records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in AgentStackRecordResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, AgentStackRecord>
  *
- * @implements TargetResolver<AgentStackRecord>
- *
- * @method AgentStackRecordResolver oneById(string $id)
- * @method AgentStackRecordResolver optionalById(string $id)
- * @method AgentStackRecordResolver manyById(string ...$ids)
- * @method AgentStackRecordResolver pageById(RecordPage $page, string ...$ids)
+ * @method AgentStackRecordResolver one(string $id)
+ * @method AgentStackRecordResolver option(string $id)
+ * @method AgentStackRecordResolver collection(string ...$ids)
+ * @method AgentStackRecordResolver paginator(RecordPage $page, string ...$ids)
  * @method AgentStackRecordResolver targetsHolding(list $typeKeys)
  * @method AgentStackRecordResolver targetsWithBottomOtherThan(string $typeKey)
  * @method AgentStackRecordResolver openFor(StackTarget $target)
@@ -48,12 +39,15 @@ use PhpOption\Some;
  * @method ScopedRecordSelection authorizedFor(StackTarget $target)
  * @method ScopedRecordSelection tickingOpenFrom(string $stackId, int $limit)
  */
-class AgentStackRecordResolver extends ModelResolver implements TargetResolver
+class AgentStackRecordResolver extends ModelResolver
 {
     /**
-     * @use AgentStackRecordResolverMakers<T>
+     * @return class-string<AgentStackRecord>
      */
-    use AgentStackRecordResolverMakers;
+    public static function modelClass(): string
+    {
+        return AgentStackRecord::class;
+    }
 
     /**
      * The targets of every active stack whose session runs and that holds a frame of one of the state types, of any
@@ -263,7 +257,7 @@ class AgentStackRecordResolver extends ModelResolver implements TargetResolver
     /**
      * The stack the target is authorized for.
      *
-     * @return ScopedRecordSelection<AgentStackRecord, AgentStackRecordResolver<AgentStackRecord> & RecordResolver<AgentStackRecord>, AgentStackRecordResolver<Option<AgentStackRecord>> & OptionResolver<AgentStackRecord>, AgentStackRecordResolver<Collection<int, AgentStackRecord>> & CollectionResolver<AgentStackRecord>, AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> & PaginatorResolver<AgentStackRecord>>
+     * @return ScopedRecordSelection<AgentStackRecord>
      */
     protected static function scopeAuthorizedFor(StackTarget $target): ScopedRecordSelection
     {
@@ -273,7 +267,7 @@ class AgentStackRecordResolver extends ModelResolver implements TargetResolver
     /**
      * The open stacks that tick, from this stack on, oldest first, at most this many.
      *
-     * @return ScopedRecordSelection<AgentStackRecord, AgentStackRecordResolver<AgentStackRecord> & RecordResolver<AgentStackRecord>, AgentStackRecordResolver<Option<AgentStackRecord>> & OptionResolver<AgentStackRecord>, AgentStackRecordResolver<Collection<int, AgentStackRecord>> & CollectionResolver<AgentStackRecord>, AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> & PaginatorResolver<AgentStackRecord>>
+     * @return ScopedRecordSelection<AgentStackRecord>
      */
     protected static function scopeTickingOpenFrom(string $stackId, int $limit): ScopedRecordSelection
     {

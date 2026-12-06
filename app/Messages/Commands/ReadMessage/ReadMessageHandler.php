@@ -18,8 +18,9 @@ use App\Resolvers\Messages\MessageReadEntryResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use App\Support\Time\Contracts\ServerClock;
@@ -34,7 +35,7 @@ use Generator;
 final readonly class ReadMessageHandler implements CommandHandler
 {
     /**
-     * @param  MessageResolver<Message> & RecordResolver<Message>  $message
+     * @param  MessageResolver<Message>  $message
      */
     public function __construct(
         private ServerClock $clock,
@@ -44,7 +45,8 @@ final readonly class ReadMessageHandler implements CommandHandler
         #[Resolver]
         private InboxMemberResolver $inboxMemberResolver,
         #[Locked]
-        private MessageResolver&RecordResolver $message,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private MessageResolver $message,
     ) {}
 
     /**

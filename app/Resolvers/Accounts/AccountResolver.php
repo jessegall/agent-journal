@@ -9,13 +9,7 @@ use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Models\Account;
 use App\Drivers\Contracts\TerminalDriver;
 use App\Drivers\DriverKey;
-use App\Resolvers\Accounts\Generated\AccountResolverMakers;
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
@@ -26,18 +20,16 @@ use PhpOption\Option;
 
 /**
  * The Account records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in AccountResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, Account>
  *
- * @implements TargetResolver<Account>
- *
- * @method AccountResolver oneById(string $id)
- * @method AccountResolver optionalById(string $id)
- * @method AccountResolver manyById(string ...$ids)
- * @method AccountResolver pageById(RecordPage $page, string ...$ids)
+ * @method AccountResolver one(string $id)
+ * @method AccountResolver option(string $id)
+ * @method AccountResolver collection(string ...$ids)
+ * @method AccountResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection defaultsFor(DriverKey $driver)
  * @method ScopedRecordSelection listed()
  * @method AccountResolver listedPage(int $page, int $size)
@@ -46,17 +38,20 @@ use PhpOption\Option;
  * @method AccountResolver isKept(string $accountId)
  * @method AccountResolver terminal(TerminalDriver $driver, string $hostMachineName)
  */
-class AccountResolver extends ModelResolver implements TargetResolver
+class AccountResolver extends ModelResolver
 {
     /**
-     * @use AccountResolverMakers<T>
+     * @return class-string<Account>
      */
-    use AccountResolverMakers;
+    public static function modelClass(): string
+    {
+        return Account::class;
+    }
 
     /**
      * The driver's default accounts: one, or none before the owner chose one.
      *
-     * @return ScopedRecordSelection<Account, AccountResolver<Account> & RecordResolver<Account>, AccountResolver<Option<Account>> & OptionResolver<Account>, AccountResolver<Collection<int, Account>> & CollectionResolver<Account>, AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account>>
+     * @return ScopedRecordSelection<Account>
      */
     protected static function scopeDefaultsFor(DriverKey $driver): ScopedRecordSelection
     {
@@ -66,7 +61,7 @@ class AccountResolver extends ModelResolver implements TargetResolver
     /**
      * Every account, by label.
      *
-     * @return ScopedRecordSelection<Account, AccountResolver<Account> & RecordResolver<Account>, AccountResolver<Option<Account>> & OptionResolver<Account>, AccountResolver<Collection<int, Account>> & CollectionResolver<Account>, AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account>>
+     * @return ScopedRecordSelection<Account>
      */
     protected static function scopeListed(): ScopedRecordSelection
     {

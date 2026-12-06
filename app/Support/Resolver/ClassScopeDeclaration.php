@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver;
 
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Scoped;
@@ -26,7 +25,7 @@ final readonly class ClassScopeDeclaration
     /**
      * What the reader of the parameter carries: its scopes, checked against the target, and its lock.
      *
-     * @param  class-string<TargetResolver<Model>>  $target
+     * @param  class-string<ModelResolver<mixed, Model>>  $target
      */
     public function optionsFor(ReflectedParameter $parameter, string $target, ResolverContext $context): ReadRestriction
     {
@@ -40,7 +39,7 @@ final readonly class ClassScopeDeclaration
     /**
      * The parameter's own scopes when it declares them, else every scope the class declares for the target's model.
      *
-     * @param  class-string<TargetResolver<Model>>  $target
+     * @param  class-string<ModelResolver<mixed, Model>>  $target
      * @return list<Scope | class-string<Scope>>
      */
     public function scopesFor(ReflectedParameter $parameter, string $target): array

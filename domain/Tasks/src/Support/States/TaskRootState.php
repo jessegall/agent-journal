@@ -59,7 +59,7 @@ final class TaskRootState extends SessionRootState
 
     private function workOn(string $taskId): WorkOnTasksState
     {
-        $task = TaskResolver::oneById($taskId)->resolve();
+        $task = TaskResolver::one($taskId)->resolve();
 
         return $this->states->makeAs(WorkOnTasksState::class, new TaskWorkStart($task));
     }

@@ -59,7 +59,7 @@ final readonly class PlanSummaryReader implements SummaryProvider
 
     public function visibleSummaries(array $ids): array
     {
-        $plans = $this->planResolver->manyById(...$ids)->resolve();
+        $plans = $this->planResolver->collection(...$ids)->resolve();
 
         return $this->summaries($plans);
     }

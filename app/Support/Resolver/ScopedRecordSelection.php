@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver;
 
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\RecordScope;
 use App\Support\Resolver\Contracts\RefusingScope;
@@ -13,16 +12,15 @@ use App\Support\Resolver\Exceptions\RecordSelectionRefused;
 use Closure;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * A target's records picked out by a scope, waiting for the answer asked of them: one, optional, many or a page, read
  * under a lock when locked() asked for one. The scope filters the query the target starts with the model's own scopes.
  *
  * @template M of Model
- * @template RecordResult
- * @template OptionResult
- * @template CollectionResult
- * @template PaginatorResult
  */
 final readonly class ScopedRecordSelection
 {
@@ -37,7 +35,7 @@ final readonly class ScopedRecordSelection
     private ReadRestriction $options;
 
     /**
-     * @param  class-string<TargetResolver<M>>  $target
+     * @param  class-string<ModelResolver<mixed, M>>  $target
      * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
      */
     public function __construct(private string $target, callable|RecordScope $scope)
@@ -73,7 +71,7 @@ final readonly class ScopedRecordSelection
     /**
      * The same records, with the refusal one() throws when the scope picks out none.
      *
-     * @return self<M, RecordResult, OptionResult, CollectionResult, PaginatorResult>
+     * @return self<M>
      */
     public function refusing(Exception $missing): self
     {
@@ -88,7 +86,7 @@ final readonly class ScopedRecordSelection
     /**
      * The same records as an injected resolver's attribute asks for them.
      *
-     * @return self<M, RecordResult, OptionResult, CollectionResult, PaginatorResult>
+     * @return self<M>
      */
     public function withOptions(ReadRestriction $options): self
     {
@@ -98,7 +96,7 @@ final readonly class ScopedRecordSelection
     /**
      * The same records read under a lock, for a change inside the command's transaction.
      *
-     * @return self<M, RecordResult, OptionResult, CollectionResult, PaginatorResult>
+     * @return self<M>
      */
     public function locked(ReadLock $mode = ReadLock::Update): self
     {
@@ -106,20 +104,18 @@ final readonly class ScopedRecordSelection
     }
 
     /**
-     * @return RecordResult
+     * @return ModelResolver<M, M>
      */
-    public function one(): mixed
+    public function one(): ModelResolver
     {
-        // @phpstan-ignore return.type (the target's own method answers its own resolver type)
         return $this->target::oneInScope($this->scope)->carrying($this->options);
     }
 
     /**
-     * @return OptionResult
+     * @return ModelResolver<Option<M>, M>
      */
-    public function optional(): mixed
+    public function optional(): ModelResolver
     {
-        // @phpstan-ignore return.type (the target's own method answers its own resolver type)
         return $this->target::optionalInScope($this->scope)->carrying($this->options);
     }
 
@@ -139,20 +135,18 @@ final readonly class ScopedRecordSelection
     }
 
     /**
-     * @return CollectionResult
+     * @return ModelResolver<Collection<int, M>, M>
      */
-    public function many(): mixed
+    public function many(): ModelResolver
     {
-        // @phpstan-ignore return.type (the target's own method answers its own resolver type)
         return $this->target::manyInScope($this->scope)->carrying($this->options);
     }
 
     /**
-     * @return PaginatorResult
+     * @return ModelResolver<LengthAwarePaginator<int, M>, M>
      */
-    public function page(RecordPage $page): mixed
+    public function page(RecordPage $page): ModelResolver
     {
-        // @phpstan-ignore return.type (the target's own method answers its own resolver type)
         return $this->target::pageInScope($page, $this->scope)->carrying($this->options);
     }
 

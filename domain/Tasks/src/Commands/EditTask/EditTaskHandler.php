@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\EditTask;
 
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
@@ -19,11 +20,12 @@ use Domain\Tasks\Resolvers\TaskResolver;
 final readonly class EditTaskHandler extends TaskCommandHandler
 {
     /**
-     * @param  TaskResolver<Task> & RecordResolver<Task>  $task
+     * @param  TaskResolver<Task>  $task
      */
     public function __construct(
         #[Locked]
-        private TaskResolver&RecordResolver $task
+        #[ResolvesAs(ModelResolver::ONE)]
+        private TaskResolver $task
     ) {}
 
     /**

@@ -5,47 +5,41 @@ declare(strict_types=1);
 namespace App\Resolvers\Shell;
 
 use App\Projects\Models\Project;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Shell\Generated\RuleRevisionResolverMakers;
 use App\Shell\Data\ShellRule;
 use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\RuleRevision;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The RuleRevision records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in RuleRevisionResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, RuleRevision>
  *
- * @implements TargetResolver<RuleRevision>
- *
- * @method RuleRevisionResolver oneById(string $id)
- * @method RuleRevisionResolver optionalById(string $id)
- * @method RuleRevisionResolver manyById(string ...$ids)
- * @method RuleRevisionResolver pageById(RecordPage $page, string ...$ids)
+ * @method RuleRevisionResolver one(string $id)
+ * @method RuleRevisionResolver option(string $id)
+ * @method RuleRevisionResolver collection(string ...$ids)
+ * @method RuleRevisionResolver paginator(RecordPage $page, string ...$ids)
  * @method RuleRevisionResolver nextRevisionFor(Project $project, ShellRule $rule)
  * @method ScopedRecordSelection forProposalRevision(string $revisionId)
  * @method ScopedRecordSelection numberedForRule(ClassificationRule $rule, int $revision)
  */
-class RuleRevisionResolver extends ModelResolver implements TargetResolver
+class RuleRevisionResolver extends ModelResolver
 {
     /**
-     * @use RuleRevisionResolverMakers<T>
+     * @return class-string<RuleRevision>
      */
-    use RuleRevisionResolverMakers;
+    public static function modelClass(): string
+    {
+        return RuleRevision::class;
+    }
 
     /**
      * The number the rule's next revision in the project takes.
@@ -68,7 +62,7 @@ class RuleRevisionResolver extends ModelResolver implements TargetResolver
     /**
      * The approved rule revision made from this declaration revision.
      *
-     * @return ScopedRecordSelection<RuleRevision, RuleRevisionResolver<RuleRevision> & RecordResolver<RuleRevision>, RuleRevisionResolver<Option<RuleRevision>> & OptionResolver<RuleRevision>, RuleRevisionResolver<Collection<int, RuleRevision>> & CollectionResolver<RuleRevision>, RuleRevisionResolver<LengthAwarePaginator<int, RuleRevision>> & PaginatorResolver<RuleRevision>>
+     * @return ScopedRecordSelection<RuleRevision>
      */
     protected static function scopeForProposalRevision(string $revisionId): ScopedRecordSelection
     {
@@ -78,7 +72,7 @@ class RuleRevisionResolver extends ModelResolver implements TargetResolver
     /**
      * The rule's approved revision with this number.
      *
-     * @return ScopedRecordSelection<RuleRevision, RuleRevisionResolver<RuleRevision> & RecordResolver<RuleRevision>, RuleRevisionResolver<Option<RuleRevision>> & OptionResolver<RuleRevision>, RuleRevisionResolver<Collection<int, RuleRevision>> & CollectionResolver<RuleRevision>, RuleRevisionResolver<LengthAwarePaginator<int, RuleRevision>> & PaginatorResolver<RuleRevision>>
+     * @return ScopedRecordSelection<RuleRevision>
      */
     protected static function scopeNumberedForRule(ClassificationRule $rule, int $revision): ScopedRecordSelection
     {

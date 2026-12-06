@@ -62,7 +62,7 @@ final readonly class EmbeddedEditorChat
             return null;
         }
 
-        $profile = $this->profileResolver->optionalById($record)->resolve();
+        $profile = $this->profileResolver->option($record)->resolve();
 
         return $profile->map(static fn (Profile $found) => $found->key)->getOrElse(null);
     }

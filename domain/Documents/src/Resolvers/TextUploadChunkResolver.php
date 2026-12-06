@@ -4,38 +4,37 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use Domain\Documents\Models\TextUpload;
 use Domain\Documents\Models\TextUploadChunk;
-use Domain\Documents\Resolvers\Generated\TextUploadChunkResolverMakers;
 use PhpOption\Option;
 
 /**
  * The TextUploadChunk records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in TextUploadChunkResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, TextUploadChunk>
  *
- * @implements TargetResolver<TextUploadChunk>
- *
- * @method TextUploadChunkResolver oneById(string $id)
- * @method TextUploadChunkResolver optionalById(string $id)
- * @method TextUploadChunkResolver manyById(string ...$ids)
- * @method TextUploadChunkResolver pageById(RecordPage $page, string ...$ids)
+ * @method TextUploadChunkResolver one(string $id)
+ * @method TextUploadChunkResolver option(string $id)
+ * @method TextUploadChunkResolver collection(string ...$ids)
+ * @method TextUploadChunkResolver paginator(RecordPage $page, string ...$ids)
  * @method TextUploadChunkResolver bodyFor(TextUpload $upload)
  * @method TextUploadChunkResolver storedTextAt(string $uploadId, int $position)
  */
-class TextUploadChunkResolver extends ModelResolver implements TargetResolver
+class TextUploadChunkResolver extends ModelResolver
 {
     /**
-     * @use TextUploadChunkResolverMakers<T>
+     * @return class-string<TextUploadChunk>
      */
-    use TextUploadChunkResolverMakers;
+    public static function modelClass(): string
+    {
+        return TextUploadChunk::class;
+    }
 
     /**
      * The upload's text so far, its received chunks joined in order.

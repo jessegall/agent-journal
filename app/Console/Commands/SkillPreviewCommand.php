@@ -43,7 +43,7 @@ final class SkillPreviewCommand extends Command
             $skill = $resolver->find(SkillKey::fromString((string) $this->argument('key')));
 
             if ($this->option('agent') !== null) {
-                $agent = AgentResolver::oneById((string) $this->option('agent'))->resolve();
+                $agent = AgentResolver::one((string) $this->option('agent'))->resolve();
                 $reply = $preview->forAgent($skill, $resolver->all(), $agent);
 
                 return $this->printReply($reply);

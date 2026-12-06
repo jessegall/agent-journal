@@ -4,18 +4,11 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Skills\Generated\SkillGenerationResolverMakers;
 use App\Skills\Models\SkillGeneration;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -24,27 +17,28 @@ use PhpOption\Option;
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, SkillGeneration>
  *
- * @implements TargetResolver<SkillGeneration>
- *
- * @method SkillGenerationResolver oneById(string $id)
- * @method SkillGenerationResolver optionalById(string $id)
- * @method SkillGenerationResolver manyById(string ...$ids)
- * @method SkillGenerationResolver pageById(RecordPage $page, string ...$ids)
+ * @method SkillGenerationResolver one(string $id)
+ * @method SkillGenerationResolver option(string $id)
+ * @method SkillGenerationResolver collection(string ...$ids)
+ * @method SkillGenerationResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection latest()
  */
-class SkillGenerationResolver extends ModelResolver implements TargetResolver
+class SkillGenerationResolver extends ModelResolver
 {
     /**
-     * @use SkillGenerationResolverMakers<T>
+     * @return class-string<SkillGeneration>
      */
-    use SkillGenerationResolverMakers;
+    public static function modelClass(): string
+    {
+        return SkillGeneration::class;
+    }
 
     /**
      * The newest generation of any state, for status.
      *
-     * @return ScopedRecordSelection<SkillGeneration, SkillGenerationResolver<SkillGeneration> & RecordResolver<SkillGeneration>, SkillGenerationResolver<Option<SkillGeneration>> & OptionResolver<SkillGeneration>, SkillGenerationResolver<Collection<int, SkillGeneration>> & CollectionResolver<SkillGeneration>, SkillGenerationResolver<LengthAwarePaginator<int, SkillGeneration>> & PaginatorResolver<SkillGeneration>>
+     * @return ScopedRecordSelection<SkillGeneration>
      */
     protected static function scopeLatest(): ScopedRecordSelection
     {

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\ReadQuestion;
 
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Carbon\CarbonImmutable;
@@ -28,12 +28,14 @@ use PhpOption\Option;
 final readonly class ReadQuestionHandler extends QuestionCommandHandler
 {
     /**
-     * @param  QuestionResolver<Question> & RecordResolver<Question>  $question
-     * @param  QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>> & OptionResolver<QuestionAnswerNotice>  $answerNotice
+     * @param  QuestionResolver<Question>  $question
+     * @param  QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>>  $answerNotice
      */
     public function __construct(
-        private QuestionAnswerNoticeResolver&OptionResolver $answerNotice,
-        private QuestionResolver&RecordResolver $question,
+        #[ResolvesAs(ModelResolver::OPTION)]
+        private QuestionAnswerNoticeResolver $answerNotice,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private QuestionResolver $question,
     ) {}
 
     /**

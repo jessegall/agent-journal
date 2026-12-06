@@ -33,7 +33,7 @@ final readonly class RecordTaskHistory implements Listener
 
     public function handle(TaskStateEvent $event): void
     {
-        $task = $this->taskResolver->oneById($event->taskId)->resolve();
+        $task = $this->taskResolver->one($event->taskId)->resolve();
         $actor = $event instanceof TaskStarted ? $event->actor : $this->actors->actor();
 
         $currentRun = $this->taskRunResolver->currentFor($task)->resolve()->getOrElse(null);

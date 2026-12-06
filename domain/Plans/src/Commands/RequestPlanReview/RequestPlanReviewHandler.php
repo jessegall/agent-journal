@@ -6,8 +6,9 @@ namespace Domain\Plans\Commands\RequestPlanReview;
 
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
@@ -21,11 +22,12 @@ use Domain\Plans\Resolvers\PlanReviewEditionResolver;
 final readonly class RequestPlanReviewHandler extends PlanCommandHandler
 {
     /**
-     * @param  PlanResolver<Plan> & RecordResolver<Plan>  $plan
+     * @param  PlanResolver<Plan>  $plan
      */
     public function __construct(
         #[Locked]
-        private PlanResolver&RecordResolver $plan,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private PlanResolver $plan,
         #[Resolver]
         private PlanReviewEditionResolver $planReviewEditionResolver,
     ) {}

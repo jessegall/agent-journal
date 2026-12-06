@@ -4,23 +4,32 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ResolverShapes;
 
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
+use Illuminate\Support\Collection;
 
 /**
- * A handler that injects its notes by shape, declares their scopes on the class, replaces them for one property and
+ * A handler that names what its notes resolve as, declares their scopes on the class, replaces them for one property and
  * reads them only by narrowing, resolving and asking.
  */
 #[Scoped(NoteRecord::class, [AuthenticatedActor::class])]
 final readonly class RightlyShapedNoteHandler
 {
+    /**
+     * @param  NoteRecordResolver<Collection<int, NoteRecord>>  $notes
+     * @param  NoteRecordResolver<Collection<int, NoteRecord>>  $everyNote
+     */
     public function __construct(
         #[Locked]
-        private NoteRecordResolver & CollectionResolver $notes,
+        #[ResolvesAs(ModelResolver::COLLECTION)]
+        private NoteRecordResolver $notes,
         #[Scoped]
-        private NoteRecordResolver & CollectionResolver $everyNote,
+        #[ResolvesAs(ModelResolver::COLLECTION)]
+        private NoteRecordResolver $everyNote,
     ) {}
 
     public function handle(): bool

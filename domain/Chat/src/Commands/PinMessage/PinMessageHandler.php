@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\PinMessage;
 
 use App\Support\Exceptions\MessageMissing;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\MessageScope;
@@ -20,11 +21,12 @@ use PhpOption\Option;
 final readonly class PinMessageHandler extends ChatCommandHandler
 {
     /**
-     * @param  MessagePinResolver<Option<MessagePin>> & OptionResolver<MessagePin>  $pin
+     * @param  MessagePinResolver<Option<MessagePin>>  $pin
      */
     public function __construct(
         private MessagePinReader $pinnable,
-        private MessagePinResolver&OptionResolver $pin,
+        #[ResolvesAs(ModelResolver::OPTION)]
+        private MessagePinResolver $pin,
     ) {}
 
     /**

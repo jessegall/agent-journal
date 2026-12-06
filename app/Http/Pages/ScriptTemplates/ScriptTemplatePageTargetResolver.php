@@ -21,7 +21,7 @@ final class ScriptTemplatePageTargetResolver extends PageDataResolver
 
     protected function resolveValue(): ScriptTemplatePageTargetData
     {
-        $template = ScriptTemplateResolver::oneById($this->request->targetId())->resolve();
+        $template = ScriptTemplateResolver::one($this->request->targetId())->resolve();
 
         return ScriptTemplatePageTargetData::ofTemplate($template);
     }

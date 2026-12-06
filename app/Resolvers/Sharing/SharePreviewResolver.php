@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sharing;
 
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Sharing\Generated\SharePreviewResolverMakers;
 use App\Sharing\Exceptions\SharePreviewRefused;
 use App\Sharing\Models\SharePreview;
 use App\Support\Data\RecordIdentity;
@@ -17,26 +15,27 @@ use PhpOption\Option;
 
 /**
  * The SharePreview records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in SharePreviewResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, SharePreview>
  *
- * @implements TargetResolver<SharePreview>
- *
- * @method SharePreviewResolver oneById(string $id)
- * @method SharePreviewResolver optionalById(string $id)
- * @method SharePreviewResolver manyById(string ...$ids)
- * @method SharePreviewResolver pageById(RecordPage $page, string ...$ids)
+ * @method SharePreviewResolver one(string $id)
+ * @method SharePreviewResolver option(string $id)
+ * @method SharePreviewResolver collection(string ...$ids)
+ * @method SharePreviewResolver paginator(RecordPage $page, string ...$ids)
  * @method SharePreviewResolver openFor(string $ownerUserId, RecordIdentity $root)
  */
-class SharePreviewResolver extends ModelResolver implements TargetResolver
+class SharePreviewResolver extends ModelResolver
 {
     /**
-     * @use SharePreviewResolverMakers<T>
+     * @return class-string<SharePreview>
      */
-    use SharePreviewResolverMakers;
+    public static function modelClass(): string
+    {
+        return SharePreview::class;
+    }
 
     /**
      * The owner's newest preview of the root that is neither used nor expired, if there is one.

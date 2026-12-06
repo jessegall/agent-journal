@@ -13,8 +13,9 @@ use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use PhpOption\Option;
@@ -27,11 +28,12 @@ use PhpOption\Option;
 final readonly class WatchTurnHandler implements CommandHandler
 {
     /**
-     * @param  SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>  $sessionTurn
+     * @param  SessionTurnResolver<Option<SessionTurn>>  $sessionTurn
      */
     public function __construct(
         private DriverService $drivers,
-        private SessionTurnResolver&OptionResolver $sessionTurn,
+        #[ResolvesAs(ModelResolver::OPTION)]
+        private SessionTurnResolver $sessionTurn,
         #[Resolver]
         private AgentRestartResolver $agentRestartResolver,
         #[Resolver]
@@ -52,7 +54,7 @@ final readonly class WatchTurnHandler implements CommandHandler
             return false;
         }
 
-        $session = $this->agentSessionResolver->oneById($turn->session_id)->resolve();
+        $session = $this->agentSessionResolver->one($turn->session_id)->resolve();
 
         return $this->watch($turn, $session);
     }
@@ -71,12 +73,12 @@ final readonly class WatchTurnHandler implements CommandHandler
         $run = $exit->get();
 
         if ($run->failure === null || $this->agentRestartResolver->isKilledTurn($turn->id)->resolve()) {
-            $this->agentSessionResolver->oneById($turn->session_id)->resolve()->endTurn(true);
+            $this->agentSessionResolver->one($turn->session_id)->resolve()->endTurn(true);
 
             return false;
         }
 
-        $this->agentSessionResolver->oneById($turn->session_id)->resolve()->failTurn($run->failure);
+        $this->agentSessionResolver->one($turn->session_id)->resolve()->failTurn($run->failure);
 
         return false;
     }

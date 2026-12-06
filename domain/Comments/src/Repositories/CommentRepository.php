@@ -16,10 +16,6 @@ use App\Support\Data\TextSelection;
 use App\Support\IdListPage;
 use App\Support\MarkdownText;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use App\Support\Text\Data\TextAnchor;
 use App\Support\Text\Dtos\TextVersion;
@@ -35,9 +31,6 @@ use Domain\Comments\Models\Comment;
 use Domain\Comments\Resolvers\CommentResolver;
 use Domain\Comments\Support\CommentDetailsFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * Reads comments only through their record: the record is authorized first, then only its own comments are read. A
@@ -118,7 +111,7 @@ final readonly class CommentRepository implements CommentResolverContract
     /**
      * The comments on the record the page shows, one more than its limit so the page knows whether more follow.
      *
-     * @return ScopedRecordSelection<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>>
+     * @return ScopedRecordSelection<Comment>
      */
     private function commentsOn(Model $record, IdListPage $page): ScopedRecordSelection
     {

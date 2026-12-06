@@ -224,7 +224,7 @@ final readonly class ProjectService
     {
         $missing = ProjectFolderRefused::unknownExport($folder->export_id);
         $export = $this->exports->find($folder->export_id)->getOrThrow($missing);
-        $containerFolder = $this->projectResolver->oneById($record->project_id)->resolve()->container_folder;
+        $containerFolder = $this->projectResolver->one($record->project_id)->resolve()->container_folder;
 
         return new ProjectMountConfiguration(
             $record->project_id,
@@ -253,6 +253,6 @@ final readonly class ProjectService
 
     private function containerFolderOf(string $projectId): string
     {
-        return $this->projectResolver->oneById($projectId)->resolve()->container_folder;
+        return $this->projectResolver->one($projectId)->resolve()->container_folder;
     }
 }

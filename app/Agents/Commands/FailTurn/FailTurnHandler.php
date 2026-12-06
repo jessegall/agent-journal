@@ -29,7 +29,7 @@ final readonly class FailTurnHandler implements CommandHandler
      */
     public function handle(FailTurnCommand $command): Generator
     {
-        $found = $this->sessionTurnResolver->optionalById($command->turnId)->resolve();
+        $found = $this->sessionTurnResolver->option($command->turnId)->resolve();
 
         if ($found->isEmpty()) {
             return;
@@ -45,7 +45,7 @@ final readonly class FailTurnHandler implements CommandHandler
      */
     private function fail(SessionTurn $turn): Generator
     {
-        $session = $this->agentSessionResolver->oneById($turn->session_id)->resolve();
+        $session = $this->agentSessionResolver->one($turn->session_id)->resolve();
         $foundLocked = $this->sessionTurnResolver->reservedWithId($turn->id)->locked()->optional()->resolve();
 
         if ($foundLocked->isEmpty() || $session->isDeparting()) {
@@ -56,6 +56,6 @@ final readonly class FailTurnHandler implements CommandHandler
 
         yield new FailDeliveriesCommand($session->agent_id, $locked->id);
         $locked->fail();
-        $this->agentSessionResolver->oneById($session->id)->resolve()->endTurn(false);
+        $this->agentSessionResolver->one($session->id)->resolve()->endTurn(false);
     }
 }

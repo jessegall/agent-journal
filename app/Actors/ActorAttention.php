@@ -110,7 +110,7 @@ final readonly class ActorAttention implements ActorAttentionContract
      */
     private static function resumableSession(string $agentId): Option
     {
-        $isAwake = AgentResolver::optionalById($agentId)->resolve()->map(fn (Agent $agent) => ! $agent->isRetired())->getOrElse(false);
+        $isAwake = AgentResolver::option($agentId)->resolve()->map(fn (Agent $agent) => ! $agent->isRetired())->getOrElse(false);
 
         if (! $isAwake) {
             return None::create();

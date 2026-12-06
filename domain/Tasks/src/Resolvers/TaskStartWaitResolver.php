@@ -5,44 +5,38 @@ declare(strict_types=1);
 namespace Domain\Tasks\Resolvers;
 
 use App\Projects\Exceptions\ModelMissing;
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Tasks\Models\TaskStartWait;
-use Domain\Tasks\Resolvers\Generated\TaskStartWaitResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The TaskStartWait records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in TaskStartWaitResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, TaskStartWait>
  *
- * @implements TargetResolver<TaskStartWait>
- *
- * @method TaskStartWaitResolver oneById(string $id)
- * @method TaskStartWaitResolver optionalById(string $id)
- * @method TaskStartWaitResolver manyById(string ...$ids)
- * @method TaskStartWaitResolver pageById(RecordPage $page, string ...$ids)
+ * @method TaskStartWaitResolver one(string $id)
+ * @method TaskStartWaitResolver option(string $id)
+ * @method TaskStartWaitResolver collection(string ...$ids)
+ * @method TaskStartWaitResolver paginator(RecordPage $page, string ...$ids)
  * @method TaskStartWaitResolver forAnyoneWithId(string $id)
  * @method ScopedRecordSelection openFor(string $taskId)
  */
-class TaskStartWaitResolver extends ModelResolver implements TargetResolver
+class TaskStartWaitResolver extends ModelResolver
 {
     /**
-     * @use TaskStartWaitResolverMakers<T>
+     * @return class-string<TaskStartWait>
      */
-    use TaskStartWaitResolverMakers;
+    public static function modelClass(): string
+    {
+        return TaskStartWait::class;
+    }
 
     /**
      * The wait locked for a review, whichever agent keeps it: a review reads the truth again and decides nothing for
@@ -68,7 +62,7 @@ class TaskStartWaitResolver extends ModelResolver implements TargetResolver
     /**
      * The task's start waits that are still open.
      *
-     * @return ScopedRecordSelection<TaskStartWait, TaskStartWaitResolver<TaskStartWait> & RecordResolver<TaskStartWait>, TaskStartWaitResolver<Option<TaskStartWait>> & OptionResolver<TaskStartWait>, TaskStartWaitResolver<Collection<int, TaskStartWait>> & CollectionResolver<TaskStartWait>, TaskStartWaitResolver<LengthAwarePaginator<int, TaskStartWait>> & PaginatorResolver<TaskStartWait>>
+     * @return ScopedRecordSelection<TaskStartWait>
      */
     protected static function scopeOpenFor(string $taskId): ScopedRecordSelection
     {

@@ -6,49 +6,43 @@ namespace App\Resolvers\Processes;
 
 use App\Processes\Models\ProcessEvent;
 use App\Processes\Models\ProcessRun;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Processes\Generated\ProcessEventResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The ProcessEvent records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in ProcessEventResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, ProcessEvent>
  *
- * @implements TargetResolver<ProcessEvent>
- *
- * @method ProcessEventResolver oneById(string $id)
- * @method ProcessEventResolver optionalById(string $id)
- * @method ProcessEventResolver manyById(string ...$ids)
- * @method ProcessEventResolver pageById(RecordPage $page, string ...$ids)
+ * @method ProcessEventResolver one(string $id)
+ * @method ProcessEventResolver option(string $id)
+ * @method ProcessEventResolver collection(string ...$ids)
+ * @method ProcessEventResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection atSequence(ProcessRun $run, int $sequence)
  * @method ProcessEventResolver nextSequenceFor(ProcessRun $run)
  * @method ProcessEventResolver atSequenceFor(ProcessRun $run, int $sequence)
  */
-class ProcessEventResolver extends ModelResolver implements TargetResolver
+class ProcessEventResolver extends ModelResolver
 {
     /**
-     * @use ProcessEventResolverMakers<T>
+     * @return class-string<ProcessEvent>
      */
-    use ProcessEventResolverMakers;
+    public static function modelClass(): string
+    {
+        return ProcessEvent::class;
+    }
 
     /**
      * The run's event at this sequence; none before it.
      *
-     * @return ScopedRecordSelection<ProcessEvent, ProcessEventResolver<ProcessEvent> & RecordResolver<ProcessEvent>, ProcessEventResolver<Option<ProcessEvent>> & OptionResolver<ProcessEvent>, ProcessEventResolver<Collection<int, ProcessEvent>> & CollectionResolver<ProcessEvent>, ProcessEventResolver<LengthAwarePaginator<int, ProcessEvent>> & PaginatorResolver<ProcessEvent>>
+     * @return ScopedRecordSelection<ProcessEvent>
      */
     protected static function scopeAtSequence(ProcessRun $run, int $sequence): ScopedRecordSelection
     {

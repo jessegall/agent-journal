@@ -92,7 +92,7 @@ final readonly class RuleRepository implements RuleResolverContract
     {
         $this->actors->actor();
 
-        $rule = $this->ruleResolver->optionalById($ruleId)->resolve();
+        $rule = $this->ruleResolver->option($ruleId)->resolve();
 
         return $rule->map(self::viewOf(...));
     }
@@ -107,7 +107,7 @@ final readonly class RuleRepository implements RuleResolverContract
     public function rule(string $ruleId): RuleDetail
     {
         $this->actors->actor();
-        $rule = $this->ruleResolver->oneById($ruleId)->resolve();
+        $rule = $this->ruleResolver->one($ruleId)->resolve();
         $replacedNumber = $this->replacedNumberOf($rule);
 
         return $rule->details($replacedNumber);
@@ -145,7 +145,7 @@ final readonly class RuleRepository implements RuleResolverContract
             return None::create();
         }
 
-        return $this->ruleResolver->optionalById($filters->selectedRuleId)->resolve();
+        return $this->ruleResolver->option($filters->selectedRuleId)->resolve();
     }
 
     private static function viewOf(Rule $rule): RuleView
@@ -170,7 +170,7 @@ final readonly class RuleRepository implements RuleResolverContract
             return null;
         }
 
-        $replaced = $this->ruleResolver->optionalById($rule->replaces_rule_id)->resolve();
+        $replaced = $this->ruleResolver->option($rule->replaces_rule_id)->resolve();
 
         return $replaced->map(static fn (Rule $replacedRule) => $replacedRule->number)->getOrElse(null);
     }

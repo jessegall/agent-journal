@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Resolvers;
 
+use App\Support\Resolver\ModelResolver;
+use Illuminate\Support\Collection;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Access\Models\User;
 use App\Resolvers\Access\UserResolver;
-use App\Support\Resolver\Contracts\CollectionResolver;
 
 /**
  * A class given the users as a collection by its parameter's type alone.
@@ -14,9 +17,9 @@ use App\Support\Resolver\Contracts\CollectionResolver;
 final readonly class EveryUserReader
 {
     /**
-     * @param  UserResolver<mixed> & CollectionResolver<User>  $users
+     * @param  UserResolver<Collection<int, User>>  $users
      */
-    public function __construct(private UserResolver&CollectionResolver $users) {}
+    public function __construct(#[ResolvesAs(ModelResolver::COLLECTION)] private UserResolver $users) {}
 
     /**
      * @return list<string>

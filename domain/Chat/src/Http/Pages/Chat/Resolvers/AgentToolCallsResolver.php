@@ -24,7 +24,7 @@ final class AgentToolCallsResolver extends PageDataResolver implements LiveSubje
 
     protected function resolveValue(): AgentToolCallsData
     {
-        return AgentToolCallsData::ofAgent(AgentResolver::oneById($this->request->targetId())->resolve());
+        return AgentToolCallsData::ofAgent(AgentResolver::one($this->request->targetId())->resolve());
     }
 
     public function liveSubject(): string

@@ -379,7 +379,7 @@ final class TestJournal
         $childId = $this->runAs($parent, new DispatchSubagentCommand($dispatch))->get()->agentId;
         $session = AgentSessionResolver::latestFor($childId)->optional()->resolve()->getOrElse(null);
         $token = $this->app->make(SessionTokenService::class)->newTokenFor($session);
-        $this->agents[$name] = AgentResolver::oneById($childId)->resolve();
+        $this->agents[$name] = AgentResolver::one($childId)->resolve();
         $this->starts[$name] = new StartedSession($session, $token);
         $this->startNames[$name] = [$name];
 

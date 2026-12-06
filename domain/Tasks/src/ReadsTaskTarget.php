@@ -21,6 +21,6 @@ trait ReadsTaskTarget
      */
     public function readTaskTarget(): Option
     {
-        return Some::create(TaskResolver::locking()->oneById($this->taskId)->resolve());
+        return Some::create(TaskResolver::locking()->one($this->taskId)->resolve());
     }
 }

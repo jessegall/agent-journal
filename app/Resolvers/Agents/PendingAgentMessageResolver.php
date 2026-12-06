@@ -6,36 +6,35 @@ namespace App\Resolvers\Agents;
 
 use App\Actors\ActorReference;
 use App\Agents\Models\PendingAgentMessage;
-use App\Resolvers\Agents\Generated\PendingAgentMessageResolverMakers;
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 
 /**
  * The PendingAgentMessage records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in PendingAgentMessageResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, PendingAgentMessage>
  *
- * @implements TargetResolver<PendingAgentMessage>
- *
- * @method PendingAgentMessageResolver oneById(string $id)
- * @method PendingAgentMessageResolver optionalById(string $id)
- * @method PendingAgentMessageResolver manyById(string ...$ids)
- * @method PendingAgentMessageResolver pageById(RecordPage $page, string ...$ids)
+ * @method PendingAgentMessageResolver one(string $id)
+ * @method PendingAgentMessageResolver option(string $id)
+ * @method PendingAgentMessageResolver collection(string ...$ids)
+ * @method PendingAgentMessageResolver paginator(RecordPage $page, string ...$ids)
  * @method PendingAgentMessageResolver countFor(ActorReference $agent)
  * @method PendingAgentMessageResolver waitingFor(ActorReference $agent)
  * @method PendingAgentMessageResolver forReceipt(string $receiptKey)
  */
-class PendingAgentMessageResolver extends ModelResolver implements TargetResolver
+class PendingAgentMessageResolver extends ModelResolver
 {
     /**
-     * @use PendingAgentMessageResolverMakers<T>
+     * @return class-string<PendingAgentMessage>
      */
-    use PendingAgentMessageResolverMakers;
+    public static function modelClass(): string
+    {
+        return PendingAgentMessage::class;
+    }
 
     /**
      * How many messages wait for the agent.

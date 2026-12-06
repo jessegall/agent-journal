@@ -28,7 +28,7 @@ final readonly class UserActorProvider implements ActorProvider
 
     public function actor(ActorReference $identity): Actor
     {
-        $found = $this->userResolver->optionalById($identity->id)->resolve();
+        $found = $this->userResolver->option($identity->id)->resolve();
         $admitted = $found->filter(fn (User $user) => $this->admission->admits($user) || $this->inboxes->isAdmitted($identity));
         $unavailable = ActorUnavailable::forIdentity($identity);
 

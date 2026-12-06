@@ -5,30 +5,29 @@ declare(strict_types=1);
 namespace App\Resolvers\Records;
 
 use App\Records\Models\GlobalGroup;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Records\Generated\GlobalGroupResolverMakers;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 
 /**
  * The GlobalGroup records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in GlobalGroupResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, GlobalGroup>
  *
- * @implements TargetResolver<GlobalGroup>
- *
- * @method GlobalGroupResolver oneById(string $id)
- * @method GlobalGroupResolver optionalById(string $id)
- * @method GlobalGroupResolver manyById(string ...$ids)
- * @method GlobalGroupResolver pageById(RecordPage $page, string ...$ids)
+ * @method GlobalGroupResolver one(string $id)
+ * @method GlobalGroupResolver option(string $id)
+ * @method GlobalGroupResolver collection(string ...$ids)
+ * @method GlobalGroupResolver paginator(RecordPage $page, string ...$ids)
  */
-class GlobalGroupResolver extends ModelResolver implements TargetResolver
+class GlobalGroupResolver extends ModelResolver
 {
     /**
-     * @use GlobalGroupResolverMakers<T>
+     * @return class-string<GlobalGroup>
      */
-    use GlobalGroupResolverMakers;
+    public static function modelClass(): string
+    {
+        return GlobalGroup::class;
+    }
 }

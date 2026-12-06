@@ -4,36 +4,27 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Models\Document;
-use Domain\Documents\Resolvers\Generated\DocumentResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The Document records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in DocumentResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, Document>
  *
- * @implements TargetResolver<Document>
- *
- * @method DocumentResolver oneById(string $id)
- * @method DocumentResolver optionalById(string $id)
- * @method DocumentResolver manyById(string ...$ids)
- * @method DocumentResolver pageById(RecordPage $page, string ...$ids)
+ * @method DocumentResolver one(string $id)
+ * @method DocumentResolver option(string $id)
+ * @method DocumentResolver collection(string ...$ids)
+ * @method DocumentResolver paginator(RecordPage $page, string ...$ids)
  * @method DocumentResolver published(int|string $reference)
  * @method DocumentResolver numberFor(string $id)
  * @method DocumentResolver forReferenceWithCurrentRevision(int|string $number)
@@ -44,12 +35,15 @@ use PhpOption\Option;
  * @method ScopedRecordSelection amongWithCurrentRevision(list $ids)
  * @method ScopedRecordSelection publishedNumberedWithDraft(int $number)
  */
-class DocumentResolver extends ModelResolver implements TargetResolver
+class DocumentResolver extends ModelResolver
 {
     /**
-     * @use DocumentResolverMakers<T>
+     * @return class-string<Document>
      */
-    use DocumentResolverMakers;
+    public static function modelClass(): string
+    {
+        return Document::class;
+    }
 
     /**
      * The published document with this number or id, with its current revision; refused when it is missing or hidden.
@@ -150,7 +144,7 @@ class DocumentResolver extends ModelResolver implements TargetResolver
     /**
      * The shared and published document with its current revision.
      *
-     * @return ScopedRecordSelection<Document, DocumentResolver<Document> & RecordResolver<Document>, DocumentResolver<Option<Document>> & OptionResolver<Document>, DocumentResolver<Collection<int, Document>> & CollectionResolver<Document>, DocumentResolver<LengthAwarePaginator<int, Document>> & PaginatorResolver<Document>>
+     * @return ScopedRecordSelection<Document>
      */
     protected static function scopeSharedWithIdAndCurrentRevision(string $id): ScopedRecordSelection
     {
@@ -164,7 +158,7 @@ class DocumentResolver extends ModelResolver implements TargetResolver
      * The shared and published documents among these, with their current revisions.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<Document, DocumentResolver<Document> & RecordResolver<Document>, DocumentResolver<Option<Document>> & OptionResolver<Document>, DocumentResolver<Collection<int, Document>> & CollectionResolver<Document>, DocumentResolver<LengthAwarePaginator<int, Document>> & PaginatorResolver<Document>>
+     * @return ScopedRecordSelection<Document>
      */
     protected static function scopeSharedAmongWithCurrentRevision(array $ids): ScopedRecordSelection
     {
@@ -178,7 +172,7 @@ class DocumentResolver extends ModelResolver implements TargetResolver
      * These documents with their current revision's card.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<Document, DocumentResolver<Document> & RecordResolver<Document>, DocumentResolver<Option<Document>> & OptionResolver<Document>, DocumentResolver<Collection<int, Document>> & CollectionResolver<Document>, DocumentResolver<LengthAwarePaginator<int, Document>> & PaginatorResolver<Document>>
+     * @return ScopedRecordSelection<Document>
      */
     protected static function scopeAmongWithRevisionCards(array $ids): ScopedRecordSelection
     {
@@ -189,7 +183,7 @@ class DocumentResolver extends ModelResolver implements TargetResolver
      * These documents with their current revision.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<Document, DocumentResolver<Document> & RecordResolver<Document>, DocumentResolver<Option<Document>> & OptionResolver<Document>, DocumentResolver<Collection<int, Document>> & CollectionResolver<Document>, DocumentResolver<LengthAwarePaginator<int, Document>> & PaginatorResolver<Document>>
+     * @return ScopedRecordSelection<Document>
      */
     protected static function scopeAmongWithCurrentRevision(array $ids): ScopedRecordSelection
     {
@@ -199,7 +193,7 @@ class DocumentResolver extends ModelResolver implements TargetResolver
     /**
      * The published document with this number and its draft.
      *
-     * @return ScopedRecordSelection<Document, DocumentResolver<Document> & RecordResolver<Document>, DocumentResolver<Option<Document>> & OptionResolver<Document>, DocumentResolver<Collection<int, Document>> & CollectionResolver<Document>, DocumentResolver<LengthAwarePaginator<int, Document>> & PaginatorResolver<Document>>
+     * @return ScopedRecordSelection<Document>
      */
     protected static function scopePublishedNumberedWithDraft(int $number): ScopedRecordSelection
     {

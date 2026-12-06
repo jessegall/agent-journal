@@ -18,7 +18,7 @@ final readonly class AgentContainerHandoff
     /** @param Closure(SessionTurn, AgentSession): bool $change */
     public function run(string $turnId, Closure $change): bool
     {
-        $found = SessionTurnResolver::optionalById($turnId)->resolve();
+        $found = SessionTurnResolver::option($turnId)->resolve();
 
         if ($found->isEmpty()) {
             return false;

@@ -5,20 +5,13 @@ declare(strict_types=1);
 namespace App\Resolvers\Skills;
 
 use App\Profiles\Models\Profile;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Skills\Generated\ProfileSkillResolverMakers;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Models\ProfileSkill;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -27,30 +20,31 @@ use PhpOption\Option;
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, ProfileSkill>
  *
- * @implements TargetResolver<ProfileSkill>
- *
- * @method ProfileSkillResolver oneById(string $id)
- * @method ProfileSkillResolver optionalById(string $id)
- * @method ProfileSkillResolver manyById(string ...$ids)
- * @method ProfileSkillResolver pageById(RecordPage $page, string ...$ids)
+ * @method ProfileSkillResolver one(string $id)
+ * @method ProfileSkillResolver option(string $id)
+ * @method ProfileSkillResolver collection(string ...$ids)
+ * @method ProfileSkillResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection of(Profile $profile, SkillKey $key)
  * @method ProfileSkillResolver accessesFor(string $profileId)
  * @method ProfileSkillResolver accessesTo(SkillKey $key)
  * @method ProfileSkillResolver noAccessCounts()
  */
-class ProfileSkillResolver extends ModelResolver implements TargetResolver
+class ProfileSkillResolver extends ModelResolver
 {
     /**
-     * @use ProfileSkillResolverMakers<T>
+     * @return class-string<ProfileSkill>
      */
-    use ProfileSkillResolverMakers;
+    public static function modelClass(): string
+    {
+        return ProfileSkill::class;
+    }
 
     /**
      * The ProfileSkill records named of.
      *
-     * @return ScopedRecordSelection<ProfileSkill, ProfileSkillResolver<ProfileSkill> & RecordResolver<ProfileSkill>, ProfileSkillResolver<Option<ProfileSkill>> & OptionResolver<ProfileSkill>, ProfileSkillResolver<Collection<int, ProfileSkill>> & CollectionResolver<ProfileSkill>, ProfileSkillResolver<LengthAwarePaginator<int, ProfileSkill>> & PaginatorResolver<ProfileSkill>>
+     * @return ScopedRecordSelection<ProfileSkill>
      */
     protected static function scopeOf(Profile $profile, SkillKey $key): ScopedRecordSelection
     {

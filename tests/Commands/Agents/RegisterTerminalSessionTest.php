@@ -51,8 +51,8 @@ final class RegisterTerminalSessionTest extends TestCase
     {
         $sessionId = $this->register('haiku');
 
-        $session = AgentSessionResolver::oneById($sessionId)->resolve();
-        $agent = AgentResolver::optionalById($session->agent_id)->resolve()->get();
+        $session = AgentSessionResolver::one($sessionId)->resolve();
+        $agent = AgentResolver::option($session->agent_id)->resolve()->get();
         $position = [$session->driver_key->key, $session->host_machine_folder_id, $session->terminal_name, $agent->project_id];
         $this->assertSame(['terminal-claude', $this->folder->id, 'tty-a1b2', $this->folder->project_id], $position);
         $this->assertSame(SessionTokenService::digestOf(self::TOKEN), $session->load('sessionToken')->sessionToken?->token_hash);
@@ -60,7 +60,7 @@ final class RegisterTerminalSessionTest extends TestCase
 
     public function test_the_folders_owner_gets_a_chat_with_the_new_agent(): void
     {
-        $session = AgentSessionResolver::oneById($this->register('haiku'))->resolve();
+        $session = AgentSessionResolver::one($this->register('haiku'))->resolve();
 
         $members = InboxMemberGroup::of([ActorReference::forAgent($session->agent_id), $this->folder->owningActor()]);
         $chat = InboxResolver::addressedTo($members)->optional()->resolve()->getOrElse(null) ?? $this->fail('The owner has no chat with the terminal agent.');

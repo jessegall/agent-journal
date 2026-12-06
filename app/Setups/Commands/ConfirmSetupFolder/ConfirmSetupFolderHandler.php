@@ -11,8 +11,9 @@ use App\Resolvers\Setups\SetupRunResolver;
 use App\Setups\Models\SetupRun;
 use App\Setups\SetupCatalogue;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Generator;
@@ -22,12 +23,13 @@ use Generator;
 final readonly class ConfirmSetupFolderHandler implements CommandHandler
 {
     /**
-     * @param  SetupRunResolver<SetupRun> & RecordResolver<SetupRun>  $setupRun
+     * @param  SetupRunResolver<SetupRun>  $setupRun
      */
     public function __construct(
         private SetupCatalogue $setups,
         #[Locked]
-        private SetupRunResolver&RecordResolver $setupRun,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private SetupRunResolver $setupRun,
     ) {}
 
     /**

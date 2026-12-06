@@ -7,18 +7,11 @@ namespace App\Resolvers\Profiles;
 use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Profiles\Generated\ProfileRevisionResolverMakers;
 use App\Scripts\Data\ScriptSource;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -27,30 +20,31 @@ use PhpOption\Option;
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, ProfileRevision>
  *
- * @implements TargetResolver<ProfileRevision>
- *
- * @method ProfileRevisionResolver oneById(string $id)
- * @method ProfileRevisionResolver optionalById(string $id)
- * @method ProfileRevisionResolver manyById(string ...$ids)
- * @method ProfileRevisionResolver pageById(RecordPage $page, string ...$ids)
+ * @method ProfileRevisionResolver one(string $id)
+ * @method ProfileRevisionResolver option(string $id)
+ * @method ProfileRevisionResolver collection(string ...$ids)
+ * @method ProfileRevisionResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection currentFor(Profile $profile)
  * @method ProfileRevisionResolver numbered(Profile $profile, int $revision)
  * @method ProfileRevisionResolver currentSources(list $keys)
  * @method ProfileRevisionResolver nextRevisionFor(Profile $profile)
  */
-class ProfileRevisionResolver extends ModelResolver implements TargetResolver
+class ProfileRevisionResolver extends ModelResolver
 {
     /**
-     * @use ProfileRevisionResolverMakers<T>
+     * @return class-string<ProfileRevision>
      */
-    use ProfileRevisionResolverMakers;
+    public static function modelClass(): string
+    {
+        return ProfileRevision::class;
+    }
 
     /**
      * The profile's current revision; a profile without an activated revision is missing.
      *
-     * @return ScopedRecordSelection<ProfileRevision, ProfileRevisionResolver<ProfileRevision> & RecordResolver<ProfileRevision>, ProfileRevisionResolver<Option<ProfileRevision>> & OptionResolver<ProfileRevision>, ProfileRevisionResolver<Collection<int, ProfileRevision>> & CollectionResolver<ProfileRevision>, ProfileRevisionResolver<LengthAwarePaginator<int, ProfileRevision>> & PaginatorResolver<ProfileRevision>>
+     * @return ScopedRecordSelection<ProfileRevision>
      */
     protected static function scopeCurrentFor(Profile $profile): ScopedRecordSelection
     {

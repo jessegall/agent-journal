@@ -31,7 +31,7 @@ final readonly class EngineStackPusher
         $this->transaction->assertOpen($target);
         $this->access->assertTargetGranted($target);
 
-        $agentSession = AgentSessionResolver::locking()->oneById($target->sessionId)->resolve();
+        $agentSession = AgentSessionResolver::locking()->one($target->sessionId)->resolve();
 
         if (! $agentSession->isActive()) {
             throw StackTargetRefused::forTarget($target->description());

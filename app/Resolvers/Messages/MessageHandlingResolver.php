@@ -6,47 +6,41 @@ namespace App\Resolvers\Messages;
 
 use App\Actors\ActorReference;
 use App\Messages\Models\MessageHandling;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Messages\Generated\MessageHandlingResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The MessageHandling records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in MessageHandlingResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, MessageHandling>
  *
- * @implements TargetResolver<MessageHandling>
- *
- * @method MessageHandlingResolver oneById(string $id)
- * @method MessageHandlingResolver optionalById(string $id)
- * @method MessageHandlingResolver manyById(string ...$ids)
- * @method MessageHandlingResolver pageById(RecordPage $page, string ...$ids)
+ * @method MessageHandlingResolver one(string $id)
+ * @method MessageHandlingResolver option(string $id)
+ * @method MessageHandlingResolver collection(string ...$ids)
+ * @method MessageHandlingResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forMessageAndReader(string $messageId, ActorReference $reader)
  */
-class MessageHandlingResolver extends ModelResolver implements TargetResolver
+class MessageHandlingResolver extends ModelResolver
 {
     /**
-     * @use MessageHandlingResolverMakers<T>
+     * @return class-string<MessageHandling>
      */
-    use MessageHandlingResolverMakers;
+    public static function modelClass(): string
+    {
+        return MessageHandling::class;
+    }
 
     /**
      * The reader's grant of the message; none before one was made.
      *
-     * @return ScopedRecordSelection<MessageHandling, MessageHandlingResolver<MessageHandling> & RecordResolver<MessageHandling>, MessageHandlingResolver<Option<MessageHandling>> & OptionResolver<MessageHandling>, MessageHandlingResolver<Collection<int, MessageHandling>> & CollectionResolver<MessageHandling>, MessageHandlingResolver<LengthAwarePaginator<int, MessageHandling>> & PaginatorResolver<MessageHandling>>
+     * @return ScopedRecordSelection<MessageHandling>
      */
     protected static function scopeForMessageAndReader(string $messageId, ActorReference $reader): ScopedRecordSelection
     {

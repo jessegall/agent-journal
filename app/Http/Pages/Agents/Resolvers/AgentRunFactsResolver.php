@@ -69,12 +69,12 @@ final class AgentRunFactsResolver extends PageDataResolver
             return null;
         }
 
-        return AgentResolver::oneById($agent->parent_agent_id)->resolve()->name;
+        return AgentResolver::one($agent->parent_agent_id)->resolve()->name;
     }
 
     private function agentWithSession(): Agent
     {
-        $agent = AgentResolver::oneById($this->request->targetId())->resolve();
+        $agent = AgentResolver::one($this->request->targetId())->resolve();
         $agent->loadMissing(['latestSession', 'project']);
 
         return $agent;

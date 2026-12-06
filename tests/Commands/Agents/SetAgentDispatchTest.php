@@ -92,7 +92,7 @@ final class SetAgentDispatchTest extends TestCase
      */
     private function rightsOf(string $agent): array
     {
-        $model = AgentResolver::optionalById($this->journal->agentCalled($agent)->id)->resolve()->get();
+        $model = AgentResolver::option($this->journal->agentCalled($agent)->id)->resolve()->get();
         $profile = $this->profileOf($model);
 
         return [$model->canDispatch($profile), $model->canDispatchNative($profile)];

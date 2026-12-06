@@ -32,7 +32,7 @@ final class ReserveContainerStartTest extends TestCase
             $this->journal->runAsJournal(CommandEntry::DriverWorker, 'container start reservation', $command);
         });
 
-        $turn = SessionTurnResolver::optionalById($request->id)->resolve()->getOrElse(null) ?? $this->fail('No turn was reserved.');
+        $turn = SessionTurnResolver::option($request->id)->resolve()->getOrElse(null) ?? $this->fail('No turn was reserved.');
         $digest = $turn->container_start_digest;
         $this->assertIsString($digest);
         $this->assertSame(64, strlen($digest));

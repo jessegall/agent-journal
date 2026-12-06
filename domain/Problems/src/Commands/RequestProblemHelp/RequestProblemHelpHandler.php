@@ -14,8 +14,9 @@ use App\Messages\Models\Message;
 use App\Records\Commands\LinkRecords\LinkRecordsCommand;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
@@ -34,14 +35,15 @@ use Generator;
 final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
 {
     /**
-     * @param  ProblemResolver<Problem> & RecordResolver<Problem>  $problem
+     * @param  ProblemResolver<Problem>  $problem
      */
     public function __construct(
         private ProblemHelp $help,
         private ProblemHandoff $handoff,
         private RequestKey $keys,
         #[Locked]
-        private ProblemResolver&RecordResolver $problem,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private ProblemResolver $problem,
     ) {}
 
     /**

@@ -27,11 +27,11 @@ final class AgentSessionTurnFailureTest extends TestCase
         $this->journal->owner()->agent('Writer');
         $session = $this->journal->sessionOf('Writer');
 
-        AgentSessionResolver::oneById($session->id)->resolve()->failTurn(self::REASON);
+        AgentSessionResolver::one($session->id)->resolve()->failTurn(self::REASON);
 
         $this->assertSame([TurnStatus::Failed, self::REASON], [$session->refresh()->turn_status, $session->turn_failure]);
 
-        AgentSessionResolver::oneById($session->id)->resolve()->endTurn(true);
+        AgentSessionResolver::one($session->id)->resolve()->endTurn(true);
 
         $this->assertNull($session->refresh()->turn_failure);
     }

@@ -11,8 +11,9 @@ use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCom
 use App\Resolvers\Setups\SetupRunResolver;
 use App\Setups\Models\SetupRun;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Generator;
@@ -22,11 +23,12 @@ use Generator;
 final readonly class IssueSetupCommandLineHandler implements CommandHandler
 {
     /**
-     * @param  SetupRunResolver<SetupRun> & RecordResolver<SetupRun>  $setupRun
+     * @param  SetupRunResolver<SetupRun>  $setupRun
      */
     public function __construct(
         #[Locked]
-        private SetupRunResolver&RecordResolver $setupRun
+        #[ResolvesAs(ModelResolver::ONE)]
+        private SetupRunResolver $setupRun
     ) {}
 
     /**
