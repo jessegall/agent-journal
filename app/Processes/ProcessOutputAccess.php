@@ -8,6 +8,7 @@ use App\Processes\Exceptions\OutputNumberUnknown;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessOutputResolver;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Resolver;
 
 /**
@@ -16,7 +17,12 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class ProcessOutputAccess
 {
-    public function __construct(#[Resolver] private ProcessOutputResolver $processOutputResolver) {}
+    public function __construct(
+        #[Resolver]
+        private ProcessOutputResolver $processOutputResolver,
+        #[Resolver]
+        private ProcessRunResolver $processRunResolver,
+    ) {}
 
     /**
      * @throws OutputNumberUnknown
@@ -35,6 +41,6 @@ final readonly class ProcessOutputAccess
             return null;
         }
 
-        return ProcessRun::query()->whereKey($output->process_run_id)->first();
+        return $this->processRunResolver->optionalById($output->process_run_id)->resolve()->getOrElse(null);
     }
 }

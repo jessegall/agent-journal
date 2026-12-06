@@ -13,6 +13,8 @@ use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Exceptions\RetryRefused;
 use App\Processes\Models\ProcessRun;
 use App\Processes\ProcessAdministration;
+use App\Resolvers\Processes\ProcessRunResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
 #[AtomicChildren('A refused admission and its reason commit with the process request.')]
@@ -20,6 +22,8 @@ final readonly class RetryProcessRunHandler implements CommandHandler
 {
     public function __construct(
         private ProcessAdministration $administration,
+        #[Resolver]
+        private ProcessRunResolver $processRunResolver,
     ) {}
 
     /**
@@ -29,7 +33,7 @@ final readonly class RetryProcessRunHandler implements CommandHandler
      */
     public function handle(RetryProcessRunCommand $command): Generator
     {
-        $lost = ProcessRun::query()->acrossActors()->whereKey($command->runId)->sole();
+        $lost = $this->processRunResolver->forAnyActor($command->runId)->one()->resolve();
         $this->assertCanRetry($command, $lost);
 
         $result = yield new RecordProcessRunCommand(

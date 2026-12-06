@@ -9,6 +9,8 @@ use App\Processes\Data\RestoredCaptures;
 use App\Processes\Data\SegmentCapture;
 use App\Processes\ManifestCheck;
 use App\Processes\Models\ProcessRun;
+use App\Resolvers\Processes\ProcessRunResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Sets each segment's capture from its manifest as the disk holds it now: complete only when every chunk is there with
@@ -16,11 +18,15 @@ use App\Processes\Models\ProcessRun;
  */
 final readonly class VerifyRestoredOutputHandler implements CommandHandler
 {
-    public function __construct(private ManifestCheck $manifests) {}
+    public function __construct(
+        private ManifestCheck $manifests,
+        #[Resolver]
+        private ProcessRunResolver $processRunResolver,
+    ) {}
 
     public function handle(VerifyRestoredOutputCommand $command): RestoredCaptures
     {
-        $run = ProcessRun::query()->acrossActors()->whereKey($command->runId)->sole();
+        $run = $this->processRunResolver->forAnyActor($command->runId)->one()->resolve();
         $captures = [];
 
         foreach ($run->segments()->limit(ProcessRun::SEGMENT_LIMIT)->get() as $segment) {

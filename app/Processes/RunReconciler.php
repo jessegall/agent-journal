@@ -8,6 +8,8 @@ use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
+use App\Resolvers\Processes\ProcessRunResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 
 /**
@@ -19,7 +21,11 @@ final readonly class RunReconciler
 {
     public const int REPLAY_WINDOW_SECONDS = 60;
 
-    public function __construct(private RunOutcomes $outcomes) {}
+    public function __construct(
+        private RunOutcomes $outcomes,
+        #[Resolver]
+        private ProcessRunResolver $processRunResolver,
+    ) {}
 
     /**
      * @return int the number of runs marked lost
@@ -27,18 +33,19 @@ final readonly class RunReconciler
     public function reconcile(CarbonImmutable $now): int
     {
         $moment = $now->subSeconds(self::REPLAY_WINDOW_SECONDS);
-        $runs = ProcessRun::query()->acrossActors()->silentSince($moment)->limit(200)->get();
+        $runs = $this->processRunResolver->silentSince($moment, 200)->many()->resolve();
 
         $lost = 0;
 
         foreach ($runs as $candidate) {
             // A heartbeat may land between the read and the loss: the run is locked and judged silent again first.
-            $run = ProcessRun::locked()->acrossActors()->silentSince($moment)->whereKey($candidate->id)
-                ->first();
+            $stillSilent = $this->processRunResolver->silentSinceWithId($moment, $candidate->id)->locked()->optional()->resolve();
 
-            if ($run === null) {
+            if ($stillSilent->isEmpty()) {
                 continue;
             }
+
+            $run = $stillSilent->get();
 
             $segments = $run->segments()->limit(ProcessRun::SEGMENT_LIMIT)->get();
             $open = $segments->reject(fn (SegmentRun $segment) => $segment->lifecycle->isFinal());
