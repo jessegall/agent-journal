@@ -13,6 +13,7 @@ use App\Http\Home\HomeSourceRegistry;
 use App\Http\Layouts\Agents\AgentSheetPageLayout;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\Profiles\Script\ProfileScriptPage;
+use App\Http\Sharing\ShellPropsRegistry;
 use App\Inboxes\Contracts\DepartingInboxes;
 use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
 use App\Inboxes\Contracts\InboxMemberRoutes;
@@ -27,6 +28,7 @@ use Domain\Chat\Contracts\Docking\DockedSourceQuery as DockedSourceQueryContract
 use Domain\Chat\Contracts\Docking\DockRegistry as DockRegistrationContract;
 use Domain\Chat\Contracts\Docking\FallbackDockFinder as FallbackDockFinderContract;
 use Domain\Chat\Dtos\DockedOutput;
+use Domain\Chat\Http\ChatReadProps;
 use Domain\Chat\Http\Pages\Agents\AgentChatsPage;
 use Domain\Chat\Http\Pages\Agents\Sheets\AgentActivitySheetPage;
 use Domain\Chat\Http\Pages\Agents\Sheets\AgentTerminalSheetPage;
@@ -76,6 +78,7 @@ final class ChatServiceProvider extends ServiceProvider
     }
 
     public function boot(
+        ShellPropsRegistry $shellProps,
         ReadEntitlements $reads,
         InboxMemberPolicyRegistryContract $members,
         InboxMemberRoutes $memberRoutes,
@@ -86,6 +89,7 @@ final class ChatServiceProvider extends ServiceProvider
         ChildPageRegistry $children,
         FactCodecs $codecs,
     ): void {
+        $shellProps->add(ChatReadProps::class);
         RecordChatMark::registerMarks($marks);
         $codecs->register(RunPresentationCodec::class);
         $homeSources->add(ChatHomeSource::class);

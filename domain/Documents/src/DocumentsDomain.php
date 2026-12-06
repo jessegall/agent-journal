@@ -11,10 +11,8 @@ use App\Domains\Concerns\HasLinkRecords;
 use App\Domains\Concerns\HasStates;
 use App\Domains\Domain;
 use App\Http\Navigation\Contracts\DraftBuilderProvider;
-use App\Http\Navigation\Contracts\LoaderProvider;
 use App\Http\Navigation\Contracts\MenuProvider;
 use App\Http\Navigation\Contracts\NavigationProvider;
-use App\Http\Navigation\Declarations\Loader;
 use App\Http\Navigation\Declarations\Menu;
 use App\Http\Navigation\Declarations\MenuItem;
 use App\Http\Navigation\Declarations\NavigationItem;
@@ -88,8 +86,6 @@ use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Exceptions\ReportMissing;
 use Domain\Documents\Exceptions\SettlementRefused;
 use Domain\Documents\Exceptions\StaleRead;
-use Domain\Documents\Http\Loaders\DocumentPanelLoader;
-use Domain\Documents\Http\Loaders\ReportPanelLoader;
 use Domain\Documents\Http\Pages\Documents\DocumentHistoryPage;
 use Domain\Documents\Http\Pages\Documents\DocumentLinksPage;
 use Domain\Documents\Models\Document;
@@ -119,7 +115,6 @@ final class DocumentsDomain extends Domain implements
     BaseStateProvider,
     DraftBuilderProvider,
     LinkRecordProvider,
-    LoaderProvider,
     McpToolProvider,
     MenuProvider,
     NavigationProvider,
@@ -338,14 +333,6 @@ final class DocumentsDomain extends Domain implements
                 ->inGroup('open', 20),
             MenuItem::sends('document-edit', 'Edit', self::DOCUMENT_ACTIONS, 'documents.open-document')
                 ->inGroup('edit', 30),
-        ];
-    }
-
-    public function loaders(): array
-    {
-        return [
-            Loader::make('document-panel', DocumentPanelLoader::class),
-            Loader::make('report-panel', ReportPanelLoader::class),
         ];
     }
 

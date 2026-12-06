@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Http\Navigation\Declarations\DomainClient;
-use App\Http\Navigation\Declarations\Loader;
 use App\Http\Navigation\Declarations\Menu;
 use App\Http\Navigation\Declarations\MenuItem;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Declarations\SidebarGroup;
 use App\Http\Navigation\Exceptions\InvalidNavigationDeclaration;
-use App\Support\Declarations\RegisteredLoader;
 use App\Support\Declarations\RegisteredMenu;
 use App\Support\Declarations\RegisteredMenuItem;
 use App\Support\Declarations\RegisteredNavigation;
@@ -33,7 +31,6 @@ final readonly class ClientDeclarations
      * @param  array<string, RegisteredSidebarGroup>  $sidebarGroups  by full key
      * @param  array<string, RegisteredMenu>  $menus  by full key
      * @param  array<string, list<RegisteredMenuItem>>  $menuItems  the items of each menu, by the menu's full key
-     * @param  array<string, RegisteredLoader>  $loaders  by full key
      */
     private function __construct(
         private array $navigation,
@@ -41,7 +38,6 @@ final readonly class ClientDeclarations
         private array $sidebarGroups,
         private array $menus,
         private array $menuItems,
-        private array $loaders,
     ) {}
 
     /**
@@ -72,26 +68,6 @@ final readonly class ClientDeclarations
         $navigation = self::navigationOf($domains, $sidebarGroups);
 
         return self::assemble($domains, $navigation, $sidebarGroups, $menus);
-    }
-
-    /**
-     * Every page and shell loader of the installed owners; whether an owner is switched on is asked per call.
-     *
-     * @return list<RegisteredLoader>
-     */
-    public function loaders(): array
-    {
-        return array_values($this->loaders);
-    }
-
-    /**
-     * The loader with the given full key, when one is declared; for a key that comes from a request.
-     *
-     * @return Option<RegisteredLoader>
-     */
-    public function loader(string $key): Option
-    {
-        return Option::fromArraysValue($this->loaders, $key);
     }
 
     /**
@@ -211,28 +187,6 @@ final readonly class ClientDeclarations
     }
 
     /**
-     * Every owner's loaders, each guarded by its own check.
-     *
-     * @param  list<DomainClient>  $domains
-     * @return array<string, RegisteredLoader>
-     */
-    private static function loadersOf(array $domains): array
-    {
-        $loaders = [];
-
-        foreach ($domains as $owner) {
-            self::assertUniqueKeys($owner, 'loader', array_map(fn (Loader $loader) => $loader->name, $owner->loaders));
-
-            foreach ($owner->loaders as $loader) {
-                $registered = RegisteredLoader::of($owner, $loader);
-                $loaders[$registered->key] = $registered;
-            }
-        }
-
-        return $loaders;
-    }
-
-    /**
      * @param  list<string>  $keys
      */
     private static function assertUniqueKeys(DomainClient $owner, string $type, array $keys): void
@@ -241,22 +195,6 @@ final readonly class ClientDeclarations
             if ($count > 1) {
                 throw ClientKeyRepeated::inDomain($owner->name, $type, (string) $key);
             }
-        }
-    }
-
-    /**
-     * Refuses two loaders whose flat browser prop names come out the same once dots and dashes become underscores.
-     */
-    private function refuseRepeatedReplyKeys(): void
-    {
-        $seen = [];
-
-        foreach ($this->loaders as $loader) {
-            if (array_key_exists($loader->replyKey, $seen)) {
-                throw ClientKeyRepeated::replyKey($loader->replyKey, $seen[$loader->replyKey], $loader->key);
-            }
-
-            $seen[$loader->replyKey] = $loader->key;
         }
     }
 
@@ -305,19 +243,14 @@ final readonly class ClientDeclarations
     private static function assemble(array $domains, array $navigation, array $sidebarGroups, array $menus): self
     {
         $menuItems = self::menuItemsOf($domains, $menus);
-        $loaders = self::loadersOf($domains);
 
-        $declarations = new self(
+        return new self(
             $navigation,
             $domains,
             $sidebarGroups,
             $menus,
             $menuItems,
-            $loaders,
         );
 
-        $declarations->refuseRepeatedReplyKeys();
-
-        return $declarations;
     }
 }

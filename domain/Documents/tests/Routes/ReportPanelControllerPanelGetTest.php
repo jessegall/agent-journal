@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Documents\Tests\Routes;
+
+use Domain\Documents\Commands\CreateReport\CreateReportCommand;
+use Domain\Documents\DocumentsDomain;
+use Tests\Support\DomainBoot;
+use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Support\Entries\Caller;
+use Tests\Support\Entries\RouteCall;
+use Tests\Support\Entries\RouteEntryTestCase;
+use Tests\Support\Seeding\TestJournal;
+use Tests\Support\TestProjects;
+
+#[TestsRoute('GET', 'reports.panel')]
+final class ReportPanelControllerPanelGetTest extends RouteEntryTestCase
+{
+    public function test_the_panel_responds_with_the_published_record_and_is_never_cached(): void
+    {
+        $call = $this->arrangedCall();
+
+        $this->send($call, Caller::User)->assertOk()
+            ->assertJsonPath('title', 'Published')
+            ->assertHeader('Cache-Control', 'no-store, private');
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(DocumentsDomain::class);
+    }
+
+    protected function arrange(TestJournal $journal): RouteCall
+    {
+        $record = $journal->owner()->asOwner(new CreateReportCommand(
+            'Published',
+            'Description',
+            '# Body',
+            TestProjects::local()->id,
+        ));
+
+        return RouteCall::as(Caller::User)->parameters(['recordKey' => $record->number]);
+    }
+}

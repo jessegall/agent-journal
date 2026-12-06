@@ -45,6 +45,22 @@ final class HomeControllerHomeGetTest extends GuardedRouteEntryTestCase
         );
     }
 
+    public function test_a_panel_read_only_sends_its_selected_prop(): void
+    {
+        $journal = $this->journal->owner()->installProfiles()->setupsSetAside();
+        $token = '8d467cee-a99b-4bb5-8dae-0315750cb158';
+        $prop = 'notificationPage.'.$token;
+
+        $this->actingAs($journal->ownerUser())
+            ->get(route('home', ['panelRead' => $token]))
+            ->assertInertia(fn (AssertableInertia $page) => $page->missing($prop)
+                ->reloadOnly($prop, fn (AssertableInertia $partial) => $partial->where($prop.'.status', 'ok')
+                    ->missing('headline')
+                    ->missing('notificationChanges')
+                    ->etc())
+                ->etc());
+    }
+
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner()->installProfiles()->setupsSetAside();

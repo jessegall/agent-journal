@@ -28,7 +28,6 @@ use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Enums\SignInType;
 use App\Accounts\Enums\UsageWindowSlot;
 use App\Http\Accounts\AccountOwnerCheck;
-use App\Http\Navigation\Contracts\LoaderProvider;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\NavigationItem;
@@ -44,14 +43,8 @@ use App\Records\Contracts\TypeProvider;
  * The pages Core's Profiles declares, for the owner alone, under /accounts: the saved Claude Code and Codex accounts,
  * with choosing the one each driver starts with and renaming one.
  */
-final class ProfilesPages implements LoaderProvider, NavigationProvider, TypeProvider
+final class ProfilesPages implements NavigationProvider, TypeProvider
 {
-    public function loaders(): array
-    {
-        return [
-        ];
-    }
-
     public function navigation(): array
     {
         return [

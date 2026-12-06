@@ -5,10 +5,10 @@ import RichText from "@components/Text/RichText.vue";
 import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import SidePanelHeader from "@components/reader/SidePanelHeader.vue";
 import { dateTime } from "@shared/format";
-import { documentsDocumentPanel } from "@shared/loaders";
+import type { DocumentPanelData } from "@generated/types/documents";
 import { usePanelRecord } from "../composables/usePanelRecord";
 import { useSidePanels } from "@shared/sidePanels";
-import { document as documentRoute } from "@generated/routes/documents";
+import { document as documentRoute, panel } from "@generated/routes/documents";
 import CopyButton from "@components/button/CopyButton.vue";
 
 /**
@@ -23,7 +23,7 @@ const DOCUMENT_TYPE = "documents.document";
 
 const { open } = useSidePanels();
 
-const { shown, failed } = usePanelRecord(documentsDocumentPanel, () => props.recordKey);
+const { shown, failed } = usePanelRecord<DocumentPanelData>((recordKey) => panel({ recordKey }).url, () => props.recordKey);
 
 function addressOf(number: string): string {
     return new URL(documentRoute.url(number), window.location.origin).toString();

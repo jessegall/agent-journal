@@ -7,17 +7,12 @@ namespace Tests\Unit\Web;
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
 use App\Http\Navigation\Declarations\DomainClient;
-use App\Http\Navigation\Declarations\Loader;
 use App\Support\ClientDeclarations;
 use App\Support\ClientManifest;
 use App\Support\Files\Contracts\Files;
-use App\Support\Types\LoaderTypes;
 use App\Support\Types\TypeOwners;
 use Illuminate\Support\Facades\File;
 use Tests\Fixtures\ClientDeclarations\Bookcase\BookcaseDomain;
-use Tests\Fixtures\ClientDeclarations\Library\BookcaseItemsData;
-use Tests\Fixtures\ClientDeclarations\Library\BookcaseItemsInput;
-use Tests\Fixtures\ClientDeclarations\Library\BookcaseItemsLoader;
 use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
 use Tests\Support\UsesTemporaryFolder;
 use Tests\TestCase;
@@ -39,12 +34,6 @@ final class ClientManifestTest extends TestCase
     {
         return DomainRegistry::installedClasses(dirname(__DIR__, 3));
     }
-
-    private const string LOADER_IMPORT = "import type { BookcaseItemsInput, BookcaseItemsData } from './types/library';";
-
-    private const string LOADER_DESCRIPTOR = 'export const libraryBookcaseItems: Loader<BookcaseItemsInput, BookcaseItemsData> = '
-        ."{\n    key: 'library.bookcase-items',\n    replyKey: 'load_library_bookcase_items',\n"
-        .'};';
 
     protected function setUp(): void
     {
@@ -106,19 +95,6 @@ final class ClientManifestTest extends TestCase
         );
     }
 
-    public function test_each_loader_gets_a_descriptor_typed_with_its_input_and_reply(): void
-    {
-        $library = DomainEntry::fromClass(LibraryDomain::class)->declaring(
-            types: [BookcaseItemsInput::class, BookcaseItemsData::class],
-            loaders: [Loader::make('bookcase-items', BookcaseItemsLoader::class)],
-        );
-        $this->manifest([$library, $this->bookcase()])->write($this->root);
-        $loaders = File::get("{$this->root}/resources/js/generated/loaders.ts");
-
-        $this->assertStringContainsString(self::LOADER_IMPORT, $loaders);
-        $this->assertStringContainsString(self::LOADER_DESCRIPTOR, $loaders);
-    }
-
     public function test_a_types_owner_is_core_web_or_shared(): void
     {
         $domainNames = $this->app->make(DomainRegistry::class)->namesByNamespace();
@@ -135,13 +111,10 @@ final class ClientManifestTest extends TestCase
     private function manifest(array $domains): ClientManifest
     {
         $declarations = ClientDeclarations::check($domains);
-        $domainNames = $this->app->make(DomainRegistry::class)->namesByNamespace();
-        $owners = TypeOwners::of($domainNames, $declarations);
 
         return new ClientManifest(
             $declarations,
             $this->app->make('view'),
-            new LoaderTypes($declarations, $owners),
             $this->app->make(Files::class),
         );
     }

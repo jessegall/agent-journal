@@ -440,6 +440,105 @@ requestLogForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> 
 requestLog.form = requestLogForm
 
 /**
+* @see \App\Http\Controllers\RequestLogEntryPageController::__invoke
+* @see app/Http/Controllers/RequestLogEntryPageController.php:15
+* @route '/settings/request-log/{entry}'
+*/
+export const requestEntry = (args: { entry: string | number } | [entry: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: requestEntry.url(args, options),
+    method: 'get',
+})
+
+requestEntry.definition = {
+    methods: ["get","head"],
+    url: '/settings/request-log/{entry}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RequestLogEntryPageController::__invoke
+* @see app/Http/Controllers/RequestLogEntryPageController.php:15
+* @route '/settings/request-log/{entry}'
+*/
+requestEntry.url = (args: { entry: string | number } | [entry: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { entry: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            entry: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        entry: args.entry,
+    }
+
+    return requestEntry.definition.url
+            .replace('{entry}', parsedArgs.entry.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RequestLogEntryPageController::__invoke
+* @see app/Http/Controllers/RequestLogEntryPageController.php:15
+* @route '/settings/request-log/{entry}'
+*/
+requestEntry.get = (args: { entry: string | number } | [entry: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: requestEntry.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RequestLogEntryPageController::__invoke
+* @see app/Http/Controllers/RequestLogEntryPageController.php:15
+* @route '/settings/request-log/{entry}'
+*/
+requestEntry.head = (args: { entry: string | number } | [entry: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: requestEntry.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RequestLogEntryPageController::__invoke
+* @see app/Http/Controllers/RequestLogEntryPageController.php:15
+* @route '/settings/request-log/{entry}'
+*/
+const requestEntryForm = (args: { entry: string | number } | [entry: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: requestEntry.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RequestLogEntryPageController::__invoke
+* @see app/Http/Controllers/RequestLogEntryPageController.php:15
+* @route '/settings/request-log/{entry}'
+*/
+requestEntryForm.get = (args: { entry: string | number } | [entry: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: requestEntry.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RequestLogEntryPageController::__invoke
+* @see app/Http/Controllers/RequestLogEntryPageController.php:15
+* @route '/settings/request-log/{entry}'
+*/
+requestEntryForm.head = (args: { entry: string | number } | [entry: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: requestEntry.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+requestEntry.form = requestEntryForm
+
+/**
 * @see \App\Http\Controllers\SettingsController::__invoke
 * @see app/Http/Controllers/SettingsController.php:15
 * @route '/settings/system'
@@ -930,6 +1029,7 @@ const settingsNamespace = {
     service: Object.assign(service, service),
     services: Object.assign(services, services),
     requestLog: Object.assign(requestLog, requestLog),
+    requestEntry: Object.assign(requestEntry, requestEntry),
     system: Object.assign(system, system),
     factoryReset: Object.assign(factoryReset, factoryReset),
     group: Object.assign(group, group),

@@ -7,7 +7,6 @@ namespace App\Support;
 use App\Support\Exceptions\ClientManifestInvalid;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Types\LoaderTypes;
 use Illuminate\Contracts\View\Factory;
 use Throwable;
 
@@ -31,7 +30,6 @@ final readonly class ClientManifest
     public function __construct(
         private ClientDeclarations $declarations,
         private Factory $views,
-        private LoaderTypes $loaderTypes,
         private Files $files,
     ) {}
 
@@ -54,6 +52,11 @@ final readonly class ClientManifest
         }
 
         $this->replaceTogether($base, $artifacts, $digest);
+        $obsolete = $base->child('resources/js/generated/loaders.ts');
+
+        if ($this->files->exists($obsolete)) {
+            $this->files->delete($obsolete);
+        }
 
         return $digest;
     }
@@ -258,11 +261,6 @@ final readonly class ClientManifest
             'resources/css/generated/domain-sources.css' => $this->render('domain-sources.css', [
                 'hash' => $digest,
                 'sources' => array_map(fn (string $path) => '../../../'.$path, $paths),
-            ]),
-            'resources/js/generated/loaders.ts' => $this->render('loaders.ts', [
-                'hash' => $digest,
-                'imports' => $this->loaderTypes->imports(),
-                'loaders' => $this->loaderTypes->descriptors(),
             ]),
             'resources/js/generated/domain-roots.json' => json_encode(
                 ['hash' => $digest, 'owners' => $folders],

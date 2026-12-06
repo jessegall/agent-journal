@@ -25,7 +25,6 @@ use App\Domains\Exceptions\SkillConditionRefused;
 use App\Domains\Exceptions\SkillDeclarationRefused;
 use App\Domains\Exceptions\TraitInterfaceMissing;
 use App\Http\Navigation\Declarations\DomainClient;
-use App\Http\Navigation\Declarations\Loader;
 use App\Http\Navigation\Declarations\Menu;
 use App\Http\Navigation\Declarations\MenuItem;
 use App\Http\Navigation\Declarations\NavigationItem;
@@ -392,7 +391,7 @@ final readonly class DomainEntry
     }
 
     /**
-     * The navigation, menus, loaders and types this domain declares, as Core's client declarations read them.
+     * The navigation, menus and types this domain declares, as Core's client declarations read them.
      */
     public function client(): DomainClient
     {
@@ -400,14 +399,13 @@ final readonly class DomainEntry
     }
 
     /**
-     * The given navigation, menus, loaders and types as this domain's, whatever the domain itself declares.
+     * The given navigation, menus and types as this domain's, whatever the domain itself declares.
      *
      * @param  list<NavigationItem>  $navigation
      * @param  list<SidebarGroup>  $sidebarGroups
      * @param  list<Menu>  $menus
      * @param  list<MenuItem>  $menuItems
      * @param  list<class-string>  $types
-     * @param  list<Loader>  $loaders
      */
     public function declaring(
         array $navigation = [],
@@ -415,7 +413,6 @@ final readonly class DomainEntry
         array $menus = [],
         array $menuItems = [],
         array $types = [],
-        array $loaders = [],
     ): DomainClient {
         return DomainClient::declaring(
             $this->name,
@@ -426,7 +423,6 @@ final readonly class DomainEntry
             menus: $menus,
             menuItems: $menuItems,
             types: $types,
-            loaders: $loaders,
         );
     }
 

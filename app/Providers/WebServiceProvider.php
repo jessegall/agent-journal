@@ -32,6 +32,8 @@ use App\Http\Navigation\Support\DraftBuilders;
 use App\Http\Navigation\Support\NavigationRecords;
 use App\Http\Navigation\Support\RecordMenus;
 use App\Http\ProtectedViews;
+use App\Http\Sharing\ShellPropsRegistry;
+use App\Http\Sharing\WebReadProps;
 use App\Http\UserChannel;
 use App\Inboxes\Contracts\InboxMemberRoutes;
 use App\Notifications\Contracts\Refusals\FieldRefusal;
@@ -86,6 +88,7 @@ final class WebServiceProvider extends ServiceProvider
     }
 
     public function boot(
+        ShellPropsRegistry $shellProps,
         BroadcastManager $broadcast,
         Dispatcher $events,
         Router $router,
@@ -93,13 +96,14 @@ final class WebServiceProvider extends ServiceProvider
         PolicyCatalogue $policies,
         InboxMemberRoutes $memberRoutes,
     ): void {
+        $shellProps->add(WebReadProps::class);
         $policies->register(
             'Core',
             new PolicyDefinition(PresencePolicy::class, [AccessType::Edit]),
         );
 
         // An inbox member may open a record's context menu, which admits it again per menu; no other shell loader.
-        $memberRoutes->openExact('shell.context-menu');
+        $memberRoutes->openExact('records.menu');
 
         $this->renderRefusals($exceptions);
         $this->callAfterResolving(Schedule::class, $this->scheduleInstallationRead(...));

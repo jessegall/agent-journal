@@ -1,7 +1,10 @@
-import { ref, shallowRef } from "vue";
+import { currentProjectHeaders } from "@/composables/useProject";
+import { useHttp } from "@inertiajs/vue3";
+import { onPurge } from "@shared/protectedView";
+import { onScopeDispose, ref, shallowRef } from "vue";
 import type { LayoutMenuData } from "@shared/CoreTypes";
-import type { RecordMenuTargetData } from "@generated/types/shell";
-import { load, LoaderCancelled, shellContextMenu } from "@shared/loaders";
+import type { RecordMenuReplyData, RecordMenuTargetData } from "@generated/types/shell";
+import { menu as menuRoute } from "@/routes/records";
 
 /**
  * A record surface opened for its context menu: the menu target it names and the element that carries it.
@@ -50,24 +53,43 @@ export function useContextMenu() {
     const status = ref<ContextMenuStatus>("loading");
     const menu = shallowRef<LayoutMenuData | null>(null);
     let generation = 0;
+    const reading = useHttp<RecordMenuTargetData, RecordMenuReplyData>({ key: "", type: "", id: "" });
+
+    function close(): void {
+        generation++;
+        reading.cancel();
+        surface.value = null;
+        menu.value = null;
+    }
+
+    const stop = onPurge(close);
+    onScopeDispose(stop);
+    onScopeDispose(close);
 
     async function read(opened: ContextSurface): Promise<void> {
         const requested = ++generation;
+        reading.cancel();
         surface.value = opened;
         status.value = "loading";
         menu.value = null;
 
+        let unavailable = false;
+
         try {
-            const reply = await load(shellContextMenu, opened.target);
+            const reply = await reading.transform(() => opened.target).get(menuRoute().url, {
+                headers: currentProjectHeaders(),
+                onHttpException: (response) => {
+                    unavailable = [401, 403, 404].includes(response.status);
+                },
+            });
 
             if (requested !== generation) return;
-
-            status.value = reply.status === "ok" ? "ready" : "unavailable";
-            menu.value = reply.status === "ok" ? reply.value.menu : null;
-        } catch (error) {
-            if (requested === generation && !(error instanceof LoaderCancelled)) status.value = "failed";
+            menu.value = reply.menu;
+            status.value = reply.menu ? "ready" : "unavailable";
+        } catch {
+            if (requested === generation) status.value = unavailable ? "unavailable" : "failed";
         }
     }
 
-    return { surface, status, menu, read };
+    return { surface, status, menu, read, close };
 }

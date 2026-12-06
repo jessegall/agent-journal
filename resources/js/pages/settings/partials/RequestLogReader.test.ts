@@ -10,10 +10,11 @@ type Reload = {
 };
 
 const reloads: Reload[] = [];
+const openedUrls: string[] = [];
 const fetchOlder = vi.hoisted(() => vi.fn());
 
 vi.mock("@inertiajs/vue3", () => ({
-    router: { reload: (options: Reload) => reloads.push(options) },
+    router: { reload: (options: Reload) => reloads.push(options), visit: (url: string) => openedUrls.push(url) },
     InfiniteScroll: {
         template: '<div :data-scroll="data"><slot name="next" :fetch="fetch" :has-more="true" :loading="false" /></div>',
         props: ["data"],
@@ -47,6 +48,7 @@ describe("the request log", () => {
     beforeEach(() => {
         fetchOlder.mockClear();
         reloads.length = 0;
+        openedUrls.length = 0;
     });
 
     it("shows the log it came with and asks only for the request a row opens", async () => {
@@ -56,7 +58,7 @@ describe("the request log", () => {
 
         await view.get("tbody tr").trigger("click");
 
-        expect(reloads.map(({ only, data }) => ({ only, data }))).toEqual([{ only: ["openedRequest"], data: { entry: first.id } }]);
+        expect(openedUrls).toEqual([`/settings/request-log/${first.id}`]);
         view.unmount();
     });
 

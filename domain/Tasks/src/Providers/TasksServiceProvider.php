@@ -10,6 +10,7 @@ use App\Access\Dtos\ReadEntitlement;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Home\HomeSourceRegistry;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
+use App\Http\Sharing\ShellPropsRegistry;
 use App\Records\Contracts\ChangeFeed;
 use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use Domain\Tasks\Contracts\TaskActivityRepository as TaskActivityResolverContract;
@@ -27,6 +28,7 @@ use Domain\Tasks\Http\Pages\Tasks\TaskLogsPage;
 use Domain\Tasks\Http\Pages\Tasks\TaskProofsPage;
 use Domain\Tasks\Http\Pages\Tasks\TaskWaitsPage;
 use Domain\Tasks\Http\Support\TasksHomeSource;
+use Domain\Tasks\Http\TasksReadProps;
 use Domain\Tasks\Listeners\BindTaskCheckResults;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
@@ -59,6 +61,7 @@ final class TasksServiceProvider extends ServiceProvider
     }
 
     public function boot(
+        ShellPropsRegistry $shellProps,
         ChildPageRegistry $children,
         ReadEntitlements $reads,
         RecordSummaryRegistryContract $summaries,
@@ -66,6 +69,7 @@ final class TasksServiceProvider extends ServiceProvider
         HomeSourceRegistry $homeSources,
         ChangeFeed $changes,
     ): void {
+        $shellProps->add(TasksReadProps::class);
         $changes->register(TaskChanges::class);
 
         $readGrant = ReadEntitlement::grant(TaskPolicy::class);

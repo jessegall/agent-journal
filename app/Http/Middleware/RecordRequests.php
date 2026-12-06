@@ -12,7 +12,6 @@ use App\Http\Requests\Log\Dtos\RecordedRequest;
 use App\Http\Requests\Log\RequestLogReading;
 use App\Http\Requests\Log\RequestLogRetention;
 use App\Http\Requests\Log\RequestMask;
-use App\Http\Responses\LoaderProps;
 use App\Support\Reads\Contracts\ReadMeter;
 use App\Support\Reads\Dtos\ReadCounts;
 use Closure;
@@ -89,19 +88,11 @@ final readonly class RecordRequests
 
             $this->retention->prune();
 
-            if (! $this->readsRequestLog($request)) {
+            if (! RequestLogReading::isMarked($request)) {
                 $this->events->dispatch(new PageDataChanged(PageData::RequestLog, null));
             }
         } catch (Throwable $failure) {
             $this->exceptions->report($failure);
         }
-    }
-
-    private function readsRequestLog(Request $request): bool
-    {
-        $loader = (string) $request->header(LoaderProps::HEADER);
-
-        return RequestLogReading::isMarked($request)
-            || str_starts_with($loader, 'settings.request-log');
     }
 }

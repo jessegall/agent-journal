@@ -9,6 +9,8 @@ import Communication from './Communication'
 import Text from './Text'
 import Hooks from './Hooks'
 import Web from './Web'
+import Drafts from './Drafts'
+import Records from './Records'
 import Search from './Search'
 import Home from './Home'
 import Connections from './Connections'
@@ -36,6 +38,7 @@ import SubmitSignInCodeController from './SubmitSignInCodeController'
 import CancelSignInController from './CancelSignInController'
 import ProfileScriptController from './ProfileScriptController'
 import SettingsController from './SettingsController'
+import RequestLogEntryPageController from './RequestLogEntryPageController'
 import FactoryResetController from './FactoryResetController'
 import SaveSettingsPageController from './SaveSettingsPageController'
 import ResetSettingsPageController from './ResetSettingsPageController'
@@ -55,6 +58,8 @@ const Controllers = {
     Text: Object.assign(Text, Text),
     Hooks: Object.assign(Hooks, Hooks),
     Web: Object.assign(Web, Web),
+    Drafts: Object.assign(Drafts, Drafts),
+    Records: Object.assign(Records, Records),
     Search: Object.assign(Search, Search),
     Home: Object.assign(Home, Home),
     Connections: Object.assign(Connections, Connections),
@@ -82,6 +87,7 @@ const Controllers = {
     CancelSignInController: Object.assign(CancelSignInController, CancelSignInController),
     ProfileScriptController: Object.assign(ProfileScriptController, ProfileScriptController),
     SettingsController: Object.assign(SettingsController, SettingsController),
+    RequestLogEntryPageController: Object.assign(RequestLogEntryPageController, RequestLogEntryPageController),
     FactoryResetController: Object.assign(FactoryResetController, FactoryResetController),
     SaveSettingsPageController: Object.assign(SaveSettingsPageController, SaveSettingsPageController),
     ResetSettingsPageController: Object.assign(ResetSettingsPageController, ResetSettingsPageController),

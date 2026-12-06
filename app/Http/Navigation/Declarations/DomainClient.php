@@ -4,20 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Navigation\Declarations;
 
-use App\Http\Navigation\Contracts\LoaderProvider;
 use App\Http\Navigation\Contracts\MenuProvider;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Contracts\SidebarGroupProvider;
 use App\Http\Navigation\Exceptions\ClientKeyInvalid;
 use App\Http\Navigation\Exceptions\ClientResolverInvalid;
 use App\Records\Contracts\TypeProvider;
-use App\Support\Reflection\DeclaredType;
-use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
 use Illuminate\Support\Str;
-use Spatie\LaravelData\Data;
-use Spatie\LaravelData\Dto;
-use Spatie\LaravelData\Resource;
 
 /**
  * One installed domain as the client sees it: the key its declarations are prefixed with, its namespace, its Vue root
@@ -36,7 +30,6 @@ final readonly class DomainClient
      * @param  list<Menu>  $menus
      * @param  list<MenuItem>  $menuItems
      * @param  list<class-string>  $types
-     * @param  list<Loader>  $loaders  the loaders no page guards
      */
     private function __construct(
         public string $name,
@@ -48,7 +41,6 @@ final readonly class DomainClient
         public array $menus,
         public array $menuItems,
         public array $types,
-        public array $loaders,
     ) {}
 
     /**
@@ -68,7 +60,7 @@ final readonly class DomainClient
 
     /**
      * Reads what a domain or module declares through NavigationProvider,
-     * SidebarGroupProvider, MenuProvider, TypeProvider and LoaderProvider, given its name,
+     * SidebarGroupProvider, MenuProvider and TypeProvider, given its name,
      * namespace and folder.
      */
     public static function of(object $domain, string $name, string $namespace, string $scriptFolder): self
@@ -82,7 +74,6 @@ final readonly class DomainClient
             menus: $domain instanceof MenuProvider ? $domain->menus() : [],
             menuItems: $domain instanceof MenuProvider ? $domain->menuItems() : [],
             types: $domain instanceof TypeProvider ? $domain->types() : [],
-            loaders: $domain instanceof LoaderProvider ? $domain->loaders() : [],
         );
     }
 
@@ -92,7 +83,6 @@ final readonly class DomainClient
      * @param  list<Menu>  $menus
      * @param  list<MenuItem>  $menuItems
      * @param  list<class-string>  $types
-     * @param  list<Loader>  $loaders
      */
     public static function declaring(
         string $name,
@@ -103,7 +93,6 @@ final readonly class DomainClient
         array $menus = [],
         array $menuItems = [],
         array $types = [],
-        array $loaders = [],
     ): self {
         $kebab = Str::kebab($name);
 
@@ -117,7 +106,6 @@ final readonly class DomainClient
             menus: $menus,
             menuItems: $menuItems,
             types: $types,
-            loaders: $loaders,
         );
     }
 
@@ -146,89 +134,11 @@ final readonly class DomainClient
     }
 
     /**
-     * The Data a loader reader takes and answers, refused unless it is an invokable class of the declaring owner taking
-     * exactly one Data and returning a Data, both types this owner generates, so the generated imports resolve.
-     *
-     * @param  class-string  $reader
-     */
-    public function typesOfLoader(string $declaration, string $reader): LoaderTypes
-    {
-        $reflected = Reflector::of($reader);
-
-        if (! $this->owns($reader) || ! $reflected->hasMethod('__invoke')) {
-            throw ClientResolverInvalid::loaderNotOwned($declaration, $reader);
-        }
-
-        $invoke = $reflected->method('__invoke');
-        $input = $this->input($invoke);
-
-        $output = $invoke->returnType()
-            ->filter(fn (DeclaredType $type) => $type->namesClass() && ! $type->allowsNull)
-            ->map(fn (DeclaredType $type) => $type->name())
-            ->getOrElse('');
-
-        $inputClass = $this->loaderClassOf($declaration, $reader, $input, [Data::class, Dto::class]);
-        $outputClass = $this->loaderClassOf($declaration, $reader, $output, [Data::class, Resource::class]);
-
-        return new LoaderTypes($inputClass, $outputClass);
-    }
-
-    /**
-     * The loader's input or output class, of one of the bases its side allows: input comes in from the page as a Dto
-     * or a Data, output goes out to it as a Data or a Resource.
-     *
-     * @template TBase of object
-     *
-     * @param  list<class-string<TBase>>  $bases
-     * @return class-string<TBase>
-     */
-    private function loaderClassOf(string $declaration, string $reader, string $class, array $bases): string
-    {
-        $reflection = Reflector::factory();
-
-        foreach ($bases as $base) {
-            if ($reflection->isSubclassOf($class, $base)) {
-                $this->assertOwned($declaration, $class);
-
-                return $class;
-            }
-        }
-
-        throw ClientResolverInvalid::loaderShape($declaration, $reader);
-    }
-
-    private function assertOwned(string $declaration, string $class): void
-    {
-        if (! $this->ownsType($class)) {
-            throw ClientResolverInvalid::loaderTypeNotOwned($declaration, $class, $this->name);
-        }
-    }
-
-    /**
-     * Whether a class's generated type is this owner's, as the type owners read it: one its types list names, or, for
-     * a domain, one in its namespace.
-     */
-    private function ownsType(string $className): bool
-    {
-        return in_array($className, $this->types, true)
-            || ($this->namespace !== self::CORE_NAMESPACE && $this->owns($className));
-    }
-
-    /**
      * Whether the class is in this owner's namespace: App for Core's page owners, laid out by role, or the
      * package's own.
      */
     public function owns(string $className): bool
     {
         return str_starts_with($className, $this->namespace.'\\');
-    }
-
-    private function input(ReflectedMethod $invoke): string
-    {
-        if (count($invoke->parameters()) !== 1) {
-            return '';
-        }
-
-        return $invoke->firstParameterClass()->getOrElse('');
     }
 }

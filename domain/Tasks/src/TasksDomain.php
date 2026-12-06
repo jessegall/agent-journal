@@ -16,9 +16,7 @@ use App\Domains\Concerns\HasLinkRecords;
 use App\Domains\Concerns\HasStates;
 use App\Domains\Domain;
 use App\Http\Navigation\Contracts\DraftBuilderProvider;
-use App\Http\Navigation\Contracts\LoaderProvider;
 use App\Http\Navigation\Contracts\NavigationProvider;
-use App\Http\Navigation\Declarations\Loader;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
 use App\Mcp\Contracts\McpToolProvider;
@@ -80,7 +78,6 @@ use Domain\Tasks\Events\TaskWaitChanged;
 use Domain\Tasks\Exceptions\TaskGraphChanged;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Exceptions\TaskWaitRefused;
-use Domain\Tasks\Http\Loaders\AgentTasksLoader;
 use Domain\Tasks\Mcp\Resources\TaskResource;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
@@ -107,7 +104,6 @@ final class TasksDomain extends Domain implements
     CommandMiddlewareProvider,
     DraftBuilderProvider,
     LinkRecordProvider,
-    LoaderProvider,
     McpToolProvider,
     NavigationProvider,
     PolicyProvider,
@@ -198,13 +194,6 @@ final class TasksDomain extends Domain implements
             ->values(TaskWaitPair::class)
             ->exceptions(TaskMissing::class, TaskGraphChanged::class, TaskWaitRefused::class)
             ->build();
-    }
-
-    public function loaders(): array
-    {
-        return [
-            Loader::make('agent-tasks', AgentTasksLoader::class),
-        ];
     }
 
     public function policies(): array

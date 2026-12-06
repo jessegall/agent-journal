@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import SearchField from "@components/form/SearchField.vue";
 import { InfiniteScroll, router } from "@inertiajs/vue3";
+import { requestEntry, requestLog as requestLogRoute } from "@generated/routes/settings";
 import TableSkeleton from "./TableSkeleton.vue";
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
@@ -8,7 +9,7 @@ import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import Select from "@components/form/Select.vue";
 import type { OlderRequestsData } from "@generated/types/core";
 import type { RequestLogEntryData, RequestLogPageData, RequestLogPageInput, RequestLogListItemData } from "@generated/types/settings";
-import { computed, reactive, ref, useTemplateRef, watch } from "vue";
+import { computed, onMounted, onScopeDispose, reactive, ref, useTemplateRef, watch } from "vue";
 import RequestLogDetail from "./RequestLogDetail.vue";
 import { count, milliseconds, timeOfDayToTheSecond } from "@shared/format";
 import { actorLabel, statusTone } from "./requestLog";
@@ -35,7 +36,8 @@ const ACTORS = [
 const props = defineProps<{
     requestLog: RequestLogPageData | null;
     olderRequests?: OlderRequestsData | null;
-    openedRequest: RequestLogEntryData | null;
+    openedRequest?: RequestLogEntryData | null;
+    openedRequestId?: string | null;
     filters?: RequestLogPageInput | null;
 }>();
 
@@ -56,6 +58,7 @@ const waiting = ref<RequestLogPageData | null>(null);
 const isUnreadable = ref(false);
 const isPaused = ref(false);
 const opened = ref<RequestLogEntryData | null>(null);
+let cancelDetail: (() => void) | undefined;
 const body = useTemplateRef<HTMLElement>("body");
 
 const items = computed(() => {
@@ -132,9 +135,36 @@ function showNew(): void {
     body.value?.scrollTo({ top: 0 });
 }
 
-function open(item: RequestLogListItemData): void {
-    router.reload({ only: ["openedRequest"], data: { entry: item.id } });
+function readEntry(id: string): void {
+    cancelDetail?.();
+    opened.value = null;
+    router.visit(requestEntry({ entry: id }).url, {
+        only: ["openedRequest", "openedRequestId"],
+        data: filterQuery(),
+        preserveState: true,
+        preserveScroll: true,
+        preserveErrors: true,
+        onCancelToken: (token) => (cancelDetail = token.cancel),
+        onFinish: () => (cancelDetail = undefined),
+    });
 }
+
+function closeEntry(): void {
+    cancelDetail?.();
+    opened.value = null;
+    router.visit(requestLogRoute().url, {
+        only: ["openedRequest", "openedRequestId"],
+        data: filterQuery(),
+        preserveState: true,
+        preserveScroll: true,
+        preserveErrors: true,
+    });
+}
+
+onMounted(() => {
+    if (props.openedRequestId && props.openedRequest === undefined) readEntry(props.openedRequestId);
+});
+onScopeDispose(() => cancelDetail?.());
 
 function clearFilters(): void {
     Object.assign(filters, { statusClass: "all", method: null, search: "", actorType: null, isSlowOnly: false });
@@ -143,7 +173,9 @@ function clearFilters(): void {
 watch(filters, readAnew, { deep: true });
 watch(() => props.requestLog, takeLatest, { immediate: true });
 watch(isPaused, takeLatest);
-watch(() => props.openedRequest, (entry) => (opened.value = entry), { immediate: true });
+watch(() => [props.openedRequest, props.openedRequestId] as const, ([entry, id]) => {
+    opened.value = entry && (id === undefined || entry.item.id === id) ? entry : null;
+}, { immediate: true });
 </script>
 
 <template>
@@ -233,7 +265,7 @@ watch(() => props.openedRequest, (entry) => (opened.value = entry), { immediate:
                             <template v-for="row in items" :key="row.id">
                                 <tr
                                     :class="['cursor-pointer border-t border-line hover:bg-hover', opened?.item.id === row.id ? 'bg-sel' : '']"
-                                    @click="open(row)"
+                                    @click="readEntry(row.id)"
                                 >
                                     <td class="px-3 py-2 font-mono whitespace-nowrap text-text-2 tabular-nums">{{ timeOfDayToTheSecond(row.createdAt) }}</td>
                                     <td class="px-2 py-2 font-mono whitespace-nowrap">{{ row.method }}</td>
@@ -264,7 +296,7 @@ watch(() => props.openedRequest, (entry) => (opened.value = entry), { immediate:
                 </InfiniteScroll>
             </div>
             <template v-if="opened && page">
-                <RequestLogDetail :entry="opened" :slow-ms="page.slowMs" @close="opened = null" />
+                <RequestLogDetail :entry="opened" :slow-ms="page.slowMs" @close="closeEntry" />
             </template>
         </div>
     </section>

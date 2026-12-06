@@ -1,6 +1,5 @@
 import type { PendingVisit } from "@inertiajs/core";
 import { router } from "@inertiajs/vue3";
-import { LOADER_HEADER } from "@/framework/loaders";
 
 /**
  * How close together requests must start to count as one burst, and how many requests make one.
@@ -69,8 +68,7 @@ function throwInConsole(burst: RequestBurst): void {
 }
 
 function describe(visit: PendingVisit): string {
-    const loader = visit.headers[LOADER_HEADER];
-    const reads = loader ?? visit.only.join(",");
+    const reads = visit.only.join(",");
 
     return `${visit.method.toUpperCase()} ${visit.url.pathname} ${reads}`.trim();
 }

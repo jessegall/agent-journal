@@ -5,9 +5,10 @@ import RichText from "@components/Text/RichText.vue";
 import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import SidePanelHeader from "@components/reader/SidePanelHeader.vue";
 import { dateTime } from "@shared/format";
-import { documentsReportPanel } from "@shared/loaders";
+import type { ReportPanelData } from "@generated/types/documents";
 import { usePanelRecord } from "../composables/usePanelRecord";
 import { report as reportRoute } from "@generated/routes/documents";
+import { panel } from "@generated/routes/reports";
 
 /**
  * A report in a side panel, such as the update report Home opens: its title, number and filing time, Copy link, its
@@ -16,7 +17,7 @@ import { report as reportRoute } from "@generated/routes/documents";
 const props = defineProps<{ recordKey: string }>();
 const emit = defineEmits<{ close: [] }>();
 
-const { shown, failed } = usePanelRecord(documentsReportPanel, () => props.recordKey);
+const { shown, failed } = usePanelRecord<ReportPanelData>((recordKey) => panel({ recordKey }).url, () => props.recordKey);
 
 function addressOf(number: string): string {
     return new URL(reportRoute.url(number), window.location.origin).toString();

@@ -2,7 +2,7 @@ import { GatewayOperationType, GatewayOutcome, ShareAuditType, ShareStatus, Gate
 import { RequestPauseReason, RequestStatus, ClassificationStatus, EvidenceSource, ProposalStatus, ResultOutcome, OutputStream, PositionPurpose, InterpretationStatus, RunLogicalResult, RunResultSource, LifecycleStatus, SegmentEndType, CaptureStatus, RunMode, ShellDialect, RunRequestIntent, RunOutcomeSummaryData, RequestWindowData, RequestSort, RequestList, ClassificationRuleListItemData, BundleListSectionData, RunListItemData, RunWindowData } from '../processes';
 import { RepositoryImportData } from '../connections';
 import { SignInMethod, SignInStatus, SignInReceiptData, AccountSummaryData, AccountListData, CommandFolder } from '../accounts';
-import { RequestLogListItemData, StringChoiceOptionData, ServiceGroup, ServicesPageData, RequestLogPageData, RequestLogPageInput, RequestLogEntryData } from '../settings';
+import { RequestLogListItemData, StringChoiceOptionData, ServiceGroup, ServiceLogData, ServicesPageData, RequestLogPageData, RequestLogPageInput, RequestLogEntryData } from '../settings';
 import { RecordMenuTargetData } from '../shell';
 import { SetupOptionData } from '../setups';
 import { ProfileScriptData, FlowGraphData, ProfileRunStatus, StepStatus } from '../scripts';
@@ -1626,6 +1626,7 @@ readonly isOn: boolean,
 readonly items: SettingItemView[],
 };
 export type SettingsPage = {
+openedRequestId: string | null,
 unavailableLabel: string,
 saveForm: FormData,
 switchForm: FormData,
@@ -1634,13 +1635,14 @@ serviceLabels: ServiceListLabels,
 readonly section: string,
 readonly serviceGroup: ServiceGroup,
 readonly service: string,
+readonly serviceLog?: ServiceLogData | null,
 readonly isSetupRequired: boolean,
 readonly groups: SettingsGroupView[],
 readonly serviceReports: ServicesPageData[] | null,
 readonly requestLog: RequestLogPageData | null,
 readonly requestLogFilters: RequestLogPageInput | null,
 readonly olderRequests: OlderRequestsData | null,
-readonly openedRequest: RequestLogEntryData | null,
+readonly openedRequest?: RequestLogEntryData | null,
 layout: ListPageLayoutData,
 title?: string | null,
 };

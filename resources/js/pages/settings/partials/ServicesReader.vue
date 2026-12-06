@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ServiceGroup, ServiceLogData, ServiceListItemData, ServicesPageData } from "@generated/types/settings";
 import { router } from "@inertiajs/vue3";
-import { computed, ref, watch } from "vue";
+import { computed, onMounted, onScopeDispose, ref, watch } from "vue";
 import { service as serviceRoute, serviceGroup } from "@generated/routes/settings";
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
@@ -10,7 +10,6 @@ import Tab from "@components/tabs/Tab.vue";
 import TabPanel from "@components/tabs/TabPanel.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import { timeOfDayToTheSecond } from "@shared/format";
-import { load, settingsServiceLog } from "@shared/loaders";
 import ServiceLogPanel from "./ServiceLogPanel.vue";
 import ServiceItems from "./ServiceItems.vue";
 import UpdaterSilentNote from "./UpdaterSilentNote.vue";
@@ -23,6 +22,7 @@ const props = defineProps<{
     lastObserved: string | null;
     requestedGroup: ServiceGroup;
     requestedService?: string;
+    serviceLog?: ServiceLogData | null;
 }>();
 const emit = defineEmits<{ refresh: [] }>();
 const groups = [
@@ -30,20 +30,20 @@ const groups = [
     { key: "agents", label: "Agent containers" },
 ] as const;
 const selectedGroup = ref<ServiceGroup>(props.requestedGroup);
-const opened = ref<string>();
-const log = ref<ServiceLogData | null>(null);
+const opened = ref(props.requestedService);
 const failed = ref(false);
-let request = 0;
+let cancelRead: (() => void) | undefined;
+
+const log = computed(() => {
+    if (opened.value !== props.requestedService || selectedGroup.value !== props.requestedGroup) return null;
+
+    return props.serviceLog ?? null;
+});
 
 const report = computed(() => props.reports[selectedGroup.value]);
 const items = computed(() => selectedGroup.value === "engine" ? props.engineItems : report.value?.items ?? []);
 const isReported = computed(() => report.value?.isAvailable === true);
 const logItem = computed(() => items.value.find((item) => item.name === opened.value));
-
-/** The group shown and the service whose log is open each have their own address. */
-function showAddress(url: string): void {
-    router.replace({ url, preserveState: true, preserveScroll: true });
-}
 
 function chooseGroup(group: string): void {
     selectedGroup.value = group === "agents" ? "agents" : "engine";
@@ -51,36 +51,48 @@ function chooseGroup(group: string): void {
 }
 
 function close(): void {
-    request++;
+    cancelRead?.();
     opened.value = undefined;
-    log.value = null;
     failed.value = false;
-    showAddress(serviceGroup.url(selectedGroup.value));
+    router.visit(serviceGroup.url(selectedGroup.value), {
+        only: ["service", "serviceGroup"],
+        preserveState: true,
+        preserveScroll: true,
+        replace: true,
+    });
 }
 
-async function open(name: string): Promise<void> {
-    const reading = ++request;
-    opened.value = name;
-    showAddress(serviceRoute.url({ group: selectedGroup.value, service: name }));
-    log.value = null;
-    failed.value = false;
-
-    const reply = await load(settingsServiceLog, { group: selectedGroup.value, name }).catch(() => undefined);
-    if (reading !== request) return;
-
-    if (reply?.status === "ok") {
-        log.value = reply.value;
-        return;
-    }
+function fail(): false {
     failed.value = true;
+
+    return false;
 }
 
-watch(() => props.requestedService, (name) => {
-    if (!name) return;
+function open(name: string): void {
+    cancelRead?.();
+    opened.value = name;
+    failed.value = false;
+    router.visit(serviceRoute.url({ group: selectedGroup.value, service: name }), {
+        only: ["service", "serviceGroup", "serviceLog"],
+        preserveErrors: true,
+        preserveState: true,
+        preserveScroll: true,
+        replace: true,
+        onCancelToken: (token) => (cancelRead = token.cancel),
+        onFinish: () => (cancelRead = undefined),
+        onHttpException: fail,
+        onNetworkError: fail,
+    });
+}
 
-    selectedGroup.value = props.requestedGroup;
-    void open(name);
-}, { immediate: true });
+watch(() => [props.requestedGroup, props.requestedService] as const, ([group, name]) => {
+    selectedGroup.value = group;
+    opened.value = name;
+});
+onMounted(() => {
+    if (opened.value && props.serviceLog === undefined) open(opened.value);
+});
+onScopeDispose(() => cancelRead?.());
 </script>
 
 <template>

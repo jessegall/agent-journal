@@ -12,7 +12,7 @@ use App\Http\Declarations\ScriptsPages;
 use App\Http\Declarations\SettingsPages;
 use App\Http\Declarations\SetupsPages;
 use App\Http\Declarations\SharingPages;
-use App\Http\Declarations\ShellLoaders;
+use App\Http\Declarations\ShellTypes;
 use App\Http\Declarations\WebPages;
 use App\Http\Navigation\Declarations\DomainClient;
 
@@ -37,7 +37,7 @@ final class CorePages
             new SettingsPages()->declarations(),
             new SetupsPages()->declarations(),
             new SharingPages()->declarations(),
-            new ShellLoaders()->declarations(),
+            new ShellTypes()->declarations(),
         ];
     }
 }

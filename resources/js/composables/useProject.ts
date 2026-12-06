@@ -106,6 +106,10 @@ export function projectHeaders(projectId: string | null): Record<string, string>
     return projectId === null ? {} : { [PROJECT_HEADER]: projectId };
 }
 
+export function currentProjectHeaders(): Record<string, string> {
+    return projectHeaders(storedChoice());
+}
+
 /**
  * A project's label, with its key beside it when another project shares the label.
  */
