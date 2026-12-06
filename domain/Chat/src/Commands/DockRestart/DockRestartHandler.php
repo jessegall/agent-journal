@@ -56,7 +56,7 @@ final readonly class DockRestartHandler extends ChatCommandHandler
         $chat = $existing->get()->id;
 
         yield new DockSourceCommand($chat, $restart);
-        yield new CreateChatMessageCommand($chat, $restart, ChatMessageType::Event);
+        yield CreateChatMessageCommand::of($chat, $restart, ChatMessageType::Event);
 
         return null;
     }

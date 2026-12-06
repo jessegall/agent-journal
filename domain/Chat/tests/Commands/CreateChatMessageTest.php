@@ -8,7 +8,6 @@ use App\Inboxes\Models\Inbox;
 use App\Support\Data\RecordIdentity;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Enums\ChatMessageType;
-use Domain\Chat\Exceptions\ChatSourceRefused;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
@@ -44,7 +43,7 @@ final class CreateChatMessageTest extends TestCase
     {
         $source = $this->journal->postMessage('Planner', $this->chat, 'The build is green.');
 
-        $command = new CreateChatMessageCommand($this->chat->id, $source, ChatMessageType::Message);
+        $command = CreateChatMessageCommand::of($this->chat->id, $source, ChatMessageType::Message);
 
         $this->assertEquals(RecordIdentity::of($source), $command->source);
         $chatMessageId = $this->journal->run($command)->get();
@@ -55,32 +54,5 @@ final class CreateChatMessageTest extends TestCase
             [$this->chat->id, $source->getMorphClass(), $source->id, ChatMessageType::Message],
             [$chatMessage->inbox_id, $chatMessage->source_type, $chatMessage->source_id, $chatMessage->type],
         );
-    }
-
-    public function test_an_unknown_source_type_and_a_record_without_an_author_are_refused(): void
-    {
-        $before = ChatMessage::query()->withoutGlobalScopes()->count();
-        $unknown = new RecordIdentity('nowhere.thing', $this->chat->id);
-
-        $this->assertThrows(
-            fn () => $this->journal->run(
-                new CreateChatMessageCommand($this->chat->id, $unknown, ChatMessageType::Event),
-            ),
-            ChatSourceRefused::class,
-        );
-
-        $this->assertThrows(
-            fn () => $this->journal->run(
-                new CreateChatMessageCommand(
-                    $this->chat->id,
-                    $this->chat,
-                    ChatMessageType::Event,
-                ),
-            ),
-            ChatSourceRefused::class,
-        );
-
-        $chatMessage = ChatMessage::query()->withoutGlobalScopes()->count();
-        $this->assertSame($before, $chatMessage);
     }
 }

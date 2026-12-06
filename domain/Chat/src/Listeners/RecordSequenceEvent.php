@@ -25,10 +25,6 @@ final readonly class RecordSequenceEvent implements Listener
 
         $inboxId = DefaultInboxHolderResolver::forActor($event->follower())->resolve()->defaultInboxId();
 
-        $this->commands->run(new CreateChatMessageCommand(
-            $inboxId,
-            $run,
-            ChatMessageType::Event,
-        ));
+        $this->commands->run(new CreateChatMessageCommand($inboxId, $run, $event->follower(), ChatMessageType::Event));
     }
 }

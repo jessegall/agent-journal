@@ -10,8 +10,8 @@ use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
+use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\DockProjectedSource\DockProjectedSourceCommand;
-use Domain\Chat\Commands\ShowProjectedTranscriptSource\ShowProjectedTranscriptSourceCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Commands\Support\RequiresActiveChat;
 use Domain\Chat\Dtos\MarkChange;
@@ -58,7 +58,7 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler implement
     ) {}
 
     /**
-     * @return Generator<int, DockProjectedSourceCommand|ShowProjectedTranscriptSourceCommand, mixed, Option<RecordIdentity>>
+     * @return Generator<int, DockProjectedSourceCommand|CreateChatMessageCommand, mixed, Option<RecordIdentity>>
      */
     public function handle(ProjectChatMarkCommand $command): Generator
     {
@@ -78,12 +78,17 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler implement
         $shown = RecordIdentity::of($mark);
 
         if (! $change->docksSource() && $mark->wasRecentlyCreated) {
-            yield new ShowProjectedTranscriptSourceCommand($change->chatId(), $shown, ChatMessageType::Event);
+            yield CreateChatMessageCommand::of($change->chatId(), $mark, ChatMessageType::Event);
         }
 
         if ($change->docksSource() && ! $this->refreshes($change)) {
             yield new DockProjectedSourceCommand($change->chatId(), DockIdentity::of($change->source), $change->recipient());
-            yield new ShowProjectedTranscriptSourceCommand($change->chatId(), $change->source, ChatMessageType::Event);
+            yield new CreateChatMessageCommand(
+                $change->chatId(),
+                $change->source,
+                $change->origin->actor,
+                ChatMessageType::Event,
+            );
         }
 
         return Some::create($shown);

@@ -25,10 +25,6 @@ final readonly class RecordChatQuestion implements Listener
     {
         $source = new RecordIdentity(QuestionNotificationKey::target(), $event->questionId);
 
-        $this->commands->run(new CreateChatMessageCommand(
-            $event->inboxId,
-            $source,
-            ChatMessageType::Question,
-        ));
+        $this->commands->run(new CreateChatMessageCommand($event->inboxId, $source, $event->sender, ChatMessageType::Question));
     }
 }

@@ -33,7 +33,7 @@ final readonly class UnpinMessageHandler extends ChatCommandHandler
     public function handle(UnpinMessageCommand $command): void
     {
         $chat = $this->chat->resolve();
-        $chat->assertShows($command->actor(), $command->messageId);
+        $chat->assertHasMessage($command->messageId, $command->actor());
         $pinned = $chat->pinOf($command->actor(), $command->messageId);
 
         if ($pinned->isDefined()) {
