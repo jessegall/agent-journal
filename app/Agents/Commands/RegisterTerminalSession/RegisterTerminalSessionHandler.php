@@ -28,7 +28,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\HostMachineFolderResolver;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
-use App\Sessions\Dtos\SessionOptions;
+use App\Sessions\Dtos\SessionRuntime;
 use App\Sessions\Models\SessionToken;
 use App\Skills\SessionSkillService;
 use App\Support\Resolver\Attributes\Resolver;
@@ -90,9 +90,9 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         yield new ProvisionActorInboxCommand($agentActor, $agent->name);
         yield new OpenInboxCommand([$agentActor, $folder->owningActor()]);
 
-        $options = new SessionOptions($driver->key(), $account->id, $command->model, $command->effort);
+        $runtime = new SessionRuntime($driver->key(), $account->id, $command->model, $command->effort);
 
-        $sessionId = yield from Child::result(new OpenSessionCommand($agent->id, $options));
+        $sessionId = yield from Child::result(new OpenSessionCommand($agent->id, $runtime));
 
         $session = AgentSessionResolver::one($sessionId)->resolve();
 

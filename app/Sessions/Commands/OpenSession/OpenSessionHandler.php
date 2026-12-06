@@ -22,7 +22,7 @@ final readonly class OpenSessionHandler implements CommandHandler
      */
     public function handle(OpenSessionCommand $command): Generator
     {
-        $sessionId = yield from Child::result(new ReserveSessionCommand($command->agentId, $command->options));
+        $sessionId = yield from Child::result(new ReserveSessionCommand($command->agentId, $command->runtime));
         yield new OpenSessionStackCommand($sessionId);
 
         return $sessionId;

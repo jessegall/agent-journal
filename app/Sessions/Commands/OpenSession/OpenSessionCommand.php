@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\OpenSession;
 
-use App\Sessions\Dtos\SessionOptions;
+use App\Sessions\Dtos\SessionRuntime;
 use App\Sessions\SessionCommand;
 
 /**
@@ -17,6 +17,6 @@ final readonly class OpenSessionCommand extends SessionCommand
 {
     public function __construct(
         public string $agentId,
-        public SessionOptions $options,
+        public SessionRuntime $runtime,
     ) {}
 }

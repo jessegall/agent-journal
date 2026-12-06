@@ -11,7 +11,7 @@ use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\ProfileKey;
 use App\Profiles\StartProfilePin;
-use App\Sessions\Dtos\SessionOptions;
+use App\Sessions\Dtos\SessionRuntime;
 use App\Sessions\Enums\SessionStatus;
 use App\Sessions\Enums\TurnStatus;
 use App\Sessions\Events\AgentSessionEnded;
@@ -175,10 +175,10 @@ final class AgentSession extends JournalModel
      * A new session of the agent on the driver and account, with the model and effort chosen and its profile pinned;
      * its stack opens on the base states once it is saved.
      */
-    public static function create(Agent $agent, SessionOptions $options, StartProfilePin $pin): self
+    public static function create(Agent $agent, SessionRuntime $runtime, StartProfilePin $pin): self
     {
         $session = new self();
-        $session->setOpening($agent, $options, $pin);
+        $session->setOpening($agent, $runtime, $pin);
 
         $session->saveAndAssert();
         $session->raise(new SessionOpened($agent->id, $session->id));
@@ -316,9 +316,9 @@ final class AgentSession extends JournalModel
     /**
      * What the session runs on, for a session that follows it.
      */
-    public function options(): SessionOptions
+    public function runtime(): SessionRuntime
     {
-        return new SessionOptions($this->driver_key, $this->account_id, $this->model, $this->effort);
+        return new SessionRuntime($this->driver_key, $this->account_id, $this->model, $this->effort);
     }
 
     /**
@@ -391,13 +391,13 @@ final class AgentSession extends JournalModel
 
     // ----------[ Internals ]----------
 
-    private function setOpening(Agent $agent, SessionOptions $options, StartProfilePin $pin): void
+    private function setOpening(Agent $agent, SessionRuntime $runtime, StartProfilePin $pin): void
     {
         $this->agent_id = $agent->id;
-        $this->driver_key = $options->driver;
-        $this->account_id = $options->accountId;
-        $this->model = $options->model;
-        $this->effort = $options->effort;
+        $this->driver_key = $runtime->driver;
+        $this->account_id = $runtime->accountId;
+        $this->model = $runtime->model;
+        $this->effort = $runtime->effort;
         $this->profile_key = $pin->key;
         $this->profile_revision = $pin->revision;
         $this->status = SessionStatus::Active;

@@ -11,7 +11,7 @@ use App\Projects\Commands\ReleaseSessionProjects\ReleaseSessionProjectsCommand;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\CloseSessionStack\CloseSessionStackCommand;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
-use App\Sessions\Dtos\SessionOptions;
+use App\Sessions\Dtos\SessionRuntime;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
@@ -60,8 +60,8 @@ final readonly class EndAgentSessionHandler implements CommandHandler
 
         $session->switch?->delete();
 
-        foreach ($this->successorOptions($session) as $options) {
-            yield new OpenSessionCommand($session->agent_id, $options);
+        foreach ($this->successorRuntime($session) as $runtime) {
+            yield new OpenSessionCommand($session->agent_id, $runtime);
         }
     }
 
@@ -83,14 +83,14 @@ final readonly class EndAgentSessionHandler implements CommandHandler
      * What the session that follows runs on: what the waiting switch asked for, none when no switch waited or the
      * agent is retired.
      *
-     * @return Option<SessionOptions>
+     * @return Option<SessionRuntime>
      */
-    private function successorOptions(AgentSession $session): Option
+    private function successorRuntime(AgentSession $session): Option
     {
         if ($session->agent->isRetired()) {
             return None::create();
         }
 
-        return Option::fromValue($session->switch?->options());
+        return Option::fromValue($session->switch?->runtime());
     }
 }

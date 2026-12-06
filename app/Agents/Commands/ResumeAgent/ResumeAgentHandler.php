@@ -74,7 +74,7 @@ final readonly class ResumeAgentHandler implements CommandHandler
             return $request;
         }
 
-        $sessionId = yield from Child::result(new OpenSessionCommand($agent->id, $found->get()->options()));
+        $sessionId = yield from Child::result(new OpenSessionCommand($agent->id, $found->get()->runtime()));
 
         return $request->inSession(AgentSessionResolver::one($sessionId)->resolve());
     }

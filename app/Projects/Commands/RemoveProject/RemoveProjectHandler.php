@@ -7,7 +7,7 @@ namespace App\Projects\Commands\RemoveProject;
 use App\Agents\AgentProjectAssignment;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
-use App\Projects\Commands\AskProjectHolders\AskProjectHoldersCommand;
+use App\Projects\Commands\RequestProjectRemoval\RequestProjectRemovalCommand;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\ProjectFolder;
@@ -59,7 +59,7 @@ final readonly class RemoveProjectHandler implements CommandHandler
             throw ProjectFolderRefused::nothingToRemove($command->projectId);
         }
 
-        yield new AskProjectHoldersCommand($command->projectId);
+        yield new RequestProjectRemovalCommand($command->projectId);
 
         if ($this->worktree->hasRetainedIn($command->projectId)->resolve()) {
             throw ProjectFolderRefused::worktreesRetained($command->projectId);

@@ -15,7 +15,7 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\ProfileRevisionResolver;
 use App\Resolvers\Profiles\ProfileRevisionRetirementResolver;
-use App\Sessions\Dtos\SessionOptions;
+use App\Sessions\Dtos\SessionRuntime;
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Exceptions\AgentNotAvailable;
 use App\Sessions\Models\SessionPolicy;
@@ -62,13 +62,13 @@ final readonly class ReserveSessionHandler implements CommandHandler
     {
         $agent = AgentResolver::one($command->agentId)->resolve();
 
-        return $this->reserve($agent, $command->options)->id;
+        return $this->reserve($agent, $command->runtime)->id;
     }
 
     /**
      * Opens the session with its frozen policy before its stack becomes available.
      */
-    private function reserve(Agent $agent, SessionOptions $options): AgentSession
+    private function reserve(Agent $agent, SessionRuntime $runtime): AgentSession
     {
         $profile = $this->profile->byKey($agent->profile_key)->one()->resolve();
         $revision = $this->revision->currentFor($profile)->one()->resolve();
@@ -79,7 +79,7 @@ final readonly class ReserveSessionHandler implements CommandHandler
         $pin = new StartProfilePin($profile->key, $revision->revision);
         $policy = $revision->start_policy->startPolicyOf($profile->key, $revision->revision);
 
-        return $this->lockForStart($agent, fn (): AgentSession => $this->opened($agent, $options, $pin, $policy));
+        return $this->lockForStart($agent, fn (): AgentSession => $this->opened($agent, $runtime, $pin, $policy));
     }
 
     /**
@@ -105,9 +105,9 @@ final readonly class ReserveSessionHandler implements CommandHandler
     /**
      * Opens the session with its policy and the projects it works in, and makes it the agent's current one.
      */
-    private function opened(Agent $agent, SessionOptions $options, StartProfilePin $pin, StartPolicy $policy): AgentSession
+    private function opened(Agent $agent, SessionRuntime $runtime, StartProfilePin $pin, StartPolicy $policy): AgentSession
     {
-        $session = AgentSession::create($agent, $options, $pin);
+        $session = AgentSession::create($agent, $runtime, $pin);
         SessionPolicy::create($session, $policy);
 
         foreach ($this->project->desiredWorkspacesFor($agent->id)->resolve() as $index => $workspace) {
