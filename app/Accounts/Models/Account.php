@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Accounts\Models;
 
 use App\Accounts\AccountLoginService;
-use App\Accounts\Eloquent\AccountOwnerScope;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Events\AccountAdded;
 use App\Accounts\Events\AccountRemoved;
@@ -24,7 +23,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * An account of one driver that agents run on: its login is a file in the account's folder on the accounts volume,
@@ -175,41 +173,6 @@ final class Account extends JournalModel implements EventSource
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * One page of the accounts, by label.
-     *
-     * @return LengthAwarePaginator<int, self>
-     */
-    public static function findListedPage(int $page, int $size): LengthAwarePaginator
-    {
-        return self::query()->byLabel()->paginate($size, ['*'], 'page', $page);
-    }
-
-    /**
-     * Whether the driver has an account, asked by the journal's own seeding, which acts for nobody.
-     */
-    public static function hasAnyOf(DriverKey $driver): bool
-    {
-        return self::query()->withoutGlobalScope(AccountOwnerScope::class)->ofDriver($driver)->exists();
-    }
-
-    /**
-     * Whether any account exists to start an agent on.
-     */
-    public static function hasAny(): bool
-    {
-        return self::query()->exists();
-    }
-
-    /**
-     * Whether the account is still kept, asked by the journal's own cleanup, which acts for nobody and so would see
-     * no account through the owner's read scope.
-     */
-    public static function isKept(string $accountId): bool
-    {
-        return self::query()->withoutGlobalScope(AccountOwnerScope::class)->whereKey($accountId)->exists();
-    }
 
     /**
      * The host machine's account of the terminal driver; none before its first terminal session.

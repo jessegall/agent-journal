@@ -81,7 +81,7 @@ final readonly class NotificationReceiptService
 
     public function queuePendingMarkAll(): void
     {
-        foreach (NotificationScope::resolvePendingMarkAllIds() as $scopeId) {
+        foreach (NotificationScopeResolver::pendingMarkAllIds()->resolve() as $scopeId) {
             $this->jobs->dispatch(new ContinueNotificationReads($scopeId));
         }
     }

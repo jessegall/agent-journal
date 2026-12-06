@@ -151,9 +151,4 @@ final class PendingAgentMessage extends JournalModel
 
         return self::locked()->whereKey($id)->first();
     }
-
-    public static function countFor(ActorReference $agent): int
-    {
-        return self::query()->ownedBy($agent)->count();
-    }
 }

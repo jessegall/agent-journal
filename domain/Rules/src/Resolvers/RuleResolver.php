@@ -48,4 +48,43 @@ class RuleResolver extends ModelResolver implements ResolvesRecordsContract
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ruleId))
             ->refusing(RuleMissing::withId($ruleId));
     }
+
+    /**
+     * The owner key of the rule's own project, the owner an approval names when it chooses no other.
+     *
+     * @return RuleResolver<string>
+     */
+    public static function ownerKeyOf(string $id): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readOwnerKeyOf($query, $id));
+    }
+
+    /**
+     * @param  JournalBuilder<Rule>  $query
+     */
+    private static function readOwnerKeyOf(JournalBuilder $query, string $id): string
+    {
+        $record = $query->findOrFail($id);
+
+        return $record->projectOwner()->key();
+    }
+
+    /**
+     * The active rules, oldest first, with what an agent is reminded of.
+     *
+     * @return RuleResolver<list<Rule>>
+     */
+    public static function activeOldestFirst(): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readActiveOldestFirst($query));
+    }
+
+    /**
+     * @param  JournalBuilder<Rule>  $query
+     * @return list<Rule>
+     */
+    private static function readActiveOldestFirst(JournalBuilder $query): array
+    {
+        return array_values($query->active()->oldestFirst()->get(['id', 'number', 'text'])->all());
+    }
 }

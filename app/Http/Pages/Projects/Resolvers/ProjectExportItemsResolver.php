@@ -11,6 +11,7 @@ use App\Projects\Data\ProjectExportListItemData;
 use App\Projects\Dtos\ProjectExport;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Project\ProjectExportCatalogue;
+use App\Resolvers\Projects\ProjectFolderResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -36,7 +37,7 @@ final class ProjectExportItemsResolver extends PageDataResolver
         $exports = $this->catalogue->all();
         $waiting = $this->catalogue->waiting();
         $ids = array_map(fn (ProjectExport $export) => $export->id, [...$exports, ...$waiting]);
-        $folders = ProjectFolder::findOfExports($ids);
+        $folders = ProjectFolderResolver::ofExports($ids)->resolve();
         $actor = $this->actors->actor();
         $reserved = $this->repositories->reservedExports($actor, $ids);
 

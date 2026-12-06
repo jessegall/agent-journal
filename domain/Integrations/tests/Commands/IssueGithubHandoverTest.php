@@ -7,6 +7,7 @@ namespace Domain\Integrations\Tests\Commands;
 use Domain\Integrations\Commands\IssueGithubHandover\IssueGithubHandoverCommand;
 use Domain\Integrations\Enums\GithubHandoverStatus;
 use Domain\Integrations\Models\GithubHandover;
+use Domain\Integrations\Resolvers\GithubHandoverResolver;
 use Domain\Integrations\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -22,9 +23,9 @@ final class IssueGithubHandoverTest extends TestCase
 
         $handover = GithubHandover::query()->acrossActors()->whereKey($handoverId)->sole();
         $this->assertSame([GithubHandoverStatus::Waiting, 'digest-1'], [$handover->status, $handover->code_digest]);
-        $this->assertTrue(GithubHandover::isWaitingFor('digest-1'));
+        $this->assertTrue(GithubHandoverResolver::isWaitingFor('digest-1')->resolve());
 
         $this->journal->travelTo($handover->expires_at->addMinute());
-        $this->assertFalse(GithubHandover::isWaitingFor('digest-1'));
+        $this->assertFalse(GithubHandoverResolver::isWaitingFor('digest-1')->resolve());
     }
 }

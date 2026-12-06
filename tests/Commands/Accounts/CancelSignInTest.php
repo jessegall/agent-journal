@@ -9,8 +9,8 @@ use App\Accounts\Commands\StartSignIn\StartSignInCommand;
 use App\Accounts\Commands\SubmitSignInCode\SubmitSignInCodeCommand;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Enums\SignInStatus;
-use App\Accounts\Models\SignInAttempt;
 use App\Drivers\DriverKey;
+use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Support\Files\Enums\RootFolder;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Files\UsesTemporaryRootFolders;
@@ -40,7 +40,7 @@ final class CancelSignInTest extends TestCase
 
         $this->journal->asOwner(new CancelSignInCommand($attemptId));
 
-        $this->assertSame(SignInStatus::Cancelled, SignInAttempt::findById($attemptId)->status);
+        $this->assertSame(SignInStatus::Cancelled, SignInAttemptResolver::byId($attemptId)->resolve()->status);
     }
 
     public function test_a_finished_sign_in_stays_finished(): void
@@ -50,6 +50,6 @@ final class CancelSignInTest extends TestCase
 
         $this->journal->asOwner(new CancelSignInCommand($attemptId));
 
-        $this->assertSame(SignInStatus::Complete, SignInAttempt::findById($attemptId)->status);
+        $this->assertSame(SignInStatus::Complete, SignInAttemptResolver::byId($attemptId)->resolve()->status);
     }
 }

@@ -10,12 +10,12 @@ use App\Notifications\Data\NotificationChangePage;
 use App\Notifications\Enums\NotificationMutationType;
 use App\Notifications\Exceptions\NotificationCursorInvalid;
 use App\Notifications\Models\NotificationChange;
-use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
 use App\Notifications\NotificationChangeCursor;
 use App\Notifications\NotificationScopes;
 use App\Notifications\Resources\NotificationScopeResource;
 use App\Resolvers\Notifications\NotificationChangeResolver;
+use App\Resolvers\Notifications\NotificationReceiptResolver;
 use App\Resolvers\Notifications\NotificationScopeResolver;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
@@ -66,7 +66,7 @@ final readonly class NotificationChanges
             return false;
         }
 
-        return NotificationChange::resolveOldestVersionOf($scope->id)
+        return NotificationChangeResolver::oldestVersionOf($scope->id)->resolve()
             ->map(fn (int $oldest) => $oldest > $afterVersion + 1)
             ->getOrElse(true);
     }
@@ -91,9 +91,9 @@ final readonly class NotificationChanges
      */
     private function itemsOf(array $changes): array
     {
-        $receipts = NotificationReceipt::findWithOccurrences(
+        $receipts = NotificationReceiptResolver::withOccurrences(
             array_values(array_unique(array_map(fn (NotificationChange $change) => $change->receipt_id, $changes))),
-        );
+        )->resolve();
 
         $items = $this->feed->itemsOf(array_values($receipts));
 

@@ -7,6 +7,7 @@ namespace App\Http\Projects;
 use App\Http\Exceptions\ConnectionAddressMissing;
 use App\Http\Handover\OneTimeCode;
 use App\Projects\Models\ProjectExportAttempt;
+use App\Resolvers\Projects\ProjectExportAttemptResolver;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
@@ -40,7 +41,7 @@ final readonly class FolderReportScript
      */
     public function text(#[SensitiveParameter] string $code): string
     {
-        if (! ProjectExportAttempt::isWaitingFor($this->codes->digestOf($code))) {
+        if (! ProjectExportAttemptResolver::isWaitingFor($this->codes->digestOf($code))->resolve()) {
             throw ConnectionAddressMissing::oneTimeCode();
         }
 

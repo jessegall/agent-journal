@@ -8,6 +8,7 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
 use App\Drivers\DriverService;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\FinishSessionStop\FinishSessionStopCommand;
 use App\Sessions\Jobs\StopDepartingSession;
 use App\Sessions\SessionDriverLock;
@@ -39,7 +40,7 @@ final readonly class AgentStopService
 
     public function queueDeparting(): void
     {
-        foreach (AgentSession::resolveDepartingIds() as $sessionId) {
+        foreach (AgentSessionResolver::departingIds()->resolve() as $sessionId) {
             $this->jobs->dispatch(new StopDepartingSession($sessionId));
         }
     }

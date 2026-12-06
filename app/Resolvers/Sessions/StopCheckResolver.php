@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sessions;
 
+use App\Actors\ActorReference;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Resolvers\Sessions\Generated\StopCheckResolverMakers;
+use App\Scripts\Dtos\StopCheckReference;
 use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Models\StopCheck;
@@ -75,5 +79,26 @@ class StopCheckResolver extends ModelResolver implements ResolvesRecordsContract
     protected static function scopeOfStop(StopIdentity $stop): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withoutGlobalScope(AgentSessionScope::class)->ofStop($stop));
+    }
+
+    /**
+     * The agent whose session made the attempt, as the actor that asks for help when its stop is held.
+     *
+     * @return StopCheckResolver<ActorReference>
+     */
+    public static function agentOf(StopCheckReference $attempt): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readAgentOf($query, $attempt));
+    }
+
+    /**
+     * @param  JournalBuilder<StopCheck>  $query
+     */
+    private static function readAgentOf(JournalBuilder $query, StopCheckReference $attempt): ActorReference
+    {
+        $sessionId = $query->withoutGlobalScope(AgentSessionScope::class)->findOrFail($attempt->attemptId)
+            ->session_id;
+
+        return ActorReference::ofClass(Agent::class, AgentSession::findById($sessionId)->agent_id);
     }
 }

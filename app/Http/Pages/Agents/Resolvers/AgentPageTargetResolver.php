@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Pages\Agents\Resolvers;
 
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentSession;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\Agents\Data\AgentPageTargetData;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Agents\AgentsRequest;
+use App\Resolvers\Agents\AgentSessionResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -29,7 +29,7 @@ final class AgentPageTargetResolver extends PageDataResolver
     protected function resolveValue(): AgentPageTargetData
     {
         $agent = Agent::resolveResourceOf($this->request->targetId());
-        $liveSession = AgentSession::resolveLiveResourceOf($agent->id);
+        $liveSession = AgentSessionResolver::liveResourceOf($agent->id)->resolve();
         $actions = $this->children->actionsOf(AgentShowPageLayout::class, $agent->id);
         $tabs = $this->children->tabsOf(AgentShowPageLayout::class, ['agent' => $agent->id], $agent->id);
 

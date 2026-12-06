@@ -68,4 +68,44 @@ class ProjectResolver extends ModelResolver implements ResolvesRecordsContract
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withKey($key));
     }
+
+    /**
+     * The journal's own project, none before it is made.
+     *
+     * @return ProjectResolver<Option<Project>>
+     */
+    public static function localWhenMade(): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLocalWhenMade($query));
+    }
+
+    /**
+     * @param  JournalBuilder<Project>  $query
+     * @return Option<Project>
+     */
+    private static function readLocalWhenMade(JournalBuilder $query): Option
+    {
+        return Option::fromValue($query->withKey(Project::localKey())->first());
+    }
+
+    /**
+     * The label of each of these projects, by project id.
+     *
+     * @param  list<string>  $ids
+     * @return ProjectResolver<array<string, string>>
+     */
+    public static function labelsOf(array $ids): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLabelsOf($query, $ids));
+    }
+
+    /**
+     * @param  JournalBuilder<Project>  $query
+     * @param  list<string>  $ids
+     * @return array<string, string>
+     */
+    private static function readLabelsOf(JournalBuilder $query, array $ids): array
+    {
+        return $query->whereKey($ids)->limit(max(count($ids), 1))->pluck('label', 'id')->all();
+    }
 }

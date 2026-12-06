@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Inboxes\Models;
 
 use App\Actors\ActorReference;
-use App\Actors\Contracts\StoredActor;
 use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Events\InboxJoined;
 use App\Inboxes\Events\InboxLeft;
@@ -103,76 +102,6 @@ final class InboxMember extends JournalModel
     public static function isAttached(string $inboxId, ActorReference $actor): bool
     {
         return self::query()->active()->ofActor($actor)->ofInbox($inboxId)->exists();
-    }
-
-    /**
-     * Which of these membership rows are still active.
-     *
-     * @param  list<string>  $ids
-     * @return list<string>
-     */
-    public static function resolveActiveIdsAmong(array $ids): array
-    {
-        if ($ids === []) {
-            return [];
-        }
-
-        return array_values(self::query()->active()->whereKey($ids)->pluck('id')->all());
-    }
-
-    /**
-     * Which of these inboxes the actor is attached to now.
-     *
-     * @param  list<string>  $ids
-     * @return list<string>
-     */
-    public static function resolveAttachedInboxIdsAmong(ActorReference $actor, array $ids): array
-    {
-        if ($ids === []) {
-            return [];
-        }
-
-        return array_values(self::query()->active()->ofActor($actor)->ofInboxes($ids)->pluck('inbox_id')->all());
-    }
-
-    /**
-     * The actors attached to the inbox now.
-     *
-     * @return list<ActorReference>
-     */
-    public static function resolveActiveActorsOf(string $inboxId): array
-    {
-        $members = self::query()->active()->ofInbox($inboxId)->oldestFirst()->get();
-
-        $actors = $members->map(
-            fn (self $member) => ActorReference::fromStored($member->actor_type, $member->actor_id),
-        );
-
-        return array_values($actors->all());
-    }
-
-    /**
-     * The actors of one class attached to any of the inboxes now, each once.
-     *
-     * @param  list<string>  $inboxIds
-     * @param  class-string<StoredActor>  $actorClass
-     * @return list<ActorReference>
-     */
-    public static function resolveAttachedTo(array $inboxIds, string $actorClass): array
-    {
-        $type = ActorReference::storedTypeOf($actorClass);
-
-        $actorIds = self::query()
-            ->active()
-            ->ofInboxes($inboxIds)
-            ->ofActorType($type)
-            ->pluck('actor_id')
-            ->unique()
-            ->all();
-
-        $identities = array_map(fn (string $actorId) => ActorReference::fromStored($type, $actorId), $actorIds);
-
-        return array_values($identities);
     }
 
     // ----------[ Scopes ]----------

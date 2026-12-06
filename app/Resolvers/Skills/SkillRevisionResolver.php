@@ -46,4 +46,51 @@ class SkillRevisionResolver extends ModelResolver implements ResolvesRecordsCont
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofSkill($skill)->newestRevisionFirst()->limit($limit));
     }
+
+    /**
+     * The current revision of each of these skills, by skill id, in one query; a skill without one is left out.
+     *
+     * @param  list<Skill>  $skills
+     * @return SkillRevisionResolver<array<string, SkillRevision>>
+     */
+    public static function currentOfEach(array $skills): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readCurrentOfEach($query, $skills));
+    }
+
+    /**
+     * @param  JournalBuilder<SkillRevision>  $query
+     * @param  list<Skill>  $skills
+     * @return array<string, SkillRevision>
+     */
+    private static function readCurrentOfEach(JournalBuilder $query, array $skills): array
+    {
+        $revisionIds = array_map(fn (Skill $skill) => $skill->current_revision_id, $skills);
+        $currentIds = array_filter($revisionIds);
+        $ids = array_values($currentIds);
+
+        if ($ids === []) {
+            return [];
+        }
+
+        return $query->whereKey($ids)->get()->keyBy('skill_id')->all();
+    }
+
+    /**
+     * The skill's revision with this number.
+     *
+     * @return SkillRevisionResolver<SkillRevision>
+     */
+    public static function numbered(Skill $skill, int $revision): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readNumbered($query, $skill, $revision));
+    }
+
+    /**
+     * @param  JournalBuilder<SkillRevision>  $query
+     */
+    private static function readNumbered(JournalBuilder $query, Skill $skill, int $revision): SkillRevision
+    {
+        return $query->ofSkill($skill)->atRevision($revision)->firstOrFail();
+    }
 }

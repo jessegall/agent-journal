@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Processes;
+
+use App\Processes\Models\OutputChunk;
+use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Processes\Generated\OutputChunkResolverMakers;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\ModelResolver;
+use Illuminate\Database\Eloquent\Collection;
+
+/**
+ * The OutputChunk records a caller may read: every method reads within them. Its own makers go here; the standard
+ * ones are in OutputChunkResolverMakers, which make:resolver rewrites.
+ *
+ * @template T = mixed
+ *
+ * @extends ModelResolver<T>
+ *
+ * @implements ResolvesRecordsContract<OutputChunk>
+ */
+class OutputChunkResolver extends ModelResolver implements ResolvesRecordsContract
+{
+    /**
+     * @use OutputChunkResolverMakers<T>
+     */
+    use OutputChunkResolverMakers;
+
+    /**
+     * The most chunks one page of a pass over every chunk holds.
+     */
+    private const int PAGE_SIZE_LIMIT = 500;
+
+    /**
+     * The next page of every recorded chunk after the id, in the order of their ids, for a pass over all of them.
+     *
+     * @return OutputChunkResolver<Collection<int, OutputChunk>>
+     */
+    public static function pageAfter(string $id): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readPageAfter($query, $id));
+    }
+
+    /**
+     * @param  JournalBuilder<OutputChunk>  $query
+     * @return Collection<int, OutputChunk>
+     */
+    private static function readPageAfter(JournalBuilder $query, string $id): Collection
+    {
+        return $query->afterId($id)->limit(self::PAGE_SIZE_LIMIT)->get();
+    }
+}

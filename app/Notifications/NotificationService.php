@@ -66,7 +66,7 @@ final readonly class NotificationService implements NotificationServiceContract
             return 0;
         }
 
-        $receipts = NotificationReceipt::findVisibleWithTargetIn($scope->get()->id, $targetType, $ids, $limit);
+        $receipts = NotificationReceiptResolver::visibleWithTargetIn($scope->get()->id, $targetType, $ids, $limit)->resolve();
         $at = CarbonImmutable::now();
 
         foreach ($receipts as $receipt) {

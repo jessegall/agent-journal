@@ -18,6 +18,7 @@ use App\States\References\SubjectReference;
 use App\States\StartPayloads\SessionStart;
 use Domain\Memory\Commands\FadeMemories\FadeMemoriesCommand;
 use Domain\Memory\Models\Memory;
+use Domain\Memory\Resolvers\MemoryResolver;
 use Generator;
 
 /**
@@ -83,7 +84,7 @@ final class MemoryState extends AgentState implements BaseState, SubjectState, U
      */
     private function memoryLines(): Generator
     {
-        foreach (Memory::resolveTextsOf(ActorReference::forAgent($this->agentId)) as $text) {
+        foreach (MemoryResolver::textsOf(ActorReference::forAgent($this->agentId))->resolve() as $text) {
             yield new ContextLine(AgentText::of('memory.reminder', ['text' => $text]), isOptional: true);
         }
     }

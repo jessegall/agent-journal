@@ -17,8 +17,8 @@ use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Resolvers\Sessions\SessionProjectResolver;
+use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionProject;
-use App\Sessions\Models\SessionTurn;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
@@ -116,7 +116,7 @@ final readonly class ProjectService
     {
         $workspaces = Agent::resolveDesiredWorkspacesOf($session->agent_id);
         $records = array_column(array_values(SessionProjectResolver::ofSession($session->id)->many()->resolve()->all()), null, 'project_id');
-        $hasTaken = SessionTurn::hasTurnsOf($session->id);
+        $hasTaken = SessionTurnResolver::hasTurnsOf($session->id)->resolve();
 
         foreach ($workspaces as $index => $workspace) {
             $record = $this->followedRecord($session, $records[$workspace->projectId] ?? null, $workspace, $index === 0);
@@ -138,7 +138,7 @@ final readonly class ProjectService
     public function release(AgentSession $session): void
     {
         // A session that never had a turn admitted never took its projects.
-        if (! SessionTurn::hasTurnsOf($session->id)) {
+        if (! SessionTurnResolver::hasTurnsOf($session->id)->resolve()) {
             return;
         }
 
@@ -179,9 +179,9 @@ final readonly class ProjectService
      */
     public function holderSessionIds(string $projectId): array
     {
-        $holders = SessionProject::resolveHolderSessionIds($projectId);
+        $holders = SessionProjectResolver::holderSessionIds($projectId)->resolve();
 
-        $admitted = SessionTurn::resolveAdmittedLiveSessionIds();
+        $admitted = SessionTurnResolver::admittedLiveSessionIds()->resolve();
         $activeHolders = array_intersect($admitted, $holders);
 
         return array_values($activeHolders);

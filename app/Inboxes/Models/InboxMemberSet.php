@@ -85,14 +85,6 @@ final class InboxMemberSet extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * Whether some inbox holds the address of the member set with this key.
-     */
-    public static function isHeld(string $memberKey): bool
-    {
-        return self::query()->whereKey($memberKey)->exists();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

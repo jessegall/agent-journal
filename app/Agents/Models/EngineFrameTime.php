@@ -47,23 +47,6 @@ final class EngineFrameTime extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * The settled time of each frame that has one, by frame id, in one read.
-     *
-     * @param  list<string>  $ids
-     * @return array<string, CarbonImmutable>
-     */
-    public static function resolveSettledAtFor(array $ids): array
-    {
-        if ($ids === []) {
-            return [];
-        }
-
-        return self::query()->ofFrames($ids)->get()
-            ->mapWithKeys(fn (self $time) => [$time->frame_id => $time->settled_at])
-            ->all();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

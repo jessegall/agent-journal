@@ -176,11 +176,6 @@ final class Skill extends JournalModel implements Numbered
             ->firstOrFail();
     }
 
-    public static function isKeyTaken(SkillKey $key): bool
-    {
-        return self::query()->withKey($key)->exists();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

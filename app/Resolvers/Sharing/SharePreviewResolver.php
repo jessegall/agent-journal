@@ -8,6 +8,7 @@ use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Resolvers\Sharing\Generated\SharePreviewResolverMakers;
 use App\Sharing\Exceptions\SharePreviewRefused;
 use App\Sharing\Models\SharePreview;
+use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CollectionResolver;
 use App\Support\Resolver\ModelResolver;
@@ -60,5 +61,28 @@ class SharePreviewResolver extends ModelResolver implements ResolvesRecordsContr
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->whereKey($previewId))
             ->refusing(SharePreviewRefused::unknown($previewId));
+    }
+
+    /**
+     * The owner's newest preview of the root that is neither used nor expired, if there is one.
+     *
+     * @return SharePreviewResolver<Option<SharePreview>>
+     */
+    public static function openFor(string $ownerUserId, RecordIdentity $root): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readOpenFor($query, $ownerUserId, $root));
+    }
+
+    /**
+     * @param  JournalBuilder<SharePreview>  $query
+     * @return Option<SharePreview>
+     */
+    private static function readOpenFor(JournalBuilder $query, string $ownerUserId, RecordIdentity $root): Option
+    {
+        $sharePreview = $query->ownedBy($ownerUserId)->ofRoot($root)->stillOpen()->newestFirst()->first();
+
+        return Option::fromValue(
+            $sharePreview,
+        );
     }
 }

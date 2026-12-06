@@ -8,10 +8,10 @@ use App\Agents\Commands\SaveFrameTimes\SaveFrameTimesCommand;
 use App\Agents\Dtos\FrameSettlement;
 use App\Agents\Events\StateTypesRequested;
 use App\Agents\Models\Agent;
-use App\Agents\Models\EngineFrameTime;
 use App\Bus\CommandMiddleware\GuardTickOrigin;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;
+use App\Resolvers\Agents\EngineFrameTimeResolver;
 use App\Sessions\Commands\CertifyPassedStops\CertifyPassedStopsCommand;
 use App\States\Data\StackTarget;
 use App\States\Engine\Engine\EnginePass;
@@ -90,8 +90,8 @@ final class GuardTickOriginTest extends TestCase
 
         $this->passAt(0.0);
 
-        $this->assertArrayHasKey('effect-of-a', EngineFrameTime::resolveSettledAtFor(['effect-of-a']));
-        $this->assertSame([], EngineFrameTime::resolveSettledAtFor(['a']));
+        $this->assertArrayHasKey('effect-of-a', EngineFrameTimeResolver::settledAtFor(['effect-of-a'])->resolve());
+        $this->assertSame([], EngineFrameTimeResolver::settledAtFor(['a'])->resolve());
         $this->assertFalse($this->app->make(FrameBaselines::class)->has('a'));
     }
 
@@ -106,7 +106,7 @@ final class GuardTickOriginTest extends TestCase
 
         $this->passAt(0.0);
 
-        $this->assertSame([], EngineFrameTime::resolveSettledAtFor(['effect-of-a']));
+        $this->assertSame([], EngineFrameTimeResolver::settledAtFor(['effect-of-a'])->resolve());
         $this->assertSame(['a'], array_map(fn ($subject) => $subject->subjectId(), $this->guard->checked));
         $this->assertTrue($this->app->make(FrameBaselines::class)->has('a'));
     }

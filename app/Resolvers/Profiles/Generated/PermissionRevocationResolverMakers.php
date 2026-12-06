@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Profiles\Generated;
+
+use App\Profiles\Models\PermissionRevocation;
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Profiles\PermissionRevocationResolver;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of PermissionRevocationResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type PermissionRevocationRecordResult PermissionRevocationResolver<PermissionRevocation>&RecordResolver<PermissionRevocation>
+ * @phpstan-type PermissionRevocationOptionResult PermissionRevocationResolver<Option<PermissionRevocation>>&OptionResolver<PermissionRevocation>
+ * @phpstan-type PermissionRevocationCollectionResult PermissionRevocationResolver<Collection<int, PermissionRevocation>>&CollectionResolver<PermissionRevocation>
+ * @phpstan-type PermissionRevocationPaginatorResult PermissionRevocationResolver<LengthAwarePaginator<int, PermissionRevocation>>&PaginatorResolver<PermissionRevocation>
+ */
+trait PermissionRevocationResolverMakers
+{
+    /**
+     * @use ResolvesRecords<PermissionRevocation, PermissionRevocationRecordResult, PermissionRevocationOptionResult, PermissionRevocationCollectionResult, PermissionRevocationPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return PermissionRevocationResolver<PermissionRevocation> & RecordResolver<PermissionRevocation>
+     */
+    public static function oneById(string $id): PermissionRevocationResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return PermissionRevocationResolver<Option<PermissionRevocation>> & OptionResolver<PermissionRevocation>
+     */
+    public static function optionalById(string $id): PermissionRevocationResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return PermissionRevocationResolver<Collection<int, PermissionRevocation>> & CollectionResolver<PermissionRevocation>
+     */
+    public static function manyById(string ...$ids): PermissionRevocationResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return PermissionRevocationResolver<LengthAwarePaginator<int, PermissionRevocation>> & PaginatorResolver<PermissionRevocation>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): PermissionRevocationResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<PermissionRevocation>): mixed) | RecordScope<PermissionRevocation>  $scope
+     * @return PermissionRevocationResolver<PermissionRevocation> & RecordResolver<PermissionRevocation>
+     */
+    public static function oneInScope(callable|RecordScope $scope): PermissionRevocationResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<PermissionRevocation>): mixed) | RecordScope<PermissionRevocation>  $scope
+     * @return PermissionRevocationResolver<Option<PermissionRevocation>> & OptionResolver<PermissionRevocation>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): PermissionRevocationResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<PermissionRevocation>): mixed) | RecordScope<PermissionRevocation>  $scope
+     * @return PermissionRevocationResolver<Collection<int, PermissionRevocation>> & CollectionResolver<PermissionRevocation>
+     */
+    public static function manyInScope(callable|RecordScope $scope): PermissionRevocationResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<PermissionRevocation>): mixed) | RecordScope<PermissionRevocation>  $scope
+     * @return PermissionRevocationResolver<LengthAwarePaginator<int, PermissionRevocation>> & PaginatorResolver<PermissionRevocation>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): PermissionRevocationResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the PermissionRevocation records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<PermissionRevocation>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<PermissionRevocation>
+     */
+    public static function modelClass(): string
+    {
+        return PermissionRevocation::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(PermissionRevocation::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(PermissionRevocation::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<PermissionRevocation>): PermissionRevocation  $read
+     * @return PermissionRevocationResolver<PermissionRevocation>&RecordResolver<PermissionRevocation>
+     */
+    protected static function makeRecord(Closure $read): PermissionRevocationResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends PermissionRevocationResolver<PermissionRevocation>
+             *
+             * @implements RecordResolver<PermissionRevocation>
+             */
+            class($read) extends PermissionRevocationResolver implements RecordResolver
+            {
+                final public function resolve(): PermissionRevocation
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<PermissionRevocation>): Option<PermissionRevocation>  $read
+     * @return PermissionRevocationResolver<Option<PermissionRevocation>>&OptionResolver<PermissionRevocation>
+     */
+    protected static function makeOption(Closure $read): PermissionRevocationResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends PermissionRevocationResolver<Option<PermissionRevocation>>
+             *
+             * @implements OptionResolver<PermissionRevocation>
+             */
+            class($read) extends PermissionRevocationResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<PermissionRevocation>): Collection<int, PermissionRevocation>  $read
+     * @return PermissionRevocationResolver<Collection<int, PermissionRevocation>>&CollectionResolver<PermissionRevocation>
+     */
+    protected static function makeCollection(Closure $read): PermissionRevocationResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends PermissionRevocationResolver<Collection<int, PermissionRevocation>>
+             *
+             * @implements CollectionResolver<PermissionRevocation>
+             */
+            class($read) extends PermissionRevocationResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<PermissionRevocation>): LengthAwarePaginator<int, PermissionRevocation>  $read
+     * @return PermissionRevocationResolver<LengthAwarePaginator<int, PermissionRevocation>>&PaginatorResolver<PermissionRevocation>
+     */
+    protected static function makePaginator(Closure $read): PermissionRevocationResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends PermissionRevocationResolver<LengthAwarePaginator<int, PermissionRevocation>>
+             *
+             * @implements PaginatorResolver<PermissionRevocation>
+             */
+            class($read) extends PermissionRevocationResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(PermissionRevocation::query());
+    }
+}

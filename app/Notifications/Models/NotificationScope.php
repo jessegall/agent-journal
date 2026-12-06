@@ -17,7 +17,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
-use PhpOption\Option;
 
 /**
  * @property string $id
@@ -38,8 +37,6 @@ use PhpOption\Option;
 final class NotificationScope extends JournalModel
 {
     use Linkable;
-
-    private const int PENDING_MARK_ALL_LIMIT = 100;
 
     /**
      * @return array<string, mixed>
@@ -183,35 +180,11 @@ final class NotificationScope extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * The user a scope belongs to, when its recipient is a user; an agent's scope has no browser to notify.
-     *
-     * @return Option<string>
-     */
-    public static function resolveUserOf(string $id): Option
-    {
-        $scope = self::query()->whereKey($id)->ofUsers()->first();
-
-        return Option::fromValue($scope?->recipient_id);
-    }
-
-    /**
      * The recipient's scope under its row lock, for a change of its receipts or its count.
      */
     public static function findLockedFor(string $key, ActorReference $recipient): self
     {
         return self::locked()->ofRecipient($key, $recipient)->firstOrFail();
-    }
-
-    /**
-     * @return list<string>
-     */
-    public static function resolvePendingMarkAllIds(): array
-    {
-        $ids = self::query()->pendingMarkAll()
-            ->limit(self::PENDING_MARK_ALL_LIMIT)
-            ->pluck('id');
-
-        return array_values($ids->all());
     }
 
     // ----------[ Scopes ]----------

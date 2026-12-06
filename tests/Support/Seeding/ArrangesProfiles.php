@@ -70,7 +70,7 @@ trait ArrangesProfiles
 
     public function assertProfileActive(ProfileKey $key): self
     {
-        Assert::assertTrue(Profile::hasCurrent($key), "The profile {$key->key} has no active revision.");
+        Assert::assertTrue(ProfileResolver::hasCurrent($key)->resolve(), "The profile {$key->key} has no active revision.");
 
         return $this;
     }

@@ -10,6 +10,7 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Http\Requests\CreateTaskRequest;
 use Domain\Tasks\Http\Resolvers\TaskProjectResolver;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -35,6 +36,6 @@ final readonly class CreateTaskPageController
             $projectId,
         ));
 
-        return $redirect->to(route('tasks.task', ['task' => Task::resolveNumberOf($id)], false), 303);
+        return $redirect->to(route('tasks.task', ['task' => TaskResolver::numberOf($id)->resolve()], false), 303);
     }
 }

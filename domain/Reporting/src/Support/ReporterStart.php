@@ -15,7 +15,7 @@ use App\Settings\EnabledSettingsGroup;
 use App\Support\Time\Contracts\ServerClock;
 use Carbon\CarbonImmutable;
 use Domain\Reporting\Exceptions\ReporterUnavailable;
-use Domain\Reporting\Models\ReporterRun;
+use Domain\Reporting\Resolvers\ReporterRunResolver;
 use Domain\Reporting\Settings\ReporterSettings;
 
 /**
@@ -45,7 +45,7 @@ final readonly class ReporterStart
             return false;
         }
 
-        return $this->accountOn($group) !== null && ! ReporterRun::hasStartedSince($this->intervalStart($group));
+        return $this->accountOn($group) !== null && ! ReporterRunResolver::hasStartedSince($this->intervalStart($group))->resolve();
     }
 
     /**
@@ -53,7 +53,7 @@ final readonly class ReporterStart
      */
     public function window(): ReporterWindow
     {
-        $from = ReporterRun::resolveNextWindowStart($this->intervalStart($this->enabled()));
+        $from = ReporterRunResolver::nextWindowStart($this->intervalStart($this->enabled()))->resolve();
 
         return new ReporterWindow($from, $this->clock->now());
     }

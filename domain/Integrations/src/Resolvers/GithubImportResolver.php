@@ -80,4 +80,47 @@ class GithubImportResolver extends ModelResolver implements ResolvesRecordsContr
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->cloningWith($credentialDigest));
     }
+
+    /**
+     * The exports among these that the owner's imports have reserved.
+     *
+     * @param  list<string>  $ids
+     * @return GithubImportResolver<list<string>>
+     */
+    public static function reservedExports(ActorReference $owner, array $ids): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readReservedExports($query, $owner, $ids));
+    }
+
+    /**
+     * @param  JournalBuilder<GithubImport>  $query
+     * @param  list<string>  $ids
+     * @return list<string>
+     */
+    private static function readReservedExports(JournalBuilder $query, ActorReference $owner, array $ids): array
+    {
+        $exports = $query->ownedBy($owner)->pendingExports($ids)->pluck('export_id')->all();
+
+        $unique = array_unique($exports);
+
+        return array_values($unique);
+    }
+
+    /**
+     * The owner's import with this id, locked.
+     *
+     * @return GithubImportResolver<GithubImport>
+     */
+    public static function lockedOf(ActorReference $owner, string $importId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLockedOf($query, $owner, $importId));
+    }
+
+    /**
+     * @param  JournalBuilder<GithubImport>  $query
+     */
+    private static function readLockedOf(JournalBuilder $query, ActorReference $owner, string $importId): GithubImport
+    {
+        return $query->ownedBy($owner)->whereKey($importId)->locked()->firstOrFail();
+    }
 }

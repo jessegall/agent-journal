@@ -15,6 +15,7 @@ use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
+use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -57,5 +58,47 @@ class RunOutcomeResolver extends ModelResolver implements ResolvesRecordsContrac
     protected static function scopeForAttempt(string $attemptId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofAttempt($attemptId));
+    }
+
+    /**
+     * The version of the run's result now; 0 while it has none.
+     *
+     * @return RunOutcomeResolver<int>
+     */
+    public static function versionOf(string $runId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readVersionOf($query, $runId));
+    }
+
+    /**
+     * @param  JournalBuilder<RunOutcome>  $query
+     */
+    private static function readVersionOf(JournalBuilder $query, string $runId): int
+    {
+        return (int) $query->ofRun($runId)->max('version');
+    }
+
+    /**
+     * When the newest outcome of the actor's runs that went on under an output number was recorded, if one was.
+     *
+     * @return RunOutcomeResolver<CarbonImmutable|null>
+     */
+    public static function newestNumberedOfActor(string $actorId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readNewestNumberedOfActor($query, $actorId));
+    }
+
+    /**
+     * @param  JournalBuilder<RunOutcome>  $query
+     */
+    private static function readNewestNumberedOfActor(JournalBuilder $query, string $actorId): CarbonImmutable|null
+    {
+        $newest = $query->ofNumberedRunsOfActor($actorId)->max('created_at');
+
+        if ($newest === null) {
+            return null;
+        }
+
+        return CarbonImmutable::parse((string) $newest);
     }
 }

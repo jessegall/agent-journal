@@ -71,4 +71,56 @@ class ShareGatewayOperationResolver extends ModelResolver implements ResolvesRec
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id))
             ->refusing(GatewayLeaseRefused::forOperation($id));
     }
+
+    /**
+     * The id of the oldest operation no run holds now: never claimed, or claimed under a lease that ran out without an
+     * outcome.
+     *
+     * @return ShareGatewayOperationResolver<Option<string>>
+     */
+    public static function nextClaimable(): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readNextClaimable($query));
+    }
+
+    /**
+     * @param  JournalBuilder<ShareGatewayOperation>  $query
+     * @return Option<string>
+     */
+    private static function readNextClaimable(JournalBuilder $query): Option
+    {
+        $shareGatewayOperationValue = $query->claimable()->oldestFirst()->value('id');
+
+        return Option::fromValue($shareGatewayOperationValue)->map(strval(...));
+    }
+
+    /**
+     * Which of these configurations already have an open waiting, by configuration id.
+     *
+     * @param  list<string>  $ids
+     * @return ShareGatewayOperationResolver<list<string>>
+     */
+    public static function configurationsWaitingToOpen(array $ids): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readConfigurationsWaitingToOpen($query, $ids));
+    }
+
+    /**
+     * @param  JournalBuilder<ShareGatewayOperation>  $query
+     * @param  list<string>  $ids
+     * @return list<string>
+     */
+    private static function readConfigurationsWaitingToOpen(JournalBuilder $query, array $ids): array
+    {
+        $configurationIds = $query
+            ->unfinished()
+            ->ofConfigurations($ids)
+            ->ofType(GatewayOperationType::Open)
+            ->pluck('share_gateway_configuration_id')
+            ->all();
+
+        $unique = array_unique($configurationIds);
+
+        return array_values($unique);
+    }
 }

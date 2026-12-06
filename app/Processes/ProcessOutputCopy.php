@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Processes;
 
 use App\Processes\Models\OutputChunk;
+use App\Resolvers\Processes\OutputChunkResolver;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
@@ -30,7 +31,7 @@ final readonly class ProcessOutputCopy
         $after = '';
 
         do {
-            $page = OutputChunk::findPageAfter($after);
+            $page = OutputChunkResolver::pageAfter($after)->resolve();
 
             foreach ($page as $chunk) {
                 $fault = $this->bring($chunk, $oldRoot);

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\States;
 
+use App\Resolvers\Sessions\SessionProjectResolver;
 use App\Sessions\Events\SessionProjectAdmitted;
-use App\Sessions\Models\SessionProject;
 use App\States\Attributes\StateType;
 use App\States\StartPayloads\ProjectStart;
 use Generator;
@@ -18,7 +18,7 @@ final class ProjectRootState extends SessionRootState
      */
     public function onSessionProjectAdmitted(SessionProjectAdmitted $event): Generator
     {
-        if ($event->sessionId !== $this->target->sessionId || ! SessionProject::hasVersion($event->version)) {
+        if ($event->sessionId !== $this->target->sessionId || ! SessionProjectResolver::hasVersion($event->version)->resolve()) {
             return;
         }
 

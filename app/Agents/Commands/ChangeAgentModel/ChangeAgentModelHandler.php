@@ -7,17 +7,22 @@ namespace App\Agents\Commands\ChangeAgentModel;
 use App\Agents\Commands\RestartAgent\RestartAgentCommand;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Exceptions\SessionSettingRefused;
-use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\DriverService;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
 #[AtomicChildren('The new model and the restart that takes it commit together.')]
 final readonly class ChangeAgentModelHandler implements CommandHandler
 {
-    public function __construct(private DriverService $drivers) {}
+    public function __construct(
+        private DriverService $drivers,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
+    ) {}
 
     /**
      * The session runs at the new model from its next turn on; a running turn is restarted to take it.
@@ -29,7 +34,7 @@ final readonly class ChangeAgentModelHandler implements CommandHandler
      */
     public function handle(ChangeAgentModelCommand $command): Generator
     {
-        $session = AgentSession::findLiveSession($command->agentId, $command->sessionId);
+        $session = $this->agentSessionResolver->liveSession($command->agentId, $command->sessionId)->resolve();
 
         if ($session === null) {
             throw SessionSettingRefused::sessionEnded($command->sessionId);

@@ -13,7 +13,6 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -33,11 +32,6 @@ use Illuminate\Database\Eloquent\Model;
 final class OutputChunk extends JournalModel
 {
     use Linkable;
-
-    /**
-     * The most chunks one page of a pass over every chunk holds.
-     */
-    private const int PAGE_SIZE_LIMIT = 500;
 
     /**
      * @return array<string, string>
@@ -90,16 +84,6 @@ final class OutputChunk extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The next page of every recorded chunk after the id, in the order of their ids, for a pass over all of them.
-     *
-     * @return Collection<int, self>
-     */
-    public static function findPageAfter(string $id): Collection
-    {
-        return self::query()->afterId($id)->limit(self::PAGE_SIZE_LIMIT)->get();
-    }
 
     // ----------[ Scopes ]----------
 

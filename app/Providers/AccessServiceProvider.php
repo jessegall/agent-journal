@@ -33,6 +33,7 @@ use App\Http\Responses\SignOutResponse;
 use App\Inboxes\Contracts\InboxEligibility as InboxEligibilityContract;
 use App\Inboxes\Contracts\InboxMemberRoutes as InboxMemberRoutesContract;
 use App\Messages\Contracts\AdmittedRecipients as AdmittedRecipientsContract;
+use App\Resolvers\Access\UserResolver;
 use App\Support\Reflection\Contracts\TypeReflections;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -111,7 +112,7 @@ class AccessServiceProvider extends ServiceProvider
             return null;
         }
 
-        return User::resolveOwnerIdFor($email);
+        return UserResolver::ownerIdFor($email)->resolve();
     }
 
     private function lazyAccessSettings(): AccessSettings

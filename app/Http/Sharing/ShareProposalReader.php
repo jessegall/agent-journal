@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Sharing;
 
 use App\Actors\Contracts\CurrentActor;
+use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Models\Share;
 use App\Sharing\Support\ShareProposalStatus;
 
@@ -23,6 +24,6 @@ final readonly class ShareProposalReader
     {
         $proposer = $this->actors->actor();
 
-        return array_map(fn (Share $proposal) => $proposal->proposal_status, Share::findProposedBy($proposer));
+        return array_map(fn (Share $proposal) => $proposal->proposal_status, ShareResolver::proposedBy($proposer)->resolve());
     }
 }

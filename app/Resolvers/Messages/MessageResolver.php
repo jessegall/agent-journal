@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Messages;
 
+use App\Inboxes\Models\Inbox;
 use App\Messages\Contracts\MessageParticipant;
+use App\Messages\Data\ReplyRecoveryCursor;
 use App\Messages\Models\Message;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Resolvers\Messages\Generated\MessageResolverMakers;
@@ -16,6 +18,7 @@ use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -82,5 +85,146 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
     protected static function scopeGrantedReply(MessageParticipant $reader, string $inboxId, string $messageId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->inInbox($inboxId)->grantedUnansweredBy($reader)->whereKey($messageId));
+    }
+
+    /**
+     * The message of this id.
+     *
+     * @return MessageResolver<Message>
+     */
+    public static function withId(string $id): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readWithId($query, $id));
+    }
+
+    /**
+     * @param  JournalBuilder<Message>  $query
+     */
+    private static function readWithId(JournalBuilder $query, string $id): Message
+    {
+        return $query->whereKey($id)->firstOrFail();
+    }
+
+    /**
+     * Whether the message lies in one of the given inboxes.
+     *
+     * @param Builder<*> $inboxes
+     * @return MessageResolver<bool>
+     */
+    public static function isInInboxQuery(string $id, Builder $inboxes): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readIsInInboxQuery($query, $id, $inboxes));
+    }
+
+    /**
+     * @param  JournalBuilder<Message>  $query
+     * @param Builder<*> $inboxes
+     */
+    private static function readIsInInboxQuery(JournalBuilder $query, string $id, Builder $inboxes): bool
+    {
+        return $query->whereKey($id)->inInboxQuery($inboxes)->exists();
+    }
+
+    /**
+     * Whether the sender already replied to the message of this number in the inbox.
+     *
+     * @return MessageResolver<bool>
+     */
+    public static function isRepliedBy(string $inboxId, int $number, MessageParticipant $sender): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readIsRepliedBy($query, $inboxId, $number, $sender));
+    }
+
+    /**
+     * @param  JournalBuilder<Message>  $query
+     */
+    private static function readIsRepliedBy(JournalBuilder $query, string $inboxId, int $number, MessageParticipant $sender): bool
+    {
+        return $query->inInbox($inboxId)->withNumber($number)->repliedToBy($sender)->exists();
+    }
+
+    /**
+     * The reader's unread messages in each of the inboxes, counted in one query; an inbox with none is left out.
+     *
+     * @param  list<string>  $inboxIds
+     * @return MessageResolver<array<string, int>>
+     */
+    public static function unreadCountsIn(array $inboxIds, MessageParticipant $reader): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readUnreadCountsIn($query, $inboxIds, $reader));
+    }
+
+    /**
+     * @param  JournalBuilder<Message>  $query
+     * @param  list<string>  $inboxIds
+     * @return array<string, int>
+     */
+    private static function readUnreadCountsIn(JournalBuilder $query, array $inboxIds, MessageParticipant $reader): array
+    {
+        return $query->inInboxes($inboxIds)->unreadBy($reader)
+            ->countUnreadPerInbox()
+            ->limit(count($inboxIds))
+            ->pluck('unread_count', 'inbox_id')
+            ->map(fn (mixed $count) => intval($count))
+            ->all();
+    }
+
+    /**
+     * The inboxes that hold messages the reader has not read, a page after the given inbox.
+     *
+     * @return MessageResolver<list<string>>
+     */
+    public static function unreadInboxIds(MessageParticipant $reader, string|null $after, int $limit): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readUnreadInboxIds($query, $reader, $after, $limit));
+    }
+
+    /**
+     * @param  JournalBuilder<Message>  $query
+     * @return list<string>
+     */
+    private static function readUnreadInboxIds(JournalBuilder $query, MessageParticipant $reader, string|null $after, int $limit): array
+    {
+        $inboxes = $query->unreadBy($reader)->unreadInboxPage($after)->limit($limit)
+            ->pluck('inbox_id')->all();
+
+        return array_values($inboxes);
+    }
+
+    /**
+     * A page of the messages the reader may still answer, after the cursor.
+     *
+     * @return MessageResolver<list<Message>>
+     */
+    public static function grantedReplyPage(MessageParticipant $reader, ReplyRecoveryCursor|null $after, int $limit): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readGrantedReplyPage($query, $reader, $after, $limit));
+    }
+
+    /**
+     * @param  JournalBuilder<Message>  $query
+     * @return list<Message>
+     */
+    private static function readGrantedReplyPage(JournalBuilder $query, MessageParticipant $reader, ReplyRecoveryCursor|null $after, int $limit): array
+    {
+        return array_values($query->grantedUnansweredBy($reader)->replyPage($after)->limit($limit)->get()->all());
+    }
+
+    /**
+     * How many messages in the inbox the reader has not read.
+     *
+     * @return MessageResolver<int>
+     */
+    public static function countUnreadIn(string $inboxId, MessageParticipant $reader): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readCountUnreadIn($query, $inboxId, $reader));
+    }
+
+    /**
+     * @param  JournalBuilder<Message>  $query
+     */
+    private static function readCountUnreadIn(JournalBuilder $query, string $inboxId, MessageParticipant $reader): int
+    {
+        return $query->inInbox($inboxId)->unreadBy($reader)->count();
     }
 }

@@ -8,6 +8,7 @@ use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
 use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Profiles\ProfileRevisionResolver;
+use App\Resolvers\Profiles\ProfileRevisionRetirementResolver;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -33,8 +34,8 @@ final class RevokeProfilesTest extends TestCase
         $this->assertSame(
             [true, false],
             [
-                ProfileRevisionRetirement::isRetired(ProfileKey::fromString('agent'), $current),
-                ProfileRevisionRetirement::isRetired(ProfileKey::fromString('agent'), $current - 1),
+                ProfileRevisionRetirementResolver::isRetired(ProfileKey::fromString('agent'), $current)->resolve(),
+                ProfileRevisionRetirementResolver::isRetired(ProfileKey::fromString('agent'), $current - 1)->resolve(),
             ],
         );
     }

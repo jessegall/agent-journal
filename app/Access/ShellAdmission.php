@@ -29,6 +29,7 @@ use App\Processes\OutputDiskCapacity;
 use App\Processes\RunnerCapability;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\SelectedProject;
+use App\Resolvers\Shell\ShellCommandClassificationResolver;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Shell\ActiveRules;
@@ -41,7 +42,6 @@ use App\Shell\Enums\OutputRequirement;
 use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Exceptions\ShellRuleConflict;
 use App\Shell\Models\RuleRevision;
-use App\Shell\Models\ShellCommandClassification;
 use App\States\Data\FactAddress;
 use App\States\StackAccess;
 use App\States\StackTransaction;
@@ -364,7 +364,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         $unknown = array_filter($classification->segments, $this->isUnknownProgram(...));
         $programs = array_values(array_unique(array_map($this->programOf(...), $unknown)));
 
-        return array_values(array_diff($programs, ShellCommandClassification::resolveClassifiedAmong($programs)));
+        return array_values(array_diff($programs, ShellCommandClassificationResolver::classifiedAmong($programs)->resolve()));
     }
 
     private function isUnknownProgram(SegmentClassification $segment): bool

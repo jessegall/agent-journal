@@ -8,14 +8,13 @@ use App\Actors\Contracts\CurrentActor;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Sharing\SharePreviewPageRequest;
 use App\Records\Contracts\RecordRepository;
+use App\Resolvers\Sharing\ShareMemberResolver;
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Data\RootShareData;
 use App\Sharing\Data\SavedSharePreviewData;
 use App\Sharing\Data\ShareCandidateData;
 use App\Sharing\Data\SharePreviewData;
 use App\Sharing\Models\Share;
-use App\Sharing\Models\ShareMember;
-use App\Sharing\Models\SharePreview;
 use App\Sharing\Support\Share\ShareBudget;
 use App\Sharing\Support\Share\ShareLinkedCandidate;
 use App\Sharing\Support\Share\ShareScopeFinder;
@@ -45,8 +44,8 @@ final class SharePreviewResolver extends PageDataResolver
         $root = $this->records->identify(RecordReference::parse($this->request->rootReference()));
         $candidates = $this->scope->discover($root, ShareBudget::forPreview($this->meter));
         $live = ShareResolver::liveFor($root)->optional()->resolve();
-        $approved = $live->map(fn (Share $share) => ShareMember::resolveApprovedLinkIdsOf($share))->getOrElse([]);
-        $saved = SharePreview::findOpenFor($this->actors->actor()->actorId(), $root);
+        $approved = $live->map(fn (Share $share) => ShareMemberResolver::approvedLinkIdsOf($share)->resolve())->getOrElse([]);
+        $saved = \App\Resolvers\Sharing\SharePreviewResolver::openFor($this->actors->actor()->actorId(), $root)->resolve();
 
         $candidateData = array_map(
             fn (ShareLinkedCandidate $candidate) => ShareCandidateData::fromCandidate($candidate, $approved),
@@ -59,7 +58,7 @@ final class SharePreviewResolver extends PageDataResolver
             'candidates' => $candidateData,
             'savedPreview' => SavedSharePreviewData::optionalOrMissing($saved->getOrElse(null)),
             'liveShare' => RootShareData::optionalOrMissing($live->getOrElse(null)),
-            'openProposals' => Share::findOpenProposalsFor($root),
+            'openProposals' => ShareResolver::openProposalsFor($root)->resolve(),
         ]);
     }
 }

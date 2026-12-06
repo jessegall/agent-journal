@@ -21,7 +21,6 @@ use App\Drivers\DriverService;
 use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Resolvers\Sessions\SessionTurnResolver;
-use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionDriverLock;
 use Illuminate\Contracts\Bus\Dispatcher;
 
@@ -66,7 +65,7 @@ final readonly class TurnStartService
      */
     public function queueUnwatched(): void
     {
-        foreach (SessionTurn::resolveUnwatchedIds() as $turnId) {
+        foreach (SessionTurnResolver::unwatchedIds()->resolve() as $turnId) {
             $this->jobs->dispatch(new WatchTurn($turnId));
         }
     }
@@ -103,7 +102,7 @@ final readonly class TurnStartService
                 new ReserveContainerStartCommand($turnId),
             );
 
-            $turn = SessionTurn::findById($turnId);
+            $turn = SessionTurnResolver::byId($turnId)->resolve();
             $session = AgentSession::findById($turn->session_id);
             $containerId = $this->drivers->get($session->driver_key)->start($session, $turn);
         } catch (ProfileRefused|ProjectFolderRefused|StartRefused|TerminalStartRefused $refusal) {

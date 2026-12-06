@@ -10,6 +10,7 @@ use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Agents\AgentsRequest;
 use App\Http\View\Agents\AgentListItemData;
+use App\Resolvers\Agents\AgentResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -30,7 +31,7 @@ final class AgentSubagentItemsResolver extends PageDataResolver
      */
     protected function resolveValue(): array
     {
-        $subagents = Agent::findSubagentsOf($this->request->targetId());
+        $subagents = AgentResolver::subagentsOf($this->request->targetId())->resolve();
 
         return array_map(fn (Agent $agent) => AgentListItemData::fromAgent($agent, $this->drivers), $subagents);
     }

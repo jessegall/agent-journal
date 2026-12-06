@@ -280,30 +280,6 @@ final class Message extends JournalModel implements AuthoredModel
     // ----------[ Queries ]----------
 
     /**
-     * The message of this id.
-     */
-    public static function findWithId(string $id): self
-    {
-        return self::query()->whereKey($id)->firstOrFail();
-    }
-
-    /**
-     * @param Builder<*> $inboxes
-     */
-    public static function isInInboxQuery(string $id, Builder $inboxes): bool
-    {
-        return self::query()->whereKey($id)->inInboxQuery($inboxes)->exists();
-    }
-
-    /**
-     * Whether the sender already replied to the message of this number in the inbox.
-     */
-    public static function isRepliedBy(string $inboxId, int $number, MessageParticipant $sender): bool
-    {
-        return self::query()->inInbox($inboxId)->withNumber($number)->repliedToBy($sender)->exists();
-    }
-
-    /**
      * These messages by their ids alone, each row locked for update in ascending id order.
      *
      * @param  Collection<int, self>  $messages
@@ -312,49 +288,6 @@ final class Message extends JournalModel implements AuthoredModel
     public static function findLockedInIdOrder(Collection $messages): Collection
     {
         return self::locked()->whereKey($messages->modelKeys())->inIdOrder()->get(['id']);
-    }
-
-    /**
-     * The reader's unread messages in each of the inboxes, counted in one query; an inbox with none is left out.
-     *
-     * @param  list<string>  $inboxIds
-     * @return array<string, int>
-     */
-    public static function resolveUnreadCountsIn(array $inboxIds, MessageParticipant $reader): array
-    {
-        return self::query()->inInboxes($inboxIds)->unreadBy($reader)
-            ->countUnreadPerInbox()
-            ->limit(count($inboxIds))
-            ->pluck('unread_count', 'inbox_id')
-            ->map(fn (mixed $count) => intval($count))
-            ->all();
-    }
-
-    /**
-     * @return list<string>
-     */
-    public static function resolveUnreadInboxIds(MessageParticipant $reader, string|null $after, int $limit): array
-    {
-        $inboxes = self::query()->unreadBy($reader)->unreadInboxPage($after)->limit($limit)
-            ->pluck('inbox_id')->all();
-
-        return array_values($inboxes);
-    }
-
-    /**
-     * @return list<self>
-     */
-    public static function findGrantedReplyPage(
-        MessageParticipant $reader,
-        ReplyRecoveryCursor|null $after,
-        int $limit,
-    ): array {
-        return array_values(self::query()->grantedUnansweredBy($reader)->replyPage($after)->limit($limit)->get()->all());
-    }
-
-    public static function countUnreadIn(string $inboxId, MessageParticipant $reader): int
-    {
-        return self::query()->inInbox($inboxId)->unreadBy($reader)->count();
     }
 
     /**

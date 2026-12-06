@@ -9,6 +9,7 @@ use App\Agents\Models\AgentSession;
 use App\Drivers\DriverService;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Agents\AgentsRequest;
+use App\Resolvers\Agents\AgentSessionResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -29,7 +30,7 @@ final class AgentSessionItemsResolver extends PageDataResolver
      */
     protected function resolveValue(): array
     {
-        $sessions = AgentSession::findHistoryOf($this->request->targetId());
+        $sessions = AgentSessionResolver::historyOf($this->request->targetId())->resolve();
 
         return array_map($this->itemOf(...), $sessions);
     }

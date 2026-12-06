@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Questions\Resolvers\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Domain\Questions\Models\Question;
+use Domain\Questions\Resolvers\QuestionResolver;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of QuestionResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type QuestionRecordResult QuestionResolver<Question>&RecordResolver<Question>
+ * @phpstan-type QuestionOptionResult QuestionResolver<Option<Question>>&OptionResolver<Question>
+ * @phpstan-type QuestionCollectionResult QuestionResolver<Collection<int, Question>>&CollectionResolver<Question>
+ * @phpstan-type QuestionPaginatorResult QuestionResolver<LengthAwarePaginator<int, Question>>&PaginatorResolver<Question>
+ */
+trait QuestionResolverMakers
+{
+    /**
+     * @use ResolvesRecords<Question, QuestionRecordResult, QuestionOptionResult, QuestionCollectionResult, QuestionPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return QuestionResolver<Question> & RecordResolver<Question>
+     */
+    public static function oneById(string $id): QuestionResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return QuestionResolver<Option<Question>> & OptionResolver<Question>
+     */
+    public static function optionalById(string $id): QuestionResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return QuestionResolver<Collection<int, Question>> & CollectionResolver<Question>
+     */
+    public static function manyById(string ...$ids): QuestionResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return QuestionResolver<LengthAwarePaginator<int, Question>> & PaginatorResolver<Question>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): QuestionResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Question>): mixed) | RecordScope<Question>  $scope
+     * @return QuestionResolver<Question> & RecordResolver<Question>
+     */
+    public static function oneInScope(callable|RecordScope $scope): QuestionResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Question>): mixed) | RecordScope<Question>  $scope
+     * @return QuestionResolver<Option<Question>> & OptionResolver<Question>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): QuestionResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Question>): mixed) | RecordScope<Question>  $scope
+     * @return QuestionResolver<Collection<int, Question>> & CollectionResolver<Question>
+     */
+    public static function manyInScope(callable|RecordScope $scope): QuestionResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Question>): mixed) | RecordScope<Question>  $scope
+     * @return QuestionResolver<LengthAwarePaginator<int, Question>> & PaginatorResolver<Question>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): QuestionResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the Question records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<Question>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<Question>
+     */
+    public static function modelClass(): string
+    {
+        return Question::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(Question::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(Question::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Question>): Question  $read
+     * @return QuestionResolver<Question>&RecordResolver<Question>
+     */
+    protected static function makeRecord(Closure $read): QuestionResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends QuestionResolver<Question>
+             *
+             * @implements RecordResolver<Question>
+             */
+            class($read) extends QuestionResolver implements RecordResolver
+            {
+                final public function resolve(): Question
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Question>): Option<Question>  $read
+     * @return QuestionResolver<Option<Question>>&OptionResolver<Question>
+     */
+    protected static function makeOption(Closure $read): QuestionResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends QuestionResolver<Option<Question>>
+             *
+             * @implements OptionResolver<Question>
+             */
+            class($read) extends QuestionResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Question>): Collection<int, Question>  $read
+     * @return QuestionResolver<Collection<int, Question>>&CollectionResolver<Question>
+     */
+    protected static function makeCollection(Closure $read): QuestionResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends QuestionResolver<Collection<int, Question>>
+             *
+             * @implements CollectionResolver<Question>
+             */
+            class($read) extends QuestionResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Question>): LengthAwarePaginator<int, Question>  $read
+     * @return QuestionResolver<LengthAwarePaginator<int, Question>>&PaginatorResolver<Question>
+     */
+    protected static function makePaginator(Closure $read): QuestionResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends QuestionResolver<LengthAwarePaginator<int, Question>>
+             *
+             * @implements PaginatorResolver<Question>
+             */
+            class($read) extends QuestionResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(Question::query());
+    }
+}

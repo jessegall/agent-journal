@@ -208,64 +208,6 @@ class User extends Authenticatable implements
         return 'user';
     }
 
-    /**
-     * The id of the user with this email address, the journal's owner; none when no such user exists yet.
-     */
-    public static function resolveOwnerIdFor(string $email): string|null
-    {
-        $id = self::query()->withEmail($email)->value('id');
-
-        if (is_string($id)) {
-            return $id;
-        }
-
-        return null;
-    }
-
-    /**
-     * Every user's name and email: the personal values a recording made on this journal must never hold.
-     *
-     * @return list<string>
-     */
-    public static function resolvePersonalValues(): array
-    {
-        $users = self::query()->get(['name', 'email']);
-
-        $values = $users->map(fn (self $user) => [
-            $user->name,
-            $user->email,
-        ]);
-
-        return array_merge(...$values->all());
-    }
-
-    /**
-     * The ids of the users not disabled, by name, at most this many.
-     *
-     * @return list<string>
-     */
-    public static function resolveEnabledIds(int $limit): array
-    {
-        $userIds = self::query()
-            ->enabled()
-            ->byName()
-            ->limit($limit)
-            ->pluck('id')
-            ->all();
-
-        $ids = array_map(strval(...), $userIds);
-
-        return array_values($ids);
-    }
-
-    /**
-     * Whether a user of the id exists and is not disabled.
-     */
-    public static function isEnabledUser(string $id): bool
-    {
-        return self::query()->whereKey($id)->enabled()->exists();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

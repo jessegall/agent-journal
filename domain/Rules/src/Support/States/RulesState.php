@@ -16,6 +16,7 @@ use App\States\Decisions\ContextLine;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\SessionStart;
 use Domain\Rules\Models\Rule;
+use Domain\Rules\Resolvers\RuleResolver;
 use Generator;
 
 /**
@@ -62,7 +63,7 @@ final class RulesState extends AgentState implements BaseState, SubjectState, Un
      */
     private function ruleLines(): Generator
     {
-        foreach (Rule::findActiveOldestFirst() as $rule) {
+        foreach (RuleResolver::activeOldestFirst()->resolve() as $rule) {
             yield new ContextLine(AgentText::of('rules.reminder', ['number' => $rule->number, 'text' => $rule->text]));
         }
     }

@@ -19,7 +19,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use PhpOption\Option;
 use Spatie\LaravelData\DataCollection;
 
 /**
@@ -214,20 +213,6 @@ final class SharePreview extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The owner's newest preview of the root that is neither used nor expired, if there is one.
-     *
-     * @return Option<self>
-     */
-    public static function findOpenFor(string $ownerUserId, RecordIdentity $root): Option
-    {
-        $sharePreview = self::query()->ownedBy($ownerUserId)->ofRoot($root)->stillOpen()->newestFirst()->first();
-
-        return Option::fromValue(
-            $sharePreview,
-        );
-    }
 
     // ----------[ Scopes ]----------
 

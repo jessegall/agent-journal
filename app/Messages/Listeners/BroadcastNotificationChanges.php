@@ -7,7 +7,7 @@ namespace App\Messages\Listeners;
 use App\Bus\Contracts\Events\Listener;
 use App\Http\Events\NotificationsInvalidated;
 use App\Messages\Events\NotificationsChanged;
-use App\Notifications\Models\NotificationScope;
+use App\Resolvers\Notifications\NotificationScopeResolver;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
@@ -21,7 +21,7 @@ final readonly class BroadcastNotificationChanges implements Listener
 
     public function handle(NotificationsChanged $fact): void
     {
-        NotificationScope::resolveUserOf($fact->scopeId)->forAll(
+        NotificationScopeResolver::userOf($fact->scopeId)->resolve()->forAll(
             fn (string $userId) => $this->events->dispatch(new NotificationsInvalidated([$userId])),
         );
     }

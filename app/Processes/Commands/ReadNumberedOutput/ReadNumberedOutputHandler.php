@@ -12,11 +12,13 @@ use App\Processes\Data\NumberedOutputRead;
 use App\Processes\Data\OutputTail;
 use App\Processes\Exceptions\OutputNumberUnknown;
 use App\Processes\Models\ProcessRun;
-use App\Processes\Models\RunOutcome;
 use App\Processes\Models\SegmentRun;
 use App\Processes\OutputSummaries;
 use App\Processes\ProcessOutputAccess;
+use App\Resolvers\Processes\RunOutcomeResolver;
+use App\Resolvers\Processes\SegmentRunResolver;
 use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
+use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -27,7 +29,14 @@ use Illuminate\Database\Eloquent\Collection;
 #[AtomicChildren('The evidence describes the output the read returned.')]
 final readonly class ReadNumberedOutputHandler implements CommandHandler
 {
-    public function __construct(private ProcessOutputAccess $outputs, private OutputSummaries $summaries) {}
+    public function __construct(
+        private ProcessOutputAccess $outputs,
+        private OutputSummaries $summaries,
+        #[Resolver]
+        private SegmentRunResolver $segmentRunResolver,
+        #[Resolver]
+        private RunOutcomeResolver $runOutcomeResolver,
+    ) {}
 
     /**
      * @return Generator<int, ReadOutputTailCommand|RecordEvidenceReadsCommand, OutputTail|int, NumberedOutputRead>
@@ -40,8 +49,8 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
         $tail = OutputTail::ofNoSegment($command->stream);
 
         // A run that ran no segment has no newest node: its read is the explicit empty one, still told to its agent.
-        if (SegmentRun::hasAnyOf($run->id)) {
-            $newestNode = SegmentRun::resolveNewestNodeOf($run->id);
+        if ($this->segmentRunResolver->hasAnyOf($run->id)->resolve()) {
+            $newestNode = $this->segmentRunResolver->newestNodeOf($run->id)->resolve();
             $tail = yield new ReadOutputTailCommand($run->id, $newestNode, $command->stream, $command->lines);
         }
 
@@ -58,7 +67,7 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
     private function evidenceReadOf(ProcessRun $run, Collection $segments): RecordEvidenceReadsCommand
     {
         $envelopes = array_values($segments->map($this->messageOf(...))->all());
-        $shown = RunOutcome::resolveVersionOf($run->id);
+        $shown = $this->runOutcomeResolver->versionOf($run->id)->resolve();
 
         return new RecordEvidenceReadsCommand($run->id, $envelopes, $shown);
     }

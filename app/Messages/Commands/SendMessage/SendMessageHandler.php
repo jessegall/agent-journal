@@ -6,7 +6,6 @@ namespace App\Messages\Commands\SendMessage;
 
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Inboxes\Models\Inbox;
@@ -18,6 +17,8 @@ use App\Messages\Message\MessageParticipants;
 use App\Messages\Models\Message;
 use App\Projects\Contracts\ProjectJoinValidator as ProjectJoinValidatorContract;
 use App\Projects\Exceptions\CrossProjectEdge;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
@@ -33,6 +34,10 @@ final readonly class SendMessageHandler implements CommandHandler
         private ProjectJoinValidatorContract $edges,
         #[Resolver(lock: true)]
         private InboxResolver $inboxResolver,
+        #[Resolver]
+        private InboxMemberResolver $inboxMemberResolver,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
     ) {}
 
     /**
@@ -109,9 +114,9 @@ final readonly class SendMessageHandler implements CommandHandler
     /** @return Generator<int, AfterCommit, null, void> */
     private function attentionRequests(Inbox $inbox, ActorReference $sender, string $messageId): Generator
     {
-        $recipients = InboxMember::resolveAttachedTo([$inbox->id], Agent::class);
+        $recipients = $this->inboxMemberResolver->attachedTo([$inbox->id], Agent::class)->resolve();
         $agentIds = array_column($recipients, 'id');
-        $running = AgentSession::resolveRunningAgentIds($agentIds);
+        $running = $this->agentSessionResolver->runningAgentIds($agentIds)->resolve();
 
         foreach ($recipients as $agent) {
             if (! $sender->isSameAs($agent) && ! in_array($agent->id, $running, true)) {

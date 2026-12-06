@@ -6,7 +6,6 @@ namespace App\Http\Pages\Projects\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
 use App\Projects\Data\ProjectExportAttemptData;
-use App\Projects\Models\ProjectExportAttempt;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -19,7 +18,7 @@ final class ProjectExportAttemptResolver extends PageDataResolver
 {
     protected function resolveValue(): ProjectExportAttemptData|null
     {
-        $attempt = ProjectExportAttempt::findLiveOfActor();
+        $attempt = \App\Resolvers\Projects\ProjectExportAttemptResolver::liveOfActor()->resolve();
 
         if ($attempt === null) {
             return null;

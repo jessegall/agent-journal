@@ -8,10 +8,10 @@ use App\Http\Contracts\ScrollPages;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Sharing\ShareListRequest;
 use App\Http\View\Sharing\ShareList;
+use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Data\ShareListItemData;
 use App\Sharing\Models\Share;
-use App\Sharing\Models\ShareGatewayConfiguration;
 use Illuminate\Container\Attributes\Scoped;
 use Inertia\ScrollMetadata;
 
@@ -37,7 +37,7 @@ final class SharesResolver extends PageDataResolver implements ScrollPages
 
         $ids = $this->gatewayIds($items);
 
-        $gatewayKeys = ShareGatewayConfiguration::resolveGatewayKeysOf($ids);
+        $gatewayKeys = ShareGatewayConfigurationResolver::gatewayKeysOf($ids)->resolve();
 
         $last = $this->last($items);
 

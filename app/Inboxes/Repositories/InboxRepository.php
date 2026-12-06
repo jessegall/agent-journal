@@ -12,6 +12,7 @@ use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Enums\InboxPermission;
 use App\Messages\Exceptions\InboxUnavailable;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 
 /**
@@ -41,7 +42,7 @@ final readonly class InboxRepository implements InboxRepositoryContract
     {
         $this->assertAttached($inboxId);
 
-        return InboxMember::resolveActiveActorsOf($inboxId);
+        return InboxMemberResolver::activeActorsOf($inboxId)->resolve();
     }
 
     public function assertCanEdit(string $inboxId): void

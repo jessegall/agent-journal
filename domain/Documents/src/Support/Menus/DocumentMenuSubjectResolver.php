@@ -8,6 +8,7 @@ use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
 use App\Support\Resolver\AbstractResolver;
 use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Models\Document;
+use Domain\Documents\Resolvers\DocumentResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -25,6 +26,6 @@ final class DocumentMenuSubjectResolver extends AbstractResolver
      */
     protected function resolveValue(): DocumentMenuSubject
     {
-        return new DocumentMenuSubject(Document::resolveNumberOf($this->target->id));
+        return new DocumentMenuSubject(DocumentResolver::numberOf($this->target->id)->resolve());
     }
 }

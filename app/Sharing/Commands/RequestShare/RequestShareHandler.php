@@ -6,6 +6,7 @@ namespace App\Sharing\Commands\RequestShare;
 
 use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\RecordRepository;
+use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Exceptions\ShareQuotaReached;
@@ -16,6 +17,7 @@ use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Sharing\Support\ShareProposal;
 use App\Sharing\Support\ShareProposalStatus;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 
 /**
@@ -27,6 +29,8 @@ final readonly class RequestShareHandler extends SharingCommandHandler
     public function __construct(
         private RecordRepository $records,
         private ShareRecordRegistry $shareable,
+        #[Resolver]
+        private ShareResolver $shareResolver,
     ) {}
 
     public function handle(RequestShareCommand $command): ShareProposalStatus
@@ -56,7 +60,7 @@ final readonly class RequestShareHandler extends SharingCommandHandler
     {
         ShareInstallation::create();
 
-        if (Share::resolveProposedCount() >= Share::PROPOSED_LIMIT) {
+        if ($this->shareResolver->proposedCount()->resolve() >= Share::PROPOSED_LIMIT) {
             throw ShareQuotaReached::forProposals(Share::PROPOSED_LIMIT);
         }
     }

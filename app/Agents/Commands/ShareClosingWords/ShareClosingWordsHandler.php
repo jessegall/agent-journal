@@ -11,6 +11,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
 use App\Profiles\Jobs\StopIdleScriptEditor;
+use App\Resolvers\Messages\MessageResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
@@ -25,6 +26,8 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
         private Dispatcher $jobs,
         #[Resolver(lock: true)]
         private ScriptEditorBindingResolver $scriptEditorBindingResolver,
+        #[Resolver]
+        private MessageResolver $messageResolver,
     ) {}
 
     /**
@@ -62,7 +65,7 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
             return;
         }
 
-        if (Message::isRepliedBy($reply->inboxId, $reply->messageNumber, $agent)) {
+        if ($this->messageResolver->isRepliedBy($reply->inboxId, $reply->messageNumber, $agent)->resolve()) {
             return;
         }
 

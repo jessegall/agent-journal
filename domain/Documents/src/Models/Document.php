@@ -324,16 +324,6 @@ final class Document extends JournalModel implements
         return $query->whereKey($number)->firstOr(DocumentMissing::throwing()->identified($number));
     }
 
-    /**
-     * The number of the document with this id, such as a search hit or a chat card names it by.
-     *
-     * @throws DocumentMissing
-     */
-    public static function resolveNumberOf(string $id): int
-    {
-        return self::query()->whereKey($id)->firstOr(DocumentMissing::throwing()->identified($id))->number;
-    }
-
     // ----------[ Scopes ]----------
 
     /**

@@ -11,6 +11,7 @@ use Domain\Plans\Data\PlanPhasePageTargetData;
 use Domain\Plans\Http\Requests\PhaseRequest;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseCheck;
+use Domain\Plans\Resolvers\PhaseResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
 
@@ -31,7 +32,7 @@ final class PlanPhasePageTargetResolver extends PageDataResolver
     {
         $phase = $this->request->phase();
         $progress = $phase->progress;
-        $currentNumber = Phase::resolveCurrentNumbersOf([$phase->plan_id])[$phase->plan_id] ?? null;
+        $currentNumber = PhaseResolver::currentNumbersOf([$phase->plan_id])->resolve()[$phase->plan_id] ?? null;
 
         return PlanPhasePageTargetData::from([
             'planNumber' => (string) $phase->plan->number,

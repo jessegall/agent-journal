@@ -86,14 +86,6 @@ final class GithubHandover extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * Whether a live handover waits on the code of this digest, so its script may be served.
-     */
-    public static function isWaitingFor(string $codeDigest): bool
-    {
-        return self::query()->acrossActors()->waitingOn($codeDigest)->exists();
-    }
-
-    /**
      * @param  Builder<self>  $query
      */
     #[Scope]

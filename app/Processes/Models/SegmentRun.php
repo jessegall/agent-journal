@@ -402,24 +402,6 @@ final class SegmentRun extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * Whether the run ran any segment at all.
-     */
-    public static function hasAnyOf(string $runId): bool
-    {
-        return self::query()->ofProcessRun($runId)->exists();
-    }
-
-    /**
-     * The syntax node of the segment of the run that started last, the command a reader means when it names none.
-     *
-     * @throws ModelNotFoundException
-     */
-    public static function resolveNewestNodeOf(string $runId): int
-    {
-        return self::query()->ofProcessRun($runId)->startedLastFirst()->firstOrFail()->syntax_node;
-    }
-
-    /**
      * The latest attempt of the segment at a syntax node of the run.
      *
      * @throws ModelNotFoundException

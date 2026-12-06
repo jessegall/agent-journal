@@ -21,6 +21,7 @@ use App\Drivers\Contracts\ContainerSignIn;
 use App\Drivers\Contracts\PastedSignIn;
 use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
+use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\Depth;
@@ -119,7 +120,7 @@ final readonly class AccountSignInService
 
     public function prepareContainer(string $attemptId): string|null
     {
-        $attempt = SignInAttempt::findById($attemptId);
+        $attempt = SignInAttemptResolver::byId($attemptId)->resolve();
 
         if (! $attempt->isLive() || $attempt->container_id !== null || $attempt->hasExpired(CarbonImmutable::now())) {
             return null;
@@ -136,7 +137,7 @@ final readonly class AccountSignInService
 
     public function queuePending(): void
     {
-        foreach (SignInAttempt::resolveWatchIds() as $attemptId) {
+        foreach (SignInAttemptResolver::watchIds()->resolve() as $attemptId) {
             $this->jobs->dispatch(new WatchSignIn($attemptId));
         }
 
@@ -152,7 +153,7 @@ final readonly class AccountSignInService
 
     private function cleanTerminalAttempt(string $attemptId): void
     {
-        $attempt = SignInAttempt::findById($attemptId);
+        $attempt = SignInAttemptResolver::byId($attemptId)->resolve();
 
         if ($attempt->isLive()) {
             return;
@@ -175,7 +176,7 @@ final readonly class AccountSignInService
     {
         $accountId = $attempt->result_account_id;
 
-        return $accountId !== null && (Account::isKept($accountId)
+        return $accountId !== null && (AccountResolver::isKept($accountId)->resolve()
             || AgentSession::query()->ofAccounts([$accountId])->running()->exists());
     }
 
@@ -395,8 +396,8 @@ final readonly class AccountSignInService
     /** @return list<string> */
     private function cleanupAttemptIds(): array
     {
-        $ready = SignInAttempt::resolveCleanupIds();
-        $orphaned = SignInAttempt::resolveOrphanedGenerationIds();
+        $ready = SignInAttemptResolver::cleanupIds()->resolve();
+        $orphaned = SignInAttemptResolver::orphanedGenerationIds()->resolve();
 
         return [
             ...$ready,

@@ -249,27 +249,6 @@ final class ProjectExportAttempt extends JournalModel
     }
 
     /**
-     * Whether a live request waits on the code of this digest, so its folder script may be served.
-     */
-    public static function isWaitingFor(string $codeDigest): bool
-    {
-        $attempt = self::query()->acrossActors()
-            ->waitingOn($codeDigest)
-            ->first();
-
-        return $attempt !== null && $attempt->isLive();
-    }
-
-    public static function resolveFolderReportStatus(string $codeDigest): FolderReportStatus
-    {
-        $attempt = self::query()->acrossActors()
-            ->reportedWith(self::reportStatusDigest($codeDigest))
-            ->first();
-
-        return $attempt?->reportStatus() ?? FolderReportStatus::Unavailable;
-    }
-
-    /**
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -278,7 +257,7 @@ final class ProjectExportAttempt extends JournalModel
         $query->where('report_status_digest', $digest);
     }
 
-    private function reportStatus(): FolderReportStatus
+    public function reportStatus(): FolderReportStatus
     {
         return match ($this->status) {
             ProjectExportAttemptStatus::Waiting => FolderReportStatus::Unavailable,
@@ -290,22 +269,8 @@ final class ProjectExportAttempt extends JournalModel
         };
     }
 
-    private static function reportStatusDigest(string $codeDigest): string
+    public static function reportStatusDigest(string $codeDigest): string
     {
         return hash('sha256', 'folder-report-status:'.$codeDigest);
-    }
-
-    /**
-     * The acting owner's newest request that still waits, which the Projects page shows.
-     */
-    public static function findLiveOfActor(): self|null
-    {
-        $newest = self::query()->newestFirst()->first();
-
-        if ($newest !== null && $newest->isLive()) {
-            return $newest;
-        }
-
-        return null;
     }
 }

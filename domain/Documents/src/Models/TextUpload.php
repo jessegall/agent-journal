@@ -7,7 +7,6 @@ namespace Domain\Documents\Models;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
-use App\Sessions\Contracts\SessionProvenance;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
@@ -272,22 +271,6 @@ final class TextUpload extends JournalModel implements ProjectOwned
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The sealed upload as the given session reads it: its own uploads only.
-     *
-     * @throws UploadExpired
-     */
-    public static function findSealedFor(SessionProvenance $sessions, string $sessionId, string $id): self
-    {
-        $uploads = self::query()->withoutGlobalScope(self::SESSION_SCOPE);
-
-        return $sessions
-            ->fromSession($uploads, $sessionId)
-            ->unexpired()
-            ->alreadySealed()
-            ->findOr($id, UploadExpired::throwing()->forUpload());
-    }
 
     // ----------[ Scopes ]----------
 

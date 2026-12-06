@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sessions\Models;
 
-use App\Actors\ActorReference;
-use App\Agents\Models\Agent;
-use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
 use App\Scripts\Dtos\StopCheckReference;
 use App\Sessions\Dtos\StartPolicy;
@@ -191,17 +188,6 @@ final class StopCheck extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The agent whose session made the attempt, as the actor that asks for help when its stop is held.
-     */
-    public static function resolveAgentOf(StopCheckReference $attempt): ActorReference
-    {
-        $sessionId = self::query()->withoutGlobalScope(AgentSessionScope::class)->findOrFail($attempt->attemptId)
-            ->session_id;
-
-        return ActorReference::ofClass(Agent::class, AgentSession::findById($sessionId)->agent_id);
-    }
 
     // ----------[ Scopes ]----------
 

@@ -11,6 +11,7 @@ use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Inboxes\Models\InboxMemberSet;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxMemberSetResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Time\Contracts\ServerClock;
@@ -65,7 +66,7 @@ final readonly class InboxMembershipService
 
         $change();
 
-        $actors = InboxMember::resolveActiveActorsOf($inbox->id);
+        $actors = InboxMemberResolver::activeActorsOf($inbox->id)->resolve();
 
         if ($actors === []) {
             return;
@@ -73,7 +74,7 @@ final readonly class InboxMembershipService
 
         $key = InboxMembers::of($actors)->key();
 
-        if (! InboxMemberSet::isHeld($key)) {
+        if (! InboxMemberSetResolver::isHeld($key)->resolve()) {
             InboxMemberSet::create($key, $inbox);
         }
     }

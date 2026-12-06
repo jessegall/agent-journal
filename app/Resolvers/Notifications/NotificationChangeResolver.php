@@ -14,6 +14,7 @@ use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -49,5 +50,26 @@ class NotificationChangeResolver extends ModelResolver implements ResolvesRecord
             ->versionedBetween($afterVersion, $throughVersion)
             ->inVersionOrder()
             ->limit($limit));
+    }
+
+    /**
+     * The oldest version the scope still keeps a change of, when it keeps any.
+     *
+     * @return NotificationChangeResolver<Option<int>>
+     */
+    public static function oldestVersionOf(string $scopeId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readOldestVersionOf($query, $scopeId));
+    }
+
+    /**
+     * @param  JournalBuilder<NotificationChange>  $query
+     * @return Option<int>
+     */
+    private static function readOldestVersionOf(JournalBuilder $query, string $scopeId): Option
+    {
+        $version = $query->ofScope($scopeId)->min('version');
+
+        return Option::fromValue($version === null ? null : (int) $version);
     }
 }

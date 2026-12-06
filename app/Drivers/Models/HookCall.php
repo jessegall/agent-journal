@@ -87,20 +87,6 @@ final class HookCall extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * When the session's driver last called a hook, none before its first.
-     */
-    public static function resolveLastAtOf(string $sessionId): CarbonImmutable|null
-    {
-        $last = self::query()->acrossEveryAgent()->forSession($sessionId)->max('created_at');
-
-        if ($last === null) {
-            return null;
-        }
-
-        return CarbonImmutable::parse((string) $last);
-    }
-
     // ----------[ Scopes ]----------
 
     /**

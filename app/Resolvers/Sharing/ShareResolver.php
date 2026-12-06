@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sharing;
 
+use App\Actors\ActorReference;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Resolvers\Sharing\Generated\ShareResolverMakers;
 use App\Sharing\Exceptions\ShareProposalUnavailable;
@@ -17,6 +18,7 @@ use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -106,5 +108,161 @@ class ShareResolver extends ModelResolver implements ResolvesRecordsContract
     protected static function scopeGrantedBy(string $ownerUserId, string $id): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id)->grantedByOwner($ownerUserId));
+    }
+
+    /**
+     * The gateway configurations that serve at least one share still live and unexpired: what a new supervisor run
+     * opens again. Proposals and ended shares never open a tunnel.
+     *
+     * @return ShareResolver<list<string>>
+     */
+    public static function reopenableConfigurations(): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readReopenableConfigurations($query));
+    }
+
+    /**
+     * @param  JournalBuilder<Share>  $query
+     * @return list<string>
+     */
+    private static function readReopenableConfigurations(JournalBuilder $query): array
+    {
+        $configurationIds = $query
+            ->liveNow()
+            ->throughGateway()
+            ->limit(Share::LIVE_LIMIT)
+            ->pluck('share_gateway_configuration_id')
+            ->all();
+
+        $ids = array_map(strval(...), $configurationIds);
+        $unique = array_unique($ids);
+
+        return array_values($unique);
+    }
+
+    /**
+     * Whether any live, unexpired share is served by the configuration.
+     *
+     * @return ShareResolver<bool>
+     */
+    public static function hasAnyLiveOn(string $configurationId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readHasAnyLiveOn($query, $configurationId));
+    }
+
+    /**
+     * @param  JournalBuilder<Share>  $query
+     */
+    private static function readHasAnyLiveOn(JournalBuilder $query, string $configurationId): bool
+    {
+        return $query->liveNow()->servedBy($configurationId)->exists();
+    }
+
+    /**
+     * How many unexpired proposals the installation holds now; counted under the installation lock.
+     *
+     * @return ShareResolver<int>
+     */
+    public static function proposedCount(): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readProposedCount($query));
+    }
+
+    /**
+     * @param  JournalBuilder<Share>  $query
+     */
+    private static function readProposedCount(JournalBuilder $query): int
+    {
+        return $query->proposedNow()->count();
+    }
+
+    /**
+     * The actor's newest proposals, whatever became of them.
+     *
+     * @return ShareResolver<list<Share>>
+     */
+    public static function proposedBy(ActorReference $requester): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readProposedBy($query, $requester));
+    }
+
+    /**
+     * @param  JournalBuilder<Share>  $query
+     * @return list<Share>
+     */
+    private static function readProposedBy(JournalBuilder $query, ActorReference $requester): array
+    {
+        return array_values(
+            $query->requestedBy($requester)->newestFirst()->limit(Share::PROPOSED_LIMIT)->get()->all(),
+        );
+    }
+
+    /**
+     * How many live, unexpired shares the installation holds now, whatever their state column has caught up with;
+     * counted under the installation lock.
+     *
+     * @return ShareResolver<int>
+     */
+    public static function liveCount(): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLiveCount($query));
+    }
+
+    /**
+     * @param  JournalBuilder<Share>  $query
+     */
+    private static function readLiveCount(JournalBuilder $query): int
+    {
+        return $query->liveNow()->count();
+    }
+
+    /**
+     * The open proposals of the root, newest first.
+     *
+     * @return ShareResolver<list<Share>>
+     */
+    public static function openProposalsFor(RecordIdentity $root): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readOpenProposalsFor($query, $root));
+    }
+
+    /**
+     * @param  JournalBuilder<Share>  $query
+     * @return list<Share>
+     */
+    private static function readOpenProposalsFor(JournalBuilder $query, RecordIdentity $root): array
+    {
+        $shares = $query->ofRoot($root)->proposedNow()->newestFirst()->limit(Share::PROPOSED_LIMIT)->get();
+
+        return array_values($shares->all());
+    }
+
+    /**
+     * The share a token digest opens, with only its id, state, scope version and deadline: the one query the share
+     * bridge runs, as the system, before any read.
+     *
+     * @return ShareResolver<Option<Share>>
+     */
+    public static function forTokenDigest(string $digest): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readForTokenDigest($query, $digest));
+    }
+
+    /**
+     * @param  JournalBuilder<Share>  $query
+     * @return Option<Share>
+     */
+    private static function readForTokenDigest(JournalBuilder $query, string $digest): Option
+    {
+        $share = $query->acrossProjects()->openedByDigest($digest)->first([
+            'id',
+            'status',
+            'scope_version',
+            'expires_at',
+        ]);
+
+        return Option::fromValue(
+            $share,
+        );
     }
 }

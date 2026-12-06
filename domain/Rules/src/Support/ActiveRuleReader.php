@@ -6,6 +6,7 @@ namespace Domain\Rules\Support;
 
 use App\Agents\Data\AgentText;
 use Domain\Rules\Models\Rule;
+use Domain\Rules\Resolvers\RuleResolver;
 
 /**
  * The named read of the rules that hold now.
@@ -30,6 +31,6 @@ final readonly class ActiveRuleReader
      */
     public function all(): array
     {
-        return Rule::findActiveOldestFirst();
+        return RuleResolver::activeOldestFirst()->resolve();
     }
 }

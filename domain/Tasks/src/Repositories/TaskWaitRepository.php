@@ -53,7 +53,7 @@ final readonly class TaskWaitRepository implements TaskWaitResolverContract
     {
         $this->actors->actor();
 
-        return TaskWait::resolveDependentIdsAmong($ids);
+        return TaskWaitResolver::dependentIdsAmong($ids)->resolve();
     }
 
     public function readyAmong(array $ids): array
@@ -62,7 +62,7 @@ final readonly class TaskWaitRepository implements TaskWaitResolverContract
         $waits = TaskWaitResolver::waitsOfTasks($ids)->many()->resolve();
 
         $idsOfPrerequisites = self::prerequisiteIds($waits);
-        $prerequisites = Task::findForIds($idsOfPrerequisites);
+        $prerequisites = TaskResolver::forIds($idsOfPrerequisites)->resolve();
 
         $blocked = [];
 
@@ -136,7 +136,7 @@ final readonly class TaskWaitRepository implements TaskWaitResolverContract
         $dependents = array_map(strval(...), $holds->pluck('dependent_task_id')->all());
         $ids = array_values([...$prerequisites, ...$dependents]);
 
-        return Task::findForIds($ids);
+        return TaskResolver::forIds($ids)->resolve();
     }
 
     /**

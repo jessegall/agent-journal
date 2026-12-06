@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Projects;
 
+use App\Projects\Enums\FolderReportStatus;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Resolvers\Projects\Generated\ProjectExportAttemptResolverMakers;
@@ -68,5 +69,73 @@ class ProjectExportAttemptResolver extends ModelResolver implements ResolvesReco
     protected static function scopeOfActor(string $attemptId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($attemptId));
+    }
+
+    /**
+     * Whether a live request waits on the code of this digest, so its folder script may be served.
+     *
+     * @return ProjectExportAttemptResolver<bool>
+     */
+    public static function isWaitingFor(string $codeDigest): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readIsWaitingFor($query, $codeDigest));
+    }
+
+    /**
+     * @param  JournalBuilder<ProjectExportAttempt>  $query
+     */
+    private static function readIsWaitingFor(JournalBuilder $query, string $codeDigest): bool
+    {
+        $attempt = $query->acrossActors()
+            ->waitingOn($codeDigest)
+            ->first();
+
+        return $attempt !== null && $attempt->isLive();
+    }
+
+    /**
+     * How the folder report of an export with this code digest stands; unavailable when none reported it.
+     *
+     * @return ProjectExportAttemptResolver<FolderReportStatus>
+     */
+    public static function folderReportStatus(string $codeDigest): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readFolderReportStatus($query, $codeDigest));
+    }
+
+    /**
+     * @param  JournalBuilder<ProjectExportAttempt>  $query
+     */
+    private static function readFolderReportStatus(JournalBuilder $query, string $codeDigest): FolderReportStatus
+    {
+        $attempt = $query->acrossActors()
+            ->reportedWith(ProjectExportAttempt::reportStatusDigest($codeDigest))
+            ->first();
+
+        return $attempt?->reportStatus() ?? FolderReportStatus::Unavailable;
+    }
+
+    /**
+     * The acting owner's newest request that still waits, which the Projects page shows.
+     *
+     * @return ProjectExportAttemptResolver<ProjectExportAttempt|null>
+     */
+    public static function liveOfActor(): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLiveOfActor($query));
+    }
+
+    /**
+     * @param  JournalBuilder<ProjectExportAttempt>  $query
+     */
+    private static function readLiveOfActor(JournalBuilder $query): ProjectExportAttempt|null
+    {
+        $newest = $query->newestFirst()->first();
+
+        if ($newest !== null && $newest->isLive()) {
+            return $newest;
+        }
+
+        return null;
     }
 }

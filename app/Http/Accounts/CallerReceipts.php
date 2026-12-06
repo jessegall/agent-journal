@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Accounts;
 
 use App\Bus\Dtos\ReceiptResult;
-use App\Shell\Models\ShellReceipt;
+use App\Resolvers\Shell\ShellReceiptResolver;
 use App\Shell\ReceiptCallers;
 
 /**
@@ -21,7 +21,7 @@ final readonly class CallerReceipts
     public function resultFor(string $command, string $requestKey, string $target): array
     {
         $caller = $this->callers->forCommand($command, $this->callers->current()->actor);
-        $receipt = ShellReceipt::findReadFor($caller, $command, $requestKey);
+        $receipt = ShellReceiptResolver::readFor($caller, $command, $requestKey)->resolve();
 
         if ($receipt === null || ! $receipt->isForTarget($target)) {
             return [];

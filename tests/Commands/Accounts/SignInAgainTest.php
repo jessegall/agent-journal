@@ -6,7 +6,7 @@ namespace Tests\Commands\Accounts;
 
 use App\Accounts\Commands\SignInAgain\SignInAgainCommand;
 use App\Accounts\Enums\SignInStatus;
-use App\Accounts\Models\SignInAttempt;
+use App\Resolvers\Accounts\SignInAttemptResolver;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -31,7 +31,7 @@ final class SignInAgainTest extends TestCase
     {
         $account = $this->journal->createAccount('Work');
 
-        $attempt = SignInAttempt::findById($this->journal->asOwner(new SignInAgainCommand($account->id)));
+        $attempt = SignInAttemptResolver::byId($this->journal->asOwner(new SignInAgainCommand($account->id)))->resolve();
 
         $this->assertSame($account->id, $attempt->account_id);
         $this->assertSame($account->sign_in_method, $attempt->method);

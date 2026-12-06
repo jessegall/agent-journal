@@ -314,68 +314,6 @@ final class AgentStackRecord extends JournalModel
     }
 
     /**
-     * The active stacks of these sessions that hold a frame of the state type, live or finished: the stacks worth
-     * restoring to see whether that frame is still live.
-     *
-     * @param  list<string>  $ids
-     * @return list<self>
-     */
-    public static function findActiveOfSessionsHolding(array $ids, string $typeKey): array
-    {
-        $stacks = self::query()->withoutGlobalScope(AgentSessionScope::class)
-            ->ofSessions($ids)
-            ->inStatus(StackStatus::Active)
-            ->limit(max(count($ids), 1))
-            ->get()
-            ->filter(fn (self $record) => $record->frames->holdAnyOf([$typeKey]));
-
-        return array_values($stacks->all());
-    }
-
-    /**
-     * The targets of every active stack whose session runs and that holds a frame of one of the state types, of any
-     * agent: the stacks a fact reaches because one of their states listens for it.
-     *
-     * @param  list<string>  $typeKeys
-     * @return list<StackTarget>
-     */
-    public static function targetsHolding(array $typeKeys): array
-    {
-        $targets = [];
-
-        self::query()->runningOpen()->chunkById(100, function ($records) use ($typeKeys, &$targets): void {
-            foreach ($records as $record) {
-                if ($record->frames->holdAnyOf($typeKeys)) {
-                    $targets[] = $record->target;
-                }
-            }
-        });
-
-        return $targets;
-    }
-
-    /**
-     * The targets of every active stack whose session runs and whose bottom is not of the state type, of any agent:
-     * the stacks a change of the bottom state leaves to rebuild.
-     *
-     * @return list<StackTarget>
-     */
-    public static function targetsWithBottomOtherThan(string $typeKey): array
-    {
-        $targets = [];
-
-        self::query()->runningOpen()->chunkById(100, function ($records) use ($typeKey, &$targets): void {
-            foreach ($records as $record) {
-                if (! $record->frames->hasBottomOf($typeKey)) {
-                    $targets[] = $record->target;
-                }
-            }
-        });
-
-        return $targets;
-    }
-
-    /**
      * The engine's read of every active stack that holds a ticking frame and whose session still runs, of any agent.
      *
      * @param  Builder<self>  $query

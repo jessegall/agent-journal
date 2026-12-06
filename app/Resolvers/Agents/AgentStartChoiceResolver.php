@@ -46,4 +46,25 @@ class AgentStartChoiceResolver extends ModelResolver implements ResolvesRecordsC
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofAgent($agentId));
     }
+
+    /**
+     * The choices the agents' next starts run on, by agent id; an agent nothing was chosen for has none.
+     *
+     * @param  array<int, int|string>  $ids
+     * @return AgentStartChoiceResolver<array<string, AgentStartChoice>>
+     */
+    public static function forAgents(array $ids): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readForAgents($query, $ids));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentStartChoice>  $query
+     * @param  array<int, int|string>  $ids
+     * @return array<string, AgentStartChoice>
+     */
+    private static function readForAgents(JournalBuilder $query, array $ids): array
+    {
+        return $query->ofAgents($ids)->get()->keyBy('agent_id')->all();
+    }
 }

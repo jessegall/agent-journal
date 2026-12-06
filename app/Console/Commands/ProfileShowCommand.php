@@ -9,8 +9,8 @@ use App\Profiles\Models\ProfileRevision;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\ProfileRevisionResolver;
+use App\Resolvers\Skills\ProfileSkillResolver;
 use App\Skills\Enums\SkillAccess;
-use App\Skills\Models\ProfileSkill;
 use Illuminate\Console\Command;
 
 /**
@@ -59,10 +59,10 @@ final class ProfileShowCommand extends Command
             return ProfileRevisionResolver::currentOf($profile)->one()->resolve();
         }
 
-        return ProfileRevision::findNumbered(
+        return ProfileRevisionResolver::numbered(
             $profile,
             (int) $this->option('revision'),
-        );
+        )->resolve();
     }
 
     private function printDetails(Profile $profile, ProfileRevision $revision): void
@@ -75,7 +75,7 @@ final class ProfileShowCommand extends Command
 
     private function printSkills(Profile $profile): void
     {
-        $accesses = ProfileSkill::resolveAccessesOf($profile->id);
+        $accesses = ProfileSkillResolver::accessesOf($profile->id)->resolve();
         $this->line('Mandatory skills: '.$this->keysWith($accesses, SkillAccess::Mandatory));
         $this->line('Skills it does not get: '.$this->keysWith($accesses, SkillAccess::None));
     }

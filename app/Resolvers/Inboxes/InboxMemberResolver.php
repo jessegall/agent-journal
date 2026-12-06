@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Inboxes;
 
 use App\Actors\ActorReference;
+use App\Actors\Contracts\StoredActor;
 use App\Inboxes\Models\InboxMember;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Resolvers\Inboxes\Generated\InboxMemberResolverMakers;
@@ -57,5 +58,115 @@ class InboxMemberResolver extends ModelResolver implements ResolvesRecordsContra
     protected static function scopeActive(string $inboxId, ActorReference $actor): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->active()->ofActor($actor)->ofInbox($inboxId));
+    }
+
+    /**
+     * Which of these membership rows are still active.
+     *
+     * @param  list<string>  $ids
+     * @return InboxMemberResolver<list<string>>
+     */
+    public static function activeIdsAmong(array $ids): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readActiveIdsAmong($query, $ids));
+    }
+
+    /**
+     * @param  JournalBuilder<InboxMember>  $query
+     * @param  list<string>  $ids
+     * @return list<string>
+     */
+    private static function readActiveIdsAmong(JournalBuilder $query, array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        return array_values($query->active()->whereKey($ids)->pluck('id')->all());
+    }
+
+    /**
+     * Which of these inboxes the actor is attached to now.
+     *
+     * @param  list<string>  $ids
+     * @return InboxMemberResolver<list<string>>
+     */
+    public static function attachedInboxIdsAmong(ActorReference $actor, array $ids): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readAttachedInboxIdsAmong($query, $actor, $ids));
+    }
+
+    /**
+     * @param  JournalBuilder<InboxMember>  $query
+     * @param  list<string>  $ids
+     * @return list<string>
+     */
+    private static function readAttachedInboxIdsAmong(JournalBuilder $query, ActorReference $actor, array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        return array_values($query->active()->ofActor($actor)->ofInboxes($ids)->pluck('inbox_id')->all());
+    }
+
+    /**
+     * The actors attached to the inbox now.
+     *
+     * @return InboxMemberResolver<list<ActorReference>>
+     */
+    public static function activeActorsOf(string $inboxId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readActiveActorsOf($query, $inboxId));
+    }
+
+    /**
+     * @param  JournalBuilder<InboxMember>  $query
+     * @return list<ActorReference>
+     */
+    private static function readActiveActorsOf(JournalBuilder $query, string $inboxId): array
+    {
+        $members = $query->active()->ofInbox($inboxId)->oldestFirst()->get();
+
+        $actors = $members->map(
+            fn (InboxMember $member) => ActorReference::fromStored($member->actor_type, $member->actor_id),
+        );
+
+        return array_values($actors->all());
+    }
+
+    /**
+     * The actors of one class attached to any of the inboxes now, each once.
+     *
+     * @param  list<string>  $inboxIds
+     * @param  class-string<StoredActor>  $actorClass
+     * @return InboxMemberResolver<list<ActorReference>>
+     */
+    public static function attachedTo(array $inboxIds, string $actorClass): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readAttachedTo($query, $inboxIds, $actorClass));
+    }
+
+    /**
+     * @param  JournalBuilder<InboxMember>  $query
+     * @param  list<string>  $inboxIds
+     * @param  class-string<StoredActor>  $actorClass
+     * @return list<ActorReference>
+     */
+    private static function readAttachedTo(JournalBuilder $query, array $inboxIds, string $actorClass): array
+    {
+        $type = ActorReference::storedTypeOf($actorClass);
+
+        $actorIds = $query
+            ->active()
+            ->ofInboxes($inboxIds)
+            ->ofActorType($type)
+            ->pluck('actor_id')
+            ->unique()
+            ->all();
+
+        $identities = array_map(fn (string $actorId) => ActorReference::fromStored($type, $actorId), $actorIds);
+
+        return array_values($identities);
     }
 }

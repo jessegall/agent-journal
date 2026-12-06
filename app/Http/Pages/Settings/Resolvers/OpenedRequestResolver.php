@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings\Resolvers;
 
-use App\Http\Models\RequestLogEntry;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Log\Data\RequestLogEntryData;
 use App\Http\Requests\Log\RequestLogReading;
 use App\Http\Requests\Log\RequestMask;
 use App\Http\Requests\Settings\SettingsRequest;
+use App\Resolvers\Http\RequestLogEntryResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -35,6 +35,6 @@ final class OpenedRequestResolver extends PageDataResolver
 
         $this->reading->mark();
 
-        return RequestLogEntryData::fromRequestLogEntry(RequestLogEntry::findWithId($id), RequestMask::MASKED);
+        return RequestLogEntryData::fromRequestLogEntry(RequestLogEntryResolver::withId($id)->resolve(), RequestMask::MASKED);
     }
 }

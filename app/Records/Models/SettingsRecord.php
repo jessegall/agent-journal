@@ -82,27 +82,6 @@ final class SettingsRecord extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * Whether the settings table exists yet, which it does not while a fresh journal still migrates.
-     */
-    public static function isStorageReady(): bool
-    {
-        $model = self::query()->getModel();
-
-        return $model->getConnection()->getSchemaBuilder()->hasTable($model->getTable());
-    }
-
-    /**
-     * The records of the owners that stored an override, by owner, read at once for the whole installation.
-     *
-     * @param  list<string>  $owners
-     * @return array<string, self>
-     */
-    public static function findSharedRuntimeForOwners(array $owners): array
-    {
-        return self::query()->ofOwners($owners)->limit(count($owners))->get()->keyBy('owner')->all();
-    }
-
-    /**
      * The owner's record, locked until the transaction ends; insertIfAbsent runs first, so the record exists.
      */
     public static function findLockedForOwner(string $owner): self

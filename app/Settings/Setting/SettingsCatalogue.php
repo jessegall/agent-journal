@@ -57,7 +57,7 @@ final readonly class SettingsCatalogue implements SettingsCatalogueContract
     {
         $this->gate->assertAllowed();
         $owners = array_keys($this->registry->definitions());
-        $records = SettingsRecord::findSharedRuntimeForOwners($owners);
+        $records = SettingsRecordResolver::sharedRuntimeForOwners($owners)->resolve();
 
         return array_map(
             fn (string $owner) => $this->catalogueOf($owner, Option::fromArraysValue($records, $owner)),

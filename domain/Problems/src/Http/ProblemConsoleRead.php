@@ -25,6 +25,7 @@ use Domain\Problems\Enums\ProblemStatus;
 use Domain\Problems\Exceptions\ProblemRefused;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Models\ProblemChange;
+use Domain\Problems\Resolvers\ProblemChangeResolver;
 use Domain\Problems\Support\ProblemAccess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -55,7 +56,7 @@ final readonly class ProblemConsoleRead
             'cleared' => Problem::query()->closedAs(ProblemStatus::Cleared)->count(),
             'fixed' => Problem::query()->closedAs(ProblemStatus::Fixed)->count(),
             'ignored' => Problem::query()->active()->hiddenFrom($owner)->count(),
-            'transitionSequence' => ProblemChange::resolveLatestSequence(),
+            'transitionSequence' => ProblemChangeResolver::latestSequence()->resolve(),
         ];
 
         return ProblemSummaryData::from([

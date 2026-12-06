@@ -18,7 +18,6 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
-use PhpOption\Option;
 
 /**
  * @property string $id
@@ -208,39 +207,6 @@ final class ShareGatewayOperation extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The id of the oldest operation no run holds now: never claimed, or claimed under a lease that ran out without an
-     * outcome.
-     *
-     * @return Option<string>
-     */
-    public static function resolveNextClaimable(): Option
-    {
-        $shareGatewayOperationValue = self::query()->claimable()->oldestFirst()->value('id');
-
-        return Option::fromValue($shareGatewayOperationValue)->map(strval(...));
-    }
-
-    /**
-     * Which of these configurations already have an open waiting, by configuration id.
-     *
-     * @param  list<string>  $ids
-     * @return list<string>
-     */
-    public static function resolveConfigurationsWaitingToOpen(array $ids): array
-    {
-        $configurationIds = self::query()
-            ->unfinished()
-            ->ofConfigurations($ids)
-            ->ofType(GatewayOperationType::Open)
-            ->pluck('share_gateway_configuration_id')
-            ->all();
-
-        $unique = array_unique($configurationIds);
-
-        return array_values($unique);
-    }
 
     // ----------[ Scopes ]----------
 

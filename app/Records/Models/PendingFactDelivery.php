@@ -177,23 +177,6 @@ final class PendingFactDelivery extends Model implements Identifiable, LockingMo
 
     // ----------[ Queries ]----------
 
-    /**
-     * The due deliveries, of these ids when given, oldest due first and locked, skipping those another worker holds.
-     *
-     * @param  list<string>|null  $ids
-     * @return list<self>
-     */
-    public static function findLockedDue(array|null $ids, int $limit): array
-    {
-        $query = self::query()->due(CarbonImmutable::now())->oldestDueFirst()->limit($limit)->lock('for update skip locked');
-
-        if ($ids !== null) {
-            $query->whereKey($ids);
-        }
-
-        return array_values($query->get()->all());
-    }
-
     // ----------[ Scopes ]----------
 
     /**

@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Processes\Generated;
+
+use App\Processes\Models\SegmentRun;
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Processes\SegmentRunResolver;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of SegmentRunResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type SegmentRunRecordResult SegmentRunResolver<SegmentRun>&RecordResolver<SegmentRun>
+ * @phpstan-type SegmentRunOptionResult SegmentRunResolver<Option<SegmentRun>>&OptionResolver<SegmentRun>
+ * @phpstan-type SegmentRunCollectionResult SegmentRunResolver<Collection<int, SegmentRun>>&CollectionResolver<SegmentRun>
+ * @phpstan-type SegmentRunPaginatorResult SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>>&PaginatorResolver<SegmentRun>
+ */
+trait SegmentRunResolverMakers
+{
+    /**
+     * @use ResolvesRecords<SegmentRun, SegmentRunRecordResult, SegmentRunOptionResult, SegmentRunCollectionResult, SegmentRunPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>
+     */
+    public static function oneById(string $id): SegmentRunResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>
+     */
+    public static function optionalById(string $id): SegmentRunResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>
+     */
+    public static function manyById(string ...$ids): SegmentRunResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): SegmentRunResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<SegmentRun>): mixed) | RecordScope<SegmentRun>  $scope
+     * @return SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>
+     */
+    public static function oneInScope(callable|RecordScope $scope): SegmentRunResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<SegmentRun>): mixed) | RecordScope<SegmentRun>  $scope
+     * @return SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): SegmentRunResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<SegmentRun>): mixed) | RecordScope<SegmentRun>  $scope
+     * @return SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>
+     */
+    public static function manyInScope(callable|RecordScope $scope): SegmentRunResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<SegmentRun>): mixed) | RecordScope<SegmentRun>  $scope
+     * @return SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): SegmentRunResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the SegmentRun records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<SegmentRun>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<SegmentRun>
+     */
+    public static function modelClass(): string
+    {
+        return SegmentRun::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(SegmentRun::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(SegmentRun::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<SegmentRun>): SegmentRun  $read
+     * @return SegmentRunResolver<SegmentRun>&RecordResolver<SegmentRun>
+     */
+    protected static function makeRecord(Closure $read): SegmentRunResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends SegmentRunResolver<SegmentRun>
+             *
+             * @implements RecordResolver<SegmentRun>
+             */
+            class($read) extends SegmentRunResolver implements RecordResolver
+            {
+                final public function resolve(): SegmentRun
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<SegmentRun>): Option<SegmentRun>  $read
+     * @return SegmentRunResolver<Option<SegmentRun>>&OptionResolver<SegmentRun>
+     */
+    protected static function makeOption(Closure $read): SegmentRunResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends SegmentRunResolver<Option<SegmentRun>>
+             *
+             * @implements OptionResolver<SegmentRun>
+             */
+            class($read) extends SegmentRunResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<SegmentRun>): Collection<int, SegmentRun>  $read
+     * @return SegmentRunResolver<Collection<int, SegmentRun>>&CollectionResolver<SegmentRun>
+     */
+    protected static function makeCollection(Closure $read): SegmentRunResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends SegmentRunResolver<Collection<int, SegmentRun>>
+             *
+             * @implements CollectionResolver<SegmentRun>
+             */
+            class($read) extends SegmentRunResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<SegmentRun>): LengthAwarePaginator<int, SegmentRun>  $read
+     * @return SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>>&PaginatorResolver<SegmentRun>
+     */
+    protected static function makePaginator(Closure $read): SegmentRunResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>>
+             *
+             * @implements PaginatorResolver<SegmentRun>
+             */
+            class($read) extends SegmentRunResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(SegmentRun::query());
+    }
+}

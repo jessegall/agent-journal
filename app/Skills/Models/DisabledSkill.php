@@ -82,16 +82,6 @@ final class DisabledSkill extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * The keys of every switched-off skill.
-     *
-     * @return list<string>
-     */
-    public static function resolveKeys(): array
-    {
-        return array_values(self::query()->limit(1000)->pluck('skill_key')->all());
-    }
-
     // ----------[ Scopes ]----------
 
     /**

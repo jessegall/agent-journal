@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Scripts\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Scripts\ScriptTestRunResolver;
+use App\Scripts\Models\ScriptTestRun;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of ScriptTestRunResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type ScriptTestRunRecordResult ScriptTestRunResolver<ScriptTestRun>&RecordResolver<ScriptTestRun>
+ * @phpstan-type ScriptTestRunOptionResult ScriptTestRunResolver<Option<ScriptTestRun>>&OptionResolver<ScriptTestRun>
+ * @phpstan-type ScriptTestRunCollectionResult ScriptTestRunResolver<Collection<int, ScriptTestRun>>&CollectionResolver<ScriptTestRun>
+ * @phpstan-type ScriptTestRunPaginatorResult ScriptTestRunResolver<LengthAwarePaginator<int, ScriptTestRun>>&PaginatorResolver<ScriptTestRun>
+ */
+trait ScriptTestRunResolverMakers
+{
+    /**
+     * @use ResolvesRecords<ScriptTestRun, ScriptTestRunRecordResult, ScriptTestRunOptionResult, ScriptTestRunCollectionResult, ScriptTestRunPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return ScriptTestRunResolver<ScriptTestRun> & RecordResolver<ScriptTestRun>
+     */
+    public static function oneById(string $id): ScriptTestRunResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return ScriptTestRunResolver<Option<ScriptTestRun>> & OptionResolver<ScriptTestRun>
+     */
+    public static function optionalById(string $id): ScriptTestRunResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return ScriptTestRunResolver<Collection<int, ScriptTestRun>> & CollectionResolver<ScriptTestRun>
+     */
+    public static function manyById(string ...$ids): ScriptTestRunResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return ScriptTestRunResolver<LengthAwarePaginator<int, ScriptTestRun>> & PaginatorResolver<ScriptTestRun>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): ScriptTestRunResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ScriptTestRun>): mixed) | RecordScope<ScriptTestRun>  $scope
+     * @return ScriptTestRunResolver<ScriptTestRun> & RecordResolver<ScriptTestRun>
+     */
+    public static function oneInScope(callable|RecordScope $scope): ScriptTestRunResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ScriptTestRun>): mixed) | RecordScope<ScriptTestRun>  $scope
+     * @return ScriptTestRunResolver<Option<ScriptTestRun>> & OptionResolver<ScriptTestRun>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): ScriptTestRunResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ScriptTestRun>): mixed) | RecordScope<ScriptTestRun>  $scope
+     * @return ScriptTestRunResolver<Collection<int, ScriptTestRun>> & CollectionResolver<ScriptTestRun>
+     */
+    public static function manyInScope(callable|RecordScope $scope): ScriptTestRunResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ScriptTestRun>): mixed) | RecordScope<ScriptTestRun>  $scope
+     * @return ScriptTestRunResolver<LengthAwarePaginator<int, ScriptTestRun>> & PaginatorResolver<ScriptTestRun>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): ScriptTestRunResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the ScriptTestRun records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<ScriptTestRun>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<ScriptTestRun>
+     */
+    public static function modelClass(): string
+    {
+        return ScriptTestRun::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(ScriptTestRun::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(ScriptTestRun::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ScriptTestRun>): ScriptTestRun  $read
+     * @return ScriptTestRunResolver<ScriptTestRun>&RecordResolver<ScriptTestRun>
+     */
+    protected static function makeRecord(Closure $read): ScriptTestRunResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends ScriptTestRunResolver<ScriptTestRun>
+             *
+             * @implements RecordResolver<ScriptTestRun>
+             */
+            class($read) extends ScriptTestRunResolver implements RecordResolver
+            {
+                final public function resolve(): ScriptTestRun
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ScriptTestRun>): Option<ScriptTestRun>  $read
+     * @return ScriptTestRunResolver<Option<ScriptTestRun>>&OptionResolver<ScriptTestRun>
+     */
+    protected static function makeOption(Closure $read): ScriptTestRunResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends ScriptTestRunResolver<Option<ScriptTestRun>>
+             *
+             * @implements OptionResolver<ScriptTestRun>
+             */
+            class($read) extends ScriptTestRunResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ScriptTestRun>): Collection<int, ScriptTestRun>  $read
+     * @return ScriptTestRunResolver<Collection<int, ScriptTestRun>>&CollectionResolver<ScriptTestRun>
+     */
+    protected static function makeCollection(Closure $read): ScriptTestRunResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends ScriptTestRunResolver<Collection<int, ScriptTestRun>>
+             *
+             * @implements CollectionResolver<ScriptTestRun>
+             */
+            class($read) extends ScriptTestRunResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ScriptTestRun>): LengthAwarePaginator<int, ScriptTestRun>  $read
+     * @return ScriptTestRunResolver<LengthAwarePaginator<int, ScriptTestRun>>&PaginatorResolver<ScriptTestRun>
+     */
+    protected static function makePaginator(Closure $read): ScriptTestRunResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends ScriptTestRunResolver<LengthAwarePaginator<int, ScriptTestRun>>
+             *
+             * @implements PaginatorResolver<ScriptTestRun>
+             */
+            class($read) extends ScriptTestRunResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(ScriptTestRun::query());
+    }
+}

@@ -14,10 +14,10 @@ use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\RunMode;
 use App\Processes\Models\ProcessRun;
-use App\Processes\Models\RunOutcome;
 use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
 use App\Records\Enums\RecordRole;
+use App\Resolvers\Processes\RunOutcomeResolver;
 use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
 use App\Shell\Commands\ApproveSample\ApproveSampleCommand;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
@@ -140,7 +140,7 @@ trait RunsAcmeRequests
         $this->journal->actAsAgentIds($this->start->agent->id, $this->start->session->id);
         $segments = ProcessRun::query()->withoutGlobalScopes()->findOrFail($runId)->segments()->pluck('id');
         $envelopes = array_values($segments->map(EvidenceRange::message(...))->all());
-        $shown = RunOutcome::resolveVersionOf($runId);
+        $shown = RunOutcomeResolver::versionOf($runId)->resolve();
         $this->journal->runAsStart($this->start, new RecordEvidenceReadsCommand($runId, $envelopes, $shown));
         $this->journal->runAsStart($this->start, new ReadOutputTailCommand($runId, 1, OutputStream::Stdout, 50));
     }

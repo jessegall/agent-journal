@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Setups\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Setups\SetupRunResolver;
+use App\Setups\Models\SetupRun;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of SetupRunResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type SetupRunRecordResult SetupRunResolver<SetupRun>&RecordResolver<SetupRun>
+ * @phpstan-type SetupRunOptionResult SetupRunResolver<Option<SetupRun>>&OptionResolver<SetupRun>
+ * @phpstan-type SetupRunCollectionResult SetupRunResolver<Collection<int, SetupRun>>&CollectionResolver<SetupRun>
+ * @phpstan-type SetupRunPaginatorResult SetupRunResolver<LengthAwarePaginator<int, SetupRun>>&PaginatorResolver<SetupRun>
+ */
+trait SetupRunResolverMakers
+{
+    /**
+     * @use ResolvesRecords<SetupRun, SetupRunRecordResult, SetupRunOptionResult, SetupRunCollectionResult, SetupRunPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return SetupRunResolver<SetupRun> & RecordResolver<SetupRun>
+     */
+    public static function oneById(string $id): SetupRunResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return SetupRunResolver<Option<SetupRun>> & OptionResolver<SetupRun>
+     */
+    public static function optionalById(string $id): SetupRunResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return SetupRunResolver<Collection<int, SetupRun>> & CollectionResolver<SetupRun>
+     */
+    public static function manyById(string ...$ids): SetupRunResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return SetupRunResolver<LengthAwarePaginator<int, SetupRun>> & PaginatorResolver<SetupRun>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): SetupRunResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<SetupRun>): mixed) | RecordScope<SetupRun>  $scope
+     * @return SetupRunResolver<SetupRun> & RecordResolver<SetupRun>
+     */
+    public static function oneInScope(callable|RecordScope $scope): SetupRunResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<SetupRun>): mixed) | RecordScope<SetupRun>  $scope
+     * @return SetupRunResolver<Option<SetupRun>> & OptionResolver<SetupRun>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): SetupRunResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<SetupRun>): mixed) | RecordScope<SetupRun>  $scope
+     * @return SetupRunResolver<Collection<int, SetupRun>> & CollectionResolver<SetupRun>
+     */
+    public static function manyInScope(callable|RecordScope $scope): SetupRunResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<SetupRun>): mixed) | RecordScope<SetupRun>  $scope
+     * @return SetupRunResolver<LengthAwarePaginator<int, SetupRun>> & PaginatorResolver<SetupRun>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): SetupRunResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the SetupRun records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<SetupRun>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<SetupRun>
+     */
+    public static function modelClass(): string
+    {
+        return SetupRun::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(SetupRun::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(SetupRun::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<SetupRun>): SetupRun  $read
+     * @return SetupRunResolver<SetupRun>&RecordResolver<SetupRun>
+     */
+    protected static function makeRecord(Closure $read): SetupRunResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends SetupRunResolver<SetupRun>
+             *
+             * @implements RecordResolver<SetupRun>
+             */
+            class($read) extends SetupRunResolver implements RecordResolver
+            {
+                final public function resolve(): SetupRun
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<SetupRun>): Option<SetupRun>  $read
+     * @return SetupRunResolver<Option<SetupRun>>&OptionResolver<SetupRun>
+     */
+    protected static function makeOption(Closure $read): SetupRunResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends SetupRunResolver<Option<SetupRun>>
+             *
+             * @implements OptionResolver<SetupRun>
+             */
+            class($read) extends SetupRunResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<SetupRun>): Collection<int, SetupRun>  $read
+     * @return SetupRunResolver<Collection<int, SetupRun>>&CollectionResolver<SetupRun>
+     */
+    protected static function makeCollection(Closure $read): SetupRunResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends SetupRunResolver<Collection<int, SetupRun>>
+             *
+             * @implements CollectionResolver<SetupRun>
+             */
+            class($read) extends SetupRunResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<SetupRun>): LengthAwarePaginator<int, SetupRun>  $read
+     * @return SetupRunResolver<LengthAwarePaginator<int, SetupRun>>&PaginatorResolver<SetupRun>
+     */
+    protected static function makePaginator(Closure $read): SetupRunResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends SetupRunResolver<LengthAwarePaginator<int, SetupRun>>
+             *
+             * @implements PaginatorResolver<SetupRun>
+             */
+            class($read) extends SetupRunResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(SetupRun::query());
+    }
+}

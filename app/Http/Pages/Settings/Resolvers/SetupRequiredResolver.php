@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Settings\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
-use App\Records\Models\SettingsRecord;
+use App\Resolvers\Records\SettingsRecordResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -16,6 +16,6 @@ final class SetupRequiredResolver extends PageDataResolver
 {
     protected function resolveValue(): bool
     {
-        return ! SettingsRecord::isStorageReady();
+        return ! SettingsRecordResolver::isStorageReady()->resolve();
     }
 }

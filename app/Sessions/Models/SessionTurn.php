@@ -259,44 +259,6 @@ final class SessionTurn extends JournalModel
 
     // ----------[ Queries ]----------
 
-    public static function findById(string $turnId): self
-    {
-        return self::query()->whereKey($turnId)->firstOrFail();
-    }
-
-    /**
-     * @return list<string>
-     */
-    public static function resolveUnwatchedIds(): array
-    {
-        $before = CarbonImmutable::now()->subMinute();
-        $ids = self::query()->unwatchedSince($before)->oldestFirst()->limit(100)->pluck('id');
-
-        return array_values($ids->all());
-    }
-
-    /**
-     * Whether the session had a turn admitted.
-     */
-    public static function hasTurnsOf(string $sessionId): bool
-    {
-        return self::query()->ofSession($sessionId)->exists();
-    }
-
-    /**
-     * The ids of the sessions that had a turn admitted, are still running and were not asked to leave.
-     *
-     * @return list<string>
-     */
-    public static function resolveAdmittedLiveSessionIds(): array
-    {
-        $ids = self::query()->inLiveSessions()->pluck('session_id')->map(strval(...))->all();
-
-        $uniqueIds = array_unique($ids);
-
-        return array_values($uniqueIds);
-    }
-
     // ----------[ Scopes ]----------
 
     /**

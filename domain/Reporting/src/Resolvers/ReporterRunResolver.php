@@ -13,6 +13,7 @@ use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
+use Carbon\CarbonImmutable;
 use Domain\Reporting\Models\ReporterRun;
 use Domain\Reporting\Resolvers\Generated\ReporterRunResolverMakers;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -57,5 +58,47 @@ class ReporterRunResolver extends ModelResolver implements ResolvesRecordsContra
     protected static function scopeNewestFiled(): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->filed()->newestWindowFirst());
+    }
+
+    /**
+     * Whether any run started at or after the moment.
+     *
+     * @return ReporterRunResolver<bool>
+     */
+    public static function hasStartedSince(CarbonImmutable $moment): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readHasStartedSince($query, $moment));
+    }
+
+    /**
+     * @param  JournalBuilder<ReporterRun>  $query
+     */
+    private static function readHasStartedSince(JournalBuilder $query, CarbonImmutable $moment): bool
+    {
+        return $query->startedSince($moment)->exists();
+    }
+
+    /**
+     * When the newest run's window ended, where the next one starts; the moment given when none ran yet.
+     *
+     * @return ReporterRunResolver<CarbonImmutable>
+     */
+    public static function nextWindowStart(CarbonImmutable $firstStart): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readNextWindowStart($query, $firstStart));
+    }
+
+    /**
+     * @param  JournalBuilder<ReporterRun>  $query
+     */
+    private static function readNextWindowStart(JournalBuilder $query, CarbonImmutable $firstStart): CarbonImmutable
+    {
+        $newest = $query->newestWindowFirst()->first();
+
+        if ($newest === null) {
+            return $firstStart;
+        }
+
+        return $newest->window_until;
     }
 }

@@ -76,14 +76,6 @@ final class ProfileRevisionRetirement extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * Whether this revision of the profile was retired.
-     */
-    public static function isRetired(ProfileKey $key, int $revision): bool
-    {
-        return self::query()->ofRevision($key, $revision)->exists();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

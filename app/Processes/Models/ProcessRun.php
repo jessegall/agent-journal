@@ -716,14 +716,6 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     /**
-     * Whether the actor has a run that has not ended yet.
-     */
-    public static function hasUnfinishedOfActor(string $actorId): bool
-    {
-        return self::query()->acrossActors()->ofActorId($actorId)->unfinished()->exists();
-    }
-
-    /**
      * Runs newest first.
      *
      * @param  Builder<self>  $query

@@ -7,9 +7,9 @@ namespace Tests\Commands\Agents;
 use App\Agents\Commands\ConfirmTurnStart\ConfirmTurnStartCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Jobs\WatchTurn;
+use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
-use App\Sessions\Models\SessionTurn;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -30,7 +30,7 @@ final class ConfirmTurnStartTest extends TestCase
         $this->journal->asSystem(new ConfirmTurnStartCommand($request->id, 'verified-container'));
         $this->journal->asSystem(new ConfirmTurnStartCommand($request->id, 'late-container'));
 
-        $turn = SessionTurn::findById($request->id);
+        $turn = SessionTurnResolver::byId($request->id)->resolve();
         $this->assertSame(SessionTurnStatus::Running, $turn->status);
         $this->assertSame('verified-container', $turn->container_id);
         $this->assertSame('verified-container', $session->refresh()->container_id);

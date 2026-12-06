@@ -9,6 +9,7 @@ use App\Agents\Dtos\RecordedToolCall;
 use App\Agents\Models\AgentToolCall;
 use App\Http\Enums\PageData;
 use App\Http\Events\PageDataChanged;
+use App\Resolvers\Agents\AgentToolCallResolver;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
@@ -23,7 +24,7 @@ final readonly class AgentToolCallLogService
     {
         AgentToolCall::create($agent, $call);
 
-        foreach (AgentToolCall::findPastLimitOf($agent) as $older) {
+        foreach (AgentToolCallResolver::pastLimitOf($agent)->resolve() as $older) {
             $older->drop();
         }
 

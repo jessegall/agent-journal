@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Resolvers\Agents;
 
 use App\Agents\Models\Agent;
+use App\Projects\Dtos\ProjectOwner;
+use App\Projects\Models\Project;
 use App\Resolvers\Agents\Generated\AgentResolverMakers;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Support\Eloquent\JournalBuilder;
@@ -14,8 +16,10 @@ use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -38,6 +42,18 @@ class AgentResolver extends ModelResolver implements ResolvesRecordsContract
     use AgentResolverMakers;
 
     /**
+     * The most agents a removed project moves out at once.
+     */
+    private const int PROJECT_AGENT_LIMIT = 500;
+
+    /**
+     * The most children of one agent a read lists.
+     */
+    private const int CHILD_LIMIT = 100;
+
+    private const int PROJECT_LIST_MAXIMUM = 100;
+
+    /**
      * The agent of this id, locked until the transaction ends while the owner sets its dispatch rights.
      *
      * @return ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>>
@@ -55,5 +71,182 @@ class AgentResolver extends ModelResolver implements ResolvesRecordsContract
     protected static function scopeForFolderChange(string $id): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id));
+    }
+
+    /**
+     * The project the agent of this id works in now, or none.
+     *
+     * @return AgentResolver<string|null>
+     */
+    public static function projectOf(string $id): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readProjectOf($query, $id));
+    }
+
+    /**
+     * @param  JournalBuilder<Agent>  $query
+     */
+    private static function readProjectOf(JournalBuilder $query, string $id): string|null
+    {
+        return $query->whereKey($id)->value('project_id');
+    }
+
+    /**
+     * The subagents the agent started that are not deleted, newest first, at most SUBAGENT_LIST_MAXIMUM of them.
+     *
+     * @return AgentResolver<list<Agent>>
+     */
+    public static function subagentsOf(string $id): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readSubagentsOf($query, $id));
+    }
+
+    /**
+     * @param  JournalBuilder<Agent>  $query
+     * @return list<Agent>
+     */
+    private static function readSubagentsOf(JournalBuilder $query, string $id): array
+    {
+        $subagents = $query
+            ->childrenOf([$id])
+            ->notDeleted()
+            ->withListItemRelations()
+            ->lastWorkedFirst()
+            ->limit(Agent::SUBAGENT_LIST_MAXIMUM)
+            ->get()
+            ->all();
+
+        return array_values($subagents);
+    }
+
+    /**
+     * The project owner of each of these agents, by agent id, in one query; an agent with no row is left out.
+     *
+     * @param  list<string>  $ids
+     * @return AgentResolver<array<string, ProjectOwner>>
+     */
+    public static function projectOwnersOf(array $ids): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readProjectOwnersOf($query, $ids));
+    }
+
+    /**
+     * @param  JournalBuilder<Agent>  $query
+     * @param  list<string>  $ids
+     * @return array<string, ProjectOwner>
+     */
+    private static function readProjectOwnersOf(JournalBuilder $query, array $ids): array
+    {
+        return $query
+            ->whereKey($ids)
+            ->limit(count($ids))
+            ->get()
+            ->mapWithKeys(fn (Agent $agent) => [$agent->id => $agent->projectOwner()])
+            ->all();
+    }
+
+    /**
+     * The parent's listed children, oldest first, with their own listed children counted.
+     *
+     * @return AgentResolver<list<Agent>>
+     */
+    public static function listedChildrenOf(Agent $parent): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readListedChildrenOf($query, $parent));
+    }
+
+    /**
+     * @param  JournalBuilder<Agent>  $query
+     * @return list<Agent>
+     */
+    private static function readListedChildrenOf(JournalBuilder $query, Agent $parent): array
+    {
+        $children = $query->childrenOf([$parent->id])->notDeleted()
+            ->withCount(['children' => self::shownChildren(...)])
+            ->byCreatedAt()->limit(self::CHILD_LIMIT)->get();
+
+        return array_values($children->all());
+    }
+
+    /**
+     * One page of the agents listed with the project.
+     *
+     * @return AgentResolver<LengthAwarePaginator<int, Agent>>
+     */
+    public static function listedInProject(string $projectId, int $page): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readListedInProject($query, $projectId, $page));
+    }
+
+    /**
+     * @param  JournalBuilder<Agent>  $query
+     * @return LengthAwarePaginator<int, Agent>
+     */
+    private static function readListedInProject(JournalBuilder $query, string $projectId, int $page): LengthAwarePaginator
+    {
+        $query = $query->listedWithProject($projectId)->with('projectRecords');
+
+        return self::listedPage($query, $page);
+    }
+
+    /**
+     * The agents that work in the project now.
+     *
+     * @return AgentResolver<list<Agent>>
+     */
+    public static function workingIn(string $projectId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readWorkingIn($query, $projectId));
+    }
+
+    /**
+     * @param  JournalBuilder<Agent>  $query
+     * @return list<Agent>
+     */
+    private static function readWorkingIn(JournalBuilder $query, string $projectId): array
+    {
+        return array_values($query->workingIn($projectId)->limit(self::PROJECT_AGENT_LIMIT)->get()->all());
+    }
+
+    /**
+     * One page of the agents that work in another project or in none, for the owner to grant the project.
+     *
+     * @return AgentResolver<LengthAwarePaginator<int, Agent>>
+     */
+    public static function listedOutsideProject(string $projectId, int $page): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readListedOutsideProject($query, $projectId, $page));
+    }
+
+    /**
+     * @param  JournalBuilder<Agent>  $query
+     * @return LengthAwarePaginator<int, Agent>
+     */
+    private static function readListedOutsideProject(JournalBuilder $query, string $projectId, int $page): LengthAwarePaginator
+    {
+        return self::listedPage($query->outsideProject($projectId), $page);
+    }
+
+    /**
+     * @param  Builder<Agent>  $query
+     * @return LengthAwarePaginator<int, Agent>
+     */
+    private static function listedPage(Builder $query, int $page): LengthAwarePaginator
+    {
+        $query->unretired()->with('project')->byCreatedAt();
+        $total = $query->count();
+        $last = max(1, (int) ceil($total / self::PROJECT_LIST_MAXIMUM));
+
+        return $query->paginate(self::PROJECT_LIST_MAXIMUM, page: min($page, $last), total: $total);
+    }
+
+    /**
+     * The children a list counts: those not deleted.
+     *
+     * @param  Builder<Agent>  $query
+     */
+    private static function shownChildren(Builder $query): void
+    {
+        $query->notDeleted();
     }
 }

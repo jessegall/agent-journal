@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Resolvers;
 
+use App\Actors\ActorReference;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CollectionResolver;
@@ -45,5 +46,42 @@ class MemoryResolver extends ModelResolver implements ResolvesRecordsContract
     protected static function scopeOwnedForUpdate(): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query);
+    }
+
+    /**
+     * The texts of the actor's memories, heaviest first, then by id.
+     *
+     * @return MemoryResolver<list<string>>
+     */
+    public static function textsOf(ActorReference $owner): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readTextsOf($query, $owner));
+    }
+
+    /**
+     * @param  JournalBuilder<Memory>  $query
+     * @return list<string>
+     */
+    private static function readTextsOf(JournalBuilder $query, ActorReference $owner): array
+    {
+        return array_values($query->ownedBy($owner)->byWeightDescendingThenId()->pluck('text')->all());
+    }
+
+    /**
+     * Whether the actor keeps any memory.
+     *
+     * @return MemoryResolver<bool>
+     */
+    public static function hasAnyOf(ActorReference $owner): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readHasAnyOf($query, $owner));
+    }
+
+    /**
+     * @param  JournalBuilder<Memory>  $query
+     */
+    private static function readHasAnyOf(JournalBuilder $query, ActorReference $owner): bool
+    {
+        return $query->ownedBy($owner)->exists();
     }
 }

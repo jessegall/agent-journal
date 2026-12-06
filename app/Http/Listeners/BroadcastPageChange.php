@@ -16,9 +16,9 @@ use App\Http\Events\RunOutputChanged;
 use App\Http\Navigation\Contracts\AgentActivityUpdate;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Http\Navigation\Support\Contracts\Events\InboxScopedFact;
-use App\Inboxes\Models\InboxMember;
 use App\Messages\Contracts\AdmittedRecipients;
 use App\Processes\Events\RunChanged;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Scripts\Events\ScriptTestProgressed;
 use Illuminate\Contracts\Events\Dispatcher;
 use Psr\Log\LoggerInterface;
@@ -84,7 +84,7 @@ final readonly class BroadcastPageChange implements Listener
      */
     private function inboxUserIds(InboxScopedFact $fact): array
     {
-        $users = InboxMember::resolveAttachedTo([$fact->scopedInboxId()], User::class);
+        $users = InboxMemberResolver::attachedTo([$fact->scopedInboxId()], User::class)->resolve();
 
         return array_map(fn (ActorReference $user) => $user->id, $users);
     }

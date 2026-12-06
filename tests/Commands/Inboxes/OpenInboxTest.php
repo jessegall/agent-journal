@@ -10,7 +10,7 @@ use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Events\InboxOpened;
 use App\Inboxes\Exceptions\InvalidInboxMembers;
 use App\Inboxes\Models\Inbox;
-use App\Inboxes\Models\InboxMember;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -42,7 +42,7 @@ final class OpenInboxTest extends TestCase
 
         $this->assertSame(
             [$this->journal->actorCalled('Owner')->text()],
-            array_map(fn (ActorReference $member) => $member->text(), InboxMember::resolveActiveActorsOf($inboxId)),
+            array_map(fn (ActorReference $member) => $member->text(), InboxMemberResolver::activeActorsOf($inboxId)->resolve()),
         );
     }
 

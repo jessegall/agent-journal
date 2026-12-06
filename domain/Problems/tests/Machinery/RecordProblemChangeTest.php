@@ -11,6 +11,7 @@ use Domain\Problems\Events\ProblemChanged;
 use Domain\Problems\Events\ProblemPreferencesChanged;
 use Domain\Problems\Listeners\RecordProblemChange;
 use Domain\Problems\Models\ProblemChange;
+use Domain\Problems\Resolvers\ProblemChangeResolver;
 use Domain\Problems\Support\ProblemChangePrune;
 use Domain\Problems\Tests\TestCase;
 use Illuminate\Support\Facades\DB;
@@ -65,7 +66,7 @@ final class RecordProblemChangeTest extends TestCase
                 ->map(fn (ProblemChange $change) => [$change->sequence, $change->label, $change->problem_id])
                 ->all(),
         );
-        $this->assertSame(3, ProblemChange::resolveLatestSequence());
+        $this->assertSame(3, ProblemChangeResolver::latestSequence()->resolve());
     }
 
     public function test_the_prune_removes_only_changes_older_than_a_day(): void

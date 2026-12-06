@@ -7,6 +7,7 @@ namespace App\Projects;
 use App\Agents\Models\Agent;
 use App\Projects\Contracts\AgentProjectService as AgentProjectServiceContract;
 use App\Projects\Dtos\ProjectOwner;
+use App\Resolvers\Agents\AgentResolver;
 
 /**
  * The project owner of each agent, read from the agent's own row.
@@ -20,6 +21,6 @@ final readonly class AgentProjectService implements AgentProjectServiceContract
 
     public function projectsOf(array $ids): array
     {
-        return Agent::resolveProjectOwnersOf($ids);
+        return AgentResolver::projectOwnersOf($ids)->resolve();
     }
 }

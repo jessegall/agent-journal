@@ -9,7 +9,7 @@ use Domain\Plans\Data\PhaseTaskData;
 use Domain\Plans\Data\PhaseTaskPageData;
 use Domain\Plans\Data\PlanOutlineData;
 use Domain\Plans\Models\Phase;
-use Domain\Plans\Models\PhaseTask;
+use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Contracts\TaskWaitRepository;
 use Domain\Tasks\Dtos\TaskSummary;
@@ -65,7 +65,7 @@ final readonly class PlanOutline
 
         $isRevisionChanged = $revision !== 0 && $revision !== $phaseResource->revision;
         $after = $isRevisionChanged ? 0 : $afterPosition;
-        $page = PhaseTask::resolvePageOf($phaseResource->id, $after, self::TASKS_PER_PAGE + 1);
+        $page = PhaseTaskResolver::pageOf($phaseResource->id, $after, self::TASKS_PER_PAGE + 1)->resolve();
         $shown = array_slice($page, 0, self::TASKS_PER_PAGE, true);
 
         return PhaseTaskPageData::from([

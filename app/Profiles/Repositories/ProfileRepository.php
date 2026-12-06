@@ -57,7 +57,7 @@ final readonly class ProfileRepository implements ProfileRepositoryContract, Pro
 
     public function has(ProfileKey $key): bool
     {
-        return Profile::hasCurrent($key);
+        return ProfileResolver::hasCurrent($key)->resolve();
     }
 
     /**

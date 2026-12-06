@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Resolvers;
 
+use App\Actors\ActorReference;
+use App\Actors\Contracts\Actor;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CollectionResolver;
@@ -12,6 +14,7 @@ use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
+use Carbon\CarbonImmutable;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\Generated\TaskResolverMakers;
@@ -65,5 +68,78 @@ class TaskResolver extends ModelResolver implements ResolvesRecordsContract
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id))
             ->refusing(TaskMissing::forId($id));
+    }
+
+    /**
+     * The tasks the actor made in the time given, oldest first, as far as the reader may see them.
+     *
+     * @return TaskResolver<list<Task>>
+     */
+    public static function madeByDuring(ActorReference $creator, CarbonImmutable $from, CarbonImmutable $until, int $limit): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readMadeByDuring($query, $creator, $from, $until, $limit));
+    }
+
+    /**
+     * @param  JournalBuilder<Task>  $query
+     * @return list<Task>
+     */
+    private static function readMadeByDuring(JournalBuilder $query, ActorReference $creator, CarbonImmutable $from, CarbonImmutable $until, int $limit): array
+    {
+        $tasks = $query
+            ->madeBy($creator)
+            ->createdBetween($from, $until)
+            ->oldestMadeFirst()
+            ->limit($limit)
+            ->get();
+
+        return array_values($tasks->all());
+    }
+
+    /**
+     * The tasks with these ids, each with the columns a list of waits shows, by id; an id with no task is left out.
+     *
+     * @param  list<string>  $ids
+     * @return TaskResolver<array<string, Task>>
+     */
+    public static function forIds(array $ids): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readForIds($query, $ids));
+    }
+
+    /**
+     * @param  JournalBuilder<Task>  $query
+     * @param  list<string>  $ids
+     * @return array<string, Task>
+     */
+    private static function readForIds(JournalBuilder $query, array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        $distinct = array_unique($ids);
+        $unique = array_values($distinct);
+
+        // Whole rows, as each one is read through its Resource.
+        return $query->whereKey($unique)->get()->keyBy('id')->all();
+    }
+
+    /**
+     * The number the task with this id shows.
+     *
+     * @return TaskResolver<int>
+     */
+    public static function numberOf(string $id): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readNumberOf($query, $id));
+    }
+
+    /**
+     * @param  JournalBuilder<Task>  $query
+     */
+    private static function readNumberOf(JournalBuilder $query, string $id): int
+    {
+        return (int) $query->whereKey($id)->value('number');
     }
 }

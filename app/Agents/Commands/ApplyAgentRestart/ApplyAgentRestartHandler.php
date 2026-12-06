@@ -15,6 +15,8 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Project\ProjectService;
+use App\Resolvers\Agents\AgentRestartResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class ApplyAgentRestartHandler implements CommandHandler
 {
@@ -23,6 +25,8 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
         private AgentProjectAssignment $assignment,
         private AgentNoticeSender $notices,
         private AgentTextRenderer $texts,
+        #[Resolver]
+        private AgentRestartResolver $agentRestartResolver,
     ) {}
 
     /**
@@ -31,7 +35,7 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
      */
     public function handle(ApplyAgentRestartCommand $command): void
     {
-        $restart = AgentRestart::findLockedForSettlement($command->restartId);
+        $restart = $this->agentRestartResolver->lockedForSettlement($command->restartId)->resolve();
 
         if (! $restart->stage->isOpen()) {
             return;

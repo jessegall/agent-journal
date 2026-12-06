@@ -120,28 +120,6 @@ final class RunOutcome extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * The version of the run's result now; 0 while it has none.
-     */
-    public static function resolveVersionOf(string $runId): int
-    {
-        return (int) self::query()->ofRun($runId)->max('version');
-    }
-
-    /**
-     * When the newest outcome of the actor's runs that went on under an output number was recorded, if one was.
-     */
-    public static function resolveNewestNumberedOfActor(string $actorId): CarbonImmutable|null
-    {
-        $newest = self::query()->ofNumberedRunsOfActor($actorId)->max('created_at');
-
-        if ($newest === null) {
-            return null;
-        }
-
-        return CarbonImmutable::parse((string) $newest);
-    }
-
     // ----------[ Scopes ]----------
 
     /**

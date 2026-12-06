@@ -109,21 +109,6 @@ final class RequestLogEntry extends JournalModel
 
     // ----------[ Queries ]----------
 
-    public static function findWithId(string $id): self
-    {
-        return self::query()->whereKey($id)->firstOrFail();
-    }
-
-    public static function countMatching(RequestLogFilter $filter): int
-    {
-        return self::query()->tap($filter->filter(...))->count();
-    }
-
-    public static function countAll(): int
-    {
-        return self::query()->count();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

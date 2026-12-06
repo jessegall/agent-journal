@@ -47,4 +47,58 @@ class RequestLogEntryResolver extends ModelResolver implements ResolvesRecordsCo
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->tap($filter->filter(...))->olderThan($beforeId)->newestFirst()->limit($limit));
     }
+
+    /**
+     * The request log entry with this id.
+     *
+     * @return RequestLogEntryResolver<RequestLogEntry>
+     */
+    public static function withId(string $id): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readWithId($query, $id));
+    }
+
+    /**
+     * @param  JournalBuilder<RequestLogEntry>  $query
+     */
+    private static function readWithId(JournalBuilder $query, string $id): RequestLogEntry
+    {
+        return $query->whereKey($id)->firstOrFail();
+    }
+
+    /**
+     * How many request log entries the filter matches.
+     *
+     * @return RequestLogEntryResolver<int>
+     */
+    public static function countMatching(RequestLogFilter $filter): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readCountMatching($query, $filter));
+    }
+
+    /**
+     * @param  JournalBuilder<RequestLogEntry>  $query
+     */
+    private static function readCountMatching(JournalBuilder $query, RequestLogFilter $filter): int
+    {
+        return $query->tap($filter->filter(...))->count();
+    }
+
+    /**
+     * How many request log entries there are.
+     *
+     * @return RequestLogEntryResolver<int>
+     */
+    public static function countAll(): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readCountAll($query));
+    }
+
+    /**
+     * @param  JournalBuilder<RequestLogEntry>  $query
+     */
+    private static function readCountAll(JournalBuilder $query): int
+    {
+        return $query->count();
+    }
 }

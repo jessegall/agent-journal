@@ -8,15 +8,20 @@ use App\Agents\Dtos\EvidenceRange;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Data\OutputTail;
 use App\Processes\Models\ProcessRun;
-use App\Processes\Models\RunOutcome;
 use App\Processes\Models\SegmentRun;
 use App\Processes\StoredOutput;
+use App\Resolvers\Processes\RunOutcomeResolver;
 use App\Shell\Enums\EvidenceSource;
 use App\Shell\Models\EvidenceRead;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class ReadOutputTailHandler implements CommandHandler
 {
-    public function __construct(private StoredOutput $output) {}
+    public function __construct(
+        private StoredOutput $output,
+        #[Resolver]
+        private RunOutcomeResolver $runOutcomeResolver,
+    ) {}
 
     public function handle(ReadOutputTailCommand $command): OutputTail
     {
@@ -33,7 +38,7 @@ final readonly class ReadOutputTailHandler implements CommandHandler
             $tail['end'],
         );
 
-        EvidenceRead::createMany($run, $command->dispatchedBy(), [$range], RunOutcome::resolveVersionOf($run->id));
+        EvidenceRead::createMany($run, $command->dispatchedBy(), [$range], $this->runOutcomeResolver->versionOf($run->id)->resolve());
 
         return new OutputTail(
             'diagnostic output',

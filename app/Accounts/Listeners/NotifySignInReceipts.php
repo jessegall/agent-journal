@@ -9,7 +9,7 @@ use App\Accounts\Commands\StartSignIn\StartSignInCommand;
 use App\Bus\Contracts\Events\Listener;
 use App\Http\Enums\PageData;
 use App\Http\Events\PageDataChanged;
-use App\Shell\Models\ShellReceipt;
+use App\Resolvers\Shell\ShellReceiptResolver;
 use App\States\Engine\Contracts\Work\CommandReceiptEvent;
 use Illuminate\Contracts\Events\Dispatcher;
 
@@ -26,7 +26,7 @@ final readonly class NotifySignInReceipts implements Listener
             return;
         }
 
-        foreach (ShellReceipt::readableKeysOf([$receipt->receiptId]) as $requestKey) {
+        foreach (ShellReceiptResolver::readableKeysOf([$receipt->receiptId])->resolve() as $requestKey) {
             $this->events->dispatch(new PageDataChanged(PageData::SignInReceipts, $requestKey));
         }
     }

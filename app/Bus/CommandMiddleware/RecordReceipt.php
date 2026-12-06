@@ -10,6 +10,7 @@ use App\Bus\CommandCall;
 use App\Bus\Contracts\CommandMiddleware;
 use App\Bus\Exceptions\RequestKeyMissing;
 use App\Bus\RequestKey;
+use App\Resolvers\Shell\ShellReceiptResolver;
 use App\Shell\Models\ShellReceipt;
 use App\Shell\ReceiptCallers;
 use App\Skills\Exceptions\RequestKeyConflict;
@@ -63,7 +64,7 @@ final readonly class RecordReceipt implements CommandMiddleware
     private function runWithReceipt(CommandCall $call, string $key, Closure $next): mixed
     {
         $caller = $this->callers->forCommand($call->name(), $call->actor());
-        $receipt = ShellReceipt::findLockedFor($caller, $call->name(), $key);
+        $receipt = ShellReceiptResolver::lockedFor($caller, $call->name(), $key)->resolve();
 
         if ($receipt !== null) {
             if (! $receipt->admitsCommand($call->command())) {

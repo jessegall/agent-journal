@@ -19,7 +19,6 @@ use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 
 /**
@@ -45,13 +44,6 @@ final class ProjectWorktree extends JournalModel
 {
     use InsertsAbsentRecords;
     use Linkable;
-
-    /**
-     * The most worktrees one page of the Projects page shows.
-     */
-    private const int PAGE_SIZE_LIMIT = 20;
-
-    private const int REMOVAL_SWEEP_LIMIT = 20;
 
     /**
      * @return array<string, string>
@@ -240,38 +232,6 @@ final class ProjectWorktree extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * One page of the project's worktrees, newest first, with their agents loaded.
-     *
-     * @return LengthAwarePaginator<int, self>
-     */
-    public static function findPageOfProject(string $projectId, int $page): LengthAwarePaginator
-    {
-        $query = self::query()->inProject($projectId)->with('agent')->newestFirst();
-        $total = $query->count();
-        $last = max(1, (int) ceil($total / self::PAGE_SIZE_LIMIT));
-
-        return $query->paginate(self::PAGE_SIZE_LIMIT, page: min($page, $last), total: $total);
-    }
-
-    /**
-     * Whether the project still keeps a checkout of an agent on disk.
-     */
-    public static function hasRetainedIn(string $projectId): bool
-    {
-        return self::query()->inProject($projectId)->retained()->exists();
-    }
-
-    /**
-     * @return list<self>
-     */
-    public static function findPendingRemovals(): array
-    {
-        $pending = self::query()->removing()->limit(self::REMOVAL_SWEEP_LIMIT)->get();
-
-        return array_values($pending->all());
-    }
 
     // ----------[ Scopes ]----------
 

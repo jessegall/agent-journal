@@ -273,41 +273,11 @@ final class SetupRun extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * The acting owner's run.
-     */
-    public static function findOfOwner(string $id): self
-    {
-        return self::query()->whereKey($id)->firstOrFail();
-    }
-
-    /**
      * The acting owner's run, locked for its change.
      */
     public static function findOfOwnerLocked(string $id): self
     {
         return self::locked()->whereKey($id)->firstOrFail();
-    }
-
-    /**
-     * The keys of the setups the acting owner already has a run of.
-     *
-     * @return list<string>
-     */
-    public static function resolveSetupKeysOfOwner(): array
-    {
-        return array_values(self::query()->limit(self::MOST_SETUPS)->pluck('setup_key')->all());
-    }
-
-    /**
-     * The ids of the acting owner's runs still open, neither set aside nor finished, in the order the Setups list shows.
-     *
-     * @return list<string>
-     */
-    public static function resolveOpenRunIdsOfOwner(): array
-    {
-        $runs = self::query()->stillOpen()->inSetupOrder()->limit(self::MOST_SETUPS);
-
-        return array_values($runs->pluck('id')->all());
     }
 
     // ----------[ Scopes ]----------

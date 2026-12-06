@@ -10,10 +10,10 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Dtos\CapturedChunk;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
-use App\Processes\Models\RunOutcome;
 use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Resolvers\Processes\RunOutcomeResolver;
 use App\Shell\Commands\ApproveSample\ApproveSampleCommand;
 use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
 use App\Shell\Commands\SettleSample\SettleSampleCommand;
@@ -35,6 +35,8 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
         private OutputRecorder $recorder,
         #[Resolver]
         private ProcessRunResolver $processRunResolver,
+        #[Resolver]
+        private RunOutcomeResolver $runOutcomeResolver,
     ) {}
 
     /**
@@ -75,6 +77,6 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
             $whole,
         ];
 
-        return new RecordEvidenceReadsCommand($run->id, $ranges, RunOutcome::resolveVersionOf($run->id));
+        return new RecordEvidenceReadsCommand($run->id, $ranges, $this->runOutcomeResolver->versionOf($run->id)->resolve());
     }
 }

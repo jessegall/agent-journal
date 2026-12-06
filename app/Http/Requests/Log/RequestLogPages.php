@@ -42,8 +42,8 @@ final readonly class RequestLogPages
 
         return RequestLogPageData::from([
             'items' => $page,
-            'total' => RequestLogEntry::countAll(),
-            'matching' => RequestLogEntry::countMatching($filter),
+            'total' => RequestLogEntryResolver::countAll()->resolve(),
+            'matching' => RequestLogEntryResolver::countMatching($filter)->resolve(),
             'limit' => $this->limit,
             'slowMs' => RequestLogFilter::SLOW_MS,
             'nextBeforeId' => $this->nextBeforeId($hasOlder, $page),

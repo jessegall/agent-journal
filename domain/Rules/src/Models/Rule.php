@@ -251,26 +251,6 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned
 
     // ----------[ Queries ]----------
 
-    /**
-     * The owner key of the rule's own project, the owner an approval names when it chooses no other.
-     */
-    public static function resolveOwnerKeyOf(string $id): string
-    {
-        $record = self::query()->findOrFail($id);
-
-        return $record->projectOwner()->key();
-    }
-
-    /**
-     * The active rules, oldest first, with what an agent is reminded of.
-     *
-     * @return list<self>
-     */
-    public static function findActiveOldestFirst(): array
-    {
-        return array_values(self::query()->active()->oldestFirst()->get(['id', 'number', 'text'])->all());
-    }
-
     // ----------[ Scopes ]----------
 
     /**

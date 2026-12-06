@@ -82,4 +82,22 @@ class ProfileResolver extends ModelResolver implements ResolvesRecordsContract
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->listed()->inKeyOrder()->limit($limit));
     }
+
+    /**
+     * Whether a profile with this key is in use.
+     *
+     * @return ProfileResolver<bool>
+     */
+    public static function hasCurrent(ProfileKey $key): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readHasCurrent($query, $key));
+    }
+
+    /**
+     * @param  JournalBuilder<Profile>  $query
+     */
+    private static function readHasCurrent(JournalBuilder $query, ProfileKey $key): bool
+    {
+        return $query->withKey($key)->unretired()->exists();
+    }
 }

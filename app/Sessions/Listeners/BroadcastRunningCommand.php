@@ -11,6 +11,7 @@ use App\Bus\Contracts\Events\Listener;
 use App\Http\Data\RunningCommandData;
 use App\Http\Events\RunningCommandChanged;
 use App\Inboxes\Models\InboxMember;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
@@ -32,7 +33,7 @@ final readonly class BroadcastRunningCommand implements Listener
         $ids = array_map(strval(...), $attachedInboxIds);
         $inboxIds = array_values($ids);
 
-        $resolveAttachedTo = InboxMember::resolveAttachedTo($inboxIds, User::class);
+        $resolveAttachedTo = InboxMemberResolver::attachedTo($inboxIds, User::class)->resolve();
 
         $userIds = array_map(
             fn (ActorReference $user) => $user->id,

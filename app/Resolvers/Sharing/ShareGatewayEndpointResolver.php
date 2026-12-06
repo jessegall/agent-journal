@@ -98,4 +98,22 @@ class ShareGatewayEndpointResolver extends ModelResolver implements ResolvesReco
             ->ofRun($runId))
             ->refusing(GatewayLeaseRefused::forEndpoint($configurationId, $version));
     }
+
+    /**
+     * Whether any endpoint version of the configuration is opening or open, under any run.
+     *
+     * @return ShareGatewayEndpointResolver<bool>
+     */
+    public static function hasAnyRunningOf(ShareGatewayConfiguration $configuration): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readHasAnyRunningOf($query, $configuration));
+    }
+
+    /**
+     * @param  JournalBuilder<ShareGatewayEndpoint>  $query
+     */
+    private static function readHasAnyRunningOf(JournalBuilder $query, ShareGatewayConfiguration $configuration): bool
+    {
+        return $query->ofConfiguration($configuration->id)->stillRunning()->exists();
+    }
 }

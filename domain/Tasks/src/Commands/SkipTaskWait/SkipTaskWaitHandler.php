@@ -11,12 +11,19 @@ use Domain\Tasks\Exceptions\TaskWaitRefused;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskWait;
 use Domain\Tasks\Models\TaskWaitHistory;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Resolvers\TaskWaitResolver;
 use Domain\Tasks\Support\TaskGraphLock;
 
 final readonly class SkipTaskWaitHandler extends TaskCommandHandler
 {
-    public function __construct(private TaskGraphLock $lock, #[Resolver] private TaskWaitResolver $taskWaitResolver) {}
+    public function __construct(
+        private TaskGraphLock $lock,
+        #[Resolver]
+        private TaskWaitResolver $taskWaitResolver,
+        #[Resolver]
+        private TaskResolver $taskResolver,
+    ) {}
 
     /**
      * Skips an unresolved wait of a task that has not ended, with the actor and reason kept in its history.
@@ -34,7 +41,7 @@ final readonly class SkipTaskWaitHandler extends TaskCommandHandler
         $wait = $this->taskWaitResolver->between($dependent->id, $command->prerequisiteTaskId)->optional()->resolve()->getOrElse(null);
 
         if ($wait === null || $wait->isSkipped()) {
-            $prerequisite = Task::resolveNumberOf($command->prerequisiteTaskId);
+            $prerequisite = $this->taskResolver->numberOf($command->prerequisiteTaskId)->resolve();
 
             throw $this->refusal($wait, $dependent, $prerequisite);
         }

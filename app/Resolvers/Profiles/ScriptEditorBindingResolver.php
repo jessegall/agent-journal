@@ -17,6 +17,7 @@ use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
+use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -41,6 +42,8 @@ class ScriptEditorBindingResolver extends ModelResolver implements ResolvesRecor
      * @use ScriptEditorBindingResolverMakers<T>
      */
     use ScriptEditorBindingResolverMakers;
+
+    private const int DUE_LIMIT = 40;
 
     /**
      * The ScriptEditorBinding records named forAgent.
@@ -81,5 +84,62 @@ class ScriptEditorBindingResolver extends ModelResolver implements ResolvesRecor
     protected static function scopeForInbox(string $inbox): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofInbox($inbox));
+    }
+
+    /**
+     * Whether the inbox belongs to a script editor.
+     *
+     * @return ScriptEditorBindingResolver<bool>
+     */
+    public static function isEditorInbox(string $inbox): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readIsEditorInbox($query, $inbox));
+    }
+
+    /**
+     * @param  JournalBuilder<ScriptEditorBinding>  $query
+     */
+    private static function readIsEditorInbox(JournalBuilder $query, string $inbox): bool
+    {
+        return $query->ofInbox($inbox)->exists();
+    }
+
+    /**
+     * Whether the owner's current binding at this position uses the inbox.
+     *
+     * @return ScriptEditorBindingResolver<bool>
+     */
+    public static function hasCurrentInbox(string $position, string $owner, string $inbox): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readHasCurrentInbox($query, $position, $owner, $inbox));
+    }
+
+    /**
+     * @param  JournalBuilder<ScriptEditorBinding>  $query
+     */
+    private static function readHasCurrentInbox(JournalBuilder $query, string $position, string $owner, string $inbox): bool
+    {
+        return $query->whereKey($position)->current()->ofOwner($owner)->ofInbox($inbox)->exists();
+    }
+
+    /**
+     * The running bindings that are due, oldest first.
+     *
+     * @return ScriptEditorBindingResolver<list<ScriptEditorBinding>>
+     */
+    public static function dueBefore(CarbonImmutable $now): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readDueBefore($query, $now));
+    }
+
+    /**
+     * @param  JournalBuilder<ScriptEditorBinding>  $query
+     * @return list<ScriptEditorBinding>
+     */
+    private static function readDueBefore(JournalBuilder $query, CarbonImmutable $now): array
+    {
+        $due = $query->current()->running()->dueAt($now)->oldestDueFirst()->limit(self::DUE_LIMIT)->get();
+
+        return array_values($due->all());
     }
 }

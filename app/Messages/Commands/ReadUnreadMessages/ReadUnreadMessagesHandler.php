@@ -7,13 +7,14 @@ namespace App\Messages\Commands\ReadUnreadMessages;
 use App\Actors\ActorReference;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
-use App\Inboxes\Models\InboxMember;
 use App\Messages\Commands\AssignFirstReadWork\AssignFirstReadWorkCommand;
 use App\Messages\Message\MessageParticipants;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageReadEntry;
 use App\Messages\ShownMessage;
 use App\Messages\ShownMessages;
+use App\Resolvers\Inboxes\InboxMemberResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
@@ -25,7 +26,12 @@ use Illuminate\Database\Eloquent\Collection;
 #[AtomicChildren('Reading work belongs to the read.')]
 final readonly class ReadUnreadMessagesHandler implements CommandHandler
 {
-    public function __construct(private ServerClock $clock, private MessageParticipants $participants) {}
+    public function __construct(
+        private ServerClock $clock,
+        private MessageParticipants $participants,
+        #[Resolver]
+        private InboxMemberResolver $inboxMemberResolver,
+    ) {}
 
     /**
      * @return Generator<int, AssignFirstReadWorkCommand, null, ShownMessages>
@@ -59,10 +65,10 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
         $uniqueIds = array_unique($inboxIds);
         $ids = array_values($uniqueIds);
 
-        $attached = InboxMember::resolveAttachedInboxIdsAmong(
+        $attached = $this->inboxMemberResolver->attachedInboxIdsAmong(
             $actor,
             $ids,
-        );
+        )->resolve();
 
         return $unread->filter(fn (Message $message) => in_array($message->inbox_id, $attached, true))->values();
     }

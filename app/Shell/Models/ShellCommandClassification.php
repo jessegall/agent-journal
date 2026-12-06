@@ -130,23 +130,6 @@ final class ShellCommandClassification extends JournalModel implements EventSour
 
     // ----------[ Queries ]----------
 
-    /**
-     * Those of the programs the current project has classified.
-     *
-     * @param  list<string>  $programs
-     * @return list<string>
-     */
-    public static function resolveClassifiedAmong(array $programs): array
-    {
-        if ($programs === []) {
-            return [];
-        }
-
-        $classified = self::query()->ofPrograms($programs)->limit(count($programs))->pluck('program');
-
-        return array_values($classified->all());
-    }
-
     // ----------[ Scopes ]----------
 
     /**

@@ -8,7 +8,7 @@ use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Setups\SetupRequest;
 use App\Projects\Data\ProjectExportAttemptData;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
-use App\Setups\Models\SetupRun;
+use App\Resolvers\Setups\SetupRunResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -23,7 +23,7 @@ final class AwaitedAttemptResolver extends PageDataResolver
 
     protected function resolveValue(): ProjectExportAttemptData|null
     {
-        $run = SetupRun::findOfOwner($this->request->runId());
+        $run = SetupRunResolver::ofOwner($this->request->runId())->resolve();
 
         if ($run->wait_id === null) {
             return null;

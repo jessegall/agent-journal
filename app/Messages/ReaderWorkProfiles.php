@@ -8,9 +8,9 @@ use App\Actors\ActorReference;
 use App\Actors\Enums\ActorAbility;
 use App\Messages\Enums\ReaderAction;
 use App\Profiles\Models\Profile;
-use App\Profiles\Models\ProfileRevision;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Profiles\ProfileResolver;
+use App\Resolvers\Profiles\ProfileRevisionResolver;
 
 /**
  * What a reader's profile says about the work of a message it read: the explicit choice of the profile revision its
@@ -43,7 +43,7 @@ final class ReaderWorkProfiles
 
         $profile = ProfileResolver::byKey($session->profile_key)->one()->resolve();
 
-        return ProfileRevision::findNumbered($profile, $session->profile_revision)->message_work
+        return ProfileRevisionResolver::numbered($profile, $session->profile_revision)->resolve()->message_work
             ?? ReaderAction::Participate;
     }
 }

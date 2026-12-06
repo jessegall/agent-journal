@@ -7,11 +7,12 @@ namespace App\Accounts\Commands\EnsureScenarioAccount;
 use App\Accounts\Commands\StartSignIn\StartSignInCommand;
 use App\Accounts\Commands\SubmitSignInCode\SubmitSignInCodeCommand;
 use App\Accounts\Enums\SignInMethod;
-use App\Accounts\Models\Account;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverKey;
 use App\Drivers\Scenario\ScenarioDriver;
+use App\Resolvers\Accounts\AccountResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
 #[AtomicChildren('the replay account is signed in whole or not at all')]
@@ -22,6 +23,8 @@ final readonly class EnsureScenarioAccountHandler implements CommandHandler
      */
     private const string PASTED_WORD = 'scenario';
 
+    public function __construct(#[Resolver] private AccountResolver $accountResolver) {}
+
     /**
      * @return Generator<int, StartSignInCommand|SubmitSignInCodeCommand, mixed, void>
      */
@@ -29,7 +32,7 @@ final readonly class EnsureScenarioAccountHandler implements CommandHandler
     {
         $scenarioDriver = DriverKey::fromString(ScenarioDriver::KEY);
 
-        if (Account::hasAnyOf($scenarioDriver)) {
+        if ($this->accountResolver->hasAnyOf($scenarioDriver)->resolve()) {
             return;
         }
 

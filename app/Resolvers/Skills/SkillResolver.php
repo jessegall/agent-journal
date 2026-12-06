@@ -6,6 +6,7 @@ namespace App\Resolvers\Skills;
 
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Resolvers\Skills\Generated\SkillResolverMakers;
+use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\Skill;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CollectionResolver;
@@ -44,5 +45,23 @@ class SkillResolver extends ModelResolver implements ResolvesRecordsContract
     protected static function scopeActiveIn(string $environment, int $limit): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->visibleIn($environment)->unretired()->inKeyOrder()->limit($limit));
+    }
+
+    /**
+     * Whether a skill already has this key.
+     *
+     * @return SkillResolver<bool>
+     */
+    public static function isKeyTaken(SkillKey $key): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readIsKeyTaken($query, $key));
+    }
+
+    /**
+     * @param  JournalBuilder<Skill>  $query
+     */
+    private static function readIsKeyTaken(JournalBuilder $query, SkillKey $key): bool
+    {
+        return $query->withKey($key)->exists();
     }
 }

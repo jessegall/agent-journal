@@ -57,4 +57,22 @@ class GithubHandoverResolver extends ModelResolver implements ResolvesRecordsCon
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->waitingOn($codeDigest));
     }
+
+    /**
+     * Whether a live handover waits on the code of this digest, so its script may be served.
+     *
+     * @return GithubHandoverResolver<bool>
+     */
+    public static function isWaitingFor(string $codeDigest): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readIsWaitingFor($query, $codeDigest));
+    }
+
+    /**
+     * @param  JournalBuilder<GithubHandover>  $query
+     */
+    private static function readIsWaitingFor(JournalBuilder $query, string $codeDigest): bool
+    {
+        return $query->acrossActors()->waitingOn($codeDigest)->exists();
+    }
 }

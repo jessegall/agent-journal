@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Agents\AgentToolCallLogService;
 use App\Agents\Dtos\RecordedToolCall;
 use App\Agents\Models\AgentToolCall;
+use App\Resolvers\Agents\AgentToolCallResolver;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -27,7 +28,7 @@ final class AgentToolCallLogServiceTest extends TestCase
 
         $response = $this->journal->mcpTool($start, 'projects_list', []);
 
-        $logged = AgentToolCall::findNewestOf($this->planner())->sole();
+        $logged = AgentToolCallResolver::newestOf($this->planner())->resolve()->sole();
         $this->assertSame('projects_list', $logged->tool);
         $this->assertSame('{}', $logged->arguments);
         $this->assertSame($response->json('result.content.0.text'), $logged->answer);
@@ -41,7 +42,7 @@ final class AgentToolCallLogServiceTest extends TestCase
 
         $response = $this->journal->mcpTool($start, 'projects_list', ['unknown' => 'value']);
 
-        $logged = AgentToolCall::findNewestOf($this->planner())->sole();
+        $logged = AgentToolCallResolver::newestOf($this->planner())->resolve()->sole();
         $this->assertTrue($logged->isRefused());
         $this->assertSame($response->json('result.structuredContent.code'), $logged->outcome);
         $this->assertSame('{"unknown":"value"}', $logged->arguments);
@@ -56,7 +57,7 @@ final class AgentToolCallLogServiceTest extends TestCase
             $log->record($this->planner(), new RecordedToolCall("tool_{$number}", '{}', '{}', 'ok', 1));
         }
 
-        $kept = AgentToolCall::findNewestOf($this->planner());
+        $kept = AgentToolCallResolver::newestOf($this->planner())->resolve();
         $this->assertCount(AgentToolCall::LOG_LIMIT, $kept);
         $this->assertSame(['tool_'.AgentToolCall::LOG_LIMIT, 'tool_1'], [$kept->first()?->tool, $kept->last()?->tool]);
     }

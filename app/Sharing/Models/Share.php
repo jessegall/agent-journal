@@ -518,27 +518,6 @@ final class Share extends JournalModel implements Numbered, ProjectOwned
     }
 
     /**
-     * The gateway configurations that serve at least one share still live and unexpired: what a new supervisor run
-     * opens again. Proposals and ended shares never open a tunnel.
-     *
-     * @return list<string>
-     */
-    public static function resolveReopenableConfigurations(): array
-    {
-        $configurationIds = self::query()
-            ->liveNow()
-            ->throughGateway()
-            ->limit(self::LIVE_LIMIT)
-            ->pluck('share_gateway_configuration_id')
-            ->all();
-
-        $ids = array_map(strval(...), $configurationIds);
-        $unique = array_unique($ids);
-
-        return array_values($unique);
-    }
-
-    /**
      * Every share the configuration's gateway serves that has not ended, whatever its deadline, by id: what disabling
      * the gateway would revoke.
      *
@@ -586,34 +565,6 @@ final class Share extends JournalModel implements Numbered, ProjectOwned
     }
 
     /**
-     * Whether any live, unexpired share is served by the configuration.
-     */
-    public static function hasAnyLiveOn(string $configurationId): bool
-    {
-        return self::query()->liveNow()->servedBy($configurationId)->exists();
-    }
-
-    /**
-     * How many unexpired proposals the installation holds now; counted under the installation lock.
-     */
-    public static function resolveProposedCount(): int
-    {
-        return self::query()->proposedNow()->count();
-    }
-
-    /**
-     * The actor's newest proposals, whatever became of them.
-     *
-     * @return list<self>
-     */
-    public static function findProposedBy(ActorReference $requester): array
-    {
-        return array_values(
-            self::query()->requestedBy($requester)->newestFirst()->limit(self::PROPOSED_LIMIT)->get()->all(),
-        );
-    }
-
-    /**
      * The current scope version of each of these shares that is live and unexpired, by share id.
      *
      * @param  list<string>  $ids
@@ -624,47 +575,6 @@ final class Share extends JournalModel implements Numbered, ProjectOwned
         return self::query()->whereKey($ids)->liveNow()->pluck('scope_version', 'id')->map(
             fn (mixed $version) => (int) $version,
         )->all();
-    }
-
-    /**
-     * How many live, unexpired shares the installation holds now, whatever their state column has caught up with;
-     * counted under the installation lock.
-     */
-    public static function resolveLiveCount(): int
-    {
-        return self::query()->liveNow()->count();
-    }
-
-    /**
-     * The open proposals of the root, newest first.
-     *
-     * @return list<self>
-     */
-    public static function findOpenProposalsFor(RecordIdentity $root): array
-    {
-        $shares = self::query()->ofRoot($root)->proposedNow()->newestFirst()->limit(self::PROPOSED_LIMIT)->get();
-
-        return array_values($shares->all());
-    }
-
-    /**
-     * The share a token digest opens, with only its id, state, scope version and deadline: the one query the share
-     * bridge runs, as the system, before any read.
-     *
-     * @return Option<self>
-     */
-    public static function findForTokenDigest(string $digest): Option
-    {
-        $share = self::query()->acrossProjects()->openedByDigest($digest)->first([
-            'id',
-            'status',
-            'scope_version',
-            'expires_at',
-        ]);
-
-        return Option::fromValue(
-            $share,
-        );
     }
 
     // ----------[ Scopes ]----------

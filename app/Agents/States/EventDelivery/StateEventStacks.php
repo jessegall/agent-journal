@@ -7,6 +7,7 @@ namespace App\Agents\States\EventDelivery;
 use App\Access\StateEvents\StateEventDispatch;
 use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStackRecord;
+use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\Scripts\States\ProfileScriptState;
 use App\States\AgentStack;
 use App\States\Contracts\Events\Event;
@@ -57,7 +58,7 @@ final readonly class StateEventStacks
         $unique = array_unique($typeKeys);
         $keys = array_values($unique);
 
-        return AgentStackRecord::targetsHolding($keys);
+        return AgentStackRecordResolver::targetsHolding($keys)->resolve();
     }
 
     public function assertOpen(StackTarget $target): void

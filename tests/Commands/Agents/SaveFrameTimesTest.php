@@ -7,9 +7,9 @@ namespace Tests\Commands\Agents;
 use App\Agents\Commands\SaveFrameTimes\SaveFrameTimesCommand;
 use App\Agents\Dtos\FrameSettlement;
 use App\Agents\Models\AgentStackRecord;
-use App\Agents\Models\EngineFrameTime;
 use App\Bus\Contracts\CommandBus;
 use App\Drivers\Hooks\Hook\HookHistoryRetention;
+use App\Resolvers\Agents\EngineFrameTimeResolver;
 use App\States\Data\StackTarget;
 use App\States\Engine\Engine\EngineAccess;
 use App\States\Engine\Exceptions\EngineAccessRefused;
@@ -70,7 +70,7 @@ final class SaveFrameTimesTest extends TestCase
         $this->assertSame(2, $writes);
         $this->assertEquals(
             array_fill_keys(['frame-1', 'frame-2', 'frame-3'], CarbonImmutable::parse('2026-11-18 12:00:01.500000')),
-            EngineFrameTime::resolveSettledAtFor(['frame-1', 'frame-2', 'frame-3']),
+            EngineFrameTimeResolver::settledAtFor(['frame-1', 'frame-2', 'frame-3'])->resolve(),
         );
     }
 
@@ -82,7 +82,7 @@ final class SaveFrameTimesTest extends TestCase
             $this->app->make(EngineAccess::class)->grantFrame($this->target, 'frame-1');
             $this->app->make(CommandBus::class)->run(new SaveFrameTimesCommand($settlements));
         });
-        $this->assertCount(3, EngineFrameTime::resolveSettledAtFor(['frame-1', 'frame-2', 'frame-3']));
+        $this->assertCount(3, EngineFrameTimeResolver::settledAtFor(['frame-1', 'frame-2', 'frame-3'])->resolve());
 
         $this->assertThrows(fn () => $this->pass(fn () => $this->app->make(
             CommandBus::class,
@@ -94,7 +94,7 @@ final class SaveFrameTimesTest extends TestCase
                 CarbonImmutable::now(),
             ),
         ]))), EngineAccessRefused::class);
-        $this->assertSame([], EngineFrameTime::resolveSettledAtFor(['frame-4']));
+        $this->assertSame([], EngineFrameTimeResolver::settledAtFor(['frame-4'])->resolve());
     }
 
     public function test_pruning_a_closed_stack_removes_its_checkpoints(): void
@@ -104,7 +104,7 @@ final class SaveFrameTimesTest extends TestCase
 
         $this->app->make(HookHistoryRetention::class)->prune();
 
-        $this->assertSame([], EngineFrameTime::resolveSettledAtFor(['frame-1', 'frame-2', 'frame-3']));
+        $this->assertSame([], EngineFrameTimeResolver::settledAtFor(['frame-1', 'frame-2', 'frame-3'])->resolve());
     }
 
     private function settleUnderTiming(CarbonImmutable $settledAt): void

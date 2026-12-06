@@ -222,7 +222,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
     ): ProfileActivation {
         $changes = array_map($this->changeOf(...), $definitions);
         $author = $actor;
-        $current = ProfileRevision::resolveCurrentSources($keys);
+        $current = $this->profileRevisionResolver->currentSources($keys)->resolve();
 
         $compiled = array_map(
             fn (

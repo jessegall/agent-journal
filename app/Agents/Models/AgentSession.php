@@ -404,51 +404,6 @@ final class AgentSession extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * Each account's newest sessions, newest first, by account id; at most the limit per account.
-     *
-     * @param  list<string>  $ids
-     * @return array<string, list<self>>
-     */
-    public static function findRecentOfAccounts(array $ids, int $limit): array
-    {
-        $recent = [];
-
-        foreach (self::query()->recentOfEachAccount($ids, $limit)->get() as $session) {
-            $recent[$session->account_id][] = $session;
-        }
-
-        return $recent;
-    }
-
-    /**
-     * How many running sessions each account has, by account id; an account with none is left out.
-     *
-     * @param  list<string>  $accountIds
-     * @return array<string, int>
-     */
-    public static function resolveRunningCountsOf(array $accountIds): array
-    {
-        return self::query()->running()->ofAccounts($accountIds)->countedByAccount()
-            ->pluck('running_count', 'account_id')->map(fn (mixed $count) => (int) $count)->all();
-    }
-
-    /**
-     * Whether the session of this id has ended.
-     */
-    public static function hasEndedWithId(string $id): bool
-    {
-        return self::query()->whereKey($id)->ended()->exists();
-    }
-
-    /**
-     * Whether the session of this id still runs.
-     */
-    public static function isRunningWithId(string $id): bool
-    {
-        return self::query()->whereKey($id)->running()->exists();
-    }
-
-    /**
      * Whether the session of this id has ended or given no sign of life since the moment.
      */
     public static function isQuietWithIdSince(string $id, CarbonImmutable $moment): bool
@@ -459,109 +414,11 @@ final class AgentSession extends JournalModel
     }
 
     /**
-     * Whether the session still runs and is one of this agent's own.
-     */
-    public static function isRunningFor(string $sessionId, string $agentId): bool
-    {
-        return self::query()->whereKey($sessionId)->running()->ofAgents([$agentId])->exists();
-    }
-
-    /**
      * The session with this id.
      */
     public static function findById(string $sessionId): self
     {
         return self::query()->whereKey($sessionId)->firstOrFail();
-    }
-
-    /**
-     * @return list<string>
-     */
-    public static function resolveDepartingIds(): array
-    {
-        $ids = self::query()->running()->departing()->limit(100)->pluck('id');
-
-        return array_values($ids->all());
-    }
-
-    /**
-     * The agent's sessions, newest first, at most HISTORY_MAXIMUM of them.
-     *
-     * @return list<self>
-     */
-    public static function findHistoryOf(string $agentId): array
-    {
-        $sessions = self::query()->ofAgent($agentId)->newestFirst()->limit(self::HISTORY_MAXIMUM)->get()->all();
-
-        return array_values($sessions);
-    }
-
-    /**
-     * The resource of the agent's newest running session; none when it runs none.
-     */
-    public static function resolveLiveResourceOf(string $agentId): AgentSessionResource|null
-    {
-        $session = self::query()->runningFor($agentId)->newestFirst()->first();
-
-        if ($session === null) {
-            return null;
-        }
-
-        return $session->asResource();
-    }
-
-    /**
-     * The agent's most recent running session when it is this session, or null.
-     */
-    public static function findLiveSession(string $agentId, string $sessionId): self|null
-    {
-        $live = self::query()->runningFor($agentId)->newestFirst()->first();
-
-        if ($live?->id === $sessionId) {
-            return $live;
-        }
-
-        return null;
-    }
-
-    /**
-     * Each agent's newest session, running or ended, by agent id; an agent that never ran has none.
-     *
-     * @param  array<int, int|string>  $ids
-     * @return array<string, self>
-     */
-    public static function findLatestOfAgents(array $ids): array
-    {
-        return self::query()->newestOfEach($ids)->limit(count($ids))->get()->keyBy('agent_id')->all();
-    }
-
-    /**
-     * @param  list<string>  $ids
-     * @return list<string>
-     */
-    public static function resolveRunningAgentIds(array $ids): array
-    {
-        $identities = self::query()->ofAgents($ids)->running()->oncePerAgent()->limit(count($ids))->get(['agent_id']);
-
-        return array_values($identities->map(fn (self $session) => $session->agent_id)->all());
-    }
-
-    /**
-     * The ids of the agent's own sessions, newest first.
-     *
-     * @return list<string>
-     */
-    public static function resolveIdsOfAgent(string $agentId, int $limit): array
-    {
-        $ids = self::query()
-            ->ofAgents([$agentId])
-            ->newestFirst()
-            ->limit($limit)
-            ->pluck('id');
-
-        $sessionIds = array_map(strval(...), $ids->all());
-
-        return array_values($sessionIds);
     }
 
     /**

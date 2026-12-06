@@ -164,14 +164,6 @@ final class ShareGatewayEndpoint extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * Whether any endpoint version of the configuration is opening or open, under any run.
-     */
-    public static function hasAnyRunningOf(ShareGatewayConfiguration $configuration): bool
-    {
-        return self::query()->ofConfiguration($configuration->id)->stillRunning()->exists();
-    }
-
-    /**
      * The version the configuration's next endpoint takes: one past its newest.
      */
     public static function resolveNextVersion(ShareGatewayConfiguration $configuration): int

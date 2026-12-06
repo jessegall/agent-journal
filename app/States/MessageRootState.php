@@ -132,7 +132,7 @@ final class MessageRootState extends SessionRootState
      */
     private function recoverUnread(Agent $agent): Generator
     {
-        $inboxes = Message::resolveUnreadInboxIds($agent, $this->lastInboxId, self::UNREAD_PAGE_LIMIT);
+        $inboxes = MessageResolver::unreadInboxIds($agent, $this->lastInboxId, self::UNREAD_PAGE_LIMIT)->resolve();
 
         foreach ($inboxes as $inboxId) {
             $start = new InboxReading($inboxId, $agent->id);
@@ -156,7 +156,7 @@ final class MessageRootState extends SessionRootState
      */
     private function recoverReplies(Agent $agent): Generator
     {
-        $messages = Message::findGrantedReplyPage($agent, $this->lastReply, self::REPLY_PAGE_LIMIT);
+        $messages = MessageResolver::grantedReplyPage($agent, $this->lastReply, self::REPLY_PAGE_LIMIT)->resolve();
 
         foreach ($messages as $message) {
             $start = new ReplyMessageStart($message, $agent->id);

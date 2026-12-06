@@ -9,14 +9,12 @@ use App\Agents\Dtos\RecordedToolCall;
 use App\Agents\Events\AgentToolCallDropped;
 use App\Agents\Resources\AgentToolCallResource;
 use App\Mcp\Concerns\Linkable;
-use App\Projects\Exceptions\ModelMissing;
 use App\Support\Concerns\OrdersByCreation;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
 
 /**
  * One MCP tool call of an agent, kept in its rolling log of the newest calls: the arguments it sent and the answer it
@@ -116,53 +114,6 @@ final class AgentToolCall extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The agent's logged calls, newest first.
-     *
-     * @return Collection<int, self>
-     */
-    public static function findNewestOf(ActorReference $agent): Collection
-    {
-        return self::query()->ownedBy($agent)->newestFirst()->limit(self::LOG_LIMIT)->get();
-    }
-
-    /**
-     * The agent's calls made between the two moments, newest first, at most a log's worth.
-     *
-     * @return list<self>
-     */
-    public static function findNewestOfDuring(
-        ActorReference $agent,
-        CarbonImmutable $from,
-        CarbonImmutable $until,
-    ): array {
-        $calls = self::query()->ownedBy($agent)->madeBetween($from, $until)->newestFirst()->limit(self::LOG_LIMIT)
-            ->get();
-
-        return array_values($calls->all());
-    }
-
-    /**
-     * The agent's calls past the newest the log keeps, at most a log's worth at a time.
-     *
-     * @return Collection<int, self>
-     */
-    public static function findPastLimitOf(ActorReference $agent): Collection
-    {
-        return self::query()->ownedBy($agent)->newestFirst()->offset(self::LOG_LIMIT)->limit(self::LOG_LIMIT)->get();
-    }
-
-    /**
-     * One call of an agent's log, by its id; a call of another agent is missing.
-     */
-    public static function findRequiredOf(string $agentId, string $id): self
-    {
-        $agent = ActorReference::of(Agent::findRequired($agentId));
-
-        return self::query()->ownedBy($agent)->whereKey($id)->option()
-            ->getOrThrow(ModelMissing::for(self::class, $id));
-    }
 
     // ----------[ Scopes ]----------
 

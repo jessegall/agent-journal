@@ -217,45 +217,9 @@ final class SignInAttempt extends JournalModel implements EventSource
 
     // ----------[ Queries ]----------
 
-    public static function findById(string $attemptId): self
-    {
-        return self::query()->whereKey($attemptId)->firstOrFail();
-    }
-
     public static function findLocked(string $attemptId): self
     {
         return self::locked()->whereKey($attemptId)->firstOrFail();
-    }
-
-    /**
-     * @return list<string>
-     */
-    public static function resolveWatchIds(): array
-    {
-        $before = CarbonImmutable::now()->subMinute();
-        $attempts = self::query()->live()->lastSeenBefore($before)->limit(100)->pluck('id');
-
-        return array_values($attempts->all());
-    }
-
-    /**
-     * @return list<string>
-     */
-    public static function resolveCleanupIds(): array
-    {
-        $attempts = self::query()->needsCleanup()->oldestFirst()->limit(100)->pluck('id');
-
-        return array_values($attempts->all());
-    }
-
-    /**
-     * @return list<string>
-     */
-    public static function resolveOrphanedGenerationIds(): array
-    {
-        $attempts = self::query()->orphanedGeneration()->oldestFirst()->limit(100)->pluck('id');
-
-        return array_values($attempts->all());
     }
 
     // ----------[ Scopes ]----------

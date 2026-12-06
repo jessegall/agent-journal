@@ -112,4 +112,43 @@ class ProjectFolderResolver extends ModelResolver implements ResolvesRecordsCont
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofProject($projectId)->ready());
     }
+
+    /**
+     * The folders of these exports, by export id; an export no project holds is left out.
+     *
+     * @param  list<string>  $exports
+     * @return ProjectFolderResolver<array<string, ProjectFolder>>
+     */
+    public static function ofExports(array $exports): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readOfExports($query, $exports));
+    }
+
+    /**
+     * @param  JournalBuilder<ProjectFolder>  $query
+     * @param  list<string>  $exports
+     * @return array<string, ProjectFolder>
+     */
+    private static function readOfExports(JournalBuilder $query, array $exports): array
+    {
+        return $query->ofExports($exports)->with('project')->limit(count($exports))->get()->keyBy('export_id')->all();
+    }
+
+    /**
+     * Whether the project's ready folder lets agents work in linked worktrees of their own.
+     *
+     * @return ProjectFolderResolver<bool>
+     */
+    public static function hasWorktreesIn(string $projectId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readHasWorktreesIn($query, $projectId));
+    }
+
+    /**
+     * @param  JournalBuilder<ProjectFolder>  $query
+     */
+    private static function readHasWorktreesIn(JournalBuilder $query, string $projectId): bool
+    {
+        return $query->ofProject($projectId)->ready()->allowingWorktrees()->exists();
+    }
 }

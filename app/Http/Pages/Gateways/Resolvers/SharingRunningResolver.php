@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Gateways\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
-use App\Sharing\Models\ShareInstallation;
+use App\Resolvers\Sharing\ShareInstallationResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -18,6 +18,6 @@ final class SharingRunningResolver extends PageDataResolver
 {
     protected function resolveValue(): bool
     {
-        return ShareInstallation::hasLiveRun();
+        return ShareInstallationResolver::hasLiveRun()->resolve();
     }
 }

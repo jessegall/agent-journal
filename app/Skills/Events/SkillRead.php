@@ -6,9 +6,9 @@ namespace App\Skills\Events;
 
 use App\Actors\ActorReference;
 use App\Bus\Results\DefersUntilCommit;
+use App\Resolvers\Skills\SkillReadEntryResolver;
 use App\Skills\Contracts\SkillSessionEvent;
 use App\Skills\Enums\ReadEvidence;
-use App\Skills\Models\SkillReadEntry;
 use App\States\Contracts\Events\RecordedChange;
 use App\States\Data\ChangeOrigin;
 
@@ -33,6 +33,6 @@ final readonly class SkillRead implements RecordedChange, SkillEvent, SkillSessi
      */
     public function admitsRecipient(ActorReference $recipient): bool
     {
-        return SkillReadEntry::isOwnedByRecipient($this->origin->permissionSubject, $recipient);
+        return SkillReadEntryResolver::isOwnedByRecipient($this->origin->permissionSubject, $recipient)->resolve();
     }
 }

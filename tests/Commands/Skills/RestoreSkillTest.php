@@ -6,6 +6,7 @@ namespace Tests\Commands\Skills;
 
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
+use App\Resolvers\Skills\SkillRevisionResolver;
 use App\Skills\Commands\CreateSkill\CreateSkillCommand;
 use App\Skills\Commands\RestoreSkill\RestoreSkillCommand;
 use App\Skills\Commands\ReviseSkill\ReviseSkillCommand;
@@ -52,7 +53,7 @@ final class RestoreSkillTest extends TestCase
 
         $this->assertSame(3, $restored->revision);
         $this->assertSame('First.', SkillRevision::findCurrentOf($skill)->sections[0]->content);
-        $this->assertSame('Second.', SkillRevision::findNumbered($skill, 2)->sections[0]->content);
+        $this->assertSame('Second.', SkillRevisionResolver::numbered($skill, 2)->resolve()->sections[0]->content);
     }
 
     private function draft(string $text): SkillDraft

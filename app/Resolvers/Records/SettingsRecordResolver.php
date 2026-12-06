@@ -14,6 +14,7 @@ use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -45,5 +46,46 @@ class SettingsRecordResolver extends ModelResolver implements ResolvesRecordsCon
     protected static function scopeSharedRuntimeForOwner(string $owner): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($owner));
+    }
+
+    /**
+     * Whether the settings table exists yet, which it does not while a fresh journal still migrates.
+     *
+     * @return SettingsRecordResolver<bool>
+     */
+    public static function isStorageReady(): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readIsStorageReady($query));
+    }
+
+    /**
+     * @param  JournalBuilder<SettingsRecord>  $query
+     */
+    private static function readIsStorageReady(JournalBuilder $query): bool
+    {
+        $model = $query->getModel();
+
+        return $model->getConnection()->getSchemaBuilder()->hasTable($model->getTable());
+    }
+
+    /**
+     * The records of the owners that stored an override, by owner, read at once for the whole installation.
+     *
+     * @param  list<string>  $owners
+     * @return SettingsRecordResolver<array<string, SettingsRecord>>
+     */
+    public static function sharedRuntimeForOwners(array $owners): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readSharedRuntimeForOwners($query, $owners));
+    }
+
+    /**
+     * @param  JournalBuilder<SettingsRecord>  $query
+     * @param  list<string>  $owners
+     * @return array<string, SettingsRecord>
+     */
+    private static function readSharedRuntimeForOwners(JournalBuilder $query, array $owners): array
+    {
+        return $query->ofOwners($owners)->limit(count($owners))->get()->keyBy('owner')->all();
     }
 }

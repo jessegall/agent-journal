@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Accounts;
 
+use App\Accounts\Eloquent\AccountOwnerScope;
 use App\Accounts\Models\Account;
 use App\Drivers\DriverKey;
 use App\Resolvers\Accounts\Generated\AccountResolverMakers;
@@ -15,6 +16,7 @@ use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -57,5 +59,79 @@ class AccountResolver extends ModelResolver implements ResolvesRecordsContract
     protected static function scopeListed(): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->byLabel());
+    }
+
+    /**
+     * One page of the accounts, by label.
+     *
+     * @return AccountResolver<LengthAwarePaginator<int, Account>>
+     */
+    public static function listedPage(int $page, int $size): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readListedPage($query, $page, $size));
+    }
+
+    /**
+     * @param  JournalBuilder<Account>  $query
+     * @return LengthAwarePaginator<int, Account>
+     */
+    private static function readListedPage(JournalBuilder $query, int $page, int $size): LengthAwarePaginator
+    {
+        return $query->byLabel()->paginate($size, ['*'], 'page', $page);
+    }
+
+    /**
+     * Whether the driver has an account, asked by the journal's own seeding, which acts for nobody.
+     *
+     * @return AccountResolver<bool>
+     */
+    public static function hasAnyOf(DriverKey $driver): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readHasAnyOf($query, $driver));
+    }
+
+    /**
+     * @param  JournalBuilder<Account>  $query
+     */
+    private static function readHasAnyOf(JournalBuilder $query, DriverKey $driver): bool
+    {
+        return $query->withoutGlobalScope(AccountOwnerScope::class)->ofDriver($driver)->exists();
+    }
+
+    /**
+     * Whether any account exists to start an agent on.
+     *
+     * @return AccountResolver<bool>
+     */
+    public static function hasAny(): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readHasAny($query));
+    }
+
+    /**
+     * @param  JournalBuilder<Account>  $query
+     */
+    private static function readHasAny(JournalBuilder $query): bool
+    {
+        return $query->exists();
+    }
+
+    /**
+     * Whether the account is still kept, asked by the journal's own cleanup, which acts for nobody and so would see
+     * no account through the owner's read scope.
+     *
+     * @return AccountResolver<bool>
+     */
+    public static function isKept(string $accountId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readIsKept($query, $accountId));
+    }
+
+    /**
+     * @param  JournalBuilder<Account>  $query
+     */
+    private static function readIsKept(JournalBuilder $query, string $accountId): bool
+    {
+        return $query->withoutGlobalScope(AccountOwnerScope::class)->whereKey($accountId)->exists();
     }
 }

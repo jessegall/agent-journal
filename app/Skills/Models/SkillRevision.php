@@ -176,30 +176,6 @@ final class SkillRevision extends JournalModel
     }
 
     /**
-     * The current revision of each of these skills, by skill id, in one query; a skill without one is left out.
-     *
-     * @param  list<Skill>  $skills
-     * @return array<string, self>
-     */
-    public static function findCurrentOfEach(array $skills): array
-    {
-        $revisionIds = array_map(fn (Skill $skill) => $skill->current_revision_id, $skills);
-        $currentIds = array_filter($revisionIds);
-        $ids = array_values($currentIds);
-
-        if ($ids === []) {
-            return [];
-        }
-
-        return self::query()->whereKey($ids)->get()->keyBy('skill_id')->all();
-    }
-
-    public static function findNumbered(Skill $skill, int $revision): self
-    {
-        return self::query()->ofSkill($skill)->atRevision($revision)->firstOrFail();
-    }
-
-    /**
      * The revision the skill's next draft takes: one past its newest.
      */
     public static function resolveNextRevision(Skill $skill): int

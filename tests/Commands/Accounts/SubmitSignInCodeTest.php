@@ -11,9 +11,9 @@ use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Exceptions\SignInRefused;
 use App\Accounts\Models\Account;
-use App\Accounts\Models\SignInAttempt;
 use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
+use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
@@ -46,7 +46,7 @@ final class SubmitSignInCodeTest extends TestCase
 
         $this->journal->asOwner(new SubmitSignInCodeCommand($attemptId, 'fake-setup-token'));
 
-        $attempt = SignInAttempt::findById($attemptId);
+        $attempt = SignInAttemptResolver::byId($attemptId)->resolve();
         $this->assertSame(SignInStatus::Complete, $attempt->status);
         $account = Account::query()->findOrFail($attempt->result_account_id);
         $this->assertSame(SignInMethod::ProviderToken, $account->sign_in_method);
@@ -60,7 +60,7 @@ final class SubmitSignInCodeTest extends TestCase
 
         $this->journal->asOwner(new SubmitSignInCodeCommand($attemptId, 'fake-setup-token'));
 
-        $this->assertSame($account->id, SignInAttempt::findById($attemptId)->result_account_id);
+        $this->assertSame($account->id, SignInAttemptResolver::byId($attemptId)->resolve()->result_account_id);
         $this->assertSame(1, Account::query()->count());
         $this->assertTrue($this->hasLogin($account->refresh()));
     }

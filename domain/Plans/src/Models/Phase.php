@@ -26,7 +26,6 @@ use Domain\Plans\Resources\PhaseResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -246,35 +245,6 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
             ->phases()
             ->numbered($number)
             ->firstOr(PhaseMissing::throwing()->numbered($plan->number, $number));
-    }
-
-    /**
-     * The current phase's number of each plan that has phases, read from the phase tallies in one grouped query: the
-     * first phase with fewer finished tasks than tasks, else the last; zero of zero counts as complete.
-     *
-     * @param  list<string>  $planIds
-     * @return array<string, int>
-     */
-    public static function resolveCurrentNumbersOf(array $planIds): array
-    {
-        return self::query()->ofPlans($planIds)
-            ->selectRaw(
-                'plan_id, coalesce(min(case when finished_tasks < total_tasks then number end), max(number)) as current',
-            )
-            ->perPlan()
-            ->pluck('current', 'plan_id')
-            ->map(fn (mixed $number) => (int) $number)
-            ->all();
-    }
-
-    /**
-     * At most limit of the plan's phases after the phase numbered after, in the plan's order, with their tallies.
-     *
-     * @return EloquentCollection<int, self>
-     */
-    public static function findHeadingsIn(string $planId, int $after, int $limit): EloquentCollection
-    {
-        return self::query()->ofPlan($planId)->numberedAfter($after)->inNumberOrder()->limit($limit)->get();
     }
 
     // ----------[ Scopes ]----------

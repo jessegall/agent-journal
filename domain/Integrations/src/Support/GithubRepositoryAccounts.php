@@ -13,7 +13,6 @@ use App\Projects\Data\RepositoryImportData;
 use App\Projects\Data\RepositoryPageData;
 use App\Projects\Data\RepositoryPageInput;
 use Domain\Integrations\Commands\ImportGithubRepository\ImportGithubRepositoryCommand;
-use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\GithubImportResolver;
 use Domain\Integrations\Resolvers\IntegrationAccountResolver;
 use Domain\Integrations\Resources\GithubImportResource;
@@ -28,7 +27,7 @@ final readonly class GithubRepositoryAccounts implements RepositoryAccounts
 
     public function reservedExports(ActorReference $owner, array $exports): array
     {
-        return GithubImport::resolveReservedExports($owner, $exports);
+        return GithubImportResolver::reservedExports($owner, $exports)->resolve();
     }
 
     public function github(ActorReference $owner): RepositoryAccountData

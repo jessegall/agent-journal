@@ -114,38 +114,6 @@ final class AssignmentRecord extends MorphPivot implements Identifiable, Locking
 
     // ----------[ Queries ]----------
 
-    /**
-     * The current holder of each of these exact assignments that still exists, keyed by assignment id.
-     *
-     * @param  list<string>  $ids
-     * @return array<string, AssigneeIdentity>
-     */
-    public static function resolveHoldersOf(array $ids): array
-    {
-        return self::query()
-            ->withoutGlobalScope(SignedInScope::class)
-            ->whereKey($ids)
-            ->get()
-            ->mapWithKeys(fn (self $assignment) => [$assignment->id => $assignment->toAssignment->holder()])
-            ->all();
-    }
-
-    /**
-     * These exact assignments that still exist, keyed by assignment id.
-     *
-     * @param  list<string>  $ids
-     * @return array<string, Assignment>
-     */
-    public static function resolveAssignmentsOf(array $ids): array
-    {
-        return self::query()
-            ->withoutGlobalScope(SignedInScope::class)
-            ->whereKey($ids)
-            ->get()
-            ->mapWithKeys(fn (self $assignment) => [$assignment->id => $assignment->toAssignment])
-            ->all();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

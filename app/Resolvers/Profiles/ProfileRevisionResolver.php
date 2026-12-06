@@ -9,6 +9,7 @@ use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Resolvers\Profiles\Generated\ProfileRevisionResolverMakers;
+use App\Scripts\Data\ScriptSource;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CollectionResolver;
 use App\Support\Resolver\ModelResolver;
@@ -49,5 +50,60 @@ class ProfileRevisionResolver extends ModelResolver implements ResolvesRecordsCo
             ->ofProfile($profile)
             ->whereKey($profile->current_revision_id))
             ->refusing(ProfileMissing::for($profile->key));
+    }
+
+    /**
+     * The profile's revision with this number.
+     *
+     * @return ProfileRevisionResolver<ProfileRevision>
+     */
+    public static function numbered(Profile $profile, int $revision): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readNumbered($query, $profile, $revision));
+    }
+
+    /**
+     * @param  JournalBuilder<ProfileRevision>  $query
+     */
+    private static function readNumbered(JournalBuilder $query, Profile $profile, int $revision): ProfileRevision
+    {
+        return $query->ofProfile($profile)->atRevision($revision)->firstOrFail();
+    }
+
+    /**
+     * The script source of each profile's current revision, by profile key.
+     *
+     * @param  list<string>  $keys
+     * @return ProfileRevisionResolver<array<string, ScriptSource>>
+     */
+    public static function currentSources(array $keys): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readCurrentSources($query, $keys));
+    }
+
+    /**
+     * @param  JournalBuilder<ProfileRevision>  $query
+     * @param  list<string>  $keys
+     * @return array<string, ScriptSource>
+     */
+    private static function readCurrentSources(JournalBuilder $query, array $keys): array
+    {
+        if ($keys === []) {
+            return [];
+        }
+
+        $found = $query->currentOfProfiles($keys)
+            ->select(['profiles.key as profile_key', 'profile_revisions.script_source'])
+            ->get()
+            ->mapWithKeys(fn (ProfileRevision $revision) => [
+                (string) $revision->getAttribute('profile_key') => $revision->script_source,
+            ])->all();
+
+        $withoutRevision = array_fill_keys($keys, ScriptSource::none());
+
+        return [
+            ...$withoutRevision,
+            ...$found,
+        ];
     }
 }

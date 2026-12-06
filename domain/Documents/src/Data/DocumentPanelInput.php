@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Data;
 
 use Domain\Documents\Models\Document;
+use Domain\Documents\Resolvers\DocumentResolver;
 use Spatie\LaravelData\Attributes\Validation\Regex;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -27,6 +28,6 @@ final class DocumentPanelInput extends Data
             return (int) $this->recordKey;
         }
 
-        return Document::resolveNumberOf($this->recordKey);
+        return DocumentResolver::numberOf($this->recordKey)->resolve();
     }
 }

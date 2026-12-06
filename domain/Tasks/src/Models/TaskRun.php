@@ -18,7 +18,6 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Collection;
 
 /**
  * @property string $id
@@ -145,24 +144,6 @@ final class TaskRun extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The started runs among exact task and run number pairs, in one bounded query; a pair never started is left out.
-     *
-     * @param  list<array{0: string, 1: int}>  $pairs
-     * @return Collection<int, self>
-     */
-    public static function findForPairs(array $pairs): Collection
-    {
-        if ($pairs === []) {
-            return new Collection();
-        }
-
-        return self::query()
-            ->ofAnyPair($pairs)
-            ->limit(count($pairs))
-            ->get();
-    }
 
     // ----------[ Scopes ]----------
 

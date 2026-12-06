@@ -57,4 +57,22 @@ class InboxMemberSetResolver extends ModelResolver implements ResolvesRecordsCon
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($memberKey));
     }
+
+    /**
+     * Whether some inbox holds the address of the member set with this key.
+     *
+     * @return InboxMemberSetResolver<bool>
+     */
+    public static function isHeld(string $memberKey): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readIsHeld($query, $memberKey));
+    }
+
+    /**
+     * @param  JournalBuilder<InboxMemberSet>  $query
+     */
+    private static function readIsHeld(JournalBuilder $query, string $memberKey): bool
+    {
+        return $query->whereKey($memberKey)->exists();
+    }
 }

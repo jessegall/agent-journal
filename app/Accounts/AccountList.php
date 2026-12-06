@@ -17,6 +17,7 @@ use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Accounts\SignInAttemptResolver;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Enums\StartUnavailableReason;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
@@ -128,8 +129,8 @@ final readonly class AccountList
     public function recordsOf(array $accounts): array
     {
         $ids = array_column($accounts, 'id');
-        $running = AgentSession::resolveRunningCountsOf($ids);
-        $recent = AgentSession::findRecentOfAccounts($ids, self::RECENT_START_LIMIT);
+        $running = AgentSessionResolver::runningCountsOf($ids)->resolve();
+        $recent = AgentSessionResolver::recentOfAccounts($ids, self::RECENT_START_LIMIT)->resolve();
 
         return array_map(fn (Account $account) => $this->recordOf($account, $running, $recent), $accounts);
     }

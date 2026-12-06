@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Agents;
 
+use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
 use App\Resolvers\Agents\Generated\AgentRestartResolverMakers;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
@@ -56,5 +57,69 @@ class AgentRestartResolver extends ModelResolver implements ResolvesRecordsContr
     protected static function scopeOpenOfAgent(string $agentId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofAgent($agentId)->open());
+    }
+
+    /**
+     * The restart and its agent, both locked, for settling the restart.
+     *
+     * @return AgentRestartResolver<AgentRestart>
+     */
+    public static function lockedForSettlement(string $id): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLockedForSettlement($query, $id));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentRestart>  $query
+     */
+    private static function readLockedForSettlement(JournalBuilder $query, string $id): AgentRestart
+    {
+        $restart = $query->findOrFail($id);
+        Agent::locked()->findOrFail($restart->agent_id);
+
+        return AgentRestart::locked()->findOrFail($id);
+    }
+
+    /**
+     * The open restart of each agent, by agent id.
+     *
+     * @param  list<string>  $ids
+     * @return AgentRestartResolver<array<string, AgentRestart>>
+     */
+    public static function openOfAgents(array $ids): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readOpenOfAgents($query, $ids));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentRestart>  $query
+     * @param  list<string>  $ids
+     * @return array<string, AgentRestart>
+     */
+    private static function readOpenOfAgents(JournalBuilder $query, array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        return $query->ofAgents($ids)->open()->limit(count($ids))->get()->keyBy('agent_id')->all();
+    }
+
+    /**
+     * Whether the run of this turn was ended for a restart, so its end is an interruption, not a failure.
+     *
+     * @return AgentRestartResolver<bool>
+     */
+    public static function isKilledTurn(string $turnId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readIsKilledTurn($query, $turnId));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentRestart>  $query
+     */
+    private static function readIsKilledTurn(JournalBuilder $query, string $turnId): bool
+    {
+        return $query->killedIn($turnId)->exists();
     }
 }

@@ -147,16 +147,6 @@ final class ScriptTestRun extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * @return list<ScriptTestRunResource>
-     */
-    public static function resolveRecentOf(ProfileKey $profile, int $limit): array
-    {
-        $runs = self::query()->with('steps')->ofProfile($profile)->newestFirst()->limit($limit)->get();
-
-        return array_values($runs->map(fn (self $run) => $run->asResource())->all());
-    }
-
-    /**
      * @return HasMany<ScriptTestStep, $this>
      */
     public function steps(): HasMany

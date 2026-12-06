@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Gateways\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
+use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Data\GatewayRevisionData;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Support\ShareGatewayRegistry;
@@ -30,7 +31,7 @@ final class GatewayRevisionsResolver extends PageDataResolver
                 $configuration,
                 $this->gateways,
             ),
-            ShareGatewayConfiguration::findAllRevisions(),
+            ShareGatewayConfigurationResolver::allRevisions()->resolve(),
         );
     }
 }

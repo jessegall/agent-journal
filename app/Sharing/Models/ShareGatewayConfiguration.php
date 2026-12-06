@@ -179,33 +179,6 @@ final class ShareGatewayConfiguration extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * Every gateway revision, newest first, for the owner's gateway settings.
-     *
-     * @return list<self>
-     */
-    public static function findAllRevisions(): array
-    {
-        return array_values(
-            self::query()->newestFirst()
-                ->get()
-                ->all(),
-        );
-    }
-
-    /**
-     * The gateway key of each of these configurations, by configuration id.
-     *
-     * @param  list<string>  $ids
-     * @return array<string, string>
-     */
-    public static function resolveGatewayKeysOf(array $ids): array
-    {
-        $gatewayKeys = self::query()->whereKey($ids)->pluck('gateway_key', 'id')->all();
-
-        return array_map(strval(...), $gatewayKeys);
-    }
-
-    /**
      * The version the gateway's next configuration takes: one past its newest.
      */
     public static function resolveNextVersion(string $gatewayKey): int

@@ -7,6 +7,7 @@ namespace App\Sharing\Commands\RecordGatewayOutcome;
 use App\Actors\ActorReference;
 use App\Resolvers\Sharing\ShareGatewayEndpointResolver;
 use App\Resolvers\Sharing\ShareGatewayOperationResolver;
+use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Concerns\RefusesStaleGatewayRuns;
 use App\Sharing\Enums\GatewayEndpointStatus;
@@ -37,6 +38,8 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
         private ShareGatewayOperationResolver $shareGatewayOperationResolver,
         #[Resolver(lock: true)]
         private ShareGatewayEndpointResolver $shareGatewayEndpointResolver,
+        #[Resolver]
+        private ShareResolver $shareResolver,
     ) {}
 
     public function handle(RecordGatewayOutcomeCommand $command): void
@@ -73,7 +76,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
             ShareAudit::create($share, ShareAuditType::Activated, ActorReference::system(), null);
         }
 
-        if (! Share::hasAnyLiveOn($configuration->id)) {
+        if (! $this->shareResolver->hasAnyLiveOn($configuration->id)->resolve()) {
             ShareGatewayOperation::create($configuration, GatewayOperationType::Close);
         }
     }

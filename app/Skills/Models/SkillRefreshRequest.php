@@ -76,11 +76,6 @@ final class SkillRefreshRequest extends JournalModel
         $request->saveAndAssert();
     }
 
-    public static function hasPending(): bool
-    {
-        return self::query()->pending()->exists();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

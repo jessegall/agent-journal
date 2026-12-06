@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Skills;
 
+use App\Resolvers\Skills\DisabledSkillResolver;
 use App\Skills\Commands\DisableSkill\DisableSkillCommand;
 use App\Skills\Commands\EnableSkill\EnableSkillCommand;
 use App\Skills\Exceptions\SkillMissing;
-use App\Skills\Models\DisabledSkill;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -32,14 +32,14 @@ final class EnableSkillTest extends TestCase
         $this->journal->asOwner(new DisableSkillCommand('journal-shell'));
         $this->journal->asOwner(new EnableSkillCommand('journal-shell'));
 
-        $this->assertSame([], DisabledSkill::resolveKeys());
+        $this->assertSame([], DisabledSkillResolver::keys()->resolve());
     }
 
     public function test_a_skill_that_is_on_stays_on(): void
     {
         $this->journal->asOwner(new EnableSkillCommand('journal-shell'));
 
-        $this->assertSame([], DisabledSkill::resolveKeys());
+        $this->assertSame([], DisabledSkillResolver::keys()->resolve());
     }
 
     public function test_an_unknown_skill_is_refused(): void

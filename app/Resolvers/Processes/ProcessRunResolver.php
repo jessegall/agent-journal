@@ -73,4 +73,22 @@ class ProcessRunResolver extends ModelResolver implements ResolvesRecordsContrac
             ->withAllSegments()
             ->limit($limit));
     }
+
+    /**
+     * Whether the actor has a run that has not ended yet.
+     *
+     * @return ProcessRunResolver<bool>
+     */
+    public static function hasUnfinishedOfActor(string $actorId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readHasUnfinishedOfActor($query, $actorId));
+    }
+
+    /**
+     * @param  JournalBuilder<ProcessRun>  $query
+     */
+    private static function readHasUnfinishedOfActor(JournalBuilder $query, string $actorId): bool
+    {
+        return $query->acrossActors()->ofActorId($actorId)->unfinished()->exists();
+    }
 }

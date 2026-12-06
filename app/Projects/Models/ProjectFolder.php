@@ -262,17 +262,6 @@ final class ProjectFolder extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * The folders of these exports, by export id; an export no project holds is left out.
-     *
-     * @param  list<string>  $exports
-     * @return array<string, self>
-     */
-    public static function findOfExports(array $exports): array
-    {
-        return self::query()->ofExports($exports)->with('project')->limit(count($exports))->get()->keyBy('export_id')->all();
-    }
-
-    /**
      * @return BelongsTo<Project, $this>
      */
     public function project(): BelongsTo
@@ -286,14 +275,6 @@ final class ProjectFolder extends JournalModel
     public function resolveWorkspace(WorkspaceMode $mode): ProjectWorkspace
     {
         return new ProjectWorkspace($this->project_id, $this->id, $mode);
-    }
-
-    /**
-     * Whether the project's ready folder lets agents work in linked worktrees of their own.
-     */
-    public static function hasWorktreesIn(string $projectId): bool
-    {
-        return self::query()->ofProject($projectId)->ready()->allowingWorktrees()->exists();
     }
 
     /**

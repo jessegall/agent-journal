@@ -7,6 +7,7 @@ namespace Domain\Rules\Http\Resolvers;
 use App\Support\Resolver\AbstractResolver;
 use Domain\Rules\Http\Requests\ReviewRuleRequest;
 use Domain\Rules\Models\Rule;
+use Domain\Rules\Resolvers\RuleResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -26,6 +27,6 @@ final class RuleOwnerResolver extends AbstractResolver
 
     private function ruleOwner(): string
     {
-        return Rule::resolveOwnerKeyOf($this->request->ruleId());
+        return RuleResolver::ownerKeyOf($this->request->ruleId())->resolve();
     }
 }

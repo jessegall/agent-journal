@@ -87,4 +87,50 @@ class ShareGatewayConfigurationResolver extends ModelResolver implements Resolve
         return self::withScope(static fn (JournalBuilder $query) => $query->enabled()->markedDefault())
             ->refusing(ShareGatewayUnavailable::noDefault());
     }
+
+    /**
+     * Every gateway revision, newest first, for the owner's gateway settings.
+     *
+     * @return ShareGatewayConfigurationResolver<list<ShareGatewayConfiguration>>
+     */
+    public static function allRevisions(): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readAllRevisions($query));
+    }
+
+    /**
+     * @param  JournalBuilder<ShareGatewayConfiguration>  $query
+     * @return list<ShareGatewayConfiguration>
+     */
+    private static function readAllRevisions(JournalBuilder $query): array
+    {
+        return array_values(
+            $query->newestFirst()
+                ->get()
+                ->all(),
+        );
+    }
+
+    /**
+     * The gateway key of each of these configurations, by configuration id.
+     *
+     * @param  list<string>  $ids
+     * @return ShareGatewayConfigurationResolver<array<string, string>>
+     */
+    public static function gatewayKeysOf(array $ids): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readGatewayKeysOf($query, $ids));
+    }
+
+    /**
+     * @param  JournalBuilder<ShareGatewayConfiguration>  $query
+     * @param  list<string>  $ids
+     * @return array<string, string>
+     */
+    private static function readGatewayKeysOf(JournalBuilder $query, array $ids): array
+    {
+        $gatewayKeys = $query->whereKey($ids)->pluck('gateway_key', 'id')->all();
+
+        return array_map(strval(...), $gatewayKeys);
+    }
 }

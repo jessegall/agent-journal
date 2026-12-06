@@ -120,7 +120,7 @@ final class SettingsRepository implements SettingsResolverContract
      */
     private function read(string $owner): StoredSettings
     {
-        $this->isStorageReady ??= SettingsRecord::isStorageReady();
+        $this->isStorageReady ??= SettingsRecordResolver::isStorageReady()->resolve();
 
         if (! $this->isStorageReady) {
             return new StoredSettings($owner, 0, SettingsDocument::empty(), $this->codec, $this->registry);

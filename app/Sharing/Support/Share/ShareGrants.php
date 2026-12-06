@@ -142,7 +142,7 @@ final readonly class ShareGrants
      */
     private function assertLiveSlotFree(): void
     {
-        if (Share::resolveLiveCount() >= Share::LIVE_LIMIT) {
+        if (ShareResolver::liveCount()->resolve() >= Share::LIVE_LIMIT) {
             throw ShareQuotaReached::at(Share::LIVE_LIMIT);
         }
     }

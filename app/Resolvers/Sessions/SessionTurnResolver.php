@@ -14,6 +14,7 @@ use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
+use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -90,5 +91,86 @@ class SessionTurnResolver extends ModelResolver implements ResolvesRecordsContra
     protected static function scopeLiveOf(string $sessionId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->liveOf($sessionId));
+    }
+
+    /**
+     * The turn with this id.
+     *
+     * @return SessionTurnResolver<SessionTurn>
+     */
+    public static function byId(string $turnId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readById($query, $turnId));
+    }
+
+    /**
+     * @param  JournalBuilder<SessionTurn>  $query
+     */
+    private static function readById(JournalBuilder $query, string $turnId): SessionTurn
+    {
+        return $query->whereKey($turnId)->firstOrFail();
+    }
+
+    /**
+     * The turns no watcher has seen for a minute, oldest first, at most a hundred.
+     *
+     * @return SessionTurnResolver<list<string>>
+     */
+    public static function unwatchedIds(): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readUnwatchedIds($query));
+    }
+
+    /**
+     * @param  JournalBuilder<SessionTurn>  $query
+     * @return list<string>
+     */
+    private static function readUnwatchedIds(JournalBuilder $query): array
+    {
+        $before = CarbonImmutable::now()->subMinute();
+        $ids = $query->unwatchedSince($before)->oldestFirst()->limit(100)->pluck('id');
+
+        return array_values($ids->all());
+    }
+
+    /**
+     * Whether the session had a turn admitted.
+     *
+     * @return SessionTurnResolver<bool>
+     */
+    public static function hasTurnsOf(string $sessionId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readHasTurnsOf($query, $sessionId));
+    }
+
+    /**
+     * @param  JournalBuilder<SessionTurn>  $query
+     */
+    private static function readHasTurnsOf(JournalBuilder $query, string $sessionId): bool
+    {
+        return $query->ofSession($sessionId)->exists();
+    }
+
+    /**
+     * The ids of the sessions that had a turn admitted, are still running and were not asked to leave.
+     *
+     * @return SessionTurnResolver<list<string>>
+     */
+    public static function admittedLiveSessionIds(): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readAdmittedLiveSessionIds($query));
+    }
+
+    /**
+     * @param  JournalBuilder<SessionTurn>  $query
+     * @return list<string>
+     */
+    private static function readAdmittedLiveSessionIds(JournalBuilder $query): array
+    {
+        $ids = $query->inLiveSessions()->pluck('session_id')->map(strval(...))->all();
+
+        $uniqueIds = array_unique($ids);
+
+        return array_values($uniqueIds);
     }
 }

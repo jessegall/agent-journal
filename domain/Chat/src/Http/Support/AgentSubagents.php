@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Support;
 
 use App\Agents\Models\Agent;
+use App\Resolvers\Agents\AgentResolver;
 use Domain\Chat\Data\SubagentData;
 use Domain\Chat\Data\SubagentsData;
 use Domain\Chat\Support\ChatAgents;
@@ -23,7 +24,7 @@ final readonly class AgentSubagents
         $parent = Agent::findExisting($agentId);
         $childCounts = [];
 
-        foreach (Agent::findListedChildrenOf($parent) as $child) {
+        foreach (AgentResolver::listedChildrenOf($parent)->resolve() as $child) {
             $childCounts[$child->id] = $child->children_count;
         }
 

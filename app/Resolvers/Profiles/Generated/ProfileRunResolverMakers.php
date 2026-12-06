@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Profiles\Generated;
+
+use App\Profiles\Models\ProfileRun;
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Profiles\ProfileRunResolver;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of ProfileRunResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type ProfileRunRecordResult ProfileRunResolver<ProfileRun>&RecordResolver<ProfileRun>
+ * @phpstan-type ProfileRunOptionResult ProfileRunResolver<Option<ProfileRun>>&OptionResolver<ProfileRun>
+ * @phpstan-type ProfileRunCollectionResult ProfileRunResolver<Collection<int, ProfileRun>>&CollectionResolver<ProfileRun>
+ * @phpstan-type ProfileRunPaginatorResult ProfileRunResolver<LengthAwarePaginator<int, ProfileRun>>&PaginatorResolver<ProfileRun>
+ */
+trait ProfileRunResolverMakers
+{
+    /**
+     * @use ResolvesRecords<ProfileRun, ProfileRunRecordResult, ProfileRunOptionResult, ProfileRunCollectionResult, ProfileRunPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return ProfileRunResolver<ProfileRun> & RecordResolver<ProfileRun>
+     */
+    public static function oneById(string $id): ProfileRunResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return ProfileRunResolver<Option<ProfileRun>> & OptionResolver<ProfileRun>
+     */
+    public static function optionalById(string $id): ProfileRunResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return ProfileRunResolver<Collection<int, ProfileRun>> & CollectionResolver<ProfileRun>
+     */
+    public static function manyById(string ...$ids): ProfileRunResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return ProfileRunResolver<LengthAwarePaginator<int, ProfileRun>> & PaginatorResolver<ProfileRun>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): ProfileRunResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProfileRun>): mixed) | RecordScope<ProfileRun>  $scope
+     * @return ProfileRunResolver<ProfileRun> & RecordResolver<ProfileRun>
+     */
+    public static function oneInScope(callable|RecordScope $scope): ProfileRunResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProfileRun>): mixed) | RecordScope<ProfileRun>  $scope
+     * @return ProfileRunResolver<Option<ProfileRun>> & OptionResolver<ProfileRun>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): ProfileRunResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProfileRun>): mixed) | RecordScope<ProfileRun>  $scope
+     * @return ProfileRunResolver<Collection<int, ProfileRun>> & CollectionResolver<ProfileRun>
+     */
+    public static function manyInScope(callable|RecordScope $scope): ProfileRunResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProfileRun>): mixed) | RecordScope<ProfileRun>  $scope
+     * @return ProfileRunResolver<LengthAwarePaginator<int, ProfileRun>> & PaginatorResolver<ProfileRun>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): ProfileRunResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the ProfileRun records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<ProfileRun>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<ProfileRun>
+     */
+    public static function modelClass(): string
+    {
+        return ProfileRun::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(ProfileRun::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(ProfileRun::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProfileRun>): ProfileRun  $read
+     * @return ProfileRunResolver<ProfileRun>&RecordResolver<ProfileRun>
+     */
+    protected static function makeRecord(Closure $read): ProfileRunResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends ProfileRunResolver<ProfileRun>
+             *
+             * @implements RecordResolver<ProfileRun>
+             */
+            class($read) extends ProfileRunResolver implements RecordResolver
+            {
+                final public function resolve(): ProfileRun
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProfileRun>): Option<ProfileRun>  $read
+     * @return ProfileRunResolver<Option<ProfileRun>>&OptionResolver<ProfileRun>
+     */
+    protected static function makeOption(Closure $read): ProfileRunResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends ProfileRunResolver<Option<ProfileRun>>
+             *
+             * @implements OptionResolver<ProfileRun>
+             */
+            class($read) extends ProfileRunResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProfileRun>): Collection<int, ProfileRun>  $read
+     * @return ProfileRunResolver<Collection<int, ProfileRun>>&CollectionResolver<ProfileRun>
+     */
+    protected static function makeCollection(Closure $read): ProfileRunResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends ProfileRunResolver<Collection<int, ProfileRun>>
+             *
+             * @implements CollectionResolver<ProfileRun>
+             */
+            class($read) extends ProfileRunResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProfileRun>): LengthAwarePaginator<int, ProfileRun>  $read
+     * @return ProfileRunResolver<LengthAwarePaginator<int, ProfileRun>>&PaginatorResolver<ProfileRun>
+     */
+    protected static function makePaginator(Closure $read): ProfileRunResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends ProfileRunResolver<LengthAwarePaginator<int, ProfileRun>>
+             *
+             * @implements PaginatorResolver<ProfileRun>
+             */
+            class($read) extends ProfileRunResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(ProfileRun::query());
+    }
+}

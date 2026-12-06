@@ -401,54 +401,6 @@ final class Task extends JournalModel implements
 
     // ----------[ Queries ]----------
 
-    /**
-     * The tasks the actor made in the time given, oldest first, as far as the reader may see them.
-     *
-     * @return list<self>
-     */
-    public static function findMadeByDuring(
-        ActorReference $creator,
-        CarbonImmutable $from,
-        CarbonImmutable $until,
-        int $limit,
-    ): array {
-        $tasks = self::query()
-            ->madeBy($creator)
-            ->createdBetween($from, $until)
-            ->oldestMadeFirst()
-            ->limit($limit)
-            ->get();
-
-        return array_values($tasks->all());
-    }
-
-    /**
-     * The tasks with these ids, each with the columns a list of waits shows, by id; an id with no task is left out.
-     *
-     * @param  list<string>  $ids
-     * @return array<string, self>
-     */
-    public static function findForIds(array $ids): array
-    {
-        if ($ids === []) {
-            return [];
-        }
-
-        $distinct = array_unique($ids);
-        $unique = array_values($distinct);
-
-        // Whole rows, as each one is read through its Resource.
-        return self::query()->whereKey($unique)->get()->keyBy('id')->all();
-    }
-
-    /**
-     * The number the task with this id shows.
-     */
-    public static function resolveNumberOf(string $id): int
-    {
-        return (int) self::query()->whereKey($id)->value('number');
-    }
-
     // ----------[ Scopes ]----------
 
     /**

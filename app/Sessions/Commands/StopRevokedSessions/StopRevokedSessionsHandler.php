@@ -6,8 +6,8 @@ namespace App\Sessions\Commands\StopRevokedSessions;
 
 use App\Agents\AgentStopService;
 use App\Bus\Contracts\CommandHandler;
-use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Profiles\ProfileRevisionRetirementResolver;
 use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class StopRevokedSessionsHandler implements CommandHandler
@@ -21,11 +21,13 @@ final readonly class StopRevokedSessionsHandler implements CommandHandler
         private AgentStopService $stops,
         #[Resolver]
         private AgentSessionResolver $agentSessionResolver,
+        #[Resolver]
+        private ProfileRevisionRetirementResolver $profileRevisionRetirementResolver,
     ) {}
 
     public function handle(StopRevokedSessionsCommand $command): int
     {
-        if (! ProfileRevisionRetirement::isRetired($command->profileKey, $command->revision)) {
+        if (! $this->profileRevisionRetirementResolver->isRetired($command->profileKey, $command->revision)->resolve()) {
             return 0;
         }
 

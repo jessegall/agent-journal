@@ -6,7 +6,7 @@ namespace App\Http\Resolvers\Setups;
 
 use App\Http\Pages\PageObject;
 use App\Http\Requests\Setups\SetupRequest;
-use App\Setups\Models\SetupRun;
+use App\Resolvers\Setups\SetupRunResolver;
 use App\Setups\SetupCatalogue;
 use App\Support\Resolver\AbstractResolver;
 use Illuminate\Container\Attributes\Scoped;
@@ -29,7 +29,7 @@ final class SetupStepPageResolver extends AbstractResolver
      */
     protected function resolveValue(): string
     {
-        $run = SetupRun::findOfOwner($this->request->runId());
+        $run = SetupRunResolver::ofOwner($this->request->runId())->resolve();
 
         $setup = $this->setups->find($run->setup_key);
 

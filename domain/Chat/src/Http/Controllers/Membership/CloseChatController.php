@@ -11,7 +11,7 @@ use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponses;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
-use App\Inboxes\Models\InboxMember;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use Domain\Chat\Data\ChatInput;
 use Domain\Chat\Support\ChatCatalogue;
 use Illuminate\Http\RedirectResponse;
@@ -40,8 +40,8 @@ final readonly class CloseChatController
     private function membersOf(string $inboxId): array
     {
         return [
-            ...InboxMember::resolveAttachedTo([$inboxId], User::class),
-            ...InboxMember::resolveAttachedTo([$inboxId], Agent::class),
+            ...InboxMemberResolver::attachedTo([$inboxId], User::class)->resolve(),
+            ...InboxMemberResolver::attachedTo([$inboxId], Agent::class)->resolve(),
         ];
     }
 }

@@ -8,7 +8,7 @@ use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Inboxes\Contracts\InboxEligibility;
-use App\Inboxes\Models\InboxMember;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use Domain\Chat\Data\ChatCandidatesData;
 use Domain\Chat\Data\ChatInput;
 use Domain\Chat\Support\ChatCatalogue;
@@ -45,7 +45,7 @@ final readonly class ChatCandidatesLoader
     /** @return list<ActorReference> */
     private function candidatesFor(string $inboxId): array
     {
-        $attached = InboxMember::resolveAttachedTo([$inboxId], User::class);
+        $attached = InboxMemberResolver::attachedTo([$inboxId], User::class)->resolve();
 
         $members = array_map(
             fn (ActorReference $member) => $member->id,

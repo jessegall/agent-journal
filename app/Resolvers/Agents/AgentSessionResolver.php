@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Agents;
 
 use App\Agents\Models\AgentSession;
+use App\Agents\Resources\AgentSessionResource;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Agents\Generated\AgentSessionResolverMakers;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
@@ -103,5 +104,269 @@ class AgentSessionResolver extends ModelResolver implements ResolvesRecordsContr
     protected static function scopeLatestOf(string $agentId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofAgents([$agentId])->newestFirst());
+    }
+
+    /**
+     * Each account's newest sessions, newest first, by account id; at most the limit per account.
+     *
+     * @param  list<string>  $ids
+     * @return AgentSessionResolver<array<string, list<AgentSession>>>
+     */
+    public static function recentOfAccounts(array $ids, int $limit): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readRecentOfAccounts($query, $ids, $limit));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentSession>  $query
+     * @param  list<string>  $ids
+     * @return array<string, list<AgentSession>>
+     */
+    private static function readRecentOfAccounts(JournalBuilder $query, array $ids, int $limit): array
+    {
+        $recent = [];
+
+        foreach ($query->recentOfEachAccount($ids, $limit)->get() as $session) {
+            $recent[$session->account_id][] = $session;
+        }
+
+        return $recent;
+    }
+
+    /**
+     * How many running sessions each account has, by account id; an account with none is left out.
+     *
+     * @param  list<string>  $accountIds
+     * @return AgentSessionResolver<array<string, int>>
+     */
+    public static function runningCountsOf(array $accountIds): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readRunningCountsOf($query, $accountIds));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentSession>  $query
+     * @param  list<string>  $accountIds
+     * @return array<string, int>
+     */
+    private static function readRunningCountsOf(JournalBuilder $query, array $accountIds): array
+    {
+        return $query->running()->ofAccounts($accountIds)->countedByAccount()
+            ->pluck('running_count', 'account_id')->map(fn (mixed $count) => (int) $count)->all();
+    }
+
+    /**
+     * Whether the session of this id has ended.
+     *
+     * @return AgentSessionResolver<bool>
+     */
+    public static function hasEndedWithId(string $id): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readHasEndedWithId($query, $id));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentSession>  $query
+     */
+    private static function readHasEndedWithId(JournalBuilder $query, string $id): bool
+    {
+        return $query->whereKey($id)->ended()->exists();
+    }
+
+    /**
+     * Whether the session of this id still runs.
+     *
+     * @return AgentSessionResolver<bool>
+     */
+    public static function isRunningWithId(string $id): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readIsRunningWithId($query, $id));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentSession>  $query
+     */
+    private static function readIsRunningWithId(JournalBuilder $query, string $id): bool
+    {
+        return $query->whereKey($id)->running()->exists();
+    }
+
+    /**
+     * Whether the session still runs and is one of this agent's own.
+     *
+     * @return AgentSessionResolver<bool>
+     */
+    public static function isRunningFor(string $sessionId, string $agentId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readIsRunningFor($query, $sessionId, $agentId));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentSession>  $query
+     */
+    private static function readIsRunningFor(JournalBuilder $query, string $sessionId, string $agentId): bool
+    {
+        return $query->whereKey($sessionId)->running()->ofAgents([$agentId])->exists();
+    }
+
+    /**
+     * The running sessions asked to depart, at most a hundred.
+     *
+     * @return AgentSessionResolver<list<string>>
+     */
+    public static function departingIds(): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readDepartingIds($query));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentSession>  $query
+     * @return list<string>
+     */
+    private static function readDepartingIds(JournalBuilder $query): array
+    {
+        $ids = $query->running()->departing()->limit(100)->pluck('id');
+
+        return array_values($ids->all());
+    }
+
+    /**
+     * The agent's sessions, newest first, at most HISTORY_MAXIMUM of them.
+     *
+     * @return AgentSessionResolver<list<AgentSession>>
+     */
+    public static function historyOf(string $agentId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readHistoryOf($query, $agentId));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentSession>  $query
+     * @return list<AgentSession>
+     */
+    private static function readHistoryOf(JournalBuilder $query, string $agentId): array
+    {
+        $sessions = $query->ofAgent($agentId)->newestFirst()->limit(AgentSession::HISTORY_MAXIMUM)->get()->all();
+
+        return array_values($sessions);
+    }
+
+    /**
+     * The resource of the agent's newest running session; none when it runs none.
+     *
+     * @return AgentSessionResolver<AgentSessionResource|null>
+     */
+    public static function liveResourceOf(string $agentId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLiveResourceOf($query, $agentId));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentSession>  $query
+     */
+    private static function readLiveResourceOf(JournalBuilder $query, string $agentId): AgentSessionResource|null
+    {
+        $session = $query->runningFor($agentId)->newestFirst()->first();
+
+        if ($session === null) {
+            return null;
+        }
+
+        return $session->asResource();
+    }
+
+    /**
+     * The agent's most recent running session when it is this session, or null.
+     *
+     * @return AgentSessionResolver<AgentSession|null>
+     */
+    public static function liveSession(string $agentId, string $sessionId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLiveSession($query, $agentId, $sessionId));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentSession>  $query
+     */
+    private static function readLiveSession(JournalBuilder $query, string $agentId, string $sessionId): AgentSession|null
+    {
+        $live = $query->runningFor($agentId)->newestFirst()->first();
+
+        if ($live?->id === $sessionId) {
+            return $live;
+        }
+
+        return null;
+    }
+
+    /**
+     * Each agent's newest session, running or ended, by agent id; an agent that never ran has none.
+     *
+     * @param  array<int, int|string>  $ids
+     * @return AgentSessionResolver<array<string, AgentSession>>
+     */
+    public static function latestOfAgents(array $ids): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLatestOfAgents($query, $ids));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentSession>  $query
+     * @param  array<int, int|string>  $ids
+     * @return array<string, AgentSession>
+     */
+    private static function readLatestOfAgents(JournalBuilder $query, array $ids): array
+    {
+        return $query->newestOfEach($ids)->limit(count($ids))->get()->keyBy('agent_id')->all();
+    }
+
+    /**
+     * Which of the agents run a session.
+     *
+     * @param  list<string>  $ids
+     * @return AgentSessionResolver<list<string>>
+     */
+    public static function runningAgentIds(array $ids): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readRunningAgentIds($query, $ids));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentSession>  $query
+     * @param  list<string>  $ids
+     * @return list<string>
+     */
+    private static function readRunningAgentIds(JournalBuilder $query, array $ids): array
+    {
+        $identities = $query->ofAgents($ids)->running()->oncePerAgent()->limit(count($ids))->get(['agent_id']);
+
+        return array_values($identities->map(fn (AgentSession $session) => $session->agent_id)->all());
+    }
+
+    /**
+     * The ids of the agent's own sessions, newest first.
+     *
+     * @return AgentSessionResolver<list<string>>
+     */
+    public static function idsOfAgent(string $agentId, int $limit): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readIdsOfAgent($query, $agentId, $limit));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentSession>  $query
+     * @return list<string>
+     */
+    private static function readIdsOfAgent(JournalBuilder $query, string $agentId, int $limit): array
+    {
+        $ids = $query
+            ->ofAgents([$agentId])
+            ->newestFirst()
+            ->limit($limit)
+            ->pluck('id');
+
+        $sessionIds = array_map(strval(...), $ids->all());
+
+        return array_values($sessionIds);
     }
 }

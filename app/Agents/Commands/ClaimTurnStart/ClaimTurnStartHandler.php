@@ -9,8 +9,8 @@ use App\Agents\Exceptions\ProfileRefused;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
-use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Profiles\ProfileRevisionRetirementResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Skills\SessionSkillService;
@@ -25,6 +25,8 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
         private SessionTurnResolver $sessionTurnResolver,
         #[Resolver(lock: true)]
         private AgentSessionResolver $agentSessionResolver,
+        #[Resolver]
+        private ProfileRevisionRetirementResolver $profileRevisionRetirementResolver,
     ) {}
 
     public function handle(ClaimTurnStartCommand $command): bool
@@ -52,7 +54,7 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
     {
         $this->drivers->get($session->driver_key)->assertStartableByJournal();
 
-        if (ProfileRevisionRetirement::isRetired($session->profile_key, $session->profile_revision)) {
+        if ($this->profileRevisionRetirementResolver->isRetired($session->profile_key, $session->profile_revision)->resolve()) {
             throw ProfileRefused::retiredRevision();
         }
 

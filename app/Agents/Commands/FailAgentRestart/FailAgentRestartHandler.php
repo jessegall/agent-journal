@@ -5,16 +5,21 @@ declare(strict_types=1);
 namespace App\Agents\Commands\FailAgentRestart;
 
 use App\Agents\AgentProjectAssignment;
-use App\Agents\Models\AgentRestart;
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Agents\AgentRestartResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class FailAgentRestartHandler implements CommandHandler
 {
-    public function __construct(private AgentProjectAssignment $assignment) {}
+    public function __construct(
+        private AgentProjectAssignment $assignment,
+        #[Resolver]
+        private AgentRestartResolver $agentRestartResolver,
+    ) {}
 
     public function handle(FailAgentRestartCommand $command): void
     {
-        $restart = AgentRestart::findLockedForSettlement($command->restartId);
+        $restart = $this->agentRestartResolver->lockedForSettlement($command->restartId)->resolve();
 
         if ($restart->stage->isOpen()) {
             $change = $restart->project_change;

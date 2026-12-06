@@ -11,6 +11,7 @@ use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Exceptions\TaskWaitRefused;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskWait;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Resolvers\TaskWaitResolver;
 
 /**
@@ -78,7 +79,7 @@ final readonly class TaskWaitGuard
         $wait = TaskWaitResolver::between($dependent->id, $prerequisiteId)->optional()->resolve()->getOrElse(null);
 
         if ($wait === null) {
-            throw TaskWaitRefused::noWait($dependent->number, Task::resolveNumberOf($prerequisiteId));
+            throw TaskWaitRefused::noWait($dependent->number, TaskResolver::numberOf($prerequisiteId)->resolve());
         }
 
         return $wait;
@@ -93,7 +94,7 @@ final readonly class TaskWaitGuard
         $lastShown = [$prerequisite->id];
 
         while ($lastShown !== []) {
-            $prerequisiteIds = TaskWait::resolvePrerequisiteIdsOf($lastShown, self::MOST_TASKS_WALKED);
+            $prerequisiteIds = TaskWaitResolver::prerequisiteIdsOf($lastShown, self::MOST_TASKS_WALKED)->resolve();
             $next = $this->notSeenYet($prerequisiteIds, $seen);
 
             $this->assertNotCycling($dependent, $prerequisite, $next);

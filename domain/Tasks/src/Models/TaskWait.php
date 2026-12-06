@@ -135,64 +135,6 @@ final class TaskWait extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * The ids of the tasks the given tasks wait on directly, at most limit of them.
-     *
-     * @param  list<string>  $dependentIds
-     * @return list<string>
-     */
-    public static function resolvePrerequisiteIdsOf(array $dependentIds, int $limit): array
-    {
-        $ids = self::query()
-            ->ofDependents($dependentIds)
-            ->onePerPrerequisite()
-            ->limit($limit)
-            ->pluck('prerequisite_task_id');
-
-        $prerequisiteIds = array_map(strval(...), $ids->all());
-
-        return array_values($prerequisiteIds);
-    }
-
-    /**
-     * The given tasks that wait on any task.
-     *
-     * @param  list<string>  $ids
-     * @return list<string>
-     */
-    public static function resolveDependentIdsAmong(array $ids): array
-    {
-        $waiting = self::query()
-            ->ofDependents($ids)
-            ->onePerDependent()
-            ->pluck('dependent_task_id');
-
-        $dependentIds = array_map(strval(...), $waiting->all());
-
-        return array_values($dependentIds);
-    }
-
-    /**
-     * The waits among these tasks only: both the task that waits and the task it waits on are among them.
-     *
-     * @param  list<string>  $ids
-     * @return list<self>
-     */
-    public static function findWithin(array $ids): array
-    {
-        if ($ids === []) {
-            return [];
-        }
-
-        $among = array_flip($ids);
-
-        $waits = self::query()->ofDependents($ids)->get();
-
-        $within = array_filter($waits->all(), fn (self $wait) => isset($among[$wait->prerequisite_task_id]));
-
-        return array_values($within);
-    }
-
     // ----------[ Scopes ]----------
 
     /**

@@ -46,4 +46,23 @@ class DisabledSkillResolver extends ModelResolver implements ResolvesRecordsCont
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofSkill($key->key));
     }
+
+    /**
+     * The keys of every switched-off skill.
+     *
+     * @return DisabledSkillResolver<list<string>>
+     */
+    public static function keys(): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readKeys($query));
+    }
+
+    /**
+     * @param  JournalBuilder<DisabledSkill>  $query
+     * @return list<string>
+     */
+    private static function readKeys(JournalBuilder $query): array
+    {
+        return array_values($query->limit(1000)->pluck('skill_key')->all());
+    }
 }

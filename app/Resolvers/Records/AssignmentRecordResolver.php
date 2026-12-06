@@ -8,6 +8,8 @@ use App\Records\Models\AssignmentRecord;
 use App\Records\Support\Eloquent\SignedInScope;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Resolvers\Records\Generated\AssignmentRecordResolverMakers;
+use App\Support\Assign\AssigneeIdentity;
+use App\Support\Assign\Assignment;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CollectionResolver;
 use App\Support\Resolver\ModelResolver;
@@ -49,5 +51,57 @@ class AssignmentRecordResolver extends ModelResolver implements ResolvesRecordsC
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->withoutGlobalScope(SignedInScope::class)
             ->ofRecordIds($type, $ids));
+    }
+
+    /**
+     * The current holder of each of these exact assignments that still exists, keyed by assignment id.
+     *
+     * @param  list<string>  $ids
+     * @return AssignmentRecordResolver<array<string, AssigneeIdentity>>
+     */
+    public static function holdersOf(array $ids): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readHoldersOf($query, $ids));
+    }
+
+    /**
+     * @param  JournalBuilder<AssignmentRecord>  $query
+     * @param  list<string>  $ids
+     * @return array<string, AssigneeIdentity>
+     */
+    private static function readHoldersOf(JournalBuilder $query, array $ids): array
+    {
+        return $query
+            ->withoutGlobalScope(SignedInScope::class)
+            ->whereKey($ids)
+            ->get()
+            ->mapWithKeys(fn (AssignmentRecord $assignment) => [$assignment->id => $assignment->toAssignment->holder()])
+            ->all();
+    }
+
+    /**
+     * These exact assignments that still exist, keyed by assignment id.
+     *
+     * @param  list<string>  $ids
+     * @return AssignmentRecordResolver<array<string, Assignment>>
+     */
+    public static function assignmentsOf(array $ids): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readAssignmentsOf($query, $ids));
+    }
+
+    /**
+     * @param  JournalBuilder<AssignmentRecord>  $query
+     * @param  list<string>  $ids
+     * @return array<string, Assignment>
+     */
+    private static function readAssignmentsOf(JournalBuilder $query, array $ids): array
+    {
+        return $query
+            ->withoutGlobalScope(SignedInScope::class)
+            ->whereKey($ids)
+            ->get()
+            ->mapWithKeys(fn (AssignmentRecord $assignment) => [$assignment->id => $assignment->toAssignment])
+            ->all();
     }
 }

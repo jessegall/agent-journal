@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Skills\Commands\CopySkill;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Skills\SkillResolver;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Data\SkillRecipient;
 use App\Skills\Data\SkillRevisionResult;
@@ -14,12 +15,15 @@ use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillKeyTaken;
 use App\Skills\Models\Skill;
 use App\Skills\StoredSkillWrites;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class CopySkillHandler implements CommandHandler
 {
     public function __construct(
         private StoredSkillWrites $writes,
         private SkillRepository $skills,
+        #[Resolver]
+        private SkillResolver $skillResolver,
     ) {}
 
     public function handle(CopySkillCommand $command): SkillRevisionResult
@@ -33,7 +37,7 @@ final readonly class CopySkillHandler implements CommandHandler
                 throw SkillDeclarationInvalid::reservedKey(SkillOwner::STORED, $key->key);
             }
 
-            if (Skill::isKeyTaken($key)) {
+            if ($this->skillResolver->isKeyTaken($key)->resolve()) {
                 throw SkillKeyTaken::for($key->key);
             }
 

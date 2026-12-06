@@ -119,19 +119,6 @@ final class SkillReadEntry extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * Whether this read, still kept, is the recipient's own: only the agent that read a skill is shown it, so no other
-     * actor's id matches its agent.
-     */
-    public static function isOwnedByRecipient(RecordIdentity $entry, ActorReference $recipient): bool
-    {
-        if ($entry->type !== self::linkType()) {
-            return false;
-        }
-
-        return self::query()->whereKey($entry->id)->ofAgent($recipient->actorId())->exists();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

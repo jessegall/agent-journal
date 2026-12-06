@@ -84,7 +84,7 @@ final readonly class ProjectWorktreeService
 
     public function queuePendingRemovals(): void
     {
-        foreach (ProjectWorktree::findPendingRemovals() as $tree) {
+        foreach (ProjectWorktreeResolver::pendingRemovals()->resolve() as $tree) {
             $this->jobs->dispatch(new RemoveProjectCheckout($tree->id, $tree->operation_id));
         }
     }

@@ -27,7 +27,7 @@ final class ShareInstallation extends JournalModel
 {
     use Linkable;
 
-    private const string NAME = 'installation';
+    public const string NAME = 'installation';
 
     /**
      * How long a supervisor run holds the gateways after its last claim, outcome or health report.
@@ -114,14 +114,6 @@ final class ShareInstallation extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * Whether a sharing supervisor holds the gateways now: its lease was renewed within the last 90 seconds.
-     */
-    public static function hasLiveRun(): bool
-    {
-        return self::query()->named(self::NAME)->leasedNow()->exists();
-    }
 
     // ----------[ Scopes ]----------
 

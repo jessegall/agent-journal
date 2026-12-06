@@ -10,9 +10,9 @@ use App\Actors\Enums\ActorAbility;
 use App\Agents\Data\AgentText;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Messages\Models\Message;
 use App\Profiles\Data\ProfileBase;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Messages\MessageResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Events\TurnWorkArrived;
@@ -66,7 +66,7 @@ final readonly class ActorAttention implements ActorAttentionContract
             return $this->texts->render('core.messages.attention');
         }
 
-        $message = Message::findWithId($origin->id);
+        $message = MessageResolver::withId($origin->id)->resolve();
 
         if ($isTerminal) {
             $text = AgentText::of('core.messages.terminal_prompt', ['body' => $message->body]);

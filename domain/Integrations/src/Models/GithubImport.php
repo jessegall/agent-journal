@@ -189,24 +189,6 @@ final class GithubImport extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * @param  list<string>  $ids
-     * @return list<string>
-     */
-    public static function resolveReservedExports(ActorReference $owner, array $ids): array
-    {
-        $exports = self::query()->ownedBy($owner)->pendingExports($ids)->pluck('export_id')->all();
-
-        $unique = array_unique($exports);
-
-        return array_values($unique);
-    }
-
-    public static function findLockedOf(ActorReference $owner, string $importId): self
-    {
-        return self::query()->ownedBy($owner)->whereKey($importId)->locked()->firstOrFail();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

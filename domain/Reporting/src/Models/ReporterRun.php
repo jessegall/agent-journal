@@ -89,28 +89,6 @@ final class ReporterRun extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * Whether any run started at or after the moment.
-     */
-    public static function hasStartedSince(CarbonImmutable $moment): bool
-    {
-        return self::query()->startedSince($moment)->exists();
-    }
-
-    /**
-     * When the newest run's window ended, where the next one starts; the moment given when none ran yet.
-     */
-    public static function resolveNextWindowStart(CarbonImmutable $firstStart): CarbonImmutable
-    {
-        $newest = self::query()->newestWindowFirst()->first();
-
-        if ($newest === null) {
-            return $firstStart;
-        }
-
-        return $newest->window_until;
-    }
-
     // ----------[ Scopes ]----------
 
     /**

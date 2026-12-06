@@ -126,24 +126,6 @@ final class Memory extends JournalModel implements Numbered
 
     // ----------[ Queries ]----------
 
-    /**
-     * The texts of the actor's memories, heaviest first, then by id.
-     *
-     * @return list<string>
-     */
-    public static function resolveTextsOf(ActorReference $owner): array
-    {
-        return array_values(self::query()->ownedBy($owner)->byWeightDescendingThenId()->pluck('text')->all());
-    }
-
-    /**
-     * Whether the actor keeps any memory.
-     */
-    public static function hasAnyOf(ActorReference $owner): bool
-    {
-        return self::query()->ownedBy($owner)->exists();
-    }
-
     public function saveFor(ActorReference $actor): void
     {
         $this->belongTo($actor);

@@ -20,6 +20,7 @@ use App\Drivers\Dtos\RunExit;
 use App\Projects\Dtos\ProjectMountConfiguration;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Project\ProjectService;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Models\SessionTurn;
@@ -542,7 +543,7 @@ final readonly class AgentContainerService
             return false;
         }
 
-        return ! AgentSession::isRunningWithId($container->labels[self::SESSION_LABEL]);
+        return ! AgentSessionResolver::isRunningWithId($container->labels[self::SESSION_LABEL])->resolve();
     }
 
     private static function mountDigestOf(ProjectMountConfiguration $project): string

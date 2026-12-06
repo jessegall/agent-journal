@@ -16,7 +16,6 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Support\Str;
-use PhpOption\Option;
 
 /**
  * @property string $id
@@ -125,7 +124,7 @@ final class Project extends JournalModel
         return $name;
     }
 
-    private static function localKey(): string
+    public static function localKey(): string
     {
         return Container::getInstance()->make('config')->string('journal.processes.project_key');
     }
@@ -161,27 +160,6 @@ final class Project extends JournalModel
     public static function findLocal(): self
     {
         return self::findForKey(self::localKey());
-    }
-
-    /**
-     * The journal's own project, none before it is made.
-     *
-     * @return Option<self>
-     */
-    public static function findLocalWhenMade(): Option
-    {
-        return Option::fromValue(self::query()->withKey(self::localKey())->first());
-    }
-
-    /**
-     * The label of each of these projects, by project id.
-     *
-     * @param  list<string>  $ids
-     * @return array<string, string>
-     */
-    public static function resolveLabelsOf(array $ids): array
-    {
-        return self::query()->whereKey($ids)->limit(max(count($ids), 1))->pluck('label', 'id')->all();
     }
 
     // ----------[ Scopes ]----------

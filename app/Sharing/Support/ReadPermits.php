@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support;
 
+use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Exceptions\ReadPermitMissing;
 use App\Sharing\Exceptions\ShareLinkRefused;
 use App\Sharing\Models\Share;
@@ -42,7 +43,7 @@ final class ReadPermits
             throw ShareLinkRefused::malformed();
         }
 
-        $share = Share::findForTokenDigest(ShareToken::digestOf($token))->getOrThrow(ShareLinkRefused::unknown());
+        $share = ShareResolver::forTokenDigest(ShareToken::digestOf($token))->resolve()->getOrThrow(ShareLinkRefused::unknown());
         $permit = new ReadPermit($share->id, $share->scope_version, bin2hex(random_bytes(self::REFERENCE_BYTES)));
         $this->permits->put($permit->reference, $permit);
 

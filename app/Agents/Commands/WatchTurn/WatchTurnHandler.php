@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\WatchTurn;
 
-use App\Agents\Models\AgentRestart;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
+use App\Resolvers\Agents\AgentRestartResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
@@ -23,6 +23,8 @@ final readonly class WatchTurnHandler implements CommandHandler
         private DriverService $drivers,
         #[Resolver]
         private SessionTurnResolver $sessionTurnResolver,
+        #[Resolver]
+        private AgentRestartResolver $agentRestartResolver,
     ) {}
 
     public function handle(WatchTurnCommand $command): bool
@@ -51,7 +53,7 @@ final readonly class WatchTurnHandler implements CommandHandler
         $turn->exit();
         $run = $exit->get();
 
-        if ($run->failure === null || AgentRestart::isKilledTurn($turn->id)) {
+        if ($run->failure === null || $this->agentRestartResolver->isKilledTurn($turn->id)->resolve()) {
             AgentSession::endTurnOf($turn->session_id, true);
 
             return false;

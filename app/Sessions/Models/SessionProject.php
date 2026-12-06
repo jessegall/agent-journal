@@ -200,27 +200,6 @@ final class SessionProject extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * The sessions whose container took the project and has not given it back.
-     *
-     * @return list<string>
-     */
-    public static function resolveHolderSessionIds(string $projectId): array
-    {
-        return array_values(self::query()->holding($projectId)->pluck('session_id')->all());
-    }
-
-    public static function hasVersion(SessionProjectVersion $version): bool
-    {
-        return self::query()->ofSession($version->sessionId)->holding($version->projectId)
-            ->whereKey($version->recordId)->atRevision($version->revision)->exists();
-    }
-
-    public static function hasProject(string $sessionId, string $projectId): bool
-    {
-        return self::query()->ofSession($sessionId)->holding($projectId)->exists();
-    }
-
     public function asResource(): SessionProjectResource
     {
         return SessionProjectResource::from($this);

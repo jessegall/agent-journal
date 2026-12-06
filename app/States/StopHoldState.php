@@ -6,8 +6,8 @@ namespace App\States;
 
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
-use App\Inboxes\Models\InboxMember;
 use App\Messages\Events\MessageSent;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Sessions\Events\StopHoldReleased;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\FinishingState;
@@ -77,7 +77,7 @@ final class StopHoldState extends AgentState implements FinishingState, SubjectS
 
     private function isInInbox(string $inboxId): bool
     {
-        $resolveAttachedTo = InboxMember::resolveAttachedTo([$inboxId], Agent::class);
+        $resolveAttachedTo = InboxMemberResolver::attachedTo([$inboxId], Agent::class)->resolve();
 
         return array_any(
             $resolveAttachedTo,

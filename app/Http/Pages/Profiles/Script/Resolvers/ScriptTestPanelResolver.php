@@ -7,8 +7,8 @@ namespace App\Http\Pages\Profiles\Script\Resolvers;
 use App\Drivers\ScriptTest\ScriptRecordings;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Scripts\ProfileScriptRequest;
+use App\Resolvers\Scripts\ScriptTestRunResolver;
 use App\Scripts\Data\ScriptTestPanelData;
-use App\Scripts\Models\ScriptTestRun;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -29,7 +29,7 @@ final class ScriptTestPanelResolver extends PageDataResolver
         $inputs = $this->recordings->playInputs();
         $recordings = array_map(array_keys(...), $inputs);
         $profile = $this->request->profileKey();
-        $runs = ScriptTestRun::resolveRecentOf($profile, self::RUN_LIMIT);
+        $runs = ScriptTestRunResolver::recentOf($profile, self::RUN_LIMIT)->resolve();
 
         return ScriptTestPanelData::from(['recordings' => $recordings, 'runs' => $runs, 'hookInputs' => $inputs]);
     }

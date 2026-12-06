@@ -68,54 +68,6 @@ final class PhaseTask extends Pivot implements Identifiable, LockingModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * The number of the phase each task of the plan is in, by task id, read once for the whole plan.
-     *
-     * @return array<string, int>
-     */
-    public static function resolvePhaseNumbersInPlan(string $planId): array
-    {
-        $numbers = self::query()->inPlanOrder($planId)->pluck('phases.number', 'phase_tasks.task_id')->all();
-
-        return array_map(intval(...), $numbers);
-    }
-
-    /**
-     * The task ids of each of the phases, each phase's in its order, read in one query and keyed by phase id.
-     *
-     * @param  list<string>  $phaseIds
-     * @return array<string, list<string>>
-     */
-    public static function resolveTaskIdsByPhase(array $phaseIds): array
-    {
-        $taskIds = array_fill_keys($phaseIds, []);
-
-        $phaseTasks = self::query()
-            ->ofPhases($phaseIds)
-            ->inPositionOrder()
-            ->get(['phase_id', 'task_id']);
-
-        foreach ($phaseTasks as $phaseTask) {
-            $taskIds[$phaseTask->phase_id][] = (string) $phaseTask->task_id;
-        }
-
-        return $taskIds;
-    }
-
-    /**
-     * At most limit task ids of the phase placed after the position, in the phase's order, keyed by position; the
-     * phase's other places are never read.
-     *
-     * @return array<int, string>
-     */
-    public static function resolvePageOf(string $phaseId, int $afterPosition, int $limit): array
-    {
-        return self::query()->ofPhase($phaseId)->placedAfter($afterPosition)->inPositionOrder()->limit($limit)
-            ->pluck('task_id', 'position')
-            ->map(fn (mixed $taskId) => (string) $taskId)
-            ->all();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

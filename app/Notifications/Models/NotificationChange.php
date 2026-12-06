@@ -15,7 +15,6 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use PhpOption\Option;
 
 /**
  * @property string $id
@@ -86,18 +85,6 @@ final class NotificationChange extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The oldest version the scope still keeps a change of, when it keeps any.
-     *
-     * @return Option<int>
-     */
-    public static function resolveOldestVersionOf(string $scopeId): Option
-    {
-        $version = self::query()->ofScope($scopeId)->min('version');
-
-        return Option::fromValue($version === null ? null : (int) $version);
-    }
 
     // ----------[ Scopes ]----------
 

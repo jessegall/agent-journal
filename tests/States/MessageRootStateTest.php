@@ -7,8 +7,8 @@ namespace Tests\States;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Events\MessageHandlingDelivered;
-use App\Messages\Models\Message;
 use App\Messages\Models\MessageHandling;
+use App\Resolvers\Messages\MessageResolver;
 use App\Sessions\Events\SessionOpened;
 use App\Sessions\Events\TurnWorkArrived;
 use App\States\AgentStack;
@@ -46,7 +46,7 @@ final class MessageRootStateTest extends TestCase
         $reading = $states->make(new InboxReading($inbox->id, $agent->id));
         $this->journal->stateOn('Planner', $reading, fn (StateHandle $state) => $state);
 
-        $message = Message::findWithId($messageId);
+        $message = MessageResolver::withId($messageId)->resolve();
         $replying = $states->make(new ReplyMessageStart($message, $agent->id));
         $this->journal->assertNoFrame('Planner', $replying);
 

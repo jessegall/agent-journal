@@ -41,8 +41,6 @@ final class ScriptEditorBinding extends JournalModel
 
     private const int IDLE_MINUTES = 30;
 
-    private const int DUE_LIMIT = 40;
-
     protected function casts(): array
     {
         return [
@@ -205,26 +203,6 @@ final class ScriptEditorBinding extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    public static function isEditorInbox(string $inbox): bool
-    {
-        return self::query()->ofInbox($inbox)->exists();
-    }
-
-    public static function hasCurrentInbox(string $position, string $owner, string $inbox): bool
-    {
-        return self::query()->whereKey($position)->current()->ofOwner($owner)->ofInbox($inbox)->exists();
-    }
-
-    /**
-     * @return list<self>
-     */
-    public static function findDueBefore(CarbonImmutable $now): array
-    {
-        $due = self::query()->current()->running()->dueAt($now)->oldestDueFirst()->limit(self::DUE_LIMIT)->get();
-
-        return array_values($due->all());
-    }
 
     /**
      * @return Builder<self>

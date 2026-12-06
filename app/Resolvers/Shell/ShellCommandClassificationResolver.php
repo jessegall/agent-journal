@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Shell;
 
+use App\Projects\Models\Project;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Resolvers\Shell\Generated\ShellCommandClassificationResolverMakers;
 use App\Shell\Models\ShellCommandClassification;
@@ -45,5 +46,32 @@ class ShellCommandClassificationResolver extends ModelResolver implements Resolv
     protected static function scopeOfProgram(string $program): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofProgram($program));
+    }
+
+    /**
+     * Those of the programs the current project has classified.
+     *
+     * @param  list<string>  $programs
+     * @return ShellCommandClassificationResolver<list<string>>
+     */
+    public static function classifiedAmong(array $programs): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readClassifiedAmong($query, $programs));
+    }
+
+    /**
+     * @param  JournalBuilder<ShellCommandClassification>  $query
+     * @param  list<string>  $programs
+     * @return list<string>
+     */
+    private static function readClassifiedAmong(JournalBuilder $query, array $programs): array
+    {
+        if ($programs === []) {
+            return [];
+        }
+
+        $classified = $query->ofPrograms($programs)->limit(count($programs))->pluck('program');
+
+        return array_values($classified->all());
     }
 }

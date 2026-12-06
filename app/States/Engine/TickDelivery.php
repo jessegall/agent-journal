@@ -7,11 +7,11 @@ namespace App\States\Engine;
 use App\Access\Dtos\FrameGrant;
 use App\Agents\Commands\SaveFrameTimes\SaveFrameTimesCommand;
 use App\Agents\Dtos\FrameSettlement;
-use App\Agents\Models\EngineFrameTime;
 use App\Bus\CommandEntrance;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Enums\CommandEntry;
+use App\Resolvers\Agents\EngineFrameTimeResolver;
 use App\States\Engine\Dtos\TickBatch;
 use App\States\Engine\Dtos\TickCandidate;
 use App\States\Engine\Dtos\WorkLockSet;
@@ -210,9 +210,9 @@ final readonly class TickDelivery
         $passNow = $this->serverClock->now();
         $passClockNanoseconds = $this->clock->nanoseconds();
 
-        $checkpoints = EngineFrameTime::resolveSettledAtFor(
+        $checkpoints = EngineFrameTimeResolver::settledAtFor(
             array_map(fn (TickCandidate $candidate) => $candidate->frameId, $batch->candidates),
-        );
+        )->resolve();
 
         $anyTicked = false;
         $settled = [];

@@ -9,6 +9,7 @@ use App\Bus\CurrentTransaction;
 use App\Records\Contracts\ShareBudget as ShareBudgetContract;
 use App\Records\Enums\ShareRelationType;
 use App\Records\Exceptions\ShareBudgetExceeded;
+use App\Resolvers\Sharing\ShareMemberResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Exceptions\ShareReadNested;
@@ -17,7 +18,6 @@ use App\Sharing\Exceptions\UnknownShareRecordType;
 use App\Sharing\Exceptions\UnknownShareRelation;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareAudit;
-use App\Sharing\Models\ShareMember;
 use App\Sharing\Support\OwnerSharePolicy;
 use App\Sharing\Support\ReadPermits;
 use App\Sharing\Support\Share\ShareBudget;
@@ -30,6 +30,7 @@ use App\Sharing\Support\SharedPage;
 use App\Sharing\Support\SharedPageItem;
 use App\Support\Data\RecordIdentity;
 use App\Support\Reads\Contracts\ReadMeter;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\ShareContentRequest;
 use App\Support\ShareRecordEligibility;
 use App\Support\ShareRelationRequest;
@@ -51,6 +52,8 @@ final readonly class ReadShareHandler extends SharingCommandHandler
         private ShareRecordRegistry $records,
         private ShareCursors $cursors,
         private ReadMeter $meter,
+        #[Resolver]
+        private ShareMemberResolver $shareMemberResolver,
     ) {}
 
     /**
@@ -98,7 +101,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
             $relation = $this->records->relation($from->type, $hop->relation);
 
             if ($relation->type !== ShareRelationType::Linked
-                || ! ShareMember::isApprovedOverLiveLink($share, $from, $hop->target)
+                || ! $this->shareMemberResolver->isApprovedOverLiveLink($share, $from, $hop->target)->resolve()
                 || ! $this->records->provider($hop->target->type)->canDisclose($hop->target)
             ) {
                 return false;
@@ -148,7 +151,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
     {
         $cards = [];
 
-        foreach (ShareMember::resolveApprovedTargetsFrom($share, $target) as $type => $targets) {
+        foreach ($this->shareMemberResolver->approvedTargetsFrom($share, $target)->resolve() as $type => $targets) {
             if (! $this->records->has($type)) {
                 continue;
             }

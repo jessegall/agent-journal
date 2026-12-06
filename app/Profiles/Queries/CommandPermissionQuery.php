@@ -11,9 +11,9 @@ use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\CommandPermissionQuery as CommandPermissionResolverContract;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Exceptions\ProfileMissing;
-use App\Profiles\Models\PermissionRevocation;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Agents\Scopes\LiveSessionScope;
+use App\Resolvers\Profiles\PermissionRevocationResolver;
 use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Data\ProcessGrants;
 use App\Sessions\Exceptions\ProfileRetired;
@@ -36,9 +36,9 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
         $authority = $this->actors->authority();
 
         if (! $authority instanceof StartProfileAuthority) {
-            return PermissionRevocation::resolveAfterRevocations(
+            return PermissionRevocationResolver::afterRevocations(
                 ShellPermissions::granted($authority->description(), ProcessGrants::everything()),
-            );
+            )->resolve();
         }
 
         return $this->grantedBy($authority->profile);
@@ -83,6 +83,6 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
 
         $granted = ShellPermissions::granted($source, $profile->processGrants());
 
-        return PermissionRevocation::resolveAfterRevocations($granted);
+        return PermissionRevocationResolver::afterRevocations($granted)->resolve();
     }
 }

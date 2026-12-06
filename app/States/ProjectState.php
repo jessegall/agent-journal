@@ -10,11 +10,11 @@ use App\Agents\Inputs\PromptSubmitted;
 use App\Agents\Inputs\SessionStarted;
 use App\Projects\Events\ProjectRemovalRequested;
 use App\Projects\Models\Project;
+use App\Resolvers\Sessions\SessionProjectResolver;
 use App\Sessions\Data\SessionProjectVersion;
 use App\Sessions\Events\SessionProjectAdmitted;
 use App\Sessions\Events\SessionProjectChanged;
 use App\Sessions\Events\SessionProjectReleased;
-use App\Sessions\Models\SessionProject;
 use App\States\Attributes\StateType;
 use App\States\Attributes\StoredStateName;
 use App\States\Contracts\AcknowledgesContextLines;
@@ -145,7 +145,7 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
             return;
         }
 
-        $this->isReleased = ! SessionProject::hasProject($this->sessionId, $this->projectId);
+        $this->isReleased = ! SessionProjectResolver::hasProject($this->sessionId, $this->projectId)->resolve();
     }
 
     // ----------[ Internals ]----------
@@ -155,7 +155,7 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
         $held = $this->admission;
         $isSeen = $held !== null && $version->recordId === $held->id && $version->revision <= $held->revision;
 
-        if ($isSeen || ! $this->matches($version) || ! SessionProject::hasVersion($version)) {
+        if ($isSeen || ! $this->matches($version) || ! SessionProjectResolver::hasVersion($version)->resolve()) {
             return;
         }
 

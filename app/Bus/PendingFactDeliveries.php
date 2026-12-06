@@ -10,6 +10,7 @@ use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\FactFieldsMissing;
 use App\Records\Enums\FactDeliveryStatus;
 use App\Records\Models\PendingFactDelivery;
+use App\Resolvers\Records\PendingFactDeliveryResolver;
 use Throwable;
 
 /**
@@ -69,7 +70,7 @@ final readonly class PendingFactDeliveries
      */
     private function claim(array|null $ids, int $limit): array
     {
-        $due = PendingFactDelivery::findLockedDue($ids, $limit);
+        $due = PendingFactDeliveryResolver::lockedDue($ids, $limit)->resolve();
 
         foreach ($due as $delivery) {
             $delivery->claim();

@@ -11,12 +11,12 @@ use App\Http\View\Skills\SkillPageTargetData;
 use App\Http\View\Skills\SkillProfileAccess;
 use App\Profiles\Models\Profile;
 use App\Resolvers\Profiles\ProfileResolver;
+use App\Resolvers\Skills\DisabledSkillResolver;
+use App\Resolvers\Skills\ProfileSkillResolver;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\FrontMatter;
-use App\Skills\Models\DisabledSkill;
-use App\Skills\Models\ProfileSkill;
 use App\Support\MarkdownText;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -41,7 +41,7 @@ final class SkillPageTargetResolver extends PageDataResolver
         $profiles = $this->profileAccessesFor($key);
 
         $granted = array_filter($profiles, fn (SkillProfileAccess $profile) => $profile->access !== SkillAccess::None);
-        $record = $this->records->itemOf($entry, DisabledSkill::resolveKeys(), count($granted));
+        $record = $this->records->itemOf($entry, DisabledSkillResolver::keys()->resolve(), count($granted));
         $text = $entry->rendered->markdown;
         $bodyHtml = MarkdownText::body(FrontMatter::without($text))->toSafeHtml();
 
@@ -51,7 +51,7 @@ final class SkillPageTargetResolver extends PageDataResolver
     /** @return list<SkillProfileAccess> */
     private function profileAccessesFor(SkillKey $key): array
     {
-        $accesses = ProfileSkill::resolveAccessesTo($key);
+        $accesses = ProfileSkillResolver::accessesTo($key)->resolve();
 
         return array_map(
             function (Profile $profile) use ($accesses) {

@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Agents\Generated;
+
+use App\Agents\Models\PendingAgentMessage;
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Agents\PendingAgentMessageResolver;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of PendingAgentMessageResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type PendingAgentMessageRecordResult PendingAgentMessageResolver<PendingAgentMessage>&RecordResolver<PendingAgentMessage>
+ * @phpstan-type PendingAgentMessageOptionResult PendingAgentMessageResolver<Option<PendingAgentMessage>>&OptionResolver<PendingAgentMessage>
+ * @phpstan-type PendingAgentMessageCollectionResult PendingAgentMessageResolver<Collection<int, PendingAgentMessage>>&CollectionResolver<PendingAgentMessage>
+ * @phpstan-type PendingAgentMessagePaginatorResult PendingAgentMessageResolver<LengthAwarePaginator<int, PendingAgentMessage>>&PaginatorResolver<PendingAgentMessage>
+ */
+trait PendingAgentMessageResolverMakers
+{
+    /**
+     * @use ResolvesRecords<PendingAgentMessage, PendingAgentMessageRecordResult, PendingAgentMessageOptionResult, PendingAgentMessageCollectionResult, PendingAgentMessagePaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return PendingAgentMessageResolver<PendingAgentMessage> & RecordResolver<PendingAgentMessage>
+     */
+    public static function oneById(string $id): PendingAgentMessageResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return PendingAgentMessageResolver<Option<PendingAgentMessage>> & OptionResolver<PendingAgentMessage>
+     */
+    public static function optionalById(string $id): PendingAgentMessageResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return PendingAgentMessageResolver<Collection<int, PendingAgentMessage>> & CollectionResolver<PendingAgentMessage>
+     */
+    public static function manyById(string ...$ids): PendingAgentMessageResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return PendingAgentMessageResolver<LengthAwarePaginator<int, PendingAgentMessage>> & PaginatorResolver<PendingAgentMessage>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): PendingAgentMessageResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<PendingAgentMessage>): mixed) | RecordScope<PendingAgentMessage>  $scope
+     * @return PendingAgentMessageResolver<PendingAgentMessage> & RecordResolver<PendingAgentMessage>
+     */
+    public static function oneInScope(callable|RecordScope $scope): PendingAgentMessageResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<PendingAgentMessage>): mixed) | RecordScope<PendingAgentMessage>  $scope
+     * @return PendingAgentMessageResolver<Option<PendingAgentMessage>> & OptionResolver<PendingAgentMessage>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): PendingAgentMessageResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<PendingAgentMessage>): mixed) | RecordScope<PendingAgentMessage>  $scope
+     * @return PendingAgentMessageResolver<Collection<int, PendingAgentMessage>> & CollectionResolver<PendingAgentMessage>
+     */
+    public static function manyInScope(callable|RecordScope $scope): PendingAgentMessageResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<PendingAgentMessage>): mixed) | RecordScope<PendingAgentMessage>  $scope
+     * @return PendingAgentMessageResolver<LengthAwarePaginator<int, PendingAgentMessage>> & PaginatorResolver<PendingAgentMessage>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): PendingAgentMessageResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the PendingAgentMessage records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<PendingAgentMessage>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<PendingAgentMessage>
+     */
+    public static function modelClass(): string
+    {
+        return PendingAgentMessage::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(PendingAgentMessage::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(PendingAgentMessage::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<PendingAgentMessage>): PendingAgentMessage  $read
+     * @return PendingAgentMessageResolver<PendingAgentMessage>&RecordResolver<PendingAgentMessage>
+     */
+    protected static function makeRecord(Closure $read): PendingAgentMessageResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends PendingAgentMessageResolver<PendingAgentMessage>
+             *
+             * @implements RecordResolver<PendingAgentMessage>
+             */
+            class($read) extends PendingAgentMessageResolver implements RecordResolver
+            {
+                final public function resolve(): PendingAgentMessage
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<PendingAgentMessage>): Option<PendingAgentMessage>  $read
+     * @return PendingAgentMessageResolver<Option<PendingAgentMessage>>&OptionResolver<PendingAgentMessage>
+     */
+    protected static function makeOption(Closure $read): PendingAgentMessageResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends PendingAgentMessageResolver<Option<PendingAgentMessage>>
+             *
+             * @implements OptionResolver<PendingAgentMessage>
+             */
+            class($read) extends PendingAgentMessageResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<PendingAgentMessage>): Collection<int, PendingAgentMessage>  $read
+     * @return PendingAgentMessageResolver<Collection<int, PendingAgentMessage>>&CollectionResolver<PendingAgentMessage>
+     */
+    protected static function makeCollection(Closure $read): PendingAgentMessageResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends PendingAgentMessageResolver<Collection<int, PendingAgentMessage>>
+             *
+             * @implements CollectionResolver<PendingAgentMessage>
+             */
+            class($read) extends PendingAgentMessageResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<PendingAgentMessage>): LengthAwarePaginator<int, PendingAgentMessage>  $read
+     * @return PendingAgentMessageResolver<LengthAwarePaginator<int, PendingAgentMessage>>&PaginatorResolver<PendingAgentMessage>
+     */
+    protected static function makePaginator(Closure $read): PendingAgentMessageResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends PendingAgentMessageResolver<LengthAwarePaginator<int, PendingAgentMessage>>
+             *
+             * @implements PaginatorResolver<PendingAgentMessage>
+             */
+            class($read) extends PendingAgentMessageResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(PendingAgentMessage::query());
+    }
+}

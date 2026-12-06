@@ -170,35 +170,6 @@ final class AgentRestart extends JournalModel implements AuthoredModel
 
     // ----------[ Queries ]----------
 
-    public static function findLockedForSettlement(string $id): self
-    {
-        $restart = self::query()->findOrFail($id);
-        Agent::locked()->findOrFail($restart->agent_id);
-
-        return self::locked()->findOrFail($id);
-    }
-
-    /**
-     * @param  list<string>  $ids
-     * @return array<string, self>
-     */
-    public static function findOpenOfAgents(array $ids): array
-    {
-        if ($ids === []) {
-            return [];
-        }
-
-        return self::query()->ofAgents($ids)->open()->limit(count($ids))->get()->keyBy('agent_id')->all();
-    }
-
-    /**
-     * Whether the run of this turn was ended for a restart, so its end is an interruption, not a failure.
-     */
-    public static function isKilledTurn(string $turnId): bool
-    {
-        return self::query()->killedIn($turnId)->exists();
-    }
-
     /**
      * The agent the restart belongs to.
      */

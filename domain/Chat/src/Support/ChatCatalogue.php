@@ -17,6 +17,7 @@ use App\Messages\Enums\InboxPermission;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\Eloquent\JournalBuilder;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Illuminate\Database\Eloquent\Builder;
@@ -47,7 +48,7 @@ final readonly class ChatCatalogue
     {
         $inbox = InboxResolver::addressedTo(InboxMembers::of($members))->optional()->resolve()->getOrElse(null);
 
-        if ($inbox !== null && ! ScriptEditorBinding::isEditorInbox($inbox->id)) {
+        if ($inbox !== null && ! ScriptEditorBindingResolver::isEditorInbox($inbox->id)->resolve()) {
             return $inbox;
         }
 
@@ -97,7 +98,7 @@ final readonly class ChatCatalogue
      */
     public function assertEdits(string $inboxId): void
     {
-        if (ScriptEditorBinding::isEditorInbox($inboxId)) {
+        if (ScriptEditorBindingResolver::isEditorInbox($inboxId)->resolve()) {
             throw ChatUnavailable::notAttached($inboxId);
         }
 
@@ -108,7 +109,7 @@ final readonly class ChatCatalogue
     {
         $viewer = $this->actors->actor();
 
-        if (! ScriptEditorBinding::hasCurrentInbox($position, $viewer->id, $inbox)
+        if (! ScriptEditorBindingResolver::hasCurrentInbox($position, $viewer->id, $inbox)->resolve()
             || ! InboxMember::isAttached($inbox, $viewer)) {
             throw ChatUnavailable::notAttached($inbox);
         }
@@ -173,7 +174,7 @@ final readonly class ChatCatalogue
     {
         $inbox = Inbox::query()->notRemoving()->whereKey($inboxId)->first();
 
-        if ($inbox === null || ScriptEditorBinding::isEditorInbox($inboxId)
+        if ($inbox === null || ScriptEditorBindingResolver::isEditorInbox($inboxId)->resolve()
             || ! InboxMember::isAttached($inbox->id, $this->actors->actor())) {
             return null;
         }

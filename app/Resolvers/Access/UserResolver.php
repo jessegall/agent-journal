@@ -90,4 +90,100 @@ class UserResolver extends ModelResolver implements ResolvesRecordsContract
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withEmail($email));
     }
+
+    /**
+     * The id of the user with this email address, the journal's owner; none when no such user exists yet.
+     *
+     * @return UserResolver<string|null>
+     */
+    public static function ownerIdFor(string $email): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readOwnerIdFor($query, $email));
+    }
+
+    /**
+     * @param  JournalBuilder<User>  $query
+     */
+    private static function readOwnerIdFor(JournalBuilder $query, string $email): string|null
+    {
+        $id = $query->withEmail($email)->value('id');
+
+        if (is_string($id)) {
+            return $id;
+        }
+
+        return null;
+    }
+
+    /**
+     * Every user's name and email: the personal values a recording made on this journal must never hold.
+     *
+     * @return UserResolver<list<string>>
+     */
+    public static function personalValues(): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readPersonalValues($query));
+    }
+
+    /**
+     * @param  JournalBuilder<User>  $query
+     * @return list<string>
+     */
+    private static function readPersonalValues(JournalBuilder $query): array
+    {
+        $users = $query->get(['name', 'email']);
+
+        $values = $users->map(fn (User $user) => [
+            $user->name,
+            $user->email,
+        ]);
+
+        return array_merge(...$values->all());
+    }
+
+    /**
+     * The ids of the users not disabled, by name, at most this many.
+     *
+     * @return UserResolver<list<string>>
+     */
+    public static function enabledIds(int $limit): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readEnabledIds($query, $limit));
+    }
+
+    /**
+     * @param  JournalBuilder<User>  $query
+     * @return list<string>
+     */
+    private static function readEnabledIds(JournalBuilder $query, int $limit): array
+    {
+        $userIds = $query
+            ->enabled()
+            ->byName()
+            ->limit($limit)
+            ->pluck('id')
+            ->all();
+
+        $ids = array_map(strval(...), $userIds);
+
+        return array_values($ids);
+    }
+
+    /**
+     * Whether a user of the id exists and is not disabled.
+     *
+     * @return UserResolver<bool>
+     */
+    public static function isEnabledUser(string $id): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readIsEnabledUser($query, $id));
+    }
+
+    /**
+     * @param  JournalBuilder<User>  $query
+     */
+    private static function readIsEnabledUser(JournalBuilder $query, string $id): bool
+    {
+        return $query->whereKey($id)->enabled()->exists();
+    }
 }

@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Problems\Resolvers\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Domain\Problems\Models\ProblemChange;
+use Domain\Problems\Resolvers\ProblemChangeResolver;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of ProblemChangeResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type ProblemChangeRecordResult ProblemChangeResolver<ProblemChange>&RecordResolver<ProblemChange>
+ * @phpstan-type ProblemChangeOptionResult ProblemChangeResolver<Option<ProblemChange>>&OptionResolver<ProblemChange>
+ * @phpstan-type ProblemChangeCollectionResult ProblemChangeResolver<Collection<int, ProblemChange>>&CollectionResolver<ProblemChange>
+ * @phpstan-type ProblemChangePaginatorResult ProblemChangeResolver<LengthAwarePaginator<int, ProblemChange>>&PaginatorResolver<ProblemChange>
+ */
+trait ProblemChangeResolverMakers
+{
+    /**
+     * @use ResolvesRecords<ProblemChange, ProblemChangeRecordResult, ProblemChangeOptionResult, ProblemChangeCollectionResult, ProblemChangePaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return ProblemChangeResolver<ProblemChange> & RecordResolver<ProblemChange>
+     */
+    public static function oneById(string $id): ProblemChangeResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return ProblemChangeResolver<Option<ProblemChange>> & OptionResolver<ProblemChange>
+     */
+    public static function optionalById(string $id): ProblemChangeResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return ProblemChangeResolver<Collection<int, ProblemChange>> & CollectionResolver<ProblemChange>
+     */
+    public static function manyById(string ...$ids): ProblemChangeResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return ProblemChangeResolver<LengthAwarePaginator<int, ProblemChange>> & PaginatorResolver<ProblemChange>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): ProblemChangeResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProblemChange>): mixed) | RecordScope<ProblemChange>  $scope
+     * @return ProblemChangeResolver<ProblemChange> & RecordResolver<ProblemChange>
+     */
+    public static function oneInScope(callable|RecordScope $scope): ProblemChangeResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProblemChange>): mixed) | RecordScope<ProblemChange>  $scope
+     * @return ProblemChangeResolver<Option<ProblemChange>> & OptionResolver<ProblemChange>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): ProblemChangeResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProblemChange>): mixed) | RecordScope<ProblemChange>  $scope
+     * @return ProblemChangeResolver<Collection<int, ProblemChange>> & CollectionResolver<ProblemChange>
+     */
+    public static function manyInScope(callable|RecordScope $scope): ProblemChangeResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProblemChange>): mixed) | RecordScope<ProblemChange>  $scope
+     * @return ProblemChangeResolver<LengthAwarePaginator<int, ProblemChange>> & PaginatorResolver<ProblemChange>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): ProblemChangeResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the ProblemChange records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<ProblemChange>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<ProblemChange>
+     */
+    public static function modelClass(): string
+    {
+        return ProblemChange::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(ProblemChange::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(ProblemChange::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProblemChange>): ProblemChange  $read
+     * @return ProblemChangeResolver<ProblemChange>&RecordResolver<ProblemChange>
+     */
+    protected static function makeRecord(Closure $read): ProblemChangeResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends ProblemChangeResolver<ProblemChange>
+             *
+             * @implements RecordResolver<ProblemChange>
+             */
+            class($read) extends ProblemChangeResolver implements RecordResolver
+            {
+                final public function resolve(): ProblemChange
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProblemChange>): Option<ProblemChange>  $read
+     * @return ProblemChangeResolver<Option<ProblemChange>>&OptionResolver<ProblemChange>
+     */
+    protected static function makeOption(Closure $read): ProblemChangeResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends ProblemChangeResolver<Option<ProblemChange>>
+             *
+             * @implements OptionResolver<ProblemChange>
+             */
+            class($read) extends ProblemChangeResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProblemChange>): Collection<int, ProblemChange>  $read
+     * @return ProblemChangeResolver<Collection<int, ProblemChange>>&CollectionResolver<ProblemChange>
+     */
+    protected static function makeCollection(Closure $read): ProblemChangeResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends ProblemChangeResolver<Collection<int, ProblemChange>>
+             *
+             * @implements CollectionResolver<ProblemChange>
+             */
+            class($read) extends ProblemChangeResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProblemChange>): LengthAwarePaginator<int, ProblemChange>  $read
+     * @return ProblemChangeResolver<LengthAwarePaginator<int, ProblemChange>>&PaginatorResolver<ProblemChange>
+     */
+    protected static function makePaginator(Closure $read): ProblemChangeResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends ProblemChangeResolver<LengthAwarePaginator<int, ProblemChange>>
+             *
+             * @implements PaginatorResolver<ProblemChange>
+             */
+            class($read) extends ProblemChangeResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(ProblemChange::query());
+    }
+}

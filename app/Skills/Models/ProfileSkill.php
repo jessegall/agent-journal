@@ -106,42 +106,6 @@ final class ProfileSkill extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * Each skill whose access differs from the default for the profile, by skill key in key order.
-     *
-     * @return array<string, SkillAccess>
-     */
-    public static function resolveAccessesOf(string $profileId): array
-    {
-        return self::query()->ofProfile($profileId)->bySkillKey()->limit(1000)->get()
-            ->mapWithKeys(fn (self $record) => [$record->skill_key => $record->access])
-            ->all();
-    }
-
-    /**
-     * Each profile whose access to the skill differs from the default, by profile id.
-     *
-     * @return array<string, SkillAccess>
-     */
-    public static function resolveAccessesTo(SkillKey $key): array
-    {
-        return self::query()->ofSkill($key->key)->limit(1000)->get()
-            ->mapWithKeys(fn (self $record) => [$record->profile_id => $record->access])
-            ->all();
-    }
-
-    /**
-     * How many profiles cannot load each skill, by skill key; a skill no profile is refused is left out.
-     *
-     * @return array<string, int>
-     */
-    public static function resolveNoAccessCounts(): array
-    {
-        return self::query()->refused()->limit(10000)->get()
-            ->countBy(fn (self $record) => $record->skill_key)
-            ->all();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

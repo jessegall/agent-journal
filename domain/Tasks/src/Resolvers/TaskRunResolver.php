@@ -60,4 +60,32 @@ class TaskRunResolver extends ModelResolver implements ResolvesRecordsContract
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofRun($task->id, $number));
     }
+
+    /**
+     * The started runs among exact task and run number pairs, in one bounded query; a pair never started is left out.
+     *
+     * @param  list<array{0: string, 1: int}>  $pairs
+     * @return TaskRunResolver<\Illuminate\Database\Eloquent\Collection<int, TaskRun>>
+     */
+    public static function forPairs(array $pairs): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readForPairs($query, $pairs));
+    }
+
+    /**
+     * @param  JournalBuilder<TaskRun>  $query
+     * @param  list<array{0: string, 1: int}>  $pairs
+     * @return \Illuminate\Database\Eloquent\Collection<int, TaskRun>
+     */
+    private static function readForPairs(JournalBuilder $query, array $pairs): \Illuminate\Database\Eloquent\Collection
+    {
+        if ($pairs === []) {
+            return new \Illuminate\Database\Eloquent\Collection();
+        }
+
+        return $query
+            ->ofAnyPair($pairs)
+            ->limit(count($pairs))
+            ->get();
+    }
 }

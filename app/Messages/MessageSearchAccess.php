@@ -6,6 +6,7 @@ namespace App\Messages;
 
 use App\Messages\Models\Message;
 use App\Profiles\Models\ScriptEditorBinding;
+use App\Resolvers\Messages\MessageResolver;
 use App\Search\Data\OpenAction;
 use App\Search\Data\RecordLocation;
 use App\Search\Dtos\SearchReader;
@@ -28,7 +29,7 @@ final readonly class MessageSearchAccess extends ReadToolSearchAccess
     public function admitsOpen(SearchReader $reader, string $recordId): bool
     {
         return parent::admitsOpen($reader, $recordId)
-            && ! Message::isInInboxQuery($recordId, ScriptEditorBinding::findInboxIds());
+            && ! MessageResolver::isInInboxQuery($recordId, ScriptEditorBinding::findInboxIds())->resolve();
     }
 
     public function openAction(string $recordId, RecordLocation|null $location): OpenAction

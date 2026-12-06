@@ -9,7 +9,6 @@ use App\Skills\Commands\DisableSkill\DisableSkillCommand;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Exceptions\SkillAlwaysOn;
 use App\Skills\Exceptions\SkillMissing;
-use App\Skills\Models\DisabledSkill;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -34,7 +33,7 @@ final class DisableSkillTest extends TestCase
         $this->journal->asOwner(new DisableSkillCommand('journal-shell'));
         $this->journal->asOwner(new DisableSkillCommand('journal-shell'));
 
-        $this->assertSame(['journal-shell'], DisabledSkill::resolveKeys());
+        $this->assertSame(['journal-shell'], DisabledSkillResolver::keys()->resolve());
     }
 
     public function test_the_journal_skill_cannot_be_switched_off(): void

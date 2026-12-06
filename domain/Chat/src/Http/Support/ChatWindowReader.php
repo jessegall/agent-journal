@@ -14,13 +14,14 @@ use App\Http\Data\RunningCommandData;
 use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
 use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Models\Inbox;
-use App\Inboxes\Models\InboxMember;
 use App\Messages\Contracts\MessageParticipant;
 use App\Messages\Contracts\MessageParticipants;
 use App\Messages\Enums\InboxPermission;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageReadEntry;
 use App\Resolvers\Agents\AgentRunningToolResolver;
+use App\Resolvers\Inboxes\InboxMemberResolver;
+use App\Resolvers\Messages\MessageResolver;
 use App\Support\MarkdownText;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\ChatCapabilitiesData;
@@ -196,7 +197,7 @@ final readonly class ChatWindowReader
     public function summariesOf(Collection $chats): array
     {
         $inboxIds = array_values($chats->map(fn (Inbox $inbox) => $inbox->id)->all());
-        $unread = Message::resolveUnreadCountsIn($inboxIds, $this->viewerModel());
+        $unread = MessageResolver::unreadCountsIn($inboxIds, $this->viewerModel())->resolve();
 
         $summaries = $chats->map(fn (Inbox $inbox) => ChatSummaryData::from([
             'inboxId' => $inbox->id,
@@ -439,8 +440,8 @@ final readonly class ChatWindowReader
     private function membersOf(Inbox $inbox): array
     {
         return [
-            ...InboxMember::resolveAttachedTo([$inbox->id], User::class),
-            ...InboxMember::resolveAttachedTo([$inbox->id], Agent::class),
+            ...InboxMemberResolver::attachedTo([$inbox->id], User::class)->resolve(),
+            ...InboxMemberResolver::attachedTo([$inbox->id], Agent::class)->resolve(),
         ];
     }
 

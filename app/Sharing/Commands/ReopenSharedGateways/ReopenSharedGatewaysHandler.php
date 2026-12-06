@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\ReopenSharedGateways;
 
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
+use App\Resolvers\Sharing\ShareGatewayOperationResolver;
+use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Models\Share;
@@ -23,19 +25,23 @@ final readonly class ReopenSharedGatewaysHandler extends SharingCommandHandler
         private GatewayRuns $runs,
         #[Resolver(lock: true)]
         private ShareGatewayConfigurationResolver $shareGatewayConfigurationResolver,
+        #[Resolver]
+        private ShareResolver $shareResolver,
+        #[Resolver]
+        private ShareGatewayOperationResolver $shareGatewayOperationResolver,
     ) {}
 
     public function handle(ReopenSharedGatewaysCommand $command): int
     {
         $this->runs->hold($command->runId);
-        $configurations = array_values($this->shareGatewayConfigurationResolver->allById(Share::resolveReopenableConfigurations())->many()->resolve()->all());
+        $configurations = array_values($this->shareGatewayConfigurationResolver->allById($this->shareResolver->reopenableConfigurations()->resolve())->many()->resolve()->all());
 
         $ids = array_map(
             fn (ShareGatewayConfiguration $configuration) => $configuration->id,
             $configurations,
         );
 
-        $waiting = ShareGatewayOperation::resolveConfigurationsWaitingToOpen($ids);
+        $waiting = $this->shareGatewayOperationResolver->configurationsWaitingToOpen($ids)->resolve();
 
         $reopenable = [];
 

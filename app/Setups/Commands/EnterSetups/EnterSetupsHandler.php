@@ -6,21 +6,24 @@ namespace App\Setups\Commands\EnterSetups;
 
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Setups\SetupRunResolver;
 use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
 use App\Setups\Data\SetupEntryData;
-use App\Setups\Models\SetupRun;
+use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
 #[AtomicChildren('The setups are offered in the transaction that reads which of them are open.')]
 final readonly class EnterSetupsHandler implements CommandHandler
 {
+    public function __construct(#[Resolver] private SetupRunResolver $setupRunResolver) {}
+
     /**
      * @return Generator<int, OfferSetupsCommand, null, SetupEntryData>
      */
     public function handle(EnterSetupsCommand $command): Generator
     {
         yield new OfferSetupsCommand();
-        $openRunIds = SetupRun::resolveOpenRunIdsOfOwner();
+        $openRunIds = $this->setupRunResolver->openRunIdsOfOwner()->resolve();
 
         return new SetupEntryData($openRunIds);
     }

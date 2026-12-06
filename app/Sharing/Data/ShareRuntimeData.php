@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Sharing\Data;
 
+use App\Resolvers\Sharing\ShareInstallationResolver;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareGatewayEndpoint;
-use App\Sharing\Models\ShareInstallation;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -32,7 +32,7 @@ final class ShareRuntimeData extends Data
     {
         $endpoint = $share->newestRunningEndpoint();
 
-        $isOffline = ! ShareInstallation::hasLiveRun();
+        $isOffline = ! ShareInstallationResolver::hasLiveRun()->resolve();
         $endpointVersion = $endpoint->map(self::endpointVersionOf(...))->getOrElse(null);
 
         $lastHealthAt = $endpoint->map(self::lastHealthAtOf(...))->getOrElse(null);

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Projects\Resolvers;
 
-use App\Agents\Models\Agent;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Connections\ProjectsRequest;
 use App\Http\View\Projects\LinkedFolderSection;
@@ -15,9 +14,10 @@ use App\Projects\Data\ProjectData;
 use App\Projects\Enums\ProjectFolderDiagnostic;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
-use App\Projects\Models\ProjectWorktree;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Projects\HostMachineFolderResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
+use App\Resolvers\Projects\ProjectWorktreeResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -41,11 +41,11 @@ final class ProjectPageTargetResolver extends PageDataResolver
         $project = $this->listedProject($targetId);
 
         $query = $this->request->pagerQuery();
-        $assignedPage = Agent::findListedInProject($project->id, $this->request->assignedPage());
+        $assignedPage = AgentResolver::listedInProject($project->id, $this->request->assignedPage())->resolve();
         $assigned = $assignedPage->setPageName(ProjectsRequest::ASSIGNED_PAGE)->appends($query);
-        $othersPage = Agent::findListedOutsideProject($project->id, $this->request->otherPage());
+        $othersPage = AgentResolver::listedOutsideProject($project->id, $this->request->otherPage())->resolve();
         $others = $othersPage->setPageName(ProjectsRequest::OTHER_PAGE)->appends($query);
-        $worktreesPage = ProjectWorktree::findPageOfProject($project->id, $this->request->worktreePage());
+        $worktreesPage = ProjectWorktreeResolver::pageOfProject($project->id, $this->request->worktreePage())->resolve();
         $worktrees = $worktreesPage->setPageName(ProjectsRequest::WORKTREE_PAGE)->appends($query);
         $folder = ProjectFolderResolver::readyOfProject($project->id)->optional()->resolve()->getOrElse(null);
         $linked = HostMachineFolderResolver::linkedOfProject($project->id)->optional()->resolve()->getOrElse(null);

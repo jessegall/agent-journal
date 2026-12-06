@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Shell\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Shell\EvidenceReadResolver;
+use App\Shell\Models\EvidenceRead;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of EvidenceReadResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type EvidenceReadRecordResult EvidenceReadResolver<EvidenceRead>&RecordResolver<EvidenceRead>
+ * @phpstan-type EvidenceReadOptionResult EvidenceReadResolver<Option<EvidenceRead>>&OptionResolver<EvidenceRead>
+ * @phpstan-type EvidenceReadCollectionResult EvidenceReadResolver<Collection<int, EvidenceRead>>&CollectionResolver<EvidenceRead>
+ * @phpstan-type EvidenceReadPaginatorResult EvidenceReadResolver<LengthAwarePaginator<int, EvidenceRead>>&PaginatorResolver<EvidenceRead>
+ */
+trait EvidenceReadResolverMakers
+{
+    /**
+     * @use ResolvesRecords<EvidenceRead, EvidenceReadRecordResult, EvidenceReadOptionResult, EvidenceReadCollectionResult, EvidenceReadPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return EvidenceReadResolver<EvidenceRead> & RecordResolver<EvidenceRead>
+     */
+    public static function oneById(string $id): EvidenceReadResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return EvidenceReadResolver<Option<EvidenceRead>> & OptionResolver<EvidenceRead>
+     */
+    public static function optionalById(string $id): EvidenceReadResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return EvidenceReadResolver<Collection<int, EvidenceRead>> & CollectionResolver<EvidenceRead>
+     */
+    public static function manyById(string ...$ids): EvidenceReadResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return EvidenceReadResolver<LengthAwarePaginator<int, EvidenceRead>> & PaginatorResolver<EvidenceRead>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): EvidenceReadResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<EvidenceRead>): mixed) | RecordScope<EvidenceRead>  $scope
+     * @return EvidenceReadResolver<EvidenceRead> & RecordResolver<EvidenceRead>
+     */
+    public static function oneInScope(callable|RecordScope $scope): EvidenceReadResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<EvidenceRead>): mixed) | RecordScope<EvidenceRead>  $scope
+     * @return EvidenceReadResolver<Option<EvidenceRead>> & OptionResolver<EvidenceRead>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): EvidenceReadResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<EvidenceRead>): mixed) | RecordScope<EvidenceRead>  $scope
+     * @return EvidenceReadResolver<Collection<int, EvidenceRead>> & CollectionResolver<EvidenceRead>
+     */
+    public static function manyInScope(callable|RecordScope $scope): EvidenceReadResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<EvidenceRead>): mixed) | RecordScope<EvidenceRead>  $scope
+     * @return EvidenceReadResolver<LengthAwarePaginator<int, EvidenceRead>> & PaginatorResolver<EvidenceRead>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): EvidenceReadResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the EvidenceRead records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<EvidenceRead>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<EvidenceRead>
+     */
+    public static function modelClass(): string
+    {
+        return EvidenceRead::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(EvidenceRead::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(EvidenceRead::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<EvidenceRead>): EvidenceRead  $read
+     * @return EvidenceReadResolver<EvidenceRead>&RecordResolver<EvidenceRead>
+     */
+    protected static function makeRecord(Closure $read): EvidenceReadResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends EvidenceReadResolver<EvidenceRead>
+             *
+             * @implements RecordResolver<EvidenceRead>
+             */
+            class($read) extends EvidenceReadResolver implements RecordResolver
+            {
+                final public function resolve(): EvidenceRead
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<EvidenceRead>): Option<EvidenceRead>  $read
+     * @return EvidenceReadResolver<Option<EvidenceRead>>&OptionResolver<EvidenceRead>
+     */
+    protected static function makeOption(Closure $read): EvidenceReadResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends EvidenceReadResolver<Option<EvidenceRead>>
+             *
+             * @implements OptionResolver<EvidenceRead>
+             */
+            class($read) extends EvidenceReadResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<EvidenceRead>): Collection<int, EvidenceRead>  $read
+     * @return EvidenceReadResolver<Collection<int, EvidenceRead>>&CollectionResolver<EvidenceRead>
+     */
+    protected static function makeCollection(Closure $read): EvidenceReadResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends EvidenceReadResolver<Collection<int, EvidenceRead>>
+             *
+             * @implements CollectionResolver<EvidenceRead>
+             */
+            class($read) extends EvidenceReadResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<EvidenceRead>): LengthAwarePaginator<int, EvidenceRead>  $read
+     * @return EvidenceReadResolver<LengthAwarePaginator<int, EvidenceRead>>&PaginatorResolver<EvidenceRead>
+     */
+    protected static function makePaginator(Closure $read): EvidenceReadResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends EvidenceReadResolver<LengthAwarePaginator<int, EvidenceRead>>
+             *
+             * @implements PaginatorResolver<EvidenceRead>
+             */
+            class($read) extends EvidenceReadResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(EvidenceRead::query());
+    }
+}

@@ -9,8 +9,6 @@ use App\Profiles\ProfileKey;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\Scopes\ProfileKeyScope;
 use App\Skills\Data\SkillAvailability;
-use App\Skills\Models\DisabledSkill;
-use App\Skills\Models\ProfileSkill;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\RecordResolver;
@@ -40,9 +38,9 @@ final class ProfileSkillAvailabilityResolver extends AbstractResolver
 
     protected function resolveValue(): SkillAvailability
     {
-        $disabledKeys = DisabledSkill::resolveKeys();
+        $disabledKeys = DisabledSkillResolver::keys()->resolve();
         $profile = $this->profileResolver->resolve();
-        $accesses = ProfileSkill::resolveAccessesOf($profile->id);
+        $accesses = ProfileSkillResolver::accessesOf($profile->id)->resolve();
 
         return SkillAvailability::of($disabledKeys, $accesses);
     }

@@ -9,6 +9,7 @@ use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
 use Domain\Problems\Contracts\ProblemTransitionEvent;
 use Domain\Problems\Models\ProblemChange;
+use Domain\Problems\Resolvers\ProblemChangeResolver;
 
 /**
  * Numbers each problem change for the browser to replay, in the transaction that made it, under the installation's
@@ -28,7 +29,7 @@ final readonly class RecordProblemChange implements Listener
     {
         $this->lock->lock(
             self::LOCK,
-            fn () => ProblemChange::create(ProblemChange::resolveNextSequence(), $event->transition()),
+            fn () => ProblemChange::create(ProblemChangeResolver::nextSequence()->resolve(), $event->transition()),
         );
     }
 }

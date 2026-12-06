@@ -6,6 +6,8 @@ namespace Domain\Tasks\Support;
 
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskWait;
+use Domain\Tasks\Resolvers\TaskResolver;
+use Domain\Tasks\Resolvers\TaskWaitResolver;
 
 /**
  * The version of a plan's task graph: it changes when a task's state or a wait does, so a change made against an older
@@ -44,7 +46,7 @@ final readonly class TaskGraphVersion
      */
     public function current(array $ids): string
     {
-        return $this->of(Task::findForIds($ids), TaskWait::findWithin($ids));
+        return $this->of(TaskResolver::forIds($ids)->resolve(), TaskWaitResolver::within($ids)->resolve());
     }
 
     /**

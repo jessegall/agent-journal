@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Pages\Agents\Resolvers;
 
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentSession;
 use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
 use App\Http\Pages\Agents\Data\AgentRunFacts;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Agents\AgentsRequest;
 use App\Http\View\Agents\AgentListItemData;
+use App\Resolvers\Agents\AgentSessionResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -32,7 +32,7 @@ final class AgentRunFactsResolver extends PageDataResolver
         $agent = $this->agentWithSession();
         $resource = $agent->asResource();
         $session = $agent->latestSession?->asResource();
-        $liveSession = AgentSession::resolveLiveResourceOf($resource->id);
+        $liveSession = AgentSessionResolver::liveResourceOf($resource->id)->resolve();
         $driverLabel = $this->driverLabelOf($session?->driverKey);
         $project = AgentListItemData::projectOf($agent);
         $parentName = $this->parentNameOf($agent);

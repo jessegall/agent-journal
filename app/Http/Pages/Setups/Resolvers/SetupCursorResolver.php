@@ -7,7 +7,7 @@ namespace App\Http\Pages\Setups\Resolvers;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Pages\Setups\Data\SetupCursorData;
 use App\Http\Requests\Setups\SetupRequest;
-use App\Setups\Models\SetupRun;
+use App\Resolvers\Setups\SetupRunResolver;
 use App\Setups\SetupCatalogue;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -26,7 +26,7 @@ final class SetupCursorResolver extends PageDataResolver
 
     protected function resolveValue(): SetupCursorData
     {
-        $run = SetupRun::findOfOwner($this->request->runId());
+        $run = SetupRunResolver::ofOwner($this->request->runId())->resolve();
         $setup = $this->setups->find($run->setup_key);
         $step = $setup->step($run->step_key);
         $stageCount = $setup->stageCount();

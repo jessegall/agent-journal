@@ -105,17 +105,6 @@ final class AgentStartChoice extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * The choices the agents' next starts run on, by agent id; an agent nothing was chosen for has none.
-     *
-     * @param  array<int, int|string>  $ids
-     * @return array<string, self>
-     */
-    public static function findForAgents(array $ids): array
-    {
-        return self::query()->ofAgents($ids)->get()->keyBy('agent_id')->all();
-    }
-
-    /**
      * The account chosen with it and the sign-in revision seen then; none for the driver's default account.
      */
     public function chosenAccount(): ChosenAccount|null

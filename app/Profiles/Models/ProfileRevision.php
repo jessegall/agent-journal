@@ -166,39 +166,6 @@ final class ProfileRevision extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * The profile's revision with this number.
-     */
-    public static function findNumbered(Profile $profile, int $revision): self
-    {
-        return self::query()->ofProfile($profile)->atRevision($revision)->firstOrFail();
-    }
-
-    /**
-     * @param  list<string>  $keys
-     * @return array<string, ScriptSource>
-     */
-    public static function resolveCurrentSources(array $keys): array
-    {
-        if ($keys === []) {
-            return [];
-        }
-
-        $found = self::query()->currentOfProfiles($keys)
-            ->select(['profiles.key as profile_key', 'profile_revisions.script_source'])
-            ->get()
-            ->mapWithKeys(fn (self $revision) => [
-                (string) $revision->getAttribute('profile_key') => $revision->script_source,
-            ])->all();
-
-        $withoutRevision = array_fill_keys($keys, ScriptSource::none());
-
-        return [
-            ...$withoutRevision,
-            ...$found,
-        ];
-    }
-
-    /**
      * The revision the profile's next definition takes: one past its newest.
      */
     public static function resolveNextRevision(Profile $profile): int

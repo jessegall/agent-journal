@@ -25,8 +25,9 @@ use Domain\Plans\Dtos\PlanSelection;
 use Domain\Plans\Exceptions\PhaseMissing;
 use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Models\Phase;
-use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\PhaseResolver;
+use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Plans\Support\States\WorkOnPlansState;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
@@ -191,7 +192,7 @@ final readonly class PlanRepository implements PlanResolverContract
      */
     private function cardsOf(EloquentCollection $plans, Option $focused): array
     {
-        $currentPhaseOf = Phase::resolveCurrentNumbersOf(array_values(array_map(strval(...), $plans->modelKeys())));
+        $currentPhaseOf = PhaseResolver::currentNumbersOf(array_values(array_map(strval(...), $plans->modelKeys())))->resolve();
 
         $holders = $this->assignees->holdersOfRecords(
             array_values($plans->map(fn (Plan $plan) => $plan->assignmentIdentity())->all()),
@@ -220,9 +221,9 @@ final readonly class PlanRepository implements PlanResolverContract
 
         $planPhases = $plan->phases()->get();
 
-        $taskIdsByPhase = PhaseTask::resolveTaskIdsByPhase(
+        $taskIdsByPhase = PhaseTaskResolver::taskIdsByPhase(
             array_values(array_map(strval(...), $planPhases->modelKeys())),
-        );
+        )->resolve();
 
         foreach ($planPhases as $phase) {
             $taskIds = $taskIdsByPhase[$phase->id];

@@ -45,4 +45,22 @@ class SkillGenerationResolver extends ModelResolver implements ResolvesRecordsCo
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }
+
+    /**
+     * The immutable generation with this id.
+     *
+     * @return SkillGenerationResolver<SkillGeneration>
+     */
+    public static function byId(string $id): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readById($query, $id));
+    }
+
+    /**
+     * @param  JournalBuilder<SkillGeneration>  $query
+     */
+    private static function readById(JournalBuilder $query, string $id): SkillGeneration
+    {
+        return $query->whereKey($id)->firstOrFail();
+    }
 }

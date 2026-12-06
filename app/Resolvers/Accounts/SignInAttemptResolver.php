@@ -71,4 +71,86 @@ class SignInAttemptResolver extends ModelResolver implements ResolvesRecordsCont
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->live()->ofAccount($accountId)->newestFirst());
     }
+
+    /**
+     * The sign-in attempt with this id.
+     *
+     * @return SignInAttemptResolver<SignInAttempt>
+     */
+    public static function byId(string $attemptId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readById($query, $attemptId));
+    }
+
+    /**
+     * @param  JournalBuilder<SignInAttempt>  $query
+     */
+    private static function readById(JournalBuilder $query, string $attemptId): SignInAttempt
+    {
+        return $query->whereKey($attemptId)->firstOrFail();
+    }
+
+    /**
+     * The live sign-in attempts no one has seen for a minute, at most a hundred.
+     *
+     * @return SignInAttemptResolver<list<string>>
+     */
+    public static function watchIds(): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readWatchIds($query));
+    }
+
+    /**
+     * @param  JournalBuilder<SignInAttempt>  $query
+     * @return list<string>
+     */
+    private static function readWatchIds(JournalBuilder $query): array
+    {
+        $before = CarbonImmutable::now()->subMinute();
+        $attempts = $query->live()->lastSeenBefore($before)->limit(100)->pluck('id');
+
+        return array_values($attempts->all());
+    }
+
+    /**
+     * The sign-in attempts that need cleaning up, oldest first, at most a hundred.
+     *
+     * @return SignInAttemptResolver<list<string>>
+     */
+    public static function cleanupIds(): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readCleanupIds($query));
+    }
+
+    /**
+     * @param  JournalBuilder<SignInAttempt>  $query
+     * @return list<string>
+     */
+    private static function readCleanupIds(JournalBuilder $query): array
+    {
+        $attempts = $query->needsCleanup()->oldestFirst()->limit(100)->pluck('id');
+
+        return array_values($attempts->all());
+    }
+
+    /**
+     * The sign-in attempts whose generation was left behind, oldest first, at most a hundred.
+     *
+     * @return SignInAttemptResolver<list<string>>
+     */
+    public static function orphanedGenerationIds(): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readOrphanedGenerationIds($query));
+    }
+
+    /**
+     * @param  JournalBuilder<SignInAttempt>  $query
+     * @return list<string>
+     */
+    private static function readOrphanedGenerationIds(JournalBuilder $query): array
+    {
+        $attempts = $query->orphanedGeneration()->oldestFirst()->limit(100)->pluck('id');
+
+        return array_values($attempts->all());
+    }
 }

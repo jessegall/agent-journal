@@ -15,6 +15,8 @@ use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -107,5 +109,58 @@ class NotificationReceiptResolver extends ModelResolver implements ResolvesRecor
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->inScope($scopeId)
             ->ofOccurrences(NotificationOccurrence::query()->subjectTarget($targetKey, $targetId)));
+    }
+
+    /**
+     * The scope's visible receipts of one target type whose target id the query lists, at most the given number.
+     *
+     * @param  Builder<*>  $ids
+     * @return NotificationReceiptResolver<list<NotificationReceipt>>
+     */
+    public static function visibleWithTargetIn(string $scopeId, string $targetKey, Builder $ids, int $limit): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readVisibleWithTargetIn($query, $scopeId, $targetKey, $ids, $limit));
+    }
+
+    /**
+     * @param  JournalBuilder<NotificationReceipt>  $query
+     * @param  Builder<*>  $ids
+     * @return list<NotificationReceipt>
+     */
+    private static function readVisibleWithTargetIn(JournalBuilder $query, string $scopeId, string $targetKey, Builder $ids, int $limit): array
+    {
+        $receipts = $query
+            ->inScope($scopeId)
+            ->visible()
+            ->ofOccurrences(NotificationOccurrence::query()->targeting($targetKey, $ids))
+            ->limit($limit)
+            ->get();
+
+        return array_values($receipts->all());
+    }
+
+    /**
+     * The receipts of these ids with their occurrences, by id.
+     *
+     * @param  list<string>  $ids
+     * @return NotificationReceiptResolver<array<string, NotificationReceipt>>
+     */
+    public static function withOccurrences(array $ids): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readWithOccurrences($query, $ids));
+    }
+
+    /**
+     * @param  JournalBuilder<NotificationReceipt>  $query
+     * @param  list<string>  $ids
+     * @return array<string, NotificationReceipt>
+     */
+    private static function readWithOccurrences(JournalBuilder $query, array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        return $query->whereKey($ids)->with('occurrence')->get()->keyBy('id')->all();
     }
 }

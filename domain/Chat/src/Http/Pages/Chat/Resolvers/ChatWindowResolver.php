@@ -9,6 +9,8 @@ use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Http\Pages\PageDataResolver;
 use App\Inboxes\Models\InboxMember;
+use App\Resolvers\Accounts\AccountResolver;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\States\Exceptions\StackTargetRefused;
 use App\Support\Exceptions\PrivateRecordMissing;
 use Domain\Chat\Data\ChatData;
@@ -47,7 +49,7 @@ final class ChatWindowResolver extends PageDataResolver
 
         foreach ($this->request->chosenInbox() as $inboxId) {
             $inbox = $this->chats->attached($inboxId);
-            $members = InboxMember::resolveAttachedTo([$inbox->id], Agent::class);
+            $members = InboxMemberResolver::attachedTo([$inbox->id], Agent::class)->resolve();
             $agent = $this->soleAgentOf($members);
             $selectedAgents = $this->listing->selected(array_map(fn (ActorReference $member) => $member->id, $members));
             $selectedInboxId = $inbox->id;
@@ -71,7 +73,7 @@ final class ChatWindowResolver extends PageDataResolver
      */
     private function addAccountAddress(): string|Optional
     {
-        if (Account::hasAny()) {
+        if (AccountResolver::hasAny()->resolve()) {
             return Optional::create();
         }
 

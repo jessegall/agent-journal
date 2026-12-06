@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Sharing;
 
+use App\Resolvers\Sharing\ShareMemberResolver;
 use App\Resolvers\Sharing\ShareResolver;
-use App\Sharing\Models\ShareMember;
 use App\Support\Data\RecordIdentity;
 
 /**
@@ -16,6 +16,6 @@ final readonly class ShareStatusQuery
 {
     public function isPubliclyShared(RecordIdentity $record): bool
     {
-        return ShareResolver::liveFor($record)->optional()->resolve()->isDefined() || ShareMember::isApprovedInLiveShare($record);
+        return ShareResolver::liveFor($record)->optional()->resolve()->isDefined() || ShareMemberResolver::isApprovedInLiveShare($record)->resolve();
     }
 }

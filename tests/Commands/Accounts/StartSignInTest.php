@@ -9,8 +9,8 @@ use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Exceptions\SignInRefused;
 use App\Accounts\Jobs\WatchSignIn;
-use App\Accounts\Models\SignInAttempt;
 use App\Drivers\DriverKey;
+use App\Resolvers\Accounts\SignInAttemptResolver;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -37,7 +37,7 @@ final class StartSignInTest extends TestCase
     {
         $attemptId = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('claude'), SignInMethod::ProviderToken));
 
-        $attempt = SignInAttempt::findById($attemptId);
+        $attempt = SignInAttemptResolver::byId($attemptId)->resolve();
         $this->assertSame(SignInStatus::Waiting, $attempt->status);
         $this->assertNull($attempt->account_id);
         Queue::assertNotPushed(WatchSignIn::class);
@@ -47,7 +47,7 @@ final class StartSignInTest extends TestCase
     {
         $attemptId = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('codex'), SignInMethod::OAuth));
 
-        $this->assertSame(SignInStatus::Starting, SignInAttempt::findById($attemptId)->status);
+        $this->assertSame(SignInStatus::Starting, SignInAttemptResolver::byId($attemptId)->resolve()->status);
         Queue::assertPushed(WatchSignIn::class);
     }
 

@@ -239,6 +239,6 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
     {
         $agent = Agent::findExisting($this->agentId);
 
-        return Message::countUnreadIn($this->inboxId, $agent);
+        return MessageResolver::countUnreadIn($this->inboxId, $agent)->resolve();
     }
 }

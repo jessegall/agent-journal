@@ -8,10 +8,10 @@ use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\Models\Profile;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Profiles\ProfileResolver;
+use App\Resolvers\Skills\ProfileSkillResolver;
 use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Exceptions\SkillAlwaysOn;
-use App\Skills\Models\ProfileSkill;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -77,6 +77,6 @@ final class SetProfileSkillAccessTest extends TestCase
      */
     private function accessesOfMainAgent(): array
     {
-        return ProfileSkill::resolveAccessesOf(ProfileResolver::byKey(ProfileKey::fromString('agent'))->one()->resolve()->id);
+        return ProfileSkillResolver::accessesOf(ProfileResolver::byKey(ProfileKey::fromString('agent'))->one()->resolve()->id)->resolve();
     }
 }

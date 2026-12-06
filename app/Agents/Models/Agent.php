@@ -54,7 +54,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
@@ -107,18 +106,6 @@ final class Agent extends JournalModel implements
      * The most subagents an agent's page lists.
      */
     public const int SUBAGENT_LIST_MAXIMUM = 100;
-
-    private const int PROJECT_LIST_MAXIMUM = 100;
-
-    /**
-     * The most agents a removed project moves out at once.
-     */
-    private const int PROJECT_AGENT_LIMIT = 500;
-
-    /**
-     * The most children of one agent a read lists.
-     */
-    private const int CHILD_LIMIT = 100;
 
     /**
      * @return array<string, string>
@@ -444,37 +431,10 @@ final class Agent extends JournalModel implements
         return $agent->desiredWorkspaces();
     }
 
-    /**
-     * The project the agent of this id works in now, or none.
-     */
-    public static function resolveProjectOf(string $id): string|null
-    {
-        return self::query()->whereKey($id)->value('project_id');
-    }
-
     #[Override]
     public static function storedType(): string
     {
         return 'agent';
-    }
-
-    /**
-     * The subagents the agent started that are not deleted, newest first, at most SUBAGENT_LIST_MAXIMUM of them.
-     *
-     * @return list<self>
-     */
-    public static function findSubagentsOf(string $id): array
-    {
-        $subagents = self::query()
-            ->childrenOf([$id])
-            ->notDeleted()
-            ->withListItemRelations()
-            ->lastWorkedFirst()
-            ->limit(self::SUBAGENT_LIST_MAXIMUM)
-            ->get()
-            ->all();
-
-        return array_values($subagents);
     }
 
     /**
@@ -529,22 +489,6 @@ final class Agent extends JournalModel implements
         return self::findWithId($agentId)
             ->getOrThrow(ModelMissing::for(self::class, $agentId))
             ->projectOwner();
-    }
-
-    /**
-     * The project owner of each of these agents, by agent id, in one query; an agent with no row is left out.
-     *
-     * @param  list<string>  $ids
-     * @return array<string, ProjectOwner>
-     */
-    public static function resolveProjectOwnersOf(array $ids): array
-    {
-        return self::query()
-            ->whereKey($ids)
-            ->limit(count($ids))
-            ->get()
-            ->mapWithKeys(fn (self $agent) => [$agent->id => $agent->projectOwner()])
-            ->all();
     }
 
     /**
@@ -615,63 +559,6 @@ final class Agent extends JournalModel implements
         return Inbox::query()->addressedTo($members)->first();
     }
 
-    /**
-     * The parent's listed children, oldest first, with their own listed children counted.
-     *
-     * @return list<self>
-     */
-    public static function findListedChildrenOf(self $parent): array
-    {
-        $children = self::query()->childrenOf([$parent->id])->notDeleted()
-            ->withCount(['children' => self::shownChildren(...)])
-            ->byCreatedAt()->limit(self::CHILD_LIMIT)->get();
-
-        return array_values($children->all());
-    }
-
-    /**
-     * @return LengthAwarePaginator<int, self>
-     */
-    public static function findListedInProject(string $projectId, int $page): LengthAwarePaginator
-    {
-        $query = self::query()->listedWithProject($projectId)->with('projectRecords');
-
-        return self::listedPage($query, $page);
-    }
-
-    /**
-     * The agents that work in the project now.
-     *
-     * @return list<self>
-     */
-    public static function findWorkingIn(string $projectId): array
-    {
-        return array_values(self::query()->workingIn($projectId)->limit(self::PROJECT_AGENT_LIMIT)->get()->all());
-    }
-
-    /**
-     * One page of the agents that work in another project or in none, for the owner to grant the project.
-     *
-     * @return LengthAwarePaginator<int, self>
-     */
-    public static function findListedOutsideProject(string $projectId, int $page): LengthAwarePaginator
-    {
-        return self::listedPage(self::query()->outsideProject($projectId), $page);
-    }
-
-    /**
-     * @param  Builder<self>  $query
-     * @return LengthAwarePaginator<int, self>
-     */
-    private static function listedPage(Builder $query, int $page): LengthAwarePaginator
-    {
-        $query->unretired()->with('project')->byCreatedAt();
-        $total = $query->count();
-        $last = max(1, (int) ceil($total / self::PROJECT_LIST_MAXIMUM));
-
-        return $query->paginate(self::PROJECT_LIST_MAXIMUM, page: min($page, $last), total: $total);
-    }
-
     // ----------[ Scopes ]----------
 
     /**
@@ -737,16 +624,6 @@ final class Agent extends JournalModel implements
     protected function childrenOf(Builder $query, array $parentIds): void
     {
         $query->whereIn('parent_agent_id', $parentIds);
-    }
-
-    /**
-     * The children a list counts: those not deleted.
-     *
-     * @param  Builder<self>  $query
-     */
-    private static function shownChildren(Builder $query): void
-    {
-        $query->notDeleted();
     }
 
     /**

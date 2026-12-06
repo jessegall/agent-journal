@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
 use App\Agents\Models\Agent;
 use App\Http\Pages\PageDataResolver;
-use App\Inboxes\Models\InboxMember;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use Domain\Chat\Data\SubagentsData;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Support\AgentSubagents;
@@ -36,7 +36,7 @@ final class ChatSubagentsResolver extends PageDataResolver
     private function subagentsInChat(string $inboxId): SubagentsData
     {
         $inbox = $this->chats->attached($inboxId);
-        $agents = InboxMember::resolveAttachedTo([$inbox->id], Agent::class);
+        $agents = InboxMemberResolver::attachedTo([$inbox->id], Agent::class)->resolve();
 
         if (count($agents) !== 1) {
             return $this->noSubagents();

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Projects;
 
+use App\Resolvers\Agents\AgentResolver;
 use App\Agents\Models\Agent;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\Dtos\ProjectOwner;
@@ -23,7 +24,7 @@ final class LocalAgentProjects implements AgentProjects
 
     public function projectsOf(array $agentIds): array
     {
-        $owners = Agent::resolveProjectOwnersOf($agentIds);
+        $owners = AgentResolver::projectOwnersOf($agentIds)->resolve();
         $local = ProjectOwner::ofProject(TestProjects::local()->id);
 
         return array_replace(array_fill_keys($agentIds, $local), $owners);

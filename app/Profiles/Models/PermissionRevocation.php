@@ -18,7 +18,6 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Collection;
 use Spatie\LaravelData\DataCollection;
 
 /**
@@ -107,27 +106,6 @@ final class PermissionRevocation extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * The permissions narrowed by every revocation of their source.
-     */
-    public static function resolveAfterRevocations(ShellPermissions $permissions): ShellPermissions
-    {
-        $revocations = [];
-
-        // The revocations come a chunk at a time; each narrows the permissions in the order they were made.
-        self::query()->ofSource($permissions->source)->chunkById(200, function (Collection $chunk) use (&$revocations): void {
-            array_push($revocations, ...$chunk->all());
-        });
-
-        $narrowed = $permissions;
-
-        foreach ($revocations as $revocation) {
-            $narrowed = $revocation->narrowing($narrowed);
-        }
-
-        return $narrowed;
-    }
-
     // ----------[ Scopes ]----------
 
     /**
@@ -144,7 +122,7 @@ final class PermissionRevocation extends JournalModel
     /**
      * The permissions with this revocation's classes and patterns taken away.
      */
-    private function narrowing(ShellPermissions $permissions): ShellPermissions
+    public function narrowing(ShellPermissions $permissions): ShellPermissions
     {
         $revokedClasses = array_map(ShellClass::from(...), $this->revoked_classes);
         $commandClassSet = ShellClassSet::of(...$revokedClasses);

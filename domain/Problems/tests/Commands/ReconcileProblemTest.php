@@ -11,7 +11,7 @@ use Domain\Problems\Data\ProblemSubject;
 use Domain\Problems\Enums\ProblemStatus;
 use Domain\Problems\Enums\ProblemType;
 use Domain\Problems\Models\Problem;
-use Domain\Problems\Models\ProblemChange;
+use Domain\Problems\Resolvers\ProblemChangeResolver;
 use Domain\Problems\Support\InstallationProblemScanner;
 use Domain\Problems\Support\ProblemScanContext;
 use Domain\Problems\Tests\TestCase;
@@ -40,7 +40,7 @@ final class ReconcileProblemTest extends TestCase
     {
         $this->reconcile($this->snapshot($this->failing(exitStatus: 1)));
         $opened = $this->active();
-        $changes = ProblemChange::resolveLatestSequence();
+        $changes = ProblemChangeResolver::latestSequence()->resolve();
 
         $this->reconcile($this->snapshot($this->failing(exitStatus: 1), observedAt: '2026-11-28T15:00:30Z'));
 
@@ -49,7 +49,7 @@ final class ReconcileProblemTest extends TestCase
             [$opened->version, $opened->status, $opened->since->format('H:i')],
         );
         $this->assertSame([$opened->id, 1], [$this->active()->id, $this->active()->version]);
-        $this->assertSame($changes, ProblemChange::resolveLatestSequence());
+        $this->assertSame($changes, ProblemChangeResolver::latestSequence()->resolve());
     }
 
     public function test_a_changed_reason_changes_the_digest_and_version_and_keeps_the_first_time(): void

@@ -143,14 +143,6 @@ final class SkillGeneration extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * The immutable generation with this id.
-     */
-    public static function findById(string $id): self
-    {
-        return self::query()->whereKey($id)->firstOrFail();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

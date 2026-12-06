@@ -7,13 +7,13 @@ namespace Domain\Chat\Http\Support;
 use App\Access\Contracts\JournalAdmission;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentRestart;
 use App\Http\Projects\ProjectChoices;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Contracts\MessageParticipants;
-use App\Messages\Models\Message;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Projects\ConnectionsOwnerAccess;
+use App\Resolvers\Agents\AgentRestartResolver;
+use App\Resolvers\Messages\MessageResolver;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\AgentPageCursorData;
@@ -176,7 +176,7 @@ final readonly class AgentList
         $waiting = $this->waitingIn($inboxIds);
         $scratchFolder = $this->projects->scratchFolderDescription();
         $isOwner = $this->admission->isOwner($this->actors->actor());
-        $restarts = AgentRestart::findOpenOfAgents(array_keys($byAgent));
+        $restarts = AgentRestartResolver::openOfAgents(array_keys($byAgent))->resolve();
         $canEditProjects = $this->projectAccess->isGranted();
 
         return array_map(function (ChatAgent $agent) use (
@@ -301,7 +301,7 @@ final readonly class AgentList
      */
     private function unreadIn(array $inboxIds): array
     {
-        return Message::resolveUnreadCountsIn($inboxIds, $this->participants->reader($this->actors->actor()));
+        return MessageResolver::unreadCountsIn($inboxIds, $this->participants->reader($this->actors->actor()))->resolve();
     }
 
     /**

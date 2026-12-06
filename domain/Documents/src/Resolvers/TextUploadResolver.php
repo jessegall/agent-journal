@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Resolvers;
 
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Sessions\Contracts\SessionProvenance;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CollectionResolver;
 use App\Support\Resolver\ModelResolver;
@@ -61,5 +62,33 @@ class TextUploadResolver extends ModelResolver implements ResolvesRecordsContrac
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->unexpired()->alreadySealed()->whereKey($id))
             ->refusing(UploadExpired::forUpload());
+    }
+
+    /**
+     * The sealed upload as the given session reads it: its own uploads only.
+     *
+     * @return TextUploadResolver<TextUpload>
+     *
+     * @throws UploadExpired
+     */
+    public static function sealedFor(SessionProvenance $sessions, string $sessionId, string $id): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readSealedFor($query, $sessions, $sessionId, $id));
+    }
+
+    /**
+     * @param  JournalBuilder<TextUpload>  $query
+     *
+     * @throws UploadExpired
+     */
+    private static function readSealedFor(JournalBuilder $query, SessionProvenance $sessions, string $sessionId, string $id): TextUpload
+    {
+        $uploads = $query->withoutGlobalScope(TextUpload::SESSION_SCOPE);
+
+        return $sessions
+            ->fromSession($uploads, $sessionId)
+            ->unexpired()
+            ->alreadySealed()
+            ->findOr($id, UploadExpired::throwing()->forUpload());
     }
 }

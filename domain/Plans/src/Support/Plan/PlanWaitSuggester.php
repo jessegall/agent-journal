@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support\Plan;
 
-use Domain\Plans\Models\PhaseTask;
+use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Tasks\Data\TaskGraph;
 use Domain\Tasks\Data\TaskGraphEdge;
 use Domain\Tasks\Data\TaskGraphSuggestion;
@@ -17,7 +17,7 @@ final readonly class PlanWaitSuggester
 {
     public function suggestionFor(TaskGraph $graph): TaskGraphSuggestion
     {
-        $phaseOf = PhaseTask::resolvePhaseNumbersInPlan($graph->planId);
+        $phaseOf = PhaseTaskResolver::phaseNumbersInPlan($graph->planId)->resolve();
 
         $edges = array_filter(
             $graph->edges,

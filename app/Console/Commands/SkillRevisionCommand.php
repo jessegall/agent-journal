@@ -6,8 +6,8 @@ namespace App\Console\Commands;
 
 use App\Console\Concerns\NamesStoredSkill;
 use App\Console\Concerns\PrintsSkillRefusals;
+use App\Resolvers\Skills\SkillRevisionResolver;
 use App\Skills\Data\SkillSection;
-use App\Skills\Models\SkillRevision;
 use App\Skills\SkillAuthoringService;
 use Illuminate\Console\Command;
 
@@ -35,10 +35,10 @@ final class SkillRevisionCommand extends Command
     {
         $skill = $console->storedSkill($this->skillNumber());
 
-        $revision = SkillRevision::findNumbered(
+        $revision = SkillRevisionResolver::numbered(
             $skill,
             (int) $this->argument('revision'),
-        );
+        )->resolve();
 
         return [
             "Revision {$revision->revision}: {$revision->name}",

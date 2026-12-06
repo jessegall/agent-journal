@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Seeding;
 
 use App\Actors\Contracts\CurrentActor;
+use App\Resolvers\Shell\ShellReceiptResolver;
 use App\Shell\Enums\ReceiptStatus;
 use App\Shell\Models\ShellReceipt;
 use App\Shell\ReceiptCallers;
@@ -63,6 +64,6 @@ trait AssertsReceipts
         $actor = $this->app->make(CurrentActor::class)->actor();
         $caller = $this->app->make(ReceiptCallers::class)->forCommand($command::class, $actor);
 
-        return ShellReceipt::findReadFor($caller, $command::class, $requestKey);
+        return ShellReceiptResolver::readFor($caller, $command::class, $requestKey)->resolve();
     }
 }

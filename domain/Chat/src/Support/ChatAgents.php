@@ -14,6 +14,8 @@ use App\Drivers\DriverService;
 use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Agents\AgentStartChoiceResolver;
 use App\Sessions\Contracts\AgentCatalogue;
 use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Enums\SessionActivityStatus;
@@ -123,8 +125,8 @@ final readonly class ChatAgents
     private function nextStartsOf(EloquentCollection $agents): array
     {
         $ids = $agents->modelKeys();
-        $latestSessions = AgentSession::findLatestOfAgents($ids);
-        $choices = AgentStartChoice::findForAgents($ids);
+        $latestSessions = AgentSessionResolver::latestOfAgents($ids)->resolve();
+        $choices = AgentStartChoiceResolver::forAgents($ids)->resolve();
 
         $latest = array_map(fn (AgentSession $session) => [
             $session->model,

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Sharing\Models;
 
 use App\Mcp\Concerns\Linkable;
-use App\Records\Models\Link;
 use App\Sharing\Resources\ShareMemberResource;
 use App\Sharing\Support\Share\ConsumedPreview;
 use App\Support\Concerns\InsertsRecordSets;
@@ -100,77 +99,6 @@ final class ShareMember extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The links the share's current scope still approves.
-     *
-     * @return list<string>
-     */
-    public static function resolveApprovedLinkIdsOf(Share $share): array
-    {
-        $linkIds = self::query()->ofScope($share)->stillApproved()->pluck('link_id')->all();
-
-        $approvedIds = array_map(strval(...), $linkIds);
-
-        return array_values($approvedIds);
-    }
-
-    /**
-     * Whether a live, unexpired share approves the record in its current scope.
-     */
-    public static function isApprovedInLiveShare(RecordIdentity $record): bool
-    {
-        $members = self::query()->targeting($record)->stillApproved()->limit(Share::LIVE_LIMIT)->get(
-            ['share_id', 'scope_version'],
-        );
-
-        $shareIds = $members->pluck('share_id')->all();
-        $unique = array_unique($shareIds);
-        $ids = array_values($unique);
-        $scopeOfShare = Share::resolveLiveScopeVersions($ids);
-
-        return $members->contains(
-            fn (self $member) => ($scopeOfShare[$member->share_id] ?? null) === $member->scope_version,
-        );
-    }
-
-    /**
-     * Whether the share's current scope approves the target linked from the source, over a link that still exists.
-     */
-    public static function isApprovedOverLiveLink(Share $share, RecordIdentity $source, RecordIdentity $target): bool
-    {
-        $linkIds = self::query()->ofScope($share)
-            ->stillApproved()
-            ->fromSource($source)
-            ->targeting($target)
-            ->limit(1)
-            ->pluck('link_id')
-            ->all();
-
-        return $linkIds !== [] && Link::query()->whereKey($linkIds)->exists();
-    }
-
-    /**
-     * The targets the share's current scope approves from the source, grouped by their link alias.
-     *
-     * @return array<string, list<RecordIdentity>>
-     */
-    public static function resolveApprovedTargetsFrom(Share $share, RecordIdentity $source): array
-    {
-        $grouped = [];
-
-        $members = self::query()
-            ->ofScope($share)
-            ->stillApproved()
-            ->fromSource($source)
-            ->get(['target_type', 'target_id']);
-
-        foreach ($members as $member) {
-            $grouped[$member->target_type][] = $member->target;
-        }
-
-        return $grouped;
-    }
 
     // ----------[ Scopes ]----------
 

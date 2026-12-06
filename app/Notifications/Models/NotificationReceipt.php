@@ -158,43 +158,6 @@ final class NotificationReceipt extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * The scope's visible receipts of one target type whose target id the query lists, at most the given number.
-     *
-     * @param  Builder<*>  $ids
-     * @return list<self>
-     */
-    public static function findVisibleWithTargetIn(
-        string $scopeId,
-        string $targetKey,
-        Builder $ids,
-        int $limit,
-    ): array {
-        $receipts = self::query()
-            ->inScope($scopeId)
-            ->visible()
-            ->ofOccurrences(NotificationOccurrence::query()->targeting($targetKey, $ids))
-            ->limit($limit)
-            ->get();
-
-        return array_values($receipts->all());
-    }
-
-    /**
-     * The receipts of these ids with their occurrences, by id.
-     *
-     * @param  list<string>  $ids
-     * @return array<string, self>
-     */
-    public static function findWithOccurrences(array $ids): array
-    {
-        if ($ids === []) {
-            return [];
-        }
-
-        return self::query()->whereKey($ids)->with('occurrence')->get()->keyBy('id')->all();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

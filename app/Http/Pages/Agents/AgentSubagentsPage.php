@@ -10,6 +10,7 @@ use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\Agents\Resolvers\AgentSubagentItemsResolver;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageComponentData;
+use App\Resolvers\Agents\AgentResolver;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -50,7 +51,7 @@ final class AgentSubagentsPage extends AgentShowPageLayout
 
     public static function countFor(string $targetId): int
     {
-        return count(Agent::findSubagentsOf($targetId));
+        return count(AgentResolver::subagentsOf($targetId)->resolve());
     }
 
     protected function tabComponent(): PageComponentData

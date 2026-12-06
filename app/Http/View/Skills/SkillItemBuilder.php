@@ -6,11 +6,11 @@ namespace App\Http\View\Skills;
 
 use App\Profiles\Models\Profile;
 use App\Resolvers\Profiles\ProfileResolver;
+use App\Resolvers\Skills\DisabledSkillResolver;
+use App\Resolvers\Skills\ProfileSkillResolver;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillEntry;
 use App\Skills\Enums\SkillOrigin;
-use App\Skills\Models\DisabledSkill;
-use App\Skills\Models\ProfileSkill;
 use App\Skills\Shipped\JournalSkill;
 use PhpOption\Option;
 
@@ -29,8 +29,8 @@ final readonly class SkillItemBuilder
      */
     public function all(): array
     {
-        $disabled = DisabledSkill::resolveKeys();
-        $refused = ProfileSkill::resolveNoAccessCounts();
+        $disabled = DisabledSkillResolver::keys()->resolve();
+        $refused = ProfileSkillResolver::noAccessCounts()->resolve();
         $profiles = count(array_values(ProfileResolver::listed(self::PROFILES)->many()->resolve()->all()));
 
         return array_map(

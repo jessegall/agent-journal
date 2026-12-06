@@ -12,6 +12,7 @@ use App\Agents\Enums\RestartSetting;
 use App\Agents\Enums\RestartStage;
 use App\Agents\Models\AgentRestart;
 use App\Bus\Enums\CommandEntry;
+use App\Resolvers\Agents\AgentRestartResolver;
 use App\Sessions\Data\TurnRequest;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -45,7 +46,7 @@ final class KillAgentRunTest extends TestCase
 
         $restart = AgentRestart::query()->sole();
         $this->assertSame(RestartStage::Stopping, $restart->stage);
-        $this->assertTrue(AgentRestart::isKilledTurn((string) $restart->turn_id));
+        $this->assertTrue(AgentRestartResolver::isKilledTurn((string) $restart->turn_id)->resolve());
     }
 
     public function test_a_restart_no_longer_open_ends_no_run(): void

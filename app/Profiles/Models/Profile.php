@@ -110,11 +110,6 @@ final class Profile extends JournalModel
 
     // ----------[ Queries ]----------
 
-    public static function hasCurrent(ProfileKey $key): bool
-    {
-        return self::query()->withKey($key)->unretired()->exists();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

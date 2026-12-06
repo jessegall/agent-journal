@@ -6,8 +6,8 @@ namespace App\Skills\Jobs;
 
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
+use App\Resolvers\Skills\SkillRefreshRequestResolver;
 use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
-use App\Skills\Models\SkillRefreshRequest;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
 
@@ -20,7 +20,7 @@ final class PublishSkillCatalogue implements ShouldQueueAfterCommit
 
     public function handle(JournalCommands $commands): void
     {
-        if (! SkillRefreshRequest::hasPending()) {
+        if (! SkillRefreshRequestResolver::hasPending()->resolve()) {
             return;
         }
 
