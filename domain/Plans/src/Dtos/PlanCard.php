@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Dtos;
 
-use App\Projects\Dtos\ProjectOwner;
-use App\Support\Assign\AssignmentHolder;
+use App\Records\Concerns\IncludesWorkCard;
+use App\Records\WorkCard;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Enums\PlanType;
-use PhpOption\Option;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -18,21 +17,16 @@ use Spatie\LaravelData\Dto;
  */
 final class PlanCard extends Dto
 {
-    /**
-     * @param  Option<AssignmentHolder>  $holder
-     */
+    use IncludesWorkCard;
+
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
-        public readonly int $number,
-        public readonly string $title,
+        #[Hidden]
+        public readonly WorkCard $work,
         public readonly PlanType $type,
         public readonly PlanStatus $status,
         public readonly bool $canStart,
         public readonly bool $isFocused,
         public readonly PlanProgress $progress,
         public readonly int|null $currentPhase,
-        public readonly Option $holder,
-        public readonly ProjectOwner $owner,
     ) {}
 }

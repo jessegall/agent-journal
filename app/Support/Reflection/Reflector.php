@@ -185,14 +185,6 @@ final class Reflector implements ReflectorContract
         return None::create();
     }
 
-    /**
-     * The name of the function or method a closure stands for, such as agentOf for self::agentOf(...).
-     */
-    public static function functionNameOf(Closure $closure): string
-    {
-        return new ReflectionFunction($closure)->getName();
-    }
-
     public static function isTypeAssignableTo(string $name, string $type): bool
     {
         return is_a($name, $type, true);
@@ -311,11 +303,6 @@ final class Reflector implements ReflectorContract
     public function startLine(): int
     {
         return (int) $this->type->getStartLine();
-    }
-
-    public function endLine(): int
-    {
-        return (int) $this->type->getEndLine();
     }
 
     public function namespaceName(): string
@@ -575,7 +562,10 @@ final class Reflector implements ReflectorContract
             return true;
         }
 
-        return array_all($this->declaredProperties(), fn (ReflectedProperty $property) => $property->isReadOnly());
+        return array_all(
+            $this->declaredProperties(),
+            fn (ReflectedProperty $property) => $property->isReadOnly() || $property->isReadOnlyView(),
+        );
     }
 
     /**
@@ -702,16 +692,6 @@ final class Reflector implements ReflectorContract
         }
 
         return Some::create($this->type->getConstant($name));
-    }
-
-    /**
-     * The values of the type's own and inherited constants, by name.
-     *
-     * @return array<string, mixed>
-     */
-    public function constants(): array
-    {
-        return $this->type->getConstants();
     }
 
     /**

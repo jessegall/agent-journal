@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { replyLineKey } from "@shared/keyboard";
+import { replyLineKey } from "@domain/documents/shared/keyboard";
 import { computed } from "vue";
 
 /**

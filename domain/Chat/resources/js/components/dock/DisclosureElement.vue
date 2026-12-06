@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import NativeDisclosure from "@components/layout/NativeDisclosure.vue";
-import type { DisclosureNode } from "@shared/dockCards";
+import type { DisclosureNode } from "@generated/types/chat";
 import DockElement from "./DockElement.vue";
 import { useDockFolds } from "../../dock/dockFolds";
 

@@ -1,3 +1,4 @@
+import { type ChatReload, useChatReload } from "./useChatReload";
 import { router, usePage } from "@inertiajs/vue3";
 import { computed, inject, onMounted, onScopeDispose, provide, shallowRef, watch } from "vue";
 import type { Ref } from "vue";
@@ -8,7 +9,7 @@ import { protectedViewGeneration } from "@shared/protectedView";
 const chatScrollHost = Symbol("chat scroll host");
 let activeHost: ReturnType<typeof makeChatScrollHost> | undefined;
 
-function makeChatScrollHost() {
+function makeChatScrollHost(reload: ChatReload) {
     const page = usePage<{ chatScrollScopes?: ChatScrollScopesData }>();
     const slots = new Map<string, { inboxId: string; binding?: string; record?: string }>();
     const scopes = shallowRef<ChatScrollScopeData[]>([]);
@@ -43,10 +44,8 @@ function makeChatScrollHost() {
 
         active = true;
         needsRegistration = false;
-        router.reload({
+        reload({
             only: ["chatScrollScopes"],
-            preserveUrl: true,
-            preserveErrors: true,
             data: { registration: requested, slots: [...positions, ...outputPlacements] },
             onCancelToken: (token) => (cancel = token.cancel),
             onSuccess: () => {
@@ -70,6 +69,10 @@ function makeChatScrollHost() {
         });
     }
 
+    function queueRegistration(): void {
+        queueMicrotask(register);
+    }
+
     function retryRegistration(): false {
         needsRegistration = true;
         return false;
@@ -82,7 +85,7 @@ function makeChatScrollHost() {
         if (inboxId === undefined) slots.delete(slot);
         else slots.set(slot, { inboxId, binding, record });
         registration++;
-        register();
+        queueRegistration();
     }
 
     function changeTerminal(slot: string, selector: TerminalSelectorData | undefined): void {
@@ -90,29 +93,33 @@ function makeChatScrollHost() {
         if (selector === undefined) selectors.delete(slot);
         else selectors.set(slot, selector);
         registration++;
-        register();
+        queueRegistration();
     }
 
     function renew(): void {
         scopes.value = [];
         terminals.value = [];
         registration++;
-        register();
+        queueRegistration();
     }
 
     function retire(slot: string): void {
         scopes.value = scopes.value.filter((scope) => scope.slot !== slot);
         registration++;
-        register();
+        queueRegistration();
     }
 
     function retry(): void {
         registration++;
-        register();
+        queueRegistration();
     }
 
     function restored(): void {
         renew();
+    }
+
+    function shown(event: PageTransitionEvent): void {
+        if (event.persisted) restored();
     }
 
     function hide(): void {
@@ -132,7 +139,7 @@ function makeChatScrollHost() {
     onMounted(() => {
         window.addEventListener("online", retry);
         window.addEventListener("pagehide", hide);
-        window.addEventListener("pageshow", restored);
+        window.addEventListener("pageshow", shown);
         window.addEventListener("popstate", restored);
     });
     onScopeDispose(() => {
@@ -141,18 +148,18 @@ function makeChatScrollHost() {
         stopListening();
         window.removeEventListener("online", retry);
         window.removeEventListener("pagehide", hide);
-        window.removeEventListener("pageshow", restored);
+        window.removeEventListener("pageshow", shown);
         window.removeEventListener("popstate", restored);
     });
 
     return { change, changeTerminal, retry, retire, scopes, terminals };
 }
 
-export function provideChatScrollScopes(): void {
+export function provideChatScrollScopes(reload = useChatReload()): void {
     const inherited = inject<ReturnType<typeof makeChatScrollHost> | undefined>(chatScrollHost, undefined);
     if (inherited !== undefined) return;
 
-    const host = activeHost ?? makeChatScrollHost();
+    const host = activeHost ?? makeChatScrollHost(reload);
     provide(chatScrollHost, host);
     if (activeHost !== undefined || typeof window === "undefined") return;
 
@@ -163,7 +170,7 @@ export function provideChatScrollScopes(): void {
 }
 
 function useChatScrollHost() {
-    return inject<ReturnType<typeof makeChatScrollHost> | undefined>(chatScrollHost, undefined) ?? activeHost ?? makeChatScrollHost();
+    return inject<ReturnType<typeof makeChatScrollHost> | undefined>(chatScrollHost, undefined) ?? activeHost ?? makeChatScrollHost(useChatReload());
 }
 
 export function useChatScrollScope(

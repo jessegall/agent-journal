@@ -181,7 +181,7 @@ return [
     ],
     'drivers' => [
         'rewrite_refused' => 'This driver cannot run a rewritten command without asking first: run {line} instead',
-        'own_subagents' => "Your driver's own subagents never run here (rule 36): start a helper or a worker through the journal instead",
+        'driver_subagents' => "Your driver's own subagents never run here (rule 36): start a helper or a worker through the journal instead",
         'delivered_skill' => 'Your skills are read-only, the journal writes them: ask for a change through the journal',
     ],
 ];

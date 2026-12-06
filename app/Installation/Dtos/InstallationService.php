@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Installation\Dtos;
 
+use App\Installation\Data\ServiceStatus;
 use App\Installation\Enums\InstallationServiceType;
 use Spatie\LaravelData\Dto;
 
@@ -12,14 +13,14 @@ use Spatie\LaravelData\Dto;
  */
 final class InstallationService extends Dto
 {
+    public string $name {
+        get => $this->status->name;
+    }
+
     public function __construct(
-        public readonly string $name,
+        public readonly ServiceStatus $status,
         public readonly InstallationServiceType $type,
         public readonly InstallationFailure|null $failure,
-        public readonly string|null $role,
-        public readonly string $health,
-        public readonly string|null $startedAt,
-        public readonly int $restarts,
     ) {}
 
     /**

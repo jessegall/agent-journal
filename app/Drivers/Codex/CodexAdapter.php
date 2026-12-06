@@ -60,15 +60,6 @@ final readonly class CodexAdapter implements DriverAdapter
      */
     private const int CONTEXT_WINDOW_TOKENS = 272000;
 
-    public const array NATIVE_EVENTS = [
-        'SessionStart',
-        'UserPromptSubmit',
-        'PreToolUse',
-        'PostToolUse',
-        'Stop',
-        'SessionEnd',
-    ];
-
     public const array NATIVE_CHILD_TOOLS = [
         'collaboration.spawn_agent',
         'collaboration.wait_agent',
@@ -116,11 +107,6 @@ final readonly class CodexAdapter implements DriverAdapter
     public function hasOutputsBesideTranscript(): bool
     {
         return false;
-    }
-
-    public static function nativeEvents(): array
-    {
-        return self::NATIVE_EVENTS;
     }
 
     public static function nativeChildTools(): array

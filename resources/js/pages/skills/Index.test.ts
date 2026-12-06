@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import { listPageLayout, readerPage } from "@shared/listPageTesting";
+import { listPageLayout, readerPage } from "@layouts/listPage.fixture";
 import Skills from "./Index.vue";
 import SkillReader from "./partials/SkillReader.vue";
 import type { SkillPageTargetData, SkillItem } from "@shared/CoreTypes";

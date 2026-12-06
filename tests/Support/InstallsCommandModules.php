@@ -16,13 +16,13 @@ use App\Domains\DomainRegistry;
 use App\Records\Numbers\NumberedTypeRegistry;
 use App\Support\CommandRegistry;
 use Tests\Fixtures\Bus\Policies\FixturePolicy;
-use Tests\Fixtures\Modules\Cards\CardsDomain;
-use Tests\Fixtures\Modules\Ledger\LedgerDomain;
+use Tests\Fixtures\Modules\DispatchFixture\DispatchFixtureDomain;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Fixtures\Modules\Notes\Support\CommandStepLog;
+use Tests\Fixtures\Modules\NumberAllocation\NumberAllocationDomain;
 
 /**
- * Installs the Cards and Notes test modules on the command bus, optionally with extra middleware on Notes, as a
+ * Installs the dispatch, ledger and notes test modules on the command bus, optionally with extra middleware on Notes, as a
  * deploy would: the registry rebuilt from the domains and the request's bus built afresh.
  */
 trait InstallsCommandModules
@@ -34,8 +34,8 @@ trait InstallsCommandModules
         .'2026_11_19_000004_create_module_note_commands.php';
 
     private const array MODULES = [
-        CardsDomain::class,
-        LedgerDomain::class,
+        DispatchFixtureDomain::class,
+        NumberAllocationDomain::class,
         NotesDomain::class,
     ];
 

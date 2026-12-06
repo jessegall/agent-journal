@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Pages\Documents\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
-use App\Http\Sharing\ShareStatusQuery;
 use App\Records\Contracts\RecordRepository;
 use App\Support\RecordReference;
 use Domain\Comments\Data\RecordCommentsSectionData;
 use Domain\Documents\Http\Pages\Documents\Data\ReportTextTabData;
 use Domain\Documents\Http\Requests\ReportPageRequest;
 use Domain\Documents\Http\Resolvers\ReportReadsResolver;
+use Domain\Documents\Http\Sharing\ShareStatusQuery;
 use Illuminate\Container\Attributes\Scoped;
 
 /**

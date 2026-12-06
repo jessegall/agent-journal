@@ -21,6 +21,7 @@ use Domain\Chat\Http\Controllers\Membership\TransferChatController;
 use Domain\Chat\Http\Controllers\ReactController;
 use Domain\Chat\Http\Controllers\ReadShownController;
 use Domain\Chat\Http\Controllers\RemoveScriptEditorChatController;
+use Domain\Chat\Http\Controllers\RenameChatController;
 use Domain\Chat\Http\Controllers\ReplaceScriptEditorChatController;
 use Domain\Chat\Http\Controllers\SendMessageController;
 use Domain\Chat\Http\Controllers\SetAgentDispatchController;
@@ -100,6 +101,10 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat'])->group
 
     Route::post('chat/chats/close', CloseChatController::class)
         ->name('chat.close');
+
+    Route::post('chat/chats/{chat}/rename', RenameChatController::class)
+        ->whereUlid('chat')
+        ->name('chat.rename');
 
     Route::post('chat/chats/remove', RemoveChatController::class)
         ->name('chat.remove');

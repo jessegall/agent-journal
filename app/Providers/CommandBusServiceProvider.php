@@ -9,18 +9,17 @@ use App\Access\Repositories\OperationRepository;
 use App\Bus\AcceptedReceipt;
 use App\Bus\CommandEnd;
 use App\Bus\CommandOriginCheckSupplier;
-use App\Bus\CommandStopClock;
 use App\Bus\CommandTransaction;
 use App\Bus\CommittedListenerFailureReporter;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommandEnd as CommandEndContract;
 use App\Bus\Contracts\CommandFactCollector;
-use App\Bus\Contracts\CommandStopClock as CommandStopsContract;
 use App\Bus\Contracts\CommandTransaction as CommandTransactionContract;
 use App\Bus\Contracts\CommittedListenerFailureReporter as CommittedListenerFailuresContract;
 use App\Bus\Contracts\Events\FactStaging;
 use App\Bus\Contracts\GuardedCommandBus;
 use App\Bus\Contracts\JournalCommandDispatcher as JournalCommandsContract;
+use App\Bus\Contracts\OuterTransactionOwner as OuterTransactionOwnerContract;
 use App\Bus\Contracts\OwnerCommandDispatcher as OwnerCommandsContract;
 use App\Bus\Contracts\Refusals\RefusalMapper as RefusalMapperContract;
 use App\Bus\Contracts\RequestKey as RequestKeyContract;
@@ -76,7 +75,6 @@ final class CommandBusServiceProvider extends ServiceProvider
         $this->bindReceiptsAndRefusals();
         $this->bindFactDelivery();
         $this->app->scoped(CommandTransactionContract::class, CommandTransaction::class);
-        $this->app->alias(CommandStopClock::class, CommandStopsContract::class);
 
         $this->app->singleton(RoutineRegistry::class);
         $this->bindCommandBus();
@@ -166,7 +164,7 @@ final class CommandBusServiceProvider extends ServiceProvider
     {
         $this->app->bindIf(FactStaging::class, DispatcherFactStaging::class);
         $this->app->singleton(OutsideCommandAllowance::class);
-        $this->app->singleton(OuterTransactionOwner::class);
+        $this->app->singleton(OuterTransactionOwnerContract::class, OuterTransactionOwner::class);
         $this->app->singleton(FactCodecRegistry::class);
         $this->app->scoped(ActiveEventUnitRegistry::class);
         $this->app->bind(RecordCapture::class, EventUnitCapture::class);

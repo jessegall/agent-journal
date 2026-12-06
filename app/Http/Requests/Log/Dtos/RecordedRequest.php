@@ -6,6 +6,7 @@ namespace App\Http\Requests\Log\Dtos;
 
 use App\Actors\ActorReference;
 use App\Http\Requests\Log\Data\RequestHeaderData;
+use App\Http\Requests\Log\Dtos\Support\RequestLogLine;
 use App\Http\Requests\Log\RequestMask;
 use App\Shell\Attributes\DecodesAnyJson;
 use App\Support\Reads\Dtos\ReadCount;
@@ -24,11 +25,7 @@ final class RecordedRequest extends Dto
      * @param  list<RequestHeaderData>  $requestHeaders
      */
     public function __construct(
-        public readonly string $method,
-        public readonly string $path,
-        public readonly string|null $routeName,
-        public readonly int $status,
-        public readonly int $durationMs,
+        public readonly RequestLogLine $line,
         public readonly ReadCount $reads,
         public readonly ActorReference|null $actor,
         public readonly array $requestHeaders,
@@ -55,11 +52,7 @@ final class RecordedRequest extends Dto
         $responseBody = self::responseBodyOf($response, $contentType, $mask, $bodyLimit);
 
         return new self(
-            $request->method(),
-            $path,
-            $routeName,
-            $response->getStatusCode(),
-            $durationMs,
+            new RequestLogLine($request->method(), $path, $routeName, $response->getStatusCode(), $durationMs),
             $reads,
             $actor,
             $requestHeaders,

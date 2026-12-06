@@ -8,8 +8,10 @@ use App\Accounts\AccountList;
 use App\Actors\ActorReference;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Dtos\AgentStart;
+use App\Agents\Dtos\AgentStartConfiguration;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
+use App\Bus\Results\AfterCommit;
 use App\Drivers\DriverService;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Exceptions\ProfileDraftRefused;
@@ -24,7 +26,6 @@ use App\Support\Time\Contracts\ServerClock;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Generator;
-use Illuminate\Contracts\Bus\Dispatcher;
 
 #[Atomic]
 final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
@@ -48,12 +49,11 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
         private AccountList $accounts,
         private DriverService $drivers,
         private ServerClock $clock,
-        private Dispatcher $jobs,
 
     ) {}
 
     /**
-     * @return Generator<int, StartAgentCommand|StartChatCommand, string, string>
+     * @return Generator<int, StartAgentCommand|StartChatCommand|AfterCommit, string, string>
      */
     public function handle(StartScriptEditorChatCommand $command): Generator
     {
@@ -71,7 +71,11 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
         $agent = yield from Child::result(new StartAgentCommand($this->startFor($command->profile)));
         $inbox = yield from Child::result(new StartChatCommand([$owner, ActorReference::forAgent($agent)]));
 
-        return $this->bindEditor($command->profile, $owner, $agent, $inbox);
+        $binding = ScriptEditorBinding::create($command->profile, $owner, $agent, $inbox, $this->clock->now());
+
+        yield AfterCommit::job(new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at));
+
+        return $binding->id;
     }
 
     private function startFor(ProfileKey $profile): AgentStart
@@ -89,10 +93,12 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
 
             return new AgentStart(
                 name: $name,
-                driver: $driver->key(),
-                accountId: $account->id,
-                model: $account->start_model ?? $driver->models()[0],
-                effort: $account->start_effort ?? $driver->defaultEffort(),
+                configuration: new AgentStartConfiguration(
+                    driver: $driver->key(),
+                    accountId: $account->id,
+                    model: $account->start_model ?? $driver->models()[0],
+                    effort: $account->start_effort ?? $driver->defaultEffort(),
+                ),
                 profileKey: $base->key,
             );
         }
@@ -107,14 +113,5 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
         if ($profile->isRetired()) {
             throw ProfileDraftRefused::scriptEditorNotBound();
         }
-    }
-
-    private function bindEditor(ProfileKey $profile, ActorReference $owner, string $agent, string $inbox): string
-    {
-        $binding = ScriptEditorBinding::create($profile, $owner, $agent, $inbox, $this->clock->now());
-
-        $this->jobs->dispatch(new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at));
-
-        return $binding->id;
     }
 }

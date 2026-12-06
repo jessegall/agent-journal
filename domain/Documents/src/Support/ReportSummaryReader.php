@@ -59,7 +59,7 @@ final readonly class ReportSummaryReader implements SummaryProvider
     {
         $reports = $this->report->sharedPublishedAmong($ids)->many()->resolve();
 
-        return array_values($reports->map(self::summary(...))->all());
+        return [...$reports->map(self::summary(...))];
     }
 
     private static function summary(Report $report): RecordSummary

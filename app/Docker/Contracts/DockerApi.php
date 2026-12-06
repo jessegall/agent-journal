@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Docker\Contracts;
 
+use App\Docker\Data\ContainerUsage;
+use App\Docker\Data\MachineCapacity;
 use App\Docker\Dtos\ContainerInspection;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\ContainerSummary;
@@ -92,6 +94,10 @@ interface DockerApi
      * Removes the container only when it is not running.
      */
     public function removeStopped(string $containerId): void;
+
+    public function containerUsage(string $containerId): ContainerUsage;
+
+    public function machineCapacity(): MachineCapacity;
 
     /**
      * The id the Docker daemon reports for itself.

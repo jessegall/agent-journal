@@ -22,12 +22,14 @@ final readonly class ProfileSnapshotFactory
         return ProfileSnapshot::from([
             'key' => $key,
             'revision' => $revisionResource->revision,
-            'base' => $revision->base,
-            'instructions' => $revisionResource->instructions,
-            'preferredTier' => $revisionResource->preferredTier,
-            'start' => $revision->start_policy,
-            'authorization' => $revision->authorization,
-            'driverDefaults' => $revision->driverDefaults(),
+            'content' => [
+                'base' => $revision->base,
+                'instructions' => $revisionResource->instructions,
+                'preferredTier' => $revisionResource->preferredTier,
+                'start' => $revision->start_policy,
+                'authorization' => $revision->authorization,
+                'driverDefaults' => $revision->driverDefaults(),
+            ],
         ]);
     }
 }

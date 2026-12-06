@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\Settings\Resolvers;
+
+use App\Docker\Contracts\DockerApi;
+use App\Docker\Data\MachineCapacity;
+use App\Http\Pages\PageDataResolver;
+use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
+use Psr\Log\LoggerInterface;
+
+/** @extends PageDataResolver<MachineCapacity|null> */
+#[Scoped]
+final class MachineCapacityResolver extends PageDataResolver
+{
+    public function __construct(private readonly DockerApi $docker, private readonly LoggerInterface $logger) {}
+
+    protected function resolveValue(): MachineCapacity|null
+    {
+        try {
+            return $this->docker->machineCapacity();
+        } catch (ConnectionException|RequestException $failure) {
+            $this->logger->notice('Docker did not report capacity.', ['exception' => $failure]);
+
+            return null;
+        }
+    }
+}

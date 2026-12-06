@@ -12,6 +12,7 @@ use App\Bus\Contracts\CommandPermissionQuery;
 use App\Processes\Data\ExecutionPlan;
 use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Dtos\RunAdmission;
+use App\Processes\Dtos\Support\AdmittedRunPlan;
 use App\Processes\Dtos\WaitDecision;
 use App\Processes\Enums\RunMode;
 use App\Processes\Enums\RunRequestIntent;
@@ -222,15 +223,17 @@ final readonly class EvidenceRunIssuer
     private static function recordEvidenceRun(ActorReference $runner, EvidencePermit $permit, ExecutionPlan $plan, string $requestId): ProcessRun
     {
         $run = ProcessRun::create($runner, new RunAdmission(
-            "evidence-{$permit->id}",
-            RunMode::Evidence,
+            new AdmittedRunPlan(
+                "evidence-{$permit->id}",
+                RunMode::Evidence,
+                $plan,
+                $permit->source_digest,
+                $permit->classification_digest,
+                'evidence-permit',
+                $permit->working_folder,
+            ),
             $permit->project_id,
-            $permit->source_digest,
             ShellDialect::Bash,
-            $permit->classification_digest,
-            'evidence-permit',
-            $permit->working_folder,
-            $plan,
             WaitDecision::outsideAgentCall(),
             0,
             RunRequestIntent::ScheduledCheck,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { DockHeader } from "@shared/dockCards";
+import type { DockHeader } from "@generated/types/chat";
 import DockElement from "../../../components/dock/DockElement.vue";
 
 /**

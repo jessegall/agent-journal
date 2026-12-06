@@ -14,5 +14,6 @@ final readonly class RankedAgent
         public string $agentId,
         public string|null $inboxId,
         public string|null $lastActiveAt,
+        public string|null $chatName = null,
     ) {}
 }

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Settings;
 
+use Closure;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 /**
  * One group's settings sent from the settings page: the owner, the group, the revision they were read at, and each
@@ -37,6 +39,12 @@ final class SaveSettingsRequest extends FormRequest
                 'min:0',
             ],
         ];
+    }
+
+    /** @return list<Closure(Validator): void> */
+    public function after(ResourceLimitForm $limits): array
+    {
+        return [fn (Validator $validation) => $limits->validate($this, $validation)];
     }
 
     public function owner(): string

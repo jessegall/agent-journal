@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Connections\RemoveProjectController::__invoke
-* @see Http/Controllers/Connections/RemoveProjectController.php:19
+* @see app/Http/Controllers/Connections/RemoveProjectController.php:19
 * @route '/connections/projects/{project}'
 */
 const RemoveProjectController = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -16,7 +16,7 @@ RemoveProjectController.definition = {
 
 /**
 * @see \App\Http\Controllers\Connections\RemoveProjectController::__invoke
-* @see Http/Controllers/Connections/RemoveProjectController.php:19
+* @see app/Http/Controllers/Connections/RemoveProjectController.php:19
 * @route '/connections/projects/{project}'
 */
 RemoveProjectController.url = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RemoveProjectController.url = (args: { project: string | number } | [project: st
 
 /**
 * @see \App\Http\Controllers\Connections\RemoveProjectController::__invoke
-* @see Http/Controllers/Connections/RemoveProjectController.php:19
+* @see app/Http/Controllers/Connections/RemoveProjectController.php:19
 * @route '/connections/projects/{project}'
 */
 RemoveProjectController.delete = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -53,7 +53,7 @@ RemoveProjectController.delete = (args: { project: string | number } | [project:
 
 /**
 * @see \App\Http\Controllers\Connections\RemoveProjectController::__invoke
-* @see Http/Controllers/Connections/RemoveProjectController.php:19
+* @see app/Http/Controllers/Connections/RemoveProjectController.php:19
 * @route '/connections/projects/{project}'
 */
 const RemoveProjectControllerForm = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -68,7 +68,7 @@ const RemoveProjectControllerForm = (args: { project: string | number } | [proje
 
 /**
 * @see \App\Http\Controllers\Connections\RemoveProjectController::__invoke
-* @see Http/Controllers/Connections/RemoveProjectController.php:19
+* @see app/Http/Controllers/Connections/RemoveProjectController.php:19
 * @route '/connections/projects/{project}'
 */
 RemoveProjectControllerForm.delete = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -45,7 +45,7 @@ final class ClaudeAdapterPreToolUseTest extends TestCase
 
         $response = $this->journal->agentCall('Lead', 'POST', $target, $payload);
 
-        $reason = $this->app->make(AgentTextRenderer::class)->render('core.drivers.own_subagents');
+        $reason = $this->app->make(AgentTextRenderer::class)->render('core.drivers.driver_subagents');
         $refusal = HookResponse::from(DriverReplyShape::denyTool($reason, []));
         $response->assertOk()->assertExactJson($refusal->toArray());
         $this->assertDatabaseCount('hook_calls', 0);

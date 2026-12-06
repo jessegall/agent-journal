@@ -6,6 +6,7 @@ namespace App\Agents\Commands\AcceptTurnPrompt;
 
 use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
+use App\Actors\Enums\ActorAbility;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
@@ -72,7 +73,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         $turn->acceptPrompt($command->prompt);
         $actor = $command->dispatchedBy();
 
-        if ($turn->prompt_accepted_at !== null && $actor->isAgent()) {
+        if ($turn->prompt_accepted_at !== null && ActorAbility::WorksInSessions->isHeldBy($actor)) {
             yield from $this->acknowledgeEditorMessages($turn, $actor);
         }
 
@@ -95,7 +96,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         $reader = $this->agent->one($actor->id)->resolve();
         $messages = $this->message->unreadIn($binding->inbox_id, $reader, self::EDITOR_MESSAGE_LIMIT)->many()->resolve();
         $origins = $messages->mapWithKeys(fn (Message $message) => [AttentionOrigin::message($message->id)->keyFor($actor) => $message->id]);
-        $accepted = $this->receipt->matchingKeys($turn, array_values($origins->keys()->all()))->resolve();
+        $accepted = $this->receipt->matchingKeys($turn, [...$origins->keys()->values()])->resolve();
 
         foreach ($accepted as $key) {
             yield new ReadMessageCommand($origins[$key]);

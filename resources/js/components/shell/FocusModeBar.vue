@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useFocusMode } from "@/composables/useFocusMode";
+import { useFocusMode } from "@shared/focusMode";
 
 /**
  * A bar that slides away in focus mode and comes back while the pointer is at the top of the window.

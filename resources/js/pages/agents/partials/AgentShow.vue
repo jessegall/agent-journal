@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import RenameDialog from "@components/dialog/RenameDialog.vue";
+import { rename } from "@/routes/agents";
 import { computed, ref, shallowRef, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import ConfirmAction from "@components/dialog/ConfirmAction.vue";
@@ -28,6 +30,7 @@ const props = defineProps<{
     sheet: AgentSheetData | null;
 }>();
 const deleting = useKeyedForm();
+const renaming = ref(false);
 const stopping = useKeyedForm();
 const refusal = ref("");
 const unconfirmed = computed(() => [deleting, stopping].find((change) => change.uncertain.value !== undefined));
@@ -87,6 +90,7 @@ function deleteAgent(): void {
     <Reader compact :title="target.name" data-agent-reader>
         <template #actions>
             <HeaderActions :actions="target.actions" />
+            <Button size="small" variant="bordered" @click="renaming = true">Rename</Button>
             <template v-if="target.liveSessionId !== null">
                 <Button size="small" variant="bordered" :disabled="stopping.form.processing" data-stop-agent @click="stopAgent">Stop</Button>
             </template>
@@ -110,6 +114,8 @@ function deleteAgent(): void {
             </template>
         </Tabs>
     </Reader>
+    <RenameDialog v-if="renaming" :open="true" title="Rename agent" :name="target.name"
+        :url="rename.url(target.id)" :maximum="80" @close="renaming = false" />
     <template v-if="lastSheet && sheetView">
         <AgentSheet
             :label="`${lastSheet.label} of ${target.name}`"

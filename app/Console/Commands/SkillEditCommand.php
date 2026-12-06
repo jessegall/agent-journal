@@ -60,7 +60,7 @@ final class SkillEditCommand extends Command
     private function editSkill(SkillAuthoringService $console, CommandBus $commands, string $requestId): mixed
     {
         $skill = $console->storedSkill($this->skillNumber());
-        $current = $skill->currentRevisionOrFail()->draft;
+        $current = $skill->currentRevision()->firstOrFail()->draft;
 
         $body = $this->bodyOption();
         $draftSections = $this->draftSections($body, $current, $console);

@@ -6,9 +6,12 @@ namespace App\Agents\Resources;
 
 use App\Drivers\DriverKey;
 use App\Profiles\ProfileKey;
+use App\Records\Concerns\IncludesRecordMetadata;
+use App\Records\RecordMetadata;
 use App\Sessions\Enums\SessionStatus;
 use App\Sessions\Enums\TurnStatus;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -19,9 +22,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AgentSessionResource extends Resource
 {
+    use IncludesRecordMetadata;
+
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
         #[Ulid]
         public readonly string $agentId,
         public readonly DriverKey $driverKey,
@@ -42,7 +45,7 @@ final class AgentSessionResource extends Resource
         public readonly CarbonImmutable|null $gitObservedAt,
         public readonly string|null $startCommit,
         public readonly string|null $startBranch,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        #[Hidden]
+        public readonly RecordMetadata $recordMetadata,
     ) {}
 }

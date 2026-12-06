@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Http\Controllers;
+
+use App\Bus\Attributes\DispatchesCommand;
+use App\Bus\Contracts\CommandBus;
+use App\Http\Responses\PageActionResponder;
+use Domain\Chat\Commands\RenameChat\RenameChatCommand;
+use Domain\Chat\Http\Requests\RenameChatRequest;
+use Illuminate\Http\RedirectResponse;
+
+final readonly class RenameChatController
+{
+    #[DispatchesCommand(RenameChatCommand::class)]
+    public function __invoke(
+        string $chat,
+        RenameChatRequest $request,
+        CommandBus $commands,
+        PageActionResponder $responses,
+    ): RedirectResponse {
+        $commands->run(new RenameChatCommand($chat, $request->name()));
+
+        return $responses->back();
+    }
+}

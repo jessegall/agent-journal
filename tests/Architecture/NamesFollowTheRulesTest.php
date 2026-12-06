@@ -30,12 +30,10 @@ final class NamesFollowTheRulesTest extends TestCase
      */
     private const array FRONTEND_ROOTS = ['resources/js', 'domain'];
 
-    private const array FRONTEND_LISTER = ['tools/refactoring/list-frontend-names.ts', 'tools/refactoring/frontendNames.ts'];
+    /** @var list<DeclaredName> */
+    private static array $projectNames;
 
-    /**
-     * @var list<DeclaredName>|null
-     */
-    private static array|null $projectNames = null;
+    private static NameVocabulary $vocabulary;
 
     #[TimeLimit(seconds: 30, reason: 'A cold run reads every name of the project once; after it only changed files are read again.')]
     public function test_every_name_follows_the_naming_rules(): void
@@ -73,7 +71,8 @@ final class NamesFollowTheRulesTest extends TestCase
     #[TimeLimit(seconds: 30, reason: 'The first data set reads the names of the project, whose words the fixture is judged by.')]
     public function test_the_scan_finds_each_type_of_fault(string $fault): void
     {
-        $fixtureNames = self::namesIn([self::FIXTURE], [self::FIXTURE]);
+        ToolFileScan::load(self::TOOL);
+        $fixtureNames = projectNames([self::FIXTURE]);
         $faults = implode("\n", self::faultsOf($fixtureNames));
         $pattern = '/'.str_replace('%s', '[^)]*', preg_quote($fault, '/')).'/';
 
@@ -83,7 +82,7 @@ final class NamesFollowTheRulesTest extends TestCase
     #[TimeLimit(seconds: 30, reason: 'It reads the names of the project to learn its words.')]
     public function test_the_learned_words_are_written_for_the_scans_of_some_of_the_code(): void
     {
-        NameVocabulary::of(self::projectNames())->writeTo(base_path(self::VOCABULARY));
+        self::vocabulary()->writeTo(base_path(self::VOCABULARY));
         $words = json_decode((string) file_get_contents(base_path(self::VOCABULARY)), true, 4, JSON_THROW_ON_ERROR);
 
         $this->assertSame(['verbs', 'commandVerbs', 'nouns', 'sharedVerbs', 'happenings', 'typeNames'], array_keys($words));
@@ -100,7 +99,7 @@ final class NamesFollowTheRulesTest extends TestCase
     {
         ToolFileScan::load(self::TOOL);
 
-        return self::$projectNames ??= self::namesIn(PROJECT_FOLDERS, self::FRONTEND_ROOTS);
+        return self::$projectNames ??= projectNames(PROJECT_FOLDERS, self::FRONTEND_ROOTS);
     }
 
     /**
@@ -111,81 +110,11 @@ final class NamesFollowTheRulesTest extends TestCase
      */
     public static function faultsOf(array $names): array
     {
-        $vocabulary = NameVocabulary::of(self::projectNames());
-
-        return nameFaults($names, $vocabulary, base_path(self::FORBIDDEN_WORDS));
+        return nameFaults($names, self::vocabulary(), base_path(self::FORBIDDEN_WORDS));
     }
 
-    /**
-     * Every name the project's files under the folders declare: each file's own read through ScanCache, the frontend
-     * files' all in one run of the frontend lister when any of them changed.
-     *
-     * @param  list<string>  $folders
-     * @param  list<string>  $frontendRoots
-     * @return list<DeclaredName>
-     */
-    private static function namesIn(array $folders, array $frontendRoots): array
+    private static function vocabulary(): NameVocabulary
     {
-        ToolFileScan::load(self::TOOL);
-        $files = projectFiles($folders);
-        $context = ['root' => base_path()];
-        /** @var array<string, array{names: list<DeclaredName>, traitUserParents: array<string, list<string>>}> $phpFacts */
-        $phpFacts = self::toolFindings(self::TOOL, 'phpNameFactsIn', self::filesEndingIn($files, ['php']), $context);
-        $frontendContext = [...$context, 'roots' => $frontendRoots, 'lister' => self::frontendListerVersion()];
-        $frontendNames = self::textFindings('frontendNamesIn', self::filesEndingIn($files, ['ts', 'vue']), $frontendContext);
-        $shellNames = self::textFindings('shellNamesIn', self::filesOutside($files, ['php', 'ts', 'vue']), $context);
-
-        return [
-            ...namesWithTraitOverrides(array_values($phpFacts)),
-            ...array_merge(...array_values($frontendNames)),
-            ...array_merge(...array_values($shellNames)),
-            ...fileNames($files),
-        ];
-    }
-
-    /**
-     * The version of the frontend lister, which the names tool runs and does not load, so a changed lister reads every
-     * frontend file again.
-     */
-    private static function frontendListerVersion(): string
-    {
-        $lister = array_map(base_path(...), self::FRONTEND_LISTER);
-
-        return implode(',', array_map(sha1_file(...), $lister));
-    }
-
-    /**
-     * What a judge of the names tool finds in each file's text, read through ScanCache.
-     *
-     * @param  callable-string  $judge
-     * @param  list<string>  $files
-     * @param  array<string, mixed>  $context
-     * @return array<string, list<mixed>>
-     */
-    private static function textFindings(string $judge, array $files, array $context): array
-    {
-        $scan = ToolFileScan::text(self::TOOL, $judge, $context);
-
-        return self::scannedFindings($scan, $files);
-    }
-
-    /**
-     * @param  list<string>  $files
-     * @param  list<string>  $extensions
-     * @return list<string>
-     */
-    private static function filesEndingIn(array $files, array $extensions): array
-    {
-        return array_values(array_filter($files, fn (string $file) => in_array(pathinfo($file, PATHINFO_EXTENSION), $extensions, true)));
-    }
-
-    /**
-     * @param  list<string>  $files
-     * @param  list<string>  $extensions
-     * @return list<string>
-     */
-    private static function filesOutside(array $files, array $extensions): array
-    {
-        return array_values(array_diff($files, self::filesEndingIn($files, $extensions)));
+        return self::$vocabulary ??= NameVocabulary::of(self::projectNames());
     }
 }

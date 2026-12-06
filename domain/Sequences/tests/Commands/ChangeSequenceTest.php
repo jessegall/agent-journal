@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Sequences\Tests\Commands;
 
 use Domain\Sequences\Commands\ChangeSequence\ChangeSequenceCommand;
-use Domain\Sequences\Dtos\SequenceStep;
+use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Exceptions\SequenceChangedMeanwhile;
 use Domain\Sequences\Models\Sequence;
 use Domain\Sequences\Tests\Fixtures\SequenceFixtureBuilder;
@@ -36,6 +36,7 @@ final class ChangeSequenceTest extends TestCase
             'Ship a version',
             [self::step('tests')],
             TestProjectFactory::localOwner(),
+            [],
         );
     }
 
@@ -67,8 +68,8 @@ final class ChangeSequenceTest extends TestCase
         $this->assertSame([2, 'merge'], [$this->sequence->refresh()->version, $this->sequence->steps[0]->id]);
     }
 
-    private static function step(string $id): SequenceStep
+    private static function step(string $id): SequenceStepData
     {
-        return new SequenceStep(id: $id, title: ucfirst($id), runsWhen: 'held', doneWhen: 'green');
+        return SequenceStepData::from(['id' => $id, 'title' => ucfirst($id), 'runsWhen' => 'held', 'doneWhen' => 'green']);
     }
 }

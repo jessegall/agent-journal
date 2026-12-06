@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\ScanCache;
+
+final readonly class CoreClassUsage
+{
+    public function __construct(private string $root, private ProjectRootList $namespaces) {}
+
+    /** @return array<string, string> */
+    public function usedByOneDomain(): array
+    {
+        $core = DomainFileReader::in([$this->root.'/app']);
+        $roots = [$this->root.'/routes', $this->root.'/bootstrap', $this->root.'/config', $this->root.'/database'];
+        $coreFiles = [...$core, ...DomainFileReader::in(array_values(array_filter($roots, is_dir(...))))];
+        $domainFiles = DomainFileReader::in([
+            ...glob($this->root.'/domain/*/src', GLOB_ONLYDIR) ?: [],
+            ...glob($this->root.'/domain/*/routes', GLOB_ONLYDIR) ?: [],
+            ...glob($this->root.'/domain/*/database', GLOB_ONLYDIR) ?: [],
+        ]);
+        $byClass = [];
+
+        foreach (ScanCache::findingsByFile(new TypesDeclared(), $core) as $path => $declarations) {
+            foreach ($declarations as $declaration) {
+                $byClass[$declaration['name']] = $path;
+            }
+        }
+
+        foreach (NamesUsedAnywhere::usesIn($coreFiles, $this->namespaces) as $use) {
+            if (isset($byClass[$use->name]) && $byClass[$use->name] !== $use->file) {
+                unset($byClass[$use->name]);
+            }
+        }
+
+        $owners = [];
+
+        foreach (NamesUsedAnywhere::usesIn($domainFiles, $this->namespaces) as $use) {
+            if (isset($byClass[$use->name])) {
+                $relative = substr($use->file, strlen($this->root) + 1);
+                $owners[$use->name][explode('/', $relative)[1]] = true;
+            }
+        }
+
+        $single = array_filter($owners, fn (array $domains) => count($domains) === 1);
+        ksort($single);
+
+        return array_map(array_key_first(...), $single);
+    }
+}

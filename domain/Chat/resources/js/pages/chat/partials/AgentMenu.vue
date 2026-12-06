@@ -13,6 +13,7 @@ import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import AgentDispatchSettings from "./AgentDispatchSettings.vue";
 import AgentProjectsDialog from "./AgentProjectsDialog.vue";
 import AgentRunSettings from "@components/agents/AgentRunSettings.vue";
+import RenameDialog from "@components/dialog/RenameDialog.vue";
 import RemoveChatDialog from "./RemoveChatDialog.vue";
 import StopConfirmation from "./StopConfirmation.vue";
 import { router, usePage } from "@inertiajs/vue3";
@@ -51,6 +52,7 @@ const driverLine = computed(() =>
 const canEnd = computed(() => props.agent.status.actions.some((action) => action.type === "stop"));
 const canRemove = computed(() => !canEnd.value && props.removal != null);
 const isRemoveRequested = ref(false);
+const isRenameRequested = ref(false);
 const isWorking = computed(() => props.agent.status.actions.some((action) => action.type === "interrupt"));
 
 // The controls the arrows move between, in the order they show; a disabled End session is skipped.
@@ -74,7 +76,7 @@ watch(isOpen, async (open) => {
         return;
     }
 
-    if (!isEndRequested.value && !isRemoveRequested.value && !isSwitchRequested && !isProjectsRequested.value) {
+    if (!isEndRequested.value && !isRemoveRequested.value && !isSwitchRequested && !isProjectsRequested.value && !isRenameRequested.value) {
         anchor.value?.focus();
     }
 
@@ -92,6 +94,11 @@ function move(event: KeyboardEvent): void {
     const step = event.key === "ArrowDown" ? 1 : -1;
     event.preventDefault();
     items[Math.max(0, Math.min(items.length - 1, at + step))]?.focus();
+}
+
+function requestRename(): void {
+    isRenameRequested.value = true;
+    isOpen.value = false;
 }
 
 function switchDriver(): void {
@@ -223,6 +230,7 @@ function endSession(): void {
                             <span data-agent-driver-line>{{ driverLine }}</span>
                         </template>
                     </NameBlock>
+                    <IconButton v-if="agent.canEditDispatch" icon="pencil" label="Rename agent" @click="requestRename" />
                     <IconButton
                         icon="term"
                         label="Terminal"
@@ -324,6 +332,8 @@ function endSession(): void {
                 @reopen="openProjects"
             />
         </template>
+        <RenameDialog v-if="isRenameRequested" :open="true" title="Rename agent" :name="agent.name"
+            :url="agent.renameUrl" :maximum="80" @close="isRenameRequested = false" />
         <template v-if="isRemoveRequested && removal">
             <RemoveChatDialog :inbox-id="removal.inboxId" :agent-ids="removal.agentIds" @close="closeRemove" />
         </template>

@@ -12,9 +12,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Support\Collection;
-use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The AgentStackRecord records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -178,11 +176,7 @@ class AgentStackRecordResolver extends ModelResolver
     {
         $record = $query->forTarget($target)->first();
 
-        if ($record !== null && $record->isActive()) {
-            return new Some($record);
-        }
-
-        return None::create();
+        return self::activeRecord($record);
     }
 
     /**
@@ -203,11 +197,13 @@ class AgentStackRecordResolver extends ModelResolver
     {
         $record = $query->authorizedFor($target)->first();
 
-        if ($record !== null && $record->isActive()) {
-            return new Some($record);
-        }
+        return self::activeRecord($record);
+    }
 
-        return None::create();
+    /** @return Option<AgentStackRecord> */
+    private static function activeRecord(AgentStackRecord|null $record): Option
+    {
+        return Option::fromValue($record)->filter(fn (AgentStackRecord $candidate) => $candidate->isActive());
     }
 
     /**

@@ -69,7 +69,7 @@ final readonly class TaskAssignmentRepository implements TaskAssignmentResolverC
      */
     private static function completionOfTasks(array $ids, array $states): TaskAssignmentCompletion
     {
-        $open = array_filter($ids, fn (string $taskId) => ! $states[$taskId]->hasEnded());
+        $open = collect($ids)->reject(fn (string $taskId) => $states[$taskId]->hasEnded())->all();
 
         return new TaskAssignmentCompletion(count($ids), count($open));
     }

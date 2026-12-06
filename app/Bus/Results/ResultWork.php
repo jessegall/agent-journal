@@ -16,6 +16,7 @@ use App\Bus\Exceptions\HandlerResultRefused;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
 use Closure;
+use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
  * The work one transaction attempt still owes its producers: queued child commands and pending pushes, each first in
@@ -129,9 +130,9 @@ final class ResultWork
         $this->commands[] = new QueuedCommand($origin, $child, $this->sequence++);
     }
 
-    public function enqueueAfterCommit(ResultOrigin $origin, ChildOperation $child): void
+    public function enqueueAfterCommit(ResultOrigin $origin, ChildOperation|ShouldQueue $work): void
     {
-        $this->unitFor($origin)->deferCommand($child);
+        $this->unitFor($origin)->defer($work);
     }
 
     /**

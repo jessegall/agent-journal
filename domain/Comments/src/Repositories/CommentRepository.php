@@ -17,12 +17,12 @@ use App\Support\IdListPage;
 use App\Support\MarkdownText;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\ScopedRecordSelection;
-use App\Support\Text\Data\TextAnchor;
 use App\Support\Text\Dtos\TextVersion;
 use Domain\Comments\Contracts\CommentRepository as CommentResolverContract;
 use Domain\Comments\Data\CommentList;
 use Domain\Comments\Data\RecordCommentLocation;
 use Domain\Comments\Data\RecordCommentView;
+use Domain\Comments\Data\TextAnchor;
 use Domain\Comments\Data\TextCommentLocation;
 use Domain\Comments\Data\TextCommentView;
 use Domain\Comments\Exceptions\CommentUnavailable;
@@ -62,11 +62,11 @@ final readonly class CommentRepository implements CommentResolverContract
         $shown = $comments->take($page->limit);
 
         $names = $this->labels->labelsFor(
-            array_values($shown->map(fn (Comment $comment) => $comment->author)->all()),
+            [...$shown->map(fn (Comment $comment) => $comment->author)],
         );
 
         return CommentList::from([
-            'items' => array_values($shown->map(fn (Comment $comment) => self::viewOf($card, $comment, $names))->all()),
+            'items' => [...$shown->map(fn (Comment $comment) => self::viewOf($card, $comment, $names))],
             'after' => $page->afterId,
             'nextAfter' => $comments->count() > $page->limit ? $shown->last()?->id : null,
         ]);
@@ -95,18 +95,16 @@ final readonly class CommentRepository implements CommentResolverContract
         TextSelection $selection = new TextSelection(),
     ): RecordCommentLocation|TextCommentLocation {
         $record = $this->commentable($target);
-        $comment = $this->commentOn($record, $commentId);
+        $anchor = $this->commentOn($record, $commentId)->textAnchor();
         $card = $this->records->card($target);
 
-        if ($comment->anchor === null) {
+        if ($anchor === null) {
             if ($selection->isOutlineOnly()) {
                 return new RecordCommentLocation($card);
             }
 
             throw CommentUnavailable::selectionOnWholeRecord($commentId);
         }
-
-        $anchor = $comment->anchor->text();
 
         $text = $this->text($record, $anchor, $target);
 
@@ -150,14 +148,17 @@ final readonly class CommentRepository implements CommentResolverContract
         ActorNameRegistry $names,
     ): RecordCommentView|TextCommentView {
         // An author the journal no longer knows, such as a removed user, is still a comment's author.
-        $author = $names->nameOf($comment->author) ?? 'Someone who is gone';
-        $details = CommentDetailsFactory::details($comment, $author);
+        $resource = $comment->asResource();
+        $author = $names->nameOf($resource->author) ?? 'Someone who is gone';
+        $details = CommentDetailsFactory::details($resource, $author);
 
-        if ($comment->anchor === null) {
+        $anchor = $comment->anchor?->asResource()->anchorText;
+
+        if ($anchor === null) {
             return new RecordCommentView($card, $details);
         }
 
-        return new TextCommentView($card, $details, $comment->anchor->text());
+        return new TextCommentView($card, $details, $anchor);
     }
 
     private function chosen(TextSelection $selection, TextAnchor $anchor): TextSelection

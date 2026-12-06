@@ -47,7 +47,7 @@ final readonly class ProjectRuleReader
             $rules = $this->rule->activeWithRevision(1_000)->many()->resolve();
             $revisions = $rules->map(fn (ClassificationRule $rule) => $rule->activeRevision);
 
-            return array_values($revisions->all());
+            return [...$revisions];
         } catch (QueryException $failure) {
             throw ClassificationUnavailable::storeFailed($failure, $this->texts);
         }
@@ -61,9 +61,7 @@ final readonly class ProjectRuleReader
     public function approvedBundles(): array
     {
         try {
-            return array_values(
-                $this->bundle->atMost(500)->many()->resolve()->all(),
-            );
+            return [...$this->bundle->atMost(500)->many()->resolve()->values()];
         } catch (QueryException $failure) {
             throw ClassificationUnavailable::storeFailed($failure, $this->texts);
         }

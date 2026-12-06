@@ -12,8 +12,8 @@ use App\Support\ClientManifest;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Types\TypeOwnerResolver;
 use Illuminate\Support\Facades\File;
-use Tests\Fixtures\ClientDeclarations\Bookcase\BookcaseDomain;
-use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
+use Tests\Fixtures\ClientDeclarations\ClientDeclaration\ClientDeclarationDomain;
+use Tests\Fixtures\ClientDeclarations\PageSelection\PageSelectionDomain;
 use Tests\Support\UsesTemporaryFolder;
 use Tests\TestCase;
 use Throwable;
@@ -44,7 +44,7 @@ final class ClientManifestTest extends TestCase
 
     public function test_every_generated_file_carries_the_digest_of_the_installed_domains(): void
     {
-        $digest = $this->manifest([$this->library(), $this->bookcase()])->write($this->root);
+        $digest = $this->manifest([$this->clientDeclaration(), $this->pageSelection()])->write($this->root);
 
         foreach ([
             'tsconfig.domains.json',
@@ -55,16 +55,16 @@ final class ClientManifestTest extends TestCase
         }
 
         $config = json_decode(File::get("{$this->root}/tsconfig.domains.json"), true);
-        $this->assertArrayHasKey('@domain/bookcase/*', $config['compilerOptions']['paths']);
+        $this->assertArrayHasKey('@domain/page-selection/*', $config['compilerOptions']['paths']);
         $this->assertContains('resources/js/**/*.vue', $config['include']);
         $this->assertSame([], glob("{$this->root}/**/*.tmp") ?: []);
     }
 
     public function test_a_generation_that_fails_midway_puts_every_file_it_replaced_back(): void
     {
-        $this->manifest([$this->library(), $this->bookcase()])->write($this->root);
+        $this->manifest([$this->clientDeclaration(), $this->pageSelection()])->write($this->root);
         $before = File::get("{$this->root}/vite.domains.ts");
-        $next = $this->manifest([$this->library()]);
+        $next = $this->manifest([$this->clientDeclaration()]);
         $nextRoot = $this->root;
         $this->makeTemporaryFolder('ui-manifest-next');
         $nextDigest = $next->write($this->root);
@@ -85,12 +85,12 @@ final class ClientManifestTest extends TestCase
 
     public function test_a_removed_domain_leaves_the_generated_files_on_the_next_run(): void
     {
-        $this->manifest([$this->library(), $this->bookcase()])->write($this->root);
-        $this->manifest([$this->library()])->write($this->root);
+        $this->manifest([$this->clientDeclaration(), $this->pageSelection()])->write($this->root);
+        $this->manifest([$this->clientDeclaration()])->write($this->root);
 
-        $this->assertStringNotContainsString('@domain/bookcase', File::get("{$this->root}/vite.domains.ts"));
+        $this->assertStringNotContainsString('@domain/page-selection', File::get("{$this->root}/vite.domains.ts"));
         $this->assertStringNotContainsString(
-            'Bookcase',
+            'PageSelection',
             File::get("{$this->root}/resources/css/generated/domain-sources.css"),
         );
     }
@@ -119,13 +119,13 @@ final class ClientManifestTest extends TestCase
         );
     }
 
-    private function library(): DomainClient
+    private function clientDeclaration(): DomainClient
     {
-        return DomainEntry::fromClass(LibraryDomain::class)->declaring();
+        return DomainEntry::fromClass(ClientDeclarationDomain::class)->declaring();
     }
 
-    private function bookcase(): DomainClient
+    private function pageSelection(): DomainClient
     {
-        return DomainEntry::fromClass(BookcaseDomain::class)->declaring();
+        return DomainEntry::fromClass(PageSelectionDomain::class)->declaring();
     }
 }

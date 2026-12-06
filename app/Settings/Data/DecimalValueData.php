@@ -23,8 +23,8 @@ final class DecimalValueData extends Data implements CatalogueValue
         public readonly string $type = 'decimal',
     ) {}
 
-    public function formText(): string|null
+    public function formText(): string
     {
-        return null;
+        return $this->decimalText;
     }
 }

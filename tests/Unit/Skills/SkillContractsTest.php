@@ -49,7 +49,7 @@ final class SkillContractsTest extends TestCase
             TestActorFactory::agentIdentity(3),
             TestId::of(4),
             'main',
-            StartProfile::profileFree(SkillAvailability::everything()),
+            StartProfile::from(['snapshot' => null, 'availability' => SkillAvailability::everything()]),
             DriverKey::fromString('codex'),
             ProviderKey::fromString('openai'),
         );

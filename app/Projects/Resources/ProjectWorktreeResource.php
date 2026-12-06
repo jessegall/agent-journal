@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Projects\Resources;
 
 use App\Projects\Enums\ProjectWorktreeStatus;
-use Carbon\CarbonImmutable;
+use App\Records\Concerns\IncludesRecordMetadata;
+use App\Records\RecordMetadata;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -16,9 +18,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ProjectWorktreeResource extends Resource
 {
+    use IncludesRecordMetadata;
+
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
         #[Ulid]
         public readonly string $projectId,
         #[Ulid]
@@ -29,7 +31,7 @@ final class ProjectWorktreeResource extends Resource
         public readonly string $relativePath,
         public readonly ProjectWorktreeStatus $status,
         public readonly string|null $diagnostic,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        #[Hidden]
+        public readonly RecordMetadata $recordMetadata,
     ) {}
 }

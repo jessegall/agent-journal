@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Bus\Pipes;
 
 use App\Access\Exceptions\StackLockTimedOut;
-use App\Bus\CommandStopClock;
 use App\Bus\Contracts\Pipe;
 use App\Bus\Dtos\CommandOutcome;
 use App\Bus\Dtos\CommandTransactionRun;
@@ -31,7 +30,6 @@ final readonly class StartTransaction implements Pipe
     public function __construct(
         private ConnectionInterface $database,
         private StackOperationDeadline $deadline,
-        private CommandStopClock $stops,
         private EventUnitLifecycle $lifecycle,
     ) {}
 
@@ -42,7 +40,7 @@ final readonly class StartTransaction implements Pipe
      */
     public function handle(CommandTransactionRun $run, Closure $next): CommandOutcome
     {
-        $deadline = $this->stops->limit($this->deadline);
+        $deadline = $this->deadline;
 
         if ($deadline->hasRunOut()) {
             throw StackLockTimedOut::spent(-$deadline->milliseconds);

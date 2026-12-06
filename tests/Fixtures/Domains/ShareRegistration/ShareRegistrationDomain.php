@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Fixtures\Domains\ShareRegistration;
+
+use App\Domains\Domain;
+use App\Records\Contracts\ShareRecordContributor;
+use App\Records\Dtos\ShareRecordDefinition;
+use App\Sharing\Contracts\ShareGatewayProvider;
+
+final class ShareRegistrationDomain extends Domain implements ShareGatewayProvider, ShareRecordContributor
+{
+    public function description(): string
+    {
+        return 'A fixture domain whose records can be shared with their owned notes, through its own fixture gateway.';
+    }
+
+    public function requires(): array
+    {
+        return [];
+    }
+
+    public function shareRecords(): array
+    {
+        return [
+            new ShareRecordDefinition(
+                'share-registration.record',
+                SharedRecord::class,
+                FixtureShareProvider::class,
+                ['share-linked-record'],
+            ),
+            new ShareRecordDefinition(
+                'share-registration.note',
+                SharedNote::class,
+                FixtureShareProvider::class,
+                ['share-note'],
+            ),
+        ];
+    }
+
+    public function shareGateways(): array
+    {
+        return ['fixture-gateway' => FixtureShareGateway::class];
+    }
+}

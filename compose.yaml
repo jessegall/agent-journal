@@ -49,6 +49,9 @@ services:
         volumes:
             # The version the updater installed (storage/installation/installed-version), which no image holds.
             - ./storage/installation:/app/storage/installation:ro
+            - ./storage/installation/reset:/app/storage/installation/reset
+            - ./storage/installation/resources:/app/storage/installation/resources
+            - ./storage/installation/github-cli:/app/storage/installation/github-cli
             # The folders of the machine the owner asked for and those the updater bound (config/project-exports.php).
             - ./project-exports:/app/project-exports
             # Every run's committed output bytes, one private volume the web, workers, scheduler and ticker share.

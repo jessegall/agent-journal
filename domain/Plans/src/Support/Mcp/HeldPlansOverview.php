@@ -25,7 +25,7 @@ final readonly class HeldPlansOverview implements OverviewContribution
 
     public function read(): OverviewSection
     {
-        $unfinished = array_filter(PlanStatus::cases(), fn (PlanStatus $status) => ! $status->hasEnded());
+        $unfinished = collect(PlanStatus::cases())->reject(fn (PlanStatus $status) => $status->hasEnded())->all();
         $states = array_values($unfinished);
 
         $held = $this->plans->assignedToCaller(

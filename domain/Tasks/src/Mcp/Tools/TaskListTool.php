@@ -12,7 +12,6 @@ use App\Mcp\Tools\JournalReadTool;
 use App\Support\Assign\AssignmentHolder;
 use App\Support\Assign\Data\AssignmentData;
 use App\Support\NumberedPage;
-use Domain\Tasks\Data\TaskExecutionData;
 use Domain\Tasks\Dtos\TaskList;
 use Domain\Tasks\Dtos\TaskListSelection;
 use Domain\Tasks\Enums\TaskStatus;
@@ -81,7 +80,7 @@ abstract class TaskListTool extends JournalReadTool
                 'holder' => $card->holder->map(
                     fn (AssignmentHolder $holder) => AssignmentData::ofHolder($holder)->toArray(),
                 )->getOrElse(null),
-                'execution' => TaskExecutionData::fieldsOf($card->execution),
+                'execution' => $card->execution?->fields(),
             ];
         }
 

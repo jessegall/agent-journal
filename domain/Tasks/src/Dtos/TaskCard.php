@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Dtos;
 
-use App\Projects\Dtos\ProjectOwner;
-use App\Support\Assign\AssignmentHolder;
+use App\Records\Concerns\IncludesWorkCard;
+use App\Records\WorkCard;
 use Domain\Tasks\Data\TaskExecution;
 use Domain\Tasks\Enums\TaskStatus;
-use PhpOption\Option;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -18,17 +17,12 @@ use Spatie\LaravelData\Dto;
  */
 final class TaskCard extends Dto
 {
-    /**
-     * @param  Option<AssignmentHolder>  $holder
-     */
+    use IncludesWorkCard;
+
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
-        public readonly int $number,
-        public readonly string $title,
+        #[Hidden]
+        public readonly WorkCard $work,
         public readonly TaskStatus $status,
-        public readonly Option $holder,
         public readonly TaskExecution|null $execution,
-        public readonly ProjectOwner $owner,
     ) {}
 }

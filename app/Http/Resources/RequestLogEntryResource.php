@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Data\Concerns\HydratesComputedModelValue;
+use App\Http\Requests\Log\Data\RequestLogListItemData;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,24 +19,63 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class RequestLogEntryResource extends Resource
 {
+    use HydratesComputedModelValue;
+
+    #[Computed, Ulid]
+    public string $id {
+        get => $this->listItem->id;
+    }
+
+    #[Computed]
+    public string $method {
+        get => $this->listItem->method;
+    }
+
+    #[Computed]
+    public string $path {
+        get => $this->listItem->path;
+    }
+
+    #[Computed]
+    public string|null $routeName {
+        get => $this->listItem->routeName;
+    }
+
+    #[Computed]
+    public int $status {
+        get => $this->listItem->status;
+    }
+
+    #[Computed]
+    public int $durationMs {
+        get => $this->listItem->durationMs;
+    }
+
+    #[Computed]
+    public string|null $actorType {
+        get => $this->listItem->actorType;
+    }
+
+    #[Computed, Ulid]
+    public string|null $actorId {
+        get => $this->listItem->actorId;
+    }
+
+    #[Computed]
+    public CarbonImmutable $createdAt {
+        get => $this->listItem->createdAt;
+    }
+
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
-        public readonly string $method,
-        public readonly string $path,
-        public readonly string|null $routeName,
-        public readonly int $status,
-        public readonly int $durationMs,
+        #[Hidden]
+        public readonly RequestLogListItemData $listItem,
         public readonly int $queriesRun,
         public readonly int $modelsLoaded,
-        public readonly string|null $actorType,
-        #[Ulid]
-        public readonly string|null $actorId,
         public readonly string|null $requestBody,
         public readonly bool $isRequestBodyCut,
         public readonly string|null $responseContentType,
         public readonly string|null $responseBody,
         public readonly bool $isResponseBodyCut,
-        public readonly CarbonImmutable $createdAt,
     ) {}
+
 }

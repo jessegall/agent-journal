@@ -1,15 +1,15 @@
-import { RecordCard, TextSectionPage, TextExcerpt, TextAnchor } from '../core';
+import { RecordCard, TextSectionPage, TextExcerpt } from '../core';
 export type CommentAnchorResource = {
+versionLabel: string,
+sectionNumber: number | null,
+firstLine: number,
+lastLine: number,
+quote: string | null,
+startOffset: number | null,
+endOffset: number | null,
+anchorType: string,
 readonly id: string,
 readonly commentId: string,
-readonly versionLabel: string,
-readonly anchorType: string,
-readonly sectionNumber: number | null,
-readonly firstLine: number,
-readonly lastLine: number,
-readonly quote: string | null,
-readonly startOffset: number | null,
-readonly endOffset: number | null,
 };
 export type CommentDetail = {
 readonly id: string,
@@ -29,11 +29,11 @@ export type CommentResource = {
 readonly id: string,
 readonly targetType: string,
 readonly targetId: string,
-readonly authorType: string,
-readonly authorId: string,
 readonly body: string,
 readonly submissionKey: string,
 readonly createdAt: string,
+authorType: string,
+authorId: string,
 };
 export type CommentType = 'record' | 'text';
 export type RecordCommentLocation = {
@@ -55,6 +55,18 @@ readonly commentLocation?: RecordCommentLocation | TextCommentLocation,
 readonly textSections?: TextSectionPage,
 readonly textPiece?: TextExcerpt,
 };
+export type TextAnchor = {
+readonly versionId: string,
+readonly versionLabel: string,
+readonly type: TextAnchorType,
+readonly sectionNumber: number | null,
+readonly firstLine: number,
+readonly lastLine: number,
+readonly quote: string | null,
+readonly startOffset: number | null,
+readonly endOffset: number | null,
+};
+export type TextAnchorType = 'section' | 'lines' | 'quote';
 export type TextCommentLocation = {
 type: 'text',
 readonly target: RecordCard,

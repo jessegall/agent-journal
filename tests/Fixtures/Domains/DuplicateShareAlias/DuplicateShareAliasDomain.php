@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Fixtures\Domains\DuplicateShareAlias;
+
+use App\Domains\Domain;
+use App\Records\Contracts\ShareRecordContributor;
+use App\Records\Dtos\ShareRecordDefinition;
+use Tests\Fixtures\Domains\ShareRegistration\FixtureShareProvider;
+use Tests\Fixtures\Domains\ShareRegistration\SharedRecord;
+
+/**
+ * Registers a second provider under the records' alias.
+ */
+final class DuplicateShareAliasDomain extends Domain implements ShareRecordContributor
+{
+    public function description(): string
+    {
+        return 'A fixture domain that registers a shareable alias another domain already registered.';
+    }
+
+    public function requires(): array
+    {
+        return [];
+    }
+
+    public function shareRecords(): array
+    {
+        return [new ShareRecordDefinition('share-registration.record', SharedRecord::class, FixtureShareProvider::class, [])];
+    }
+}

@@ -36,7 +36,7 @@ final class ReadNamedTest extends TestCase
 
     public function test_a_file_in_an_open_root_folder_is_read_and_a_bounded_read_stops_at_its_limit(): void
     {
-        $this->assertSame('notes', $this->files()->readNamed("{$this->project}/notes.md"));
+        $this->assertSame('notes', $this->files()->readNamedAtMost("{$this->project}/notes.md", 10));
         $this->assertSame('no', $this->files()->readNamedAtMost("{$this->project}/notes.md", 2));
     }
 
@@ -46,7 +46,7 @@ final class ReadNamedTest extends TestCase
         file_put_contents($outside, 'mine');
 
         try {
-            $this->assertSame('mine', $this->files()->readNamed($outside));
+            $this->assertSame('mine', $this->files()->readNamedAtMost($outside, 10));
         } finally {
             unlink($outside);
         }
@@ -56,7 +56,7 @@ final class ReadNamedTest extends TestCase
     {
         $this->expectExceptionObject(FolderClosed::privateRootFolder(RootFolder::Accounts));
 
-        $this->files()->readNamed("{$this->project}/storage/app/private/accounts/a/.credentials.json");
+        $this->files()->readNamedAtMost("{$this->project}/storage/app/private/accounts/a/.credentials.json", 10);
     }
 
     private function files(): FileService

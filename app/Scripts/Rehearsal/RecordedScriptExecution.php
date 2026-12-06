@@ -85,9 +85,4 @@ final class RecordedScriptExecution implements ScriptExecution
     {
         return StepOutcome::completed('returned', $guidance);
     }
-
-    public function recordEvidence(string $text): StepOutcome
-    {
-        return StepOutcome::completed('passed', $text);
-    }
 }

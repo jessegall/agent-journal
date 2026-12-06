@@ -51,7 +51,7 @@ final class RestoreSkillTest extends TestCase
         $skill = Skill::query()->whereKey($created->skillId)->firstOrFail();
 
         $this->assertSame(3, $restored->revision);
-        $this->assertSame('First.', $skill->currentRevisionOrFail()->sections[0]->content);
+        $this->assertSame('First.', $skill->currentRevision()->firstOrFail()->sections[0]->content);
         $this->assertSame('Second.', SkillRevisionResolver::numbered($skill, 2)->resolve()->sections[0]->content);
     }
 

@@ -13,25 +13,23 @@ use App\Http\Pages\Accounts\Resolvers\AccountAddFormResolver;
 use App\Http\Pages\Accounts\Resolvers\SignInReceiptResolver;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Projects\Resolvers\ProjectChoicesResolver;
-use App\Http\Pages\Resolvers\DefaultProfileKeyResolver;
-use App\Http\Pages\Resolvers\ProfilesResolver;
-use App\Http\Projects\ProjectDialogProvider;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileResource;
 use App\Projects\Data\ProjectChoiceData;
 use Domain\Chat\Data\ChatData;
 use Domain\Chat\Http\Pages\Chat\HasChatScroll;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatWindowResolver;
-use Domain\Chat\Http\Support\AgentList;
+use Domain\Chat\Http\Pages\NewChat\Resolvers\SuggestedNameResolver;
+use Domain\Chat\Http\Pages\Resolvers\DefaultProfileKeyResolver;
+use Domain\Chat\Http\Pages\Resolvers\ProfilesResolver;
+use Domain\Chat\Http\Projects\ProjectDialogProvider;
 use Illuminate\Support\Collection;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
-use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -44,11 +42,6 @@ final class NewChatPage extends PageObject
     use HasChatScroll;
 
     public const string COMPONENT = 'chat/NewChat';
-
-    #[Computed]
-    public ClosureLazy|string $suggestedName {
-        get => Lazy::closure($this->listing->suggestedName(...));
-    }
 
     /**
      * @param  Collection<int, ProfileResource>  $profiles
@@ -65,8 +58,8 @@ final class NewChatPage extends PageObject
         public readonly string|null $startProjectId,
         #[Resolver(ChatWindowResolver::class, invalidatedBy: LiveEventList::AGENT_ACTIVITY)]
         public readonly LiveProp|ChatData $chat,
-        #[Hidden, FromContainer(AgentList::class)]
-        public readonly AgentList $listing,
+        #[Resolver(SuggestedNameResolver::class)]
+        public readonly ClosureLazy|string $suggestedName,
         #[Hidden, FromContainer(ProjectDialogProvider::class)]
         public readonly ProjectDialogProvider $dialog,
         #[Resolver(AccountAddFormResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]

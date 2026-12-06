@@ -39,14 +39,14 @@ final class OutputPolicyTest extends TestCase
 
         $this->assertFalse($verdict->isAllowed());
         $this->assertSame(self::WAYFINDER_COMMAND, $verdict->hidden[0]->correction);
-        $this->assertStringContainsString(self::THE_PIPE, $verdict->reasons()[0]);
+        $this->assertStringContainsString(self::THE_PIPE, $verdict->hidden[0]->reason());
     }
 
     public function test_a_piped_check_loses_its_status_and_pipefail_waives_nothing(): void
     {
         $this->assertStringContainsString(
             self::EXIT_STATUS,
-            $this->verdict('vendor/bin/phpstan analyse | grep error')->reasons()[0],
+            $this->verdict('vendor/bin/phpstan analyse | grep error')->hidden[0]->reason(),
         );
         $this->assertFalse($this->verdict('set -o pipefail; vue-tsc --noEmit | cut -c1-80')->isAllowed());
     }
@@ -59,7 +59,7 @@ final class OutputPolicyTest extends TestCase
         );
         $this->assertStringContainsString(
             self::STANDARD_ERROR,
-            $this->verdict('php artisan test 2>/dev/null')->reasons()[0],
+            $this->verdict('php artisan test 2>/dev/null')->hidden[0]->reason(),
         );
     }
 

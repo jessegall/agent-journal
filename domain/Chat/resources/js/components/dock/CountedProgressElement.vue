@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CountedProgressNode } from "@shared/dockCards";
+import type { CountedProgressNode } from "@generated/types/chat";
 import ProgressMeter from "@components/feedback/ProgressMeter.vue";
 
 /**

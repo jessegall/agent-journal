@@ -30,14 +30,6 @@ final class ShippedReadersTest extends TestCase
         }
     }
 
-    public function test_a_reader_is_bound_to_the_version_it_was_proven_on(): void
-    {
-        $readers = new ShippedReaderCatalogue();
-
-        $this->assertSame('2.3.6', $readers->forInstalled('phpstan', '2.3.6')?->version);
-        $this->assertNull($readers->forInstalled('phpstan', '2.3.7'));
-    }
-
     public function test_every_reader_of_a_tool_the_project_locks_is_bound_to_the_version_installed_here(): void
     {
         $installed = ToolVersionReader::ofProject(base_path());

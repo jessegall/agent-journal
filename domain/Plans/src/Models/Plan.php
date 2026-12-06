@@ -5,14 +5,18 @@ declare(strict_types=1);
 namespace Domain\Plans\Models;
 
 use App\Actors\ActorReference;
+use App\Actors\Concerns\HasCreator;
 use App\Actors\Contracts\Actor;
 use App\Assignments\Contracts\Assignable;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
+use App\Records\Concerns\HasProjectRecordMetadata;
+use App\Records\Concerns\HasRecordDescription;
 use App\Records\Contracts\Numbered;
 use App\Records\Contracts\Shareable;
 use App\Records\Dtos\ShareRelationSet;
+use App\Records\WorkCard;
 use App\Support\Assign\AssignmentHolder;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
@@ -95,6 +99,7 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
 {
     use AssignableListing;
     use FindsChangedRecords;
+    use HasCreator;
 
     /**
      * @use HasFactory<PlanFactory>
@@ -102,6 +107,8 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     use HasFactory;
 
     use HasNumber;
+    use HasProjectRecordMetadata;
+    use HasRecordDescription;
     use Linkable;
     use OrdersById;
     use ProjectMembership;
@@ -325,17 +332,13 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
         $progress = $this->progress;
 
         return new PlanCard(
-            $this->id,
-            $this->number,
-            $this->title,
+            new WorkCard($this->id, $this->number, $this->title, $this->projectOwner(), $holder),
             $this->type,
             $this->status,
             $this->status->canStart(),
             $isFocused,
             $progress,
             $currentPhase,
-            $holder,
-            $this->projectOwner(),
         );
     }
 
@@ -358,16 +361,9 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     public function details(PlanCard $card, array $phases, int|null $nextTaskOffset, bool $hasText): PlanDetail
     {
         return new PlanDetail(
-            $this->id,
-            $this->number,
-            $this->title,
-            $this->type,
-            $this->status,
+            $card,
             $this->revision,
-            $this->creator_type,
-            $this->creator_id,
-            $card->progress,
-            $card->currentPhase,
+            $this->creator,
             $phases,
             $nextTaskOffset,
             $hasText ? $this->brief : null,

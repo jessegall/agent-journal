@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace App\Profiles\Dtos;
 
-use App\Profiles\Data\ProfileAuthorization;
-use App\Profiles\Data\ProfileBase;
-use App\Profiles\Data\ProfileDriverDefaultSet;
+use App\Profiles\Concerns\IncludesProfileContent;
+use App\Profiles\Data\ProfileContent;
 use App\Profiles\Data\ProfileSnapshot;
-use App\Profiles\Data\ProfileStartPolicy;
-use App\Profiles\Enums\ModelTier;
 use App\Profiles\ProfileKey;
 use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Dto;
@@ -20,26 +17,13 @@ use Spatie\LaravelData\Dto;
  */
 final class ProfileDefinition extends Dto
 {
-    /**
-     * The properties differsFrom leaves out: they name the profile or record where it came from, not how it is set up.
-     */
-    private const array NOT_CONFIGURATION = [
-        'key',
-        'label',
-        'description',
-        'start.provenance',
-    ];
+    use IncludesProfileContent;
 
     public function __construct(
         public readonly ProfileKey $key,
         public readonly string $label,
-        public readonly ProfileBase $base,
-        public readonly string $instructions,
-        public readonly ModelTier $preferredTier,
-        public readonly ProfileStartPolicy $start,
-        public readonly ProfileAuthorization $authorization,
+        public readonly ProfileContent $content,
         public readonly string $description = '',
-        public readonly ProfileDriverDefaultSet $driverDefaults = new ProfileDriverDefaultSet(),
     ) {}
 
     /**
@@ -48,6 +32,6 @@ final class ProfileDefinition extends Dto
      */
     public function differsFrom(ProfileSnapshot $active): bool
     {
-        return ! Reflector::propertiesMatch($this, $active, self::NOT_CONFIGURATION);
+        return ! Reflector::propertiesMatch($this->content, $active->content, ['start.provenance']);
     }
 }

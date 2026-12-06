@@ -66,7 +66,11 @@ final class AgentContainerRoutineTest extends TestCase
         $token = $this->app->make(TurnTokenFactory::class)->make($this->turn($request));
         $recording = new AgentContainerRecording(
             beforeStart: fn () => $this->assertNotNull($this->turn($request)->start_claimed_at),
-            afterCreate: fn (Request $sent) => $this->assertContains("JOURNAL_TOKEN={$token}", $sent->data()['Env']),
+            afterCreate: function (Request $sent) use ($token): void {
+                $this->assertContains("JOURNAL_TOKEN={$token}", $sent->data()['Env']);
+                $this->assertSame(2_000_000_000, data_get($sent->data(), 'HostConfig.NanoCpus'));
+                $this->assertSame(4_000_000_000, data_get($sent->data(), 'HostConfig.Memory'));
+            },
         );
         $recording->install();
 

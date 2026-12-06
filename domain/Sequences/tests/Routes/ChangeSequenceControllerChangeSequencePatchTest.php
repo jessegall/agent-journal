@@ -6,7 +6,7 @@ namespace Domain\Sequences\Tests\Routes;
 
 use Domain\Sequences\Commands\ChangeSequence\ChangeSequenceCommand;
 use Domain\Sequences\Commands\DefineSequence\DefineSequenceCommand;
-use Domain\Sequences\Dtos\SequenceStep;
+use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\SequencesDomain;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -32,7 +32,7 @@ final class ChangeSequenceControllerChangeSequencePatchTest extends GuardedRoute
         $journal->owner();
 
         $sequenceId = $journal->run(new DefineSequenceCommand('Release', [
-            new SequenceStep(id: 'build', title: 'Build', runsWhen: 'held', doneWhen: 'green'),
+            SequenceStepData::from(['id' => 'build', 'title' => 'Build', 'runsWhen' => 'held', 'doneWhen' => 'green']),
         ], TestProjectFactory::localOwner()->key()))->get();
 
         return RouteCall::as(Caller::User)
@@ -46,7 +46,7 @@ final class ChangeSequenceControllerChangeSequencePatchTest extends GuardedRoute
                 'sequenceId' => $sequenceId,
                 'openedVersion' => 1,
                 'name' => 'Release',
-                'steps' => [new SequenceStep(id: 'build', title: 'Build', runsWhen: 'held', doneWhen: 'green')],
+                'steps' => [SequenceStepData::from(['id' => 'build', 'title' => 'Build', 'runsWhen' => 'held', 'doneWhen' => 'green'])],
             ]);
     }
 }

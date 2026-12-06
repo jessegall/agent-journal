@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Log\Data;
 
+use App\Data\Concerns\HydratesComputedModelValue;
+use App\Http\Requests\Log\Dtos\Support\RequestLogLine;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
@@ -19,15 +23,39 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[MapInputName(SnakeCaseMapper::class)]
 final class RequestLogListItemData extends Data
 {
+    use HydratesComputedModelValue;
+
+    #[Computed]
+    public string $method {
+        get => $this->requestLine->method;
+    }
+
+    #[Computed]
+    public string $path {
+        get => $this->requestLine->path;
+    }
+
+    #[Computed]
+    public string|null $routeName {
+        get => $this->requestLine->routeName;
+    }
+
+    #[Computed]
+    public int $status {
+        get => $this->requestLine->status;
+    }
+
+    #[Computed]
+    public int $durationMs {
+        get => $this->requestLine->durationMs;
+    }
+
     public function __construct(
         #[Ulid]
         public readonly string $id,
         public readonly CarbonImmutable $createdAt,
-        public readonly string $method,
-        public readonly string $path,
-        public readonly string|null $routeName,
-        public readonly int $status,
-        public readonly int $durationMs,
+        #[Hidden]
+        public readonly RequestLogLine $requestLine,
         public readonly string|null $actorType,
         #[Ulid]
         public readonly string|null $actorId,

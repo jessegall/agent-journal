@@ -29,14 +29,11 @@ final readonly class PlanWaitSuggester
     {
         $phaseOf = $this->task->phaseNumbersInPlan($graph->planId)->resolve();
 
-        $edges = array_filter(
-            $graph->edges,
-            fn (TaskGraphEdge $edge) => ! $this->isKeptBackByPhase($edge, $phaseOf),
-        );
+        $edges = collect($graph->edges)->reject(fn (TaskGraphEdge $edge) => $this->isKeptBackByPhase($edge, $phaseOf))->all();
 
         $needed = array_values($edges);
 
-        $unimplied = array_filter($needed, fn (TaskGraphEdge $edge) => ! $this->isImplied($edge, $needed));
+        $unimplied = collect($needed)->reject(fn (TaskGraphEdge $edge) => $this->isImplied($edge, $needed))->all();
         $kept = array_values($unimplied);
 
         return TaskGraphSuggestion::from(['baseVersion' => $graph->version, 'edges' => $kept]);

@@ -236,6 +236,174 @@ githubTokenForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'
 githubToken.form = githubTokenForm
 
 /**
+* @see \Domain\Integrations\Http\Controllers\ConnectLocalGithubController::__invoke
+* @see domain/Integrations/src/Http/Controllers/ConnectLocalGithubController.php:18
+* @route '/integrations/github/local-cli'
+*/
+export const githubLocalCli = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: githubLocalCli.url(options),
+    method: 'post',
+})
+
+githubLocalCli.definition = {
+    methods: ["post"],
+    url: '/integrations/github/local-cli',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Integrations\Http\Controllers\ConnectLocalGithubController::__invoke
+* @see domain/Integrations/src/Http/Controllers/ConnectLocalGithubController.php:18
+* @route '/integrations/github/local-cli'
+*/
+githubLocalCli.url = (options?: RouteQueryOptions) => {
+    return githubLocalCli.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Integrations\Http\Controllers\ConnectLocalGithubController::__invoke
+* @see domain/Integrations/src/Http/Controllers/ConnectLocalGithubController.php:18
+* @route '/integrations/github/local-cli'
+*/
+githubLocalCli.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: githubLocalCli.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Integrations\Http\Controllers\ConnectLocalGithubController::__invoke
+* @see domain/Integrations/src/Http/Controllers/ConnectLocalGithubController.php:18
+* @route '/integrations/github/local-cli'
+*/
+const githubLocalCliForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: githubLocalCli.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Integrations\Http\Controllers\ConnectLocalGithubController::__invoke
+* @see domain/Integrations/src/Http/Controllers/ConnectLocalGithubController.php:18
+* @route '/integrations/github/local-cli'
+*/
+githubLocalCliForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: githubLocalCli.url(options),
+    method: 'post',
+})
+
+githubLocalCli.form = githubLocalCliForm
+
+/**
+* @see \Domain\Integrations\Http\Controllers\StartGithubDeviceLoginController::__invoke
+* @see domain/Integrations/src/Http/Controllers/StartGithubDeviceLoginController.php:12
+* @route '/integrations/github/sign-in'
+*/
+export const githubSignIn = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: githubSignIn.url(options),
+    method: 'post',
+})
+
+githubSignIn.definition = {
+    methods: ["post"],
+    url: '/integrations/github/sign-in',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Integrations\Http\Controllers\StartGithubDeviceLoginController::__invoke
+* @see domain/Integrations/src/Http/Controllers/StartGithubDeviceLoginController.php:12
+* @route '/integrations/github/sign-in'
+*/
+githubSignIn.url = (options?: RouteQueryOptions) => {
+    return githubSignIn.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Integrations\Http\Controllers\StartGithubDeviceLoginController::__invoke
+* @see domain/Integrations/src/Http/Controllers/StartGithubDeviceLoginController.php:12
+* @route '/integrations/github/sign-in'
+*/
+githubSignIn.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: githubSignIn.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Integrations\Http\Controllers\StartGithubDeviceLoginController::__invoke
+* @see domain/Integrations/src/Http/Controllers/StartGithubDeviceLoginController.php:12
+* @route '/integrations/github/sign-in'
+*/
+const githubSignInForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: githubSignIn.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Integrations\Http\Controllers\StartGithubDeviceLoginController::__invoke
+* @see domain/Integrations/src/Http/Controllers/StartGithubDeviceLoginController.php:12
+* @route '/integrations/github/sign-in'
+*/
+githubSignInForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: githubSignIn.url(options),
+    method: 'post',
+})
+
+githubSignIn.form = githubSignInForm
+
+/**
+* @see \Domain\Integrations\Http\Controllers\CheckGithubDeviceLoginController::__invoke
+* @see domain/Integrations/src/Http/Controllers/CheckGithubDeviceLoginController.php:18
+* @route '/integrations/github/sign-in/check'
+*/
+export const githubSignInCheck = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: githubSignInCheck.url(options),
+    method: 'post',
+})
+
+githubSignInCheck.definition = {
+    methods: ["post"],
+    url: '/integrations/github/sign-in/check',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Integrations\Http\Controllers\CheckGithubDeviceLoginController::__invoke
+* @see domain/Integrations/src/Http/Controllers/CheckGithubDeviceLoginController.php:18
+* @route '/integrations/github/sign-in/check'
+*/
+githubSignInCheck.url = (options?: RouteQueryOptions) => {
+    return githubSignInCheck.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Integrations\Http\Controllers\CheckGithubDeviceLoginController::__invoke
+* @see domain/Integrations/src/Http/Controllers/CheckGithubDeviceLoginController.php:18
+* @route '/integrations/github/sign-in/check'
+*/
+githubSignInCheck.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: githubSignInCheck.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Integrations\Http\Controllers\CheckGithubDeviceLoginController::__invoke
+* @see domain/Integrations/src/Http/Controllers/CheckGithubDeviceLoginController.php:18
+* @route '/integrations/github/sign-in/check'
+*/
+const githubSignInCheckForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: githubSignInCheck.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Integrations\Http\Controllers\CheckGithubDeviceLoginController::__invoke
+* @see domain/Integrations/src/Http/Controllers/CheckGithubDeviceLoginController.php:18
+* @route '/integrations/github/sign-in/check'
+*/
+githubSignInCheckForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: githubSignInCheck.url(options),
+    method: 'post',
+})
+
+githubSignInCheck.form = githubSignInCheckForm
+
+/**
 * @see \Domain\Integrations\Http\Controllers\IssueGithubHandoverController::__invoke
 * @see domain/Integrations/src/Http/Controllers/IssueGithubHandoverController.php:24
 * @route '/integrations/github/handovers'
@@ -809,6 +977,9 @@ const integrations = {
     list: Object.assign(list, list),
     integration: Object.assign(integration, integration),
     githubToken: Object.assign(githubToken, githubToken),
+    githubLocalCli: Object.assign(githubLocalCli, githubLocalCli),
+    githubSignIn: Object.assign(githubSignIn, githubSignIn),
+    githubSignInCheck: Object.assign(githubSignInCheck, githubSignInCheck),
     githubHandovers: Object.assign(githubHandovers, githubHandovers),
     githubImports: Object.assign(githubImports, githubImports),
     githubCancelImport: Object.assign(githubCancelImport, githubCancelImport),

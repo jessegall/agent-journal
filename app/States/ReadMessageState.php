@@ -184,7 +184,7 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
     {
         $agent = AgentResolver::one($this->agentId)->resolve();
         $unread = MessageResolver::unreadIn($this->inboxId, $agent, self::UNREAD_PAGE_LIMIT)->many()->resolve();
-        $this->unreadIds = array_values($unread->pluck('id')->map(strval(...))->all());
+        $this->unreadIds = [...$unread->map(fn (Message $message) => $message->id)];
         $reader = ActorReference::of($agent);
 
         return new RecordInboxDeliveryCommand($this->inboxId, $reader, $this->unreadIds);

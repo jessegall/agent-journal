@@ -16,7 +16,7 @@ use Domain\Problems\Enums\ProblemItemActionType;
 use Domain\Problems\Enums\ProblemType;
 use Domain\Problems\Exceptions\ProblemRefused;
 use Domain\Problems\Models\Problem;
-use Domain\Problems\Support\ProblemPreferenceSet;
+use Domain\Problems\Resolvers\ProblemIgnoreResolver;
 use Domain\Problems\Support\ProblemScanContext;
 use Domain\Problems\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -81,7 +81,7 @@ final class ChangeProblemTest extends TestCase
     {
         $owner = $this->journal->actorCalled('Owner');
 
-        return $this->app->make(ProblemPreferenceSet::class)->isIgnored($this->active(), $owner);
+        return ProblemIgnoreResolver::isIgnoredBy($this->active(), $owner)->resolve();
     }
 
     private function reconcile(InstallationProblemSnapshot $snapshot): void

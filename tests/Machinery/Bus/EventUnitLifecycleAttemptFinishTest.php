@@ -11,8 +11,8 @@ use App\Bus\Exceptions\EventUnitRefused;
 use App\Bus\RequestKey;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Facades\Event;
-use Tests\Fixtures\Modules\Cards\Commands\DealCards\DealCardsCommand;
-use Tests\Fixtures\Modules\Cards\Events\CardPlaced;
+use Tests\Fixtures\Modules\DispatchFixture\Commands\RunCommandPair\RunCommandPairCommand;
+use Tests\Fixtures\Modules\DispatchFixture\Events\DispatchResultProduced;
 use Tests\Fixtures\Modules\Notes\Commands\CatchNote\CatchNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\QueueNotes\QueueNotesCommand;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteWorkFailed;
@@ -91,13 +91,13 @@ final class EventUnitLifecycleAttemptFinishTest extends TestCase
 
     public function test_a_replayed_receipt_yields_no_new_fact(): void
     {
-        Event::fake([CardPlaced::class]);
+        Event::fake([DispatchResultProduced::class]);
         $this->app->make(RequestKey::class)->set(self::KEY);
 
-        $this->bus()->run(new DealCardsCommand('red'));
-        $this->bus()->run(new DealCardsCommand('red'));
+        $this->bus()->run(new RunCommandPairCommand('red'));
+        $this->bus()->run(new RunCommandPairCommand('red'));
 
-        Event::assertDispatchedTimes(CardPlaced::class, 2);
+        Event::assertDispatchedTimes(DispatchResultProduced::class, 2);
     }
 
     private function bus(): CommandBus

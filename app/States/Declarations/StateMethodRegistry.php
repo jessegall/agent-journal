@@ -138,7 +138,7 @@ final class StateMethodRegistry
     private function repliesAsHooksDo(ReflectedMethod $method): bool
     {
         return $method->returnType()
-            ->map(fn (DeclaredType $type) => $type->isNamedAs('void')
+            ->map(fn (DeclaredType $type) => $type->isVoid()
                 || $type->isNamedAs('never')
                 || $this->isHookReplyType($type))
             ->getOrElse(false);

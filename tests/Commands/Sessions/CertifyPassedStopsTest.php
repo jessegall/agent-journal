@@ -56,8 +56,14 @@ final class CertifyPassedStopsTest extends TestCase
 
     private function sweep(): void
     {
-        $this->app->make(EngineAccess::class)->grantCleanup(CertifyPassedStopsCommand::CLEANUP_SCOPE);
-        $this->journal->runAsJournal(CommandEntry::EngineCleanup, self::TRUSTED_ENTRY, new CertifyPassedStopsCommand());
+        $this->app->make(EngineAccess::class)->withinCleanup(
+            CertifyPassedStopsCommand::CLEANUP_SCOPE,
+            fn () => $this->journal->runAsJournal(
+                CommandEntry::EngineCleanup,
+                self::TRUSTED_ENTRY,
+                new CertifyPassedStopsCommand(),
+            ),
+        );
     }
 
     private function checkOf(string $stopId, StopCheckStatus $status): void

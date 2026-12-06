@@ -1,3 +1,4 @@
+import { ContainerUsage, MachineUsage } from '../core';
 export type BooleanValueData = {
 readonly value: boolean,
 readonly type: 'boolean',
@@ -47,25 +48,25 @@ readonly value: string | null,
 readonly isMasked: boolean,
 };
 export type RequestLogEntryData = {
+requestBody: string | null,
+isRequestBodyCut: boolean,
+responseContentType: string | null,
+responseBody: string | null,
+isResponseBodyCut: boolean,
+queriesRun: number,
+modelsLoaded: number,
 readonly item: RequestLogListItemData,
 readonly requestHeaders: RequestHeaderData[],
-readonly requestBody: string | null,
-readonly isRequestBodyCut: boolean,
-readonly responseContentType: string | null,
-readonly responseBody: string | null,
-readonly isResponseBodyCut: boolean,
-readonly queriesRun: number,
-readonly modelsLoaded: number,
 readonly maskedMark: string,
 };
 export type RequestLogListItemData = {
+method: string,
+path: string,
+routeName: string | null,
+status: number,
+durationMs: number,
 readonly id: string,
 readonly createdAt: string,
-readonly method: string,
-readonly path: string,
-readonly routeName: string | null,
-readonly status: number,
-readonly durationMs: number,
 readonly actorType: string | null,
 readonly actorId: string | null,
 };
@@ -87,14 +88,15 @@ readonly beforeId: string | null,
 };
 export type ServiceGroup = 'engine' | 'agents';
 export type ServiceListItemData = {
-readonly name: string,
+name: string,
+role: string | null,
+health: string,
+startedAt: string | null,
+restarts: number,
 readonly isRunning: boolean,
 readonly state: string,
 readonly detail: string | null,
-readonly role: string | null,
-readonly health: string,
-readonly startedAt: string | null,
-readonly restarts: number,
+readonly usage?: ContainerUsage | null,
 };
 export type ServiceLogData = {
 readonly text: string | null,
@@ -109,6 +111,7 @@ readonly group: ServiceGroup,
 readonly isAvailable: boolean,
 readonly observedAt: string | null,
 readonly items: ServiceListItemData[],
+readonly machine: MachineUsage | null,
 };
 export type SettingAvailability = 'available' | 'group_disabled' | 'group_invalid';
 export type SettingData = {

@@ -86,6 +86,11 @@ final class SearchResult extends Dto
             + strlen((string) $this->location?->id) + strlen((string) $this->location?->label);
     }
 
+    public function withoutExcerpt(): self
+    {
+        return clone ($this, ['excerpt' => '']);
+    }
+
     private static function cut(string $text, int $limit): string
     {
         $plain = (string) preg_replace('/[\p{C}\s]+/u', ' ', trim($text));

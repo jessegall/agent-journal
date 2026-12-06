@@ -21,11 +21,6 @@ final class ReadProgress extends Dto
         return new self(0, null);
     }
 
-    public function isIndeterminate(): bool
-    {
-        return $this->total === null;
-    }
-
     public function isPastItsTotal(): bool
     {
         return $this->total !== null && $this->completed > $this->total;

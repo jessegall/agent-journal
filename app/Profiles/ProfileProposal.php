@@ -133,7 +133,7 @@ final readonly class ProfileProposal
         $override = ProposedPolicyOverride::from($profile)->toPolicyOverride();
 
         $stopConditions = array_map(
-            fn (ProposedStopCondition $condition) => $condition->toStopCondition(),
+            fn (ProposedStopCondition $condition) => $condition->condition,
             $fields->stopConditions,
         );
 

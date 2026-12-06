@@ -18,7 +18,7 @@ use App\Settings\Exceptions\SettingDeclarationInvalid;
 use App\Settings\Setting\SettingCommandFactory;
 use App\Settings\Setting\SettingRegistry;
 use App\Support\Reflection\CatalogueReflectorFactory;
-use Tests\Fixtures\Domains\Books\BooksDomain;
+use Tests\Fixtures\Domains\Migration\MigrationDomain;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
 use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;
 use Tests\Support\Settings\ChangesReviewsSettings;
@@ -48,7 +48,7 @@ final class SettingsStoriesTest extends TestCase
         parent::setUp();
 
         $registry = DomainRegistry::from(
-            [ReviewsDomain::class, BooksDomain::class],
+            [ReviewsDomain::class, MigrationDomain::class],
         )->settingDeclarations(new CoreSettingCatalogue());
 
         $this->app->instance(SettingRegistry::class, $registry);

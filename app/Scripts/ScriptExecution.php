@@ -25,8 +25,6 @@ final readonly class ScriptExecution implements ScriptExecutionContract
     /**
      * The most characters of evidence a step keeps.
      */
-    private const int EVIDENCE_LIMIT = 2000;
-
     public function __construct(
         private ObjectReader $reader,
         private ScriptContext $context,
@@ -70,11 +68,6 @@ final readonly class ScriptExecution implements ScriptExecutionContract
     public function yieldToActor(string $guidance): StepOutcome
     {
         return StepOutcome::completed('returned', $guidance);
-    }
-
-    public function recordEvidence(string $text): StepOutcome
-    {
-        return StepOutcome::completed('passed', mb_substr($text, 0, self::EVIDENCE_LIMIT));
     }
 
     private function read(BooleanOperand $condition): ObjectRead

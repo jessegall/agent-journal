@@ -25,6 +25,7 @@ use App\Http\InstallationUpdateReader;
 use App\Http\Navigation\Contracts\NavigationBuilder;
 use App\Http\Navigation\Data\NavigationCountsData;
 use App\Http\Navigation\Data\NavigationData;
+use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\Resolvers\UserResolver;
 use App\Http\Projects\ProjectChoiceReader;
@@ -202,6 +203,34 @@ final class AppContextData extends Data
             'host' => $this->context->host(),
             'isHosted' => $this->context->isHosted(),
             'isDevelopment' => $this->context->isDevelopment(),
+            'projectConnection' => [
+                'heading' => 'Add project',
+                'question' => 'Where is your project?',
+                'connectingFolder' => 'Connecting the folder',
+                'repository' => [
+                    'title' => 'Connect a GitHub repository',
+                    'description' => 'Clone a repository into a new project',
+                    'icon' => Icon::Github,
+                    'heading' => 'Connect to GitHub',
+                ],
+                'folder' => [
+                    'title' => 'Choose a folder',
+                    'description' => 'Select a project from your files',
+                    'icon' => Icon::Project,
+                    'heading' => 'Choose a folder',
+                ],
+                'cli' => [
+                    'title' => 'Connect your local project',
+                    'description' => 'Connect a project on your machine',
+                    'icon' => Icon::Laptop,
+                    'heading' => 'Connect your local project',
+                ],
+                'instructions' => [
+                    'Connect a folder on your machine',
+                    'Agents use your local Claude Code or Codex',
+                    'The journal directs the agents while they work on your machine',
+                ],
+            ],
         ]);
     }
 

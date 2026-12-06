@@ -8,6 +8,7 @@ use App\Agents\Dtos\TaggedReply;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
+use App\Bus\Results\AfterCommit;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
 use App\Profiles\Jobs\StopIdleScriptEditor;
@@ -21,7 +22,6 @@ use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
-use Illuminate\Contracts\Bus\Dispatcher;
 
 #[Atomic]
 final readonly class ShareClosingWordsHandler implements CommandHandler
@@ -49,12 +49,11 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
         // ----------[ Dependencies ]----------
 
         private ServerClock $clock,
-        private Dispatcher $jobs,
 
     ) {}
 
     /**
-     * @return Generator<int, SendMessageCommand>
+     * @return Generator<int, SendMessageCommand|AfterCommit>
      */
     public function handle(ShareClosingWordsCommand $command): Generator
     {
@@ -78,7 +77,7 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
     /**
      * A tagged reply is sent once: a message the agent already replied to through the tool gets no second reply.
      *
-     * @return Generator<int, SendMessageCommand>
+     * @return Generator<int, SendMessageCommand|AfterCommit>
      */
     private function replyWith(TaggedReply $reply, Agent $agent): Generator
     {
@@ -94,7 +93,9 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
 
         yield new SendMessageCommand($reply->inboxId, $reply->body, $reply->messageNumber);
 
-        $binding->forAll($this->admitClosingWords(...));
+        if ($binding->isDefined()) {
+            yield $this->admitClosingWords($binding->get());
+        }
     }
 
     private function isBoundTo(ScriptEditorBinding $binding, Agent $agent): bool
@@ -102,9 +103,10 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
         return $binding->agent_id === $agent->id && $binding->removed_at === null;
     }
 
-    private function admitClosingWords(ScriptEditorBinding $binding): void
+    private function admitClosingWords(ScriptEditorBinding $binding): AfterCommit
     {
         $binding->admitMessage($this->clock->now());
-        $this->jobs->dispatch(new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at));
+
+        return AfterCommit::job(new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at));
     }
 }

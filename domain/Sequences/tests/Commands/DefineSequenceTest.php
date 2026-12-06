@@ -6,7 +6,6 @@ namespace Domain\Sequences\Tests\Commands;
 
 use Domain\Sequences\Commands\DefineSequence\DefineSequenceCommand;
 use Domain\Sequences\Data\SequenceStepData;
-use Domain\Sequences\Dtos\SequenceStep;
 use Domain\Sequences\Events\SequenceDefined;
 use Domain\Sequences\Models\Sequence;
 use Domain\Sequences\Tests\TestCase;
@@ -59,8 +58,8 @@ final class DefineSequenceTest extends TestCase
         $this->assertSame($projectA->id, Sequence::query()->findOrFail($sequenceId)->project_id);
     }
 
-    private static function step(string $id): SequenceStep
+    private static function step(string $id): SequenceStepData
     {
-        return new SequenceStep(id: $id, title: ucfirst($id), runsWhen: 'held', doneWhen: 'green');
+        return SequenceStepData::from(['id' => $id, 'title' => ucfirst($id), 'runsWhen' => 'held', 'doneWhen' => 'green']);
     }
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ItemAction from "@components/button/ItemAction.vue";
+import ItemAction from "@domain/chat/components/button/ItemAction.vue";
 import Icon from "@components/icon/Icon.vue";
 import HintText from "@components/Text/HintText.vue";
 import AddAccountWizard from "@domain/accounts/exports/AddAccountWizard";

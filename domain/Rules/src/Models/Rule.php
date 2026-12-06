@@ -155,16 +155,7 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, RootMod
      */
     public function details(int|null $replacedNumber): RuleDetail
     {
-        return new RuleDetail(
-            $this->id,
-            $this->number,
-            $this->text,
-            $this->status,
-            $this->reason,
-            $this->proposer_type,
-            $this->proposer_id,
-            $replacedNumber,
-        );
+        return new RuleDetail($this->asResource(), $replacedNumber);
     }
 
     // ----------[ Asserts ]----------

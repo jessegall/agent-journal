@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Projects\Project;
 
-use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Routines\RoutineWriter;
 use App\Projects\Data\GitObservationReceiptData;
@@ -12,7 +11,6 @@ use App\Projects\Dtos\ProjectMountConfiguration;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderReceiptMissing;
 use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Project\Routines\ProjectCommandService;
 use App\Resolvers\Projects\ProjectFolderResolver;
@@ -60,9 +58,9 @@ final readonly class ProjectService
      */
     public function mountsOf(AgentSession $session): array
     {
-        $records = array_values($this->project->forSession($session->id)->many()->resolve()->all());
+        $records = $this->project->forSession($session->id)->many()->resolve()->values();
 
-        return array_map(fn (SessionProject $record) => $this->mountsOfRecord($session, $record), $records);
+        return [...$records->map(fn (SessionProject $record) => $this->mountsOfRecord($session, $record))];
     }
 
     /**

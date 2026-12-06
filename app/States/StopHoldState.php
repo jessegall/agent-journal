@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Actors\ActorReference;
+use App\Actors\Enums\ActorAbility;
 use App\Agents\Models\Agent;
 use App\Messages\Events\MessageSent;
 use App\Resolvers\Inboxes\InboxMemberResolver;
@@ -58,7 +59,7 @@ final class StopHoldState extends AgentState implements FinishingState, SubjectS
      */
     public function onMessageSent(MessageSent $event): void
     {
-        if ($event->sender->isUser() && $this->isInInbox($event->inboxId)) {
+        if (ActorAbility::UsesInboxInBrowser->isHeldBy($event->sender) && $this->isInInbox($event->inboxId)) {
             $this->isReleased = true;
         }
     }

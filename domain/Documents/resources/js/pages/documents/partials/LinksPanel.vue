@@ -4,26 +4,26 @@ import { sendPageAction } from "@shared/pageActions";
 import { Link, useForm } from "@inertiajs/vue3";
 import type { RecordCard } from "@shared/CoreTypes";
 import Button from "@components/button/Button.vue";
-import { addLink, removeLink } from "@shared/linkRoutes";
+import type { RecordLinksSectionData } from "@generated/types/documents";
 import FormErrors from "@components/form/FormErrors.vue";
 
 /**
  * The records this one is linked to that you may see, each opening its own page, and the picker that links another
  * record by its reference, such as task 7 or plan 3.
  */
-const props = defineProps<{ source: string; links: RecordCard[] }>();
+const props = defineProps<RecordLinksSectionData>();
 
 const form = useForm({ source: props.source, target: "" });
 
 function add(): void {
-    form.post(addLink.url(), {
+    form.post(props.linkUrl, {
         preserveScroll: true,
         onSuccess: () => form.reset("target"),
     });
 }
 
 function remove(link: RecordCard): void {
-    sendPageAction(removeLink(), { source: props.source, target: link.label }, { only: [] });
+    sendPageAction({ url: props.unlinkUrl, method: "post" }, { source: props.source, target: link.label }, { only: [] });
 }
 </script>
 

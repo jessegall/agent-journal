@@ -307,9 +307,7 @@ final class WebServiceProvider extends ServiceProvider
     {
         $this->app->singleton(
             ClientDeclarationSet::class,
-            fn ($app) => ClientDeclarationSet::check(
-                $app->make(DomainRegistry::class)->clientOwners(...CorePageCatalogue::declarations()),
-            ),
+            fn ($app) => $app->make(DomainRegistry::class)->clientDeclarations(...CorePageCatalogue::declarations()),
         );
 
         $this->app->bind(DeclaredPagesContract::class, DeclaredPageCatalogue::class);

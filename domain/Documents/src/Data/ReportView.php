@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Documents\Data;
 
 use Carbon\CarbonImmutable;
-use Domain\Documents\Enums\AttentionStatus;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Domain\Documents\Data\Concerns\IncludesPublication;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -16,17 +16,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ReportView extends Data
 {
+    use IncludesPublication;
+
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
-        public readonly string $number,
-        public readonly string $title,
-        public readonly string $abstract,
-        public readonly string $body,
-        public readonly string $creatorType,
-        #[Ulid]
-        public readonly string $creatorId,
-        public readonly AttentionStatus $attention,
+        #[Hidden]
+        public readonly Publication $publication,
         public readonly CarbonImmutable $filedAt,
     ) {}
 }

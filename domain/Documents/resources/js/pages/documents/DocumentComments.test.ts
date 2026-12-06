@@ -4,7 +4,7 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import type { DocumentCommentsSectionData } from "@generated/types/documents";
 import DocumentComments from "./DocumentComments.vue";
-import { draftFor } from "@shared/lineComments";
+import { draftFor } from "@domain/documents/components/display/lineComments";
 
 function part(overrides: Partial<DocumentCommentsSectionData> = {}): DocumentCommentsSectionData {
     return {

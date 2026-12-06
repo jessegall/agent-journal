@@ -8,6 +8,7 @@ use App\Docker\Dtos\ContainerStart;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapOutputName;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 
 /**
  * How Docker hosts a container it creates: its init process, the extra host names it resolves and its mounts.
@@ -25,6 +26,10 @@ final class HostConfig extends Data
         public readonly array $extraHosts,
         #[MapOutputName('Mounts'), DataCollectionOf(MountConfig::class)]
         public readonly array $mounts,
+        #[MapOutputName('NanoCpus')]
+        public readonly int|Optional $nanoCpus,
+        #[MapOutputName('Memory')]
+        public readonly int|Optional $memoryBytes,
     ) {}
 
     /**
@@ -32,6 +37,13 @@ final class HostConfig extends Data
      */
     public static function fromStart(ContainerStart $start): self
     {
-        return self::from(['hasInit' => true, 'extraHosts' => $start->hostEntries(), 'mounts' => $start->mounts]);
+        $config = ['hasInit' => true, 'extraHosts' => $start->hostEntries(), 'mounts' => $start->mounts];
+
+        if ($start->limit !== null) {
+            $config['nanoCpus'] = $start->limit->nanoCpus;
+            $config['memoryBytes'] = $start->limit->memoryBytes;
+        }
+
+        return self::from($config);
     }
 }

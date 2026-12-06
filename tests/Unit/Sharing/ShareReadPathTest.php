@@ -13,7 +13,7 @@ use App\Sharing\Support\Share\ShareReadPath;
 use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Support\Data\RecordIdentity;
 use Tests\Commands\Sharing\SharingTestCase;
-use Tests\Fixtures\Domains\Pamphlets\PamphletsDomain;
+use Tests\Fixtures\Domains\ShareRegistration\ShareRegistrationDomain;
 use Tests\Support\Sharing\RegistersShareDomains;
 use Tests\Support\TestActorFactory;
 use Tests\Support\TestId;
@@ -34,23 +34,23 @@ final class ShareReadPathTest extends SharingTestCase
     {
         parent::setUp();
 
-        $this->registerShareDomain(PamphletsDomain::class);
+        $this->registerShareDomain(ShareRegistrationDomain::class);
         $this->records = $this->app->make(ShareRecordRegistry::class);
         $this->records->checkRelations();
-        $this->root = TestActorFactory::record('pamphlets.pamphlet', 1);
+        $this->root = TestActorFactory::record('share-registration.record', 1);
     }
 
     public function test_a_declared_step_leads_to_its_record(): void
     {
-        $path = ShareReadPath::parse('notes/pamphlets.note/'.TestId::of(2), $this->root, $this->records);
+        $path = ShareReadPath::parse('notes/share-registration.note/'.TestId::of(2), $this->root, $this->records);
 
-        $this->assertEquals(TestActorFactory::record('pamphlets.note', 2), $path->target($this->root));
+        $this->assertEquals(TestActorFactory::record('share-registration.note', 2), $path->target($this->root));
         $this->assertEquals($this->root, ShareReadPath::parse('', $this->root, $this->records)->target($this->root));
     }
 
     public function test_five_steps_a_circle_an_undeclared_relation_and_a_number_are_refused(): void
     {
-        $five = implode('/', array_map(fn (int $number) => 'notes/pamphlets.note/'.TestId::of($number), range(2, 6)));
+        $five = implode('/', array_map(fn (int $number) => 'notes/share-registration.note/'.TestId::of($number), range(2, 6)));
 
         $this->assertThrows(
             fn () => ShareReadPath::parse($five, $this->root, $this->records),
@@ -59,24 +59,24 @@ final class ShareReadPathTest extends SharingTestCase
         );
 
         $this->assertThrows(
-            fn () => ShareReadPath::parse('notes/pamphlets.pamphlet/'.TestId::of(1), $this->root, $this->records),
+            fn () => ShareReadPath::parse('notes/share-registration.record/'.TestId::of(1), $this->root, $this->records),
             ShareReadRefused::class,
             'circle',
         );
 
         $this->assertThrows(
-            fn () => ShareReadPath::parse('records/pamphlets.note/'.TestId::of(2), $this->root, $this->records),
+            fn () => ShareReadPath::parse('records/share-registration.note/'.TestId::of(2), $this->root, $this->records),
             UnknownShareRelation::class,
         );
 
         $this->assertThrows(
-            fn () => ShareReadPath::parse('notes/pamphlets.note/12', $this->root, $this->records),
+            fn () => ShareReadPath::parse('notes/share-registration.note/12', $this->root, $this->records),
             ShareReadRefused::class,
             ShareReadRefused::malformedPath()->getMessage(),
         );
 
         $this->assertThrows(
-            fn () => ShareReadPath::parse('notes/pamphlets.note', $this->root, $this->records),
+            fn () => ShareReadPath::parse('notes/share-registration.note', $this->root, $this->records),
             ShareReadRefused::class,
             ShareReadRefused::malformedPath()->getMessage(),
         );

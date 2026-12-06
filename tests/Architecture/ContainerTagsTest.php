@@ -32,8 +32,8 @@ final class ContainerTagsTest extends TestCase
         $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
 
         $this->assertSame([
-            'tests/Fixtures/ContainerTags/Domain/BookcaseServiceProvider.php:16',
-            'tests/Fixtures/ContainerTags/Domain/BookcaseServiceProvider.php:17',
+            'tests/Fixtures/ContainerTags/Domain/TaggedServiceProvider.php:16',
+            'tests/Fixtures/ContainerTags/Domain/TaggedServiceProvider.php:17',
         ], $locations);
     }
 

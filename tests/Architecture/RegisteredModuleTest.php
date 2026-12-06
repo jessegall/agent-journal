@@ -22,7 +22,7 @@ use Tests\Architecture\Support\TableType;
 use Tests\Architecture\Support\TableUse;
 use Tests\Architecture\Support\Violation;
 use Tests\Architecture\Support\ViolationType;
-use Tests\Fixtures\Modules\Cards\CardsDomain;
+use Tests\Fixtures\Modules\DispatchFixture\DispatchFixtureDomain;
 use Tests\Fixtures\Modules\Notes\Api\NoteValue;
 use Tests\Fixtures\Modules\Notes\Contracts\NoteResolver;
 use Tests\Fixtures\Modules\Notes\NoteRecordReader;
@@ -69,7 +69,7 @@ final class RegisteredModuleTest extends TestCase
 
     public function test_the_module_and_the_domains_are_judged_in_both_directions(): void
     {
-        $plansFile = base_path('domain/Plans/src/UsesNotes.php');
+        $plansFile = base_path('domain/Plans/src/UsesNoteList.php');
         $notesFile = $this->registry()->get('Notes')->folder.'/UsesTasks.php';
 
         $names = $this->boundaryChecker()->violations([
@@ -93,7 +93,7 @@ final class RegisteredModuleTest extends TestCase
     {
         $domainClasses = DomainRegistry::installedClasses(base_path());
 
-        return DomainRegistry::from([...$domainClasses, CardsDomain::class, NotesDomain::class]);
+        return DomainRegistry::from([...$domainClasses, DispatchFixtureDomain::class, NotesDomain::class]);
     }
 
     private function roots(): ProjectRootList

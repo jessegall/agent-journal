@@ -4,13 +4,13 @@ import ListSkeleton from "@components/list/ListSkeleton.vue";
 import SkeletonBar from "@components/feedback/SkeletonBar.vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import ChoiceList from "./ChoiceList.vue";
-import type { ScriptTemplateChoice, ScriptTemplateChoices } from "@generated/types/core";
+import type { ScriptTemplateChoice, ScriptTemplateChoiceList } from "@generated/types/core";
 import type { TemplateInsertion } from "@generated/types/core";
 import { Link, router } from "@inertiajs/vue3";
 import { computed, onMounted, ref } from "vue";
 
 const props = defineProps<{
-    choices?: ScriptTemplateChoices;
+    choices?: ScriptTemplateChoiceList;
     texts: Record<string, string>;
     busy: boolean;
     error: string;

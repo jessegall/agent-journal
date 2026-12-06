@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Installation;
+
+use App\Access\Models\User;
+use App\Installation\Data\FactoryResetAccount;
+use App\Support\Files\Contracts\FileService;
+use App\Support\Files\Enums\Permission;
+use Illuminate\Auth\SessionGuard;
+use Illuminate\Contracts\Auth\Guard;
+use Illuminate\Contracts\Encryption\Encrypter;
+use Illuminate\Contracts\Session\Session;
+use LogicException;
+use PhpOption\Option;
+
+/** Seals just the signed-in account and the browser's login before the updater wipes the volumes. */
+final readonly class FactoryResetAccountFile
+{
+    public function __construct(
+        private FileService $files,
+        private Encrypter $encryption,
+        private Guard $auth,
+        private FactoryResetStorage $paths,
+    ) {}
+
+    public function request(User $user, Session $session): void
+    {
+        $guard = $this->auth;
+
+        if (! $guard instanceof SessionGuard) {
+            throw new LogicException('A factory reset requires a browser session guard.');
+        }
+
+        $account = FactoryResetAccount::from([
+            'userId' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'passwordHash' => $user->getAuthPassword(),
+            'verifiedAt' => $user->email_verified_at,
+            'sessionId' => $session->getId(),
+            'sessionKey' => $guard->getName(),
+            'csrfToken' => $session->token(),
+        ]);
+        $path = $this->paths->request;
+        $sealed = $this->encryption->encrypt($account->toArray());
+        $this->files->write($path, $sealed, Permission::OwnerOnly);
+    }
+
+    /** @return Option<FactoryResetAccount> */
+    public function awaitingRestoration(): Option
+    {
+        return $this->files->readWhenPresent($this->paths->restoration)
+            ->map(fn (string $sealed) => FactoryResetAccount::from($this->encryption->decrypt($sealed)));
+    }
+
+    public function finishRestoration(): void
+    {
+        $this->files->delete($this->paths->restoration);
+    }
+}

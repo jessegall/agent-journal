@@ -2,7 +2,17 @@ import { RepositoryPageData } from '../connections';
 import { ListPageLayoutData } from '../core';
 export type CredentialServiceOperation = 'seal' | 'erase' | 'repositories' | 'verify-repository' | 'advertisement' | 'upload-pack';
 export type CredentialServiceRefusal = 'token_refused' | 'token_unanswered' | 'unreadable';
-export type CredentialSource = 'pasted-token' | 'cli-handover';
+export type CredentialSource = 'pasted-token' | 'device-login' | 'cli-handover';
+export type DeviceLoginCheck = {
+readonly isConnected: boolean,
+readonly waitSeconds: number,
+readonly error: string | null,
+};
+export type DeviceLoginCode = {
+readonly userCode: string,
+readonly verificationAddress: string,
+readonly waitSeconds: number,
+};
 export type GitBodyEncoding = '' | 'gzip';
 export type GitRead = 'info/refs' | 'git-upload-pack';
 export type GithubConnectionData = {
@@ -11,12 +21,12 @@ readonly source: string,
 };
 export type GithubHandoverResource = {
 readonly id: string,
-readonly actorType: string,
-readonly actorId: string,
 readonly status: GithubHandoverStatus,
 readonly expiresAt: string,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+actorType: string,
+actorId: string,
 };
 export type GithubHandoverStatus = 'waiting' | 'handed-over';
 export type GithubImportResource = {
@@ -35,8 +45,6 @@ readonly failureOutput: undefined | null,
 export type GithubImportStatus = 'waiting' | 'cloning' | 'cloned' | 'failed' | 'cancelled';
 export type IntegrationAccountResource = {
 readonly id: string,
-readonly actorType: string,
-readonly actorId: string,
 readonly provider: IntegrationProvider,
 readonly remoteId: string,
 readonly login: string,
@@ -44,6 +52,8 @@ readonly source: CredentialSource,
 readonly authorizationEpoch: number,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+actorType: string,
+actorId: string,
 };
 export type IntegrationProvider = 'github';
 export type IntegrationsPage = {

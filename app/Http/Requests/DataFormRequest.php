@@ -119,7 +119,7 @@ abstract class DataFormRequest extends FormRequest
      */
     private function requiredFirst(array $fieldRules): array
     {
-        $required = array_filter($fieldRules, fn (mixed $rule) => ! $this->isNotRequired($rule));
+        $required = collect($fieldRules)->reject(fn (mixed $rule) => $this->isNotRequired($rule))->all();
 
         return [
             ...array_values($required),

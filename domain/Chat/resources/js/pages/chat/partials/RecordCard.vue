@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { DockCardEnvelope } from "@shared/dockCards";
+import type { DockCardEnvelope } from "@generated/types/chat";
 import DockElement from "../../../components/dock/DockElement.vue";
 import { bodyElements, isFlush } from "../../../recordPanel";
 

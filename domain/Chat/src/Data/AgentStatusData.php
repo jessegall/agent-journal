@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Sessions\Enums\SessionActivityStatus;
-use App\Support\AgentStatus;
+use Domain\Chat\Support\AgentStatus;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

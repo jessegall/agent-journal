@@ -7,6 +7,7 @@ namespace App\Agents\Models;
 use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Events\AgentProjectKept;
 use App\Agents\Events\AgentProjectLeft;
+use App\Agents\Models\Concerns\HasProjectChoice;
 use App\Agents\Resources\AgentProjectResource;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Enums\WorkspaceMode;
@@ -29,6 +30,7 @@ use Illuminate\Database\Eloquent\Builder;
  */
 final class AgentProject extends JournalModel
 {
+    use HasProjectChoice;
     use Linkable;
 
     public const ?string UPDATED_AT = null;

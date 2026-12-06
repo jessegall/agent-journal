@@ -11,7 +11,7 @@ use App\Settings\Declarations\ToggleGroup;
 use App\Settings\Exceptions\SettingDeclarationInvalid;
 use App\Settings\Exceptions\SettingHandleUnknown;
 use App\Settings\Setting\SettingRegistry;
-use Tests\Fixtures\Domains\Library\LibrarySetting;
+use Tests\Fixtures\Domains\SettingDeclaration\GreetingDefinition;
 use Tests\Fixtures\Settings\SettingsList;
 use Tests\TestCase;
 
@@ -24,27 +24,27 @@ final class SettingRegistryTest extends TestCase
     public function test_each_registered_setting_resolves_to_its_owner_and_key(): void
     {
         $core = new CoreSettingCatalogue();
-        $library = new LibrarySetting();
-        $registry = SettingRegistry::from(['Core' => $core, 'Library' => $library]);
+        $declaration = new GreetingDefinition();
+        $registry = SettingRegistry::from(['Core' => $core, 'SettingDeclaration' => $declaration]);
 
         $this->assertSame(
             ['Core', 'display_name'],
             [$registry->ownerOf($core->displayName)->owner, $registry->ownerOf($core->displayName)->key],
         );
         $this->assertSame(
-            ['Library', 'greeting'],
-            [$registry->ownerOf($library->greeting)->owner, $registry->ownerOf($library->greeting)->key],
+            ['SettingDeclaration', 'greeting'],
+            [$registry->ownerOf($declaration->greeting)->owner, $registry->ownerOf($declaration->greeting)->key],
         );
-        $this->assertSame('service', $registry->ownerOf($library->service)->key);
-        $this->assertSame($library, $registry->definition('Library'));
+        $this->assertSame('service', $registry->ownerOf($declaration->service)->key);
+        $this->assertSame($declaration, $registry->definition('SettingDeclaration'));
     }
 
     public function test_a_group_key_used_by_a_plain_and_a_toggle_group_is_refused(): void
     {
         $this->expectException(SettingDeclarationInvalid::class);
-        $this->expectExceptionMessage(SettingDeclarationInvalid::groupTwice('Library', 'service')->getMessage());
+        $this->expectExceptionMessage(SettingDeclarationInvalid::groupTwice('SettingDeclaration', 'service')->getMessage());
 
-        SettingRegistry::from(['Core' => new CoreSettingCatalogue(), 'Library' => new SettingsList([
+        SettingRegistry::from(['Core' => new CoreSettingCatalogue(), 'SettingDeclaration' => new SettingsList([
             SettingGroup::make('service', 'Desk', []),
             ToggleGroup::make('service', 'Desk', true, []),
         ])]);
@@ -55,9 +55,9 @@ final class SettingRegistryTest extends TestCase
         $greeting = StringSetting::make('greeting', 'Greeting', 'Hi');
 
         $this->expectException(SettingDeclarationInvalid::class);
-        $this->expectExceptionMessage(SettingDeclarationInvalid::settingTwice('Library', 'greeting')->getMessage());
+        $this->expectExceptionMessage(SettingDeclarationInvalid::settingTwice('SettingDeclaration', 'greeting')->getMessage());
 
-        SettingRegistry::from(['Core' => new CoreSettingCatalogue(), 'Library' => new SettingsList([
+        SettingRegistry::from(['Core' => new CoreSettingCatalogue(), 'SettingDeclaration' => new SettingsList([
             SettingGroup::make('service', 'Desk', [$greeting]),
             ToggleGroup::make('door', 'Door', true, [$greeting]),
         ])]);
@@ -78,23 +78,23 @@ final class SettingRegistryTest extends TestCase
         $this->expectException(SettingDeclarationInvalid::class);
         $this->expectExceptionMessage('core');
 
-        SettingRegistry::from(['Core' => new CoreSettingCatalogue(), 'core' => new LibrarySetting()]);
+        SettingRegistry::from(['Core' => new CoreSettingCatalogue(), 'core' => new GreetingDefinition()]);
     }
 
     public function test_core_must_come_first(): void
     {
         $this->expectException(SettingDeclarationInvalid::class);
 
-        SettingRegistry::from(['Library' => new LibrarySetting(), 'Core' => new CoreSettingCatalogue()]);
+        SettingRegistry::from(['SettingDeclaration' => new GreetingDefinition(), 'Core' => new CoreSettingCatalogue()]);
     }
 
     public function test_two_owners_differing_only_in_case_are_refused(): void
     {
         $this->expectException(SettingDeclarationInvalid::class);
-        $this->expectExceptionMessage('library');
+        $this->expectExceptionMessage('settingdeclaration');
 
         SettingRegistry::from(
-            ['Core' => new CoreSettingCatalogue(), 'Library' => new LibrarySetting(), 'library' => new SettingsList([])],
+            ['Core' => new CoreSettingCatalogue(), 'SettingDeclaration' => new GreetingDefinition(), 'settingdeclaration' => new SettingsList([])],
         );
     }
 
@@ -104,16 +104,16 @@ final class SettingRegistryTest extends TestCase
         $this->expectExceptionMessage('Shelves');
 
         SettingRegistry::from(
-            ['Core' => new CoreSettingCatalogue(), 'Library' => new LibrarySetting(), 'Shelves' => new LibrarySetting()],
+            ['Core' => new CoreSettingCatalogue(), 'SettingDeclaration' => new GreetingDefinition(), 'Shelves' => new GreetingDefinition()],
         );
     }
 
     public function test_a_key_in_two_groups_is_refused_with_owner_and_key(): void
     {
         $this->expectException(SettingDeclarationInvalid::class);
-        $this->expectExceptionMessage(SettingDeclarationInvalid::settingTwice('Library', 'greeting')->getMessage());
+        $this->expectExceptionMessage(SettingDeclarationInvalid::settingTwice('SettingDeclaration', 'greeting')->getMessage());
 
-        SettingRegistry::from(['Core' => new CoreSettingCatalogue(), 'Library' => new SettingsList([
+        SettingRegistry::from(['Core' => new CoreSettingCatalogue(), 'SettingDeclaration' => new SettingsList([
             SettingGroup::make('service', 'Desk', [StringSetting::make('greeting', 'Greeting', 'Hi')]),
             SettingGroup::make('door', 'Door', [StringSetting::make('greeting', 'Greeting', 'Hi')]),
         ])]);
@@ -124,7 +124,7 @@ final class SettingRegistryTest extends TestCase
         $this->expectException(SettingDeclarationInvalid::class);
         $this->expectExceptionMessage('service');
 
-        SettingRegistry::from(['Core' => new CoreSettingCatalogue(), 'Library' => new SettingsList([
+        SettingRegistry::from(['Core' => new CoreSettingCatalogue(), 'SettingDeclaration' => new SettingsList([
             SettingGroup::make('service', 'Desk', []),
             SettingGroup::make('service', 'Desk', []),
         ])]);
@@ -139,13 +139,13 @@ final class SettingRegistryTest extends TestCase
 
         $this->expectException(SettingDeclarationInvalid::class);
         $this->expectExceptionMessage(
-            SettingDeclarationInvalid::tooManySettings('Library', SettingRegistry::SETTINGS_PER_OWNER)->getMessage(),
+            SettingDeclarationInvalid::tooManySettings('SettingDeclaration', SettingRegistry::SETTINGS_PER_OWNER)->getMessage(),
         );
 
         SettingRegistry::from(
             [
                 'Core' => new CoreSettingCatalogue(),
-                'Library' => new SettingsList([SettingGroup::make('many', 'Many', $settings)]),
+                'SettingDeclaration' => new SettingsList([SettingGroup::make('many', 'Many', $settings)]),
             ],
         );
     }

@@ -8,31 +8,37 @@ use App\Agents\AgentContainerHandoff;
 use App\Agents\Jobs\WatchTurn;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
+use App\Bus\Results\AfterCommit;
 use App\Bus\Routines\RoutineCommandScope;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
-use Illuminate\Contracts\Bus\Dispatcher;
+use Generator;
 
 final readonly class ConfirmTurnStartHandler implements CommandHandler
 {
     public function __construct(
-        private Dispatcher $jobs,
         private AgentContainerHandoff $handoff,
         private RoutineCommandScope $routine,
     ) {}
 
-    public function handle(ConfirmTurnStartCommand $command): bool
+    /** @return Generator<int, AfterCommit, mixed, bool> */
+    public function handle(ConfirmTurnStartCommand $command): Generator
     {
-        $accepted = $this->handoff->run(
+        $confirmed = $this->handoff->run(
             $command->turnId,
             fn (SessionTurn $turn, AgentSession $session) => $this->confirm($turn, $session, $command->containerId),
         );
-        $this->routine->recordDecision($command, $accepted);
+        $isAccepted = $confirmed !== false;
+        $this->routine->recordDecision($command, $isAccepted);
 
-        return $accepted;
+        if ($confirmed instanceof WatchTurn) {
+            yield AfterCommit::job($confirmed);
+        }
+
+        return $isAccepted;
     }
 
-    private function confirm(SessionTurn $turn, AgentSession $session, string $containerId): bool
+    private function confirm(SessionTurn $turn, AgentSession $session, string $containerId): bool|WatchTurn
     {
         if ($turn->container_id !== $containerId) {
             return false;
@@ -48,8 +54,7 @@ final readonly class ConfirmTurnStartHandler implements CommandHandler
 
         $turn->run($containerId);
         $session->runIn($containerId);
-        $this->jobs->dispatch(new WatchTurn($turn->id));
 
-        return true;
+        return new WatchTurn($turn->id);
     }
 }

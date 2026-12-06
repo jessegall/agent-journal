@@ -7,7 +7,6 @@ namespace Domain\Tasks\Tests\Commands;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandInputInvalid;
-use App\States\Contracts\Work\AgentFocusStore;
 use App\Support\ActiveEventUnitRegistry;
 use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\CancelTask\CancelTaskCommand;
@@ -77,7 +76,7 @@ final class FinishTaskTest extends TestCase
             [$this->task->refresh()->status, $this->task->result_note],
         );
 
-        $this->assertTrue($this->app->make(AgentFocusStore::class)->focusOf($this->journal->actorCalled('First'))->isEmpty());
+        $this->assertTrue($this->tasks()->focusOf('First')->isEmpty());
     }
 
     public function test_a_finish_read_at_an_older_revision_is_refused_and_the_task_still_runs(): void

@@ -8,6 +8,7 @@ use Domain\Documents\Data\CloseCard;
 use Domain\Documents\Data\DockSuggestion;
 use Domain\Documents\Data\DocumentView;
 use Domain\Documents\Data\DraftView;
+use Domain\Documents\Data\Publication;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Data\ReportView;
 use Domain\Documents\Data\RevisionCard;
@@ -33,18 +34,17 @@ final readonly class RecordViewFactory
     {
         $documentResource = $document->asResource();
 
-        $revision = $document->currentRevisionOrFail();
+        $revision = DocumentRevisionReader::current($document);
 
         return new DocumentView(
-            $documentResource->id,
-            (string) $documentResource->number,
-            $revision->title,
-            $revision->abstract,
-            $revision->body,
+            new Publication(
+                $documentResource->id,
+                (string) $documentResource->number,
+                $revision->asResource()->publicationText,
+                $documentResource->creator,
+                $documentResource->attention,
+            ),
             (string) $revision->number,
-            $documentResource->creatorType,
-            $documentResource->creatorId,
-            $documentResource->attention,
             $documentResource->createdAt,
         );
     }
@@ -60,13 +60,11 @@ final readonly class RecordViewFactory
         return RevisionView::from([
             'documentNumber' => (string) $documentResource->number,
             'number' => (string) $revisionResource->number,
-            'title' => $revisionResource->title,
-            'abstract' => $revisionResource->abstract,
-            'body' => $revisionResource->body,
+            'publicationText' => $revisionResource->publicationText,
             'authorType' => $revisionResource->authorType,
             'authorId' => $revisionResource->authorId,
             'closedAt' => $revisionResource->closedAt,
-            'isHistorical' => $document->currentRevisionOrFail()->number !== $revisionResource->number,
+            'isHistorical' => DocumentRevisionReader::current($document)->number !== $revisionResource->number,
         ]);
     }
 
@@ -113,7 +111,7 @@ final readonly class RecordViewFactory
     {
         $documentResource = $document->asResource();
 
-        $revision = $document->currentRevisionOrFail();
+        $revision = DocumentRevisionReader::current($document);
 
         return PublicationCard::from([
             'id' => $documentResource->id,
@@ -155,9 +153,7 @@ final readonly class RecordViewFactory
             'token' => $draft->token,
             'version' => $draftResource->version,
             'baseRevisionNumber' => (string) $draftResource->baseRevisionNumber,
-            'title' => $draftResource->title,
-            'abstract' => $draftResource->abstract,
-            'body' => $draftResource->body,
+            'publicationText' => $draftResource->publicationText,
             'savedAt' => $draftResource->updatedAt,
         ]);
     }
@@ -185,7 +181,7 @@ final readonly class RecordViewFactory
     {
         $documentResource = $document->asResource();
 
-        $revision = $document->currentRevisionOrFail();
+        $revision = DocumentRevisionReader::current($document);
 
         return new DockSuggestion(
             'doc',
@@ -220,14 +216,13 @@ final readonly class RecordViewFactory
         $reportResource = $report->asResource();
 
         return new ReportView(
-            $reportResource->id,
-            (string) $reportResource->number,
-            $reportResource->title,
-            $reportResource->abstract,
-            $reportResource->body,
-            $reportResource->creatorType,
-            $reportResource->creatorId,
-            $reportResource->attention,
+            new Publication(
+                $reportResource->id,
+                (string) $reportResource->number,
+                $reportResource->publicationText,
+                $reportResource->creator,
+                $reportResource->attention,
+            ),
             $reportResource->filedAt,
         );
     }

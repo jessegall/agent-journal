@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ItemAction from "@components/button/ItemAction.vue";
+import ItemAction from "@domain/chat/components/button/ItemAction.vue";
 import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 
 /**

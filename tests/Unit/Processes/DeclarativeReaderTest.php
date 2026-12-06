@@ -51,7 +51,7 @@ final class DeclarativeReaderTest extends TestCase
         $steps = implode('', array_map(fn (int $step) => "step {$step}\n", range(1, 7)));
         $result = $this->assess(SegmentEnd::exited(0), $this->stdout(0, $steps."Tests: 7, Failures: 0\n"));
 
-        $this->assertTrue($result->progress->isIndeterminate());
+        $this->assertNull($result->progress->total);
         $this->assertSame(7, $result->progress->completed);
     }
 

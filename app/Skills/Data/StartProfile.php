@@ -14,7 +14,7 @@ use Spatie\LaravelData\Data;
  */
 final class StartProfile extends Data
 {
-    private function __construct(
+    public function __construct(
         public readonly ProfileSnapshot|null $snapshot,
         public readonly SkillAvailability $availability,
     ) {}
@@ -22,11 +22,6 @@ final class StartProfile extends Data
     public static function of(ProfileSnapshot $snapshot, SkillAvailability $availability): self
     {
         return new self($snapshot, $availability);
-    }
-
-    public static function profileFree(SkillAvailability $availability): self
-    {
-        return new self(null, $availability);
     }
 
     public function isProfileFree(): bool

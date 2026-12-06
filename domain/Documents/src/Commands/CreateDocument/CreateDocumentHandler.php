@@ -14,6 +14,7 @@ use Domain\Documents\Data\CreatedRecord;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentRevision;
+use Domain\Documents\Support\DocumentRevisionReader;
 use Domain\Documents\Support\MarkdownCheck;
 use Domain\Documents\Support\UploadStore;
 use Generator;
@@ -77,7 +78,7 @@ final readonly class CreateDocumentHandler extends DocumentCommandHandler
     private function recordProvenance(Document $document): void
     {
         $this->provenance->record($document);
-        $revision = $document->currentRevisionOrFail();
+        $revision = DocumentRevisionReader::current($document);
         $this->provenance->record($revision);
     }
 }

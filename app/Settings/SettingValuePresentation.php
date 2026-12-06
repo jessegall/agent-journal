@@ -28,7 +28,7 @@ final class SettingValuePresentation
      */
     public static function isEditable(SettingData $setting): bool
     {
-        return in_array($setting->type, [SettingType::String, SettingType::Boolean, SettingType::Integer], true)
+        return in_array($setting->type, [SettingType::String, SettingType::Boolean, SettingType::Integer, SettingType::Decimal], true)
             || $setting->default instanceof StringChoiceValueData
             || $setting->default instanceof IntegerChoiceValueData;
     }

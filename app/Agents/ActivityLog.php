@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Actors\ActorReference;
+use App\Actors\Enums\ActorAbility;
 use App\Agents\Activity\Contracts\ActivityLog as ActivityLogContract;
 use App\Agents\Enums\ActivityType;
 use App\Agents\Events\ActivityRecorded;
@@ -42,7 +43,7 @@ final readonly class ActivityLog implements ActivityLogContract
      */
     private function ownerOf(ActorReference $actor): ProjectOwner
     {
-        if (! $actor->isAgent()) {
+        if (! ActorAbility::WorksInSessions->isHeldBy($actor)) {
             return ProjectOwner::global();
         }
 

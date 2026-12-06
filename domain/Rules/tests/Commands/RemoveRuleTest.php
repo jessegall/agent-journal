@@ -70,7 +70,7 @@ final class RemoveRuleTest extends TestCase
 
     public function test_a_rule_that_is_not_there_is_refused_by_name(): void
     {
-        $missingId = (string) Str::ulid();
+        $missingId = strtolower((string) Str::ulid());
 
         $this->assertThrows(
             fn () => $this->journal->run(new RemoveRuleCommand($missingId)),

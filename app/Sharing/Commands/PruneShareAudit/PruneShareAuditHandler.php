@@ -13,6 +13,7 @@ use App\Sharing\Models\ShareAudit;
 use App\Sharing\Support\AuditPruning;
 use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 
 /**
  * Locks the shares of the rows past retention by id, adds each share's removed reads, denials and life steps to its
@@ -38,16 +39,16 @@ final readonly class PruneShareAuditHandler extends SharingCommandHandler
     public function handle(PruneShareAuditCommand $command): AuditPruning
     {
         $now = CarbonImmutable::now();
-        $due = array_values($this->audit->pastRetention($now, self::MOST_PER_RUN + 1)->many()->resolve()->all());
-        $batch = array_slice($due, 0, self::MOST_PER_RUN);
+        $due = $this->audit->pastRetention($now, self::MOST_PER_RUN + 1)->many()->resolve()->values();
+        $batch = $due->take(self::MOST_PER_RUN);
 
-        if ($batch === []) {
+        if ($batch->isEmpty()) {
             return new AuditPruning(0, false);
         }
 
         $this->recordPrunedCounts($batch, $now);
 
-        $this->removeAll(array_map(fn (ShareAudit $audit) => $audit->id, $batch));
+        $this->removeAll([...$batch->map(fn (ShareAudit $audit) => $audit->id)]);
         ShareAudit::create(null, ShareAuditType::AuditPruned, ActorReference::system(), (string) count($batch));
 
         return new AuditPruning(count($batch), count($due) > self::MOST_PER_RUN);
@@ -63,8 +64,8 @@ final readonly class PruneShareAuditHandler extends SharingCommandHandler
         ShareAudit::query()->whereKey($ids)->delete();
     }
 
-    /** @param list<ShareAudit> $batch */
-    private function recordPrunedCounts(array $batch, CarbonImmutable $now): void
+    /** @param Collection<int, ShareAudit> $batch */
+    private function recordPrunedCounts(Collection $batch, CarbonImmutable $now): void
     {
         $recordsOfShare = [];
 

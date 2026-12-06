@@ -80,8 +80,8 @@ final class TaskSearchAccessTest extends TestCase
 
         $constraints = $access->constraints($agent);
 
-        $this->assertTrue($constraints->admitsRecord(self::TASK_A));
-        $this->assertFalse($constraints->admitsRecord(self::TASK_B));
+        $this->assertTrue($constraints->recordIds->admits(self::TASK_A));
+        $this->assertFalse($constraints->recordIds->admits(self::TASK_B));
         $this->assertTrue($access->admitsOpen($agent, self::TASK_A));
         $this->assertFalse($access->admitsOpen($agent, self::TASK_B));
     }
@@ -94,8 +94,8 @@ final class TaskSearchAccessTest extends TestCase
         $constraints = $access->constraints($user);
 
         $this->assertTrue($access->canUserSearch($user->actor));
-        $this->assertTrue($constraints->admitsRecord(self::TASK_A));
-        $this->assertTrue($constraints->admitsRecord(self::TASK_B));
+        $this->assertTrue($constraints->recordIds->admits(self::TASK_A));
+        $this->assertTrue($constraints->recordIds->admits(self::TASK_B));
         $this->assertTrue($access->admitsOpen($user, self::TASK_B));
     }
 

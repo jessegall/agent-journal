@@ -11,10 +11,12 @@ use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use App\Support\MarkdownText;
 use Carbon\CarbonImmutable;
+use Domain\Documents\Data\DraftBase;
 use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Data\DraftView;
 use Domain\Documents\Events\DocumentDraftSaved;
 use Domain\Documents\Events\DocumentOpened;
+use Domain\Documents\Models\Concerns\HasPublicationText;
 use Domain\Documents\Resources\DocumentDraftResource;
 use Domain\Documents\Support\DraftText;
 use Domain\Documents\Support\RecordViewFactory;
@@ -45,6 +47,7 @@ use Illuminate\Support\Str;
  */
 final class DocumentDraft extends JournalModel
 {
+    use HasPublicationText;
     use Linkable;
 
     protected $attributes = ['version' => 1];
@@ -149,6 +152,15 @@ final class DocumentDraft extends JournalModel
     protected function holderLabel(): Attribute
     {
         return Accessor::get(fn () => "{$this->author_type} {$this->author_id}");
+    }
+
+    /** @return Attribute<DraftBase, never> */
+    protected function draftBase(): Attribute
+    {
+        return Accessor::get(fn () => new DraftBase(
+            $this->document_id,
+            $this->base_revision_number,
+        ));
     }
 
     // ----------[ Relations ]----------

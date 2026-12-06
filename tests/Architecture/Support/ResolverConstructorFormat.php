@@ -6,6 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Resolve;
@@ -298,6 +299,10 @@ final class ResolverConstructorFormat
             $classes[] = Optional::class;
         }
 
+        if (str_contains($code, 'Load(')) {
+            $classes[] = Load::class;
+        }
+
         return $classes;
     }
 
@@ -500,8 +505,8 @@ final class ResolverConstructorFormat
     {
         $kept = array_values(array_filter(self::attributesOf($parameter), self::isKeptAsWritten(...)));
         usort($kept, fn (Attribute $left, Attribute $right) => self::rankOf($left) <=> self::rankOf($right));
-        $short = array_values(array_filter($kept, fn (Attribute $attribute) => self::rankOf($attribute) < 3));
-        $long = array_values(array_filter($kept, fn (Attribute $attribute) => self::rankOf($attribute) === 3));
+        $short = array_values(array_filter($kept, fn (Attribute $attribute) => self::rankOf($attribute) < 4));
+        $long = array_values(array_filter($kept, fn (Attribute $attribute) => self::rankOf($attribute) === 4));
         $shortTexts = [...self::delegateTexts($code, $parameter), ...self::textsOf($code, $short)];
         $texts = [...$shortTexts, ...self::textsOf($code, $long)];
 
@@ -553,7 +558,7 @@ final class ResolverConstructorFormat
     {
         $written = array_values(array_filter(self::attributesOf($parameter), fn (Attribute $attribute) => ! self::isKeptAsWritten($attribute)));
         $delegate = self::delegateOf($parameter);
-        $bind = self::bindTextsOf($parameter);
+        $bind = self::bindTextsOf($code, $parameter);
 
         if ($written === [] || $delegate === '' || $bind->isEmpty()) {
             return self::textsOf($code, $written);
@@ -574,11 +579,11 @@ final class ResolverConstructorFormat
      *
      * @return Option<list<string>>
      */
-    private static function bindTextsOf(Param $parameter): Option
+    private static function bindTextsOf(string $code, Param $parameter): Option
     {
         foreach (self::attributesOf($parameter) as $attribute) {
             if ($attribute->name->toString() === Bind::class) {
-                return self::textsOfBind($attribute, self::nameOf($parameter).'Id');
+                return self::textsOfBind($code, $attribute, self::nameOf($parameter).'Id');
             }
         }
 
@@ -588,8 +593,12 @@ final class ResolverConstructorFormat
     /**
      * @return Option<list<string>>
      */
-    private static function textsOfBind(Attribute $bind, string $namedId): Option
+    private static function textsOfBind(string $code, Attribute $bind, string $namedId): Option
     {
+        if (count($bind->args) > 1 || isset($bind->args[0]->name)) {
+            return Option::fromValue([self::attributeText($code, $bind)]);
+        }
+
         $first = $bind->args[0]->value ?? null;
 
         if ($first === null) {
@@ -605,7 +614,9 @@ final class ResolverConstructorFormat
 
     private static function attributeText(string $code, Attribute $attribute): string
     {
-        return self::textOf($code, $attribute->getStartFilePos(), $attribute->getEndFilePos());
+        $text = self::textOf($code, $attribute->getStartFilePos(), $attribute->getEndFilePos());
+
+        return str_replace('\\'.Load::class.'(', 'Load(', $text);
     }
 
     private static function rankOf(Attribute $attribute): int
@@ -614,7 +625,8 @@ final class ResolverConstructorFormat
             Resolve::class, Optional::class => 0,
             Bind::class => 1,
             Lock::class => 2,
-            default => 3,
+            Load::class => 3,
+            default => 4,
         };
     }
 

@@ -4,7 +4,7 @@ import type { FormData } from "@/generated/types/core";
 import { useGuidedCreation } from "@components/creation/guidedCreation";
 import { useKeyedForm } from "@/framework/keyedPost";
 import { newRequestId } from "@shared/requestId";
-import { useProjectChoice } from "@/composables/useProjectChoice";
+import { useProjectChoice } from "@shared/useProjectChoice";
 import { useToasts } from "@/composables/useToasts";
 import Button from "@components/button/Button.vue";
 import Dialog from "@components/dialog/Dialog.vue";

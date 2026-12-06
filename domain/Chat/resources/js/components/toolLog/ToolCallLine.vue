@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import Chip from "@components/display/Chip.vue";
-import ItemAction from "@components/button/ItemAction.vue";
+import ItemAction from "@domain/chat/components/button/ItemAction.vue";
 import Icon from "@components/icon/Icon.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { milliseconds, timeOfDayToTheSecond } from "@shared/format";

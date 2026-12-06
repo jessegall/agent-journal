@@ -12,6 +12,7 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Dtos\TaskTransition;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Models\Concerns\HasTaskActivity;
 use Domain\Tasks\Models\Concerns\TaskSequence;
 use Domain\Tasks\Resources\TaskHistoryEntryResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -36,6 +37,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 #[Table('task_history')]
 final class TaskHistoryEntry extends JournalModel
 {
+    use HasTaskActivity;
     use Linkable;
     use OrdersById;
     use TaskSequence;
@@ -102,18 +104,12 @@ final class TaskHistoryEntry extends JournalModel
 
     private function taskTransition(): TaskTransition
     {
-        $createdAt = CarbonImmutable::parse($this->created_at);
-
         return new TaskTransition(
-            $this->id,
+            $this->taskActivity(),
             $this->run_number,
-            $this->actor_type,
-            $this->actor_id,
             $this->from_state,
             $this->to_state,
             $this->text,
-            $this->sequence,
-            $createdAt,
         );
     }
 

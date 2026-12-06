@@ -15,8 +15,13 @@ final readonly class AgentContainerHandoff
 {
     public function __construct(private SessionDriverLock $locks) {}
 
-    /** @param Closure(SessionTurn, AgentSession): bool $change */
-    public function run(string $turnId, Closure $change): bool
+    /**
+     * @template TResult
+     *
+     * @param  Closure(SessionTurn, AgentSession): TResult  $change
+     * @return TResult|false
+     */
+    public function run(string $turnId, Closure $change): mixed
     {
         $found = SessionTurnResolver::option($turnId)->resolve();
 

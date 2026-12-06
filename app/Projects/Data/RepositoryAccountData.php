@@ -24,6 +24,9 @@ final class RepositoryAccountData extends Data
         public readonly string|Optional $handoverAddress = new Optional(),
         public readonly string|Optional $importAddress = new Optional(),
         public readonly RepositoryImportData|Optional $latestImport = new Optional(),
+        public readonly string|Optional $signInAddress = new Optional(),
+        public readonly string|Optional $signInCheckAddress = new Optional(),
+        public readonly string|Optional $localCliAddress = new Optional(),
     ) {}
 
     /**
@@ -49,9 +52,23 @@ final class RepositoryAccountData extends Data
     /**
      * No account is connected yet: the page that connects one, where a pasted token goes, and what makes a handover.
      */
-    public static function connectable(string $href, string $tokenAddress, string $handoverAddress): self
-    {
-        return new self(false, connectHref: $href, tokenAddress: $tokenAddress, handoverAddress: $handoverAddress);
+    public static function connectable(
+        string $href,
+        string $tokenAddress,
+        string|Optional $handoverAddress,
+        string|Optional $signInAddress = new Optional(),
+        string|Optional $signInCheckAddress = new Optional(),
+        string|Optional $localCliAddress = new Optional(),
+    ): self {
+        return new self(
+            false,
+            connectHref: $href,
+            tokenAddress: $tokenAddress,
+            handoverAddress: $handoverAddress,
+            signInAddress: $signInAddress,
+            signInCheckAddress: $signInCheckAddress,
+            localCliAddress: $localCliAddress,
+        );
     }
 
     /**
@@ -66,6 +83,9 @@ final class RepositoryAccountData extends Data
             handoverAddress: $this->handoverAddress,
             importAddress: $this->importAddress,
             latestImport: $this->latestImport,
+            signInAddress: $this->signInAddress,
+            signInCheckAddress: $this->signInCheckAddress,
+            localCliAddress: $this->localCliAddress,
         );
     }
 }

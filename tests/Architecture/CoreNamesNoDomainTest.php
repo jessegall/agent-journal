@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\ToolFileScan;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Core never names a domain, read as text, anywhere in its code, config, routes, migrations, frontend or test support;
@@ -17,6 +18,7 @@ final class CoreNamesNoDomainTest extends TestCase
 
     private const string FIXTURE = 'tests/Fixtures/CoreDomainText';
 
+    #[TimeLimit(seconds: 10, reason: 'It scans PHP and frontend references across the whole application.')]
     public function test_core_names_no_domain(): void
     {
         $output = $this->checkOutput(base_path());
@@ -30,14 +32,14 @@ final class CoreNamesNoDomainTest extends TestCase
 
         $this->assertSame(
             [
-                'app/Support/BookcaseRepository.php:8',
                 'app/Support/ConversationItem.php:7',
                 'app/Support/ConversationItem.php:8',
                 'app/Support/ConversationItem.php:10',
                 'app/Support/ConversationItem.php:12',
-                'config/library.php:6',
-                'resources/js/pages/Bookcase.ts:2',
-                'tests/Support/BookcaseJournal.php:6',
+                'app/Support/DomainReference.php:8',
+                'config/external.php:6',
+                'resources/js/pages/DomainRecord.ts:2',
+                'tests/Support/DomainFixtureCall.php:6',
             ],
             array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found),
         );

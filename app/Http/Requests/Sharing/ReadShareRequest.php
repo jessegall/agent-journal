@@ -37,7 +37,7 @@ final class ReadShareRequest extends FormRequest
 
     public function sharePath(): string
     {
-        return (string) ($this->route('path') ?? '');
+        return (string) $this->route('path', '');
     }
 
     public function cursor(): string|null

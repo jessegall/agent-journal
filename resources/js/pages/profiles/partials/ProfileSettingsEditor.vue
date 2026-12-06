@@ -17,7 +17,7 @@ import type {
     ProfileDriverDefault,
     ProfileSettingsData,
     ProfileSettingsEditorData,
-    ProfileSkills,
+    ProfileSkillList,
 } from "@generated/types/core";
 import type { EditableCopy } from "@shared/editableCopy";
 import { fillText } from "@shared/fillText";
@@ -30,7 +30,7 @@ import ProfileSkillSettings from "./ProfileSkillSettings.vue";
 const props = defineProps<{
     profile: ProfilePageTargetData;
     editor: ProfileSettingsEditorData;
-    skills?: ProfileSkills;
+    skills?: ProfileSkillList;
     texts: Record<string, string>;
 }>();
 

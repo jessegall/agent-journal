@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Requests\Log\Data;
 
 use App\Http\Models\RequestLogEntry;
+use App\Http\Resources\RequestLogEntryResource;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -16,6 +19,41 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class RequestLogEntryData extends Data
 {
+    #[Computed]
+    public string|null $requestBody {
+        get => $this->entry->requestBody;
+    }
+
+    #[Computed]
+    public bool $isRequestBodyCut {
+        get => $this->entry->isRequestBodyCut;
+    }
+
+    #[Computed]
+    public string|null $responseContentType {
+        get => $this->entry->responseContentType;
+    }
+
+    #[Computed]
+    public string|null $responseBody {
+        get => $this->entry->responseBody;
+    }
+
+    #[Computed]
+    public bool $isResponseBodyCut {
+        get => $this->entry->isResponseBodyCut;
+    }
+
+    #[Computed]
+    public int $queriesRun {
+        get => $this->entry->queriesRun;
+    }
+
+    #[Computed]
+    public int $modelsLoaded {
+        get => $this->entry->modelsLoaded;
+    }
+
     /**
      * @param  list<RequestHeaderData>  $requestHeaders
      */
@@ -23,30 +61,19 @@ final class RequestLogEntryData extends Data
         public readonly RequestLogListItemData $item,
         #[DataCollectionOf(RequestHeaderData::class)]
         public readonly array $requestHeaders,
-        public readonly string|null $requestBody,
-        public readonly bool $isRequestBodyCut,
-        public readonly string|null $responseContentType,
-        public readonly string|null $responseBody,
-        public readonly bool $isResponseBodyCut,
-        public readonly int $queriesRun,
-        public readonly int $modelsLoaded,
+        #[Hidden]
+        public readonly RequestLogEntryResource $entry,
         public readonly string $maskedMark,
     ) {}
 
     public static function fromRequestLogEntry(RequestLogEntry $entry, string $maskedMark): self
     {
-        $entryResource = $entry->asResource();
+        $record = $entry->asResource();
 
         return self::from([
-            'item' => $entry,
+            'item' => $record->listItem,
+            'entry' => $record,
             'requestHeaders' => $entry->request_headers->all(),
-            'requestBody' => $entryResource->requestBody,
-            'isRequestBodyCut' => $entryResource->isRequestBodyCut,
-            'responseContentType' => $entryResource->responseContentType,
-            'responseBody' => $entryResource->responseBody,
-            'isResponseBodyCut' => $entryResource->isResponseBodyCut,
-            'queriesRun' => $entryResource->queriesRun,
-            'modelsLoaded' => $entryResource->modelsLoaded,
             'maskedMark' => $maskedMark,
         ]);
     }

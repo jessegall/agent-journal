@@ -25,24 +25,6 @@ final class StopCheckResult extends Dto
     ) {}
 
     /**
-     * The result the host's reports settle an attempt with.
-     *
-     * @param  list<StopConditionResultReport>  $reports
-     */
-    public static function ofReports(StopCheckStatus $status, array $reports): self
-    {
-        $statuses = [];
-        $summaries = [];
-
-        foreach ($reports as $report) {
-            $statuses[$report->conditionKey] = $report->status;
-            $summaries[$report->conditionKey] = $report->summary;
-        }
-
-        return new self($status, $statuses, $summaries);
-    }
-
-    /**
      * The reasons of the conditions that refused the stop, one line each, for the subagent to act on.
      */
     public function failureSummary(): string

@@ -22,9 +22,7 @@ use App\Scripts\Dtos\RunContext;
 use App\Scripts\Dtos\ScriptContext;
 use App\Scripts\Dtos\WorkspaceReadReference;
 use App\States\Engine\Dtos\StepOutcome;
-use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Prepares a stop by the STOP handler of the profile's script, one run per stop, replaying the steps it recorded so
@@ -91,11 +89,9 @@ final readonly class ScriptStopPreparation implements StopPlanner
     {
         $current = $this->checks->check($script->source)->compiled;
 
-        if ($current !== null && $current->definitionDigest === $script->compiled->definitionDigest) {
-            return new Some($current);
-        }
-
-        return None::create();
+        return Option::fromValue($current)->filter(
+            fn (CompiledScript $driver) => $driver->definitionDigest === $script->compiled->definitionDigest,
+        );
     }
 
     private function go(ProfileRun $run, CompiledScript $driver, StopPreparationRequest $request): StopPreparation

@@ -3,7 +3,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { service as serviceRoute } from "@generated/routes/settings";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Settings from "./Index.vue";
-import { listPageLayout } from "@shared/listPageTesting";
+import { listPageLayout } from "@layouts/listPage.fixture";
 import type { SettingsGroupView } from "@shared/CoreTypes";
 import type { ServicesPageData } from "@generated/types/settings";
 
@@ -195,8 +195,8 @@ describe("the Settings page", () => {
 
     it("marks a stopped service and opens only the log the owner chooses", async () => {
         const serviceReports: ServicesPageData[] = [
-            { group: "engine", isAvailable: true, observedAt: "2026-12-03T12:00:00Z", items: [queue] },
-            { group: "agents", isAvailable: true, observedAt: null, items: [] },
+            { group: "engine", isAvailable: true, observedAt: "2026-12-03T12:00:00Z", machine: null, items: [queue] },
+            { group: "agents", isAvailable: true, observedAt: null, machine: null, items: [] },
         ];
         const view = mountSettings({
             props: { section: "services", groups: [general], isSetupRequired: false, serviceReports },

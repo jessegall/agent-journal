@@ -7,9 +7,23 @@ namespace Domain\Chat\Commands\StartAgentChat;
 use App\Actors\ActorReference;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Bus\Child;
+use App\Records\Models\NumberGroup;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
+use Domain\Chat\Enums\NumberedName;
+use Domain\Chat\Resolvers\NumberGroupResolver;
+use Domain\Chat\Resolvers\Scopes\NameScope;
 use Generator;
+
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(NumberGroup::class, [
+    new NameScope(NumberedName::Agent->value),
+])]
+
+// ----------[ Class ]----------
 
 /**
  * Starts the agent, then opens the chat between the starter and it, in one transaction.
@@ -17,17 +31,38 @@ use Generator;
 final readonly class StartAgentChatHandler extends ChatCommandHandler
 {
     /**
+     * @param  NumberGroupResolver<NumberGroup>  $agentNames
+     * @param  NumberGroupResolver<NumberGroup>  $chatNames
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Lock]
+        private NumberGroupResolver $agentNames,
+
+        #[Lock, Scoped([new NameScope(NumberedName::Chat->value)])]
+        private NumberGroupResolver $chatNames,
+
+    ) {}
+
+    /**
      * @return Generator<int, StartAgentCommand|StartChatCommand, string, string>
      */
     public function handle(StartAgentChatCommand $command): Generator
     {
-        $agentId = yield from Child::result(new StartAgentCommand($command->start));
+        $agentNumber = $this->agentNames->resolve()->takeNumber();
+        $chatNumber = $this->chatNames->resolve()->takeNumber();
+        $start = $command->start->numberedAgent($agentNumber);
+        $title = $command->start->title ?? NumberedName::Chat->withNumber($chatNumber);
+
+        $agentId = yield from Child::result(new StartAgentCommand($start));
 
         $members = [
             $command->dispatchedBy(),
             ActorReference::forAgent($agentId),
         ];
 
-        return yield from Child::result(new StartChatCommand($members));
+        return yield from Child::result(new StartChatCommand($members, $title));
     }
 }

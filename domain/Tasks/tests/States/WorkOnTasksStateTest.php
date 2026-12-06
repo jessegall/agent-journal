@@ -7,7 +7,6 @@ namespace Domain\Tasks\Tests\States;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\AgentState;
 use App\States\Contracts\StateBuilder;
-use App\States\Contracts\Work\AgentFocusStore;
 use App\Support\Data\RecordIdentity;
 use Domain\Tasks\Commands\CancelTask\CancelTaskCommand;
 use Domain\Tasks\Commands\FocusTask\FocusTaskCommand;
@@ -112,7 +111,7 @@ final class WorkOnTasksStateTest extends TestCase
      */
     private function focus(): Option
     {
-        return $this->app->make(AgentFocusStore::class)->focusOf($this->journal->actorCalled('Ada'));
+        return $this->tasks()->focusOf('Ada');
     }
 
     private function work(): AgentState

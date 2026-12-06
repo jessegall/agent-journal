@@ -31,7 +31,7 @@ final class ShareDetailsResolver extends PageDataResolver
             'recordType' => $share->root_type,
             'gateway' => self::gatewayKeyOf($share),
             'expires' => $share->expires_at,
-            'members' => array_values(ShareMemberResolver::currentFor($share)->many()->resolve()->all()),
+            'members' => [...ShareMemberResolver::currentFor($share)->many()->resolve()],
         ]);
     }
 

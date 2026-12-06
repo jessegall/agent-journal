@@ -40,7 +40,7 @@ require_once __DIR__.'/php-parse.php';
  *
  * @return list<Return_>
  */
-function ownReturnsOf(ClassMethod $method): array
+function methodReturns(ClassMethod $method): array
 {
     $returns = [];
     $pending = $method->stmts ?? [];
@@ -77,7 +77,7 @@ function singleKeyOf(ClassMethod $method): string|null
 {
     $keys = [];
 
-    foreach (ownReturnsOf($method) as $return) {
+    foreach (methodReturns($method) as $return) {
         $key = $return->expr instanceof Variable
             ? keyFilledInto($method, $return->expr)
             : keyOfLiteral($return->expr);
@@ -161,7 +161,7 @@ function namesLocal(Node $target, Variable $local): bool
 /**
  * The name of the class's own method a spread calls: $this->name(...) or self::name(...) and static::name(...).
  */
-function ownMethodCalled(Node $value): string|null
+function calledMethodOnSelf(Node $value): string|null
 {
     if ($value instanceof MethodCall && $value->var instanceof Variable && $value->var->name === 'this') {
         if ($value->name instanceof Identifier) {
@@ -205,7 +205,7 @@ function spreadFactsOf(ClassLike $class, NodeFinder $finder): array
     $spreads = [];
 
     foreach ($finder->find($class->stmts, fn (Node $node) => $node instanceof ArrayItem && $node->unpack) as $spread) {
-        $called = ownMethodCalled($spread->value);
+        $called = calledMethodOnSelf($spread->value);
 
         if ($called !== null) {
             $spreads[] = [

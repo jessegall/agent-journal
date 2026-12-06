@@ -189,7 +189,11 @@ final class InstallationProblemSnapshot extends Dto
         $startedAt = is_string($record['startedAt'] ?? null) ? $record['startedAt'] : null;
         $restarts = is_int($record['restarts'] ?? null) ? $record['restarts'] : 0;
 
-        return new InstallationService($name, $type, $failure, $role, $health, $startedAt, $restarts);
+        return InstallationService::from([
+            'status' => compact('name', 'role', 'health', 'startedAt', 'restarts'),
+            'type' => $type,
+            'failure' => $failure,
+        ]);
     }
 
     /**

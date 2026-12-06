@@ -32,15 +32,4 @@ final class ProgramSpelling extends Data
     {
         return $name === $this->family || in_array($name, $this->spellings, true);
     }
-
-    /**
-     * Whether an undeclared name only adds a version or an extension to the family's name, which a proposal could
-     * declare.
-     */
-    public function resembles(string $name): bool
-    {
-        $pattern = '/^'.preg_quote($this->family, '/').'(?:[0-9][0-9.]*|\.[a-z]+)$/';
-
-        return ! $this->names($name) && preg_match($pattern, $name) === 1;
-    }
 }

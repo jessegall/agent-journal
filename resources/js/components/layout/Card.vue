@@ -8,7 +8,7 @@ withDefaults(
         tone?: "raised" | "plain";
         active?: boolean;
         radius?: "card" | "field";
-        padding?: "md" | "sm";
+        padding?: "md" | "sm" | "none";
         interactive?: boolean;
         lifting?: boolean;
     }>(),
@@ -31,7 +31,7 @@ withDefaults(
             tone === 'raised' ? 'bg-raised' : 'bg-bg',
             active ? 'border-border-3' : 'border-line',
             radius === 'card' ? 'rounded-card' : 'rounded-field',
-            padding === 'md' ? 'px-3 py-2.5' : 'py-2 pr-2 pl-3',
+            { md: 'px-3 py-2.5', sm: 'py-2 pr-2 pl-3', none: '' }[padding],
             interactive &&
                 'hover:border-border-3 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus',
             lifting && 'scale-[.96] opacity-45',

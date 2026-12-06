@@ -20,6 +20,7 @@ use Domain\Documents\Enums\PublicationView;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Resolvers\DocumentResolver;
+use Domain\Documents\Support\DocumentRevisionReader;
 use Domain\Documents\Support\Mcp\PublicationChunker;
 use Domain\Documents\Support\Mcp\PublicationPageReader;
 use Illuminate\Database\Eloquent\Collection;
@@ -50,7 +51,7 @@ final readonly class DocumentReader implements DocumentReaderContract
     public function document(int|string $id, ToolArgumentSet $arguments): ToolResult
     {
         $document = $this->document->published($id)->resolve();
-        $current = $document->currentRevisionOrFail();
+        $current = DocumentRevisionReader::current($document);
         $cursor = $arguments->continuation();
 
         $position = $this->position($cursor, $id, $current, $arguments);
@@ -135,7 +136,7 @@ final readonly class DocumentReader implements DocumentReaderContract
             return $current;
         }
 
-        return $document->publishedRevision((string) $position->revision);
+        return DocumentRevisionReader::published($document, (string) $position->revision);
     }
 
     private function bodyPosition(

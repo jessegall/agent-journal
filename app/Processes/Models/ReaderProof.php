@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Exceptions\RevisionImmutable;
+use App\Processes\Models\Concerns\HasReaderRequest;
 use App\Processes\Resources\ReaderProofResource;
 use App\Projects\Contracts\ProjectOwned;
 use App\Shell\Models\RuleProposalRevision;
@@ -33,6 +34,7 @@ use Spatie\LaravelData\DataCollection;
  */
 final class ReaderProof extends JournalModel implements ProjectOwned
 {
+    use HasReaderRequest;
     use Linkable;
     use ProjectMembership;
 

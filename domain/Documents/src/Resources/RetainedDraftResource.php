@@ -4,8 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resources;
 
-use Carbon\CarbonImmutable;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
+use App\Actors\ActorReference;
+use App\Actors\Concerns\IncludesAuthorFields;
+use App\Records\Concerns\IncludesRecordMetadata;
+use App\Records\RecordMetadata;
+use Domain\Documents\Data\Concerns\IncludesPublicationText;
+use Domain\Documents\Data\DraftBase;
+use Domain\Documents\Data\PublicationText;
+use Domain\Documents\Resources\Concerns\IncludesDraftBase;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -15,20 +22,20 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class RetainedDraftResource extends Resource
 {
+    use IncludesAuthorFields;
+    use IncludesDraftBase;
+    use IncludesPublicationText;
+    use IncludesRecordMetadata;
+
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
-        #[Ulid]
-        public readonly string $documentId,
-        public readonly int $baseRevisionNumber,
-        public readonly string $title,
-        public readonly string $abstract,
-        public readonly string $body,
+        #[Hidden]
+        public readonly DraftBase $draftBase,
+        #[Hidden]
+        public readonly PublicationText $publicationText,
         public readonly string $reason,
-        public readonly string $authorType,
-        #[Ulid]
-        public readonly string $authorId,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        #[Hidden]
+        public readonly ActorReference $author,
+        #[Hidden]
+        public readonly RecordMetadata $recordMetadata,
     ) {}
 }

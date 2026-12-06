@@ -69,11 +69,13 @@ final class TestStartAuthority
         return new StartProfileAuthority(ProfileSnapshot::from([
             'key' => $type->key,
             'revision' => 1,
-            'base' => $type,
-            'instructions' => 'Work as the test asks.',
-            'preferredTier' => ModelTier::Inventive,
-            'start' => TestStartPolicy::for($type),
-            'authorization' => BuiltInAuthorizationCatalogue::for($type, $definitions),
+            'content' => [
+                'base' => $type,
+                'instructions' => 'Work as the test asks.',
+                'preferredTier' => ModelTier::Inventive,
+                'start' => TestStartPolicy::for($type),
+                'authorization' => BuiltInAuthorizationCatalogue::for($type, $definitions),
+            ],
         ]));
     }
 }

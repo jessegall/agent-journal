@@ -6,7 +6,7 @@ namespace Domain\Comments\Support;
 
 use App\Support\MarkdownText;
 use Domain\Comments\Data\CommentDetail;
-use Domain\Comments\Models\Comment;
+use Domain\Comments\Resources\CommentResource;
 
 /**
  * How a comment becomes the details it is shown with; kept out of the exported Data class.
@@ -16,20 +16,18 @@ final readonly class CommentDetailsFactory
     /**
      * A comment as it is shown, named by its author's label, its text also as safe HTML.
      */
-    public static function details(Comment $comment, string $authorLabel): CommentDetail
+    public static function details(CommentResource $comment, string $authorLabel): CommentDetail
     {
-        $commentResource = $comment->asResource();
-
-        $createdAt = $commentResource->createdAt;
-        $bodyHtml = MarkdownText::safeHtmlOf($commentResource->body);
+        $createdAt = $comment->createdAt;
+        $bodyHtml = MarkdownText::safeHtmlOf($comment->body);
 
         return new CommentDetail(
-            $commentResource->id,
-            $commentResource->authorType,
-            $commentResource->authorId,
+            $comment->id,
+            $comment->authorType,
+            $comment->authorId,
             $authorLabel,
             $createdAt,
-            $commentResource->body,
+            $comment->body,
             $bodyHtml,
         );
     }

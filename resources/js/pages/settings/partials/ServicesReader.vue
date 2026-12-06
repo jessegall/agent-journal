@@ -14,6 +14,7 @@ import ServiceLogPanel from "./ServiceLogPanel.vue";
 import ServiceItems from "./ServiceItems.vue";
 import UpdaterSilentNote from "./UpdaterSilentNote.vue";
 import ReaderHeader from "./ReaderHeader.vue";
+import MachineUsageSummary from "./MachineUsageSummary.vue";
 
 const props = defineProps<{
     reports: Partial<Record<ServiceGroup, ServicesPageData>>;
@@ -41,6 +42,7 @@ const log = computed(() => {
 });
 
 const report = computed(() => props.reports[selectedGroup.value]);
+const machine = computed(() => props.reports.engine?.machine);
 const items = computed(() => selectedGroup.value === "engine" ? props.engineItems : report.value?.items ?? []);
 const isReported = computed(() => report.value?.isAvailable === true);
 const logItem = computed(() => items.value.find((item) => item.name === opened.value));
@@ -106,6 +108,7 @@ onScopeDispose(() => cancelRead?.());
                 </template>
             </template>
         </ReaderHeader>
+        <MachineUsageSummary v-if="machine" :machine="machine" />
         <Tabs
             :model-value="selectedGroup" label="Services" variant="filters" fill
             @update:model-value="chooseGroup"
@@ -126,9 +129,9 @@ onScopeDispose(() => cancelRead?.());
                                         :count="6"
                                         label="Reading services"
                                         columns="minmax(0, 1fr) 112px"
-                                        wide-columns="minmax(0, 1fr) 112px 88px 96px 72px"
+                                        wide-columns="minmax(0, 1fr) 112px 64px 96px 88px 96px 72px"
                                         :compact-count="2"
-                                        :widths="['62%', '50%', '62%', '56%', '33%']"
+                                        :widths="['62%', '50%', '52%', '54%', '62%', '56%', '33%']"
                                     />
                                 </template>
                                 <template v-else>

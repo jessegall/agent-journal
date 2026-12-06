@@ -6,6 +6,7 @@ namespace App\Drivers;
 
 use App\Agents\Models\AgentSession;
 use App\Docker\Contracts\DockerApi;
+use App\Docker\Data\ContainerLimit;
 use App\Docker\Dtos\ContainerInspection;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\Mount;
@@ -19,6 +20,8 @@ use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionDriverLock;
+use App\Settings\Contracts\SettingsRepository;
+use App\Settings\CoreSettingCatalogue;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
@@ -64,6 +67,8 @@ final readonly class AgentContainerService
         // ----------[ Dependencies ]----------
 
         private DockerApi $docker,
+        private SettingsRepository $settings,
+        private CoreSettingCatalogue $declarations,
         private ProjectService $projects,
         private FileService $files,
         private SessionDriverLock $locks,
@@ -202,6 +207,7 @@ final readonly class AgentContainerService
             $mounts,
             $labels,
             $workingFolder,
+            $this->limit(),
         );
     }
 
@@ -350,7 +356,18 @@ final readonly class AgentContainerService
             mounts: $mounts,
             labels: $labels,
             workingFolder: $workingFolder,
+            limit: $this->limit(),
         );
+    }
+
+    private function limit(): ContainerLimit
+    {
+        $resources = $this->declarations->resources;
+
+        $cpu = $this->settings->decimal($resources->agentCpu);
+        $memory = $this->settings->integer($resources->agentMemory);
+
+        return ContainerLimit::of((float) $cpu->text, $memory);
     }
 
     /**

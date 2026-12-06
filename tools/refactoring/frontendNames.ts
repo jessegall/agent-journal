@@ -4,10 +4,9 @@
  */
 import { basename, extname } from 'node:path';
 import ts from 'typescript';
+import { scriptsOf } from './frontendSources.ts';
 
 export type DeclaredName = { type: string; name: string; line: number };
-
-const SCRIPT_BLOCK = /<script\b[^>]*>([\s\S]*?)<\/script>/g;
 
 export function nameLine(declared: DeclaredName): string {
     return `${declared.type}\t${declared.name}`;
@@ -16,22 +15,18 @@ export function nameLine(declared: DeclaredName): string {
 export function frontendNamesOf(path: string, source: string): DeclaredName[] {
     const module = basename(path, extname(path));
 
-    if (extname(path) !== '.vue') {
-        return namesInScript(module, source, 0);
-    }
+    const names: DeclaredName[] = path.endsWith('.vue')
+        ? [{ type: 'component', name: module, line: 1 }]
+        : [];
 
-    const names: DeclaredName[] = [{ type: 'component', name: module, line: 1 }];
-
-    for (const block of source.matchAll(SCRIPT_BLOCK)) {
-        const offset = source.slice(0, block.index).split('\n').length - 1;
-        names.push(...namesInScript(module, block[1], offset));
+    for (const { script, offset } of scriptsOf(path, source)) {
+        names.push(...namesInScript(module, script, offset));
     }
 
     return names;
 }
 
-function namesInScript(module: string, script: string, lineOffset: number): DeclaredName[] {
-    const file = ts.createSourceFile('script.ts', script, ts.ScriptTarget.Latest, true);
+function namesInScript(module: string, file: ts.SourceFile, lineOffset: number): DeclaredName[] {
     const names: DeclaredName[] = [];
     const add = (type: string, node: ts.Node, name: string, exported: boolean) => {
         const line = file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1 + lineOffset;

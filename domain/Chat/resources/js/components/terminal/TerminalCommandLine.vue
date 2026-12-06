@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ItemAction from "@components/button/ItemAction.vue";
+import ItemAction from "@domain/chat/components/button/ItemAction.vue";
 import TerminalOutput from "./TerminalOutput.vue";
 import type { TerminalCommandData } from "@generated/types/chat";
 import { computed, ref, watch } from "vue";

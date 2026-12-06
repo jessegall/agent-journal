@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Projects\Commands\ReattachProjectFolder;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Bus\Results\AfterCommit;
 use App\Projects\Jobs\PrepareProjectFolder;
 use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\ProjectTargetScope;
-use Illuminate\Contracts\Bus\Dispatcher;
+use Generator;
 
 // ----------[ Resolver Scopes ]----------
 
@@ -32,17 +33,15 @@ final readonly class ReattachProjectFolderHandler implements CommandHandler
         #[Lock]
         private ProjectFolderResolver $folder,
 
-        // ----------[ Dependencies ]----------
-
-        private Dispatcher $jobs,
-
     ) {}
 
-    public function handle(ReattachProjectFolderCommand $command): void
+    /** @return Generator<int, AfterCommit, mixed, void> */
+    public function handle(ReattachProjectFolderCommand $command): Generator
     {
         $folder = $this->folder->resolve();
 
         $folder->reattach();
-        $this->jobs->dispatch(new PrepareProjectFolder($folder->id));
+
+        yield AfterCommit::job(new PrepareProjectFolder($folder->id));
     }
 }

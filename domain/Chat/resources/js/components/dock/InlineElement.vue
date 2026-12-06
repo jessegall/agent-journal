@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { RowNode } from "@shared/dockCards";
+import type { RowNode } from "@generated/types/chat";
 import DockElement from "./DockElement.vue";
 
 /**

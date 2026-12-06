@@ -6,7 +6,6 @@ namespace App\Shell\Dtos;
 
 use App\Sessions\Data\ProcessGrant;
 use App\Shell\Data\ShellClassSet;
-use App\Shell\Data\ShellPattern;
 use App\Shell\Data\ShellPatternSet;
 use Spatie\LaravelData\Dto;
 
@@ -19,11 +18,7 @@ final class ShellPermission extends Dto
 {
     private function __construct(
         public readonly string $source,
-        public readonly ShellClassSet $allowed,
-        public readonly ShellClassSet $refused,
-        public readonly ShellClassSet $ceiling,
-        public readonly ShellPatternSet $allowedPatterns,
-        public readonly ShellPatternSet $refusedPatterns,
+        public readonly ProcessGrant $grant,
         public readonly int $revision,
     ) {}
 
@@ -32,20 +27,7 @@ final class ShellPermission extends Dto
      */
     public static function granted(string $source, ProcessGrant $grants): self
     {
-        return new self(
-            $source,
-            $grants->allowed,
-            $grants->refused,
-            $grants->ceiling,
-            $grants->allowedPatterns,
-            $grants->refusedPatterns,
-            1,
-        );
-    }
-
-    public function allowing(ShellPattern ...$patterns): self
-    {
-        return clone ($this, ['allowedPatterns' => $this->allowedPatterns->union(ShellPatternSet::of(...$patterns))]);
+        return new self($source, $grants, 1);
     }
 
     /**
@@ -54,8 +36,7 @@ final class ShellPermission extends Dto
     public function revoking(ShellClassSet $classes, ShellPatternSet $patterns): self
     {
         return clone ($this, [
-            'refused' => $this->refused->union($classes),
-            'refusedPatterns' => $this->refusedPatterns->union($patterns),
+            'grant' => $this->grant->without($classes, $patterns),
             'revision' => $this->revision + 1,
         ]);
     }
@@ -67,11 +48,19 @@ final class ShellPermission extends Dto
      */
     public function admits(ShellClassSet $classes, array $argv): bool
     {
-        if ($this->refusedPatterns->matchesAny($argv) || $classes->sharesAnyWith($this->refused)
-            || ! $classes->missingFrom($this->ceiling)->isEmpty()) {
+        if ($this->isInvocationRefused($argv) || $classes->sharesAnyWith($this->grant->refused)
+            || ! $classes->missingFrom($this->grant->ceiling)->isEmpty()) {
             return false;
         }
 
-        return $this->allowedPatterns->matchesAny($argv) || $classes->missingFrom($this->allowed)->isEmpty();
+        return $this->grant->allowedPatterns->matchesAny($argv) || $classes->missingFrom($this->grant->allowed)->isEmpty();
+    }
+
+    /**
+     * @param  list<string>  $argv
+     */
+    public function isInvocationRefused(array $argv): bool
+    {
+        return $this->grant->refusedPatterns->matchesAny($argv);
     }
 }

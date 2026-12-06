@@ -74,11 +74,6 @@ final class SearchRequest extends Dto
         return new self(SearchRequestType::Fresh, SearchText::fromInput($query), $scope, $checkedLimit, null, null);
     }
 
-    public function isFresh(): bool
-    {
-        return $this->type === SearchRequestType::Fresh;
-    }
-
     public function isDiscovery(): bool
     {
         return $this->type === SearchRequestType::Discovery;

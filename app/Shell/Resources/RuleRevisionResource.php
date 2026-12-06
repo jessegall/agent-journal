@@ -4,7 +4,14 @@ declare(strict_types=1);
 
 namespace App\Shell\Resources;
 
+use App\Actors\ActorReference;
+use App\Actors\Concerns\IncludesApprover;
+use App\Actors\Concerns\IncludesAuthorFields;
+use App\Data\Concerns\HydratesComputedModelValue;
+use App\Shell\Data\RuleScope;
+use App\Shell\Resources\Concerns\IncludesRuleScope;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,25 +22,27 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class RuleRevisionResource extends Resource
 {
+    use HydratesComputedModelValue;
+    use IncludesApprover;
+    use IncludesAuthorFields;
+    use IncludesRuleScope;
+
     public function __construct(
         #[Ulid]
         public readonly string $id,
         #[Ulid]
         public readonly string $projectId,
-        public readonly string $scopeType,
-        public readonly string $scopeOwner,
-        public readonly string $scopeVersion,
+        #[Hidden]
+        public readonly RuleScope $scope,
         #[Ulid]
         public readonly string $ruleId,
         public readonly int $revision,
         #[Ulid]
         public readonly string $ruleProposalRevisionId,
-        public readonly string $authorType,
-        #[Ulid]
-        public readonly string $authorId,
-        public readonly string $approverType,
-        #[Ulid]
-        public readonly string $approverId,
+        #[Hidden]
+        public readonly ActorReference $author,
+        #[Hidden]
+        public readonly ActorReference $approver,
         public readonly CarbonImmutable $approvedAt,
     ) {}
 }

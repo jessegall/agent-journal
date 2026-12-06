@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Component } from "vue";
-import type { DockNode } from "@shared/dockCards";
+import type { DockNode } from "@generated/types/chat";
 import ButtonElement from "./ButtonElement.vue";
 import ChatExcerptElement from "./ChatExcerptElement.vue";
 import ConsoleOutputElement from "./ConsoleOutputElement.vue";

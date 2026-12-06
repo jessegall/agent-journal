@@ -19,5 +19,6 @@ final readonly class AgentChatSummary
         // The newest entry of its chat with the viewer; none while that chat holds nothing.
         public CarbonImmutable|null $lastActiveAt,
         public bool $waitsOnYou,
+        public string|null $chatName = null,
     ) {}
 }

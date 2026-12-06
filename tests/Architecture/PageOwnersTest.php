@@ -8,6 +8,7 @@ use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Architecture\Support\FrontendLayout;
 use Tests\Architecture\Support\PageComponentFileScan;
+use Tests\Support\Entries\PageConstantScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -87,11 +88,8 @@ final class PageOwnersTest extends TestCase
                     continue;
                 }
 
-                // A controller names each page it renders in a constant, PAGE or one ending in _PAGE.
-                foreach (Reflector::of($class)->constants() as $name => $constant) {
-                    if ($name === 'PAGE' || str_ends_with($name, '_PAGE')) {
-                        $files[] = $finder->entry((string) $constant);
-                    }
+                foreach (PageConstantScan::pagesOf($class) as $page) {
+                    $files[] = $finder->entry($page);
                 }
             }
         }

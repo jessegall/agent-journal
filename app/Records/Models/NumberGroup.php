@@ -126,6 +126,13 @@ final class NumberGroup extends JournalModel
         $query->where(['holder_type' => $holderType, 'holder_id' => $holderId, 'record_type' => $recordType]);
     }
 
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function named(Builder $query, string $name): void
+    {
+        $this->ofJournal($query, $name);
+    }
+
     /**
      * The journal's group for one record type, its holder read by name inside the same statement.
      *
