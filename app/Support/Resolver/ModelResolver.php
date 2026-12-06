@@ -18,11 +18,11 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @extends AbstractResolver<T>
+ * @extends DelegatingResolver<T>
  *
  * @implements RecordsResolver<T>
  */
-abstract class ModelResolver extends AbstractResolver implements RecordsResolver
+abstract class ModelResolver extends DelegatingResolver implements RecordsResolver
 {
     final public function holds(string $id): bool
     {
@@ -30,19 +30,6 @@ abstract class ModelResolver extends AbstractResolver implements RecordsResolver
 
         return $records->contains(static fn (Model $record): bool => (string) $record->getKey() === $id);
     }
-
-    /**
-     * @return T
-     */
-    final protected function resolveValue(): mixed
-    {
-        return $this->delegate()->resolve();
-    }
-
-    /**
-     * @return Resolver<T>
-     */
-    abstract protected function delegate(): Resolver;
 
     /**
      * @return class-string<Model>
