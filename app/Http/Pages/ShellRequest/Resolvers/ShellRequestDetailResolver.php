@@ -15,6 +15,7 @@ use App\Processes\Models\ReaderRevision;
 use App\Processes\Models\SegmentRun;
 use App\Profiles\Data\Pages\DeclarationData;
 use App\Profiles\Data\ProposalData;
+use App\Resolvers\Processes\SegmentRunResolver;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Data\ShellRule;
 use App\Shell\Models\ClassificationRule;
@@ -201,9 +202,10 @@ final class ShellRequestDetailResolver extends PageDataResolver
     private function unsampledOf(ShellRequest $request, ShellRule|null $declared): array
     {
         $statuses = [];
+        $endCodes = SegmentRunResolver::sampledEndCodesOf($request)->resolve();
 
         foreach ($declared === null ? [] : $declared->contracts as $contract) {
-            foreach ($request->unsampledBranches($contract->exits) as $branch) {
+            foreach ($contract->exits->branchesMissing($endCodes) as $branch) {
                 $statuses[] = $branch->status;
             }
         }

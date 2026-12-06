@@ -6,8 +6,8 @@ namespace App\Shell\Commands\SettleSample;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Resolvers\Processes\SegmentRunResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
-use App\Shell\Data\ExitBranch;
 use App\Shell\Data\SampleOutcome;
 use App\Shell\Enums\RequestStatus;
 use App\Shell\Exceptions\RequestTransitionRefused;
@@ -23,6 +23,8 @@ final readonly class SettleSampleHandler implements CommandHandler
         private ShellRequestResolver $shellRequestResolver,
         #[Resolver]
         private ProcessRunResolver $processRunResolver,
+        #[Resolver]
+        private SegmentRunResolver $segmentRunResolver,
     ) {}
 
     /**
@@ -63,15 +65,13 @@ final readonly class SettleSampleHandler implements CommandHandler
     private function unsampledStatuses(ShellRequest $request, EvidencePermit $permit): array
     {
         $statuses = [];
+        $endCodes = $this->segmentRunResolver->sampledEndCodesOf($request)->resolve();
 
         foreach ($permit->candidate_rules as $rule) {
             foreach ($rule->contracts as $contract) {
-                $branches = $request->unsampledBranches($contract->exits);
-
-                $statuses = [
-                    ...$statuses,
-                    ...array_map(fn (ExitBranch $branch) => $branch->status, $branches),
-                ];
+                foreach ($contract->exits->branchesMissing($endCodes) as $branch) {
+                    $statuses[] = $branch->status;
+                }
             }
         }
 

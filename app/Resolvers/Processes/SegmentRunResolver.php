@@ -8,6 +8,8 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Resolvers\Processes\Generated\SegmentRunResolverMakers;
+use App\Shell\Models\EvidencePermit;
+use App\Shell\Models\ShellRequest;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CollectionResolver;
 use App\Support\Resolver\ModelResolver;
@@ -33,6 +35,7 @@ use PhpOption\Option;
  *
  * @method static ScopedRecords<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>> withOutputSince(CarbonImmutable $since, int $limit)
  * @method static ScopedRecords<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>> endedUnassessedOf(ProcessRun $run, int $limit)
+ * @method static ScopedRecords<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>> ofRunAtMost(string $runId, int $limit)
  */
 class SegmentRunResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -117,5 +120,56 @@ class SegmentRunResolver extends ModelResolver implements ResolvesRecordsContrac
     private static function readOperationOf(JournalBuilder $query, string $segmentRunId): string
     {
         return (string) $query->whereKey($segmentRunId)->value('operation');
+    }
+
+    /**
+     * The run's segments, at most this many.
+     *
+     * @return ScopedRecords<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>>
+     */
+    protected static function scopeOfRunAtMost(string $runId, int $limit): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofRuns([$runId])->limit($limit));
+    }
+
+    /**
+     * The exit codes the request's complete samples ended with so far.
+     *
+     * @return SegmentRunResolver<list<int>>
+     */
+    public static function sampledEndCodesOf(ShellRequest $request): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readSampledEndCodesOf($query, $request));
+    }
+
+    /**
+     * @param  JournalBuilder<SegmentRun>  $query
+     * @return list<int>
+     */
+    private static function readSampledEndCodesOf(JournalBuilder $query, ShellRequest $request): array
+    {
+        return self::endCodesOfSamples($query, $request);
+    }
+
+    /**
+     * The exit codes of the request's operation in the runs its sampling permits started, for the segments that ended
+     * with their own status.
+     *
+     * @param  JournalBuilder<SegmentRun>  $query
+     * @return list<int>
+     */
+    private static function endCodesOfSamples(JournalBuilder $query, ShellRequest $request): array
+    {
+        $permits = EvidencePermit::query()->sampling($request)->limit(100)->get();
+        $runIds = array_values(array_filter($permits->map(self::runIdOf(...))->all()));
+        $segments = $query->ofRuns($runIds)->ofOperation($request->operation)->limit(500)->get();
+        $ended = $segments->filter(static fn (SegmentRun $segment): bool => $segment->end->hasStatus());
+
+        return array_values($ended->map(static fn (SegmentRun $segment): int => $segment->end_code)->all());
+    }
+
+    private static function runIdOf(EvidencePermit $permit): string|null
+    {
+        return $permit->process_run_id;
     }
 }

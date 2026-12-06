@@ -11,6 +11,8 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Resolvers\Processes\SegmentRunResolver;
+use App\Resolvers\Shell\EvidenceReadResolver;
 use App\Shell\Data\ExitBranch;
 use App\Shell\Exceptions\ReaderProofFailed;
 use App\Shell\Models\ShellRequest;
@@ -104,7 +106,10 @@ final readonly class ReaderProofCheck
             return ['its captured output is not complete'];
         }
 
-        if (! $request->hasReadEvidence($run)) {
+        $reads = EvidenceReadResolver::ofRunReadBy($run, $request->actor(), 1_000)->many()->resolve();
+        $segments = SegmentRunResolver::ofRunAtMost($run->id, ProcessRun::SEGMENT_LIMIT)->many()->resolve();
+
+        if (! $request->hasReadEvidence($reads, $segments)) {
             return ["the request's actor has not read its envelope and every stream it wrote"];
         }
 

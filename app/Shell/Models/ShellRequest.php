@@ -7,14 +7,11 @@ namespace App\Shell\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Enums\OutputStream;
-use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\Policies\ProcessPolicy;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
-use App\Shell\Data\ExitBranch;
-use App\Shell\Data\ExitPolicy;
 use App\Shell\Dtos\NextStep;
 use App\Shell\Enums\EvidenceSource;
 use App\Shell\Enums\ProposalStatus;
@@ -31,7 +28,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 /**
  * @property string $id
@@ -201,41 +198,17 @@ final class ShellRequest extends JournalModel implements ProjectOwned
     /**
      * Whether the request's actor read the run's envelope and at least one range of every stream its segments wrote,
      * as a reader must be proven only against evidence its author looked at (story 202).
+     *
+     * @param  Collection<int, EvidenceRead>  $reads  what the actor read of the run
+     * @param  Collection<int, SegmentRun>  $segments  the run's segments
      */
-    public function hasReadEvidence(ProcessRun $run): bool
+    public function hasReadEvidence(Collection $reads, Collection $segments): bool
     {
-        $reads = EvidenceRead::query()->ofRunReadBy($run, $this->actor())->limit(1_000)->get();
-
         if (! $reads->contains(fn (EvidenceRead $read) => $read->source === EvidenceSource::Message)) {
             return false;
         }
 
-        $segments = $run->segments()->limit(ProcessRun::SEGMENT_LIMIT)->get();
-
         return $segments->every(fn (SegmentRun $segment) => $this->hasReadEvidenceFor($segment, $reads));
-    }
-
-    /**
-     * The exit branches of the contract that no complete sample of this request ended with yet (story 185).
-     *
-     * @return list<ExitBranch>
-     */
-    public function unsampledBranches(ExitPolicy $exits): array
-    {
-        $permits = EvidencePermit::query()->sampling($this)->limit(100)->get();
-        $runIds = $permits->map(fn (EvidencePermit $permit): string|null => $permit->process_run_id)->all();
-        $runs = array_filter($runIds);
-
-        $statuses = SegmentRun::query()
-            ->ofRuns($runs)
-            ->ofOperation($this->operation)
-            ->limit(500)
-            ->get()
-            ->filter(fn (SegmentRun $segment): bool => $segment->end->hasStatus())
-            ->map(fn (SegmentRun $segment): int => $segment->end_code)
-            ->all();
-
-        return $exits->branchesMissing(array_values($statuses));
     }
 
     /**
