@@ -1,0 +1,116 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Bus\Routines\Models;
+
+use App\Bus\Routines\EntryStatus;
+use App\Bus\Routines\HistoryPosition;
+use App\Bus\Routines\OutcomeTag;
+use App\Bus\Routines\RequestDescription;
+use App\Bus\Routines\RoutinePayload;
+use App\Bus\Routines\RoutineType;
+use App\Support\Eloquent\Concerns\BuildsJournalQueries;
+use App\Support\Eloquent\Contracts\Identifiable;
+use App\Support\Eloquent\Contracts\LockingModel;
+use App\Support\Eloquent\HasUlidKey;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * @property string $id
+ * @property string $workflow_id
+ * @property string $stream
+ * @property int $position
+ * @property string $request_type
+ * @property int $request_version
+ * @property array<string|int, mixed> $input
+ * @property EntryStatus $status
+ * @property OutcomeTag|null $outcome_tag
+ * @property array<string, mixed>|null $result
+ * @property int|null $completion_sequence
+ * @property string|null $inverse_type
+ * @property int|null $inverse_version
+ * @property array<string|int, mixed>|null $inverse_input
+ * @property EntryStatus|null $inverse_status
+ */
+final class RoutineEntry extends Model implements Identifiable, LockingModel
+{
+    use BuildsJournalQueries;
+    use HasUlidKey;
+
+    public $timestamps = false;
+
+    protected $table = 'workflow_history';
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return [
+            'position' => 'integer',
+            'request_version' => 'integer',
+            'input' => 'array',
+            'status' => EntryStatus::class,
+            'outcome_tag' => OutcomeTag::class,
+            'result' => 'array',
+            'deadline_at' => 'immutable_datetime',
+            'completion_sequence' => 'integer',
+            'inverse_version' => 'integer',
+            'inverse_input' => 'array',
+            'inverse_status' => EntryStatus::class,
+        ];
+    }
+
+    public static function intend(HistoryPosition $position, RequestDescription $request): self
+    {
+        $entry = new self();
+        $entry->workflow_id = $position->workflowId;
+        $entry->stream = $position->stream;
+        $entry->position = $position->position;
+        $entry->request_type = $request->type->name;
+        $entry->request_version = $request->type->version;
+        $entry->input = $request->input;
+        $entry->status = EntryStatus::Pending;
+        $entry->save();
+
+        return $entry;
+    }
+
+    public function request(): RequestDescription
+    {
+        $type = new RoutineType($this->request_type, $this->request_version);
+        $input = RoutinePayload::canonical($this->input);
+
+        return new RequestDescription($type, $input);
+    }
+
+    /** @param array<string, mixed> $response */
+    public function complete(array $response, int $sequence, ?RequestDescription $inverse): void
+    {
+        $this->result = $response;
+        $this->status = EntryStatus::Completed;
+        $this->outcome_tag = OutcomeTag::Returned;
+        $this->completion_sequence = $sequence;
+
+        if ($inverse !== null) {
+            $this->inverse_type = $inverse->type->name;
+            $this->inverse_version = $inverse->type->version;
+            $this->inverse_input = $inverse->input;
+            $this->inverse_status = EntryStatus::Pending;
+        }
+
+        $this->save();
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function inStreamFrom(Builder $query, HistoryPosition $position): void
+    {
+        $query->where('workflow_id', $position->workflowId)
+            ->where('stream', $position->stream)
+            ->where('position', '>=', $position->position)
+            ->orderBy('position')
+            ->limit(1);
+    }
+}

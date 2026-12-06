@@ -1,0 +1,135 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Bus\Routines;
+
+use App\Bus\Routines\Exceptions\RoutinePayloadInvalid;
+use Illuminate\Contracts\Container\Container;
+use Spatie\LaravelData\Data;
+
+final readonly class RoutinePayload
+{
+    public function __construct(private Container $container, private RoutineRegistry $registry) {}
+
+    /** @return array<string|int, mixed> */
+    public function actionInput(ActionDefinition $definition, Action $action): array
+    {
+        $codec = $this->container->make($definition->codec);
+        $input = self::canonical($codec->encode($action->input));
+        $decoded = $codec->decode($definition->input, $input);
+
+        if ($decoded::class !== $definition->input) {
+            throw RoutinePayloadInvalid::forType($definition->type->key());
+        }
+
+        return $input;
+    }
+
+    /** @param array<string|int, mixed> $payload */
+    public function routineInput(RoutineDefinition $definition, array $payload): Data
+    {
+        $type = new RoutineType($definition->input, $definition->type->version);
+        $decoded = $this->decode($type, $payload);
+
+        if (! $decoded instanceof Data) {
+            throw RoutinePayloadInvalid::forType($type->key());
+        }
+
+        return $decoded;
+    }
+
+    /**
+     * @param list<string> $output
+     * @return array{type: string, value?: mixed}
+     */
+    public function freeze(array $output, int $version, mixed $answer): array
+    {
+        foreach ($output as $name) {
+            $scalar = ScalarType::tryFrom($name);
+
+            if ($scalar !== null && $scalar->accepts($answer)) {
+                return $scalar === ScalarType::Void ? ['type' => $name] : ['type' => $name, 'value' => $answer];
+            }
+
+            if (is_object($answer) && $answer::class === $name) {
+                $codec = $this->codec(new RoutineType($name, $version));
+                $encoded = $codec->encode($answer);
+
+                return ['type' => $name, 'value' => self::canonical($encoded)];
+            }
+        }
+
+        throw RoutinePayloadInvalid::forType(implode('|', $output));
+    }
+
+    /**
+     * @param list<string> $output
+     * @param array<string, mixed> $payload
+     */
+    public function replay(array $output, int $version, array $payload): mixed
+    {
+        $name = $payload['type'] ?? null;
+
+        if (! is_string($name) || ! in_array($name, $output, true)) {
+            throw RoutinePayloadInvalid::forType(implode('|', $output));
+        }
+
+        $scalar = ScalarType::tryFrom($name);
+        $answer = $payload['value'] ?? null;
+
+        if ($scalar !== null && $scalar->accepts($answer)) {
+            return $answer;
+        }
+
+        if ($scalar === null && is_array($answer)) {
+            return $this->decode(new RoutineType($name, $version), $answer);
+        }
+
+        throw RoutinePayloadInvalid::forType($name);
+    }
+
+    /**
+     * @param array<string|int, mixed> $payload
+     * @return array<string|int, mixed>
+     */
+    public static function canonical(array $payload): array
+    {
+        if (! array_is_list($payload)) {
+            ksort($payload, SORT_STRING);
+        }
+
+        return array_map(self::jsonValue(...), $payload);
+    }
+
+    /** @param array<string|int, mixed> $payload */
+    private function decode(RoutineType $type, array $payload): object
+    {
+        $codec = $this->codec($type);
+        $decoded = $codec->decode($type->name, $payload);
+
+        if ($decoded::class !== $type->name) {
+            throw RoutinePayloadInvalid::forType($type->key());
+        }
+
+        return $decoded;
+    }
+
+    private function codec(RoutineType $type): PayloadCodec
+    {
+        return $this->container->make($this->registry->codec($type));
+    }
+
+    private static function jsonValue(mixed $value): mixed
+    {
+        if (is_array($value)) {
+            return self::canonical($value);
+        }
+
+        if ($value === null || is_scalar($value)) {
+            return $value;
+        }
+
+        throw RoutinePayloadInvalid::forType('JSON');
+    }
+}
