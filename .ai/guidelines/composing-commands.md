@@ -123,6 +123,72 @@ What makes it a good handler:
   another part of the code: releasing the session's projects is a command of Projects, closing its stack a command of
   the session's states.
 
+## A handler that reads through a scope
+
+`App\Inboxes\Commands\JoinInbox\JoinInboxHandler` adds an actor to an inbox. It needs a second record, the actor's
+membership of that inbox, which no id in the command names.
+
+```php
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(InboxMember::class, [new ActorScope('actor'), new InboxScope()])]
+
+// ----------[ Class ]----------
+
+/**
+ * Attaches the actor to the inbox, unless it is a member already, and moves the inbox's address to its members now.
+ */
+
+#[AtomicChildren('The inbox\'s address moves with its members.')]
+final readonly class JoinInboxHandler implements CommandHandler
+{
+    /**
+     * @param  InboxMemberResolver<Option<InboxMember>>  $member
+     * @param  InboxResolver<Inbox>  $inbox
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Bind, Lock]
+        private InboxResolver $inbox,
+
+        #[Resolve(Resolve::OPTIONAL)]
+        private InboxMemberResolver $member,
+
+        // ----------[ Dependencies ]----------
+
+        private ServerClock $clock,
+
+    ) {}
+
+    /**
+     * @return Generator<int, MoveInboxAddressCommand, mixed, void>
+     */
+    public function handle(JoinInboxCommand $command): Generator
+    {
+        $inbox = $this->inbox->resolve();
+
+        if (! $this->member->active()->exists()) {
+            InboxMember::create($inbox->id, $command->actor, $this->clock->now());
+        }
+
+        yield new MoveInboxAddressCommand($inbox->id);
+    }
+}
+```
+
+- The `#[Scoped(...)]` line above the class limits every `InboxMember` this class reads to the command's actor and
+  the command's inbox. `new ActorScope('actor')` takes the actor from the command's `actor`; `new InboxScope()` takes
+  the inbox from its `inboxId`, the name that scope reads when it is given none.
+- `$member` has no `#[Bind]`, because the command carries no id for it: it is found through the scopes alone.
+  `#[Resolve(Resolve::OPTIONAL)]` says there may be no such record.
+- `$this->member->active()` narrows the read to memberships that have not ended, and `exists()` asks the database
+  whether there is one, without reading it.
+- `$inbox` is the record the command names, bound and locked as in the first example. Locking it first makes two
+  joins of the same inbox wait for each other.
+- `ServerClock` stands under Dependencies: what a handler needs that is not a record.
+
 ## Running a child
 
 - A handler that yields returns a `Generator`. Say what it yields and what it returns in its doc comment:

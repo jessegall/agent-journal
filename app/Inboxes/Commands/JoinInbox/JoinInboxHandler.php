@@ -28,7 +28,7 @@ use PhpOption\Option;
 // ----------[ Class ]----------
 
 /**
- * Attaches the actor to the inbox and moves the inbox's address to its new member set.
+ * Attaches the actor to the inbox, unless it is a member already, and moves the inbox's address to its members now.
  */
 
 #[AtomicChildren('The inbox\'s address moves with its members.')]
@@ -59,21 +59,12 @@ final readonly class JoinInboxHandler implements CommandHandler
      */
     public function handle(JoinInboxCommand $command): Generator
     {
-        $this->inbox->resolve();
-        $this->attach($command);
+        $inbox = $this->inbox->resolve();
 
-        yield new MoveInboxAddressCommand($command->inboxId);
-    }
-
-    /**
-     * Attaches the actor to the inbox; an actor already attached stays as it is.
-     */
-    private function attach(JoinInboxCommand $command): void
-    {
-        if ($this->member->active()->exists()) {
-            return;
+        if (! $this->member->active()->exists()) {
+            InboxMember::create($inbox->id, $command->actor, $this->clock->now());
         }
 
-        InboxMember::create($command->inboxId, $command->actor, $this->clock->now());
+        yield new MoveInboxAddressCommand($inbox->id);
     }
 }
