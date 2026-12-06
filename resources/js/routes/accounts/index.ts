@@ -918,7 +918,7 @@ skillOff.form = skillOffForm
 
 /**
 * @see \App\Http\Controllers\Skills\SetSkillAccessController::__invoke
-* @see Http/Controllers/Skills/SetSkillAccessController.php:20
+* @see Http/Controllers/Skills/SetSkillAccessController.php:21
 * @route '/skills/{skill}/profiles/{profile}'
 */
 export const skillAccess = (args: { skill: string | number, profile: string | number } | [skill: string | number, profile: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -933,7 +933,7 @@ skillAccess.definition = {
 
 /**
 * @see \App\Http\Controllers\Skills\SetSkillAccessController::__invoke
-* @see Http/Controllers/Skills/SetSkillAccessController.php:20
+* @see Http/Controllers/Skills/SetSkillAccessController.php:21
 * @route '/skills/{skill}/profiles/{profile}'
 */
 skillAccess.url = (args: { skill: string | number, profile: string | number } | [skill: string | number, profile: string | number ], options?: RouteQueryOptions) => {
@@ -959,7 +959,7 @@ skillAccess.url = (args: { skill: string | number, profile: string | number } | 
 
 /**
 * @see \App\Http\Controllers\Skills\SetSkillAccessController::__invoke
-* @see Http/Controllers/Skills/SetSkillAccessController.php:20
+* @see Http/Controllers/Skills/SetSkillAccessController.php:21
 * @route '/skills/{skill}/profiles/{profile}'
 */
 skillAccess.post = (args: { skill: string | number, profile: string | number } | [skill: string | number, profile: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -969,7 +969,7 @@ skillAccess.post = (args: { skill: string | number, profile: string | number } |
 
 /**
 * @see \App\Http\Controllers\Skills\SetSkillAccessController::__invoke
-* @see Http/Controllers/Skills/SetSkillAccessController.php:20
+* @see Http/Controllers/Skills/SetSkillAccessController.php:21
 * @route '/skills/{skill}/profiles/{profile}'
 */
 const skillAccessForm = (args: { skill: string | number, profile: string | number } | [skill: string | number, profile: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -979,7 +979,7 @@ const skillAccessForm = (args: { skill: string | number, profile: string | numbe
 
 /**
 * @see \App\Http\Controllers\Skills\SetSkillAccessController::__invoke
-* @see Http/Controllers/Skills/SetSkillAccessController.php:20
+* @see Http/Controllers/Skills/SetSkillAccessController.php:21
 * @route '/skills/{skill}/profiles/{profile}'
 */
 skillAccessForm.post = (args: { skill: string | number, profile: string | number } | [skill: string | number, profile: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
