@@ -21,7 +21,7 @@ final readonly class ProposeReaderCommand extends ShellCommand
 {
     public function __construct(
         public string $shellRequestId,
-        public int $declarationRevision,
         public ReaderDefinition $definition,
+        public int $declarationRevision,
     ) {}
 }

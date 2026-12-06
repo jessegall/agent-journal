@@ -21,9 +21,9 @@ use App\Skills\SkillCommand;
 final readonly class ReviseSkillCommand extends SkillCommand
 {
     public function __construct(
-        public string $skill,
-        public int $expectedRevision,
         public string $requestId,
         public SkillDraft $draft,
+        public string $skill,
+        public int $expectedRevision,
     ) {}
 }

@@ -51,15 +51,25 @@ final class SaveProfileDraftTest extends TestCase
         $profile = ProfileKey::fromString('draft-test');
 
         $this->assertThrows(
-            fn () => $commands->run(new SaveProfileDraftCommand($profile, 0, new ScriptSource('syntax error'))),
+            fn () => $commands->run(
+                new SaveProfileDraftCommand($profile, expectedRevision: 0, source: new ScriptSource('syntax error')),
+            ),
             InvalidScript::class,
         );
-        $this->assertSame(1, $commands->run(new SaveProfileDraftCommand($profile, 0, ScriptSource::none()))->get());
+        $this->assertSame(
+            1,
+            $commands->run(new SaveProfileDraftCommand($profile, expectedRevision: 0, source: ScriptSource::none()))->get(),
+        );
 
         $draft = ScriptSource::fromDefinitions("ON STOP\nRUN tests\nEND", self::COMMANDS);
-        $this->assertSame(2, $commands->run(new SaveProfileDraftCommand($profile, 1, $draft))->get());
+        $this->assertSame(
+            2,
+            $commands->run(new SaveProfileDraftCommand($profile, expectedRevision: 1, source: $draft))->get(),
+        );
         $this->assertThrows(
-            fn () => $commands->run(new SaveProfileDraftCommand($profile, 1, ScriptSource::none())),
+            fn () => $commands->run(
+                new SaveProfileDraftCommand($profile, expectedRevision: 1, source: ScriptSource::none()),
+            ),
             ProfileDraftRefused::class,
             self::REVISION_TWO,
         );
@@ -84,15 +94,19 @@ final class SaveProfileDraftTest extends TestCase
         $commands = $this->app->make(CommandBus::class);
         $profile = ProfileKey::fromString('draft-test');
 
-        $commands->run(new SaveProfileDraftCommand($profile, 0, ScriptSource::none()));
+        $commands->run(new SaveProfileDraftCommand($profile, expectedRevision: 0, source: ScriptSource::none()));
         $activation = new ActivateProfilesCommand($this->proposal(), DraftExpectation::fromOptions(['draft-test=1']));
         $first = $commands->run($activation)->get();
         $this->assertTrue($first->profiles[0]->script->after->isEmpty());
 
-        $commands->run(new SaveProfileDraftCommand($profile, 1, new ScriptSource('# Second draft')));
+        $commands->run(
+            new SaveProfileDraftCommand($profile, expectedRevision: 1, source: new ScriptSource('# Second draft')),
+        );
         $this->assertThrows(fn () => $commands->run($activation), ProfileDraftRefused::class, self::REVISION_TWO);
         $this->assertThrows(
-            fn () => $commands->run(new SaveProfileDraftCommand($profile, 2, new ScriptSource('RUN tests'))),
+            fn () => $commands->run(
+                new SaveProfileDraftCommand($profile, expectedRevision: 2, source: new ScriptSource('RUN tests')),
+            ),
             InvalidScript::class,
         );
         $this->assertSame(2, ProfileRevision::query()->count());

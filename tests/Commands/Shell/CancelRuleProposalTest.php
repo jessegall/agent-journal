@@ -56,14 +56,24 @@ final class CancelRuleProposalTest extends TestCase
 
     private function revise(string $agentId, string $proposalId, int $expectedRevision): ProposalReceipt
     {
-        $command = new ReviseRuleProposalCommand($proposalId, $expectedRevision, AcmeDeclaration::proposedVerify());
+        $command = new ReviseRuleProposalCommand(
+            $proposalId,
+            expectedRevision: $expectedRevision,
+            proposed: AcmeDeclaration::proposedVerify(),
+        );
 
         return $this->journal->runAsAgentId($agentId, $command);
     }
 
     private function openRequest(string $agentId, RequestPauseReason $reason): string
     {
-        $command = new OpenShellRequestCommand('acme verify', str_repeat('a', 64), 'acme verify', self::FOLDER, $reason);
+        $command = new OpenShellRequestCommand(
+            operation: 'acme verify',
+            bindingDigest: str_repeat('a', 64),
+            line: 'acme verify',
+            workingFolder: self::FOLDER,
+            reason: $reason,
+        );
 
         return $this->journal->runAsAgentId($agentId, $command);
     }

@@ -24,9 +24,9 @@ final readonly class PostCommentHandler extends CommentCommandHandler
     {
         return yield from Child::result(new SubmitCommentCommand(
             $command->target,
-            $command->body,
-            CommentPlace::wholeRecord(),
-            $command->submissionKey,
+            body: $command->body,
+            place: CommentPlace::wholeRecord(),
+            submissionKey: $command->submissionKey,
         ));
     }
 }

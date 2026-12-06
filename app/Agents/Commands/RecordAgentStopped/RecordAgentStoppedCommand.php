@@ -22,7 +22,7 @@ use App\States\Data\StackTarget;
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
 final readonly class RecordAgentStoppedCommand extends AgentCommand implements AgentStackCommand
 {
-    public function __construct(public StackTarget $stack, public string $turnId) {}
+    public function __construct(public string $turnId, public StackTarget $stack) {}
 
     public function target(): StackTarget
     {

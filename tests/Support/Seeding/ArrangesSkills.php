@@ -22,7 +22,7 @@ trait ArrangesSkills
      */
     public function skill(string $key, SkillDraft $draft): self
     {
-        $this->run(new CreateSkillCommand($key, "create-{$key}", $draft));
+        $this->run(new CreateSkillCommand(key: $key, requestId: "create-{$key}", draft: $draft));
 
         return $this;
     }

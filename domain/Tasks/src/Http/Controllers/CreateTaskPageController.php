@@ -41,9 +41,9 @@ final readonly class CreateTaskPageController
         $projectId = $project->resolve();
 
         $id = $commands->run(new CreateTaskCommand(
-            $title,
-            $brief,
-            $projectId,
+            title: $title,
+            brief: $brief,
+            projectId: $projectId,
         ))->get();
 
         return $redirect->to(route('tasks.task', ['task' => $this->task->numberFor($id)->resolve()], false), 303);

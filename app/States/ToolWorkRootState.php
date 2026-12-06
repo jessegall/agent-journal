@@ -38,9 +38,9 @@ final class ToolWorkRootState extends SessionRootState
     {
         yield new RecordSkillReadCommand(
             $this->target->sessionId,
-            $input->skillKey,
-            $input->evidence,
-            null,
+            skillKey: $input->skillKey,
+            evidence: $input->evidence,
+            address: null,
         );
         yield StateReplyDecision::delegate();
     }

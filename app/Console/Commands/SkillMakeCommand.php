@@ -44,6 +44,8 @@ final class SkillMakeCommand extends Command
         $condition = $console->conditionOf($this->conditionsOption(), $this->audience());
         $draft = new SkillDraft($name, $description, $sections, $condition);
 
-        return $console->savedLines($commands->run(new CreateSkillCommand($key, $requestId, $draft))->get());
+        return $console->savedLines(
+            $commands->run(new CreateSkillCommand(key: $key, requestId: $requestId, draft: $draft))->get(),
+        );
     }
 }

@@ -21,8 +21,8 @@ final readonly class SwitchAgentCommand extends AgentCommand
 {
     public function __construct(
         public string $agentId,
-        public DriverKey $driver,
         public string $accountId,
+        public DriverKey $driver,
         public string $model,
     ) {}
 }

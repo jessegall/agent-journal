@@ -22,11 +22,13 @@ final readonly class PostTextCommentHandler extends CommentCommandHandler
      */
     public function handle(PostTextCommentCommand $command): Generator
     {
+        $position = CommentPlace::inText($command->range);
+
         return yield from Child::result(new SubmitCommentCommand(
             $command->target,
-            $command->body,
-            CommentPlace::inText($command->range),
-            $command->submissionKey,
+            body: $command->body,
+            place: $position,
+            submissionKey: $command->submissionKey,
         ));
     }
 }

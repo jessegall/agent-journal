@@ -27,11 +27,11 @@ final readonly class CreateReportPageController
 
         $created = $commands->run(
             new CreateReportCommand(
-                $request->title(),
-                $request->abstract(),
-                $request->body(),
-                $projectId,
-                $subjects->resolve(),
+                title: $request->title(),
+                abstract: $request->abstract(),
+                body: $request->body(),
+                projectId: $projectId,
+                relatedRecords: $subjects->resolve(),
             ),
         )->get();
 

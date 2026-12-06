@@ -66,11 +66,11 @@ final class CancelShellRequestTest extends TestCase
         return $this->journal->runAsAgentId(
             $agentId,
             new OpenShellRequestCommand(
-                'acme verify',
-                str_repeat('a', 64),
-                'acme verify --all',
-                $folder,
-                RequestPauseReason::UnknownCommand,
+                operation: 'acme verify',
+                bindingDigest: str_repeat('a', 64),
+                line: 'acme verify --all',
+                workingFolder: $folder,
+                reason: RequestPauseReason::UnknownCommand,
             ),
         );
     }

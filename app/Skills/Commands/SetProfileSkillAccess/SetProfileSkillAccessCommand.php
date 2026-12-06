@@ -22,7 +22,7 @@ final readonly class SetProfileSkillAccessCommand extends SkillCommand
 {
     public function __construct(
         public ProfileKey $profile,
-        public string $skill,
         public SkillAccess $access,
+        public string $skill,
     ) {}
 }

@@ -58,7 +58,12 @@ final class PostTextCommentTest extends TestCase
     {
         $submissionKey = (string) Str::uuid();
         $goal = TextRange::section('1', 1);
-        $command = new PostTextCommentCommand($this->document(), self::GOAL_COMMENT, $goal, $submissionKey);
+        $command = new PostTextCommentCommand(
+            $this->document(),
+            body: self::GOAL_COMMENT,
+            range: $goal,
+            submissionKey: $submissionKey,
+        );
 
         $firstId = $this->journal->run($command)->get();
         $retryId = $this->journal->run($command)->get();
@@ -72,7 +77,12 @@ final class PostTextCommentTest extends TestCase
     {
         $submissionKey = (string) Str::uuid();
         $quote = $this->missingQuote();
-        $command = new PostTextCommentCommand($this->document(), 'About nothing.', $quote, $submissionKey);
+        $command = new PostTextCommentCommand(
+            $this->document(),
+            body: 'About nothing.',
+            range: $quote,
+            submissionKey: $submissionKey,
+        );
 
         $this->assertThrows(fn () => $this->journal->run($command), AnchorMismatch::class);
         $this->assertSame(0, Comment::query()->count());

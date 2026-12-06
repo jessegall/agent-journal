@@ -39,11 +39,11 @@ final class ProposeRuleDeclarationTest extends TestCase
     public function test_a_proposal_moves_its_request_on_to_wait_for_a_sample(): void
     {
         $requestId = $this->journal->actAs('Test agent')->run(new OpenShellRequestCommand(
-            'acme verify',
-            str_repeat('a', 64),
-            'acme verify',
-            '/projects/acme',
-            RequestPauseReason::UnknownCommand,
+            operation: 'acme verify',
+            bindingDigest: str_repeat('a', 64),
+            line: 'acme verify',
+            workingFolder: '/projects/acme',
+            reason: RequestPauseReason::UnknownCommand,
         ))->get();
 
         $receipt = $this->journal->runAsStart($this->start, new ProposeRuleDeclarationCommand(

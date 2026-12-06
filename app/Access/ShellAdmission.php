@@ -300,11 +300,11 @@ final readonly class ShellAdmission implements ShellAdmissionContract
             $bindingDigest = hash('sha256', $operation);
 
             $this->commands->run(new OpenShellRequestCommand(
-                $operation,
-                $bindingDigest,
-                $tree->source,
-                $context->workingFolder,
-                RequestPauseReason::ReaderRequired,
+                operation: $operation,
+                bindingDigest: $bindingDigest,
+                line: $tree->source,
+                workingFolder: $context->workingFolder,
+                reason: RequestPauseReason::ReaderRequired,
             ));
         }
     }

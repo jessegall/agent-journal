@@ -42,7 +42,9 @@ final class ProfilesControllerProfileGetTest extends GuardedRouteEntryTestCase
     public function test_a_skill_taken_away_from_the_profile_is_offered_to_add_again(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $journal->asOwner(new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), 'journal-shell', SkillAccess::None));
+        $journal->asOwner(
+            new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), skill: 'journal-shell', access: SkillAccess::None),
+        );
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.profile', ['profile' => 'agent']))->assertInertia(
             fn (AssertableInertia $page) => $page->component(ProfilesPageLayout::COMPONENT)

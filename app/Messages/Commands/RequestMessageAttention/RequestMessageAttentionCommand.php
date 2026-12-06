@@ -15,7 +15,7 @@ use App\Messages\MessageCommand;
 final readonly class RequestMessageAttentionCommand extends MessageCommand
 {
     public function __construct(
-        public ActorReference $agent,
         public string $messageId,
+        public ActorReference $agent,
     ) {}
 }

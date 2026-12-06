@@ -44,9 +44,9 @@ final class CreateTaskTool extends TaskWriteTool
         $brief = $arguments->text('brief');
 
         return new CreateTaskCommand(
-            $title,
-            $brief,
-            $this->selectedProject(),
+            title: $title,
+            brief: $brief,
+            projectId: $this->selectedProject(),
         );
     }
 

@@ -36,7 +36,9 @@ final class ChangeAgentProjectsTest extends TestCase
             $folder = $this->journal->readyFolder($name, $label);
             $pick = new AgentProjectChoiceData($folder->project_id, WorkspaceMode::Direct);
             $choice = new AgentProjectSetData([$pick], $folder->project_id);
-            $this->journal->asOwner(new ChangeAgentProjectsCommand($writer->id, $writer->project_revision, $choice));
+            $this->journal->asOwner(
+                new ChangeAgentProjectsCommand($writer->id, readAtRevision: $writer->project_revision, projects: $choice),
+            );
             $writer->refresh();
         }
 
@@ -60,10 +62,15 @@ final class ChangeAgentProjectsTest extends TestCase
         $scratch = new AgentProjectSetData([], null);
         $revision = $writer->project_revision;
 
-        $this->journal->asOwner(new ChangeAgentProjectsCommand($writer->id, $revision, $assigned));
-        $stale = new ChangeAgentProjectsCommand($writer->id, $revision, $scratch);
+        $this->journal->asOwner(
+            new ChangeAgentProjectsCommand($writer->id, readAtRevision: $revision, projects: $assigned),
+        );
+        $stale = new ChangeAgentProjectsCommand($writer->id, readAtRevision: $revision, projects: $scratch);
 
         $this->assertThrows(fn () => $this->journal->asOwner($stale), AgentProjectsStale::class);
-        $this->assertSame([$folder->project_id], array_column(array_values(AgentProjectResolver::forAgent($writer->id)->many()->resolve()->all()), 'project_id'));
+        $this->assertSame(
+            [$folder->project_id],
+            array_column(array_values(AgentProjectResolver::forAgent($writer->id)->many()->resolve()->all()), 'project_id'),
+        );
     }
 }

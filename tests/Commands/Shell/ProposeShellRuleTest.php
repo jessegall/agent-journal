@@ -129,7 +129,13 @@ final class ProposeShellRuleTest extends TestCase
 
     private function openRequest(string $agentId, RequestPauseReason $reason): string
     {
-        $command = new OpenShellRequestCommand('acme verify', str_repeat('a', 64), 'acme verify', self::FOLDER, $reason);
+        $command = new OpenShellRequestCommand(
+            operation: 'acme verify',
+            bindingDigest: str_repeat('a', 64),
+            line: 'acme verify',
+            workingFolder: self::FOLDER,
+            reason: $reason,
+        );
 
         return $this->journal->runAsAgentId($agentId, $command);
     }

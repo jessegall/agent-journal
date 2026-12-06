@@ -36,10 +36,14 @@ final class ReadNumberedOutputTest extends TestCase
             ->outputNumbered('Build')
             ->processRunCalled('Build');
         $bus = $this->app->make(CommandBus::class);
-        $bus->run(new RecordRunChunkCommand($run->id, 2, 1, 'cat', OutputStream::Stdout, 0, base64_encode("second\n")));
+        $bus->run(
+            new RecordRunChunkCommand($run->id, node: 2, attempt: 1, operation: 'cat', stream: OutputStream::Stdout, offset: 0, bytes: base64_encode("second\n")),
+        );
         $number = ProcessOutputResolver::forRun($run->id)->optional()->resolve()->getOrElse(null)?->number;
 
-        $read = $bus->run(new ReadNumberedOutputCommand((int) $number, OutputStream::Stdout, 5))->get();
+        $read = $bus->run(
+            new ReadNumberedOutputCommand(number: (int) $number, stream: OutputStream::Stdout, lines: 5),
+        )->get();
 
         $this->assertSame([$run->id, 'second', 2], [$read->run, $read->tail->text, count($read->segments)]);
     }
@@ -52,7 +56,9 @@ final class ReadNumberedOutputTest extends TestCase
             ->processRunCalled('Build');
         $number = (int) ProcessOutputResolver::forRun($run->id)->optional()->resolve()->getOrElse(null)?->number;
 
-        $read = $this->app->make(CommandBus::class)->run(new ReadNumberedOutputCommand($number, OutputStream::Stdout, 5))->get();
+        $read = $this->app->make(CommandBus::class)->run(
+            new ReadNumberedOutputCommand(number: $number, stream: OutputStream::Stdout, lines: 5),
+        )->get();
 
         $this->assertEquals([[], OutputTail::ofNoSegment(OutputStream::Stdout)], [$read->segments, $read->tail]);
     }
@@ -65,12 +71,19 @@ final class ReadNumberedOutputTest extends TestCase
             ->outputNumbered('Build')
             ->processRunCalled('Build');
         $bus = $this->app->make(CommandBus::class);
-        $bus->run(new RecordRunChunkCommand($run->id, 1, 1, 'cat', OutputStream::Stdout, 0, base64_encode("first\n")));
+        $bus->run(
+            new RecordRunChunkCommand($run->id, node: 1, attempt: 1, operation: 'cat', stream: OutputStream::Stdout, offset: 0, bytes: base64_encode("first\n")),
+        );
 
-        $bus->run(new ReadNumberedOutputCommand((int) ProcessOutputResolver::forRun($run->id)->optional()->resolve()->getOrElse(null)?->number, OutputStream::Stdout, 5));
+        $bus->run(
+            new ReadNumberedOutputCommand(number: (int) ProcessOutputResolver::forRun($run->id)->optional()->resolve()->getOrElse(null)?->number, stream: OutputStream::Stdout, lines: 5),
+        );
 
         $sources = EvidenceRead::query()->where('process_run_id', $run->id)->pluck('source')->all();
-        $this->assertEqualsCanonicalizing([EvidenceSource::Message, EvidenceSource::of(OutputStream::Stdout)], $sources);
+        $this->assertEqualsCanonicalizing(
+            [EvidenceSource::Message, EvidenceSource::of(OutputStream::Stdout)],
+            $sources,
+        );
     }
 
     public function test_a_number_no_run_holds_is_refused(): void
@@ -79,7 +92,7 @@ final class ReadNumberedOutputTest extends TestCase
 
         $this->assertThrows(
             fn () => $this->app->make(CommandBus::class)->run(
-                new ReadNumberedOutputCommand(999, OutputStream::Stdout, 5),
+                new ReadNumberedOutputCommand(number: 999, stream: OutputStream::Stdout, lines: 5),
             ),
             OutputNumberUnknown::class,
         );

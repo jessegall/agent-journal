@@ -24,11 +24,11 @@ trait HoldsShellRequests
     private function heldRequest(TestJournal $journal, TestStart $start): string
     {
         return $journal->actAsAgentIds($start->agent->id, $start->session->id)->runUnkeyed(new OpenShellRequestCommand(
-            'acme verify',
-            hash('sha256', 'acme verify'),
-            'acme verify',
-            base_path(),
-            RequestPauseReason::UnknownCommand,
+            operation: 'acme verify',
+            bindingDigest: hash('sha256', 'acme verify'),
+            line: 'acme verify',
+            workingFolder: base_path(),
+            reason: RequestPauseReason::UnknownCommand,
         ))->get();
     }
 

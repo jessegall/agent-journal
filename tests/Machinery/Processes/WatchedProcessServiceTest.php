@@ -35,7 +35,10 @@ final class WatchedProcessServiceTest extends TestCase
         config(['journal.processes.runner' => true]);
         $this->journal->owner()->agent('Builder')->holdSupervisorStarts();
         $this->journal->sessionOf('Builder')->runIn('container-1');
-        $this->number = $this->journal->runAs('Builder', new StartProcessCommand('sleep 300', 'wait five minutes', ShellCommandGroup::Tool))->get()->output;
+        $this->number = $this->journal->runAs(
+            'Builder',
+            new StartProcessCommand(line: 'sleep 300', name: 'wait five minutes', group: ShellCommandGroup::Tool),
+        )->get()->output;
     }
 
     public function test_a_run_stopped_before_its_claim_is_left_alone(): void
@@ -66,6 +69,9 @@ final class WatchedProcessServiceTest extends TestCase
 
         $this->app->make(WatchedProcessService::class)->supervise($runId);
 
-        $this->assertSame(LifecycleStatus::Stopped, ProcessRunResolver::forAnyoneWithId($runId)->one()->resolve()->lifecycle);
+        $this->assertSame(
+            LifecycleStatus::Stopped,
+            ProcessRunResolver::forAnyoneWithId($runId)->one()->resolve()->lifecycle,
+        );
     }
 }

@@ -23,7 +23,7 @@ final readonly class ChooseNextStartCommand extends AgentCommand
     public function __construct(
         public string $agentId,
         public DriverKey $driver,
-        public string $model,
         public ChosenAccount $account,
+        public string $model,
     ) {}
 }

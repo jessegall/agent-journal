@@ -71,9 +71,9 @@ final class RecordGatewayHealthTest extends SharingTestCase
         $this->journal->asSystem(new RecordGatewayOutcomeCommand(
             $runId,
             $claim->operation->operationId,
-            $claim->operation->endpointVersion,
-            $claim->operation->leaseToken,
-            $outcome,
+            endpointVersion: $claim->operation->endpointVersion,
+            leaseToken: $claim->operation->leaseToken,
+            outcome: $outcome,
         ));
     }
 

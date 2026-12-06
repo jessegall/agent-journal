@@ -25,7 +25,9 @@ final class LoadScriptTemplateControllerLoadTemplatePostTest extends TestCase
         $journal = $this->journal->owner()->installProfiles();
         $profile = ['profile' => 'agent'];
         $source = new ScriptSource('# Review the branch');
-        $saved = $journal->run(new SaveScriptTemplateCommand('Branch review', 'Ask for the diff.', $source))->get();
+        $saved = $journal->run(
+            new SaveScriptTemplateCommand(name: 'Branch review', description: 'Ask for the diff.', source: $source),
+        )->get();
         $journal->get('scripts.profile-script', $profile)
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->missing('templates')
@@ -51,7 +53,10 @@ final class LoadScriptTemplateControllerLoadTemplatePostTest extends TestCase
                 ->loadDeferredProps(fn (AssertableInertia $loaded) => $loaded
                     ->where('script.draft.workingVersion', 1)
                     ->where('script.draft.revision', 0)
-                    ->where('script.draft.source', fn (string $source): bool => str_contains($source, 'Read the diff'))));
+                    ->where(
+                        'script.draft.source',
+                        fn (string $source): bool => str_contains($source, 'Read the diff'),
+                    )));
     }
 
     /**

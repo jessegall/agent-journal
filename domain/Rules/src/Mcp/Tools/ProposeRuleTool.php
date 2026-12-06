@@ -48,10 +48,10 @@ final class ProposeRuleTool extends JournalWriteTool
         $replacesRuleId = $arguments->optionalUlid('replaces_rule_id');
 
         return new ProposeRuleCommand(
-            $text,
-            $reason,
-            $projectId,
-            $replacesRuleId,
+            text: $text,
+            reason: $reason,
+            projectId: $projectId,
+            replacesRuleId: $replacesRuleId,
         );
     }
 

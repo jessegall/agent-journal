@@ -22,9 +22,9 @@ final readonly class RecordGatewayOutcomeCommand extends SharingCommand
     public function __construct(
         public string $runId,
         public string $operationId,
+        public GatewayOutcome $outcome,
         public int $endpointVersion,
         public string $leaseToken,
-        public GatewayOutcome $outcome,
     ) {}
 
     /**
@@ -35,9 +35,9 @@ final readonly class RecordGatewayOutcomeCommand extends SharingCommand
         return new self(
             $operation->runId,
             $operation->operationId,
-            $operation->endpointVersion,
-            $operation->leaseToken,
-            $outcome,
+            endpointVersion: $operation->endpointVersion,
+            leaseToken: $operation->leaseToken,
+            outcome: $outcome,
         );
     }
 }

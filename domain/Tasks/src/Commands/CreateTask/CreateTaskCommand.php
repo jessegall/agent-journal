@@ -28,11 +28,11 @@ final readonly class CreateTaskCommand extends TaskCommand implements ProjectTar
     use ReadsProjectTarget;
 
     public function __construct(
+        public string $projectId,
         #[Required, Max(Task::TITLE_CHARACTER_LIMIT)]
         public string $title,
         #[Max(Task::NOTE_CHARACTER_LIMIT)]
         public string $brief,
-        public string $projectId,
     ) {}
 
     public function owner(): ProjectOwner

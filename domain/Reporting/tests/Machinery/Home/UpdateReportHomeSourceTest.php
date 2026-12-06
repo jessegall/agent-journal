@@ -70,7 +70,7 @@ final class UpdateReportHomeSourceTest extends TestCase
 
     private function fileReport(): CreatedRecord
     {
-        $command = new CreateReportCommand(self::REPORT_TITLE, 'What changed', "Text\n", TestProjectFactory::local()->id);
+        $command = new CreateReportCommand(title: self::REPORT_TITLE, abstract: 'What changed', body: "Text\n", projectId: TestProjectFactory::local()->id);
         $report = $this->journal->asOwner($command)->get();
         $this->runs->filed('Reporter', $report->id);
 

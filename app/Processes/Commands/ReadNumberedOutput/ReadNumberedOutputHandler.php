@@ -63,9 +63,9 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
 
             $tail = yield from Child::result(new ReadOutputTailCommand(
                 $run->id,
-                $newestNode,
-                $command->stream,
-                $command->lines,
+                segment: $newestNode,
+                stream: $command->stream,
+                lines: $command->lines,
             ));
         }
 

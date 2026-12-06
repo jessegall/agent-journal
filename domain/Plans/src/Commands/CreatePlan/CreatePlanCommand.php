@@ -28,12 +28,12 @@ final readonly class CreatePlanCommand extends PlanCommand implements ProjectTar
     use ReadsProjectTarget;
 
     public function __construct(
+        public string $projectId,
+        public PlanType $type,
         #[Required, OneLine, Max(Plan::TITLE_CHARACTER_LIMIT)]
         public string $title,
         #[Required, Max(Plan::BRIEF_CHARACTER_LIMIT)]
         public string $brief,
-        public PlanType $type,
-        public string $projectId,
     ) {}
 
     public function owner(): ProjectOwner

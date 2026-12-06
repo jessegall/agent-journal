@@ -47,9 +47,9 @@ final class OutputsReadTool extends JournalWriteTool
         $lines = $arguments->positiveIntegerOr('lines', 200, self::LINE_LIMIT);
 
         return new ReadNumberedOutputCommand(
-            $number,
-            $stream,
-            $lines,
+            number: $number,
+            stream: $stream,
+            lines: $lines,
         );
     }
 

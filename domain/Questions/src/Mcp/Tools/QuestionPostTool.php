@@ -58,11 +58,11 @@ final class QuestionPostTool extends MessageWriteTool
 
         return new PostQuestionCommand(
             $inboxId,
-            $target,
-            $text,
-            $type,
-            $projectId,
-            $options,
+            target: $target,
+            text: $text,
+            type: $type,
+            projectId: $projectId,
+            options: $options,
         );
     }
 

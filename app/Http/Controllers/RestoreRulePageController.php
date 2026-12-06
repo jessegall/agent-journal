@@ -22,9 +22,9 @@ final readonly class RestoreRulePageController
 
         return $review->run(new RestoreShellRuleCommand(
             $rule,
-            $restore->fromRevision,
-            $restore->expectedRevision,
-            $restore->requestId,
+            fromRevision: $restore->fromRevision,
+            expectedRevision: $restore->expectedRevision,
+            requestId: $restore->requestId,
         ));
     }
 }

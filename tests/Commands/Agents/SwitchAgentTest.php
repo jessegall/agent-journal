@@ -36,9 +36,14 @@ final class SwitchAgentTest extends TestCase
     {
         $session = $this->journal->sessionOf('Main');
 
-        $this->journal->asOwner(new SwitchAgentCommand($session->agent_id, DriverKey::fromString('claude'), $session->account_id, 'opus'));
+        $this->journal->asOwner(
+            new SwitchAgentCommand($session->agent_id, driver: DriverKey::fromString('claude'), accountId: $session->account_id, model: 'opus'),
+        );
 
-        $this->assertSame($session->id, AgentSessionResolver::liveFor($session->agent_id)->optional()->resolve()->getOrElse(null)?->id);
+        $this->assertSame(
+            $session->id,
+            AgentSessionResolver::liveFor($session->agent_id)->optional()->resolve()->getOrElse(null)?->id,
+        );
         $this->assertSame('opus', $session->refresh()->model);
     }
 
@@ -48,10 +53,15 @@ final class SwitchAgentTest extends TestCase
         $session = $this->journal->sessionOf('Main');
         $home = $this->journal->createAccount('Home');
 
-        $this->journal->asOwner(new SwitchAgentCommand($session->agent_id, DriverKey::fromString('claude'), $home->id, 'sonnet'));
+        $this->journal->asOwner(
+            new SwitchAgentCommand($session->agent_id, driver: DriverKey::fromString('claude'), accountId: $home->id, model: 'sonnet'),
+        );
 
         $this->assertTrue($session->refresh()->isDeparting());
-        $this->assertSame($session->id, AgentSessionResolver::liveFor($session->agent_id)->optional()->resolve()->getOrElse(null)?->id);
+        $this->assertSame(
+            $session->id,
+            AgentSessionResolver::liveFor($session->agent_id)->optional()->resolve()->getOrElse(null)?->id,
+        );
 
         $this->journal->asSystem(new EndAgentSessionCommand($session->id));
 
@@ -69,16 +79,24 @@ final class SwitchAgentTest extends TestCase
 
         $this->expectException(StartRefused::class);
 
-        $this->journal->asOwner(new SwitchAgentCommand($session->agent_id, DriverKey::fromString('claude'), $home->id, 'sonnet'));
+        $this->journal->asOwner(
+            new SwitchAgentCommand($session->agent_id, driver: DriverKey::fromString('claude'), accountId: $home->id, model: 'sonnet'),
+        );
     }
 
     public function test_a_terminal_chat_is_not_switched_by_the_journal(): void
     {
-        $session = $this->journal->idleAgent('Chat')->startSession('Chat', 'Chat', 'terminal-claude')->sessionOf('Chat');
+        $session = $this->journal->idleAgent('Chat')->startSession(
+            'Chat',
+            'Chat',
+            'terminal-claude',
+        )->sessionOf('Chat');
         $account = $this->journal->createAccount('Home');
         $this->expectException(TerminalDriverFixed::class);
 
-        $this->journal->asOwner(new SwitchAgentCommand($session->agent_id, DriverKey::fromString('claude'), $account->id, 'sonnet'));
+        $this->journal->asOwner(
+            new SwitchAgentCommand($session->agent_id, driver: DriverKey::fromString('claude'), accountId: $account->id, model: 'sonnet'),
+        );
     }
 
     public function test_no_agent_is_switched_onto_a_terminal_driver(): void
@@ -86,6 +104,8 @@ final class SwitchAgentTest extends TestCase
         $session = $this->journal->sessionOf('Main');
         $this->expectException(TerminalStartRefused::class);
 
-        $this->journal->asOwner(new SwitchAgentCommand($session->agent_id, DriverKey::fromString('terminal-claude'), $session->account_id, 'opus'));
+        $this->journal->asOwner(
+            new SwitchAgentCommand($session->agent_id, driver: DriverKey::fromString('terminal-claude'), accountId: $session->account_id, model: 'opus'),
+        );
     }
 }

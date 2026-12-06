@@ -25,7 +25,13 @@ final readonly class ChooseSetupRepositoryController
     ): RedirectResponse {
         $repositoryId = $request->repositoryId();
         $fullName = $request->fullName();
-        $commands->run(new ChooseSetupRepositoryCommand($run, $request->revision(), $repositoryId, $fullName));
+
+        $commands->run(new ChooseSetupRepositoryCommand(
+            $run,
+            revision: $request->revision(),
+            repositoryId: $repositoryId,
+            fullName: $fullName,
+        ));
 
         return $responses->to(route('setups.show', ['run' => $run]));
     }

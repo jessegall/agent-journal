@@ -42,9 +42,9 @@ final class SwitchAgentRequest extends FormRequest
     {
         return new SwitchAgentCommand(
             $agentId,
-            DriverKey::fromString($this->string('driver')->toString()),
-            $this->string('accountId')->lower()->toString(),
-            $this->string('model')->toString(),
+            driver: DriverKey::fromString($this->string('driver')->toString()),
+            accountId: $this->string('accountId')->lower()->toString(),
+            model: $this->string('model')->toString(),
         );
     }
 }

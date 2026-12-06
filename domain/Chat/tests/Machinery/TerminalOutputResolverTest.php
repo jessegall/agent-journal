@@ -65,7 +65,15 @@ final class TerminalOutputResolverTest extends TestCase
     {
         $this->journal->runAs(
             'Builder',
-            new RecordRunChunkCommand($run->id, 1, 1, 'make', $stream, $offset, base64_encode($text)),
+            new RecordRunChunkCommand(
+                $run->id,
+                node: 1,
+                attempt: 1,
+                operation: 'make',
+                stream: $stream,
+                offset: $offset,
+                bytes: base64_encode($text),
+            ),
         );
     }
 

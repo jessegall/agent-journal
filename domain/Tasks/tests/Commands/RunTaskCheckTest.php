@@ -72,15 +72,21 @@ final class RunTaskCheckTest extends TestCase
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
         $this->runCommand(new StartTaskCommand($task->id));
 
-        $this->runCommand(new RunTaskCheckCommand($task->id, 1, $ownerCheckId, 'acme verify'));
+        $this->runCommand(
+            new RunTaskCheckCommand($task->id, runNumber: 1, processRunId: $ownerCheckId, operation: 'acme verify'),
+        );
 
         $this->assertThrows(
-            fn () => $this->runCommand(new RunTaskCheckCommand($task->id, 1, $other, 'acme verify')),
+            fn () => $this->runCommand(
+                new RunTaskCheckCommand($task->id, runNumber: 1, processRunId: $other, operation: 'acme verify'),
+            ),
             ProcessRunOfAnotherActor::class,
         );
 
         $this->assertThrows(
-            fn () => $this->runCommand(new RunTaskCheckCommand($task->id, 1, $ownerCheckId, 'acme verify')),
+            fn () => $this->runCommand(
+                new RunTaskCheckCommand($task->id, runNumber: 1, processRunId: $ownerCheckId, operation: 'acme verify'),
+            ),
             TaskCheckRefused::class,
         );
 

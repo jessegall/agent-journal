@@ -56,7 +56,7 @@ final class ProcessStartTool extends JournalWriteTool
         $group = $arguments->enum('group', ShellCommandGroup::class);
         $reader = $arguments->optionalData('reader', ReaderDefinition::class);
 
-        return new StartProcessCommand($line, $name, $group, $folder, $reader);
+        return new StartProcessCommand(line: $line, name: $name, group: $group, folder: $folder, reader: $reader);
     }
 
     /**

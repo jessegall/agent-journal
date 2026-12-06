@@ -32,7 +32,10 @@ final class TestJournalWatchedRunsTest extends TestCase
         config(['journal.processes.runner' => true]);
         $this->journal->owner()->agent('Builder')->holdSupervisorStarts();
         $this->journal->sessionOf('Builder')->runIn('container-1');
-        $this->number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', 'read the composer file', ShellCommandGroup::Tool))->get()->output;
+        $this->number = $this->journal->runAs(
+            'Builder',
+            new StartProcessCommand(line: 'cat composer.json', name: 'read the composer file', group: ShellCommandGroup::Tool),
+        )->get()->output;
     }
 
     public function test_a_held_supervisor_start_is_recorded_and_its_run_found_by_its_number(): void
@@ -57,7 +60,9 @@ final class TestJournalWatchedRunsTest extends TestCase
 
         $run = $this->journal->runOfOutput($this->number);
         // A run's facts reach their listeners when the work that raised them commits.
-        $this->app->make(StackTransaction::class)->run(fn () => $run->consumeFor('a-supervisor', (string) config('app.key')));
+        $this->app->make(StackTransaction::class)->run(
+            fn () => $run->consumeFor('a-supervisor', (string) config('app.key')),
+        );
 
         $this->assertTrue($this->journal->runOfOutput($this->number)->isStopRequested());
     }

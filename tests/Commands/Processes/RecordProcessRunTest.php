@@ -22,8 +22,16 @@ final class RecordProcessRunTest extends TestCase
     public function test_the_shared_command_returns_the_refused_admission_of_a_key_used_for_another_line(): void
     {
         $this->journal->owner()->agent('Builder');
-        $this->journal->runAs('Builder', new RecordProcessRunCommand('cat composer.json', ShellDialect::Bash, '.', 'one-key'));
-        $command = new RecordProcessRunCommand('cat package.json', ShellDialect::Bash, '.', 'one-key');
+        $this->journal->runAs(
+            'Builder',
+            new RecordProcessRunCommand(line: 'cat composer.json', dialect: ShellDialect::Bash, folder: '.', requestKey: 'one-key'),
+        );
+        $command = new RecordProcessRunCommand(
+            line: 'cat package.json',
+            dialect: ShellDialect::Bash,
+            folder: '.',
+            requestKey: 'one-key',
+        );
 
         $admission = $this->journal->runAs('Builder', $command)->get();
 
@@ -33,19 +41,35 @@ final class RecordProcessRunTest extends TestCase
     public function test_a_program_no_rule_knows_runs_as_an_unknown_command_its_agent_must_classify(): void
     {
         $this->journal->owner()->agent('Builder')->observeEvents(UnknownShellCommandAdmitted::class);
-        $command = new RecordProcessRunCommand('acme-counter --count 15 | wc -l', ShellDialect::Bash, '.', 'unknown-program');
+        $command = new RecordProcessRunCommand(
+            line: 'acme-counter --count 15 | wc -l',
+            dialect: ShellDialect::Bash,
+            folder: '.',
+            requestKey: 'unknown-program',
+        );
 
         $admission = $this->journal->runAs('Builder', $command)->get();
 
         $this->assertNotInstanceOf(ProcessRefusalData::class, $admission->outcome);
-        $this->journal->assertEvent(UnknownShellCommandAdmitted::class, fn (UnknownShellCommandAdmitted $ran) => $ran->programs === ['acme-counter']);
+        $this->journal->assertEvent(
+            UnknownShellCommandAdmitted::class,
+            fn (UnknownShellCommandAdmitted $ran) => $ran->programs === ['acme-counter'],
+        );
     }
 
     public function test_a_program_the_project_classified_runs_with_nothing_left_to_classify(): void
     {
         $this->journal->owner()->agent('Builder')->observeEvents(UnknownShellCommandAdmitted::class);
-        $this->journal->runAs('Builder', new ClassifyShellCommandCommand('acme-counter', ShellCommandGroup::Script));
-        $command = new RecordProcessRunCommand('acme-counter --count 15', ShellDialect::Bash, '.', 'classified-program');
+        $this->journal->runAs(
+            'Builder',
+            new ClassifyShellCommandCommand(program: 'acme-counter', group: ShellCommandGroup::Script),
+        );
+        $command = new RecordProcessRunCommand(
+            line: 'acme-counter --count 15',
+            dialect: ShellDialect::Bash,
+            folder: '.',
+            requestKey: 'classified-program',
+        );
 
         $this->journal->runAs('Builder', $command);
 
@@ -55,7 +79,12 @@ final class RecordProcessRunTest extends TestCase
     public function test_a_word_known_only_when_the_line_runs_is_admitted_to_run_as_given(): void
     {
         $this->journal->owner()->agent('Builder');
-        $command = new RecordProcessRunCommand('"$TOOL" --count 15', ShellDialect::Bash, '.', 'dynamic-word');
+        $command = new RecordProcessRunCommand(
+            line: '"$TOOL" --count 15',
+            dialect: ShellDialect::Bash,
+            folder: '.',
+            requestKey: 'dynamic-word',
+        );
 
         $admission = $this->journal->runAs('Builder', $command)->get();
 

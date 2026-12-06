@@ -33,9 +33,13 @@ final class CreateTaskTest extends TestCase
     {
         $brief = 'Second brief';
         $projectId = TestProjectFactory::local()->id;
-        $firstId = $this->journal->asOwner(new CreateTaskCommand('First', 'First brief', $projectId))->get();
+        $firstId = $this->journal->asOwner(
+            new CreateTaskCommand(title: 'First', brief: 'First brief', projectId: $projectId),
+        )->get();
 
-        $secondId = $this->journal->asOwner(new CreateTaskCommand('Second', $brief, $projectId))->get();
+        $secondId = $this->journal->asOwner(
+            new CreateTaskCommand(title: 'Second', brief: $brief, projectId: $projectId),
+        )->get();
 
         $first = Task::query()->findOrFail($firstId);
         $second = Task::query()->findOrFail($secondId);
@@ -48,7 +52,7 @@ final class CreateTaskTest extends TestCase
 
     public function test_a_task_with_no_title_is_refused(): void
     {
-        $untitled = new CreateTaskCommand('', 'A brief', TestProjectFactory::local()->id);
+        $untitled = new CreateTaskCommand(title: '', brief: 'A brief', projectId: TestProjectFactory::local()->id);
         $withoutTitle = fn () => $this->journal->asOwner($untitled);
 
         $this->assertThrows($withoutTitle, CommandInputInvalid::class);

@@ -96,7 +96,10 @@ final class WatchedProcessTest extends TestCase
         $this->journal->sessionOf('Builder')->runIn($this->startedContainer());
         $this->prepareWorkHost();
 
-        $number = $this->journal->runAs('Builder', new StartProcessCommand('ls / /journal-missing', 'list two folders', ShellCommandGroup::Tool))->get()->output;
+        $number = $this->journal->runAs(
+            'Builder',
+            new StartProcessCommand(line: 'ls / /journal-missing', name: 'list two folders', group: ShellCommandGroup::Tool),
+        )->get()->output;
         $run = $this->journal->superviseOutput($number)->runOfOutput($number);
         $piece = $run->segments()->sole();
         $stored = $this->app->make(StoredOutput::class);
@@ -115,7 +118,10 @@ final class WatchedProcessTest extends TestCase
             ->holdSupervisorStarts();
         $this->journal->sessionOf('Builder')->runIn($this->startedContainer());
         $this->prepareWorkHost();
-        $number = $this->journal->runAs('Builder', new StartProcessCommand('sleep 300', 'wait five minutes', ShellCommandGroup::Tool))->get()->output;
+        $number = $this->journal->runAs(
+            'Builder',
+            new StartProcessCommand(line: 'sleep 300', name: 'wait five minutes', group: ShellCommandGroup::Tool),
+        )->get()->output;
         $startedAt = microtime(true);
 
         $run = $this->journal->stopOutputAt($number, ProcessRunSpawned::class, 'owner-stop')
@@ -134,7 +140,10 @@ final class WatchedProcessTest extends TestCase
         $turnContainer = $this->startedContainer();
         $this->journal->sessionOf('Builder')->runIn($turnContainer);
         $this->prepareWorkHost();
-        $number = $this->journal->runAs('Builder', new StartProcessCommand('sleep 3', 'wait three seconds', ShellCommandGroup::Tool))->get()->output;
+        $number = $this->journal->runAs(
+            'Builder',
+            new StartProcessCommand(line: 'sleep 3', name: 'wait three seconds', group: ShellCommandGroup::Tool),
+        )->get()->output;
         $this->app->make(DockerApi::class)->removeContainer($turnContainer);
         $this->containerId = null;
 
@@ -153,7 +162,9 @@ final class WatchedProcessTest extends TestCase
         $this->journal->asSystem(new EndAgentSessionCommand($run->watchingSessionId()));
         $this->app->make(RoutineRunner::class)->resume($this->workRun);
 
-        $this->assertNull($this->app->make(DockerApi::class)->findContainer("journal-work-{$run->initiating_session_id}"));
+        $this->assertNull(
+            $this->app->make(DockerApi::class)->findContainer("journal-work-{$run->initiating_session_id}"),
+        );
     }
 
     private function prepareWorkHost(): void
@@ -172,7 +183,11 @@ final class WatchedProcessTest extends TestCase
         $docker = $this->app->make(DockerApi::class);
         $image = $this->app->make(AgentImageService::class)->prepare($this->app->make(TestDriver::class));
         $docker->buildImage($image);
-        $start = new ContainerStart($image->name(), 'journal-watched-test-'.Str::lower(Str::random(8)), ['/usr/bin/sleep', '300']);
+        $start = new ContainerStart(
+            $image->name(),
+            'journal-watched-test-'.Str::lower(Str::random(8)),
+            ['/usr/bin/sleep', '300'],
+        );
         $this->containerId = $docker->createContainer($start);
         $docker->startContainer($this->containerId);
 

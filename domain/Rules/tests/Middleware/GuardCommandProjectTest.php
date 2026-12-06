@@ -47,7 +47,7 @@ final class GuardCommandProjectTest extends TestCase
     public function test_an_agent_naming_another_project_is_refused_with_a_receipt_and_no_record(): void
     {
         $this->journal->owner()->project('Shop')->agent('Ada')->actAs('Ada');
-        $command = new ProposeRuleCommand('stranger', 'a rule for another project', $this->journal->projectCalled('Shop')->id);
+        $command = new ProposeRuleCommand(text: 'stranger', reason: 'a rule for another project', projectId: $this->journal->projectCalled('Shop')->id);
 
         $this->journal->assertRefused(CrossProjectWrite::class, fn () => $this->journal->run($command, 'key-1')->get());
 
@@ -88,7 +88,7 @@ final class GuardCommandProjectTest extends TestCase
     public function test_a_project_that_does_not_exist_is_refused_as_unavailable(): void
     {
         $this->journal->owner()->inAllProjects();
-        $command = new ProposeRuleCommand('stranger', 'a rule for a missing project', self::MISSING_PROJECT);
+        $command = new ProposeRuleCommand(text: 'stranger', reason: 'a rule for a missing project', projectId: self::MISSING_PROJECT);
 
         $this->journal->assertRefused(RecordUnavailable::class, fn () => $this->journal->run($command)->get());
     }
