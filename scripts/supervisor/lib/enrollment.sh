@@ -163,6 +163,10 @@ install_policy() {
         require_private_file "$policy/$name"
         copy_policy_file "$policy/$name" "$pending/$name" || return
     done
+    if [ -e "$policy/accounts-volume" ]; then
+        require_private_file "$policy/accounts-volume"
+        copy_policy_file "$policy/accounts-volume" "$pending/accounts-volume" || return
+    fi
     mv "$pending" "$base"
     trap 'release_writer' 0
 }

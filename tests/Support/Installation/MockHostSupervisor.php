@@ -248,7 +248,10 @@ final readonly class MockHostSupervisor
 
     private function installMocks(): void
     {
-        $mocks = ['engine', 'loginctl', 'systemctl', 'launchctl', 'supervisor-git', 'lib/init-system.sh', 'lib/merge-compose.php'];
+        $mocks = [
+            'engine', 'loginctl', 'systemctl', 'launchctl', 'supervisor-git',
+            'lib/init-system.sh', 'lib/merge-compose.php', 'lib/switch-credential-references.php',
+        ];
 
         foreach ($mocks as $name) {
             $destination = $this->home.'/bin/'.$name;

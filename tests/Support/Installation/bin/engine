@@ -73,7 +73,7 @@ main() {
 }
 
 run_tool() {
-    local tool_folder php_executable key_file= assignment
+    local tool_folder php_executable key_file= volume_folder=$folder/credentials mount_source
     tool_folder=$(dirname "$(cat "$folder/supervisor-executable")")/tools
     php_executable=$(cat "$folder/php-executable")
     while [ "$#" -gt 1 ]; do
@@ -82,16 +82,43 @@ run_tool() {
                 key_file=$2
                 shift
                 ;;
+            --mount)
+                case "$2" in
+                    type=volume,source=journal-credentials-*,target=/srv/journal/credentials*)
+                        mount_source=${2#type=volume,source=}
+                        volume_folder=$folder/${mount_source%%,*}
+                        ;;
+                esac
+                shift
+                ;;
             /supervisor/verify-credentials.php)
-                IFS= read -r assignment < "$key_file" || return
-                INTEGRATION_CREDENTIALS_KEY=${assignment#INTEGRATION_CREDENTIALS_KEY=} \
-                    "$php_executable" "$tool_folder/verify-credentials.php" "$folder/credentials"
+                read_tool_environment "$key_file" || return
+                "$php_executable" "$tool_folder/verify-credentials.php" "$volume_folder"
+                return
+                ;;
+            /supervisor/reseal-credentials.php)
+                read_tool_environment "$key_file" || return
+                mkdir -p "$volume_folder" "$folder/credential-snapshot"
+                "$php_executable" "$tool_folder/reseal-credentials.php" "$folder/account-credentials" \
+                    "$folder/credentials" "$volume_folder" "$folder/credential-snapshot" "$(id -u)"
                 return
                 ;;
         esac
         shift
     done
     "$php_executable" "$tool_folder/compose-spec.php" "$1"
+}
+
+read_tool_environment() {
+    local setting
+    while IFS= read -r setting; do
+        case "$setting" in
+            INTEGRATION_CREDENTIALS_KEY=* | SOURCE_CREDENTIALS_KEY=* | SOURCE_APPLICATION_KEY=*)
+                export "$setting"
+                ;;
+            *) return 1 ;;
+        esac
+    done < "$1"
 }
 
 resource() {
@@ -171,6 +198,10 @@ compose() {
             printf '%s\n' snapshot
             ;;
         'exec -T postgres '*integration_accounts*) cat "$folder/integration-accounts" ;;
+        'exec -T postgres '*'exec psql -X -q '*)
+            [ ! -f "$folder/reference-switch-unavailable" ] || return 1
+            "$(cat "$folder/php-executable")" "$(dirname "$0")/lib/switch-credential-references.php" "$folder/integration-accounts"
+            ;;
         'exec -T postgres '*)
             printf '%s\n' enrolled-database
             ;;

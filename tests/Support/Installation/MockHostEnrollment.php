@@ -15,12 +15,15 @@ final readonly class MockHostEnrollment
 
     public string $registry;
 
+    private string $policy;
+
     public function __construct(private MockHostSupervisor $host)
     {
         $this->request = $host->home.'/enrollment';
         $this->installation = $host->home.'/journal';
         $this->registry = $host->home.'/registry';
         $policy = $host->home.'/reviewed-policy';
+        $this->policy = $policy;
         $configuration = $host->home.'/engine-config';
 
         foreach ([$this->request, $this->installation, $this->registry, $policy, $configuration] as $folder) {
@@ -47,7 +50,26 @@ final readonly class MockHostEnrollment
 
     public function enroll(): Process
     {
-        $process = new Process(['sh', base_path('scripts/supervisor/install-host.sh'), 'enroll', $this->request], $this->host->home);
+        return $this->runInstaller('enroll');
+    }
+
+    public function install(): Process
+    {
+        return $this->runInstaller('install');
+    }
+
+    public function useSystemd(): void
+    {
+        $this->write($this->request.'/manager', 'systemd');
+        $this->write($this->request.'/init-system', $this->host->home.'/bin/systemctl');
+    }
+
+    private function runInstaller(string $mode): Process
+    {
+        $command = ['sh', base_path('scripts/supervisor/install-host.sh'), $mode, $this->request];
+        $configuration = $this->host->home.'/engine-config/mock-folder';
+        $environment = ['HOME' => $this->host->home, 'STAND_IN' => trim(File::get($configuration))];
+        $process = new Process($command, $this->host->home, $environment);
         $process->run();
 
         return $process;
@@ -67,6 +89,12 @@ final readonly class MockHostEnrollment
     {
         $this->write($this->installation.'/.installed-commit', str_repeat('a', 40));
         $this->write($this->installation.'/.credentials.env', 'INTEGRATION_CREDENTIALS_KEY='.$key);
+    }
+
+    public function reviewAccountsVolume(string $volume, string $applicationKey): void
+    {
+        $this->write($this->policy.'/accounts-volume', $volume);
+        $this->write($this->installation.'/.env', 'APP_KEY=base64:'.$applicationKey);
     }
 
     private function prepareRequest(string $policy, string $configuration): void

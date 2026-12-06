@@ -3,15 +3,16 @@
 
 resume_enrollment() {
     local stage step layout
+    . "$base/lib/runtime.sh"
+    . "$base/lib/release.sh"
+    . "$base/lib/credentials.sh"
     stage=$(read_setting "$state/stage")
     if [ "$stage" = ready ]; then
-        verify_recovery_key
+        verify_credential_recovery
         return
     fi
     [ "$stage" = adopting ] || refuse 'The enrollment stage is unknown.'
 
-    . "$base/lib/runtime.sh"
-    . "$base/lib/release.sh"
     local specification=$base/runtime.yaml compose_env=$base/runtime.env project_folder=$instance override=
     local inventory=$state/services
     mkdir -p "$inventory"
@@ -28,10 +29,14 @@ resume_enrollment() {
     fi
 
     layout=$(read_setting "$state/layout")
+    if [ "$layout" = existing ]; then
+        stop_adopted_services
+        verify_stopped_services
+    fi
     if [ "$(read_enrollment_step)" = identified ]; then
         case "$layout" in
             fresh) create_infrastructure ;;
-            existing) stop_adopted_services ;;
+            existing) ;;
             *) refuse 'The installation layout could not be established.' ;;
         esac
         verify_infrastructure
@@ -40,8 +45,7 @@ resume_enrollment() {
     fi
     if [ "$(read_enrollment_step)" = infrastructure ]; then
         verify_infrastructure
-        store_recovery_key
-        verify_existing_credentials
+        reconcile_credentials
         record_enrollment_step credentials
     fi
     if [ "$(read_enrollment_step)" = credentials ]; then
@@ -52,36 +56,6 @@ resume_enrollment() {
     [ "$(read_enrollment_step)" = ready ] || refuse 'The enrollment cannot publish readiness.'
     private_write "$state/stage" ready
     sync
-}
-
-verify_existing_credentials() {
-    local credential_volume approved_image available manifest proof mount_source
-    [ "$layout" = existing ] || return 0
-    credential_volume=$(read_setting "$reservation/credential-store")
-    available=$(call_engine volume ls --format '{{.Name}}') || return
-    if ! check_list_member "$credential_volume" "$available"; then
-        private_write "$state/credential-verification" recovery-required
-        return
-    fi
-
-    approved_image=$(read_setting "$base/credential-image")
-    case "$approved_image" in
-        sha256:*) check_container_id "${approved_image#sha256:}" || return 1 ;;
-        *) return 1 ;;
-    esac
-    [ "$(call_engine image inspect --format '{{.Id}}' "$approved_image")" = "$approved_image" ] ||
-        refuse 'The reviewed credential image is unavailable.'
-    manifest=$recovery/references.jsonl
-    read_database "SELECT json_build_array(id, actor_type, actor_id, provider, credential_ref, remote_id)
-        FROM integration_accounts ORDER BY id" > "$manifest" || return
-    mount_source=$(printf 'source=%s/tools' "$base" | sed 's/"/""/g') || return
-    proof=$(call_engine run --rm -i --network none --read-only --cap-drop ALL \
-        --security-opt no-new-privileges --entrypoint php --env-file "$recovery/credentials.env" \
-        --mount "type=bind,\"$mount_source\",target=/supervisor,readonly" \
-        --mount "type=volume,source=$credential_volume,target=/srv/journal/credentials,readonly" \
-        "$approved_image" /supervisor/verify-credentials.php /srv/journal/credentials < "$manifest") ||
-        refuse 'The sealed credentials did not match their owners and references.'
-    private_write "$recovery/verified-credentials" "$proof"
 }
 
 read_enrollment_step() {
@@ -101,6 +75,9 @@ classify_installation() {
     containers=$(list_project_containers) || refuse 'The engine did not provide its container inventory.'
     volumes=$(call_engine volume ls --format '{{.Name}}') || refuse 'The engine did not provide its storage inventory.'
     expected="$(read_setting "$base/volumes") $(read_setting "$reservation/credential-store")"
+    if [ -e "$base/accounts-volume" ]; then
+        expected="$expected $(read_setting "$base/accounts-volume")"
+    fi
     for volume in $expected; do
         check_service_name "$volume" || refuse 'The storage name is invalid.'
         if check_list_member "$volume" "$volumes"; then
@@ -172,8 +149,21 @@ stop_adopted_services() {
                     exited | created) ;;
                     *) call_engine stop --time 120 "$id" >/dev/null || return ;;
                 esac
+                ;;
+        esac
+    done
+}
+
+verify_stopped_services() {
+    local containers id service
+    containers=$(list_project_containers) || return
+    for id in $containers; do
+        check_container_id "$id" || refuse 'The engine returned an ambiguous container identity.'
+        service=$(call_engine inspect --type container --format '{{index .Config.Labels "com.docker.compose.service"}}' "$id") || return
+        case "$service" in
+            updater | credentials)
                 [ "$(call_engine inspect --type container --format '{{.State.Running}} {{.HostConfig.RestartPolicy.Name}}' "$id")" = 'false no' ] ||
-                    refuse 'A legacy service can still restart.'
+                    refuse 'A credential service can still restart.'
                 ;;
         esac
     done
@@ -211,7 +201,8 @@ verify_infrastructure() {
 }
 
 verify_adoption_boundary() {
-    local configured service id inspection
+    local configured service id inspection credential_volume
+    credential_volume=$(read_setting "$reservation/credential-store")
     configured=$(runtime_compose config --services) || return
     for service in $configured; do
         case "$service" in credentials | updater) continue ;; esac
@@ -219,7 +210,7 @@ verify_adoption_boundary() {
         [ -n "$id" ] || continue
         check_container_id "$id" || refuse 'The service identity is ambiguous.'
         inspection=$(call_engine inspect --type container --format '{{json .}}' "$id") || return
-        printf '%s\000' "$inspection" "${endpoint#unix://}" "$instance" "$recovery" |
+        printf '%s\000' "$inspection" "${endpoint#unix://}" "$instance" "$recovery" "$credential_volume" |
             runtime_tool verify-boundary || refuse 'A running service can reach protected host resources.'
     done
 }
@@ -249,25 +240,6 @@ store_recovery_key() {
     private_write "$recovery/engine" "$engine"
     sync
     mv -f "$pending" "$key"
-    sync
-}
-
-record_credential_volume() {
-    local volume available volume_identity
-    volume=$(read_setting "$reservation/credential-store")
-    available=$(call_engine volume ls --format '{{.Name}}') || return
-    if check_list_member "$volume" "$available"; then
-        volume_identity=$(call_engine volume inspect --format '{{.Name}} {{.CreatedAt}} {{.Driver}}' "$volume") || return
-        [ -n "$volume_identity" ] || refuse 'The credential volume has no identity.'
-    else
-        volume_identity=missing
-    fi
-    if [ -e "$recovery/volume-identity" ]; then
-        [ "$(read_setting "$recovery/volume-identity")" = "$volume_identity" ] ||
-            refuse 'The credential volume was replaced.'
-        return
-    fi
-    private_write "$recovery/volume-identity" "$volume_identity"
     sync
 }
 

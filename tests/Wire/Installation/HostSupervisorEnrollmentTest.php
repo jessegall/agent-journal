@@ -115,8 +115,92 @@ final class HostSupervisorEnrollmentTest extends TestCase
         $this->assertTrue($this->installation->docker->wasRequested('update --restart=no', $updater));
         $this->assertTrue($this->installation->docker->wasRequested('update --restart=no', $credentialService));
         $this->assertFalse($this->installation->docker->wasRequested('stop --time', $session));
+        $this->assertSame("no\n", File::get($this->installation->docker->folder.'/container-'.$updater.'-restart'));
+        $this->assertSame("no\n", File::get($this->installation->docker->folder.'/container-'.$credentialService.'-restart'));
+        $this->assertSame('unless-stopped', File::get($this->installation->docker->folder.'/container-'.$session.'-restart'));
+        $this->assertSame('running', File::get($this->installation->docker->folder.'/container-'.$session.'-status'));
         $this->assertFalse($this->installation->docker->wasRequested('volume create'));
         $this->assertStringNotContainsString($key, $run->getOutput().$run->getErrorOutput());
+    }
+
+    public function test_mixed_store_resumes_a_prepared_reference_switch_without_resealing_again(): void
+    {
+        $this->infrastructure(isExisting: true);
+        $dedicatedKey = base64_encode(str_repeat('a', 32));
+        $applicationBytes = str_repeat('b', 32);
+        $this->enrollment->existingInstallation($dedicatedKey);
+        $this->enrollment->reviewAccountsVolume('orchard-accounts', base64_encode($applicationBytes));
+        $currentReference = 'k2-'.str_repeat('e', 26);
+        $accountsReference = 'k1-'.str_repeat('f', 26);
+        $this->sealedCredential($currentReference, $dedicatedKey);
+        $dockerFolder = $this->installation->docker->folder;
+        $accountFolder = $dockerFolder.'/account-credentials';
+        File::makeDirectory($accountFolder, 0700);
+        $accountKey = hash_hkdf('sha256', $applicationBytes, 32, 'journal integration credentials');
+        File::put($accountFolder.'/'.$accountsReference, $this->sealForOwner($accountsReference, $accountKey, 3));
+        $this->host->setMockFile('volume-list', "orchard-database\norchard-credentials\norchard-accounts\n");
+        $original = [
+            [1, 'user', 2, 'github', $currentReference, 'first'],
+            [2, 'user', 3, 'github', $accountsReference, 'second'],
+        ];
+        $manifest = implode("\n", array_map(fn (array $account) => json_encode($account, JSON_THROW_ON_ERROR), $original));
+        $this->host->setMockFile('integration-accounts', $manifest."\n");
+        $this->host->setMockFile('reference-switch-unavailable');
+        $interrupted = $this->enrollment->enroll();
+
+        $this->assertFalse($interrupted->isSuccessful());
+        $reservation = File::directories($this->enrollment->registry)[0];
+        $instance = $this->enrollment->instance($reservation);
+        $recovery = $this->enrollment->recovery($reservation);
+        $this->assertSame("denied\n", File::get($instance.'/state/credentials-admission'));
+        $this->assertFileExists($recovery.'/migration/prepared.sql');
+        $this->assertSame($manifest."\n", File::get($dockerFolder.'/integration-accounts'));
+        $fingerprint = hash_file('sha256', $recovery.'/migration/credentials.env');
+
+        File::delete($dockerFolder.'/reference-switch-unavailable');
+        $resumed = $this->enrollment->enroll();
+
+        $this->assertTrue($resumed->isSuccessful(), $resumed->getErrorOutput());
+        $this->assertSame($fingerprint, hash_file('sha256', $recovery.'/migration/credentials.env'));
+        $this->assertSame("migrated\n", File::get($instance.'/state/credential-verification'));
+        $this->assertSame("denied\n", File::get($instance.'/state/credentials-admission'));
+        $this->assertSame(1, count($this->installation->docker->callsHolding('/supervisor/reseal-credentials.php')));
+        $this->assertSame(
+            File::get($accountFolder.'/'.$accountsReference),
+            File::get($dockerFolder.'/credential-snapshot/'.$accountsReference),
+        );
+        $this->assertSame(
+            File::get($dockerFolder.'/credentials/'.$currentReference),
+            File::get($dockerFolder.'/credential-snapshot/'.$currentReference),
+        );
+        $verified = File::get($recovery.'/verified-credentials');
+        $this->assertStringStartsWith("2\n", $verified);
+        $this->assertStringNotContainsString($accountsReference, File::get($dockerFolder.'/integration-accounts'));
+        $this->assertStringNotContainsString($currentReference, File::get($dockerFolder.'/integration-accounts'));
+    }
+
+    public function test_refused_registration_keeps_the_ready_enrollment_for_recovery(): void
+    {
+        $this->infrastructure();
+        $this->enrollment->useSystemd();
+        $this->host->setMockFile('systemd-disabled');
+        $refused = $this->enrollment->install();
+
+        $this->assertSame(78, $refused->getExitCode());
+        $reservation = File::directories($this->enrollment->registry)[0];
+        $instance = $this->enrollment->instance($reservation);
+        $this->assertSame("ready\n", File::get($instance.'/state/stage'));
+        $this->assertDirectoryDoesNotExist($reservation.'/writer');
+        $this->assertFileDoesNotExist($instance.'/state/heartbeat');
+        $key = $this->enrollment->recovery($reservation).'/credentials.env';
+        $fingerprint = hash_file('sha256', $key);
+
+        $resumed = $this->enrollment->enroll();
+
+        $this->assertTrue($resumed->isSuccessful(), $resumed->getErrorOutput());
+        $this->assertSame($reservation, trim($resumed->getOutput()));
+        $this->assertSame($fingerprint, hash_file('sha256', $key));
+        $this->assertCount(2, $this->installation->docker->callsHolding('volume create'));
     }
 
     public function test_development_topology_cannot_keep_a_mount_that_reaches_the_host_engine(): void
@@ -161,16 +245,22 @@ final class HostSupervisorEnrollmentTest extends TestCase
     {
         $folder = $this->installation->docker->folder.'/credentials';
         File::makeDirectory($folder, 0700);
+        File::put($folder.'/'.$reference, $this->sealForOwner($reference, (string) base64_decode($key, true), 2));
+        $this->host->setMockFile('volume-list', "orchard-database\norchard-credentials");
+        $this->host->setMockFile('reviewed-credential-image', 'sha256:'.str_repeat('d', 64));
+    }
+
+    private function sealForOwner(string $reference, string $key, int $owner): string
+    {
         $randomPrefix = str_repeat('n', SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
         $sealed = sodium_crypto_aead_xchacha20poly1305_ietf_encrypt(
             'synthetic secret',
-            $reference.'|user:2|github',
+            $reference.'|user:'.$owner.'|github',
             $randomPrefix,
-            (string) base64_decode($key, true),
+            $key,
         );
-        File::put($folder.'/'.$reference, $randomPrefix.$sealed);
-        $this->host->setMockFile('volume-list', "orchard-database\norchard-credentials");
-        $this->host->setMockFile('reviewed-credential-image', 'sha256:'.str_repeat('d', 64));
+
+        return $randomPrefix.$sealed;
     }
 
     private function projectContainer(string $id, string $service): void

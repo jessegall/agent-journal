@@ -30,7 +30,7 @@ systemd_call() {
                 printf 'LoadState=not-found\nActiveState=inactive\n'
             fi
             ;;
-        daemon-reload) ;;
+        daemon-reload | show-environment) ;;
         enable)
             [ "$3" = --now ] && [ -f "$HOME/.config/systemd/user/$4" ] || return 1
             printf '%s\n' "$4" > "$STAND_IN/systemd-unit"

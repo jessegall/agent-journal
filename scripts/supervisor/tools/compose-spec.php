@@ -143,7 +143,7 @@ function verifyMount(string $before, string $after, string $source, string $dest
 }
 
 /** @param list<string> $protected */
-function verifyBoundary(string $inspection, array $protected): bool
+function verifyBoundary(string $inspection, array $protected, string $credentialVolume): bool
 {
     $container = json_decode($inspection, true, flags: JSON_THROW_ON_ERROR);
     $host = $container['HostConfig'];
@@ -164,7 +164,17 @@ function verifyBoundary(string $inspection, array $protected): bool
         return false;
     }
 
+    foreach ($container['Config']['Env'] ?? [] as $setting) {
+        if (str_starts_with($setting, 'INTEGRATION_CREDENTIALS_KEY=')) {
+            return false;
+        }
+    }
+
     foreach ($container['Mounts'] as $mount) {
+        if ($mount['Type'] === 'volume' && ($mount['Name'] ?? '') === $credentialVolume) {
+            return false;
+        }
+
         if ($mount['Type'] !== 'bind') {
             continue;
         }
@@ -214,7 +224,7 @@ switch ($action) {
         exit(verifyMount($before, $after, $source, $destination) ? 0 : 1);
     case 'verify-boundary':
         $protected = [...array_slice($inputs, 1, 3), '/var/run/docker.sock', '/run/docker.sock'];
-        exit(verifyBoundary($inputs[0], $protected) ? 0 : 1);
+        exit(verifyBoundary($inputs[0], $protected, $inputs[4]) ? 0 : 1);
     default:
         exit(1);
 }
