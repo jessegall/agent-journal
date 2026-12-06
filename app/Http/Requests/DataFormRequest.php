@@ -22,11 +22,6 @@ use Spatie\LaravelData\Support\DataProperty;
  */
 abstract class DataFormRequest extends FormRequest
 {
-    public function __construct(private readonly DataConfig $data)
-    {
-        parent::__construct();
-    }
-
     /**
      * The value's rules, a field whose property has a default left optional: Spatie requires every property that is not
      * nullable, a default or not, and a field left out here takes its default.
@@ -72,7 +67,7 @@ abstract class DataFormRequest extends FormRequest
      */
     private function defaultedFields(): array
     {
-        $properties = $this->data->getDataClass($this->dataClass())->properties;
+        $properties = $this->dataConfig()->getDataClass($this->dataClass())->properties;
         $defaulted = $properties->filter(fn (DataProperty $property) => $property->hasDefaultValue);
 
         return array_values($defaulted->map($this->inputNameOf(...))->all());
@@ -96,7 +91,7 @@ abstract class DataFormRequest extends FormRequest
      */
     private function headerFields(): array
     {
-        $properties = $this->data->getDataClass($this->dataClass())->properties;
+        $properties = $this->dataConfig()->getDataClass($this->dataClass())->properties;
         $fields = [];
 
         foreach ($properties as $property) {
@@ -151,4 +146,13 @@ abstract class DataFormRequest extends FormRequest
      * @return class-string<TData>
      */
     abstract protected function dataClass(): string;
+
+    /**
+     * Spatie's description of the value classes, from the container Laravel gives every form request: Symfony builds a
+     * request with its own constructor, so the request takes nothing through one.
+     */
+    private function dataConfig(): DataConfig
+    {
+        return $this->container->make(DataConfig::class);
+    }
 }

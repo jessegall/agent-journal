@@ -6,6 +6,7 @@ namespace App\Profiles;
 
 use App\Profiles\Exceptions\ProfileKeyInvalid;
 use App\Support\Text\StableKey;
+use App\Support\Values\Concerns\SerializesAsText;
 use App\Support\Values\StringValue;
 
 /**
@@ -14,6 +15,8 @@ use App\Support\Values\StringValue;
  */
 final readonly class ProfileKey implements StringValue
 {
+    use SerializesAsText;
+
     private function __construct(
         public string $key,
     ) {}

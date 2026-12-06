@@ -193,6 +193,17 @@ final class InboxMember extends JournalModel
     }
 
     /**
+     * The members in the order they joined, the first first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inJoinOrder(Builder $query): void
+    {
+        $query->orderBy('joined_at')->orderBy('id');
+    }
+
+    /**
      * Only the inbox of each row, as a subquery.
      *
      * @param  Builder<self>  $query

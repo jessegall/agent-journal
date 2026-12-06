@@ -12,6 +12,7 @@ use App\States\Engine\Enums\RefusalCode;
 use App\Support\Data\RecordIdentity;
 use App\Support\Exceptions\Concerns\ThrowsLater;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 final class RecordUnavailable extends RuntimeException implements CodedRefusal, CommandRefusal
@@ -52,6 +53,16 @@ final class RecordUnavailable extends RuntimeException implements CodedRefusal, 
     public static function forModel(string $model, string $id): self
     {
         return new self(class_basename($model)." {$id} does not exist or is not available to you.");
+    }
+
+    /**
+     * A row of the model that a read's scope did not find for the actor, worded like forActor.
+     *
+     * @param  class-string<Model>  $model
+     */
+    public static function inScope(string $model): self
+    {
+        return new self('This '.Str::snake(class_basename($model), ' ').' does not exist or is not available to you.');
     }
 
     /**

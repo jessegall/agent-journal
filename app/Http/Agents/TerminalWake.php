@@ -28,11 +28,12 @@ final readonly class TerminalWake
         private StackRestorer $restorer,
         private AgentStateMachine $machine,
         private StackOperationDeadline $deadline,
-        private int $waitSeconds,
         #[Resolver]
         private AgentSessionResolver $agentSessionResolver,
         #[Resolver]
         private AgentStackRecordResolver $agentStackRecordResolver,
+        // The signed call must still be fresh when waiting work is taken.
+        private int $waitSeconds = 240,
     ) {}
 
     /**

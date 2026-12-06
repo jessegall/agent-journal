@@ -7,10 +7,10 @@ namespace Tests\Commands\Accounts;
 use App\Accounts\Commands\RemoveAccount\RemoveAccountCommand;
 use App\Accounts\Models\Account;
 use App\Bus\Exceptions\CommandAdmissionRefused;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Files\UsesTemporaryRootFolders;
@@ -55,7 +55,7 @@ final class RemoveAccountTest extends TestCase
         $ofUnknown = fn () => $this->journal->asOwner(new RemoveAccountCommand($unknownId));
 
         $this->assertThrows($byAgent, CommandAdmissionRefused::class);
-        $this->assertThrows($ofUnknown, ModelNotFoundException::class);
+        $this->assertThrows($ofUnknown, RecordUnavailable::class);
         $this->assertNotNull(Account::query()->find($work->id));
     }
 }

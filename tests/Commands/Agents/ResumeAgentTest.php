@@ -35,8 +35,8 @@ final class ResumeAgentTest extends TestCase
         $this->assertNotSame($ended->id, $resumed->id);
         $this->assertSame($resumed->id, $request->sessionId);
         $this->assertSame(
-            [$ended->driver_key, $ended->account_id, $ended->model, $ended->effort],
-            [$resumed->driver_key, $resumed->account_id, $resumed->model, $resumed->effort],
+            [$ended->driver_key->key, $ended->account_id, $ended->model, $ended->effort],
+            [$resumed->driver_key->key, $resumed->account_id, $resumed->model, $resumed->effort],
         );
     }
 

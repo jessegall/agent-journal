@@ -162,6 +162,7 @@ class InboxMemberResolver extends ModelResolver implements ResolvesRecordsContra
             ->active()
             ->ofInboxes($inboxIds)
             ->ofActorType($type)
+            ->inJoinOrder()
             ->pluck('actor_id')
             ->unique()
             ->all();

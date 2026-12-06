@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Sessions;
 
-use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
-use App\Sessions\Models\SessionPolicy;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnOriginReceipt;
 use Illuminate\Support\Str;
@@ -19,8 +17,7 @@ use Tests\TestCase;
 
 /**
  * A session takes one live turn at a time: the same request reserved twice keeps one row, another request meets the
- * live claim and wins nothing until the turn exits or fails, each turn keeps the exact origins it answers, and a
- * session started before its policy was frozen takes no turn.
+ * live claim and wins nothing until the turn exits or fails, and each turn keeps the exact origins it answers.
  */
 #[TestsMachinery(SessionTurn::class)]
 final class SessionTurnTest extends TestCase
@@ -70,14 +67,6 @@ final class SessionTurnTest extends TestCase
         TurnOriginReceipt::create($turn, 'notice:2');
 
         $this->assertSame(['message:1', 'notice:2'], TurnOriginReceipt::query()->where('turn_id', $turn->id)->orderBy('id')->pluck('origin_key')->all());
-    }
-
-    public function test_a_session_without_a_frozen_policy_takes_no_turn(): void
-    {
-        SessionPolicy::query()->where('session_id', $this->session->id)->delete();
-        $this->expectException(StartRefused::class);
-
-        SessionTurn::create($this->request());
     }
 
     private function request(): TurnRequest

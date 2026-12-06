@@ -24,7 +24,7 @@ final class CheckProblemOwnerTest extends TestCase
     {
         parent::setUp();
 
-        Route::post(self::ROUTE, fn () => ['reached' => true])->middleware(['web', 'journal.problem-owner']);
+        Route::post(self::ROUTE, fn () => ['reached' => true])->middleware(['web', 'journal.user', 'journal.problem-owner']);
     }
 
     public function test_the_owner_passes(): void

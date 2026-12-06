@@ -127,11 +127,11 @@ final class SaveSharePreviewTest extends SharingTestCase
 
         $this->assertCount(
             1,
-            $preview->consumeFor($this->journal->ownerUser()->id, $saved->digest, $this->current()),
+            $preview->consumeFor($this->journal->ownerUser()->id, $saved->digest, $this->current(), $this->configuration),
         );
 
         $this->assertThrows(
-            fn () => $preview->consumeFor($this->journal->ownerUser()->id, $saved->digest, $this->current()),
+            fn () => $preview->consumeFor($this->journal->ownerUser()->id, $saved->digest, $this->current(), $this->configuration),
             SharePreviewRefused::class,
             SharePreviewRefused::consumed($saved->previewId)->getMessage(),
         );
@@ -144,13 +144,13 @@ final class SaveSharePreviewTest extends SharingTestCase
         $preview = SharePreview::query()->findOrFail($saved->previewId);
 
         $this->assertThrows(
-            fn () => $preview->consumeFor(TestIds::of(8), $saved->digest, $this->current()),
+            fn () => $preview->consumeFor(TestIds::of(8), $saved->digest, $this->current(), $this->configuration),
             SharePreviewRefused::class,
             SharePreviewRefused::foreign($saved->previewId)->getMessage(),
         );
 
         $this->assertThrows(
-            fn () => $preview->consumeFor($this->journal->ownerUser()->id, str_repeat('0', 64), $this->current()),
+            fn () => $preview->consumeFor($this->journal->ownerUser()->id, str_repeat('0', 64), $this->current(), $this->configuration),
             SharePreviewRefused::class,
             SharePreviewRefused::changed($saved->previewId)->getMessage(),
         );
@@ -158,7 +158,7 @@ final class SaveSharePreviewTest extends SharingTestCase
         $this->publications->publish(TestIds::of(102), '2');
 
         $this->assertThrows(
-            fn () => $preview->consumeFor($this->journal->ownerUser()->id, $saved->digest, $this->current()),
+            fn () => $preview->consumeFor($this->journal->ownerUser()->id, $saved->digest, $this->current(), $this->configuration),
             SharePreviewRefused::class,
             SharePreviewRefused::changed($saved->previewId)->getMessage(),
         );

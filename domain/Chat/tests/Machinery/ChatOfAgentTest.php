@@ -30,14 +30,14 @@ final class ChatOfAgentTest extends TestCase
             ->pairChatOf('Owner', 'Agent 2');
         $this->actingAs($this->journal->ownerUser());
 
-        $opening = $this->app->make(ChatOfAgent::class)->openingOf($agent->id);
+        [$opening] = $this->app->make(ChatOfAgent::class)->actionsFor($agent->id);
 
         $chatAddress = route('chat.show', ['chat' => $inbox->id], false);
         $sheetValues = ['agent' => $agent->id];
         $terminalAddress = route('agents.terminal', $sheetValues, false);
         $activityAddress = route('agents.activity', $sheetValues, false);
         $optionAddresses = array_map($this->addressOf(...), $opening->options ?? []);
-        $this->assertSame($chatAddress, $opening?->href);
+        $this->assertSame($chatAddress, $opening->href);
         $this->assertSame([$terminalAddress, $activityAddress], $optionAddresses);
     }
 
@@ -48,9 +48,9 @@ final class ChatOfAgentTest extends TestCase
 
         $agent = $this->journal->agentCalled('Agent 2');
 
-        $opening = $this->app->make(ChatOfAgent::class)->openingOf($agent->id);
+        $actions = $this->app->make(ChatOfAgent::class)->actionsFor($agent->id);
 
-        $this->assertNull($opening);
+        $this->assertSame([], $actions);
     }
 
     private function addressOf(PageActionData $option): string|null

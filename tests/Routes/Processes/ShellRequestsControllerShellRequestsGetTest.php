@@ -31,7 +31,7 @@ final class ShellRequestsControllerShellRequestsGetTest extends GuardedRouteEntr
             fn (AssertableInertia $page) => $page
                 ->component(ShellRequestsPage::COMPONENT)
                 ->has('requests.items', 1)
-                ->where('requests.page', 1)
+                ->where('requests.pager.page', 1)
                 ->has('bundles.items')
                 ->has('ruleItems'),
         );

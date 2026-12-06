@@ -17,10 +17,10 @@ use App\Messages\Events\MessageSent;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Models\Message;
 use App\Projects\Exceptions\CrossProjectEdge;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Resolvers\Agents\AgentSessionResolver;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Communication\FailingMessageListener;
@@ -118,7 +118,7 @@ final class SendMessageTest extends TestCase
 
         $this->assertThrows(
             fn () => $this->journal->run(new SendMessageCommand($this->ownedInboxId, 'To nothing.', $target->number + 5)),
-            ModelNotFoundException::class,
+            RecordUnavailable::class,
         );
 
         $this->assertSame(2, Message::query()->withoutGlobalScopes()->count());
@@ -250,8 +250,8 @@ final class SendMessageTest extends TestCase
         $buildersId = $this->journal->run(new SendMessageCommand($this->ownedInboxId, 'The build is green.'));
 
         $this->assertNull(Message::query()->findOrFail($ownersId)->driver_key);
-        $this->assertSame(
-            AgentSessionResolver::liveOf($builder->id)->optional()->resolve()->getOrElse(null)?->driver_key,
+        $this->assertEquals(
+            AgentSessionResolver::liveOf($builder->id)->one()->resolve()->driver_key,
             Message::query()->findOrFail($buildersId)->driver_key,
         );
         $this->assertNotNull(Message::query()->findOrFail($buildersId)->driver_key);

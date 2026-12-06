@@ -60,7 +60,7 @@ final class ClientDeclarationValuesTest extends TestCase
 
     public function test_an_icon_the_host_does_not_draw_is_refused(): void
     {
-        $this->assertSame(Icon::Documents, Icon::from('docs'));
+        $this->assertSame(Icon::Documents, Icon::from('document'));
 
         $this->expectException(ValueError::class);
 

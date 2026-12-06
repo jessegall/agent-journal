@@ -8,6 +8,7 @@ use App\Access\Models\User;
 use App\Projects\Exceptions\ModelMissing;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 use Tests\Fixtures\Resolvers\SignedInUserGreeting;
 use Tests\Fixtures\Resolvers\UserOfRoute;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -37,7 +38,7 @@ final class ResolverTest extends TestCase
     public function test_a_parameter_reads_the_route_value_of_its_name(): void
     {
         $owner = User::factory()->create();
-        $other = User::factory()->create();
+        $missingId = Str::lower((string) Str::ulid());
         Route::middleware('web')->get('/resolver-fixture/users/{user}', self::nameOfRouteUser(...));
         $this->actingAs($owner);
 
@@ -45,7 +46,7 @@ final class ResolverTest extends TestCase
 
         $this->withoutExceptionHandling();
         $this->expectException(ModelMissing::class);
-        $this->get("/resolver-fixture/users/{$other->id}");
+        $this->get("/resolver-fixture/users/{$missingId}");
     }
 
     private static function nameOfRouteUser(UserOfRoute $reader): string

@@ -8,6 +8,7 @@ use App\Bus\CommandCall;
 use App\Bus\Contracts\CommandMiddleware;
 use App\Projects\Exceptions\ModelMissing;
 use App\Records\Exceptions\RecordUnavailable;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
 use Closure;
 
 /**
@@ -22,6 +23,8 @@ final readonly class RefuseMissingModels implements CommandMiddleware
             return $next($call);
         } catch (ModelMissing $missing) {
             throw RecordUnavailable::forMissing($missing);
+        } catch (ScopedModelMissing $missing) {
+            throw RecordUnavailable::inScope($missing->model);
         }
     }
 }

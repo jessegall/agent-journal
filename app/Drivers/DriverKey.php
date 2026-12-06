@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Drivers\Exceptions\DriverKeyInvalid;
+use App\Support\Values\Concerns\SerializesAsText;
 use App\Support\Values\StringValue;
 
 /**
@@ -13,6 +14,8 @@ use App\Support\Values\StringValue;
  */
 final readonly class DriverKey implements StringValue
 {
+    use SerializesAsText;
+
     public const int CHARACTER_LIMIT = 128;
 
     private const string PATTERN = '~^[a-z0-9]+(-[a-z0-9]+)*(/[a-z0-9]+(-[a-z0-9]+)*)?$~D';

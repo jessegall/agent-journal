@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Shell;
 
+use App\Records\Exceptions\RecordUnavailable;
 use App\Shell\Commands\ApproveProvenReader\ApproveProvenReaderCommand;
 use App\Shell\Commands\ProveReader\ProveReaderCommand;
 use App\Shell\Data\ReaderApproval;
 use App\Shell\Dtos\OwnerApproval;
 use App\Shell\Enums\ProposalStatus;
 use App\Shell\Models\RuleProposal;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\RunsAcmeRequests;
 use Tests\Support\RefreshHookDatabase;
@@ -53,7 +53,7 @@ final class ApproveProvenReaderTest extends TestCase
 
     public function test_a_proof_of_no_reader_of_the_request_is_refused(): void
     {
-        $this->expectException(ModelNotFoundException::class);
+        $this->expectException(RecordUnavailable::class);
 
         $this->journal->runAsStart($this->start, $this->approvalBy('no-such-proof'));
     }

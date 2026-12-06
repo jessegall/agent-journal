@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Resolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
@@ -21,7 +22,7 @@ final class RequestScopeScan implements FileScan
 {
     public function key(): string
     {
-        return 'request-scope-2';
+        return 'request-scope-3';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -40,6 +41,10 @@ final class RequestScopeScan implements FileScan
                 continue;
             }
 
+            if (self::isSubjectResolver($name)) {
+                continue;
+            }
+
             $attributes = $finder->findInstanceOf($class->attrGroups, Attribute::class);
 
             if (array_any($attributes, self::isAttributeMark(...))) {
@@ -52,6 +57,15 @@ final class RequestScopeScan implements FileScan
         }
 
         return $findings;
+    }
+
+    /**
+     * Whether the class is a model's subject resolver: its makers build it, never the container, so a scope means
+     * nothing to it.
+     */
+    private static function isSubjectResolver(string $class): bool
+    {
+        return Reflector::extendsType($class, ModelResolver::class);
     }
 
     /**

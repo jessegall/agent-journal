@@ -10,9 +10,9 @@ use App\Agents\Enums\DispatchSetting;
 use App\Agents\Exceptions\DispatchSettingRefused;
 use App\Agents\Models\Agent;
 use App\Profiles\Data\ProfileAuthorization;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Contracts\ProfileRepository;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -74,7 +74,7 @@ final class SetAgentDispatchTest extends TestCase
         $ofUnknown = fn () => $this->journal->asOwner(new SetAgentDispatchCommand($unknownId, DispatchSetting::Journal, false));
 
         $this->assertThrows($byMember, ActorNotAllowed::class);
-        $this->assertThrows($ofUnknown, ModelNotFoundException::class);
+        $this->assertThrows($ofUnknown, RecordUnavailable::class);
         $this->assertSame([true, false], $this->rightsOf('Lead'));
     }
 

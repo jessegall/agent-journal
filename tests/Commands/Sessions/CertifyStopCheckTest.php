@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sessions;
 
+use App\Records\Exceptions\RecordUnavailable;
 use App\Resolvers\Sessions\StopCheckResolver;
 use App\Sessions\Commands\CertifyStopCheck\CertifyStopCheckCommand;
 use App\Sessions\Contracts\SessionPolicyReader;
@@ -11,7 +12,6 @@ use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Models\StopCheck;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -52,7 +52,7 @@ final class CertifyStopCheckTest extends TestCase
     {
         $certifyUnknown = fn () => $this->journal->asOwner($this->certifyCommand('stop-never-opened'));
 
-        $this->assertThrows($certifyUnknown, ModelNotFoundException::class);
+        $this->assertThrows($certifyUnknown, RecordUnavailable::class);
     }
 
     private function passedCheck(string $stopId): void

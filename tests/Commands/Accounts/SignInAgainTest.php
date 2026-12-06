@@ -6,8 +6,8 @@ namespace Tests\Commands\Accounts;
 
 use App\Accounts\Commands\SignInAgain\SignInAgainCommand;
 use App\Accounts\Enums\SignInStatus;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Resolvers\Accounts\SignInAttemptResolver;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -40,7 +40,7 @@ final class SignInAgainTest extends TestCase
 
     public function test_an_account_that_is_gone_is_refused(): void
     {
-        $this->expectException(ModelNotFoundException::class);
+        $this->expectException(RecordUnavailable::class);
 
         $this->journal->asOwner(new SignInAgainCommand('01jnoaccount0000000000000'));
     }

@@ -9,6 +9,7 @@ use App\Bus\EventUnitLifecycle;
 use App\Bus\Exceptions\CommandTransactionMismatch;
 use App\Bus\Exceptions\EventUnitRefused;
 use App\Bus\RequestKey;
+use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Facades\Event;
 use Tests\Fixtures\Modules\Cards\Commands\DealCards\DealCardsCommand;
 use Tests\Fixtures\Modules\Cards\Events\CardPlaced;

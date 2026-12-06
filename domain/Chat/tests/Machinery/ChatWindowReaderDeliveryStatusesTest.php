@@ -13,7 +13,6 @@ use Carbon\CarbonImmutable;
 use Domain\Chat\Data\MessageEntryData;
 use Domain\Chat\Enums\DeliveryStatus;
 use Domain\Chat\Http\Support\ChatWindowReader;
-use Domain\Chat\Support\ChatAgents;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
@@ -103,9 +102,7 @@ final class ChatWindowReaderDeliveryStatusesTest extends TestCase
 
     private function shown(Inbox $chat): MessageEntryData
     {
-        $planner = $this->journal->agentCalled('Planner')->id;
-        $agent = $this->app->make(ChatAgents::class)->visibleAgent($planner);
-        $entries = $this->app->make(ChatWindowReader::class)->pageFor($agent, $chat, null)->entries;
+        $entries = $this->app->make(ChatWindowReader::class)->entriesBefore($chat->id, null)->entries;
 
         return $entries[array_key_last($entries)]->message;
     }

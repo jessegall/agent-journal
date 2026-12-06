@@ -30,7 +30,7 @@ final class AccountsControllerAccountGetTest extends GuardedRouteEntryTestCase
                 ->component(AccountsPageLayout::COMPONENT)
                 ->has('layout.items', 2)
                 ->where('target.account.id', $work->id)
-                ->where('target.account.driver', $work->driver)
+                ->where('target.account.driver', $work->driver->key)
                 ->etc());
     }
 

@@ -13,7 +13,7 @@ use Domain\Documents\Commands\CreateReport\CreateReportCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Commands\ReplaceDocumentText\ReplaceDocumentTextCommand;
 use Domain\Documents\Commands\SettleDocument\SettleDocumentCommand;
-use Domain\Documents\Contracts\Documents\DocumentRepository;
+use Domain\Documents\Contracts\Documents\DocumentRepository as DocumentRepositoryContract;
 use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Events\DocumentClosed;
 use Domain\Documents\Events\DocumentCreated;
@@ -25,6 +25,7 @@ use Domain\Documents\Events\ReportFiled;
 use Domain\Documents\Exceptions\SettlementRefused;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\Report;
+use Domain\Documents\Repositories\DocumentRepository;
 use Domain\Documents\Tests\TestCase;
 use Illuminate\Contracts\Events\Dispatcher;
 use Tests\Support\CommitsHookRecords;
@@ -182,9 +183,9 @@ final class SettleDocumentTest extends TestCase
         $this->assertCount(1, DocumentRepository::settlementCardsOf($document::linkType(), $document->id));
     }
 
-    private function documents(): DocumentRepository
+    private function documents(): DocumentRepositoryContract
     {
-        return $this->app->make(DocumentRepository::class);
+        return $this->app->make(DocumentRepositoryContract::class);
     }
 
     private function bus(): CommandBus

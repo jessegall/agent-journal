@@ -175,7 +175,7 @@ final class TestJournalActingTest extends TestCase
 
         $this->assertSame(
             [$this->journal->agentCalled('Writer')->id, $this->journal->sessionOf('Writer')->id, 'writing-subagent'],
-            [$start->agent->id, $start->session->id, $start->agent->profile_key],
+            [$start->agent->id, $start->session->id, $start->agent->profile_key->key],
         );
         $this->assertSame($start->token, $this->journal->startCalled('Writer')->token);
     }

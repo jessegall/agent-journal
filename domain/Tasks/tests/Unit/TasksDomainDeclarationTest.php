@@ -68,7 +68,7 @@ final class TasksDomainDeclarationTest extends TestCase
             'TaskWaitRepository',
             'TaskWaitPair',
             'TaskWaitRefused',
-            'TaskWaits',
+            'TaskWaitRelationships',
         ]);
     }
 }

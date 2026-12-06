@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Agents;
 
 use App\Agents\Commands\SwitchAgent\SwitchAgentCommand;
+use App\Drivers\DriverKey;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -27,7 +28,7 @@ final class SwitchAgentControllerSwitchPostTest extends GuardedRouteEntryTestCas
             ->payload(['driver' => 'codex', 'accountId' => $account->id, 'model' => 'gpt-6-luna'])
             ->expects(SwitchAgentCommand::class, [
                 'agentId' => $agent->id,
-                'driver' => 'codex',
+                'driver' => DriverKey::fromString('codex'),
                 'accountId' => $account->id,
                 'model' => 'gpt-6-luna',
             ]);

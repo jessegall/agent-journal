@@ -36,7 +36,7 @@ final class CloseChatControllerClosePostTest extends GuardedRouteEntryTestCase
         return RouteCall::recorded('chat-close', ['01JPAGEREQUESTINBOX0000000' => $group])
             ->expects(LeaveInboxCommand::class, [
                 'inboxId' => $group,
-                'actors' => [$journal->actorCalled('Sam'), $journal->actorCalled('Owner')],
+                'actors' => [$journal->actorCalled('Owner'), $journal->actorCalled('Sam')],
             ]);
     }
 }

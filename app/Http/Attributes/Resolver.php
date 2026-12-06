@@ -181,6 +181,10 @@ final class Resolver extends ResolverBase implements InjectsPropertyValue
             return $this->scrolled();
         }
 
+        if ($events === [] && $valueType === LiveProp::class) {
+            return $this->read();
+        }
+
         $inertiaValue = new $valueType($this->read(...));
 
         if ($events === [] || ! $inertiaValue instanceof SupportsLiveUpdates) {

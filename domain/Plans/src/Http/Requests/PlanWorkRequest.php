@@ -7,7 +7,6 @@ namespace Domain\Plans\Http\Requests;
 use App\Http\Requests\DataFormRequest;
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Dtos\PlanWorkAssignment;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
@@ -25,12 +24,9 @@ final class PlanWorkRequest extends DataFormRequest
 {
     use ReadsRouteNumber;
 
-    public function __construct(#[Resolver]
-        private readonly PlanResolver $planResolver) {}
-
     public function workRoot(): RecordIdentity
     {
-        $planId = $this->planResolver->numbered($this->routeNumber('plan'))->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
+        $planId = PlanResolver::numbered($this->routeNumber('plan'))->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
 
         return new RecordIdentity(Plan::linkType(), $planId);
     }

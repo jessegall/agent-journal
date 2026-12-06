@@ -6,6 +6,7 @@ namespace Domain\Plans\Tests\Machinery;
 
 use App\Access\Models\User;
 use App\Actors\ActorReference;
+use App\Bus\Contracts\CommandRefusal;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Support\Plan\PlanGraphEditor;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;
@@ -76,7 +77,7 @@ final class PlanGraphEditorEditingTest extends TestCase
 
         $this->assertSame([['ship', 'build']], $this->waits());
 
-        $this->graphAction('apply')->assertSessionHas('refusal_code', 'plan-graph-change-missing');
+        $this->graphAction('apply')->assertInertiaFlash(CommandRefusal::CODE_FLASH_KEY, 'plan-graph-change-missing');
     }
 
     public function test_the_graph_read_after_suggest_carries_the_suggestion_and_offers_apply(): void
@@ -102,7 +103,7 @@ final class PlanGraphEditorEditingTest extends TestCase
 
         $this->assertEqualsCanonicalizing([['ship', 'design'], ['ship', 'build'], ['build', 'design']], $this->waits());
 
-        $this->graphAction('undo')->assertSessionHas('refusal_code', 'plan-graph-change-missing');
+        $this->graphAction('undo')->assertInertiaFlash(CommandRefusal::CODE_FLASH_KEY, 'plan-graph-change-missing');
     }
 
     public function test_undo_is_refused_once_the_waits_changed_again(): void
@@ -111,7 +112,7 @@ final class PlanGraphEditorEditingTest extends TestCase
         $this->graphAction('apply');
         $this->wait('ship', 'design');
 
-        $this->graphAction('undo')->assertSessionHas('refusal_code', 'task-graph-changed');
+        $this->graphAction('undo')->assertInertiaFlash(CommandRefusal::CODE_FLASH_KEY, 'task-graph-changed');
 
         $this->assertEqualsCanonicalizing([['ship', 'build'], ['ship', 'design']], $this->waits());
     }
