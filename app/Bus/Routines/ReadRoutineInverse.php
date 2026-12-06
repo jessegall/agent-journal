@@ -7,10 +7,9 @@ namespace App\Bus\Routines;
 use App\Bus\Routines\Models\RoutineEntry;
 use App\Resolvers\Bus\RoutineEntryResolver;
 use App\Resolvers\Bus\Scopes\RoutineUndoScope;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use PhpOption\Option;
 
@@ -29,7 +28,7 @@ final readonly class ReadRoutineInverse
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::OPTION), Locked]
+        #[Bind(Bind::OPTIONAL), Locked]
         private RoutineEntryResolver $entry,
 
     ) {}
