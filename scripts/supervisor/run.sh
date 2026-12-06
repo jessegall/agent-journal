@@ -10,8 +10,6 @@ main() {
     CDPATH=
     base=$(cd -P "$(dirname "$0")" && pwd)
     . "$base/lib/actions.sh"
-    . "$base/lib/runtime.sh"
-    . "$base/lib/release.sh"
     writer=$1/writer
     open_reservation "$1" run_supervisor
 }
@@ -26,6 +24,8 @@ run_supervisor() {
 
     while :; do
         if [ -e "$state/runtime-ready" ] || [ -L "$state/runtime-ready" ]; then
+            require_private_script "$base/lib/runtime.sh"
+            . "$base/lib/runtime.sh"
             run_runtime
         else
             record_progress

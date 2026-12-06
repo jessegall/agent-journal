@@ -9,7 +9,7 @@ use App\Bus\CommandNesting;
 use App\Bus\Contracts\CommandMiddleware;
 use App\Records\Contracts\RecordRepository;
 use App\Records\Models\Link;
-use App\Records\RecordLinkReader;
+use App\Records\RecordPairLinkResolver;
 use App\Support\ActiveEventUnitRegistry;
 use Closure;
 use Illuminate\Database\ConnectionInterface;
@@ -70,10 +70,10 @@ final readonly class LinkCreatedRecord implements CommandMiddleware
      */
     private function linkedPairs(array $records): array
     {
-        $reader = RecordLinkReader::forModels($records);
+        $reader = RecordPairLinkResolver::forModels($records);
         $linked = [];
 
-        foreach ($reader->between() as $link) {
+        foreach ($reader->resolve() as $link) {
             $source = $link->source_type.':'.$link->source_id;
             $target = $link->target_type.':'.$link->target_id;
             $linked[$source][$target] = true;

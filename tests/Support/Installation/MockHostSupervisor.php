@@ -78,18 +78,132 @@ final readonly class MockHostSupervisor
         $this->setMockFile('runtime-config', $config);
         $this->setMockFile('runtime-services', implode("\n", array_keys($services)));
 
-        foreach ($services as $service => $spec) {
-            $this->writePrivate($state.'/services/'.$service, $spec);
+        foreach ($services as $service => $specification) {
+            $this->writePrivate($state.'/services/'.$service, $specification);
         }
     }
 
-    public function candidate(string $id, string $spec): void
+    public function candidate(string $id, string $specification): void
     {
         $state = $this->instance().'/state';
         $folder = $state.'/candidates';
         File::ensureDirectoryExists($folder, 0700);
         $this->writePrivate($state.'/retained-containers', '');
-        $this->writePrivate($folder.'/'.$id, $spec);
+        $this->writePrivate($folder.'/'.$id, $specification);
+    }
+
+    public function admitServiceContainer(string $service, string $id): void
+    {
+        $inventory = $this->instance().'/state/services';
+
+        if (File::exists($inventory.'/'.$service)) {
+            $this->writePrivate($inventory.'/'.$service.'-id', $id);
+        }
+    }
+
+    public function enrollRelease(string $installed, string $tip): void
+    {
+        $instance = $this->instance();
+        $this->writePrivate($this->generation.'/repository', 'https://journal.example/releases.git');
+        $this->writePrivate($this->generation.'/branch', 'version-6');
+        $this->writePrivate($instance.'/git', $this->home.'/bin/supervisor-git');
+        $this->writePrivate($instance.'/state/installed-commit', $installed);
+        $this->writePrivate($instance.'/state/database-baseline', $installed);
+        $this->writePrivate($instance.'/state/database-identity', 'enrolled-database');
+        $this->setMockFile('release-tip', $tip);
+        $this->setMockFile('release-fetched', $tip);
+    }
+
+    public function gitCalls(): string
+    {
+        return File::get($this->docker->folder.'/git-calls.log');
+    }
+
+    /** @param array<string, string> $inputs */
+    public function enrollBuilds(array $inputs): void
+    {
+        $instance = $this->instance();
+        $folder = $this->generation.'/builds';
+        File::makeDirectory($folder, 0700);
+        $this->writePrivate($this->generation.'/tools-image', 'sha256:'.str_repeat('f', 64));
+        $recipe = 'FROM scratch';
+        $recipeId = self::blobId($recipe."\n");
+
+        foreach (['app' => 'app', 'share' => 'domain/Sharing', 'web' => 'resources'] as $service => $path) {
+            $policy = $folder.'/'.$service;
+            File::makeDirectory($policy, 0700);
+            $this->writePrivate($policy.'/Dockerfile', $recipe);
+            $this->writePrivate($policy.'/inputs', $path);
+            $manifest = $recipeId."\n";
+
+            foreach ($inputs as $name => $id) {
+                if (str_starts_with($name, $path.'/')) {
+                    $manifest .= $id."\t".$name."\n";
+                }
+            }
+
+            $this->writePrivate($instance.'/state/build-'.$service, self::blobId($manifest));
+            $this->writePrivate($instance.'/state/image-'.$service, 'sha256:'.str_repeat('a', 64));
+        }
+    }
+
+    private static function blobId(string $bytes): string
+    {
+        return sha1('blob '.strlen($bytes)."\0".$bytes);
+    }
+
+    public function admitExport(string $project, string $id, string $source, string $receipt = ''): void
+    {
+        $instance = $this->instance();
+        $grant = $instance.'/grants/'.$id;
+        File::makeDirectory($grant, 0700, true);
+        chmod(dirname($grant), 0700);
+        $this->writePrivate($instance.'/installation', $this->generation);
+        $this->writePrivate($instance.'/export-mounts', $instance);
+        $this->writePrivate($grant.'/project', $project);
+        $this->writePrivate($grant.'/source', $source);
+        $this->writePrivate($grant.'/destination', '/srv/journal/project-exports/'.$id);
+        $this->writePrivate($grant.'/identity', $this->identity($source));
+
+        if ($receipt !== '') {
+            $this->writePrivate($grant.'/receipt', $receipt);
+        }
+
+        $this->writePrivate($instance.'/state/export-request', $project."\n".$id);
+    }
+
+    public function enrollExportLock(): string
+    {
+        $instance = $this->instance();
+        $state = $instance.'/state';
+        $lock = $instance.'/export-lock';
+        $this->writePrivate($lock, '');
+        $this->writePrivate($state.'/session-lock-identity', $this->identity($lock));
+        $this->writePrivate($state.'/session-admission', 'open');
+        $this->writePrivate($state.'/session-starts-pending', '0');
+        $this->writePrivate($instance.'/flock', '/usr/bin/flock');
+        $this->writePrivate($this->generation.'/tools-image', 'sha256:'.str_repeat('f', 64));
+
+        return $lock;
+    }
+
+    public function enrollReleaseGate(): void
+    {
+        $this->enrollExportLock();
+        $state = $this->instance().'/state';
+        $this->writePrivate($state.'/release-boundary', 'first:enrolled-engine');
+        $this->writePrivate($state.'/runtime-admission', 'open');
+    }
+
+    private function identity(string $path): string
+    {
+        $identity = stat($path);
+
+        if ($identity === false) {
+            throw new RuntimeException($path);
+        }
+
+        return $identity['dev'].':'.$identity['ino'];
     }
 
     public function reading(string $name): string
@@ -134,7 +248,9 @@ final readonly class MockHostSupervisor
 
     private function installMocks(): void
     {
-        foreach (['engine', 'loginctl', 'systemctl', 'launchctl', 'lib/init-system.sh'] as $name) {
+        $mocks = ['engine', 'loginctl', 'systemctl', 'launchctl', 'supervisor-git', 'lib/init-system.sh', 'lib/merge-compose.php'];
+
+        foreach ($mocks as $name) {
             $destination = $this->home.'/bin/'.$name;
             File::copy(__DIR__.'/bin/'.$name, $destination);
             chmod($destination, 0700);
@@ -146,6 +262,7 @@ final readonly class MockHostSupervisor
         $folders = [
             $this->reservation,
             $this->generation.'/lib',
+            $this->generation.'/tools',
             $instance.'/state',
             $instance.'/docker-config',
             $this->home.'/bin/lib',
@@ -180,6 +297,7 @@ final readonly class MockHostSupervisor
         $this->setMockFile('supervisor-init-system');
         $this->setMockFile('supervisor-executable', $this->generation.'/run.sh');
         $this->setMockFile('supervisor-reservation', $this->reservation);
+        $this->setMockFile('php-executable', PHP_BINARY);
     }
 
     private function instance(): string

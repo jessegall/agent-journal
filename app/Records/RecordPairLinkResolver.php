@@ -6,6 +6,7 @@ namespace App\Records;
 
 use App\Records\Models\Link;
 use App\Resolvers\Records\LinkResolver;
+use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
@@ -17,24 +18,17 @@ use Illuminate\Support\Collection;
 
 // ----------[ Resolver Scopes ]----------
 
+/** @extends AbstractResolver<Collection<int, Link>> */
 #[Scoped(Link::class, [new SourcedPredicateScope('betweenRecords', new Bind('all', 'records'), 'array')])]
-final readonly class RecordLinkReader
+final class RecordPairLinkResolver extends AbstractResolver
 {
-    /**
-     * @param  LinkResolver<Collection<int, Link>>  $between
-     * @param  LinkResolver<Collection<int, Link>>  $touching
-     */
+    /** @param  LinkResolver<Collection<int, Link>>  $links */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Resolve(Resolve::COLLECTION)]
-        private LinkResolver $between,
-
-        #[Resolve(Resolve::COLLECTION), Scoped([
-            new SourcedPredicateScope('touchingRecords', new Bind('all', 'records'), 'array'),
-        ])]
-        private LinkResolver $touching,
+        private readonly LinkResolver $links,
 
     ) {}
 
@@ -47,14 +41,8 @@ final readonly class RecordLinkReader
     }
 
     /** @return Collection<int, Link> */
-    public function between(): Collection
+    protected function resolveValue(): Collection
     {
-        return $this->between->resolve();
-    }
-
-    /** @return Collection<int, Link> */
-    public function touching(): Collection
-    {
-        return $this->touching->resolve();
+        return $this->links->resolve();
     }
 }

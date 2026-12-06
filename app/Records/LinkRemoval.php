@@ -31,7 +31,7 @@ final readonly class LinkRemoval
             return;
         }
 
-        $touching = RecordLinkReader::forModels($models)->touching();
+        $touching = TouchingRecordLinkResolver::forModels($models)->resolve();
         $this->announce($this->removeAll($touching));
     }
 

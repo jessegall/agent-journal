@@ -35,10 +35,16 @@ final readonly class UnlinkDeletedRecord implements CommandMiddleware
         $previous = $unit->deletedRecords();
         $reply = $next($call);
         $deleted = array_diff_key($unit->deletedRecords(), $previous);
+        $this->unlink($deleted);
+
+        return $reply;
+    }
+
+    /** @param  array<string, Model>  $deleted */
+    private function unlink(array $deleted): void
+    {
         $types = $this->records->types();
         $linkable = array_filter($deleted, fn (Model $record) => in_array($record->getMorphClass(), $types, true));
         $this->links->forgetModels(array_values($linkable));
-
-        return $reply;
     }
 }

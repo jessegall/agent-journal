@@ -1,0 +1,36 @@
+#!/bin/sh
+# Supplies a local release fixture to the supervisor's pinned Git command.
+set -eu
+
+main() {
+    local folder command
+    folder=$(cat "$HOME/docker-config/mock-folder")
+    [ "$1" = -c ] && [ "$2" = protocol.allow=never ] || return 1
+    shift 4
+    printf '%s\n' "$*" >> "$folder/git-calls.log"
+    if [ "$1" = --git-dir ]; then
+        shift 2
+    fi
+    command=$1
+    shift
+    case "$command" in
+        ls-remote)
+            [ ! -f "$folder/release-offline" ] || return 1
+            printf '%s\trefs/heads/version-6\n' "$(cat "$folder/release-tip")"
+            ;;
+        check-ref-format | init) ;;
+        fetch)
+            if [ -f "$folder/release-next-tip" ]; then
+                mv "$folder/release-next-tip" "$folder/release-tip"
+            fi
+            ;;
+        rev-parse) cat "$folder/release-fetched" ;;
+        ls-tree) cat "$folder/release-tree" ;;
+        cat-file) cat "$folder/git-blob-$2" ;;
+        hash-object) exec /usr/bin/git hash-object "$@" ;;
+        diff) [ ! -f "$folder/release-diff" ] || cat "$folder/release-diff" ;;
+        *) return 1 ;;
+    esac
+}
+
+main "$@"

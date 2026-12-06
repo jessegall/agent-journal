@@ -2,57 +2,111 @@
 # Reconciles only the installed runtime and its recorded Docker resources.
 
 run_runtime() (
-    local progress spec project_folder compose_env inventory
+    local progress specification project_folder compose_env inventory override
     progress=$(engine_status)
 
     if [ "$progress" != dormant ]; then
-        fence_runtime "$progress"
+        block_runtime "$progress"
         return
     fi
 
     read_setting "$state/runtime-ready" >/dev/null
-    require_private_script "$base/lib/runtime.sh"
-    spec=$base/runtime.yaml
+    require_private_script "$base/lib/release.sh"
+    require_private_script "$base/lib/exports.sh"
+    . "$base/lib/release.sh"
+    . "$base/lib/exports.sh"
+    specification=$base/runtime.yaml
+    if [ -e "$state/serving-spec" ]; then
+        specification=$state/serving-spec
+        require_private_file "$specification"
+    fi
     project_folder=$instance
     compose_env=$base/runtime.env
     inventory=$state/services
+    override=
+    if [ -e "$state/exports.yaml" ]; then
+        override=$state/exports.yaml
+        require_private_file "$override"
+    fi
     require_private_file "$compose_env"
     require_private_folder "$inventory"
 
+    if [ -e "$state/release-pending" ]; then
+        if reconcile_release; then
+            write_state status reconciled
+            printf '%s\n' reconciled
+        else
+            block_runtime release-recovery-required
+        fi
+        return
+    fi
+    if [ -e "$state/export-pending" ]; then
+        if recover_export; then
+            write_state status reconciled
+            printf '%s\n' reconciled
+        else
+            block_runtime export-recovery-required
+        fi
+        return
+    fi
+
     if ! verify_rendered_runtime || ! verify_live_runtime; then
-        fence_runtime spec-mismatch
+        block_runtime spec-mismatch
         return
     fi
 
     write_state heartbeat "$reservation" "$generation" "$engine" "$(date +%s)"
-    if [ -e "$state/release-pending" ]; then
-        reconcile_release || fence_runtime release-recovery-required
-        return
-    fi
-
-    repair_services || { fence_runtime inventory-unavailable; return; }
+    repair_services || { block_runtime inventory-unavailable; return; }
+    check_exports || write_state export-status deferred
+    collect_disposable_containers || { block_runtime inventory-unavailable; return; }
+    collect_disposable_images || { block_runtime inventory-unavailable; return; }
     check_release || { write_state status release-deferred; printf '%s\n' release-deferred; return; }
-    collect_disposable_containers || { fence_runtime inventory-unavailable; return; }
-    collect_disposable_images || { fence_runtime inventory-unavailable; return; }
     write_state status reconciled
     printf '%s\n' reconciled
 )
 
-fence_runtime() {
+block_runtime() {
     write_state credentials-admission denied
     write_state session-admission denied
     write_state status "$1"
     printf '%s\n' "$1"
 }
 
-docker_on_host() {
+run_docker() {
     env -i PATH=/usr/bin:/bin HOME="$instance" DOCKER_CONFIG="$docker_config" \
         "$docker" --host "$endpoint" "$@"
 }
 
 runtime_compose() {
-    docker_on_host compose --project-name "$project" --project-directory "$project_folder" \
-        --env-file "$compose_env" -f "$spec" "$@"
+    if [ -n "$override" ]; then
+        set -- -f "$override" "$@"
+    fi
+
+    run_docker compose --project-name "$project" --project-directory "$project_folder" \
+        --env-file "$compose_env" -f "$specification" "$@"
+}
+
+runtime_compose_file() {
+    local specification=$1 override=$2
+    shift 2
+    runtime_compose "$@"
+}
+
+runtime_tool() {
+    local action=$1 image mount_source
+    image=$(read_setting "$base/tools-image") || return
+    case "$image" in sha256:*) check_container_id "${image#sha256:}" || return 1 ;; *) return 1 ;; esac
+    require_private_folder "$base/tools"
+    require_private_file "$base/tools/compose-spec.php"
+    mount_source=$(printf 'source=%s/tools' "$base" | sed 's/"/""/g') || return
+    run_docker run --rm -i --network none --read-only --cap-drop ALL \
+        --security-opt no-new-privileges --entrypoint php \
+        --mount "type=bind,\"$mount_source\",target=/supervisor,readonly" \
+        "$image" /supervisor/compose-spec.php "$action"
+}
+
+write_checkpoint() {
+    write_state "$@" && sync
 }
 
 verify_rendered_runtime() {
@@ -67,31 +121,42 @@ verify_live_runtime() {
     services=$(runtime_compose config --services) || return
     [ -n "$services" ] || return 1
     for service in $services; do
-        service_name "$service" || return 1
+        check_service_name "$service" || return 1
         ids=$(runtime_compose ps --all -q "$service") || return
         [ -n "$ids" ] || continue
-        container_id "$ids" && verify_container "$service" "$ids" || return 1
+        check_container_id "$ids" && verify_container "$service" "$ids" || return 1
     done
 }
 
-service_name() {
+check_service_name() {
     case "$1" in '' | [!a-z0-9]* | *[!a-z0-9_-]*) return 1 ;; esac
 }
 
-container_id() {
+check_container_id() {
     case "$1" in '' | *[!0-9a-f]*) return 1 ;; esac
     [ "${#1}" -eq 64 ]
 }
 
-container_identity() {
-    local template='{{json .Image}} {{json .Config}} {{json .HostConfig}} {{json .Mounts}} {{range $name, $network := .NetworkSettings.Networks}}{{json $name}} {{json $network.Aliases}} {{end}}'
-    docker_on_host inspect --type container --format "$template" "$1"
+read_container_identity() {
+    local template
+    template='{{json .Image}} {{json .Config.Entrypoint}} {{json .Config.Cmd}} {{json .Config.Env}}
+{{json .Config.User}} {{json .Config.WorkingDir}} {{json .Config.Labels}} {{json .Config.Healthcheck}}
+{{if ne .Config.Hostname (slice .Id 0 12)}}{{json .Config.Hostname}}{{end}}
+{{json .HostConfig}} {{json .Mounts}}
+{{range $name, $network := .NetworkSettings.Networks}}{{json $name}} {{json $network.Aliases}} {{end}}'
+    run_docker inspect --type container --format "$template" "$1"
 }
 
 verify_container() {
+    local service=$1 id=$2 admitted_id
+    admitted_id=$(read_setting "$inventory/$service-id") || return
+    [ "$admitted_id" = "$id" ] && verify_container_specification "$service" "$id"
+}
+
+verify_container_specification() {
     local service=$1 id=$2 admitted actual
     admitted=$(read_setting "$inventory/$service") || return
-    actual=$(container_identity "$id") || return
+    actual=$(read_container_identity "$id") || return
     [ "$actual" = "$admitted" ]
 }
 
@@ -118,12 +183,14 @@ repair_service() {
         read_setting "$inventory/$service" >/dev/null || return
         runtime_compose up -d --no-deps --wait "$service" >/dev/null || return
         id=$(runtime_compose ps --all -q "$service") || return
+        check_container_id "$id" && verify_container_specification "$service" "$id" || return 1
+        record_service_identity "$service" "$id" || return
     fi
 
-    container_id "$id" && verify_container "$service" "$id" || return 1
-    status=$(container_status "$id") || return
+    check_container_id "$id" && verify_container "$service" "$id" || return 1
+    status=$(read_container_status "$id") || return
     case "$status" in
-        exited | created) docker_on_host start "$id" >/dev/null || return ;;
+        exited | created) run_docker start "$id" >/dev/null || return ;;
         unhealthy) restart_service "$service" "$id" || return ;;
         healthy | running | starting) ;;
         *) return 1 ;;
@@ -133,14 +200,20 @@ repair_service() {
     rm -f "$state/fault-$service" "$state/restart-$service"
 }
 
+record_service_identity() {
+    local service=$1 id=$2
+    printf '%s\n' "$id" > "$inventory/.$service-id.$$" || return
+    mv -f "$inventory/.$service-id.$$" "$inventory/$service-id"
+}
+
 observe_protected_service() {
     local service=$1 id status
     id=$(runtime_compose ps --all -q "$service") || return
     status=missing
 
     if [ -n "$id" ]; then
-        container_id "$id" || return 1
-        status=$(container_status "$id") || return
+        check_container_id "$id" || return 1
+        status=$(read_container_status "$id") || return
     fi
 
     case "$status" in
@@ -158,14 +231,14 @@ observe_protected_service() {
     esac
 }
 
-container_status() {
-    docker_on_host inspect --type container --format \
-        '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$1"
+read_container_status() {
+    run_docker inspect --type container --format \
+        '{{if and .State.Running .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$1"
 }
 
 await_health() {
     local status
-    status=$(container_status "$1") || return
+    status=$(read_container_status "$1") || return
     case "$status" in healthy | running) return 0 ;; *) return 1 ;; esac
 }
 
@@ -177,7 +250,7 @@ restart_service() {
     case "$attempts" in '' | *[!0-9]*) return 1 ;; esac
     [ "$attempts" -lt 3 ] || return 1
     write_state "restart-$service" "$((attempts + 1))"
-    docker_on_host restart "$id" >/dev/null
+    run_docker restart "$id" >/dev/null
 }
 
 collect_disposable_containers() {
@@ -189,15 +262,15 @@ collect_disposable_containers() {
     for receipt in "$state/candidates/"*; do
         [ -f "$receipt" ] || continue
         id=${receipt##*/}
-        container_id "$id" || continue
-        contains_id "$id" "$retained" && continue
-        contains_id "$id" "$registered" && continue
+        check_container_id "$id" || continue
+        check_list_member "$id" "$retained" && continue
+        check_list_member "$id" "$registered" && continue
         expected=$(read_setting "$receipt") || return
-        actual=$(container_identity "$id") || continue
+        actual=$(read_container_identity "$id") || continue
         [ "$actual" = "$expected" ] || continue
-        running=$(container_status "$id") || continue
+        running=$(read_container_status "$id") || continue
         [ "$running" = exited ] || continue
-        docker_on_host rm "$id" >/dev/null && rm -f "$receipt"
+        run_docker rm "$id" >/dev/null && rm -f "$receipt"
     done
     return 0
 }
@@ -210,20 +283,20 @@ collect_disposable_images() {
     for receipt in "$state/retired-images/"*; do
         [ -f "$receipt" ] || continue
         id=${receipt##*/}
-        container_id "$id" || continue
+        check_container_id "$id" || continue
         image=sha256:$id
-        contains_id "$image" "$retained" && continue
+        check_list_member "$image" "$retained" && continue
         expected=$(read_setting "$receipt") || return
-        actual=$(docker_on_host image inspect --format '{{json .Config.Labels}}' "$image") || continue
+        actual=$(run_docker image inspect --format '{{json .Config.Labels}}' "$image") || continue
         [ "$actual" = "$expected" ] || continue
-        references=$(docker_on_host ps --all --filter "ancestor=$image" -q) || continue
+        references=$(run_docker ps --all --filter "ancestor=$image" -q) || continue
         [ -z "$references" ] || continue
-        docker_on_host image rm "$image" >/dev/null && rm -f "$receipt"
+        run_docker image rm "$image" >/dev/null && rm -f "$receipt"
     done
     return 0
 }
 
-contains_id() {
+check_list_member() {
     local candidate
     for candidate in $2; do
         [ "$candidate" = "$1" ] && return 0

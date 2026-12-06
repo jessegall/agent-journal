@@ -21,7 +21,10 @@ main() {
         inspect)
             [ "$2" = --type ] && [ "$3" = container ] && [ "$4" = --format ] || return 1
             case "$5" in
+                *State.ExitCode*) cat "$folder/migration-$6" ;;
                 *State.Health*) cat "$folder/container-$6-status" ;;
+                '{{.Image}}') cat "$folder/container-$6-image" ;;
+                '{{json .}}') cat "$folder/container-$6-inspection" ;;
                 *) cat "$folder/container-$6-spec" ;;
             esac
             ;;
@@ -29,6 +32,18 @@ main() {
             [ -f "$folder/container-$2-spec" ] || return 1
             [ ! -f "$folder/container-$2-unhealthy" ] || return 1
             printf '%s\n' healthy > "$folder/container-$2-status"
+            ;;
+        stop)
+            [ "$#" -eq 4 ] && [ "$2" = --time ] && [ -f "$folder/container-$4-spec" ] || return 1
+            printf '%s\n' exited > "$folder/container-$4-status"
+            ;;
+        build)
+            [ "$#" -eq 5 ] && [ "$2" = --quiet ] && [ "$3" = --file ] && [ -f "$4" ] || return 1
+            printf 'sha256:%064d\n' 0
+            ;;
+        run)
+            while [ "$#" -gt 1 ]; do shift; done
+            "$(cat "$folder/php-executable")" "$(dirname "$(cat "$folder/supervisor-executable")")/tools/compose-spec.php" "$1"
             ;;
         rm)
             [ "$#" -eq 2 ] || return 1
@@ -39,12 +54,25 @@ main() {
 }
 
 compose() {
-    local service id
+    local service id specification override=
     [ "$1" = --project-name ] && [ "$2" = orchard ] && [ "$3" = --project-directory ] || return 1
     [ "$5" = --env-file ] && [ "$7" = -f ] || return 1
+    specification=$8
     shift 8
+    if [ "$1" = -f ]; then
+        override=$2
+        shift 2
+    fi
     case "$*" in
-        'config --format json') cat "$folder/runtime-config" ;;
+        'config --format json')
+            if [ -n "$override" ]; then
+                "$(cat "$folder/php-executable")" "$(dirname "$0")/lib/merge-compose.php" "$folder/runtime-config" "$override"
+            elif [ -f "$specification" ] && [ "$specification" != "$(dirname "$(cat "$folder/supervisor-executable")")/runtime.yaml" ]; then
+                cat "$specification"
+            else
+                cat "$folder/runtime-config"
+            fi
+            ;;
         'config --services') cat "$folder/runtime-services" ;;
         'ps --all -q') ;;
         'ps --all -q '*)
@@ -52,9 +80,34 @@ compose() {
             [ ! -f "$folder/service-$service-id" ] || cat "$folder/service-$service-id"
             ;;
         'up -d --no-deps --wait '*)
-            service=$6
-            id=$(cat "$folder/service-$service-new-id") || return
+            service=$5
+            if [ "$specification" = "$(dirname "$(cat "$folder/supervisor-executable")")/runtime.yaml" ] && [ -f "$folder/service-$service-old-id" ]; then
+                id=$(cat "$folder/service-$service-old-id") || return
+                printf '%s\n' healthy > "$folder/container-$id-status"
+            else
+                id=$(cat "$folder/service-$service-new-id") || return
+            fi
             printf '%s\n' "$id" > "$folder/service-$service-id"
+            ;;
+        'exec -T postgres '*pg_stat_activity*)
+            printf '%s\n' 0
+            ;;
+        'exec -T postgres '*pg_dump*)
+            printf '%s\n' snapshot
+            ;;
+        'exec -T postgres '*)
+            printf '%s\n' enrolled-database
+            ;;
+        'exec -T redis redis-cli --raw ZCARD queues:default:reserved' | 'exec -T redis redis-cli --raw LRANGE queues:default 0 -1' | 'exec -T redis redis-cli --raw ZRANGE queues:default:delayed 0 -1 WITHSCORES')
+            printf '%s\n' 0
+            ;;
+        'run --rm --no-deps -T app php artisan projects:local-provision' | 'run --rm --no-deps -T app php artisan profile:activate')
+            ;;
+        'run --name '*)
+            printf 'exited 0 orchard app sha256:%064d\n' 0 > "$folder/migration-$3"
+            ;;
+        'exec -T agent-docker docker ps --filter status=running --filter status=restarting -q')
+            [ ! -f "$folder/nested-running" ] || cat "$folder/nested-running"
             ;;
         *) return 1 ;;
     esac
