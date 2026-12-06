@@ -10,7 +10,6 @@ use App\Messages\Commands\RequestMessageAttention\RequestMessageAttentionCommand
 use App\Messages\Contracts\MessageWorkGranted;
 use App\Messages\Data\ReplyRecoveryCursor;
 use App\Messages\Events\MessageSent;
-use App\Messages\Models\Message;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Sessions\Enums\SessionTurnStatus;
@@ -55,7 +54,7 @@ final class MessageRootState extends SessionRootState
     private function recoverSent(string $inboxId, string $messageId): Generator
     {
         $agent = AgentResolver::oneById($this->target->agentId)->resolve();
-        $unread = Message::query()->unreadBy($agent)->whereKey($messageId)->exists();
+        $unread = MessageResolver::isUnreadBy($agent, $messageId)->resolve();
 
         if (! $unread) {
             return;
@@ -91,7 +90,7 @@ final class MessageRootState extends SessionRootState
             return;
         }
 
-        if (Message::query()->unreadBy($agent)->whereKey($messageId)->exists()) {
+        if (MessageResolver::isUnreadBy($agent, $messageId)->resolve()) {
             yield $this->states->make(new InboxReading($inboxId, $agent->id));
         }
     }

@@ -11,7 +11,9 @@ use App\Inboxes\Models\Inbox;
 use App\Records\AssignmentDestination;
 use App\Records\Contracts\AssignmentDestination as AssignmentDestinationContract;
 use App\Records\Contracts\DestinationProvider;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Assign\AssigneeIdentity;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * An actor's destinations: the forwarding inbox it is attached to when there is one, otherwise the actor itself with
@@ -23,13 +25,15 @@ final readonly class ActorDestinationProvider implements DestinationProvider
         private AssignmentProviders $providers,
         private ActorRepository $actors,
         private ActorInboxQuery $inboxes,
+        #[Resolver]
+        private InboxResolver $inboxResolver,
     ) {}
 
     public function destinationsFor(AssigneeIdentity $requested): AssignmentDestinationContract
     {
         $assignee = $this->providers->assigneeProvider($requested->type)->requireEligible($requested);
         $identity = ActorReference::fromStored($requested->type, $requested->id);
-        $forwarding = Inbox::query()->forwarding()->attachedTo($identity)->oldestFirst()->first();
+        $forwarding = $this->inboxResolver->oldestForwardingOf($identity)->optional()->resolve()->getOrElse(null);
 
         if ($forwarding !== null) {
             return AssignmentDestination::resolved($forwarding, $forwarding);

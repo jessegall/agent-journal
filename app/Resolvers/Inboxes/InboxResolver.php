@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Inboxes;
 
+use App\Actors\ActorReference;
 use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Models\Inbox;
@@ -37,6 +38,8 @@ use PhpOption\Option;
  * @method static ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>> assignee(AssigneeIdentity $assignee)
  * @method static ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>> addressedTo(InboxMembers $members)
  * @method static ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>> oldestLockedWithExactly(InboxMembers $members)
+ * @method static ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>> oldestForwardingOf(ActorReference $actor)
+ * @method static ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>> notRemovingWithId(string $inboxId)
  */
 class InboxResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -97,5 +100,25 @@ class InboxResolver extends ModelResolver implements ResolvesRecordsContract
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->withExactly($members)
             ->oldestFirst());
+    }
+
+    /**
+     * The actor's oldest forwarding inbox.
+     *
+     * @return ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>>
+     */
+    protected static function scopeOldestForwardingOf(ActorReference $actor): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->forwarding()->attachedTo($actor)->oldestFirst());
+    }
+
+    /**
+     * The inbox when it is not being removed.
+     *
+     * @return ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>>
+     */
+    protected static function scopeNotRemovingWithId(string $inboxId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->notRemoving()->whereKey($inboxId));
     }
 }

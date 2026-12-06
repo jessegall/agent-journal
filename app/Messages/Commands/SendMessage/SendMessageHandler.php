@@ -19,6 +19,7 @@ use App\Projects\Exceptions\CrossProjectEdge;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Resolvers\Messages\MessageResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
@@ -37,6 +38,8 @@ final readonly class SendMessageHandler implements CommandHandler
         private InboxMemberResolver $inboxMemberResolver,
         #[Resolver]
         private AgentSessionResolver $agentSessionResolver,
+        #[Resolver]
+        private MessageResolver $messageResolver,
     ) {}
 
     /**
@@ -107,7 +110,7 @@ final readonly class SendMessageHandler implements CommandHandler
             return null;
         }
 
-        return Message::query()->inInbox($inbox->id)->withNumber($command->targetMessageNumber)->firstOrFail();
+        return $this->messageResolver->numberedIn($inbox->id, $command->targetMessageNumber)->one()->resolve();
     }
 
     /** @return Generator<int, AfterCommit, null, void> */

@@ -38,6 +38,7 @@ use PhpOption\Option;
  * @method static ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>> unreadIn(string $inboxId, MessageParticipant $reader, int $limit)
  * @method static ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>> unreadPage(string $inboxId, MessageParticipant $reader, list<string> $ids)
  * @method static ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>> grantedReply(MessageParticipant $reader, string $inboxId, string $messageId)
+ * @method static ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>> numberedIn(string $inboxId, int $number)
  */
 class MessageResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -258,5 +259,51 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
     public static function lockedInIdOrder(EloquentCollection $messages): self
     {
         return new self(static fn (JournalBuilder $query) => $query->locked()->whereKey($messages->modelKeys())->inIdOrder()->get(['id']));
+    }
+
+    /**
+     * The inbox's message with this number.
+     *
+     * @return ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>>
+     */
+    protected static function scopeNumberedIn(string $inboxId, int $number): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->inInbox($inboxId)->withNumber($number));
+    }
+
+    /**
+     * Whether the reader has not read the message yet.
+     *
+     * @return MessageResolver<bool>
+     */
+    public static function isUnreadBy(MessageParticipant $reader, string $messageId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readIsUnreadBy($query, $reader, $messageId));
+    }
+
+    /**
+     * @param  JournalBuilder<Message>  $query
+     */
+    private static function readIsUnreadBy(JournalBuilder $query, MessageParticipant $reader, string $messageId): bool
+    {
+        return $query->unreadBy($reader)->whereKey($messageId)->exists();
+    }
+
+    /**
+     * How many messages the reader has not read.
+     *
+     * @return MessageResolver<int>
+     */
+    public static function unreadCountOf(MessageParticipant $reader): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readUnreadCountOf($query, $reader));
+    }
+
+    /**
+     * @param  JournalBuilder<Message>  $query
+     */
+    private static function readUnreadCountOf(JournalBuilder $query, MessageParticipant $reader): int
+    {
+        return $query->unreadBy($reader)->count();
     }
 }

@@ -90,7 +90,7 @@ final readonly class ChatWindowReader
             'participants' => $participants,
             'canEditParticipants' => $capabilities->canAdd || $capabilities->canRemove,
             'capabilities' => $capabilities,
-            'unreadCount' => Message::query()->inInbox($inboxResource->id)->unreadBy($reader)->count(),
+            'unreadCount' => $this->messageResolver->countUnreadIn($inboxResource->id, $reader)->resolve(),
             'runningCommand' => $this->runningCommand($agent),
         ]);
     }

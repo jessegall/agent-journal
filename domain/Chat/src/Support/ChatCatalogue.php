@@ -171,7 +171,7 @@ final readonly class ChatCatalogue
 
     private function attachedInbox(string $inboxId): Inbox|null
     {
-        $inbox = Inbox::query()->notRemoving()->whereKey($inboxId)->first();
+        $inbox = InboxResolver::notRemovingWithId($inboxId)->optional()->resolve()->getOrElse(null);
 
         if ($inbox === null || ScriptEditorBindingResolver::isEditorInbox($inboxId)->resolve()
             || ! InboxMemberResolver::isAttached($inbox->id, $this->actors->actor())->resolve()) {

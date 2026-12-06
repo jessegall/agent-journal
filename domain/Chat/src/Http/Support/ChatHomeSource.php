@@ -9,8 +9,9 @@ use App\Http\Pages\Home\Contracts\HomeUnreadSource;
 use App\Http\Pages\Home\Data\HomeNeedData;
 use App\Http\Pages\Home\Data\HomeUnreadData;
 use App\Messages\Contracts\MessageParticipants;
-use App\Messages\Models\Message;
 use App\Processes\Enums\Tone;
+use App\Resolvers\Messages\MessageResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Dtos\QuestionSummary;
 use Spatie\LaravelData\Optional;
@@ -26,6 +27,8 @@ final readonly class ChatHomeSource implements HomeUnreadSource
         private QuestionSummaryReader $questions,
         private MessageParticipants $participants,
         private CurrentActor $actors,
+        #[Resolver]
+        private MessageResolver $messageResolver,
     ) {}
 
     public function needs(): array
@@ -43,7 +46,7 @@ final readonly class ChatHomeSource implements HomeUnreadSource
     public function unread(): HomeUnreadData|Optional
     {
         $reader = $this->participants->reader($this->actors->actor());
-        $count = Message::query()->unreadBy($reader)->count();
+        $count = $this->messageResolver->unreadCountOf($reader)->resolve();
 
         if ($count === 0) {
             return Optional::create();
