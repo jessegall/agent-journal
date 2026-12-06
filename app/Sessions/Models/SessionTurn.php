@@ -357,6 +357,15 @@ final class SessionTurn extends JournalModel
      * @param  Builder<self>  $query
      */
     #[Scope]
+    protected function live(Builder $query): void
+    {
+        $query->whereNotNull('live_session_claim');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
     protected function liveOf(Builder $query, string $sessionId): void
     {
         $query->where('live_session_claim', $sessionId);

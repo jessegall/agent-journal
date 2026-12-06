@@ -56,6 +56,14 @@ class SessionTurnResolver extends ModelResolver
     }
 
     /**
+     * The live turns, reserved or running.
+     */
+    public function live(): static
+    {
+        return $this->within(new PredicateScope('live'));
+    }
+
+    /**
      * The turns whose reservation still stands.
      */
     public function reserved(): static

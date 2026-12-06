@@ -11,6 +11,7 @@ use App\Support\Resolver\ResolverFactory;
 use Closure;
 use Tests\Fixtures\Resolvers\EveryUserReader;
 use Tests\Fixtures\Resolvers\PickedUserReader;
+use Tests\Fixtures\Resolvers\PresenceOfPickedUser;
 use Tests\Fixtures\Resolvers\UnshapedUserReader;
 use Tests\Fixtures\Resolvers\UserBesideOptionalUser;
 use Tests\Fixtures\Resolvers\UserBesidePickedUser;
@@ -86,6 +87,21 @@ final class ResolverFactoryTest extends TestCase
 
         $this->assertSame([false, false], [$withoutUser->hasPicked(), $withoutUser->hasBeside()]);
         $this->assertSame([true, true], [$withUser->hasPicked(), $withUser->hasBeside()]);
+    }
+
+    public function test_a_single_record_with_no_scope_belongs_to_the_one_record_its_command_names(): void
+    {
+        $ada = $this->journal->createUser('Ada');
+        $entry = ResolverContext::of(['command' => new UserPick($ada->id)]);
+
+        $reader = ResolverFactory::build(PresenceOfPickedUser::class, $entry);
+        ResolverFactory::checkScopes(PresenceOfPickedUser::class, ['command' => UserPick::class]);
+
+        $this->assertFalse($reader->hasPresence());
+        $this->assertThrows(
+            fn () => ResolverFactory::checkScopes(PresenceOfPickedUser::class, ['command' => PresenceOfPickedUser::class]),
+            EntryValueRefused::class,
+        );
     }
 
     public function test_a_scope_whose_entry_value_is_missing_refuses_the_read(): void

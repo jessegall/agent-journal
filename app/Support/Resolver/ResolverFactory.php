@@ -103,7 +103,8 @@ final class ResolverFactory
             $target = self::readerTargetOf($parameter);
 
             if ($target->isDefined()) {
-                $declared = $scopes->scopesFor($parameter, $target->get());
+                $command = Option::fromArraysValue($entries, 'command');
+                $declared = $scopes->scopesFor($parameter, $target->get(), $command);
                 $fitting = new ScopeTargetValidator($target->get())->validate($declared);
                 new ScopeSourceValidator($entries)->validate($fitting);
                 $entries[$parameter->name()] = $target->get()::modelClass();

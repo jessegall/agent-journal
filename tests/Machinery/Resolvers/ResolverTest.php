@@ -44,7 +44,7 @@ final class ResolverTest extends TestCase
         Route::middleware('web')->get('/resolver-fixture/users/{user}', self::nameOfRouteUser(...));
         $this->actingAs($owner);
 
-        $this->get("/resolver-fixture/users/{$owner->id}")->assertOk()->assertSee($owner->name);
+        $this->get("/resolver-fixture/users/{$owner->id}")->assertOk()->assertSee($owner->name, escape: false);
 
         $this->withoutExceptionHandling();
         $this->expectException(ModelMissing::class);
