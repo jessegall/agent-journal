@@ -24,6 +24,7 @@ final class ConfirmProjectExportAttemptControllerProjectsFolderAttemptsConfirmPo
         return RouteCall::as(Caller::User)
             ->parameters(['attempt' => '01jd8x0g9m3qz6v4k2t7r5w1ca'])
             ->expects(ConfirmProjectExportAttemptCommand::class, ['attemptId' => '01jd8x0g9m3qz6v4k2t7r5w1ca'])
+            ->reply(ConfirmProjectExportAttemptCommand::class, '01jd8x0g9m3qz6v4k2t7r5w1cb')
             ->hiddenFrom('Member');
     }
 }

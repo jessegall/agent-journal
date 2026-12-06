@@ -23,15 +23,20 @@ final class CommandResultTypesTest extends TestCase
         $found = self::faultsIn([base_path(self::FIXTURES)]);
 
         $this->assertSame([
-            self::FIXTURES.'/Commands/Find/FindNoteCommand.php:14 '.CommandResultTypeScan::NULLABLE_RESULT,
-            self::FIXTURES.'/Commands/Find/FindNoteHandler.php:12 '.CommandResultTypeScan::NULLABLE_HANDLER,
-            self::FIXTURES.'/Commands/Lose/LoseNoteCommand.php:9 '.CommandResultTypeScan::UNDECLARED,
+            self::finding('Commands/Find/FindNoteCommand.php', 14, CommandResultTypeScan::NULLABLE_RESULT),
+            self::finding('Commands/Find/FindNoteHandler.php', 12, CommandResultTypeScan::NULLABLE_HANDLER),
+            self::finding('Commands/Lose/LoseNoteCommand.php', 9, CommandResultTypeScan::UNDECLARED),
         ], $found);
     }
 
     public function test_every_command_declares_a_result_that_holds_no_null(): void
     {
         $this->assertNoResults(self::faultsIn([app_path(), ...DomainFiles::domainCode()]));
+    }
+
+    private static function finding(string $file, int $line, string $fault): string
+    {
+        return sprintf('%s/%s:%d %s', self::FIXTURES, $file, $line, $fault);
     }
 
     /**

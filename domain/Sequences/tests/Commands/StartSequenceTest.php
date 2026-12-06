@@ -49,7 +49,7 @@ final class StartSequenceTest extends TestCase
         $this->runs = $this->journal->fixtures(SequenceFixtures::class)->run(self::RUN, [
             'Read the brief.',
             'Run the phase tests.',
-        ])->get();
+        ]);
     }
 
     public function test_a_started_run_follows_the_agent_at_its_first_step_with_its_state_on_the_stack(): void

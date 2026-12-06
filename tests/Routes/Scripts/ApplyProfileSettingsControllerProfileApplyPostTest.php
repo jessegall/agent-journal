@@ -22,6 +22,7 @@ final class ApplyProfileSettingsControllerProfileApplyPostTest extends GuardedRo
             ->parameters(['profile' => 'agent'])
             ->payload(['settingsVersion' => 1, 'activeRevision' => 1])
             ->expects(ApplyProfileSettingsCommand::class)
+            ->reply(ApplyProfileSettingsCommand::class, 2)
             ->hiddenFrom('Member');
     }
 }

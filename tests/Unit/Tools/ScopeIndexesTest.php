@@ -22,7 +22,7 @@ final class ScopeIndexesTest extends TestCase
             'tools/refactoring/scope-indexes.php',
             '--migrations='.self::FIXTURE.'/migrations',
             self::FIXTURE,
-        ])->get();
+        ]);
 
         $this->assertTrue($run->successful(), $run->errorOutput());
         $this->assertSame(implode("\n", [

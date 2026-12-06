@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Support\CommandRegistry;
+use App\Support\Files\Contracts\FileService;
+use App\Support\Files\Dtos\FilePath;
+use App\Support\Files\Enums\RootFolder;
 use App\Support\Reflection\Reflector;
 use Generator;
 use Illuminate\Console\Command;
@@ -22,12 +25,12 @@ final class CommandTypesCommand extends Command
 
     protected $description = 'Write every command\'s result type from what its handler gives';
 
-    public function handle(CommandRegistry $registry): int
+    public function handle(CommandRegistry $registry, FileService $files): int
     {
         $differing = [];
 
         foreach ($registry->handlerMap() as $command => $handler) {
-            $isWritten = $this->writeResultOf($command, $handler, (bool) $this->option('check'));
+            $isWritten = $this->writeResultOf($files, $command, $handler, (bool) $this->option('check'));
 
             if ($isWritten) {
                 $differing[] = $command;
@@ -49,11 +52,11 @@ final class CommandTypesCommand extends Command
      * @param  class-string  $command
      * @param  class-string  $handler
      */
-    private function writeResultOf(string $command, string $handler, bool $isCheckOnly): bool
+    private function writeResultOf(FileService $files, string $command, string $handler, bool $isCheckOnly): bool
     {
-        $file = Reflector::of($command)->fileName()->getOrElse('');
-        $source = (string) file_get_contents($file);
-        $types = $this->resultTypesOf($handler);
+        $file = self::projectFileOf($command);
+        $source = $files->read($file);
+        $types = $this->resultTypesOf($files, $handler);
 
         if ($types === [] || preg_match('/(@extends\s+\w*Command<)(.+)(>)/', $source, $tag) !== 1) {
             return false;
@@ -67,7 +70,8 @@ final class CommandTypesCommand extends Command
 
         if (! $isCheckOnly) {
             $updated = str_replace($tag[0], $tag[1].$written.$tag[3], $source);
-            file_put_contents($file, self::withImports($updated, $types, Reflector::of($command)->namespaceName()));
+            $namespace = Reflector::of($command)->namespaceName();
+            $files->write($file, self::withImports($updated, $types, $namespace));
         }
 
         return true;
@@ -79,7 +83,7 @@ final class CommandTypesCommand extends Command
      * @param  class-string  $handler
      * @return list<string>
      */
-    private function resultTypesOf(string $handler): array
+    private function resultTypesOf(FileService $files, string $handler): array
     {
         $handle = Reflector::of($handler)->method('handle');
         $declared = $handle->returnType();
@@ -92,8 +96,8 @@ final class CommandTypesCommand extends Command
 
         return match ($name) {
             'void' => ['null'],
-            Generator::class => $this->commentTypesOf($handler, '/@return\s+Generator<[^,]+,[^,]+,[^,]+,\s*(.+)>\s*$/m'),
-            Option::class => $this->commentTypesOf($handler, '/@return\s+Option<(.+)>\s*$/m'),
+            Generator::class => $this->commentTypesOf($files, $handler, '/@return\s+Generator<[^,]+,[^,]+,[^,]+,\s*(.+)>\s*$/m'),
+            Option::class => $this->commentTypesOf($files, $handler, '/@return\s+Option<(.+)>\s*$/m'),
             '' => [],
             default => [$name],
         };
@@ -106,22 +110,23 @@ final class CommandTypesCommand extends Command
      * @param  class-string  $handler
      * @return list<string>
      */
-    private function commentTypesOf(string $handler, string $pattern): array
+    private function commentTypesOf(FileService $files, string $handler, string $pattern): array
     {
-        $comment = Reflector::of($handler)->method('handle')->documentationComment()->getOrElse('');
+        $declaration = Reflector::of($handler);
+        $comment = $declaration->method('handle')->documentationComment();
 
-        if (preg_match($pattern, $comment, $match) !== 1) {
+        if ($comment->isEmpty() || preg_match($pattern, $comment->get(), $match) !== 1) {
             return [];
         }
 
-        $text = preg_replace('/^Option<(.+)>$/', '$1', trim($match[1])) ?? '';
+        $text = (string) preg_replace('/^Option<(.+)>$/', '$1', trim($match[1]));
 
         if (str_contains($text, '<')) {
             return [];
         }
 
-        $imports = self::importsOf(Reflector::of($handler)->fileName()->getOrElse(''));
-        $namespace = Reflector::of($handler)->namespaceName();
+        $imports = self::importsOf($files->read(self::projectFileOf($handler)));
+        $namespace = $declaration->namespaceName();
 
         return array_map(fn (string $type) => self::fullName(trim($type), $imports, $namespace), explode('|', $text));
     }
@@ -170,9 +175,9 @@ final class CommandTypesCommand extends Command
     /**
      * @return array<string, string>
      */
-    private static function importsOf(string $file): array
+    private static function importsOf(string $source): array
     {
-        preg_match_all('/^use\s+([\w\\\\]+)(?:\s+as\s+(\w+))?;/m', (string) file_get_contents($file), $found, PREG_SET_ORDER);
+        preg_match_all('/^use\s+([\w\\\\]+)(?:\s+as\s+(\w+))?;/m', $source, $found, PREG_SET_ORDER);
 
         $imports = [];
 
@@ -181,5 +186,18 @@ final class CommandTypesCommand extends Command
         }
 
         return $imports;
+    }
+
+    /**
+     * The project file that declares the class.
+     *
+     * @param  class-string  $class
+     */
+    private static function projectFileOf(string $class): FilePath
+    {
+        $absolute = Reflector::of($class)->fileName()->get();
+        $relative = ltrim(substr($absolute, strlen(base_path())), '/');
+
+        return FilePath::in(RootFolder::Project, $relative);
     }
 }

@@ -22,6 +22,7 @@ final class SaveScriptRevisionPageControllerSaveRevisionPostTest extends Guarded
             ->parameters(['profile' => 'agent'])
             ->payload(['workingVersion' => 1, 'savedRevision' => 0])
             ->expects(SaveScriptRevisionCommand::class)
+            ->reply(SaveScriptRevisionCommand::class, 2)
             ->hiddenFrom('Member');
     }
 }

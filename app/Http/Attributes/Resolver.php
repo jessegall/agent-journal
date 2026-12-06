@@ -181,7 +181,7 @@ final class Resolver extends ResolverBase implements InjectsPropertyValue
             return $this->scrolled();
         }
 
-        if ($events === [] && $valueType === LiveProp::class) {
+        if ($events === [] && $valueType === LiveProp::class && $this->followsSubject()) {
             return $this->read();
         }
 
@@ -243,5 +243,14 @@ final class Resolver extends ResolverBase implements InjectsPropertyValue
         }
 
         return $event;
+    }
+
+    /**
+     * Whether the resolver follows one subject: while it follows none it has no event to listen for, and Inertia refuses
+     * a live prop with none, so its plain value is sent instead.
+     */
+    private function followsSubject(): bool
+    {
+        return Reflector::extendsType($this->resolver, LiveSubject::class);
     }
 }

@@ -50,8 +50,8 @@ final class PipelineRunnerTest extends TestCase
         CountWords::$built = 0;
         $pipelines = new PipelineRunner(new CatalogueReflectorFactory(), []);
 
-        $first = $pipelines->run(CountWordsPipeline::class, new Words('three small words'), Counted::class)->get();
-        $second = $pipelines->run(CountWordsPipeline::class, new Words('two words'), Counted::class)->get();
+        $first = $pipelines->run(CountWordsPipeline::class, new Words('three small words'), Counted::class);
+        $second = $pipelines->run(CountWordsPipeline::class, new Words('two words'), Counted::class);
 
         $this->assertSame([3, 2], [$first->count, $second->count]);
         $this->assertSame(1, CountWords::$built);
@@ -78,7 +78,7 @@ final class PipelineRunnerTest extends TestCase
         $request = new Container();
         Container::setInstance($request);
 
-        $counted = $pipelines->run(CountWordsPipeline::class, new Words('a b'), Counted::class)->get();
+        $counted = $pipelines->run(CountWordsPipeline::class, new Words('a b'), Counted::class);
 
         $this->assertSame(2, $counted->count);
         $this->assertTrue($request->resolved(BuiltSteps::class));
@@ -178,8 +178,8 @@ final class PipelineRunnerTest extends TestCase
     {
         $pipelines = new PipelineRunner(new CatalogueReflectorFactory(), []);
 
-        $counted = $pipelines->run(CountLastWordPipeline::class, new Words('one two three'), Counted::class)->get();
-        $nothing = $pipelines->run(CountLastWordPipeline::class, new Words(''), Counted::class)->get();
+        $counted = $pipelines->run(CountLastWordPipeline::class, new Words('one two three'), Counted::class);
+        $nothing = $pipelines->run(CountLastWordPipeline::class, new Words(''), Counted::class);
 
         $this->assertSame([1, -1], [$counted->count, $nothing->count]);
     }
@@ -188,8 +188,8 @@ final class PipelineRunnerTest extends TestCase
     {
         $pipelines = new PipelineRunner(new CatalogueReflectorFactory(), []);
 
-        $empty = $pipelines->run(CountTextPipeline::class, new Words(''), Counted::class)->get();
-        $words = $pipelines->run(CountTextPipeline::class, new Words('two words'), Counted::class)->get();
+        $empty = $pipelines->run(CountTextPipeline::class, new Words(''), Counted::class);
+        $words = $pipelines->run(CountTextPipeline::class, new Words('two words'), Counted::class);
 
         $this->assertSame([0, 2], [$empty->count, $words->count]);
     }
@@ -198,7 +198,7 @@ final class PipelineRunnerTest extends TestCase
     {
         $pipelines = new PipelineRunner(new CatalogueReflectorFactory(), [CountTextPipeline::class => [AddOneToCount::class]]);
 
-        $counted = $pipelines->run(CountTextPipeline::class, new Words('two words'), Counted::class)->get();
+        $counted = $pipelines->run(CountTextPipeline::class, new Words('two words'), Counted::class);
 
         $this->assertSame(3, $counted->count);
     }

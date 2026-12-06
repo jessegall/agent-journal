@@ -42,7 +42,7 @@ final class AdvanceSequenceTest extends TestCase
         $this->runs = $this->journal->fixtures(SequenceFixtures::class)->run(self::RUN, [
             'Read the brief.',
             self::LAST_STEP,
-        ])->get();
+        ]);
     }
 
     public function test_a_run_goes_to_its_next_step_and_finishes_after_its_last(): void
