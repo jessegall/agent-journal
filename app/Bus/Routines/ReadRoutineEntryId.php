@@ -8,16 +8,8 @@ use App\Bus\Routines\Models\RoutineEntry;
 use App\Resolvers\Bus\RoutineEntryResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
+use App\Support\Resolver\Attributes\Resolve;
 use PhpOption\Option;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(RoutineEntry::class, [
-    new IdScope(new EntryValue('entry.id')),
-])]
 
 final readonly class ReadRoutineEntryId
 {
@@ -28,7 +20,7 @@ final readonly class ReadRoutineEntryId
 
         // ----------[ Resolvers ]----------
 
-        #[Bind(Bind::OPTIONAL), Locked]
+        #[Resolve(Resolve::OPTIONAL), Bind('id'), Locked]
         private RoutineEntryResolver $entry,
 
     ) {}

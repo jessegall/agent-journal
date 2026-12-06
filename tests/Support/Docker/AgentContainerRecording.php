@@ -38,11 +38,13 @@ final class AgentContainerRecording
     public function __construct(
         private readonly bool $hasMountReport = true,
         private readonly Closure|null $beforeStart = null,
+        public readonly string $containerId = self::CONTAINER,
+        private readonly Closure|null $beforeInspection = null,
     ) {}
 
     public function install(): void
     {
-        Http::fake($this->reply(...));
+        Http::fake($this->replay(...));
     }
 
     public function existing(ContainerStart $start): void
@@ -58,7 +60,7 @@ final class AgentContainerRecording
         $this->state = 'created';
     }
 
-    private function reply(Request $request): mixed
+    public function replay(Request $request): mixed
     {
         $path = parse_url($request->url(), PHP_URL_PATH);
 
@@ -70,7 +72,7 @@ final class AgentContainerRecording
             is_string($path) && str_ends_with($path, '/json') => $this->inspection(),
             is_string($path) && str_ends_with($path, '/start') => $this->started(),
             is_string($path) && str_ends_with($path, '/stop') => $this->stopped(),
-            $request->method() === 'DELETE' && $path === '/containers/'.self::CONTAINER => $this->removed(),
+            $request->method() === 'DELETE' && $path === '/containers/'.$this->containerId => $this->removed(),
             default => throw new LogicException($request->url()),
         };
     }
@@ -86,12 +88,17 @@ final class AgentContainerRecording
 
     private function inspection(): mixed
     {
+        if ($this->beforeInspection !== null) {
+            ($this->beforeInspection)();
+        }
+
         if ($this->state === 'missing') {
             return $this->response('missing');
         }
 
         $record = self::record($this->state);
         $body = json_decode($record['body'], true, flags: JSON_THROW_ON_ERROR);
+        $body['Id'] = $this->containerId;
         $body['Config']['Labels'] = $this->createRequest['Labels'];
         $body['Config']['Image'] = $this->createRequest['Image'];
         $body['Config']['Cmd'] = $this->createRequest['Cmd'];
@@ -132,12 +139,29 @@ final class AgentContainerRecording
 
     private function inventory(): mixed
     {
+        $summary = $this->summary();
+        $record = self::record('list');
+
+        return Http::response($summary === null ? [] : [$summary], $record['status']);
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function summary(): array|null
+    {
+        if ($this->state === 'missing') {
+            return null;
+        }
+
         $record = self::record('list');
         $list = json_decode($record['body'], true, flags: JSON_THROW_ON_ERROR);
-        $list[0]['Labels'] = $this->createRequest['Labels'];
-        $list[0]['State'] = $this->state;
+        $summary = $list[0];
+        $summary['Id'] = $this->containerId;
+        $summary['Labels'] = $this->createRequest['Labels'];
+        $summary['State'] = $this->state;
 
-        return Http::response($this->state === 'missing' ? [] : $list, $record['status']);
+        return $summary;
     }
 
     private function started(): mixed

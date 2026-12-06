@@ -8,16 +8,8 @@ use App\Bus\Routines\Models\RoutineRun;
 use App\Resolvers\Bus\RoutineRunResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
+use App\Support\Resolver\Attributes\Resolve;
 use PhpOption\Option;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(RoutineRun::class, [
-    new IdScope(new EntryValue('run.id')),
-])]
 
 final readonly class ReadRoutineRun
 {
@@ -28,7 +20,7 @@ final readonly class ReadRoutineRun
 
         // ----------[ Resolvers ]----------
 
-        #[Bind(Bind::OPTIONAL), Locked]
+        #[Resolve(Resolve::OPTIONAL), Bind('id'), Locked]
         private RoutineRunResolver $run,
 
     ) {}

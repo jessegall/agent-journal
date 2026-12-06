@@ -7,8 +7,8 @@ namespace App\Bus\Routines;
 use App\Bus\Routines\Models\RoutineUpdate;
 use App\Resolvers\Bus\RoutineUpdateResolver;
 use App\Resolvers\Bus\Scopes\RoutineUpdateMessageScope;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\EntryValue;
 use PhpOption\Option;
@@ -28,7 +28,7 @@ final readonly class ReadRoutineMessage
 
         // ----------[ Resolvers ]----------
 
-        #[Bind(Bind::OPTIONAL), Locked]
+        #[Resolve(Resolve::OPTIONAL), Locked]
         private RoutineUpdateResolver $update,
 
     ) {}

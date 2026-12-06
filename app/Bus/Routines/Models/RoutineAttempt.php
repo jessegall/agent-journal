@@ -100,4 +100,13 @@ final class RoutineAttempt extends Model implements Identifiable, LockingModel
             ->where('direction', $selection->identity->direction)
             ->where('generation', $selection->generation);
     }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unresolvedFor(Builder $query, string $entryId): void
+    {
+        $query->where('entry_id', $entryId)->whereIn('dispatch_state', [AttemptStatus::Ready, AttemptStatus::Claimed]);
+    }
 }

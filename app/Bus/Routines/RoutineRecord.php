@@ -28,10 +28,10 @@ final readonly class RoutineRecord
      * @param  class-string<T>  $reader
      * @return T
      */
-    public static function readerForId(string $reader, string $key, string $id): object
+    public static function readerForId(string $reader, string $id): object
     {
         $scope = new RoutineRecordId($id);
 
-        return self::reader($reader, $key, $scope);
+        return self::reader($reader, 'command', $scope);
     }
 }

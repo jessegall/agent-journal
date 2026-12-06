@@ -44,13 +44,13 @@ final readonly class RoutineRunner
             throw RoutineResumeInTransaction::forRun($id);
         }
 
-        $key = 'routine/'.$id;
+        $key = RoutineLock::key($id);
         $this->lock->runIfFree($key, fn () => $this->resumeLocked(new RoutineRecordId($id)));
     }
 
     private function resumeLocked(RoutineRecordId $id): void
     {
-        $context = ResolverContext::of(['run' => $id]);
+        $context = ResolverContext::of(['command' => $id]);
         $claim = ResolverFactory::build(ClaimRoutineRun::class, $context);
         $claimed = $this->writer->write($claim->claim(...));
 

@@ -50,7 +50,7 @@ final readonly class AsyncActionDispatcher
     public function work(string $runId, string $entryId, int $generation): void
     {
         $selection = $this->selection($entryId, $generation);
-        $key = 'routine/'.$runId;
+        $key = RoutineLock::key($runId);
         $send = $this->lock->lock($key, fn () => $this->claim($runId, $selection));
 
         if ($send === null) {
@@ -107,8 +107,8 @@ final readonly class AsyncActionDispatcher
 
     private function claimOnWriter(string $runId, AttemptSelection $selection): LateAction|null
     {
-        $run = RoutineRecord::readerForId(ReadRoutineRun::class, 'run', $runId)->read()->getOrElse(null);
-        $entryReader = RoutineRecord::readerForId(ReadRoutineEntryId::class, 'entry', $selection->identity->entryId);
+        $run = RoutineRecord::readerForId(ReadRoutineRun::class, $runId)->read()->getOrElse(null);
+        $entryReader = RoutineRecord::readerForId(ReadRoutineEntryId::class, $selection->identity->entryId);
         $entry = $entryReader->read()->getOrElse(null);
         $attempt = $this->read($selection)->getOrElse(null);
 
@@ -149,8 +149,8 @@ final readonly class AsyncActionDispatcher
 
     private function record(LateAction $sent, ActionResult|RoutineActionFailed $result): void
     {
-        $entryReader = RoutineRecord::readerForId(ReadRoutineEntryId::class, 'entry', $sent->entry->id);
-        $runReader = RoutineRecord::readerForId(ReadRoutineRun::class, 'run', $sent->run->id);
+        $entryReader = RoutineRecord::readerForId(ReadRoutineEntryId::class, $sent->entry->id);
+        $runReader = RoutineRecord::readerForId(ReadRoutineRun::class, $sent->run->id);
         $entry = $entryReader->read()->getOrElse(null);
         $run = $runReader->read()->getOrElse(null);
         $selection = new AttemptSelection($sent->identity, $sent->attempt->generation);

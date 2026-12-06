@@ -56,7 +56,7 @@ final readonly class RoutineHistory
 
     private function discharge(RoutineEntry $cleanup, ActionIdentity $discharge): void
     {
-        $reader = RoutineRecord::readerForId(ReadRoutineEntryId::class, 'entry', $discharge->entryId);
+        $reader = RoutineRecord::readerForId(ReadRoutineEntryId::class, $discharge->entryId);
         $owned = $reader->read()->getOrElse(null);
 
         if ($owned === null || $owned->workflow_id !== $cleanup->workflow_id) {

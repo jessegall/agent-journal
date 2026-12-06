@@ -185,6 +185,15 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel
      * @param  Builder<self>  $query
      */
     #[Scope]
+    protected function onWriter(Builder $query): void
+    {
+        $query->useWritePdo();
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
     protected function inStreamFrom(Builder $query, HistoryPosition $position): void
     {
         $query->where('workflow_id', $position->workflowId)

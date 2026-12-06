@@ -284,6 +284,12 @@ final class SessionTurn extends JournalModel implements SessionRecord
         $this->prompt_digest = self::digestOf($request->prompt);
     }
 
+    public function canReleaseUnclaimedContainerOf(string $sessionId): bool
+    {
+        return $this->session_id === $sessionId && ! $this->status->isLive() && $this->start_claimed_at === null
+            && $this->container_id === null && $this->prompt_accepted_at === null;
+    }
+
     // ----------[ Queries ]----------
 
     /**
@@ -306,6 +312,15 @@ final class SessionTurn extends JournalModel implements SessionRecord
         $query->where('status', SessionTurnStatus::Running)
             ->whereNotNull('container_id')
             ->where(fn (Builder $watch) => $watch->whereNull('last_watched_at')->orWhere('last_watched_at', '<', $before));
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function boundTo(Builder $query, string $containerId): void
+    {
+        $query->where('container_id', $containerId);
     }
 
     /**
