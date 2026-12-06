@@ -50,15 +50,11 @@ final class InboxMemberSet extends JournalModel
     // ----------[ Mutations ]----------
 
     /**
-     * Takes away the address the inbox holds, if it holds one; its members and messages stay.
+     * Takes the address away from its inbox; the inbox keeps its members and messages.
      */
-    public static function detach(Inbox $inbox): void
+    public function detach(): void
     {
-        $address = self::query()->ofInbox($inbox->id)->first();
-
-        if ($address !== null) {
-            $address->deleteAndAssert();
-        }
+        $this->deleteAndAssert();
     }
 
     // ----------[ Transformers ]----------

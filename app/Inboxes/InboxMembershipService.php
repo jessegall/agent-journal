@@ -62,7 +62,8 @@ final readonly class InboxMembershipService
     public function changeMembers(string $inboxId, Closure $change): void
     {
         $inbox = InboxResolver::byId($inboxId)->locked()->one()->resolve();
-        InboxMemberSet::detach($inbox);
+        $address = InboxMemberSetResolver::forInbox($inbox->id)->optional()->resolve();
+        $address->forAll(static fn (InboxMemberSet $set) => $set->detach());
 
         $change();
 

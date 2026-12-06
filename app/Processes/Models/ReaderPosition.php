@@ -45,6 +45,27 @@ final class ReaderPosition extends JournalModel
         ];
     }
 
+    // ----------[ Constructors ]----------
+
+    /**
+     * Gives the reader revision a position of the purpose in the segment, at the checkpoint, unless it has one.
+     */
+    public static function createIfAbsent(
+        SegmentRun $segment,
+        ReaderRevision $revision,
+        PositionPurpose $purpose,
+        ReaderCheckpoint $checkpoint,
+    ): void {
+        $position = new self();
+        $position->segment_run_id = $segment->id;
+        $position->reader_revision_id = $revision->id;
+        $position->purpose = $purpose;
+        $position->checkpoint = $checkpoint;
+        $position->interpretation = InterpretationStatus::Provisional;
+
+        $position->insertIfAbsent();
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -96,46 +117,7 @@ final class ReaderPosition extends JournalModel
         return ReaderPositionResource::from($this);
     }
 
-    // ----------[ Internals ]----------
-
-    /**
-     * The segment's position of the purpose for the reader revision, made at the checkpoint when it is new.
-     */
-    private static function madeFor(
-        SegmentRun $segment,
-        ReaderRevision $revision,
-        PositionPurpose $purpose,
-        ReaderCheckpoint $checkpoint,
-    ): self {
-        $position = new self();
-        $position->segment_run_id = $segment->id;
-        $position->reader_revision_id = $revision->id;
-        $position->purpose = $purpose;
-        $position->checkpoint = $checkpoint;
-        $position->interpretation = InterpretationStatus::Provisional;
-
-        $position->insertIfAbsent();
-
-        return self::query()->forPurpose($segment, $revision, $purpose)->sole();
-    }
-
     // ----------[ Queries ]----------
-
-    /**
-     * The live position of a reader in a segment, started empty the first time.
-     */
-    public static function findOf(SegmentRun $segment, ReaderRevision $revision): self
-    {
-        return self::madeFor($segment, $revision, PositionPurpose::Live, new ReaderCheckpoint());
-    }
-
-    /**
-     * A replay's own position, apart from the live one: it starts again from the first byte each time.
-     */
-    public static function findReplayOf(SegmentRun $segment, ReaderRevision $revision, ReaderCheckpoint $consumed): self
-    {
-        return self::madeFor($segment, $revision, PositionPurpose::Replay, $consumed);
-    }
 
     // ----------[ Scopes ]----------
 

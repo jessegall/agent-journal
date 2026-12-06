@@ -12,7 +12,6 @@ use App\Accounts\Events\AccountRenamed;
 use App\Accounts\Events\AccountSignedIn;
 use App\Accounts\Events\AccountStartDefaultsChanged;
 use App\Accounts\Resources\AccountResource;
-use App\Drivers\Contracts\TerminalDriver;
 use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Accessor;
@@ -76,16 +75,6 @@ final class Account extends JournalModel implements EventSource
         $account->raise(new AccountAdded($account->id, $driver));
 
         return $account;
-    }
-
-    /**
-     * The account a terminal driver runs under on a host machine: it signs in there, so the journal keeps no login of
-     * it, only this row its sessions name.
-     */
-    public static function createForTerminal(TerminalDriver $driver, string $hostMachineName): self
-    {
-        return self::findTerminal($driver, $hostMachineName)
-            ?? self::create($driver->key(), $hostMachineName, SignInMethod::Terminal);
     }
 
     // ----------[ Mutations ]----------
@@ -173,16 +162,6 @@ final class Account extends JournalModel implements EventSource
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The host machine's account of the terminal driver; none before its first terminal session.
-     */
-    public static function findTerminal(TerminalDriver $driver, string $hostMachineName): self|null
-    {
-        $accounts = self::query()->ofDriver($driver->key())->signedInBy(SignInMethod::Terminal);
-
-        return $accounts->labelled($hostMachineName)->first();
-    }
 
     // ----------[ Scopes ]----------
 

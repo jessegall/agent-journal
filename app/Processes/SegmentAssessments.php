@@ -9,6 +9,7 @@ use App\Processes\Data\OutputProblem;
 use App\Processes\Data\ReaderCheckpoint;
 use App\Processes\Dtos\ApprovedPair;
 use App\Processes\Dtos\OutputValidation;
+use App\Processes\Enums\PositionPurpose;
 use App\Processes\Events\EvidenceFoundInvalid;
 use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ProcessRun;
@@ -16,6 +17,7 @@ use App\Processes\Models\ReaderPosition;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Resolvers\Processes\ReaderPositionResolver;
 use App\Shell\ActiveRules;
 
 /**
@@ -77,7 +79,8 @@ final readonly class SegmentAssessments
 
     private function rewindReader(SegmentRun $segment, ApprovedPair $pair, ReaderCheckpoint $checkpoint): void
     {
-        $readerPosition = ReaderPosition::findReplayOf($segment, $pair->reader, $checkpoint);
+        ReaderPosition::createIfAbsent($segment, $pair->reader, PositionPurpose::Replay, $checkpoint);
+        $readerPosition = ReaderPositionResolver::forPurpose($segment, $pair->reader, PositionPurpose::Replay)->resolve();
         $readerPosition->rewindTo($checkpoint);
     }
 

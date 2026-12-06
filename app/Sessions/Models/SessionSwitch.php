@@ -36,30 +36,31 @@ final class SessionSwitch extends JournalModel
         ];
     }
 
+    // ----------[ Constructors ]----------
+
+    /**
+     * The session's switch, not saved yet: it is saved once a successor is remembered.
+     */
+    public static function forSession(AgentSession $session): self
+    {
+        $switch = new self();
+        $switch->session_id = $session->id;
+
+        return $switch;
+    }
+
     // ----------[ Mutations ]----------
 
     /**
      * Saves the requested successor for when this session stops.
      */
-    public static function remember(
-        AgentSession $session,
-        DriverKey $driver,
-        string $accountId,
-        string $model,
-        string $effort,
-    ): void {
-        $switch = self::query()->ofSession($session->id)->first();
-
-        if ($switch === null) {
-            $switch = new self();
-            $switch->session_id = $session->id;
-        }
-
-        $switch->driver = $driver;
-        $switch->account_id = $accountId;
-        $switch->model = $model;
-        $switch->effort = $effort;
-        $switch->saveAndAssert();
+    public function remember(DriverKey $driver, string $accountId, string $model, string $effort): void
+    {
+        $this->driver = $driver;
+        $this->account_id = $accountId;
+        $this->model = $model;
+        $this->effort = $effort;
+        $this->saveAndAssert();
     }
 
     // ----------[ Transformers ]----------

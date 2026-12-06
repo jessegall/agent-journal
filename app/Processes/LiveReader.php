@@ -9,8 +9,10 @@ use App\Processes\Data\ReaderCheckpoint;
 use App\Processes\Dtos\ApprovedPair;
 use App\Processes\Dtos\OutputFrame;
 use App\Processes\Enums\OutputStream;
+use App\Processes\Enums\PositionPurpose;
 use App\Processes\Models\ReaderPosition;
 use App\Processes\Models\SegmentRun;
+use App\Resolvers\Processes\ReaderPositionResolver;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -49,7 +51,11 @@ final readonly class LiveReader
             return '';
         }
 
-        $position = ReaderPosition::findOf($segment, $pairs[0]->reader);
+        $reader = $pairs[0]->reader;
+
+        ReaderPosition::createIfAbsent($segment, $reader, PositionPurpose::Live, new ReaderCheckpoint());
+
+        $position = ReaderPositionResolver::forPurpose($segment, $reader, PositionPurpose::Live)->resolve();
 
         if ($position->hasFailed()) {
             return $position->interpretation->value;

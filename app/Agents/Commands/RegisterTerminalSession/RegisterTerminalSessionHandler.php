@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\RegisterTerminalSession;
 
+use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Models\Account;
 use App\Actors\ActorReference;
 use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
@@ -20,6 +21,7 @@ use App\Profiles\Data\ProfileBase;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
+use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Projects\HostMachineFolderResolver;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Sessions\AgentSessionService;
@@ -40,6 +42,8 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         private HostMachineFolderResolver $hostMachineFolderResolver,
         #[Resolver]
         private ProjectResolver $projectResolver,
+        #[Resolver]
+        private AccountResolver $accountResolver,
     ) {}
 
     /**
@@ -58,7 +62,7 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         $folder = $this->linkedFolder($command->hostMachineFolderId);
 
         $driver = $this->offeredDriver($command);
-        $account = Account::createForTerminal($driver, $folder->host_machine_name);
+        $account = $this->terminalAccountOf($driver, $folder->host_machine_name);
         $agent = $this->agentForFolder($command->agentName, $folder);
 
         $agentActor = ActorReference::of($agent);
@@ -120,5 +124,15 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         $files = $this->skills->handToTerminal($session);
 
         return new TerminalRegistration($session->id, $files->files);
+    }
+
+    /**
+     * The terminal account of the driver on the host, made the first time the host runs a terminal session.
+     */
+    private function terminalAccountOf(TerminalDriver $driver, string $hostMachineName): Account
+    {
+        $existing = $this->accountResolver->terminal($driver, $hostMachineName)->resolve();
+
+        return $existing ?? Account::create($driver->key(), $hostMachineName, SignInMethod::Terminal);
     }
 }
