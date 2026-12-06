@@ -6,23 +6,10 @@ namespace App\Agents\Commands\FailAgentRestart;
 
 use App\Agents\AgentProjectAssignment;
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentRestart;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Agents\AgentRestartResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\AgentScope;
-use App\Support\Resolver\Scopes\EntryValue;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(AgentRestart::class, [
-    new AgentScope(new EntryValue('command.agentId')),
-])]
-
-// ----------[ Class ]----------
 
 /**
  * Fails an open restart and gives the agent back the projects it had; the agent is locked before its restart.
@@ -31,7 +18,6 @@ final readonly class FailAgentRestartHandler implements CommandHandler
 {
     /**
      * @param  AgentResolver<Agent>  $agent
-     * @param  AgentRestartResolver<AgentRestart>  $restart
      */
     public function __construct(
 
@@ -39,9 +25,6 @@ final readonly class FailAgentRestartHandler implements CommandHandler
 
         #[Bind, Locked]
         private AgentResolver $agent,
-
-        #[Bind, Locked]
-        private AgentRestartResolver $restart,
 
         // ----------[ Dependencies ]----------
 
@@ -51,8 +34,8 @@ final readonly class FailAgentRestartHandler implements CommandHandler
 
     public function handle(FailAgentRestartCommand $command): void
     {
-        $this->agent->resolve();
-        $restart = $this->restart->resolve();
+        $agent = $this->agent->resolve();
+        $restart = $agent->restarts()->locked()->findOrFail($command->restartId);
 
         if ($restart->stage->isOpen()) {
             $change = $restart->project_change;

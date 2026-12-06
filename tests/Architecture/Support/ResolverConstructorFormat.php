@@ -534,7 +534,7 @@ final class ResolverConstructorFormat
     }
 
     /**
-     * What the parameter resolves as and is bound to, as short as it can be said: one record is left out, and a bind
+     * What the parameter resolves as and is bound to, in its shortest form: one record is left out, and a bind
      * to the id under the parameter's own name names nothing.
      *
      * @return list<string>

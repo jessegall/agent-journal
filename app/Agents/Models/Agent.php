@@ -312,6 +312,16 @@ final class Agent extends JournalModel implements
     // ----------[ Relations ]----------
 
     /**
+     * The restarts asked of the agent.
+     *
+     * @return HasMany<AgentRestart, $this>
+     */
+    public function restarts(): HasMany
+    {
+        return $this->hasMany(AgentRestart::class);
+    }
+
+    /**
      * The projects the agent works in, each in its mode.
      *
      * @return HasMany<AgentProject, $this>
