@@ -9,7 +9,7 @@ use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Docker\ContainerOwnership;
 use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\ContainerInspection;
-use App\Drivers\AgentContainerService;
+use App\Drivers\AgentContainerLabels;
 use App\Drivers\Routines\Data\AgentContainerObservation;
 use App\Drivers\Routines\Data\AgentStartPlan;
 use App\Drivers\Routines\Data\ContainerReference;
@@ -69,8 +69,8 @@ final readonly class HandleInspectAgentContainer
         $start = $plan->start->transport();
         $creator = $this->ownership->hasCreatorOperation($found) || $this->routineOwnership->recognizes($found);
 
-        return $creator && $found->hasLabel(AgentContainerService::TURN_LABEL, $input->turnId)
-            && $found->hasLabel(AgentContainerService::SESSION_LABEL, $input->sessionId)
+        return $creator && $found->hasLabel(AgentContainerLabels::TURN_LABEL, $input->turnId)
+            && $found->hasLabel(AgentContainerLabels::SESSION_LABEL, $input->sessionId)
             && $found->matchesStart($start->digest());
     }
 }

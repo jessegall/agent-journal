@@ -12,6 +12,7 @@ use App\Bus\Routines\Exceptions\RoutineReceiptUncertain;
 use App\Docker\ContainerOwnership;
 use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\ContainerInspection;
+use App\Drivers\AgentContainerLabels;
 use App\Drivers\AgentContainerService;
 use App\Drivers\Routines\TurnContainerCredential;
 use App\Drivers\Routines\TurnContainerPreparation;
@@ -112,8 +113,8 @@ final readonly class HandleStartClaimedContainer
     private function matches(ContainerInspection $found, StartClaimedContainer $action, string $digest): bool
     {
         $sameContainer = $found->id === $action->container->id
-            && $found->hasLabel(AgentContainerService::TURN_LABEL, $action->turn->turnId)
-            && $found->hasLabel(AgentContainerService::SESSION_LABEL, $action->turn->sessionId);
+            && $found->hasLabel(AgentContainerLabels::TURN_LABEL, $action->turn->turnId)
+            && $found->hasLabel(AgentContainerLabels::SESSION_LABEL, $action->turn->sessionId);
 
         return $sameContainer && $found->matchesStart($digest)
             && $this->ownership->hasScope($found->config->labels);

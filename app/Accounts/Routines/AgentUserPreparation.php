@@ -8,7 +8,7 @@ use App\Accounts\AgentUserService;
 use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Jobs\WatchSignIn;
 use App\Accounts\Models\SignInAttempt;
-use App\Accounts\Routines\Actions\InspectProbeContainer;
+use App\Drivers\Routines\Actions\InspectTemporaryContainer;
 use App\Accounts\Routines\Data\ProbeInput;
 use App\Accounts\Routines\Data\ProbeNotice;
 use App\Accounts\Routines\Data\RunningProbe;
@@ -38,7 +38,7 @@ final readonly class AgentUserPreparation
         private RoutineWriter $writer,
         private RoutinePayload $payload,
         private RoutineUpdateDelivery $updates,
-        private InspectProbeContainer $inspection,
+        private InspectTemporaryContainer $inspection,
         private Dispatcher $jobs,
     ) {}
 

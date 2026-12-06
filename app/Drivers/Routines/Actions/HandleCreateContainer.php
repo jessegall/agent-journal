@@ -23,6 +23,7 @@ use App\Drivers\Routines\RoutineContainerOwnership;
 use App\Drivers\Routines\TurnContainerCredential;
 use App\Drivers\Routines\WorkContainerPreparation;
 use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Projects\Project\Routines\ProjectContainerEnvironment;
 use App\Sessions\SessionDriverLock;
 use Closure;
 use Illuminate\Http\Client\ConnectionException;
@@ -40,6 +41,7 @@ final readonly class HandleCreateContainer
         private AgentContainerService $exports,
         private SignInAttemptLock $attemptLock,
         private SignInContainerPreparation $signIn,
+        private ProjectContainerEnvironment $projectEnvironment,
     ) {}
 
     public function run(CreateContainer $action, ActionIdentity $identity): ActionResult
@@ -127,7 +129,8 @@ final readonly class HandleCreateContainer
             return $this->recover($found, $marked);
         }
 
-        $authorized = $transport()->withLabels($marked->labels);
+        $configured = $this->projectEnvironment->forStart($transport());
+        $authorized = $configured->withLabels($marked->labels);
 
         try {
             return $this->docker->createContainer($authorized);

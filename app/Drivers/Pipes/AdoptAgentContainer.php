@@ -10,7 +10,7 @@ use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\Container;
 use App\Docker\Dtos\CreatedContainer;
 use App\Drivers\AgentContainerPlan;
-use App\Drivers\AgentContainerService;
+use App\Drivers\AgentContainerLabels;
 use App\Drivers\TurnStartUncertain;
 
 final readonly class AdoptAgentContainer implements Pipe
@@ -26,8 +26,8 @@ final readonly class AdoptAgentContainer implements Pipe
             throw TurnStartUncertain::forTurn($turn->id, 'the inspected container is missing');
         }
 
-        if (! $found->hasLabel(AgentContainerService::TURN_LABEL, $turn->id)
-            || ! $found->hasLabel(AgentContainerService::SESSION_LABEL, $plan->session->id)
+        if (! $found->hasLabel(AgentContainerLabels::TURN_LABEL, $turn->id)
+            || ! $found->hasLabel(AgentContainerLabels::SESSION_LABEL, $plan->session->id)
             || ($turn->container_id !== null && $turn->container_id !== $found->id)) {
             throw StartRefused::foreignContainer($turn->container_name);
         }

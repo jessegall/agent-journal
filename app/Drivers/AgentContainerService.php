@@ -54,22 +54,6 @@ use SensitiveParameter;
 final readonly class AgentContainerService
 {
     /**
-     * The host name the journal has inside an agent's container.
-     */
-    public const string JOURNAL_HOST = 'journal';
-
-    public const string JOURNAL_URL = 'http://'.self::JOURNAL_HOST.':54700';
-
-    public const string TURN_LABEL = 'journal.turn';
-
-    public const string SESSION_LABEL = 'journal.session';
-
-    /**
-     * Marks a session's work container, the one its watched processes run in.
-     */
-    public const string WORK_LABEL = 'journal.work';
-
-    /**
      * The home folder of the agent's user in every agent image.
      */
     private const string HOME = '/home/agent';
@@ -256,7 +240,7 @@ final readonly class AgentContainerService
         $name = self::workContainerName($session);
         $found = $this->docker->findContainer($name);
 
-        if ($found === null || ! $found->hasLabel(self::WORK_LABEL, $session->id)) {
+        if ($found === null || ! $found->hasLabel(AgentContainerLabels::WORK_LABEL, $session->id)) {
             return;
         }
 
@@ -347,8 +331,8 @@ final readonly class AgentContainerService
         $workingFolder = $this->workingFolderOf($projects);
 
         $labels = [
-            self::TURN_LABEL => $turnId,
-            self::SESSION_LABEL => $run->session,
+            AgentContainerLabels::TURN_LABEL => $turnId,
+            AgentContainerLabels::SESSION_LABEL => $run->session,
         ];
 
         if ($projects !== []) {
@@ -360,8 +344,8 @@ final readonly class AgentContainerService
             $driver->name(),
             $name,
             $command,
-            ['JOURNAL_URL' => self::JOURNAL_URL, 'JOURNAL_TOKEN' => $journalToken],
-            [self::JOURNAL_HOST => $this->journalAddress],
+            ['JOURNAL_URL' => AgentContainerAddress::JOURNAL_URL, 'JOURNAL_TOKEN' => $journalToken],
+            [AgentContainerAddress::JOURNAL_HOST => $this->journalAddress],
             $mounts,
             $labels,
             $workingFolder,
@@ -545,8 +529,8 @@ final readonly class AgentContainerService
     {
         $matchesBinding = $turn->container_id === null || $turn->container_id === $found->id;
 
-        return $matchesBinding && $found->hasLabel(self::TURN_LABEL, $turn->id)
-            && $found->hasLabel(self::SESSION_LABEL, $turn->session_id);
+        return $matchesBinding && $found->hasLabel(AgentContainerLabels::TURN_LABEL, $turn->id)
+            && $found->hasLabel(AgentContainerLabels::SESSION_LABEL, $turn->session_id);
     }
 
     /**
@@ -616,8 +600,8 @@ final readonly class AgentContainerService
         $workingFolder = $this->workingFolderOf($projects);
 
         $labels = [
-            self::SESSION_LABEL => $session->id,
-            self::WORK_LABEL => $session->id,
+            AgentContainerLabels::SESSION_LABEL => $session->id,
+            AgentContainerLabels::WORK_LABEL => $session->id,
         ];
 
         return new ContainerStart(

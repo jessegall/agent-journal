@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Project;
 
-use App\Drivers\AgentContainerService;
+use App\Drivers\AgentContainerAddress;
 use App\Projects\Contracts\ProjectCheckoutStore as ProjectCheckoutsContract;
 use App\Projects\Data\ProjectCloneReceiptData;
 use App\Projects\Exceptions\ProjectFolderRefused;
@@ -38,7 +38,7 @@ final readonly class ProjectCheckoutStore implements ProjectCheckoutsContract
         Closure $observe,
     ): ProjectCloneReceiptData {
         $export = $this->exports->find($exportId)->getOrThrow(ProjectFolderRefused::unknownExport($exportId));
-        $cloneUrl = AgentContainerService::JOURNAL_URL.$journalPath;
+        $cloneUrl = AgentContainerAddress::JOURNAL_URL.$journalPath;
 
         $environment = [
             'CLONE_URL' => $cloneUrl,

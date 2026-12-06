@@ -13,7 +13,7 @@ use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Bus\Routines\Exceptions\RoutineReceiptUncertain;
 use App\Docker\Contracts\DockerApi;
-use App\Drivers\AgentContainerService;
+use App\Drivers\AgentContainerLabels;
 use App\Drivers\Routines\Data\ContainerReference;
 use App\Drivers\Routines\TurnContainerPreparation;
 use App\Drivers\Routines\TurnStartCommandBus;
@@ -66,8 +66,8 @@ final readonly class HandleReconcileTurnStart
     ): ActionResult {
         $found = $this->docker->findContainer($container->id);
 
-        if ($found === null || $found->id !== $container->id || ! $found->hasLabel(AgentContainerService::TURN_LABEL, $turn->id)
-            || ! $found->hasLabel(AgentContainerService::SESSION_LABEL, $turn->session_id)) {
+        if ($found === null || $found->id !== $container->id || ! $found->hasLabel(AgentContainerLabels::TURN_LABEL, $turn->id)
+            || ! $found->hasLabel(AgentContainerLabels::SESSION_LABEL, $turn->session_id)) {
             throw RoutineReceiptUncertain::forAction($identity);
         }
 

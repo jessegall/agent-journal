@@ -10,7 +10,7 @@ use App\Docker\Dtos\Container;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\DockerfileImage;
 use App\Docker\Dtos\Mount;
-use App\Drivers\AgentContainerService;
+use App\Drivers\AgentContainerAddress;
 use App\Projects\Data\GitObservationReceiptData;
 use App\Projects\Data\ProjectCloneReceiptData;
 use App\Projects\Data\ProjectFolderReceiptData;
@@ -125,7 +125,7 @@ final readonly class ProjectFolderService
             $operationId,
         ];
 
-        $hosts = [AgentContainerService::JOURNAL_HOST => $this->journalAddress];
+        $hosts = [AgentContainerAddress::JOURNAL_HOST => $this->journalAddress];
 
         return $this->runProjectCommand(
             $command,

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Bus\Routines;
 
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
+use App\Bus\Routines\Exceptions\RoutineActionWaiting;
 use App\Bus\Routines\Exceptions\RoutinePayloadInvalid;
 use App\Bus\Routines\Models\RoutineEntry;
 use App\Bus\Routines\Models\RoutineRun;
@@ -71,6 +72,8 @@ final readonly class ActionDispatcher
 
         try {
             $outcome = $this->execute($definition, $action, $identity);
+        } catch (RoutineActionWaiting) {
+            return RoutineOutcome::pending();
         } catch (RoutineActionFailed $failure) {
             $this->history->recordFailure($run, $entry, $failure->failureCode);
 

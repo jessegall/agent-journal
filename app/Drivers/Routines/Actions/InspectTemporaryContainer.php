@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Accounts\Routines\Actions;
+namespace App\Drivers\Routines\Actions;
 
 use App\Bus\Routines\ActionDirection;
 use App\Bus\Routines\ActionIdentity;
@@ -13,7 +13,7 @@ use App\Docker\Dtos\ContainerInspection;
 use App\Drivers\Routines\Data\ContainerReference;
 use App\Drivers\Routines\RoutineContainerOwnership;
 
-final readonly class InspectProbeContainer
+final readonly class InspectTemporaryContainer
 {
     public function __construct(
         private DockerApi $docker,
@@ -26,7 +26,7 @@ final readonly class InspectProbeContainer
         $found = $this->findOwned($container);
 
         if ($found === null) {
-            throw RoutineActionFailed::withCode('probe_ownership_unavailable');
+            throw RoutineActionFailed::withCode('temporary_container_ownership_unavailable');
         }
 
         return $found;

@@ -7,6 +7,7 @@ namespace App\Accounts\Routines\Actions;
 use App\Accounts\Routines\Data\ProbeStart;
 use App\Accounts\Routines\Data\RunningProbe;
 use App\Bus\Routines\ActionResult;
+use App\Drivers\Routines\Actions\InspectTemporaryContainer;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Docker\Contracts\DockerApi;
 use Carbon\CarbonImmutable;
@@ -18,7 +19,7 @@ final readonly class HandleStartProbeContainer
 {
     public const int PROBE_SECOND_LIMIT = 60;
 
-    public function __construct(private DockerApi $docker, private InspectProbeContainer $inspection) {}
+    public function __construct(private DockerApi $docker, private InspectTemporaryContainer $inspection) {}
 
     public function run(StartProbeContainer $action): ActionResult
     {

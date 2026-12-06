@@ -7,7 +7,7 @@ namespace App\Drivers\Routines;
 use App\Agents\Models\AgentSession;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Docker\Dtos\ContainerStart;
-use App\Drivers\AgentContainerService;
+use App\Drivers\AgentContainerAddress;
 use App\Drivers\Routines\Data\StoredContainerStart;
 use App\Drivers\Routines\Data\TurnInput;
 use App\Sessions\Models\SessionToken;
@@ -38,7 +38,7 @@ final readonly class TurnContainerCredential
         $start = $this->matchingStart($specification, $session, $turn);
         $token = $this->authorizedToken($input);
 
-        return $start->withEnvironmentEntry('JOURNAL_URL', AgentContainerService::JOURNAL_URL)
+        return $start->withEnvironmentEntry('JOURNAL_URL', AgentContainerAddress::JOURNAL_URL)
             ->withEnvironmentEntry('JOURNAL_TOKEN', $token);
     }
 
