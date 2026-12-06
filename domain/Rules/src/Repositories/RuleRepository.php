@@ -4,23 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Repositories;
 
-use Domain\Rules\Enums\RuleStatus;
-use App\Support\Resolver\Attributes\Resolver;
-use Domain\Rules\Resolvers\RuleResolver;
 use App\Actors\Contracts\CurrentActor;
 use App\Support\NumberedPage;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Rules\Contracts\RuleRepository as RuleResolverContract;
 use Domain\Rules\Data\RuleList;
 use Domain\Rules\Data\RuleView;
 use Domain\Rules\Dtos\RuleDetails;
 use Domain\Rules\Dtos\RuleFilters;
-use Domain\Rules\Exceptions\RuleMissing;
+use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Models\Rule;
+use Domain\Rules\Resolvers\RuleResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
 use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Optional;
 
 /**

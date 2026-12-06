@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
-use Domain\Chat\Models\ChatMessage;
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
 use App\Messages\Events\MessageDeliveryChanged;
 use App\Support\Resolver\Attributes\Resolver;
+use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Resolvers\ChatMessageResolver;
 
 /**
