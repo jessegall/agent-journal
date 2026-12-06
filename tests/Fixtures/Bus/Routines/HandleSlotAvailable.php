@@ -11,7 +11,7 @@ final readonly class HandleSlotAvailable
 {
     public function __construct(private SlotFixture $fixture) {}
 
-    public function perform(SlotAvailable $action, ActionIdentity $identity): ActionResult
+    public function run(SlotAvailable $action, ActionIdentity $identity): ActionResult
     {
         $this->fixture->recordCheck($identity);
 

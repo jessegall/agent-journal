@@ -44,7 +44,9 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel
 
     protected $table = 'workflow_history';
 
-    /** @return array<string, string> */
+    /**
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
@@ -85,8 +87,10 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel
         return new RequestDescription($type, $input);
     }
 
-    /** @param array<string, mixed> $response */
-    public function complete(array $response, int $sequence, ?RequestDescription $inverse): void
+    /**
+     * @param  array<string, mixed>  $response
+     */
+    public function complete(array $response, int $sequence, RequestDescription|null $inverse): void
     {
         $this->result = $response;
         $this->status = EntryStatus::Completed;
@@ -103,7 +107,9 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel
         $this->save();
     }
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function inStreamFrom(Builder $query, HistoryPosition $position): void
     {

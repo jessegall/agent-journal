@@ -12,7 +12,9 @@ final readonly class RoutinePayload
 {
     public function __construct(private Container $container, private RoutineRegistry $registry) {}
 
-    /** @return array<string|int, mixed> */
+    /**
+     * @return array<string|int, mixed>
+     */
     public function actionInput(ActionDefinition $definition, Action $action): array
     {
         $codec = $this->container->make($definition->codec);
@@ -26,7 +28,9 @@ final readonly class RoutinePayload
         return $input;
     }
 
-    /** @param array<string|int, mixed> $payload */
+    /**
+     * @param  array<string|int, mixed>  $payload
+     */
     public function routineInput(RoutineDefinition $definition, array $payload): Data
     {
         $type = new RoutineType($definition->input, $definition->type->version);
@@ -40,21 +44,21 @@ final readonly class RoutinePayload
     }
 
     /**
-     * @param list<string> $output
+     * @param  list<string>  $output
      * @return array{type: string, value?: mixed}
      */
-    public function freeze(array $output, int $version, mixed $answer): array
+    public function freeze(array $output, int $version, mixed $result): array
     {
         foreach ($output as $name) {
             $scalar = ScalarType::tryFrom($name);
 
-            if ($scalar !== null && $scalar->accepts($answer)) {
-                return $scalar === ScalarType::Void ? ['type' => $name] : ['type' => $name, 'value' => $answer];
+            if ($scalar !== null && $scalar->accepts($result)) {
+                return $scalar === ScalarType::Void ? ['type' => $name] : ['type' => $name, 'value' => $result];
             }
 
-            if (is_object($answer) && $answer::class === $name) {
+            if (is_object($result) && $result::class === $name) {
                 $codec = $this->codec(new RoutineType($name, $version));
-                $encoded = $codec->encode($answer);
+                $encoded = $codec->encode($result);
 
                 return ['type' => $name, 'value' => self::canonical($encoded)];
             }
@@ -64,8 +68,8 @@ final readonly class RoutinePayload
     }
 
     /**
-     * @param list<string> $output
-     * @param array<string, mixed> $payload
+     * @param  list<string>  $output
+     * @param  array<string, mixed>  $payload
      */
     public function replay(array $output, int $version, array $payload): mixed
     {
@@ -76,21 +80,21 @@ final readonly class RoutinePayload
         }
 
         $scalar = ScalarType::tryFrom($name);
-        $answer = $payload['value'] ?? null;
+        $result = $payload['value'] ?? null;
 
-        if ($scalar !== null && $scalar->accepts($answer)) {
-            return $answer;
+        if ($scalar !== null && $scalar->accepts($result)) {
+            return $result;
         }
 
-        if ($scalar === null && is_array($answer)) {
-            return $this->decode(new RoutineType($name, $version), $answer);
+        if ($scalar === null && is_array($result)) {
+            return $this->decode(new RoutineType($name, $version), $result);
         }
 
         throw RoutinePayloadInvalid::forType($name);
     }
 
     /**
-     * @param array<string|int, mixed> $payload
+     * @param  array<string|int, mixed>  $payload
      * @return array<string|int, mixed>
      */
     public static function canonical(array $payload): array
@@ -102,7 +106,9 @@ final readonly class RoutinePayload
         return array_map(self::jsonValue(...), $payload);
     }
 
-    /** @param array<string|int, mixed> $payload */
+    /**
+     * @param  array<string|int, mixed>  $payload
+     */
     private function decode(RoutineType $type, array $payload): object
     {
         $codec = $this->codec($type);

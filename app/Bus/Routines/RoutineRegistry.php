@@ -7,22 +7,27 @@ namespace App\Bus\Routines;
 use App\Bus\Routines\Exceptions\RoutineRegistrationInvalid;
 use App\Bus\Routines\Exceptions\RoutineRunMissing;
 use App\Bus\Routines\Exceptions\RoutineSignatureInvalid;
+use App\Support\Reflection\ReflectedMethod;
+use App\Support\Reflection\Reflector;
 use App\Support\Registry;
 use Generator;
-use ReflectionClass;
-use ReflectionMethod;
-use ReflectionNamedType;
 use Spatie\LaravelData\Data;
 
 final class RoutineRegistry
 {
-    /** @var Registry<RoutineDefinition> */
+    /**
+     * @var Registry<RoutineDefinition>
+     */
     private Registry $routines;
 
-    /** @var Registry<ActionDefinition> */
+    /**
+     * @var Registry<ActionDefinition>
+     */
     private Registry $actions;
 
-    /** @var Registry<class-string<PayloadCodec>> */
+    /**
+     * @var Registry<class-string<PayloadCodec>>
+     */
     private Registry $codecs;
 
     public function __construct()
@@ -35,8 +40,8 @@ final class RoutineRegistry
     }
 
     /**
-     * @param class-string<Data> $input
-     * @param class-string<PayloadCodec> $codec
+     * @param  class-string<Data>  $input
+     * @param  class-string<PayloadCodec>  $codec
      */
     public function inputCodec(string $input, int $version, string $codec): void
     {
@@ -45,22 +50,22 @@ final class RoutineRegistry
     }
 
     /**
-     * @param class-string<Routine> $routine
-     * @param class-string<Data> $input
-     * @param string|list<string> $output
+     * @param  class-string<Routine>  $routine
+     * @param  class-string<Data>  $input
+     * @param  string|list<string>  $output
      */
     public function routine(string $name, int $version, string $routine, string $input, string|array $output): void
     {
-        $class = new ReflectionClass($routine);
+        $class = Reflector::of($routine);
 
         if (! $class->hasMethod('run')) {
             throw RoutineRunMissing::forClass($routine);
         }
 
-        $run = $class->getMethod('run');
+        $run = $class->method('run');
         self::checkMethod($run, [$input], Generator::class);
 
-        if ($run->getDeclaringClass()->getName() !== $routine || ! $class->isInstantiable()) {
+        if ($run->declaringClass()->name() !== $routine || ! $class->isInstantiable()) {
             throw RoutineSignatureInvalid::forMethod($routine, 'run');
         }
 
@@ -72,10 +77,10 @@ final class RoutineRegistry
     }
 
     /**
-     * @param class-string $input
-     * @param class-string<PayloadCodec> $codec
-     * @param class-string $handler
-     * @param string|list<string> $output
+     * @param  class-string  $input
+     * @param  class-string<PayloadCodec>  $codec
+     * @param  class-string  $handler
+     * @param  string|list<string>  $output
      */
     public function action(
         string $name,
@@ -85,14 +90,14 @@ final class RoutineRegistry
         string $handler,
         string|array $output,
     ): void {
-        $class = new ReflectionClass($handler);
+        $class = Reflector::of($handler);
 
-        if (! $class->hasMethod('perform') || ! $class->isInstantiable()) {
-            throw RoutineSignatureInvalid::forMethod($handler, 'perform');
+        if (! $class->hasMethod('run') || ! $class->isInstantiable()) {
+            throw RoutineSignatureInvalid::forMethod($handler, 'run');
         }
 
-        $perform = $class->getMethod('perform');
-        self::checkMethod($perform, [$input, ActionIdentity::class], ActionResult::class);
+        $run = $class->method('run');
+        self::checkMethod($run, [$input, ActionIdentity::class], ActionResult::class);
         $type = new RoutineType($name, $version);
         $signature = $this->outputTypes($output, $version);
         $registration = new ActionDefinition($type, $input, $codec, $handler, $signature);
@@ -116,42 +121,47 @@ final class RoutineRegistry
         return $this->actions->get($action->input::class);
     }
 
-    /** @return class-string<PayloadCodec> */
+    /**
+     * @return class-string<PayloadCodec>
+     */
     public function codec(RoutineType $type): string
     {
         return $this->codecs->get($type->key());
     }
 
-    /** @param list<string> $inputs */
-    private static function checkMethod(ReflectionMethod $method, array $inputs, string $output): void
+    /**
+     * @param  list<string>  $inputs
+     */
+    private static function checkMethod(ReflectedMethod $method, array $inputs, string $output): void
     {
-        $parameters = $method->getParameters();
-        $return = $method->getReturnType();
+        $parameters = $method->parameters();
+        $return = $method->returnType();
 
-        if (! $method->isPublic() || $method->isStatic() || $method->isAbstract()
-            || ! $return instanceof ReflectionNamedType || $return->allowsNull() || $return->getName() !== $output
+        if (! $method->isPublicInstance() || $method->isAbstract()
+            || $return->isEmpty() || $return->get()->allowsNull || ! $return->get()->isNamedAs($output)
             || count($parameters) !== count($inputs)) {
-            throw RoutineSignatureInvalid::forMethod($method->class, $method->name);
+            throw RoutineSignatureInvalid::forMethod($method->declaringClass()->name(), $method->name());
         }
 
         foreach ($parameters as $index => $parameter) {
-            $type = $parameter->getType();
+            $type = $parameter->type();
 
-            if (! $type instanceof ReflectionNamedType || $type->allowsNull()
-                || $type->getName() !== $inputs[$index] || $parameter->isOptional()
+            if ($type->isEmpty() || $type->get()->allowsNull
+                || ! $type->get()->isNamedAs($inputs[$index]) || $parameter->isOptional()
                 || $parameter->isPassedByReference() || $parameter->isVariadic()) {
-                throw RoutineSignatureInvalid::forMethod($method->class, $method->name);
+                throw RoutineSignatureInvalid::forMethod($method->declaringClass()->name(), $method->name());
             }
         }
     }
 
     /**
-     * @param string|list<string> $output
+     * @param  string|list<string>  $output
      * @return list<string>
      */
     private function outputTypes(string|array $output, int $version): array
     {
-        $types = is_string($output) ? [$output] : array_values(array_unique($output));
+        $declared = is_string($output) ? [$output] : $output;
+        $types = array_values(array_unique($declared));
 
         foreach ($types as $name) {
             if (ScalarType::tryFrom($name) === null) {

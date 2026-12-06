@@ -12,14 +12,14 @@ enum ScalarType: string
     case Decimal = 'float';
     case Void = 'void';
 
-    public function accepts(mixed $answer): bool
+    public function accepts(mixed $result): bool
     {
         return match ($this) {
-            self::Boolean => is_bool($answer),
-            self::Integer => is_int($answer),
-            self::Text => is_string($answer),
-            self::Decimal => is_float($answer) && is_finite($answer),
-            self::Void => $answer === null,
+            self::Boolean => is_bool($result),
+            self::Integer => is_int($result),
+            self::Text => is_string($result),
+            self::Decimal => is_float($result) && is_finite($result),
+            self::Void => $result === null,
         };
     }
 }

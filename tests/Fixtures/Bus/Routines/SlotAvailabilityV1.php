@@ -19,7 +19,7 @@ final readonly class SlotAvailabilityV1 implements PayloadCodec
             throw RoutinePayloadInvalid::forType(DescribeSlot::class);
         }
 
-        return ['slot' => $input->slot, 'available' => $input->available];
+        return ['slot' => $input->slot, 'available' => $input->isAvailable];
     }
 
     public function decode(string $type, array $payload): DescribeSlot

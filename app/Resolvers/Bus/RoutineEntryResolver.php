@@ -9,11 +9,14 @@ use App\Support\Resolver\ModelResolver;
 
 /**
  * @template T = mixed
+ *
  * @extends ModelResolver<T, RoutineEntry>
  */
 final class RoutineEntryResolver extends ModelResolver
 {
-    /** @return class-string<RoutineEntry> */
+    /**
+     * @return class-string<RoutineEntry>
+     */
     public static function modelClass(): string
     {
         return RoutineEntry::class;

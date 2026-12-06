@@ -15,14 +15,18 @@ use App\Support\Resolver\Scopes\IdScope;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
+
 #[Scoped(RoutineRun::class, [
     new IdScope(new EntryValue('run.id')),
 ])]
 
 // ----------[ Class ]----------
+
 final readonly class ClaimRoutineRun
 {
-    /** @param RoutineRunResolver<Option<RoutineRun>> $run */
+    /**
+     * @param  RoutineRunResolver<Option<RoutineRun>>  $run
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
@@ -32,7 +36,9 @@ final readonly class ClaimRoutineRun
 
     ) {}
 
-    /** @return Option<RoutineRun> */
+    /**
+     * @return Option<RoutineRun>
+     */
     public function claim(): Option
     {
         $run = $this->run->resolve()->filter(static fn (RoutineRun $record): bool => $record->status->isRunnable());

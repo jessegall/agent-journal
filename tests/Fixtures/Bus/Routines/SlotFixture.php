@@ -11,10 +11,14 @@ use App\Bus\Routines\RoutineType;
 
 final class SlotFixture
 {
-    /** @var list<ActionIdentity> */
+    /**
+     * @var list<ActionIdentity>
+     */
     public array $checks = [];
 
-    /** @var list<ActionIdentity> */
+    /**
+     * @var list<ActionIdentity>
+     */
     public array $descriptions = [];
 
     private bool $canDescribe = false;

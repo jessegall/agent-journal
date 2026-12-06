@@ -7,8 +7,8 @@ namespace App\Bus\Routines;
 use App\Bus\Routines\Exceptions\RoutinePayloadInvalid;
 use App\Bus\Routines\Models\RoutineEntry;
 use App\Bus\Routines\Models\RoutineRun;
+use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Container\Container;
-use ReflectionMethod;
 
 final readonly class ActionDispatcher
 {
@@ -42,19 +42,24 @@ final readonly class ActionDispatcher
         }
 
         $identity = new ActionIdentity($entry->id, ActionDirection::Forward);
-        $result = $this->perform($definition, $action, $identity);
-        $answer = $this->payload->freeze($definition->output, $definition->type->version, $result->answer);
-        $inverse = $result->inverse === null ? null : $this->describe($result->inverse);
-        $this->history->complete($run, $entry, $answer, $inverse);
+        $outcome = $this->run($definition, $action, $identity);
+        $result = $this->payload->freeze($definition->output, $definition->type->version, $outcome->result);
+        $inverse = null;
 
-        return $this->payload->replay($definition->output, $definition->type->version, $answer);
+        if ($outcome->inverse !== null) {
+            $inverse = $this->describe($outcome->inverse);
+        }
+
+        $this->history->complete($run, $entry, $result, $inverse);
+
+        return $this->payload->replay($definition->output, $definition->type->version, $result);
     }
 
-    private function perform(ActionDefinition $definition, Action $action, ActionIdentity $identity): ActionResult
+    private function run(ActionDefinition $definition, Action $action, ActionIdentity $identity): ActionResult
     {
         $handler = $this->container->make($definition->handler);
-        $method = new ReflectionMethod($handler, 'perform');
-        $result = $method->invoke($handler, $action->input, $identity);
+        $method = Reflector::of($definition->handler)->method('run');
+        $result = $method->invokeOn($handler, $action->input, $identity);
 
         if (! $result instanceof ActionResult) {
             throw RoutinePayloadInvalid::forType($definition->type->key());

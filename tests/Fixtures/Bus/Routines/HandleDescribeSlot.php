@@ -11,10 +11,10 @@ final readonly class HandleDescribeSlot
 {
     public function __construct(private SlotFixture $fixture) {}
 
-    public function perform(DescribeSlot $action, ActionIdentity $identity): ActionResult
+    public function run(DescribeSlot $action, ActionIdentity $identity): ActionResult
     {
         $this->fixture->recordDescription($identity);
 
-        return ActionResult::returned($action->available ? 'available' : 'occupied');
+        return ActionResult::returned($action->isAvailable ? 'available' : 'occupied');
     }
 }

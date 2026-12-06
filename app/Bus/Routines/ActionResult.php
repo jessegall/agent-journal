@@ -6,15 +6,15 @@ namespace App\Bus\Routines;
 
 final readonly class ActionResult
 {
-    private function __construct(public mixed $answer, public ?Action $inverse) {}
+    private function __construct(public mixed $result, public Action|null $inverse) {}
 
-    public static function returned(mixed $answer): self
+    public static function returned(mixed $result): self
     {
-        return new self($answer, null);
+        return new self($result, null);
     }
 
-    public static function withUndo(mixed $answer, object $inverse): self
+    public static function withUndo(mixed $result, object $inverse): self
     {
-        return new self($answer, new Action($inverse));
+        return new self($result, new Action($inverse));
     }
 }

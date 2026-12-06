@@ -30,7 +30,9 @@ final class RoutineRun extends Model implements Identifiable, LockingModel
 
     protected $table = 'workflows';
 
-    /** @return array<string, string> */
+    /**
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
@@ -45,7 +47,9 @@ final class RoutineRun extends Model implements Identifiable, LockingModel
         ];
     }
 
-    /** @param array<string|int, mixed> $input */
+    /**
+     * @param  array<string|int, mixed>  $input
+     */
     public static function prepare(RoutineType $type, string $subjectKey, array $input): self
     {
         $run = new self();
@@ -80,25 +84,35 @@ final class RoutineRun extends Model implements Identifiable, LockingModel
         return $sequence;
     }
 
-    /** @param array<string, mixed> $answer */
-    public function complete(array $answer): void
+    /**
+     * @param  array<string, mixed>  $result
+     */
+    public function complete(array $result): void
     {
-        $this->status = RoutineStatus::Completed;
-        $this->result = $answer;
-        $this->save();
+        $this->settle(RoutineStatus::Completed, $result, null);
     }
 
     public function fail(string $code): void
     {
-        $this->status = RoutineStatus::Failed;
-        $this->failure = ['code' => $code];
-        $this->save();
+        $this->settle(RoutineStatus::Failed, null, ['code' => $code]);
     }
 
-    /** @param array<string, mixed> $failure */
+    /**
+     * @param  array<string, mixed>  $failure
+     */
     public function block(array $failure): void
     {
-        $this->status = RoutineStatus::Blocked;
+        $this->settle(RoutineStatus::Blocked, null, $failure);
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $result
+     * @param  array<string, mixed>|null  $failure
+     */
+    private function settle(RoutineStatus $status, array|null $result, array|null $failure): void
+    {
+        $this->status = $status;
+        $this->result = $result;
         $this->failure = $failure;
         $this->save();
     }

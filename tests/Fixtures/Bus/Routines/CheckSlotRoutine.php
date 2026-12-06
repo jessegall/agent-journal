@@ -10,13 +10,19 @@ use Generator;
 
 final class CheckSlotRoutine extends Routine
 {
-    /** @return Generator<int, Action, bool|string, string> */
+    /**
+     * @return Generator<int, Action, bool|string, string>
+     */
     public function run(SlotInput $input): Generator
     {
-        /** @var bool $available */
+        /**
+         * @var bool $available
+         */
         $available = yield Routine::execute(new SlotAvailable($input->slot));
 
-        /** @var string $description */
+        /**
+         * @var string $description
+         */
         $description = yield Routine::execute(new DescribeSlot($input->slot, $available));
 
         return $description;

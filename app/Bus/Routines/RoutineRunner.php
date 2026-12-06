@@ -8,11 +8,14 @@ use App\Bus\AdvisoryLock;
 use App\Bus\Routines\Exceptions\RoutineHistoryMismatch;
 use App\Bus\Routines\Exceptions\RoutineRunMissing;
 use App\Bus\Routines\Models\RoutineRun;
+use App\Support\Reflection\Reflector;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
+use Closure;
 use Generator;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\DatabaseManager;
+use Spatie\LaravelData\Data;
 use Throwable;
 
 final readonly class RoutineRunner
@@ -48,23 +51,26 @@ final readonly class RoutineRunner
         $routine = $this->container->make($definition->routine);
         $input = $this->payload->routineInput($definition, $run->input);
 
-        if (! method_exists($routine, 'run')) {
+        $declaration = Reflector::of($definition->routine);
+
+        if (! $declaration->hasPublicInstanceMethod('run')) {
             throw RoutineRunMissing::forClass($definition->routine);
         }
 
         try {
-            $this->advance($run, $definition, $routine->run($input));
+            $method = $declaration->method('run');
+            $this->advance($run, $definition, $method->closureOn($routine), $input);
         } catch (RoutineHistoryMismatch $failure) {
             $this->history->block($run, $failure);
         }
     }
 
-    /** @param Generator<int, Action, mixed, mixed> $steps */
-    private function advance(RoutineRun $run, RoutineDefinition $definition, Generator $steps): void
+    private function advance(RoutineRun $run, RoutineDefinition $definition, Closure $start, Data $input): void
     {
         $position = new HistoryPosition($run->id, HistoryPosition::MAIN, 0);
 
         try {
+            $steps = $this->start($start, $input);
             $hasStep = $steps->valid();
         } catch (Throwable) {
             $this->history->fail($run, $position);
@@ -76,11 +82,11 @@ final readonly class RoutineRunner
             $action = $steps->current();
             $request = $this->actions->describe($action);
             $entry = $this->history->matchOrAppend($position, $request);
-            $answer = $this->actions->advance($run, $entry, $action);
+            $result = $this->actions->advance($run, $entry, $action);
             $position = new HistoryPosition($run->id, HistoryPosition::MAIN, $position->position + 1);
 
             try {
-                $steps->send($answer);
+                $steps->send($result);
             } catch (Throwable) {
                 $this->history->fail($run, $position);
 
@@ -90,7 +96,21 @@ final readonly class RoutineRunner
             $hasStep = $steps->valid();
         }
 
-        $answer = $this->payload->freeze($definition->output, $definition->type->version, $steps->getReturn());
-        $this->history->finish($run, $position, $answer);
+        $result = $this->payload->freeze($definition->output, $definition->type->version, $steps->getReturn());
+        $this->history->finish($run, $position, $result);
+    }
+
+    /**
+     * @return Generator<int, Action, mixed, mixed>
+     */
+    private function start(Closure $start, Data $input): Generator
+    {
+        $steps = $start($input);
+
+        if (! $steps instanceof Generator) {
+            throw RoutineRunMissing::forClass($start::class);
+        }
+
+        return $steps;
     }
 }

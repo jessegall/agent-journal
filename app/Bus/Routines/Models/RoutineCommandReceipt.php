@@ -21,7 +21,9 @@ final class RoutineCommandReceipt extends Model implements Identifiable, Locking
 
     protected $table = 'routine_command_receipts';
 
-    /** @return array<string, string> */
+    /**
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [

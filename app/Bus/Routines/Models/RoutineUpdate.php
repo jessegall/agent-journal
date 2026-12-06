@@ -20,7 +20,9 @@ final class RoutineUpdate extends Model implements Identifiable, LockingModel
 
     protected $table = 'routine_updates';
 
-    /** @return array<string, string> */
+    /**
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [

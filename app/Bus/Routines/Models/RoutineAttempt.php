@@ -20,7 +20,9 @@ final class RoutineAttempt extends Model implements Identifiable, LockingModel
 
     protected $table = 'routine_attempts';
 
-    /** @return array<string, string> */
+    /**
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [

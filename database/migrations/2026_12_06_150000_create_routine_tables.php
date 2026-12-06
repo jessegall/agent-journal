@@ -45,10 +45,15 @@ return new class extends Migration
             $table->unsignedInteger('inverse_version')->nullable();
             $table->jsonb('inverse_input')->nullable();
             $table->string('inverse_status')->nullable();
-            $table->foreignUlid('discharge_entry_id')->nullable()->constrained('workflow_history');
-            $table->foreignUlid('dependency_entry_id')->nullable()->constrained('workflow_history');
+            $table->foreignUlid('discharge_entry_id')->nullable();
+            $table->foreignUlid('dependency_entry_id')->nullable();
             $table->unique(['workflow_id', 'stream', 'position']);
             $table->unique(['workflow_id', 'completion_sequence']);
+        });
+
+        Schema::table('workflow_history', function (Blueprint $table): void {
+            $table->foreign('discharge_entry_id')->references('id')->on('workflow_history');
+            $table->foreign('dependency_entry_id')->references('id')->on('workflow_history');
         });
 
         Schema::create('routine_updates', function (Blueprint $table): void {

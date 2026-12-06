@@ -13,7 +13,7 @@ final class RoutineHistoryMismatch extends LogicException
     private function __construct(
         public readonly HistoryPosition $position,
         public readonly RequestDescription $expected,
-        public readonly ?RequestDescription $yielded,
+        public readonly RequestDescription|null $yielded,
     ) {
         parent::__construct("Routine history differs in stream {$position->stream} at position {$position->position}.");
     }
@@ -21,12 +21,14 @@ final class RoutineHistoryMismatch extends LogicException
     public static function at(
         HistoryPosition $position,
         RequestDescription $expected,
-        ?RequestDescription $yielded,
+        RequestDescription|null $yielded,
     ): self {
         return new self($position, $expected, $yielded);
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     public function fields(): array
     {
         return [

@@ -15,14 +15,18 @@ use App\Support\Resolver\Scopes\EntryValue;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
+
 #[Scoped(RoutineEntry::class, [
     new RoutineStreamScope(new EntryValue('position')),
 ])]
 
 // ----------[ Class ]----------
+
 final readonly class ReadRoutineEntry
 {
-    /** @param RoutineEntryResolver<Option<RoutineEntry>> $entry */
+    /**
+     * @param  RoutineEntryResolver<Option<RoutineEntry>>  $entry
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
@@ -32,7 +36,9 @@ final readonly class ReadRoutineEntry
 
     ) {}
 
-    /** @return Option<RoutineEntry> */
+    /**
+     * @return Option<RoutineEntry>
+     */
     public function read(): Option
     {
         return $this->entry->resolve();

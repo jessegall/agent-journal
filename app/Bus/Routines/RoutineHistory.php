@@ -21,25 +21,29 @@ final readonly class RoutineHistory
         return $this->databases->connection()->transaction(fn () => $this->match($position, $request));
     }
 
-    /** @param array<string, mixed> $answer */
+    /**
+     * @param  array<string, mixed>  $result
+     */
     public function complete(
         RoutineRun $run,
         RoutineEntry $entry,
-        array $answer,
-        ?RequestDescription $inverse,
+        array $result,
+        RequestDescription|null $inverse,
     ): void {
-        $this->databases->connection()->transaction(function () use ($run, $entry, $answer, $inverse): void {
+        $this->databases->connection()->transaction(function () use ($run, $entry, $result, $inverse): void {
             $sequence = $run->takeSequence();
-            $entry->complete($answer, $sequence, $inverse);
+            $entry->complete($result, $sequence, $inverse);
         });
     }
 
-    /** @param array<string, mixed> $answer */
-    public function finish(RoutineRun $run, HistoryPosition $position, array $answer): void
+    /**
+     * @param  array<string, mixed>  $result
+     */
+    public function finish(RoutineRun $run, HistoryPosition $position, array $result): void
     {
-        $this->databases->connection()->transaction(function () use ($run, $position, $answer): void {
+        $this->databases->connection()->transaction(function () use ($run, $position, $result): void {
             $this->checkTail($position);
-            $run->complete($answer);
+            $run->complete($result);
         });
     }
 
@@ -83,7 +87,9 @@ final readonly class RoutineHistory
         }
     }
 
-    /** @return Option<RoutineEntry> */
+    /**
+     * @return Option<RoutineEntry>
+     */
     private function read(HistoryPosition $position): Option
     {
         $context = ResolverContext::of(['position' => $position]);
