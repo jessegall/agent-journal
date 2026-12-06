@@ -68,7 +68,7 @@ return [
         'role' => EventRole::Request,
         'migrated' => false,
         'builders' => [
-            'app/Projects/Project/ProjectService.php',
+            'app/Projects/Commands/RequestProjectRemoval/RequestProjectRemovalHandler.php',
         ],
     ],
     ProjectFolderRemoved::class => [

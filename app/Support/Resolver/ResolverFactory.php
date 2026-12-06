@@ -173,7 +173,7 @@ final class ResolverFactory
      */
     public static function delegateNamedBy(ReflectedParameter $parameter): string
     {
-        $named = $parameter->attributes(Resolve::class)->first();
+        $named = $parameter->attributesImplementing(Resolve::class)->first();
 
         return $named->map(static fn (Resolve $resolve) => $resolve->delegate)->getOrElse(ModelResolver::ONE);
     }

@@ -7,6 +7,7 @@ namespace Tests\Architecture\Support;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Attributes\Scoped;
@@ -31,7 +32,7 @@ use Tests\Support\ScanCache\ParsedFile;
 /**
  * How a class that injects model resolvers is laid out. Its constructor lists the short-named resolvers under a Resolvers divider, each
  * with its attributes on one line and its doc type, then the dependencies under a Dependencies divider. Above the
- * class stand its #[Scoped] lists under a Resolver Scopes divider, then its doc comment under a Class divider.
+ * class stand its #[Scoped] lists under a Resolver Scopes divider, then its doc comment.
  */
 final class ResolverConstructorFormat
 {
@@ -131,10 +132,6 @@ final class ResolverConstructorFormat
 
         foreach ($scoped as $attribute) {
             $lines = [...$lines, ...self::scopedLines($file->code, $attribute), ''];
-        }
-
-        if ($comment !== '' || $others !== []) {
-            array_push($lines, self::CLASS_DIVIDER, '');
         }
 
         if ($comment !== '') {
@@ -262,7 +259,7 @@ final class ResolverConstructorFormat
 
             $attribute = self::resolveOf($parameter);
             $unwrapped = (string) preg_replace($thrown, '$1', $code);
-            $asOne = str_replace('Resolve::OPTIONAL', 'Resolve::ONE', self::attributeText($code, $attribute));
+            $asOne = 'Resolve(Resolve::ONE)';
             $code = substr($unwrapped, 0, $attribute->getStartFilePos()).$asOne.substr($unwrapped, $attribute->getEndFilePos() + 1);
         }
 
@@ -272,7 +269,7 @@ final class ResolverConstructorFormat
     private static function resolveOf(Param $parameter): Attribute
     {
         foreach (self::attributesOf($parameter) as $attribute) {
-            if ($attribute->name->toString() === Resolve::class) {
+            if (in_array($attribute->name->toString(), [Resolve::class, Optional::class], true)) {
                 return $attribute;
             }
         }
@@ -295,6 +292,10 @@ final class ResolverConstructorFormat
 
         if (str_contains($code, 'Resolve(Resolve::')) {
             $classes[] = Resolve::class;
+        }
+
+        if (preg_match('/[\\[ ]Optional[\\](,]/', $code) === 1) {
+            $classes[] = Optional::class;
         }
 
         return $classes;
@@ -417,6 +418,10 @@ final class ResolverConstructorFormat
                 $bound = ResolverShapeScan::delegateOf($attribute);
             }
 
+            if ($attribute->name->toString() === Optional::class) {
+                $bound = Resolve::OPTIONAL;
+            }
+
             $names[] = $attribute->name->toString();
         }
 
@@ -530,11 +535,12 @@ final class ResolverConstructorFormat
     }
 
     /**
-     * Whether the attribute is written as it stands: every one but #[Resolve] and #[Bind], which are written anew.
+     * Whether the attribute is written as it stands: every one but #[Resolve], #[Optional] and #[Bind], which are
+     * written anew.
      */
     private static function isKeptAsWritten(Attribute $attribute): bool
     {
-        return ! in_array($attribute->name->toString(), [Resolve::class, Bind::class], true);
+        return ! in_array($attribute->name->toString(), [Resolve::class, Optional::class, Bind::class], true);
     }
 
     /**
@@ -553,7 +559,11 @@ final class ResolverConstructorFormat
             return self::textsOf($code, $written);
         }
 
-        $resolve = $delegate === ModelResolver::ONE ? [] : ['Resolve(Resolve::'.self::RESOLVE_NAMES[$delegate].')'];
+        $resolve = match ($delegate) {
+            ModelResolver::ONE => [],
+            Resolve::OPTIONAL => ['Optional'],
+            default => ['Resolve(Resolve::'.self::RESOLVE_NAMES[$delegate].')'],
+        };
 
         return [...$resolve, ...$bind->get()];
     }
@@ -605,7 +615,7 @@ final class ResolverConstructorFormat
     private static function rankOf(Attribute $attribute): int
     {
         return match ($attribute->name->toString()) {
-            Resolve::class => 0,
+            Resolve::class, Optional::class => 0,
             Bind::class => 1,
             Lock::class => 2,
             default => 3,

@@ -29,8 +29,6 @@ use Generator;
 
 #[Scoped(ProfileDraft::class, new ProfileDraftScope())]
 
-// ----------[ Class ]----------
-
 #[AtomicChildren('The profile revision and its skills change together.')]
 final readonly class ApplyProfileSettingsHandler implements CommandHandler
 {

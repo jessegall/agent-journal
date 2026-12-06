@@ -133,18 +133,16 @@ membership of that inbox, which no id in the command names.
 
 #[Scoped(InboxMember::class, [new ActorScope('actor'), new InboxScope()])]
 
-// ----------[ Class ]----------
-
 /**
- * Attaches the actor to the inbox, unless it is a member already, and moves the inbox's address to its members now.
+ * Attaches the actor to the inbox, unless it is a member already, and records the set of members it has now.
  */
 
-#[AtomicChildren('The inbox\'s address moves with its members.')]
+#[AtomicChildren('The set an inbox is found by changes with its members.')]
 final readonly class JoinInboxHandler implements CommandHandler
 {
     /**
-     * @param  InboxMemberResolver<Option<InboxMember>>  $member
      * @param  InboxResolver<Inbox>  $inbox
+     * @param  InboxMemberResolver<Option<InboxMember>>  $member
      */
     public function __construct(
 
@@ -153,7 +151,7 @@ final readonly class JoinInboxHandler implements CommandHandler
         #[Bind, Lock]
         private InboxResolver $inbox,
 
-        #[Resolve(Resolve::OPTIONAL)]
+        #[Optional]
         private InboxMemberResolver $member,
 
         // ----------[ Dependencies ]----------
@@ -163,7 +161,7 @@ final readonly class JoinInboxHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, MoveInboxAddressCommand, mixed, void>
+     * @return Generator<int, RecordInboxMemberSetCommand, mixed, void>
      */
     public function handle(JoinInboxCommand $command): Generator
     {
@@ -173,7 +171,7 @@ final readonly class JoinInboxHandler implements CommandHandler
             InboxMember::create($inbox->id, $command->actor, $this->clock->now());
         }
 
-        yield new MoveInboxAddressCommand($inbox->id);
+        yield new RecordInboxMemberSetCommand($inbox->id);
     }
 }
 ```
@@ -182,7 +180,7 @@ final readonly class JoinInboxHandler implements CommandHandler
   the command's inbox. `new ActorScope('actor')` takes the actor from the command's `actor`; `new InboxScope()` takes
   the inbox from its `inboxId`, the name that scope reads when it is given none.
 - `$member` has no `#[Bind]`, because the command carries no id for it: it is found through the scopes alone.
-  `#[Resolve(Resolve::OPTIONAL)]` says there may be no such record.
+  `#[Optional]` says there may be no such record.
 - `$this->member->active()` narrows the read to memberships that have not ended, and `exists()` asks the database
   whether there is one, without reading it.
 - `$inbox` is the record the command names, bound and locked as in the first example. Locking it first makes two

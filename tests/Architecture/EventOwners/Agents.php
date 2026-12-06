@@ -188,7 +188,7 @@ return [
     ],
     SessionTokenIssued::class => [
         'role' => EventRole::RecordFact,
-        'owner' => 'SessionToken::issueFor',
+        'owner' => 'SessionToken::issue',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new SessionTokenIssued('token', 'session'),

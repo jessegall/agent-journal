@@ -6,7 +6,7 @@ namespace Domain\Questions\Commands\RecordQuestionAnswerNotice;
 
 use App\Actors\Enums\ActorAbility;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Models\Question;
@@ -19,8 +19,6 @@ use PhpOption\Option;
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(QuestionAnswerNotice::class, [new QuestionScope('questionId')])]
-
-// ----------[ Class ]----------
 
 /**
  * An answer to an agent's question keeps the agent's notice beside it, so the answer never stands without it; an
@@ -39,7 +37,7 @@ final readonly class RecordQuestionAnswerNoticeHandler extends QuestionCommandHa
         #[Bind]
         private QuestionResolver $question,
 
-        #[Resolve(Resolve::OPTIONAL)]
+        #[Optional]
         private QuestionAnswerNoticeResolver $notice,
 
     ) {}

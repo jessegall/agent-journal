@@ -18,8 +18,6 @@ use Generator;
 
 #[Scoped(ProjectFolder::class, [ProjectTargetScope::class])]
 
-// ----------[ Class ]----------
-
 /**
  * Reattaches the target project's folder and prepares it again.
  */

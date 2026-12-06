@@ -2,6 +2,17 @@
 
 This guideline holds only what is built: each rule joins it in the change that makes it work.
 
+## Why records are read through resolvers
+
+A resolver is the one way a class reads a record from the database. A class says what it needs in its constructor, with a few attributes, and the journal reads it for that class.
+
+- **A read cannot leave its bounds by mistake.** The scopes a class declares limit every read it makes: to the signed-in actor, to the project the command works in, to one session. Code that reads never repeats those conditions, so it cannot forget one and show a record of another project or another actor.
+- **You see what a class reads by looking at its constructor.** One line says which record, by which id, whether it may be missing, whether it is locked and what is loaded with it. There is no query to find further down in the code.
+- **Locks are taken the same way everywhere.** `#[Lock]` locks the record and everything read through its relationships, in one known way. No class writes a lock clause of its own, so two changes of one record cannot miss each other.
+- **One meaning has one query.** A scope applies the model's own named condition, the same one every other read uses. The meaning of "active" or "of this project" is written once, on the model.
+- **A missing record is refused the same way.** A record that should be there and is not is refused by its resolver with that record's own refusal, so no class invents its own check.
+- **Handlers stay short.** Reading is declared, not written, so a handler holds only what its action does.
+
 ## Entities, groups and targets
 
 - Everything that belongs to a domain is an `App\Entity`. Every domain has its own entity interface in its root that extends it: `Domain\Tasks\TaskEntity`, `App\Projects\ProjectEntity`. It says only that a class belongs to that domain, and only classes inside the domain implement it.
@@ -47,9 +58,17 @@ Entity
 
 - A model's target resolver, such as `ProjectFolderResolver`, has one constructor, shared by every target: `new ProjectFolderResolver(scopes: [...])` names the records it is limited to. A bare target reads nothing: it is a source for a scope, until a maker gives it a delegate.
 - A model resolver delegates its read to one delegate, a `ModelResolverDelegate` from `app/Support/Resolver/Delegates`: `OneResolver` for one record (none is refused), `OptionResolver` for a record or none, `CollectionResolver` for every record and `PaginatorResolver` for a page. `resolve()` stands once, on `ModelResolver`. The makers by id stand there too, for every model resolver: `one($id)`, `option($id)`, `collection(...$ids)` and `paginator($page, ...$ids)`. Each calls `delegateTo(ModelResolverDelegate $delegate)`, which code outside may call as well. A resolver's own maker of a hand-written read uses `self::reading(static fn (JournalBuilder $query) => ...)`, never `new self(...)`.
-- A class asks for a resolver with its constructor parameter's type and says two things with attributes. `#[Resolve(Resolve::OPTIONAL)]` says what it resolves as, an option, a collection (`Resolve::COLLECTION`) or a page (`Resolve::PAGINATOR`); without it the property resolves as one record. `#[Bind]` binds it to an id of what is handed to the method, the command of a handler or the event of a state's method: `#[Bind]` alone to the property's own name with `Id` (`sessionId` for `$session`), `#[Bind('restartId')]` to that value, `#[Bind('request.sessionId')]` to a value inside one. The name must match exactly; the bus refuses the class when it compiles otherwise. A property without `#[Bind]` is bound to no id: it reads through its scopes. The bus builds the delegate inside the parameter's scopes and hands it to the resolver's `delegateTo()`.
+- A class asks for a resolver with its constructor parameter's type and says two things with attributes. `#[Optional]` says it resolves as an option, a record or none; `#[Resolve(Resolve::COLLECTION)]` as a collection and `#[Resolve(Resolve::PAGINATOR)]` as a page; without any of them the property resolves as one record. `#[Optional]` is the short form of `#[Resolve(Resolve::OPTIONAL)]`, which means the same and is written as `#[Optional]` by the formatter. `#[Bind]` binds it to an id of what is handed to the method, the command of a handler or the event of a state's method: `#[Bind]` alone to the property's own name with `Id` (`sessionId` for `$session`), `#[Bind('restartId')]` to that value, `#[Bind('request.sessionId')]` to a value inside one. The name must match exactly; the bus refuses the class when it compiles otherwise. A property without `#[Bind]` is bound to no id: it reads through its scopes. The bus builds the delegate inside the parameter's scopes and hands it to the resolver's `delegateTo()`.
 - A resolver's `@method` lines are plain instance methods, written for an editor: one word for the return type and no type arguments. The type check takes each maker's exact types from its scope method, through `Tests\Architecture\PhpStan\ResolverScopeMethodExtension`.
 - `php artisan make:resolver <model>` writes the resolver with its `modelClass()`, and running it again rewrites only the `@method` lines at its top. A resolver has no generated code beside it.
+
+## Which models have a resolver
+
+- A model has a resolver when code is handed its id: a command, an event or a route names it. An agent, a session, an inbox, a task and a project are such models. Call them parents.
+- A model that only exists as part of a parent has no resolver. It is a child: a session's turn and its pending switch, an agent's restart, an inbox's members. A child is read through its parent, which the class already holds: `$session->switch`, `$session->liveTurn`, `$agent->restarts()->findOrFail($command->restartId)`.
+- A class that needs a child therefore injects the parent's resolver and nothing for the child. Name the relationships to read with the parent in `#[Load(...)]`, so they come in the same read and under the same lock.
+- When a child is one row under a condition, give the parent a relationship with a name of its own for it (`liveTurn` for the turn that is running), never a `where` chain in the class that reads it.
+- Never write a new resolver for a child. When you find one, move its reads to the parent's relationships and delete it with its last user.
 
 ## Locks
 
@@ -85,11 +104,11 @@ Entity
 `tests/Architecture/ResolverConstructorTest.php` fails on a class that injects a model resolver, a handler, a state, a page or a service, and is not written this way; `php tools/refactoring/resolver-constructors.php --apply` writes it, as the last step of `composer lint`:
 
 - The resolvers come first, under the divider `// ----------[ Resolvers ]----------`, with a blank line around the divider and between resolvers. The other dependencies follow under `// ----------[ Dependencies ]----------`, with no blank line between them and one after the last.
-- A resolver's attributes stand on one line, `#[Resolve(Resolve::OPTIONAL), Bind('restartId'), Lock, Load('sessions')]`, in that order; the formatter leaves out `Resolve::ONE` and writes a bind to the property's own name with `Id` as `Bind`. A property's own `#[Scoped]` list joins that line when it fits the width and takes its own line when it does not.
+- A resolver's attributes stand on one line, `#[Optional, Bind('restartId'), Lock, Load('sessions')]`, in that order; the formatter leaves out `Resolve::ONE` and writes a bind to the property's own name with `Id` as `Bind`. A property's own `#[Scoped]` list joins that line when it fits the width and takes its own line when it does not.
 - A resolver property is named after the last word of its resolver before `Resolver` (`$folder`, `$worktree`, `$agent`), the plural for a collection or a page, and the word before it when that name is taken (`$machine` for a second folder resolver). Two properties of one resolver keep their own names.
 - The constructor's doc comment gives each resolver the type its attribute names.
 - Every model resolver of the class stands under Resolvers and gets its short name, whatever its attribute.
-- Above the class, each `#[Scoped(Model::class, [...])]` stands under `// ----------[ Resolver Scopes ]----------`, on one line when its list fits the width and else one scope to a line, with a blank line between lists, then `// ----------[ Class ]----------` with the class's doc comment, a blank line and the other attributes under it. A class with neither a doc comment nor another attribute has no Class divider.
+- Above the class, each `#[Scoped(Model::class, [...])]` stands under `// ----------[ Resolver Scopes ]----------`, on one line when its list fits the width and else one scope to a line, with a blank line between lists, then the class's doc comment, a blank line and the other attributes.
 - Pint's rules for multi-line argument lists and for a blank line after a doc comment are off, because Pint cannot skip part of a file; `composer lint:check` fails on a class the formatter would change.
 
 ## The rules a test holds
