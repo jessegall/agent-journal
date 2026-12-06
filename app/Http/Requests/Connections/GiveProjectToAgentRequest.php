@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Requests\Connections;
 
 use App\Projects\Enums\WorkspaceMode;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
  * The owner's choice of how an agent works in the project it is given: in the folder itself or in its own worktree.
  */
+#[Scoped]
 final class GiveProjectToAgentRequest extends FormRequest
 {
     /**

@@ -6,19 +6,19 @@ namespace Domain\Chat\Http\Pages\NewChat;
 
 use App\Accounts\Data\AccountListData;
 use App\Accounts\Data\SignInReceiptData;
+use App\Http\Attributes\Resolver;
 use App\Http\Enums\PageData;
 use App\Http\LiveEvents;
 use App\Http\Pages\Accounts\Resolvers\AccountAddFormResolver;
 use App\Http\Pages\Accounts\Resolvers\SignInReceiptResolver;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\PageObject;
-use App\Http\Pages\Projects\ProjectDialogProps;
 use App\Http\Pages\Projects\Resolvers\ProjectChoicesResolver;
 use App\Http\Pages\Resolvers\DefaultProfileKeyResolver;
 use App\Http\Pages\Resolvers\ProfilesResolver;
+use App\Http\Projects\ProjectDialogProps;
 use App\Profiles\Resources\ProfileResource;
 use App\Projects\Data\ProjectChoiceData;
-use Domain\Chat\Data\ChatWindowData;
+use Domain\Chat\Data\ChatData;
 use Domain\Chat\Http\Pages\Chat\HasChatScroll;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatWindowResolver;
 use Domain\Chat\Http\Support\AgentList;
@@ -63,7 +63,7 @@ final class NewChatPage extends PageObject
         #[Ulid, Resolver(StartProjectIdResolver::class)]
         public readonly string|null $startProjectId,
         #[Resolver(ChatWindowResolver::class, live: LiveEvents::AGENT_ACTIVITY)]
-        public readonly LiveProp|ChatWindowData $chat,
+        public readonly LiveProp|ChatData $chat,
         #[Hidden, FromContainer(AgentList::class)]
         public readonly AgentList $listing,
         #[Hidden, FromContainer(ProjectDialogProps::class)]

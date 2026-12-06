@@ -10,12 +10,14 @@ use App\Http\Requests\Log\RequestLogPages;
 use App\Http\Requests\Log\RequestLogReading;
 use App\Http\Requests\Log\RequestLogRequest;
 use App\Http\Requests\Settings\SettingsRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The newest page of the request log under the filters the address names, while its section is open.
  *
  * @extends Resolver<RequestLogPageData|null>
  */
+#[Scoped]
 final class RequestLogResolver extends Resolver
 {
     public const string SECTION = 'request-log';
@@ -27,7 +29,7 @@ final class RequestLogResolver extends Resolver
         private readonly RequestLogPages $pages,
     ) {}
 
-    public function resolve(): RequestLogPageData|null
+    protected function resolveValue(): RequestLogPageData|null
     {
         if ($this->settings->section() !== self::SECTION) {
             return null;

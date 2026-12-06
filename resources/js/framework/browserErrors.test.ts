@@ -41,7 +41,7 @@ it("records Vue errors and Vite rejections, including blocked request bursts", (
         error.stack = `Error: Render\n    at render (${entry}:9:4)`;
         app.config.errorHandler?.(error, null, "render");
 
-        const burst = new RequestBurst(["GET /chats/1", "GET /chats/1", "GET /chats/1"]);
+        const burst = new RequestBurst(["GET /agents/1", "GET /agents/1", "GET /agents/1"]);
         burst.stack = "Error: Burst\n    at watch (http://localhost:5173/resources/js/framework/requestBursts.ts:35:12)";
         const rejected = new Event("unhandledrejection");
         Object.defineProperty(rejected, "reason", { value: burst });

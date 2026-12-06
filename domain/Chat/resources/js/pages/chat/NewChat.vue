@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ToolbarRegion from "./partials/ToolbarRegion.vue";
-import type { ChatWindowData, NewChatPage } from "@generated/types/chat";
+import type { ChatData, NewChatPage } from "@generated/types/chat";
 import ChosenAgent from "./ChosenAgent.vue";
 import NewChatForm from "./partials/NewChatForm.vue";
 
@@ -8,7 +8,7 @@ import NewChatForm from "./partials/NewChatForm.vue";
  * New chat as its own page: the chat tabs in the bar on top, and below, centered, the choices a new chat starts on.
  */
 defineProps<{
-    chat: ChatWindowData;
+    chat: ChatData;
     profiles: NewChatPage["profiles"];
     defaultProfileKey: NewChatPage["defaultProfileKey"];
     projectChoices: NewChatPage["projectChoices"];

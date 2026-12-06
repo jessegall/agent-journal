@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ResolverProps;
 
-use App\Http\Pages\Attributes\Resolver;
-use App\Http\Pages\Props\DeepMergeValue;
+use App\Http\Attributes\Resolver;
+use App\Http\Responses\DeepMergeValue;
 use Inertia\AlwaysProp;
 use Inertia\DeferProp;
 use Inertia\MergeProp;

@@ -109,6 +109,16 @@ final class DockDefinitionsTest extends TestCase
         $this->assertSame(SummaryDockableProvider::class, $definition->provider);
     }
 
+    public function test_a_summary_without_steps_has_no_progress_element(): void
+    {
+        $summary = new RecordSummary('r1', 'Release', progress: SummaryProgress::forCounts(0, 0));
+        $context = new OpenGate()->contextFor(ActorReference::forUser(TestIds::of(1)));
+
+        $card = new SummaryDockable($summary, Icon::Plan)->composeDockCard($context);
+
+        $this->assertSame([], $card->root->children());
+    }
+
     public function test_a_summary_card_heads_with_its_title_icon_standing_and_period_then_shows_lines_progress_and_page(): void
     {
         $summary = new RecordSummary(

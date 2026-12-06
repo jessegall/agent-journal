@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Gateways;
 
-use App\Http\Pages\Attributes\Resolver;
+use App\Http\Attributes\Resolver;
 use App\Http\Pages\Gateways\Resolvers\GatewayConfigureResolver;
 use App\Http\Pages\Gateways\Resolvers\GatewayRevisionsResolver;
 use App\Http\Pages\Gateways\Resolvers\SharingRunningResolver;

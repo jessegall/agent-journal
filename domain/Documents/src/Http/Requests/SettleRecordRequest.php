@@ -6,12 +6,14 @@ namespace Domain\Documents\Http\Requests;
 
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use App\Support\RecordReference;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * A settlement asked for by an agent or from a record page: the record, the reason, and for a document the revision
  * the settler read.
  */
+#[Scoped]
 final class SettleRecordRequest extends FormRequest
 {
     use ReadsRouteNumber;

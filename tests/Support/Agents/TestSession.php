@@ -53,7 +53,7 @@ final class TestSession
     }
 
     /**
-     * The owner stops the agent, as the chat's Stop does: its session ends and its token is revoked.
+     * Stopping the agent ends its session and revokes its token.
      */
     public function stop(): self
     {

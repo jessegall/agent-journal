@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Pages\Tasks;
 
-use App\Http\Pages\Attributes\Resolver;
+use App\Http\Attributes\Resolver;
 use Domain\Tasks\Data\TaskProofsData;
 use Domain\Tasks\Http\Layouts\Tasks\TaskShowPageLayout;
 use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskProofsResolver;

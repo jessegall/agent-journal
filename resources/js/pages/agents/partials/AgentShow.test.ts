@@ -22,7 +22,7 @@ it("closes its sheet while the visit is pending and keeps it mounted until the t
         tabs: [],
     };
     const tabComponent = { owner: null, path: "pages/agents/AgentGeneralTab" };
-    const component = { owner: "Chat", path: "components/terminal/AgentTerminalView" };
+    const component = { owner: "Example", path: "components/ExampleSheet" };
     const view = shallowMount(AgentShow, {
         props: { target, tab: "general", tabComponent, sheet: { key: "terminal", label: "Terminal", component } },
     });

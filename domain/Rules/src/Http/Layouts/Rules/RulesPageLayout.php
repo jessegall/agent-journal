@@ -29,6 +29,9 @@ abstract class RulesPageLayout extends ListPageLayout
 
     public const string COMPONENT = 'rules/Index';
 
+    #[Hidden, FromContainer(RuleListSearch::class)]
+    public RuleListSearch $search;
+
     /**
      * Takes the repository the list of rules is read from.
      */
@@ -52,7 +55,7 @@ abstract class RulesPageLayout extends ListPageLayout
         return $this->ruleItems->query();
     }
 
-    private function itemOf(Rule $model): ListPageItemData
+    protected function itemOf(Rule $model): ListPageItemData
     {
         $rule = $model->asResource();
         $line = "Rule {$rule->number} · {$rule->status->label()}";
@@ -86,8 +89,8 @@ abstract class RulesPageLayout extends ListPageLayout
         return 'Search rules';
     }
 
-    protected function searchProvider(): string
+    protected function searchProvider(): RuleListSearch
     {
-        return RuleListSearch::class;
+        return $this->search;
     }
 }

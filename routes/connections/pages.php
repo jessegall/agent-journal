@@ -91,7 +91,7 @@ Route::middleware([AuthenticateHostMachineFolder::class, 'throttle:60,1,terminal
         ->name('terminal.bundle-content');
 });
 
-// A linked folder's launcher registers each new terminal chat, signed in with the folder's key.
+// A linked folder's launcher registers each new terminal session, signed in with the folder's key.
 Route::post('terminal/sessions', RegisterTerminalSessionController::class)
     ->name('terminal.sessions')
     ->middleware([AuthenticateHostMachineFolder::class, 'throttle:30,1,terminal-sessions']);

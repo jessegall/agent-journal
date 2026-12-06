@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\Sequences;
 
+use App\Http\Attributes\Resolver;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageActionData;
@@ -115,7 +115,7 @@ final class SequencesPage extends ListPageLayout
         return $this->sequenceId;
     }
 
-    private function itemOf(Sequence $sequence): ListPageItemData
+    protected function itemOf(Sequence $sequence): ListPageItemData
     {
         $resource = $sequence->asResource();
         $steps = count($sequence->stepList());

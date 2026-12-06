@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Http\Declarations\AgentsPages;
+use App\Http\Declarations\ConnectionsPages;
+use App\Http\Declarations\ProcessPages;
+use App\Http\Declarations\ProfilesPages;
+use App\Http\Declarations\ScriptsPages;
+use App\Http\Declarations\SettingsPages;
+use App\Http\Declarations\SetupsPages;
+use App\Http\Declarations\SharingPages;
+use App\Http\Declarations\ShellLoaders;
+use App\Http\Declarations\WebPages;
 use App\Http\Navigation\Declarations\DomainClient;
-use App\Http\Pages\AgentsPages;
-use App\Http\Pages\ConnectionsPages;
-use App\Http\Pages\ProcessPages;
-use App\Http\Pages\ProfilesPages;
-use App\Http\Pages\ScriptsPages;
-use App\Http\Pages\SettingsPages;
-use App\Http\Pages\SetupsPages;
-use App\Http\Pages\SharingPages;
-use App\Http\Pages\ShellLoaders;
-use App\Http\Pages\WebPages;
 
 /**
  * Core's own page declarations, served beside the domains': Web's, Connections', Processes', Profiles', Scripts',

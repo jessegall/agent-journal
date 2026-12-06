@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Requests\Sharing;
 
 use App\Http\Requests\Concerns\ReadsOptionalInput;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * One public share request: the token and the path after it from the route, and where a page of children goes on.
  */
+#[Scoped]
 final class ReadShareRequest extends FormRequest
 {
     use ReadsOptionalInput;

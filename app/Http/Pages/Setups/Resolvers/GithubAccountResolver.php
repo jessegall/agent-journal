@@ -8,6 +8,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Http\Pages\Resolver;
 use App\Projects\Contracts\RepositoryAccounts;
 use App\Projects\Data\RepositoryAccountData;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The owner's GitHub account as a setup step shows it: connected as a login, or the ways to connect it, with no link
@@ -15,11 +16,12 @@ use App\Projects\Data\RepositoryAccountData;
  *
  * @extends Resolver<RepositoryAccountData>
  */
+#[Scoped]
 final class GithubAccountResolver extends Resolver
 {
     public function __construct(private readonly RepositoryAccounts $accounts, private readonly CurrentActor $actors) {}
 
-    public function resolve(): RepositoryAccountData
+    protected function resolveValue(): RepositoryAccountData
     {
         return $this->accounts->github($this->actors->actor())->withoutConnectPage();
     }

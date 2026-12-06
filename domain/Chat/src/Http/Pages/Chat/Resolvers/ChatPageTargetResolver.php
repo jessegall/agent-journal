@@ -8,17 +8,19 @@ use App\Agents\Models\Agent;
 use App\Http\Pages\Resolver;
 use Domain\Chat\Data\ChatPageTargetData;
 use Domain\Chat\Http\Requests\ChatAgentPageRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The agent the address of a child page of the chat names.
  *
  * @extends Resolver<ChatPageTargetData>
  */
+#[Scoped]
 final class ChatPageTargetResolver extends Resolver
 {
     public function __construct(private readonly ChatAgentPageRequest $request) {}
 
-    public function resolve(): ChatPageTargetData
+    protected function resolveValue(): ChatPageTargetData
     {
         $agent = Agent::resolveResourceOf($this->request->targetId());
 

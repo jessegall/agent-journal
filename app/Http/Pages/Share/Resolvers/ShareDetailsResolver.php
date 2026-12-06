@@ -8,17 +8,19 @@ use App\Http\Pages\Resolver;
 use App\Http\Pages\Resolvers\ShareResolver;
 use App\Http\View\Sharing\ShareDetailsView;
 use App\Sharing\Models\ShareMember;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The share's details while the page is at its share tab; none at another tab.
  *
  * @extends Resolver<ShareDetailsView>
  */
+#[Scoped]
 final class ShareDetailsResolver extends Resolver
 {
     public function __construct(private readonly ShareResolver $share) {}
 
-    public function resolve(): ShareDetailsView
+    protected function resolveValue(): ShareDetailsView
     {
         $share = $this->share->resolve();
 

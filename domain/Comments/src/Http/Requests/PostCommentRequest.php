@@ -10,6 +10,7 @@ use App\Support\Data\RecordIdentity;
 use App\Support\Text\Dtos\TextRange;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\Commands\PostTextComment\PostTextCommentCommand;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Validation\Validator;
 
 /**
@@ -17,6 +18,7 @@ use Illuminate\Validation\Validator;
  * points at. No anchor field means the whole record; a mixed or partial set is refused, and no author or session is
  * ever taken from the request.
  */
+#[Scoped]
 final class PostCommentRequest extends RecordTargetRequest
 {
     private const array ANCHOR_FIELDS = [

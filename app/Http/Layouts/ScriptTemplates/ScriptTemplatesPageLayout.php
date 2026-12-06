@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Layouts\ScriptTemplates;
 
 use App\Http\Layouts\ListPage\ListPageLayout;
+use App\Http\ListPage\ItemQuery;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
 use App\Http\Pages\ListPage\Data\CreationFieldData;
@@ -14,7 +15,6 @@ use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageLinkData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
-use App\Http\Pages\ListPage\ItemQuery;
 use App\Http\Pages\ScriptTemplates\ScriptExampleShowPage;
 use App\Http\Pages\ScriptTemplates\ScriptTemplateShowPage;
 use App\Http\Requests\Scripts\ScriptTemplatesRequest;

@@ -11,12 +11,14 @@ use Domain\Plans\Http\Support\PlanOutline;
 use Domain\Plans\Http\Support\PlanReviewView;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Repositories\PlanRepository as PlanCardResolver;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The plan's Tasks tab: its brief, the page of its outline the address asks for, and its review.
  *
  * @extends Resolver<PlanTasksTabData>
  */
+#[Scoped]
 final class PlanTasksTabResolver extends Resolver
 {
     public function __construct(
@@ -26,7 +28,7 @@ final class PlanTasksTabResolver extends Resolver
         private readonly PlanReviewView $review,
     ) {}
 
-    public function resolve(): PlanTasksTabData
+    protected function resolveValue(): PlanTasksTabData
     {
         $plan = Plan::query()->findOrFail($this->request->targetId());
         $card = $this->cards->cardOf($plan);

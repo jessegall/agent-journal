@@ -2,7 +2,7 @@ import { onBeforeUnmount, ref } from "vue";
 import { useHttp } from "@inertiajs/vue3";
 import { onPurge } from "@/composables/protectedView";
 import { hits as searchHits, sources as searchSources } from "@/routes/search";
-import type { PaletteHitData, PaletteSearchData, PaletteSourceData, PaletteSourcesData, SearchInput } from "@/types/generated";
+import type { PaletteHitData, PaletteSearchData, PaletteSourceData, PaletteSourcesData, SearchInput } from "@/generated/types/all";
 
 /**
  * The header the searched words travel in, so they stay out of the address and the request log; the server reads it

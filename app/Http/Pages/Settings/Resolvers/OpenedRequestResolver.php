@@ -10,12 +10,14 @@ use App\Http\Requests\Log\Data\RequestLogEntryData;
 use App\Http\Requests\Log\RequestLogReading;
 use App\Http\Requests\Log\RequestMask;
 use App\Http\Requests\Settings\SettingsRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The request of the log the address opens beside the list, whole, with the mark its masked values carry.
  *
  * @extends Resolver<RequestLogEntryData|null>
  */
+#[Scoped]
 final class OpenedRequestResolver extends Resolver
 {
     public function __construct(
@@ -23,7 +25,7 @@ final class OpenedRequestResolver extends Resolver
         private readonly RequestLogReading $reading,
     ) {}
 
-    public function resolve(): RequestLogEntryData|null
+    protected function resolveValue(): RequestLogEntryData|null
     {
         $id = $this->request->openedRequestId();
 

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Layouts\ListPage;
 
 use App\Http\Contracts\LivePageProps;
+use App\Http\ListPage\ItemQuery;
 use App\Http\LiveEvents;
 use App\Http\Pages\ChildPages\Contracts\ChildPageProvider;
-use App\Http\Pages\ChildPages\ProvidesChildPages;
 use App\Http\Pages\ListPage\Contracts\ItemFilter;
 use App\Http\Pages\ListPage\Contracts\ItemSearch;
 use App\Http\Pages\ListPage\Contracts\ListFilter;
@@ -21,16 +21,16 @@ use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use App\Http\Pages\ListPage\Data\PageLinkData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
-use App\Http\Pages\ListPage\ItemQuery;
 use App\Http\Pages\PageObject;
 use BackedEnum;
-use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -42,8 +42,6 @@ use Spatie\LaravelData\Optional;
  */
 abstract class ListPageLayout extends PageObject implements ChildPageProvider
 {
-    use ProvidesChildPages;
-
     private const int PAGE_SIZE = 50;
 
     private const string SEARCH_PARAMETER = 'q';
@@ -51,6 +49,12 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
     private const string FILTER_PARAMETER = 'filter';
 
     private const string PAGE_PARAMETER = 'page';
+
+    #[Hidden, FromContainer(Request::class)]
+    public Request $layoutRequest;
+
+    #[Hidden, FromContainer(LivePageProps::class)]
+    public LivePageProps $layoutLive;
 
     #[Computed]
     public LiveProp|ListPageLayoutData $layout {
@@ -61,14 +65,6 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
      * The page's title.
      */
     abstract protected function title(): string;
-
-    /**
-     * The request the page is read with, taken anew each time so a long-running server never keeps one.
-     */
-    private function request(): Request
-    {
-        return Container::getInstance()->make(Request::class);
-    }
 
     /**
      * Every row the page may list, in the order it lists them, before searching, filtering and paging: a database
@@ -163,9 +159,9 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
      * The class that narrows the query to the words searched for: a search provider for a database query, an item search
      * for an item query; null for a page with no search.
      *
-     * @return class-string<SearchProvider|ItemSearch<TItem>>|null
+     * @return SearchProvider|ItemSearch<TItem>|null
      */
-    protected function searchProvider(): string|null
+    protected function searchProvider(): SearchProvider|ItemSearch|null
     {
         return null;
     }
@@ -202,7 +198,7 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
      */
     protected function keepingListQuery(string $href): string
     {
-        $listQuery = $this->request()->only([self::SEARCH_PARAMETER, self::FILTER_PARAMETER]);
+        $listQuery = $this->layoutRequest->only([self::SEARCH_PARAMETER, self::FILTER_PARAMETER]);
         $kept = array_filter($listQuery, $this->isGiven(...));
 
         if ($kept === []) {
@@ -219,9 +215,7 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
      */
     private function liveLayout(): mixed
     {
-        $live = Container::getInstance()->make(LivePageProps::class);
-
-        return $live->on($this->layoutOf(...), LiveEvents::PAGE_CHANGES);
+        return $this->layoutLive->on($this->layoutOf(...), LiveEvents::PAGE_CHANGES);
     }
 
     private function layoutOf(): ListPageLayoutData
@@ -229,7 +223,7 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
         $matching = $this->matching();
         $total = (clone $matching)->count();
         $lastPage = max(1, (int) ceil($total / self::PAGE_SIZE));
-        $page = min(max(1, $this->request()->integer(self::PAGE_PARAMETER, 1)), $lastPage);
+        $page = min(max(1, $this->layoutRequest->integer(self::PAGE_PARAMETER, 1)), $lastPage);
         /**
          * @var Collection<int, TItem> $records
          */
@@ -268,7 +262,7 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
         $filter = $this->chosenFilter();
 
         if ($provider !== null && $words !== '') {
-            $this->searchIn($query, Container::getInstance()->make($provider), $words);
+            $this->searchIn($query, $provider, $words);
         }
 
         if ($filter !== null) {
@@ -298,7 +292,7 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
      */
     protected function searchWords(): string
     {
-        return trim($this->request()->string(self::SEARCH_PARAMETER)->toString());
+        return trim($this->layoutRequest->string(self::SEARCH_PARAMETER)->toString());
     }
 
     /**
@@ -306,7 +300,7 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
      */
     private function isUnnarrowed(): bool
     {
-        $chosen = $this->request()->string(self::FILTER_PARAMETER)->toString();
+        $chosen = $this->layoutRequest->string(self::FILTER_PARAMETER)->toString();
 
         return $this->searchWords() === '' && $chosen === '';
     }
@@ -322,7 +316,7 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
             return null;
         }
 
-        $chosen = $this->request()->string(self::FILTER_PARAMETER)->toString();
+        $chosen = $this->layoutRequest->string(self::FILTER_PARAMETER)->toString();
 
         return $type::tryFrom($chosen) ?? $type::cases()[0];
     }
@@ -390,11 +384,11 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
      */
     private function hrefWith(array $parameters): string
     {
-        $kept = $this->request()->only([self::SEARCH_PARAMETER, self::FILTER_PARAMETER]);
+        $kept = $this->layoutRequest->only([self::SEARCH_PARAMETER, self::FILTER_PARAMETER]);
         $query = array_filter([...$kept, ...$parameters], $this->isGiven(...));
         $separator = $query === [] ? '' : '?';
 
-        return $this->request()->url().$separator.http_build_query($query);
+        return $this->layoutRequest->url().$separator.http_build_query($query);
     }
 
     private function isGiven(mixed $value): bool

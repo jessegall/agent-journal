@@ -21,7 +21,7 @@ final readonly class ReportSummaries implements SummaryProvider
 {
     public function icon(): Icon
     {
-        return Icon::Documents;
+        return Icon::Report;
     }
 
     /**

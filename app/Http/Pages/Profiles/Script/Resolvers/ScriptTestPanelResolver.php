@@ -9,10 +9,12 @@ use App\Http\Pages\Resolver;
 use App\Http\Requests\Scripts\ProfileScriptRequest;
 use App\Scripts\Data\ScriptTestPanelData;
 use App\Scripts\Models\ScriptTestRun;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * @extends Resolver<ScriptTestPanelData>
  */
+#[Scoped]
 final class ScriptTestPanelResolver extends Resolver
 {
     private const int RUN_LIMIT = 12;
@@ -22,7 +24,7 @@ final class ScriptTestPanelResolver extends Resolver
         private readonly ProfileScriptRequest $request,
     ) {}
 
-    public function resolve(): ScriptTestPanelData
+    protected function resolveValue(): ScriptTestPanelData
     {
         $inputs = $this->recordings->playInputs();
         $recordings = array_map(array_keys(...), $inputs);

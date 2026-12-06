@@ -13,7 +13,7 @@ import SegmentCard from "./SegmentCard.vue";
 const data = defineProps<RunWindowData>();
 
 const page = usePage<{ errors: Record<string, string> }>();
-const refusal = computed(() => page.props.errors.review ?? "");
+const refusal = computed(() => page.props.errors.review);
 const running = computed(() => data.snapshot.isRunning);
 
 /**
@@ -78,7 +78,7 @@ function stop(): void {
         <template v-if="data.stopReason !== null">
             <p>Stopped: {{ data.stopReason }}</p>
         </template>
-        <template v-if="refusal !== ''">
+        <template v-if="refusal">
             <p role="alert">{{ refusal }}</p>
         </template>
         <template v-if="running">

@@ -9,8 +9,8 @@ use App\Actors\Concerns\HasDefaultInbox;
 use App\Actors\Contracts\DefaultInboxHolder;
 use App\Actors\Contracts\RecipientActor;
 use App\Agents\Concerns\HasProjectColumn;
-use App\Agents\Dtos\AgentProjectChoice;
-use App\Agents\Dtos\AgentProjectSet;
+use App\Agents\Data\AgentProjectChoiceData;
+use App\Agents\Data\AgentProjectSetData;
 use App\Agents\Enums\DispatchSetting;
 use App\Agents\Events\AgentDeleted;
 use App\Agents\Events\AgentDispatchChanged;
@@ -195,12 +195,12 @@ final class Agent extends JournalModel implements
      * Works in this set of projects from its next start, as the assignment decided, its records owned by the main one;
      * an empty set leaves it in scratch.
      */
-    public function workIn(AgentProjectSet $projects, string $earlierOwnerKey): void
+    public function workIn(AgentProjectSetData $projects, string $earlierOwnerKey): void
     {
         $this->project_id = $projects->mainProjectId;
         $this->saveProjectRevision();
 
-        $projectIds = array_map(fn (AgentProjectChoice $choice) => $choice->projectId, $projects->projects);
+        $projectIds = array_map(fn (AgentProjectChoiceData $choice) => $choice->projectId, $projects->projects);
         $this->raise(new AgentProjectsChanged($this->id, $projects->mainProjectId, $projectIds, $earlierOwnerKey));
     }
 

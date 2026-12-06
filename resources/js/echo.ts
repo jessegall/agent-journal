@@ -14,14 +14,14 @@ export type UserConnection = {
 };
 
 /**
- * What the connection notifies its owner: a protected view to clear, notifications to read again, a chat whose access
- * ended, an agent's new chat line, the private channel signed in to (first and after every reconnect, when changes may have been missed), the
+ * What the connection notifies its owner: a protected view to clear, notifications to read again, an inbox whose access
+ * ended, an agent's new message, the private channel signed in to (first and after every reconnect), the
  * transport lost, and a refused sign-in. Page changes reach the live props through Inertia's own Echo transport.
  */
 export type LiveHandlers = {
     onProtectedViewInvalidated: () => void;
     onNotificationsChanged: () => void;
-    onChatAccessEnded: (inboxId: string) => void;
+    onInboxAccessEnded: (inboxId: string) => void;
     onRunningCommand: (command: RunningCommandData) => void;
     onSubscribed: () => void;
     onLost: () => void;
@@ -130,10 +130,10 @@ export function connectUser(userId: string, handlers: LiveHandlers): UserConnect
             traceLive("subscription refused");
             handlers.onRefused();
         })
-        // A chat the user left, was removed from or saw closed is cleared at once; its live props read again.
+        // When access ends, clear the inbox at once and reload its live props.
         .listen(".inbox.access-ended", (notice: { inboxId: string }) => {
-            traceLive("chat access ended");
-            handlers.onChatAccessEnded(notice.inboxId);
+            traceLive("inbox access ended");
+            handlers.onInboxAccessEnded(notice.inboxId);
         })
         .listen(".agent.running-command", handlers.onRunningCommand)
         .listen(".view.protected-invalidated", handlers.onProtectedViewInvalidated)

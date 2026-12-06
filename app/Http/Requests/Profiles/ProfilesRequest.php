@@ -6,10 +6,12 @@ namespace App\Http\Requests\Profiles;
 
 use App\Http\Requests\Web\TargetFormRequest;
 use App\Profiles\Data\ProfileKey;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * A profile's page route: the profile read beside the list, named by its key.
  */
+#[Scoped]
 final class ProfilesRequest extends TargetFormRequest
 {
     protected function targetParameter(): string

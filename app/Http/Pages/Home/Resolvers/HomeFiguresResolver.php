@@ -4,23 +4,25 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Home\Resolvers;
 
+use App\Http\Home\HomeSources;
 use App\Http\Pages\Home\Contracts\HomeSource;
 use App\Http\Pages\Home\Data\HomeFigureData;
-use App\Http\Pages\Home\HomeSources;
 use App\Http\Pages\Resolver;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * This week's numbers across the journal, at most four, in the order the sources give them.
  *
  * @extends Resolver<list<HomeFigureData>>
  */
+#[Scoped]
 final class HomeFiguresResolver extends Resolver
 {
     public const int FIGURES_SHOWN_LIMIT = 4;
 
     public function __construct(private readonly HomeSources $sources) {}
 
-    public function resolve(): array
+    protected function resolveValue(): array
     {
         $sourceFigures = array_map($this->figuresOf(...), $this->sources->all());
         $figures = array_merge(...$sourceFigures);

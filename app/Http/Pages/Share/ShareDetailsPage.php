@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Share;
 
+use App\Http\Attributes\Resolver;
 use App\Http\Layouts\Share\SharePageLayout;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ChildPages\Contracts\ChildPage;
 use App\Http\Pages\Share\Resolvers\ShareDetailsResolver;
 use App\Http\View\Sharing\ShareDetailsView;

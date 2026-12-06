@@ -6,17 +6,19 @@ namespace App\Http\Pages\Accounts\Resolvers;
 
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Profiles\AccountsRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Where the Accounts page sends the owner back to once an account is added, or nowhere.
  *
  * @extends Resolver<string|null>
  */
+#[Scoped]
 final class AccountsBackResolver extends Resolver
 {
     public function __construct(private readonly AccountsRequest $request) {}
 
-    public function resolve(): string|null
+    protected function resolveValue(): string|null
     {
         return $this->request->back();
     }

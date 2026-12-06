@@ -8,12 +8,14 @@ use App\Http\Handover\OneTimeCode;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Connections\RecordProjectExportPathRequest;
 use App\Projects\Commands\RecordProjectExportPath\RecordProjectExportPathCommand;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The folder a link command on a machine reports, its code and folder key kept only as their keyed digests.
  *
  * @extends Resolver<RecordProjectExportPathCommand>
  */
+#[Scoped]
 final class FolderReportResolver extends Resolver
 {
     public function __construct(
@@ -21,7 +23,7 @@ final class FolderReportResolver extends Resolver
         private readonly OneTimeCode $codes,
     ) {}
 
-    public function resolve(): RecordProjectExportPathCommand
+    protected function resolveValue(): RecordProjectExportPathCommand
     {
         $digest = $this->codes->digestOf($this->request->code());
         $keyDigest = $this->folderKeyDigest();

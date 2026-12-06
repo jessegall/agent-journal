@@ -11,7 +11,7 @@ import { segmentedKey } from "@components/display/segmented";
  */
 const props = defineProps<{
     label: string;
-    items: readonly { value: TValue; label: string }[];
+    items: readonly { value: TValue; label: string; disabled?: boolean; hint?: string }[];
     bare?: boolean;
     disabled?: boolean;
 }>();
@@ -25,8 +25,9 @@ defineSlots<{
 const root = useTemplateRef<HTMLElement>("root");
 
 function choose(value: string): void {
-    if (!props.disabled) {
-        chosen.value = value as TValue;
+    const item = props.items.find((candidate) => candidate.value === value);
+    if (!props.disabled && item && !item.disabled) {
+        chosen.value = item.value;
     }
 }
 
@@ -39,7 +40,7 @@ async function moveBy(event: KeyboardEvent): Promise<void> {
 
     const next = radioGroupChoice(
         event.key,
-        props.items.map((item) => item.value),
+        props.items.filter((item) => !item.disabled).map((item) => item.value),
         chosen.value,
     );
 
@@ -64,7 +65,7 @@ async function moveBy(event: KeyboardEvent): Promise<void> {
     >
         <slot name="items">
             <template v-for="item in items" :key="item.value">
-                <SegmentedItem :value="item.value" :disabled="disabled">
+                <SegmentedItem :value="item.value" :disabled="disabled || item.disabled" :title="item.hint">
                     <span class="inline-flex items-center gap-2">
                         <slot name="icon" :value="item.value" :is-on="chosen === item.value" />
                         {{ item.label }}

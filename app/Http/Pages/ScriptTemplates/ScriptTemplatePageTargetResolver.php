@@ -7,17 +7,19 @@ namespace App\Http\Pages\ScriptTemplates;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Scripts\ScriptTemplatePageRequest;
 use App\Scripts\Models\ScriptTemplate;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The saved template a template's page is about; one that is gone is not found.
  *
  * @extends Resolver<ScriptTemplatePageTargetData>
  */
+#[Scoped]
 final class ScriptTemplatePageTargetResolver extends Resolver
 {
     public function __construct(private readonly ScriptTemplatePageRequest $request) {}
 
-    public function resolve(): ScriptTemplatePageTargetData
+    protected function resolveValue(): ScriptTemplatePageTargetData
     {
         $template = ScriptTemplate::query()->findOrFail($this->request->targetId());
 

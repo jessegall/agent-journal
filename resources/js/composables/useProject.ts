@@ -56,7 +56,7 @@ export function followProjectChoice(): void {
     router.on("navigate", (event) => {
         const props = event.detail.page.props;
         const drawnFor = props.selectedProject ?? null;
-        const isListed = (props.projects ?? []).some((project) => project.id === storedChoice());
+        const isListed = props.projects.some((project) => project.id === storedChoice());
 
         if (!isListed) {
             keepChoice(null);
@@ -121,8 +121,8 @@ export function projectLabel(project: ProjectData, projects: ProjectData[]): str
  */
 export function useProject() {
     const page = usePage();
-    const projects = computed(() => page.props.projects ?? []);
-    const isOffered = computed(() => page.props.projects !== undefined);
+    const projects = computed(() => page.props.projects);
+    const isOffered = computed(() => page.props.viewer.type === "owner");
     const choice = computed(() => page.props.selectedProject ?? null);
     const selected = computed(() => projects.value.find((project) => project.id === choice.value) ?? null);
 

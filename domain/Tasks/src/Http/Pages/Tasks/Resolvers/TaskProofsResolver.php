@@ -9,6 +9,7 @@ use App\Http\Pages\Resolver;
 use Domain\Tasks\Contracts\TaskActivityRepository;
 use Domain\Tasks\Data\TaskProofsData;
 use Domain\Tasks\Http\Requests\TaskRequest;
+use Illuminate\Container\Attributes\Scoped;
 use Inertia\ScrollMetadata;
 use Spatie\LaravelData\Optional;
 
@@ -19,6 +20,7 @@ use Spatie\LaravelData\Optional;
  *
  * @implements ScrollPages<TaskProofsData>
  */
+#[Scoped]
 final class TaskProofsResolver extends Resolver implements ScrollPages
 {
     private const int PROOFS_PER_PAGE = 30;
@@ -28,7 +30,7 @@ final class TaskProofsResolver extends Resolver implements ScrollPages
         private readonly TaskActivityRepository $proofs,
     ) {}
 
-    public function resolve(): TaskProofsData
+    protected function resolveValue(): TaskProofsData
     {
         return $this->proofsOf($this->request, $this->request->targetId());
     }

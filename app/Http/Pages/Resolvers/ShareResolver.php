@@ -7,19 +7,21 @@ namespace App\Http\Pages\Resolvers;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Sharing\ShareRequest;
 use App\Sharing\Models\Share;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The share the share page's address names, read once for the request however many of the page's parts ask for it.
  *
  * @extends Resolver<Share>
  */
+#[Scoped]
 final class ShareResolver extends Resolver
 {
     private Share|null $share = null;
 
     public function __construct(private readonly ShareRequest $request) {}
 
-    public function resolve(): Share
+    protected function resolveValue(): Share
     {
         return $this->share ??= $this->request->share();
     }

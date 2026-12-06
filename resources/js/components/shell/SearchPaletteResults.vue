@@ -8,7 +8,7 @@ import MenuGroup from "@components/menu/MenuGroup.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import MenuSeparator from "@components/menu/MenuSeparator.vue";
 import MenuSkeleton from "@components/menu/MenuSkeleton.vue";
-import type { PaletteHitData, PaletteSourceData } from "@/types/generated";
+import type { PaletteHitData, PaletteSourceData } from "@/generated/types/all";
 import type { useSearchPalette } from "./useSearchPalette";
 
 /**

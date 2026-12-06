@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Connections;
 
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The name of the folder the browser's chooser gave, a hint shown to the owner only; absent without a chooser.
  */
+#[Scoped]
 final class IssueProjectExportAttemptRequest extends FormRequest
 {
     /**

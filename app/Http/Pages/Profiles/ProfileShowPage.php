@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Profiles;
 
+use App\Http\Attributes\Resolver;
 use App\Http\Layouts\Profiles\ProfilesPageLayout;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use App\Http\Pages\Profiles\Resolvers\ProfilePageTargetResolver;
 use App\Http\Pages\Profiles\Resolvers\ProfileSettingsEditorResolver;

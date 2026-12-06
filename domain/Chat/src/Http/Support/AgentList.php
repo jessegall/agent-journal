@@ -8,7 +8,7 @@ use App\Access\Contracts\JournalAdmission;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
-use App\Http\Pages\Projects\ProjectChoices;
+use App\Http\Projects\ProjectChoices;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Contracts\MessageParticipants;
 use App\Messages\Models\Message;

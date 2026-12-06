@@ -37,8 +37,8 @@ function stub(name: string) {
     });
 }
 
-vi.mock("@components/creation/GuidedChatDialog.vue", () => ({
-    default: stub("GuidedChatDialog"),
+vi.mock("@components/creation/GuidedCreationDialog.vue", () => ({
+    default: stub("GuidedCreationDialog"),
 }));
 vi.mock("@components/shell/CommandPalette.vue", () => ({
     default: stub("CommandPalette"),

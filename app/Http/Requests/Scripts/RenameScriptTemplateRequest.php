@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Requests\Scripts;
 
 use App\Scripts\Models\ScriptTemplate;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
+#[Scoped]
 final class RenameScriptTemplateRequest extends FormRequest
 {
     /**

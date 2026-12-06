@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Requests\Sharing;
 
 use App\Http\Requests\Sharing\Concerns\ReadsShareRoot;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The owner's selection for a share preview: the root from the route and the ids of the linked records selected.
  */
+#[Scoped]
 final class SaveSharePreviewRequest extends FormRequest
 {
     use ReadsShareRoot;

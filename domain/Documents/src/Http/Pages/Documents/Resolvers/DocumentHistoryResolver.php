@@ -8,12 +8,14 @@ use App\Http\Pages\Resolver;
 use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Data\RevisionCard;
 use Domain\Documents\Http\Requests\DocumentPageRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * A document's History tab: its first page of closed revisions.
  *
  * @extends Resolver<list<RevisionCard>>
  */
+#[Scoped]
 final class DocumentHistoryResolver extends Resolver
 {
     public function __construct(
@@ -24,7 +26,7 @@ final class DocumentHistoryResolver extends Resolver
     /**
      * @return list<RevisionCard>
      */
-    public function resolve(): array
+    protected function resolveValue(): array
     {
         return $this->documents->revisions($this->request->targetNumber(), 1);
     }

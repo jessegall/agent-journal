@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Projects;
 
+use App\Http\Attributes\Resolver;
 use App\Http\Layouts\Projects\ProjectsPageLayout;
 use App\Http\LiveEvents;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use App\Http\Pages\Projects\Resolvers\ProjectPageTargetResolver;
 use App\Http\View\Projects\ProjectPageTargetData;

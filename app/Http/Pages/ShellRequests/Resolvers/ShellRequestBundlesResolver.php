@@ -10,10 +10,12 @@ use App\Shell\Dtos\RuleBundle;
 use App\Shell\Models\ModuleRuleBundle;
 use App\Shell\ProjectRules;
 use App\Shell\ShellRuleRegistry;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * @extends Resolver<BundleListSectionData>
  */
+#[Scoped]
 final class ShellRequestBundlesResolver extends Resolver
 {
     public function __construct(
@@ -21,7 +23,7 @@ final class ShellRequestBundlesResolver extends Resolver
         private readonly ProjectRules $approved,
     ) {}
 
-    public function resolve(): BundleListSectionData
+    protected function resolveValue(): BundleListSectionData
     {
         $activated = $this->approved->approvedBundles();
 

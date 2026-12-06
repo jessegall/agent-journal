@@ -112,8 +112,12 @@ vi.mock("@shared/keyedPost", () => ({
     keyedPost: (url: string, body: Record<string, unknown>, key: string, outcome: Outcome) =>
         posts.push({ url, body, key, outcome }),
 }));
-vi.mock("@shared/sessionStarts", () => ({
+vi.mock("@/routes/chat", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("@/routes/chat")>()),
     startAgent: { url: () => "/agents/start" },
+}));
+
+vi.mock("@shared/sessionStarts", () => ({
     accountsPage: { url: () => "/accounts" },
 }));
 const { default: NewChatForm } = await import("./NewChatForm.vue");

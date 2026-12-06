@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Setups;
 
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * A change to one of the owner's setup runs, made from the revision of it the page showed.
  */
+#[Scoped]
 final class SetupActionRequest extends FormRequest
 {
     /**

@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\Share;
 
-use App\Http\Pages\Attributes\Resolver;
+use App\Http\Attributes\Resolver;
 use App\Http\Pages\ChildPages\Contracts\TabPageProvider;
-use App\Http\Pages\ChildPages\ProvidesChildPages;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Resolvers\ShareResolver;
 use App\Http\Pages\Share\Data\SharePageTargetData;
@@ -26,8 +25,6 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  */
 abstract class SharePageLayout extends PageObject implements TabPageProvider
 {
-    use ProvidesChildPages;
-
     public const string COMPONENT = 'sharing/Share';
 
     #[Resolver(SharePageTargetResolver::class)]

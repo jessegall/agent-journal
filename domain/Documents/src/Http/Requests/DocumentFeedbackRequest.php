@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Requests;
 
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * A reader asking an agent for feedback on a document: the agent, the request key the post is kept under, and the
  * lines asked about when the reader chose some; without lines the whole document is asked about.
  */
+#[Scoped]
 final class DocumentFeedbackRequest extends FormRequest
 {
     use ReadsRouteNumber;

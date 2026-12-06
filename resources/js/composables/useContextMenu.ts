@@ -34,7 +34,11 @@ export function surfaceOf(event: Event): ContextSurface | null {
 
     const { contextMenu, contextType, contextId } = surface.dataset;
 
-    return { target: { key: contextMenu ?? "", type: contextType ?? "", id: contextId ?? "" }, element: surface };
+    if (!contextMenu || !contextType || !contextId) {
+        return null;
+    }
+
+    return { target: { key: contextMenu, type: contextType, id: contextId }, element: surface };
 }
 
 /**

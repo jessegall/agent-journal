@@ -14,6 +14,7 @@ use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\StoredOutput;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Collection;
 use Spatie\LaravelData\Optional;
 
@@ -23,6 +24,7 @@ use Spatie\LaravelData\Optional;
  *
  * @extends Resolver<RunWindowData|Optional>
  */
+#[Scoped]
 final class RunWindowResolver extends Resolver
 {
     private const int TAIL_LINES = 200;
@@ -43,7 +45,7 @@ final class RunWindowResolver extends Resolver
         private readonly RunPageRequest $request,
     ) {}
 
-    public function resolve(): RunWindowData|Optional
+    protected function resolveValue(): RunWindowData|Optional
     {
         $runId = $this->request->runId();
 

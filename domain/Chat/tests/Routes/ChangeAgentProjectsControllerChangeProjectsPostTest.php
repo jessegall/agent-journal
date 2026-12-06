@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
-use App\Agents\Dtos\AgentProjectChoice;
-use App\Agents\Dtos\AgentProjectSet;
+use App\Agents\Data\AgentProjectChoiceData;
+use App\Agents\Data\AgentProjectSetData;
 use App\Projects\Commands\ChangeAgentProjects\ChangeAgentProjectsCommand;
 use App\Projects\Enums\WorkspaceMode;
 use Domain\Chat\ChatDomain;
@@ -29,7 +29,7 @@ final class ChangeAgentProjectsControllerChangeProjectsPostTest extends GuardedR
         $journal->owner()->user('Member')->idleAgent('Writer')->project('Manual');
         $agent = $journal->agentCalled('Writer');
         $project = $journal->projectCalled('Manual');
-        $choice = new AgentProjectChoice($project->id, WorkspaceMode::Direct);
+        $choice = new AgentProjectChoiceData($project->id, WorkspaceMode::Direct);
 
         return RouteCall::as(Caller::User)
             ->parameters(['agent' => $agent->id])
@@ -41,7 +41,7 @@ final class ChangeAgentProjectsControllerChangeProjectsPostTest extends GuardedR
             ->expects(ChangeAgentProjectsCommand::class, [
                 'agentId' => $agent->id,
                 'readAtRevision' => 3,
-                'projects' => new AgentProjectSet([$choice], $project->id),
+                'projects' => new AgentProjectSetData([$choice], $project->id),
             ])
             ->hiddenFrom('Member');
     }

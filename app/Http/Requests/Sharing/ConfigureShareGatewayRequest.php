@@ -7,12 +7,14 @@ namespace App\Http\Requests\Sharing;
 use App\Http\Requests\Concerns\ReadsIdempotencyKey;
 use App\Sharing\Commands\ConfigureShareGateway\ConfigureShareGatewayCommand;
 use App\Sharing\Support\Gateways\TypedSecret;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The owner's gateway settings from the gateway page: the settings the gateway pins, the secrets entered in password
  * fields (a blank one keeps what is stored), whether to make it the default, and the Idempotency-Key header.
  */
+#[Scoped]
 final class ConfigureShareGatewayRequest extends FormRequest
 {
     use ReadsIdempotencyKey;

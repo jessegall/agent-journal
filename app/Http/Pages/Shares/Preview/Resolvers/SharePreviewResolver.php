@@ -20,6 +20,7 @@ use App\Sharing\Support\Share\ShareLinkedCandidate;
 use App\Sharing\Support\Share\ShareScopeFinder;
 use App\Support\Reads\Contracts\ReadMeter;
 use App\Support\RecordReference;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The owner's preview of sharing the record the page names: its linked candidates found now, each marked shared when
@@ -27,6 +28,7 @@ use App\Support\RecordReference;
  *
  * @extends Resolver<SharePreviewData>
  */
+#[Scoped]
 final class SharePreviewResolver extends Resolver
 {
     public function __construct(
@@ -37,7 +39,7 @@ final class SharePreviewResolver extends Resolver
         private readonly RecordRepository $records,
     ) {}
 
-    public function resolve(): SharePreviewData
+    protected function resolveValue(): SharePreviewData
     {
         $root = $this->records->identify(RecordReference::parse($this->request->rootReference()));
         $candidates = $this->scope->discover($root, ShareBudget::forPreview($this->meter));
@@ -50,13 +52,13 @@ final class SharePreviewResolver extends Resolver
             $candidates->linked,
         );
 
-        return SharePreviewData::build()
-            ->rootReference($this->request->rootReference())
-            ->rootTitle($candidates->root->title)
-            ->candidates($candidateData)
-            ->savedPreview(SavedSharePreviewData::optionalOrMissing($saved->getOrElse(null)))
-            ->liveShare(RootShareData::optionalOrMissing($live->getOrElse(null)))
-            ->openProposals(array_values(RootShareData::collect(Share::findOpenProposalsFor($root))))
-            ->finish();
+        return SharePreviewData::from([
+            'rootReference' => $this->request->rootReference(),
+            'rootTitle' => $candidates->root->title,
+            'candidates' => $candidateData,
+            'savedPreview' => SavedSharePreviewData::optionalOrMissing($saved->getOrElse(null)),
+            'liveShare' => RootShareData::optionalOrMissing($live->getOrElse(null)),
+            'openProposals' => array_values(RootShareData::collect(Share::findOpenProposalsFor($root))),
+        ]);
     }
 }

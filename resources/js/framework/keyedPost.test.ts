@@ -25,7 +25,7 @@ describe("keyedPost", () => {
             onUncertain: vi.fn(),
         };
 
-        keyedPost("/chat/messages", { body: "Hi" }, "key-1", outcome, ["page"]);
+        keyedPost("/messages", { body: "Hi" }, "key-1", outcome, ["page"]);
         const { options } = posts[0];
         options.onSuccess({ flash: {} });
         options.onError({ session: "The agent now runs another session." });
@@ -46,7 +46,7 @@ describe("keyedPost", () => {
     it("settles a send another visit cancelled as unanswered, so a read decides it", () => {
         const outcome = { onAccepted: vi.fn(), onRefused: vi.fn(), onUncertain: vi.fn() };
 
-        keyedPost("/chat/messages", { body: "Hi" }, "key-2", outcome);
+        keyedPost("/messages", { body: "Hi" }, "key-2", outcome);
         posts[posts.length - 1]?.options.onCancel();
 
         expect(outcome.onUncertain).toHaveBeenCalledOnce();

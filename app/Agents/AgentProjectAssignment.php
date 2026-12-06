@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
-use App\Agents\Dtos\AgentProjectChoice;
-use App\Agents\Dtos\AgentProjectSet;
+use App\Agents\Data\AgentProjectChangeData;
+use App\Agents\Data\AgentProjectChoiceData;
+use App\Agents\Data\AgentProjectSetData;
 use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentProject;
@@ -28,14 +29,14 @@ final readonly class AgentProjectAssignment
      */
     public function give(Agent $agent, string $projectId, WorkspaceMode $mode): bool
     {
-        $projects = AgentProjectSet::ofAgent($agent->id)->with($projectId, $mode);
+        $projects = AgentProjectSetData::ofAgent($agent->id)->withProject($projectId, $mode);
 
         return $this->change($agent, $projects);
     }
 
     public function take(Agent $agent, string $projectId): bool
     {
-        $projects = AgentProjectSet::ofAgent($agent->id)->without($projectId);
+        $projects = AgentProjectSetData::ofAgent($agent->id)->withoutProject($projectId);
 
         return $this->change($agent, $projects);
     }
@@ -45,14 +46,14 @@ final readonly class AgentProjectAssignment
      */
     public function leave(Agent $agent, string $projectId): void
     {
-        $projects = AgentProjectSet::ofAgent($agent->id)->without($projectId);
+        $projects = AgentProjectSetData::ofAgent($agent->id)->withoutProject($projectId);
         $this->applyProjects($agent, $projects);
     }
 
     /**
      * @throws ProjectFolderRefused when a chosen folder is not ready or does not offer its mode
      */
-    public function change(Agent $agent, AgentProjectSet $projects): bool
+    public function change(Agent $agent, AgentProjectSetData $projects): bool
     {
         $session = AgentSession::findLatestOf($agent->id);
 
@@ -60,7 +61,7 @@ final readonly class AgentProjectAssignment
             throw AgentProjectChangeRefused::terminalFolderIsFixed();
         }
 
-        $before = AgentProjectSet::ofAgent($agent->id);
+        $before = AgentProjectSetData::ofAgent($agent->id);
 
         if ($before->equals($projects)) {
             return false;
@@ -79,10 +80,23 @@ final readonly class AgentProjectAssignment
         return true;
     }
 
+    public function restore(string $agentId, AgentProjectChangeData $change): bool
+    {
+        $agent = Agent::findLockedForFolderChange($agentId);
+
+        if ($agent->project_revision !== $change->revision) {
+            return false;
+        }
+
+        $this->applyProjects($agent, $change->previous);
+
+        return true;
+    }
+
     /**
      * The agent's rows become the set and the agent is placed in it, its records moving with its main project.
      */
-    private function applyProjects(Agent $agent, AgentProjectSet $projects): void
+    private function applyProjects(Agent $agent, AgentProjectSetData $projects): void
     {
         $this->writeRecords($agent, $projects);
         $earlierOwnerKey = $agent->projectOwner()->key();
@@ -92,7 +106,7 @@ final readonly class AgentProjectAssignment
     /**
      * @throws ProjectFolderRefused when the folder is not ready or does not offer the mode
      */
-    private function assertUsable(AgentProjectChoice $choice): void
+    private function assertUsable(AgentProjectChoiceData $choice): void
     {
         $folder = ProjectFolder::findLockedDestination($choice->projectId)
             ?? throw ProjectFolderRefused::notReady($choice->projectId);
@@ -104,7 +118,7 @@ final readonly class AgentProjectAssignment
      * Each row by its own method: the ones left go first and the previous main one stops being main before the new main
      * is written, so one main row is held at every moment.
      */
-    private function writeRecords(Agent $agent, AgentProjectSet $projects): void
+    private function writeRecords(Agent $agent, AgentProjectSetData $projects): void
     {
         $records = AgentProject::findOfAgent($agent->id);
         $kept = [];
@@ -132,8 +146,8 @@ final readonly class AgentProjectAssignment
         }
     }
 
-    private function choiceFor(AgentProjectSet $projects, string $projectId): AgentProjectChoice|null
+    private function choiceFor(AgentProjectSetData $projects, string $projectId): AgentProjectChoiceData|null
     {
-        return array_find($projects->projects, fn (AgentProjectChoice $choice) => $choice->projectId === $projectId);
+        return array_find($projects->projects, fn (AgentProjectChoiceData $choice) => $choice->projectId === $projectId);
     }
 }

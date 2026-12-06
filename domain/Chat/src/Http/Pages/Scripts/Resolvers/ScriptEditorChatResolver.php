@@ -8,8 +8,10 @@ use App\Http\Pages\Resolver;
 use App\Http\Requests\Scripts\ProfileScriptRequest;
 use Domain\Chat\Data\ScriptEditorChatData;
 use Domain\Chat\Http\Support\ScriptEditorChat;
+use Illuminate\Container\Attributes\Scoped;
 
 /** @extends Resolver<ScriptEditorChatData> */
+#[Scoped]
 final class ScriptEditorChatResolver extends Resolver
 {
     public function __construct(
@@ -17,7 +19,7 @@ final class ScriptEditorChatResolver extends Resolver
         private readonly ProfileScriptRequest $request,
     ) {}
 
-    public function resolve(): ScriptEditorChatData
+    protected function resolveValue(): ScriptEditorChatData
     {
         return $this->editor->forProfile($this->request->profileKey());
     }

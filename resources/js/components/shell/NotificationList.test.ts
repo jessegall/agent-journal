@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { NotificationPage } from "@/types/generated";
+import type { NotificationPage } from "@/generated/types/all";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import type { NotificationLoadState } from "@/composables/notificationStore";
@@ -19,9 +19,9 @@ function pageOf(unread: number, readAt: string | null): NotificationPage {
                 readAt,
                 title: "<b>Which port?</b>",
                 target: {
-                    key: "chat.question",
+                    key: "inbox.question",
                     id: "message-1",
-                    url: "/chat?question=message-1",
+                    url: "/inbox?question=message-1",
                     projectId: null,
                 },
             },
@@ -74,7 +74,7 @@ describe("NotificationList", () => {
     it("gives an unread row an Open link and a Mark read button, its title as literal text", async () => {
         const list = listOf("loaded", pageOf(1, null));
 
-        expect(list.find('a[data-open="receipt-1"]').attributes("href")).toBe("/chat?question=message-1");
+        expect(list.find('a[data-open="receipt-1"]').attributes("href")).toBe("/inbox?question=message-1");
         expect(list.text()).toContain("<b>Which port?</b>");
         expect(list.find("b").exists()).toBe(false);
 

@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Requests\Skills;
 
 use App\Skills\Enums\SkillAccess;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
  * What one profile's agents get of a skill: no access, access, or mandatory.
  */
+#[Scoped]
 final class SetSkillAccessRequest extends FormRequest
 {
     /**

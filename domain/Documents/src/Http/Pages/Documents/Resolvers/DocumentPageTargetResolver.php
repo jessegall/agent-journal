@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Documents\Resolvers;
 
+use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Navigation\Contracts\RecordMenus;
 use App\Http\Pages\ChildPages\Data\ChildPageTabData;
 use App\Http\Pages\ReaderPage\ReaderPage;
@@ -15,15 +16,18 @@ use Domain\Documents\Http\Layouts\Documents\DocumentShowPageLayout;
 use Domain\Documents\Http\Pages\Documents\Data\DocumentPageTargetData;
 use Domain\Documents\Http\Requests\DocumentPageRequest;
 use Domain\Documents\Http\Support\DocumentFeedbackOffer;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The document the page's address names, with who edits it, its actions, its feedback offer and its tabs.
  *
  * @extends Resolver<DocumentPageTargetData>
  */
+#[Scoped]
 final class DocumentPageTargetResolver extends Resolver
 {
     public function __construct(
+        private readonly ChildPageRegistry $children,
         private readonly DocumentPageRequest $request,
         private readonly DocumentRepository $documents,
         private readonly DraftRepository $drafts,
@@ -31,7 +35,7 @@ final class DocumentPageTargetResolver extends Resolver
         private readonly DocumentFeedbackOffer $feedback,
     ) {}
 
-    public function resolve(): DocumentPageTargetData
+    protected function resolveValue(): DocumentPageTargetData
     {
         $number = $this->request->targetNumber();
         $document = $this->documents->show($number);
@@ -48,8 +52,7 @@ final class DocumentPageTargetResolver extends Resolver
     private function tabsFor(int $number): array
     {
         $routeValues = ['document' => $number];
-        $pages = DocumentShowPageLayout::childPages();
 
-        return ChildPageTabData::tabsOf($pages, $routeValues, (string) $number);
+        return $this->children->tabsOf(DocumentShowPageLayout::class, $routeValues, (string) $number);
     }
 }

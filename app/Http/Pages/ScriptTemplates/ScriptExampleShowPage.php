@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\ScriptTemplates;
 
+use App\Http\Attributes\Resolver;
 use App\Http\Layouts\ScriptTemplates\ScriptTemplatesPageLayout;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use App\Http\Requests\Scripts\ScriptExamplePageRequest;
 use Spatie\LaravelData\Attributes\FromContainer;

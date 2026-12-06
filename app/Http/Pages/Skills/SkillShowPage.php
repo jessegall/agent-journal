@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Skills;
 
+use App\Http\Attributes\Resolver;
 use App\Http\Layouts\Skills\SkillsPageLayout;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use App\Http\Pages\Skills\Resolvers\SkillPageTargetResolver;
 use App\Http\Requests\Skills\SkillsRequest;

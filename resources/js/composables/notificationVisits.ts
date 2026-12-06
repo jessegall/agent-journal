@@ -1,5 +1,5 @@
 import type { Page, VisitOptions } from "@inertiajs/core";
-import type { NotificationChangePage, NotificationPage } from "@/types/generated";
+import type { NotificationChangePage, NotificationPage } from "@/generated/types/all";
 import { read, readAll, readTarget } from "@/routes/communication/notifications";
 import { router } from "@inertiajs/vue3";
 import { LoaderFailed, load, shellNotificationChanges, shellNotifications } from "@shared/loaders";

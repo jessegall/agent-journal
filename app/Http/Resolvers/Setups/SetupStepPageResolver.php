@@ -9,12 +9,14 @@ use App\Http\Pages\Resolver;
 use App\Http\Requests\Setups\SetupRequest;
 use App\Setups\Models\SetupRun;
 use App\Setups\SetupCatalogue;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The page class of the step the viewer's setup run stands at.
  *
  * @extends Resolver<class-string<PageObject>>
  */
+#[Scoped]
 final class SetupStepPageResolver extends Resolver
 {
     public function __construct(
@@ -25,7 +27,7 @@ final class SetupStepPageResolver extends Resolver
     /**
      * @return class-string<PageObject>
      */
-    public function resolve(): string
+    protected function resolveValue(): string
     {
         $run = SetupRun::findOfOwner($this->request->runId());
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Web;
 
-use App\Http\Pages\Attributes\Resolver;
-use App\Http\Pages\Props\DeepMergeValue;
+use App\Http\Attributes\Resolver;
+use App\Http\Responses\DeepMergeValue;
 use Inertia\AlwaysProp;
 use Inertia\DeferProp;
 use Inertia\MergeProp;
@@ -56,6 +56,10 @@ final class ResolverPropsTest extends TestCase
     public function test_a_lazy_value_makes_its_resolver_only_when_it_is_sent(): void
     {
         $page = NotePage::from([]);
+        $this->assertInstanceOf(ClosureLazy::class, $page->closureTitle);
+        $this->assertInstanceOf(InertiaLazy::class, $page->inertiaTitle);
+        $this->assertInstanceOf(InertiaDeferred::class, $page->deferredTitle);
+
         $props = [
             $page->closureTitle->resolve(),
             $page->inertiaTitle->resolve(),
@@ -70,7 +74,8 @@ final class ResolverPropsTest extends TestCase
 
         foreach ($props as $sent => $value) {
             $this->assertSame($sent + 1, $this->resolverCount());
-            $this->assertSame('Groceries', $this->valueOf($value));
+            $this->assertIsCallable($value);
+            $this->assertSame('Groceries', $value());
         }
 
         $this->assertSame(10, $this->resolverCount());
@@ -90,10 +95,5 @@ final class ResolverPropsTest extends TestCase
     private function resolverCount(): int
     {
         return $this->app->make(ResolverCalls::class)->count;
-    }
-
-    private function valueOf(callable $value): mixed
-    {
-        return $value();
     }
 }

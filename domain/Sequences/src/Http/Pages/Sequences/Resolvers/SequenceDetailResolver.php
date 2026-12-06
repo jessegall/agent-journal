@@ -7,6 +7,7 @@ namespace Domain\Sequences\Http\Pages\Sequences\Resolvers;
 use App\Http\Pages\Resolver;
 use Domain\Sequences\Http\Requests\NewSequenceRequest;
 use Domain\Sequences\Http\View\SequenceDetail;
+use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -14,6 +15,7 @@ use Spatie\LaravelData\Optional;
  *
  * @extends Resolver<SequenceDetail|Optional>
  */
+#[Scoped]
 final class SequenceDetailResolver extends Resolver
 {
     public function __construct(
@@ -21,7 +23,7 @@ final class SequenceDetailResolver extends Resolver
         private readonly NewSequenceRequest $request,
     ) {}
 
-    public function resolve(): SequenceDetail|Optional
+    protected function resolveValue(): SequenceDetail|Optional
     {
         $sequence = $this->named->resolve();
 

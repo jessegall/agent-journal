@@ -13,12 +13,14 @@ use Domain\Tasks\Dtos\TaskBriefLocation;
 use Domain\Tasks\Exceptions\TaskLocationUnavailable;
 use Domain\Tasks\Http\Requests\Concerns\ReadsTaskFilters;
 use Domain\Tasks\Models\Task;
+use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The task a record page shows, named by its number in the route; a number no task has is not found. Its query may ask
  * for the task's Logs, with an older page, or a page of its Proofs.
  */
+#[Scoped]
 final class TaskRequest extends TargetFormRequest
 {
     /**

@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\View\Projects;
+
+use App\Http\Navigation\Enums\Icon;
+use App\Http\Pages\ListPage\Data\ListPageItemData;
+
+/**
+ * How a project shows in every list, menu and dropdown: its folder icon, its name and the folder it is linked to.
+ */
+final class ProjectListItemData extends ListPageItemData
+{
+    public const string NO_FOLDER = 'No folder';
+
+    public static function fromFolder(
+        string $id,
+        string $label,
+        string|null $folderPath,
+        string|null $href = null,
+    ): self {
+        if ($folderPath === null) {
+            return new self($id, $label, self::NO_FOLDER, $href, Icon::Project);
+        }
+
+        return new self($id, $label, $folderPath, $href, Icon::Connections);
+    }
+}

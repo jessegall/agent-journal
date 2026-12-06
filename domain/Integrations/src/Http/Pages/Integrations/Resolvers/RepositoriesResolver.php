@@ -11,6 +11,7 @@ use App\Projects\Data\RepositoryPageData;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Requests\IntegrationsRequest;
 use Domain\Integrations\Support\GithubRepositories;
+use Illuminate\Container\Attributes\Scoped;
 use Inertia\ScrollMetadata;
 
 /**
@@ -21,6 +22,7 @@ use Inertia\ScrollMetadata;
  *
  * @implements ScrollPages<RepositoryPageData>
  */
+#[Scoped]
 final class RepositoriesResolver extends Resolver implements ScrollPages
 {
     public function __construct(
@@ -30,7 +32,7 @@ final class RepositoriesResolver extends Resolver implements ScrollPages
         private readonly GithubRepositories $repositories,
     ) {}
 
-    public function resolve(): RepositoryPageData
+    protected function resolveValue(): RepositoryPageData
     {
         $page = $this->request->pageNumber();
         $words = $this->request->searchWords();

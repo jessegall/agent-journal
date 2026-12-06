@@ -14,7 +14,7 @@ export function listPageLayout(given: Partial<ListPageLayoutData> = {}): ListPag
         filters: [],
         pager: { page: 1, lastPage: 1, parameter: "page" },
         note: null,
-        empty: { icon: "docs", title: "No rows yet", text: "Rows show here." },
+        empty: { icon: "document", title: "No rows yet", text: "Rows show here." },
         forms: [],
         ...given,
     };

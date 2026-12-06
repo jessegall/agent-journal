@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Layouts\Skills;
 
 use App\Http\Layouts\ListPage\ListPageLayout;
+use App\Http\ListPage\ItemQuery;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
-use App\Http\Pages\ListPage\ItemQuery;
 use App\Http\Pages\Skills\SkillShowPage;
 use App\Http\View\Skills\SkillItem;
 use App\Http\View\Skills\SkillItems;
@@ -31,6 +31,9 @@ abstract class SkillsPageLayout extends ListPageLayout
     use MakesItemsOneByOne;
 
     public const string COMPONENT = 'skills/Index';
+
+    #[Hidden, FromContainer(SkillSearch::class)]
+    public SkillSearch $search;
 
     /**
      * The skills page, with what it reads the skills from.
@@ -78,9 +81,9 @@ abstract class SkillsPageLayout extends ListPageLayout
         return 'Search skills';
     }
 
-    protected function searchProvider(): string
+    protected function searchProvider(): SkillSearch
     {
-        return SkillSearch::class;
+        return $this->search;
     }
 
     protected function filterType(): string
@@ -88,7 +91,7 @@ abstract class SkillsPageLayout extends ListPageLayout
         return SkillStateFilter::class;
     }
 
-    private function itemOf(SkillItem $item): ListPageItemData
+    protected function itemOf(SkillItem $item): ListPageItemData
     {
         $address = route(SkillShowPage::ROUTE, ['skill' => $item->key], false);
         $href = $this->keepingListQuery($address);

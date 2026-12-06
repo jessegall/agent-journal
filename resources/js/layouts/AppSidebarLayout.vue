@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, usePage } from "@inertiajs/vue3";
 import { computed } from "vue";
-import GuidedChatDialog from "@components/creation/GuidedChatDialog.vue";
+import GuidedCreationDialog from "@components/creation/GuidedCreationDialog.vue";
 import CommandPalette from "@components/shell/CommandPalette.vue";
 import KeyboardHelp from "@components/shell/KeyboardHelp.vue";
 import AppSidebar from "@components/shell/AppSidebar.vue";
@@ -17,7 +17,7 @@ import { useDocumentTitle } from "@/framework/documentTitle";
 import { shellSections } from "@layouts/shellSections";
 import { usePresenceHeartbeat } from "@/composables/usePresenceHeartbeat";
 import { useShellOverlays, useShellShortcuts } from "@/composables/useShellOverlays";
-import type { ListPageLayoutData, ShellData, ViewerData } from "@/types/generated";
+import type { ListPageLayoutData, ShellData, ViewerData } from "@/generated/types/all";
 
 /**
  * The persistent shell every signed-in page sits in.
@@ -47,7 +47,7 @@ const documentTitle = useDocumentTitle(() => tabTitle.value);
         <InstallationUpdateBar />
         <ReconnectingBand />
         <div class="flex min-h-0 flex-1">
-            <AppSidebar />
+            <AppSidebar :shell="page.props.shell" />
             <div class="relative flex min-w-0 flex-1 flex-col">
                 <template v-if="page.props.shell">
                     <FocusModeBar><AppTopbar :title="title" :shell="page.props.shell" /></FocusModeBar>
@@ -58,7 +58,7 @@ const documentTitle = useDocumentTitle(() => tabTitle.value);
             </div>
         </div>
         <ToastRegion />
-        <GuidedChatDialog />
+        <GuidedCreationDialog />
         <CommandPalette :can-open-problems="canOpenProblems" @show-problems="isProblemsOpen = true" />
         <KeyboardHelp :can-open-problems="canOpenProblems" />
         <ContextMenu />

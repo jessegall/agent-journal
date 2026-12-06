@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Requests\Profiles;
 
 use App\Http\Requests\Web\TargetFormRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The request of one account's page: the account its address names, read beside the list or signed in again.
  */
+#[Scoped]
 final class AccountPageRequest extends TargetFormRequest
 {
     /**

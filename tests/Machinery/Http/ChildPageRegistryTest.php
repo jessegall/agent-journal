@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Http;
 
+use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
-use App\Http\Pages\ChildPages\ChildPageRegistry;
 use Illuminate\Container\Container;
 use Illuminate\Http\Request;
 use Tests\Fixtures\ChildPages\RequestPathActions;

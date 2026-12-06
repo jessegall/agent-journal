@@ -9,12 +9,14 @@ use App\Http\Requests\Links\LinkRecordsRequest;
 use App\Records\Contracts\RecordRepository;
 use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The record a link starts from, from the name the request gives it, such as doc 12.
  *
  * @extends Resolver<RecordIdentity>
  */
+#[Scoped]
 final class LinkSourceResolver extends Resolver
 {
     public function __construct(
@@ -22,7 +24,7 @@ final class LinkSourceResolver extends Resolver
         private readonly RecordRepository $records,
     ) {}
 
-    public function resolve(): RecordIdentity
+    protected function resolveValue(): RecordIdentity
     {
         return $this->records->identify(RecordReference::parse($this->request->sourceReference()));
     }

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Http\Pages\Rules;
 
+use App\Http\Attributes\Resolver;
 use App\Http\Navigation\Enums\Icon;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use Domain\Rules\Data\RuleView;

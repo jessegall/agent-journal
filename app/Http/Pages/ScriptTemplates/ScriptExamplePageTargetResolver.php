@@ -7,6 +7,7 @@ namespace App\Http\Pages\ScriptTemplates;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Scripts\ScriptExamplePageRequest;
 use App\Scripts\ScriptExampleLibrary;
+use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -14,6 +15,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  *
  * @extends Resolver<ScriptTemplatePageTargetData>
  */
+#[Scoped]
 final class ScriptExamplePageTargetResolver extends Resolver
 {
     public function __construct(
@@ -21,7 +23,7 @@ final class ScriptExamplePageTargetResolver extends Resolver
         private readonly ScriptExampleLibrary $examples,
     ) {}
 
-    public function resolve(): ScriptTemplatePageTargetData
+    protected function resolveValue(): ScriptTemplatePageTargetData
     {
         $example = $this->examples->findByKey($this->request->targetId()) ?? throw new NotFoundHttpException();
 

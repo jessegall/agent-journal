@@ -7,12 +7,14 @@ namespace Domain\Documents\Http\Requests;
 use App\Http\Requests\Concerns\ReadsOptionalInput;
 use App\Http\Requests\Web\Concerns\ReadsCommentsPage;
 use App\Support\Reads\Dtos\PageSize;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * What a document or report page asks of the record's comments and text: the comment its list goes on after, a
  * comment's place, a version's sections and lines.
  */
+#[Scoped]
 final class RecordPageRequest extends FormRequest
 {
     use ReadsCommentsPage;

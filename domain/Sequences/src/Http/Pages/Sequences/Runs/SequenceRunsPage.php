@@ -8,9 +8,9 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorLabels;
 use App\Actors\Contracts\ActorVisibility;
 use App\Actors\Exceptions\InvalidActorText;
+use App\Http\Attributes\Resolver;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageLinkData;
@@ -185,7 +185,7 @@ final class SequenceRunsPage extends ListPageLayout
         return $follower->text();
     }
 
-    private function itemOf(SequenceRun $run): ListPageItemData
+    protected function itemOf(SequenceRun $run): ListPageItemData
     {
         $href = route('sequences.run', [
             'run' => $run->number,

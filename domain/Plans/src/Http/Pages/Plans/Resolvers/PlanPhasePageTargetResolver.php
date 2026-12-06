@@ -12,6 +12,7 @@ use Domain\Plans\Http\Requests\PhaseRequest;
 use Domain\Plans\Http\Support\PlanOutline;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseCheck;
+use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -19,6 +20,7 @@ use Spatie\LaravelData\Optional;
  *
  * @extends Resolver<PlanPhasePageTargetData>
  */
+#[Scoped]
 final class PlanPhasePageTargetResolver extends Resolver
 {
     public function __construct(
@@ -27,29 +29,26 @@ final class PlanPhasePageTargetResolver extends Resolver
         private readonly VerificationTiming $timing,
     ) {}
 
-    public function resolve(): PlanPhasePageTargetData
+    protected function resolveValue(): PlanPhasePageTargetData
     {
         $phase = $this->request->phase();
         $outlinePage = $this->request->outlinePageRequest();
         $progress = $phase->progress;
+        $currentNumber = Phase::resolveCurrentNumbersOf([$phase->plan_id])[$phase->plan_id] ?? null;
 
-        return PlanPhasePageTargetData::build()
-            ->planNumber((string) $phase->plan->number)
-            ->planTitle($phase->plan->title)
-            ->number((string) $phase->number)
-            ->title($phase->title)
-            ->finishedTasks($progress->finished)
-            ->cancelledTasks($progress->cancelled)
-            ->totalTasks($progress->total)
-            ->isCurrent(
-                (Phase::resolveCurrentNumbersOf(
-                    [$phase->plan_id],
-                )[$phase->plan_id] ?? null) === $phase->number,
-            )
-            ->canRunChecks($this->timing->forCaller()->isAllowed())
-            ->tasks($this->outline->tasksOf($phase, $outlinePage->tasksAfter, $outlinePage->revision))
-            ->checkReceipt(self::checkReceiptOf($phase))
-            ->finish();
+        return PlanPhasePageTargetData::from([
+            'planNumber' => (string) $phase->plan->number,
+            'planTitle' => $phase->plan->title,
+            'number' => (string) $phase->number,
+            'title' => $phase->title,
+            'finishedTasks' => $progress->finished,
+            'cancelledTasks' => $progress->cancelled,
+            'totalTasks' => $progress->total,
+            'isCurrent' => $currentNumber === $phase->number,
+            'canRunChecks' => $this->timing->forCaller()->isAllowed(),
+            'tasks' => $this->outline->tasksOf($phase, $outlinePage->tasksAfter, $outlinePage->revision),
+            'checkReceipt' => self::checkReceiptOf($phase),
+        ]);
     }
 
     /**

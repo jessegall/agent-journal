@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Settings;
 
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * One group's settings sent from the settings page: the owner, the group, the revision they were read at, and each
  * setting's new value by its key.
  */
+#[Scoped]
 final class SaveSettingsRequest extends FormRequest
 {
     private const array RESERVED = [

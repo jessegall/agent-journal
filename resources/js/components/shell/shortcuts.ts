@@ -28,10 +28,10 @@ export const shortcutGroups: { title: string; shortcuts: Shortcut[] }[] = [
         ],
     },
     {
-        title: "Chats",
+        title: "Messaging",
         shortcuts: [
-            { keys: ["Alt", "N"], does: "New chat" },
-            { keys: ["Alt", "F"], does: "Find a chat or an agent" },
+            { keys: ["Alt", "N"], does: "Start messaging" },
+            { keys: ["Alt", "F"], does: "Find an inbox or an agent" },
         ],
     },
     {

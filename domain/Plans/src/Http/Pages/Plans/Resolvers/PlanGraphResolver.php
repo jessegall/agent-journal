@@ -11,12 +11,14 @@ use Domain\Plans\Models\Plan;
 use Domain\Plans\Support\Plan\PlanGraphEditor;
 use Domain\Tasks\Contracts\TaskGraphQuery;
 use Domain\Tasks\Data\TaskGraph;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The plan's Graph tab: its tasks as a graph, with the node the address chooses and what may be changed in it.
  *
  * @extends Resolver<TaskGraph>
  */
+#[Scoped]
 final class PlanGraphResolver extends Resolver
 {
     public function __construct(
@@ -25,7 +27,7 @@ final class PlanGraphResolver extends Resolver
         private readonly PlanGraphEditor $editing,
     ) {}
 
-    public function resolve(): TaskGraph
+    protected function resolveValue(): TaskGraph
     {
         $plan = Plan::query()->findOrFail($this->request->targetId());
         $number = (string) $plan->number;

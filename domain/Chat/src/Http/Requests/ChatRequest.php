@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Requests;
 
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use PhpOption\None;
 use PhpOption\Option;
@@ -12,6 +13,7 @@ use PhpOption\Some;
 /**
  * A chat page's request: the chat its address names by its inbox.
  */
+#[Scoped]
 final class ChatRequest extends FormRequest
 {
     /**

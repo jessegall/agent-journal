@@ -7,6 +7,7 @@ namespace Domain\Plans\Http\Requests;
 use App\Http\Requests\Concerns\ReadsIdempotencyKey;
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use Domain\Plans\Models\Plan;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -14,6 +15,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * A review action on the plan page: the plan by its route number, the edition the decider read, the reason of a
  * request for changes, and the request key the Idempotency-Key header carries.
  */
+#[Scoped]
 final class PlanReviewRequest extends FormRequest
 {
     use ReadsIdempotencyKey;

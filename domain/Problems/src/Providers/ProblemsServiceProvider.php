@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Providers;
 
-use App\Http\Pages\AppContext\ShellPropsRegistry;
+use App\Http\Sharing\ShellPropsRegistry;
 use App\Inboxes\Contracts\ProblemHandoff;
 use App\Records\Contracts\RecordProviderRegistration;
 use Carbon\CarbonImmutable;

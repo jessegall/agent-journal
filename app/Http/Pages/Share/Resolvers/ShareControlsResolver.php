@@ -9,12 +9,14 @@ use App\Http\Pages\Resolver;
 use App\Http\Pages\Resolvers\ShareResolver;
 use App\Sharing\Data\ShareControlsSectionData;
 use App\Sharing\Support\ShareLinkReader;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * What the viewer may do with the share: reveal its link, retry it while it may, revoke it while it runs.
  *
  * @extends Resolver<ShareControlsSectionData>
  */
+#[Scoped]
 final class ShareControlsResolver extends Resolver
 {
     public function __construct(
@@ -23,7 +25,7 @@ final class ShareControlsResolver extends Resolver
         private readonly CurrentActor $actors,
     ) {}
 
-    public function resolve(): ShareControlsSectionData
+    protected function resolveValue(): ShareControlsSectionData
     {
         $share = $this->share->resolve();
 

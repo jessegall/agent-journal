@@ -1,4 +1,4 @@
-import type { ShellData } from "@/types/generated";
+import type { ShellData } from "@/generated/types/all";
 
 export const shell: ShellData = {
     breadcrumbLabel: "Breadcrumb",
@@ -18,10 +18,14 @@ export const shell: ShellData = {
     filteredPlaceholder: "Search {type}",
     searchHint: "Type at least two characters to search.",
     commandsLabel: "Open commands",
-    keyboardHelpLabel: "Keyboard help",
-    showPageNames: "Show the page names",
-    hidePageNames: "Hide the page names",
-    schemeLabel: "Color scheme",
+    keyboardHelpLabel: "Keyboard shortcuts",
+    expandSidebar: "Expand sidebar",
+    collapseSidebar: "Collapse sidebar",
+    accountLabel: "Account",
+    pagesLabel: "Pages",
+    ownerLabel: "Owner",
+    memberLabel: "Inbox member",
+    schemeLabel: "Appearance",
     schemes: { system: "System", light: "Light", dark: "Dark" },
     fullScreenLabel: "Full screen",
     focusModeLabel: "Focus mode",

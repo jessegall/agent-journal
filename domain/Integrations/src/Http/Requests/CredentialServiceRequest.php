@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Requests;
 
 use App\Actors\ActorReference;
+use Domain\Integrations\Data\HeldCredentialData;
 use Domain\Integrations\Enums\CredentialServiceOperation;
 use Domain\Integrations\Enums\GitBodyEncoding;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -14,6 +16,7 @@ use Illuminate\Validation\Rule;
  * One request to the credential service: the operation its path names, and the held credential, token, page or
  * repository that operation reads.
  */
+#[Scoped]
 final class CredentialServiceRequest extends FormRequest
 {
     /**
@@ -64,20 +67,12 @@ final class CredentialServiceRequest extends FormRequest
         return CredentialServiceOperation::from((string) $this->route('operation'));
     }
 
-    /**
-     * The reference of the held credential the operation reads.
-     */
-    public function heldReference(): string
+    public function heldCredential(): HeldCredentialData
     {
-        return $this->string('reference')->toString();
-    }
-
-    /**
-     * The owner the held credential was sealed for, as text.
-     */
-    public function heldOwner(): string
-    {
-        return $this->string('owner')->toString();
+        return HeldCredentialData::from([
+            'reference' => $this->string('reference')->toString(),
+            'owner' => $this->string('owner')->toString(),
+        ]);
     }
 
     public function token(): string

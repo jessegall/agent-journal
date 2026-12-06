@@ -7,8 +7,10 @@ namespace App\Http\Requests\Settings;
 use App\Http\Requests\Concerns\ReadsOptionalInput;
 use App\Http\Requests\Services\Enums\ServiceGroup;
 use App\Http\Requests\Web\Concerns\ReadsRouteValue;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
+#[Scoped]
 final class SettingsRequest extends FormRequest
 {
     use ReadsOptionalInput;

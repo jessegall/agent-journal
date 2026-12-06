@@ -6,8 +6,8 @@ namespace Domain\Chat\Http\Pages\Chat;
 
 use App\Agents\Data\AgentToolCallDetailData;
 use App\Agents\Data\AgentToolCallsData;
+use App\Http\Attributes\Resolver;
 use App\Http\Enums\PageData;
-use App\Http\Pages\Attributes\Resolver;
 use Domain\Chat\Http\Layouts\Chat\ChatChildPageLayout;
 use Domain\Chat\Http\Pages\Chat\Resolvers\AgentToolCallsResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ToolCallResolver;

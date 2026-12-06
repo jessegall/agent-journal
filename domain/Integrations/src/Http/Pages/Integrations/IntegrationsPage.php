@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Pages\Integrations;
 
+use App\Http\Attributes\Resolver;
 use App\Http\Layouts\ListPage\ListPageLayout;
+use App\Http\ListPage\ItemQuery;
 use App\Http\LiveEvents;
 use App\Http\Navigation\Enums\Icon;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
-use App\Http\Pages\ListPage\ItemQuery;
 use App\Projects\Data\RepositoryPageData;
 use Domain\Integrations\Data\GithubConnectionData;
 use Domain\Integrations\Enums\IntegrationProvider;

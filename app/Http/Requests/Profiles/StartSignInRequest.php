@@ -9,6 +9,7 @@ use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\Contracts\SignInProtocol;
 use App\Drivers\DriverService;
 use Closure;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
@@ -20,6 +21,7 @@ use Illuminate\Validation\Validator;
  * Idempotency-Key header names the click, so a repeat answers the same attempt. A driver the journal does not know is
  * refused before any attempt.
  */
+#[Scoped]
 final class StartSignInRequest extends FormRequest
 {
     /**

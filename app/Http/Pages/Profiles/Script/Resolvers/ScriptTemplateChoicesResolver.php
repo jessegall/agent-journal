@@ -10,10 +10,12 @@ use App\Scripts\Data\ScriptTemplateChoice;
 use App\Scripts\Data\ScriptTemplateChoices;
 use App\Scripts\Models\ScriptTemplate;
 use App\Scripts\ScriptExampleLibrary;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * @extends Resolver<ScriptTemplateChoices>
  */
+#[Scoped]
 final class ScriptTemplateChoicesResolver extends Resolver
 {
     private const int PAGE_SIZE = 30;
@@ -23,7 +25,7 @@ final class ScriptTemplateChoicesResolver extends Resolver
         private readonly ProfileScriptRequest $request,
     ) {}
 
-    public function resolve(): ScriptTemplateChoices
+    protected function resolveValue(): ScriptTemplateChoices
     {
         $search = $this->request->templateSearch();
         $query = ScriptTemplate::query()->matchingName($search)->byName();

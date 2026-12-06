@@ -6,8 +6,10 @@ namespace App\Http\Requests\Communication;
 
 use App\Http\Requests\Concerns\ReadsOptionalInput;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
+#[Scoped]
 final class SendMessageRequest extends FormRequest
 {
     use ReadsOptionalInput;

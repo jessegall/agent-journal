@@ -6,15 +6,17 @@ namespace App\Http\Pages\Gateways\Resolvers;
 
 use App\Http\Pages\Resolver;
 use App\Sharing\Models\ShareInstallation;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Whether sharing runs now.
  *
  * @extends Resolver<bool>
  */
+#[Scoped]
 final class SharingRunningResolver extends Resolver
 {
-    public function resolve(): bool
+    protected function resolveValue(): bool
     {
         return ShareInstallation::hasLiveRun();
     }

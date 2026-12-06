@@ -12,12 +12,14 @@ use Domain\Comments\Data\RecordCommentsSectionData;
 use Domain\Documents\Http\Pages\Documents\Data\ReportTextTabData;
 use Domain\Documents\Http\Requests\ReportPageRequest;
 use Domain\Documents\Http\Resolvers\ReportReadsResolver;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * A report's Text tab: whether it is shared publicly, and the details its comments are drawn with.
  *
  * @extends Resolver<ReportTextTabData>
  */
+#[Scoped]
 final class ReportTextTabResolver extends Resolver
 {
     /**
@@ -32,7 +34,7 @@ final class ReportTextTabResolver extends Resolver
         private readonly ReportReadsResolver $reads,
     ) {}
 
-    public function resolve(): ReportTextTabData
+    protected function resolveValue(): ReportTextTabData
     {
         $number = $this->request->targetNumber();
         $reference = RecordReference::of('report', $number);

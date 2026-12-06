@@ -20,14 +20,18 @@ use Illuminate\Database\Eloquent\Builder;
  */
 final readonly class AgentChatsList implements AgentRecordList
 {
+    public const string KEY = 'chats';
+
+    public const string LABEL = 'Chats';
+
     public function key(): string
     {
-        return 'chats';
+        return self::KEY;
     }
 
     public function label(): string
     {
-        return 'Chats';
+        return self::LABEL;
     }
 
     public function emptyNotice(): string

@@ -9,12 +9,14 @@ use App\Http\Pages\Resolver;
 use App\Http\Requests\Sharing\ShareRequest;
 use App\Sharing\Exceptions\ShareLinkRefused;
 use App\Sharing\Support\ShareLinkReader;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The address of the requested share, for the current actor to see; refused when the actor holds no such share.
  *
  * @extends Resolver<string>
  */
+#[Scoped]
 final class ShareLinkResolver extends Resolver
 {
     public function __construct(
@@ -23,7 +25,7 @@ final class ShareLinkResolver extends Resolver
         private readonly ShareLinkReader $links,
     ) {}
 
-    public function resolve(): string
+    protected function resolveValue(): string
     {
         $link = $this->links->linkFor($this->actors->actor(), $this->request->shareId());
 

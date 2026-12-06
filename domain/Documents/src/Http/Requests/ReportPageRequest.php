@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Requests;
 
 use App\Http\Requests\Web\TargetFormRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * A page about one report: its address names the report's number.
  */
+#[Scoped]
 final class ReportPageRequest extends TargetFormRequest
 {
     /**

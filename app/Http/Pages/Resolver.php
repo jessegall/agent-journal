@@ -12,10 +12,23 @@ namespace App\Http\Pages;
  */
 abstract class Resolver
 {
+    private bool $hasValue = false;
+
+    /** @var T */
+    private mixed $value;
+
     /**
      * @return T
      */
-    abstract public function resolve(): mixed;
+    final public function resolve(): mixed
+    {
+        if (! $this->hasValue) {
+            $this->value = $this->resolveValue();
+            $this->hasValue = true;
+        }
+
+        return $this->value;
+    }
 
     /**
      * @return T
@@ -24,4 +37,9 @@ abstract class Resolver
     {
         return $this->resolve();
     }
+
+    /**
+     * @return T
+     */
+    abstract protected function resolveValue(): mixed;
 }

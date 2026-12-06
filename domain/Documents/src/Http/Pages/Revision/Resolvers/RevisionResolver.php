@@ -8,17 +8,19 @@ use App\Http\Pages\Resolver;
 use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Data\RevisionView;
 use Domain\Documents\Http\Requests\RevisionPageRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The saved revision of the document the revision page names.
  *
  * @extends Resolver<RevisionView>
  */
+#[Scoped]
 final class RevisionResolver extends Resolver
 {
     public function __construct(private readonly DocumentRepository $documents, private readonly RevisionPageRequest $request) {}
 
-    public function resolve(): RevisionView
+    protected function resolveValue(): RevisionView
     {
         return $this->documents->revision($this->request->documentNumber(), $this->request->revisionNumber());
     }

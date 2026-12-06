@@ -14,13 +14,7 @@ export function useProjectChoices(
         mainProjectId.value = main ?? projects[0]?.projectId ?? null;
     }
 
-    function toggle(projectId: string, isOn: boolean): void {
-        if (isOn) {
-            chosen.value = [...chosen.value, { projectId, mode: "direct" }];
-            mainProjectId.value ??= projectId;
-            return;
-        }
-
+    function remove(projectId: string): void {
         chosen.value = chosen.value.filter((project) => project.projectId !== projectId);
 
         if (mainProjectId.value === projectId) {
@@ -28,8 +22,19 @@ export function useProjectChoices(
         }
     }
 
-    function setMode(projectId: string, mode: WorkspaceMode): void {
-        chosen.value = chosen.value.map((project) => (project.projectId === projectId ? { projectId, mode } : project));
+    function setMode(projectId: string, mode: WorkspaceMode | "off"): void {
+        if (mode === "off") {
+            remove(projectId);
+            return;
+        }
+
+        if (chosen.value.some((project) => project.projectId === projectId)) {
+            chosen.value = chosen.value.map((project) => project.projectId === projectId ? { projectId, mode } : project);
+            return;
+        }
+
+        chosen.value = [...chosen.value, { projectId, mode }];
+        mainProjectId.value ??= projectId;
     }
 
     function makeMain(projectId: string): void {
@@ -44,5 +49,5 @@ export function useProjectChoices(
 
     const body = computed(() => ({ projects: chosen.value, mainProjectId: mainProjectId.value }));
 
-    return { chosen, toggle, setMode, makeMain, choose, reset, body };
+    return { chosen, setMode, makeMain, choose, reset, body };
 }

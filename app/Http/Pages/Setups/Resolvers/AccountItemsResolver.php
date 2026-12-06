@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups\Resolvers;
 
 use App\Accounts\AccountList;
-use App\Http\Pages\Accounts\AccountListItem;
+use App\Accounts\Data\AccountSummaryData;
+use App\Accounts\Enums\AccountStatus;
+use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
+use App\Http\Pages\ListPage\Enums\ItemMark;
 use App\Http\Pages\Resolver;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The accounts the add-account wizard shows, as plain list items, for the setup's account step, which links to none
@@ -15,6 +19,7 @@ use App\Http\Pages\Resolver;
  *
  * @extends Resolver<list<ListPageItemData>>
  */
+#[Scoped]
 final class AccountItemsResolver extends Resolver
 {
     public function __construct(private readonly AccountList $accounts) {}
@@ -22,8 +27,44 @@ final class AccountItemsResolver extends Resolver
     /**
      * @return list<ListPageItemData>
      */
-    public function resolve(): array
+    protected function resolveValue(): array
     {
-        return array_map(AccountListItem::of(...), $this->accounts->addForm()->records);
+        return array_map(self::itemOf(...), $this->accounts->addForm()->records);
+    }
+
+    private static function itemOf(AccountSummaryData $account): ListPageItemData
+    {
+        $mark = self::markOf($account->status);
+        $markLabel = self::markLabelOf($account->status);
+        $line = $account->identity === null ? $markLabel : "{$markLabel} · {$account->identity}";
+
+        return new ListPageItemData(
+            $account->id,
+            $account->label,
+            $line,
+            null,
+            Icon::Accounts,
+            $mark,
+            $markLabel,
+        );
+    }
+
+    private static function markOf(AccountStatus $status): ItemMark
+    {
+        return match ($status) {
+            AccountStatus::Authenticated => ItemMark::Done,
+            AccountStatus::Removing => ItemMark::Busy,
+            AccountStatus::Unauthenticated, AccountStatus::Removed => ItemMark::Failed,
+        };
+    }
+
+    private static function markLabelOf(AccountStatus $status): string
+    {
+        return match ($status) {
+            AccountStatus::Authenticated => 'Signed in',
+            AccountStatus::Removing => 'Removing',
+            AccountStatus::Unauthenticated => 'Needs sign-in',
+            AccountStatus::Removed => 'Removed',
+        };
     }
 }

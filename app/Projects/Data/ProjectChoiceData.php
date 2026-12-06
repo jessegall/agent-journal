@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Data;
 
 use App\Http\Pages\ListPage\Data\ListPageItemData;
-use App\Http\Pages\Projects\ProjectListItem;
+use App\Http\View\Projects\ProjectListItemData;
 use App\Projects\Models\ProjectFolder;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
@@ -28,7 +28,7 @@ final class ProjectChoiceData extends Data
      */
     public static function forProject(ProjectData $project, ProjectFolder|null $folder, string|null $folderPath): self
     {
-        $item = ProjectListItem::of($project->id, $project->label, $folderPath);
+        $item = ProjectListItemData::fromFolder($project->id, $project->label, $folderPath);
         $isReady = $folder !== null;
         $allowsWorktrees = $isReady && $folder->allows_worktrees;
 

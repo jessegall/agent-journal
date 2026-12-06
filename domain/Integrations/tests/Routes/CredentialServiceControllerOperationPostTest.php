@@ -45,6 +45,17 @@ final class CredentialServiceControllerOperationPostTest extends RouteEntryTestC
         Http::assertSent(fn (Request $sent) => $sent->hasHeader('Authorization', 'Bearer '.IntegrationFixtures::TOKEN));
     }
 
+    public function test_repository_pagination_is_validated_before_the_service_is_called(): void
+    {
+        $held = $this->heldCredential();
+        Http::fake();
+
+        $response = $this->postJson($this->address('repositories'), [...$held->toArray(), 'page' => 0]);
+
+        $response->assertUnprocessable()->assertJsonValidationErrors(['page', 'perPage']);
+        Http::assertNothingSent();
+    }
+
     public function test_a_reference_nothing_seals_is_refused_with_its_code_and_github_is_never_called(): void
     {
         $held = new HeldCredentialData('k2-'.str_repeat('a', 26), $this->heldCredential()->owner);

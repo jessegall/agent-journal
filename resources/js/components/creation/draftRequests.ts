@@ -1,4 +1,4 @@
-import type { DraftedRecordData, DraftQuestionsData } from "@/types/generated";
+import type { DraftedRecordData, DraftQuestionsData } from "@/generated/types/all";
 import { webDraftQuestions, webDraftRecord } from "@/generated/loaders";
 import { load } from "@/framework/loaders";
 import type { Loader } from "@/framework/loaders";

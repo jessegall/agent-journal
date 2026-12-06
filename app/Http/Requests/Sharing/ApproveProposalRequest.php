@@ -9,12 +9,14 @@ use App\Http\Requests\Sharing\Concerns\ReadsConfirmedPreview;
 use App\Http\Requests\Sharing\Concerns\ReadsShareId;
 use App\Sharing\Commands\ApproveShareRequest\ApproveShareRequestCommand;
 use App\Sharing\Support\Share\ShareDuration;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The owner approves the proposal the route names from a saved preview of its record, under the Idempotency-Key
  * header.
  */
+#[Scoped]
 final class ApproveProposalRequest extends FormRequest
 {
     use ReadsConfirmedPreview;

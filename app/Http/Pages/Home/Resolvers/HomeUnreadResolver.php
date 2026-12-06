@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Home\Resolvers;
 
+use App\Http\Home\HomeSources;
 use App\Http\Pages\Home\Contracts\HomeUnreadSource;
 use App\Http\Pages\Home\Data\HomeUnreadData;
-use App\Http\Pages\Home\HomeSources;
 use App\Http\Pages\Resolver;
+use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -15,11 +16,12 @@ use Spatie\LaravelData\Optional;
  *
  * @extends Resolver<HomeUnreadData|Optional>
  */
+#[Scoped]
 final class HomeUnreadResolver extends Resolver
 {
     public function __construct(private readonly HomeSources $sources) {}
 
-    public function resolve(): HomeUnreadData|Optional
+    protected function resolveValue(): HomeUnreadData|Optional
     {
         foreach ($this->sources->all() as $source) {
             if ($source instanceof HomeUnreadSource) {

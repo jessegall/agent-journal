@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\ShellRequest;
 
-use App\Http\Pages\Attributes\Resolver;
+use App\Http\Attributes\Resolver;
 use App\Http\Pages\Data\RequestWindowData;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\ShellRequest\Resolvers\ShellRequestDetailResolver;

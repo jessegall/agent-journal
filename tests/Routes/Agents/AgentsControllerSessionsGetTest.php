@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Routes\Agents;
 
 use App\Agents\Models\AgentSession;
+use App\Http\ChildPages\ChildPageVisit;
 use App\Http\Layouts\Agents\AgentsPageLayout;
-use App\Http\Pages\ChildPages\ChildPageVisit;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;

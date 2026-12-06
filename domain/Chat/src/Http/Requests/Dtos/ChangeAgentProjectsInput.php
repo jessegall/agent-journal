@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Requests\Dtos;
 
-use App\Agents\Dtos\AgentProjectChoice;
-use App\Agents\Dtos\AgentProjectSet;
+use App\Agents\Data\AgentProjectChoiceData;
+use App\Agents\Data\AgentProjectSetData;
 use App\Data\Attributes\Rules\ChosenFrom;
 use App\Data\Attributes\Rules\DistinctList;
 use App\Data\Casts\LowercaseCast;
@@ -21,12 +21,12 @@ use Spatie\LaravelData\Dto;
 final class ChangeAgentProjectsInput extends Dto
 {
     /**
-     * @param  list<AgentProjectChoice>  $projects
+     * @param  list<AgentProjectChoiceData>  $projects
      */
     public function __construct(
         #[Min(0)]
         public readonly int $readAtRevision,
-        #[DataCollectionOf(AgentProjectChoice::class), Max(20), DistinctList('projectId')]
+        #[DataCollectionOf(AgentProjectChoiceData::class), Max(20), DistinctList('projectId')]
         public readonly array $projects = [],
         #[Ulid, WithCast(LowercaseCast::class), RequiredWith('projects'), ChosenFrom('projects', 'projectId')]
         public readonly string|null $mainProjectId = null,
@@ -34,7 +34,7 @@ final class ChangeAgentProjectsInput extends Dto
 
     public function command(string $agentId): ChangeAgentProjectsCommand
     {
-        $set = new AgentProjectSet($this->projects, $this->mainProjectId);
+        $set = new AgentProjectSetData($this->projects, $this->mainProjectId);
 
         return new ChangeAgentProjectsCommand($agentId, $this->readAtRevision, $set);
     }

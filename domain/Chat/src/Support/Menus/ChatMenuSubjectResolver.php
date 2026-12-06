@@ -9,6 +9,7 @@ use App\Http\Pages\Resolver;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Support\ChatCatalogue;
+use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -17,6 +18,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  *
  * @extends Resolver<ChatMenuSubject>
  */
+#[Scoped]
 final class ChatMenuSubjectResolver extends Resolver
 {
     public function __construct(
@@ -28,7 +30,7 @@ final class ChatMenuSubjectResolver extends Resolver
      * @throws ChatUnavailable
      * @throws NotFoundHttpException
      */
-    public function resolve(): ChatMenuSubject
+    protected function resolveValue(): ChatMenuSubject
     {
         $record = ChatMessage::findForMessage($this->target->id);
 

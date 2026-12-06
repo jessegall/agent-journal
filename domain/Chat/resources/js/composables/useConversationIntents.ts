@@ -1,7 +1,7 @@
 import type { FormDataConvertible } from "@inertiajs/core";
 import { reactive, ref } from "vue";
 import type { ChatEntryData } from "@generated/types/chat";
-import { onChatAccessEnded } from "@shared/chatAccess";
+import { onInboxAccessEnded } from "@shared/inboxAccess";
 import { keyedPost } from "@shared/keyedPost";
 import { onPurge } from "@shared/protectedView";
 import { newRequestId } from "@shared/requestId";
@@ -334,7 +334,7 @@ function createOwner(draftKey: string) {
 export type ConversationIntents = ReturnType<typeof createOwner>;
 
 // A chat this tab lost takes its sends, its drafts and its recoveries with it.
-onChatAccessEnded((inboxId) => {
+onInboxAccessEnded((inboxId) => {
     for (const [key, owner] of [...owners]) {
         if (!key.endsWith(`/${inboxId}`)) {
             continue;

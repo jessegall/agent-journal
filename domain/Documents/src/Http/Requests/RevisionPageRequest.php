@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Requests;
 
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The document and revision a revision page shows.
  */
+#[Scoped]
 final class RevisionPageRequest extends FormRequest
 {
     use ReadsRouteNumber;

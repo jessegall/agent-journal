@@ -7,17 +7,19 @@ namespace App\Http\Resolvers\Setups;
 use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
 use App\Http\Pages\Resolver;
 use App\Setups\Models\SetupRun;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the owner's setup run a row's menu was asked for.
  *
  * @extends Resolver<SetupMenuSubject>
  */
+#[Scoped]
 final class SetupMenuSubjectResolver extends Resolver
 {
     public function __construct(private readonly RecordMenuTargetData $target) {}
 
-    public function resolve(): SetupMenuSubject
+    protected function resolveValue(): SetupMenuSubject
     {
         $run = SetupRun::findOfOwner($this->target->id);
 

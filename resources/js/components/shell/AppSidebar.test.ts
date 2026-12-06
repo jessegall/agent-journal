@@ -2,11 +2,13 @@
 import { mount } from "@vue/test-utils";
 import { defineComponent, h, reactive } from "vue";
 import { describe, expect, it, vi } from "vitest";
-import type { NavigationItemData } from "@/types/generated";
+import { shell } from "./shellTesting";
+import type { NavigationItemData } from "@/generated/types/all";
 
 const page = reactive({
     url: "/plans?state=open",
     props: {
+        viewer: { type: "owner", name: "Sam Rivers", canShare: true },
         installation: { name: "Journal", version: "6", host: "journal.example.com", isHosted: true, isDevelopment: false },
         navigation: { items: [], groups: [], current: [] } as {
             items: NavigationItemData[];
@@ -19,6 +21,11 @@ const page = reactive({
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => page,
+    Form: defineComponent({
+        setup(_props, { attrs, slots }) {
+            return () => h("form", attrs, slots.default?.());
+        },
+    }),
     Link: defineComponent({
         props: { href: { type: String, required: true } },
         setup(props, { slots, attrs }) {
@@ -127,7 +134,7 @@ describe("the sidebar", () => {
         expect(view.find('a[href="/rules"]').exists()).toBe(false);
     });
 
-    it("is 216 px wide with the version at its foot, marks the current page with a bar as well as its colour, and folds to a 56 px rail", async () => {
+    it("is 216 px wide with the version at its foot, marks the current page with a bar as well as its colour, and folds to a 48 px rail", async () => {
         page.props.navigation = {
             items: [
                 item({ key: "plans.list", label: "Plans", url: "/plans" }),
@@ -137,7 +144,7 @@ describe("the sidebar", () => {
             current: ["plans.list"],
         };
 
-        const view = mount(AppSidebar);
+        const view = mount(AppSidebar, { props: { shell }, global: { stubs: { Teleport: true } } });
 
         expect(view.get("aside").classes()).toContain("w-54");
         expect(view.get("[data-installed-version]").text()).toBe("6");
@@ -146,15 +153,26 @@ describe("the sidebar", () => {
         expect(view.get('a[href="/rules"]').find("[data-current-marker]").exists()).toBe(false);
 
         const expandedRow = view.get('a[href="/rules"]').classes();
-        const { useSidebar } = await import("@/composables/useSidebar");
-        const { isMini } = useSidebar();
-        isMini.value = true;
-        await view.vm.$nextTick();
+        await view.get('button[aria-label="Collapse sidebar"]').trigger("click");
 
         expect(view.get("aside").classes()).toContain("w-12");
         expect(view.find("[data-installed-version]").exists()).toBe(false);
         expect(view.get('a[href="/rules"]').classes()).toEqual(expandedRow);
-        isMini.value = false;
+        await view.get('button[aria-label="Expand sidebar"]').trigger("click");
+        view.unmount();
+    });
+
+    it("opens the account menu from the sidebar and keeps sign out in that menu", async () => {
+        const view = mount(AppSidebar, { props: { shell }, global: { stubs: { Teleport: true } } });
+        const account = view.get('button[aria-label="Account"]');
+        expect(account.text()).toContain("Sam Rivers");
+        expect(view.find('[role="menu"]').exists()).toBe(false);
+
+        await account.trigger("click");
+        const menu = view.get('[role="menu"]');
+        expect(menu.get('[role="menuitemradio"][aria-checked="true"]').text()).toBe("System");
+        expect(menu.get('form[action="/logout"] button[type="submit"]').text()).toBe("Sign out");
+        view.unmount();
     });
 
     it("draws the icon of a page at 16 px, as the design does", () => {

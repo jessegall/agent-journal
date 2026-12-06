@@ -9,12 +9,14 @@ use App\Http\Pages\Setups\Data\SetupCursorData;
 use App\Http\Requests\Setups\SetupRequest;
 use App\Setups\Models\SetupRun;
 use App\Setups\SetupCatalogue;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Where the owner stands in the setup run the address names.
  *
  * @extends Resolver<SetupCursorData>
  */
+#[Scoped]
 final class SetupCursorResolver extends Resolver
 {
     public function __construct(
@@ -22,7 +24,7 @@ final class SetupCursorResolver extends Resolver
         private readonly SetupCatalogue $setups,
     ) {}
 
-    public function resolve(): SetupCursorData
+    protected function resolveValue(): SetupCursorData
     {
         $run = SetupRun::findOfOwner($this->request->runId());
         $setup = $this->setups->find($run->setup_key);

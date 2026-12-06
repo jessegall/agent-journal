@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use App\Http\Pages\Resolver;
+use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Foundation\Http\FormRequest;
+use PhpParser\Node\Attribute;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * @implements FileScan<array{line: int, fault: string}>
+ */
+final class RequestScopeScan implements FileScan
+{
+    public function key(): string
+    {
+        return 'request-scope-1';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        $finder = new NodeFinder();
+        $findings = [];
+
+        foreach ($finder->findInstanceOf($file->statements, Class_::class) as $class) {
+            if ($class->isAbstract() || $class->extends === null || $class->namespacedName === null) {
+                continue;
+            }
+
+            $name = $class->namespacedName->toString();
+
+            if (! is_subclass_of($name, FormRequest::class) && ! is_subclass_of($name, Resolver::class)) {
+                continue;
+            }
+
+            $attributes = $finder->findInstanceOf($class->attrGroups, Attribute::class);
+
+            if (! array_any($attributes, fn (Attribute $attribute) => $attribute->name->toString() === Scoped::class)) {
+                $findings[] = ['line' => $class->getStartLine(), 'fault' => "Add #[Scoped] to {$name}."];
+            }
+        }
+
+        return $findings;
+    }
+}

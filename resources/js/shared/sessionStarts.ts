@@ -5,7 +5,6 @@ export {
     effort as changeAgentEffort,
     switchMethod as switchAgent,
 } from "@/routes/agents";
-export { startAgent } from "@/routes/chat";
 export { accounts as accountsPage } from "@/routes/accounts";
 export { home as homePage } from "@/routes";
 export type { EligibleAccountData, EligibleAccountsData } from "@/generated/types/accounts";

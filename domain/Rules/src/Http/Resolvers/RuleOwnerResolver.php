@@ -7,17 +7,19 @@ namespace Domain\Rules\Http\Resolvers;
 use App\Http\Pages\Resolver;
 use Domain\Rules\Http\Requests\ReviewRuleRequest;
 use Domain\Rules\Models\Rule;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The owner a reviewed rule is approved for: the project the viewer chose, or else the rule's own owner.
  *
  * @extends Resolver<string>
  */
+#[Scoped]
 final class RuleOwnerResolver extends Resolver
 {
     public function __construct(private readonly ReviewRuleRequest $request) {}
 
-    public function resolve(): string
+    protected function resolveValue(): string
     {
         return $this->request->chosenProject()->getOrCall($this->ruleOwner(...));
     }

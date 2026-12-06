@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Profiles;
 
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The Accounts page's query: the account read, whether an account is being added, the page of the list, and the
  * local page Back leads to.
  */
+#[Scoped]
 final class AccountsRequest extends FormRequest
 {
     /**

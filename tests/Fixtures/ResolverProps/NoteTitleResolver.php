@@ -18,7 +18,7 @@ final class NoteTitleResolver extends Resolver
         $calls->count++;
     }
 
-    public function resolve(): string
+    protected function resolveValue(): string
     {
         return 'Groceries';
     }

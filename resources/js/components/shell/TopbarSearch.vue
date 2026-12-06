@@ -10,7 +10,7 @@ import MenuSeparator from "@components/menu/MenuSeparator.vue";
 import Popover from "@components/menu/Popover.vue";
 import SearchField from "@components/form/SearchField.vue";
 import { useShellOverlays } from "@/composables/useShellOverlays";
-import type { PaletteHitData, PaletteSourceData, ShellData } from "@/types/generated";
+import type { PaletteHitData, PaletteSourceData, ShellData } from "@/generated/types/all";
 import SearchPaletteResults from "./SearchPaletteResults.vue";
 import { MINIMUM_CHARACTERS, useSearchPalette } from "./useSearchPalette";
 import { isFocusLeaving } from "@shared/focus";

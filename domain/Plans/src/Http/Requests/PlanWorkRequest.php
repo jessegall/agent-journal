@@ -9,6 +9,7 @@ use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use App\Support\Data\RecordIdentity;
 use Domain\Plans\Dtos\PlanWorkAssignment;
 use Domain\Plans\Models\Plan;
+use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -17,6 +18,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  *
  * @extends DataFormRequest<PlanWorkAssignment>
  */
+#[Scoped]
 final class PlanWorkRequest extends DataFormRequest
 {
     use ReadsRouteNumber;

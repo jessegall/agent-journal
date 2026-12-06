@@ -11,7 +11,7 @@ use App\Http\Pages\Resolver;
  */
 final class NoteResolver extends Resolver
 {
-    public function resolve(): NoteData
+    protected function resolveValue(): NoteData
     {
         return new NoteData('A note');
     }

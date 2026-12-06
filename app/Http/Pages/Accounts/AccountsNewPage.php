@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Pages\Accounts;
 
 use App\Accounts\Data\AccountListData;
+use App\Http\Attributes\Resolver;
 use App\Http\Layouts\Accounts\AccountsPageLayout;
 use App\Http\LiveEvents;
 use App\Http\Pages\Accounts\Resolvers\AccountAddFormResolver;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Inertia\LiveProp;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

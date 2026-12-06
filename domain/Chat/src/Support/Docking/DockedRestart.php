@@ -6,10 +6,12 @@ namespace Domain\Chat\Support\Docking;
 
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Enums\RestartStage;
+use App\Agents\Models\AgentProject;
 use App\Agents\Models\AgentRestart;
 use App\Agents\Models\AgentSession;
 use App\Http\Navigation\Enums\Icon;
 use App\Processes\Enums\Tone;
+use App\Projects\Models\Project;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Dtos\DockDefinition;
@@ -56,6 +58,10 @@ final readonly class DockedRestart implements Dockable
      */
     private function newValues(): string
     {
+        if ($this->isChangingOnlyProjects()) {
+            return $this->projectValues();
+        }
+
         $resource = $this->restart->asResource();
         $sessionRecord = AgentSession::findById($resource->sessionId);
         $session = $sessionRecord->asResource();
@@ -72,6 +78,23 @@ final readonly class DockedRestart implements Dockable
         return implode(', ', array_filter($values));
     }
 
+    private function projectValues(): string
+    {
+        if ($this->restart->stage === RestartStage::Failed) {
+            return $this->restart->projects_restored === true
+                ? 'Kept its projects as they were'
+                : 'The agent could not restart';
+        }
+
+        $projects = AgentProject::findOfAgent($this->restart->agent_id);
+        $labels = Project::resolveLabelsOf(array_map(fn (AgentProject $project) => $project->project_id, $projects));
+
+        return implode(', ', array_map(
+            fn (AgentProject $project) => "{$labels[$project->project_id]} {$project->mode->value}",
+            $projects,
+        ));
+    }
+
     /**
      * A change of model shows a chip, a change of effort alone a lightning bolt, a change of projects alone the
      * restart's icon.
@@ -86,7 +109,7 @@ final readonly class DockedRestart implements Dockable
             return Icon::Effort;
         }
 
-        return Icon::Restart;
+        return $this->isChangingOnlyProjects() ? Icon::Project : Icon::Restart;
     }
 
     private function stateLabel(): StateLabel
@@ -119,9 +142,22 @@ final readonly class DockedRestart implements Dockable
 
     private function changeTitle(): string
     {
+        if ($this->isChangingOnlyProjects()) {
+            return match ($this->restart->stage) {
+                RestartStage::Waiting, RestartStage::Stopping => 'Updating project access',
+                RestartStage::Restarted => 'Project access updated',
+                RestartStage::Failed => 'Project access not updated',
+            };
+        }
+
         $labels = $this->restart->settings->map(fn (RestartSetting $setting) => $setting->label())->sort();
         $changed = $labels->join(', ', ' and ');
 
         return "Changed {$changed}";
+    }
+
+    private function isChangingOnlyProjects(): bool
+    {
+        return $this->restart->settings->all() === [RestartSetting::Projects];
     }
 }

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Agents;
 
+use App\Http\Attributes\Resolver;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\Agents\Data\AgentRunFacts;
 use App\Http\Pages\Agents\Resolvers\AgentRunFactsResolver;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Spatie\LaravelData\Optional;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;

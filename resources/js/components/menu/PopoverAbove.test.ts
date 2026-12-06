@@ -38,7 +38,7 @@ describe("Popover placed above", () => {
                         Popover,
                         {
                             open: open.value,
-                            label: "Chats",
+                            label: "Agents",
                             anchor,
                             side: "above",
                             align: "right",

@@ -12,12 +12,14 @@ use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;
 use App\Sessions\Contracts\ProfileRepository;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The profile the Profiles page's address names, read in full: its kind, the work it does, its preferred driver, how many run, its rules and script; a retired one says only that. None while the page names none.
  *
  * @extends Resolver<ProfilePageTargetData>
  */
+#[Scoped]
 final class ProfilePageTargetResolver extends Resolver
 {
     public function __construct(
@@ -26,7 +28,7 @@ final class ProfilePageTargetResolver extends Resolver
         private readonly ProfileRules $rules,
     ) {}
 
-    public function resolve(): ProfilePageTargetData
+    protected function resolveValue(): ProfilePageTargetData
     {
         $key = $this->request->targetProfileKey();
         $profile = Profile::findByKey($key);

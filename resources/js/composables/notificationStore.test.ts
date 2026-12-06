@@ -1,4 +1,4 @@
-import type { NotificationPage } from "@/types/generated";
+import type { NotificationPage } from "@/generated/types/all";
 import { describe, expect, it, vi } from "vitest";
 import { LEASE_MILLISECONDS, NotificationRequestFailed, notificationStore } from "./notificationStore";
 import type { NotificationClient } from "./notificationStore";
@@ -16,7 +16,7 @@ function pageOf(version: number, unread: number, readAt: string | null = null): 
                 sequence: 1,
                 readAt,
                 title: "Which port?",
-                target: { key: "chat.question", id: "message-1", url: "/chat?question=message-1", projectId: null },
+                target: { key: "inbox.question", id: "message-1", url: "/inbox?question=message-1", projectId: null },
             },
         ],
     };

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chat;
 
+use App\Http\Attributes\Resolver;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\AgentPageData;
 use Domain\Chat\Data\ChatScrollScopesData;
 use Domain\Chat\Data\ScrollReadFailureData;
+use Domain\Chat\Http\Pages\Chat\Resolvers\ChatScrollScopesResolver;
 use Domain\Chat\Http\Support\AgentChoiceProps;
 use Domain\Chat\Http\Support\ChatScrollProps;
 use Inertia\OptionalProp;
@@ -15,7 +17,6 @@ use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\Optional as TypeScriptOptional;
@@ -40,8 +41,6 @@ trait HasChatScroll
         get => $this->choiceProps->tabAgents();
     }
 
-    #[Computed]
-    public ClosureLazy|ChatScrollScopesData $chatScrollScopes {
-        get => Lazy::closure($this->scroll->scopes(...));
-    }
+    #[Resolver(ChatScrollScopesResolver::class)]
+    public ClosureLazy|ChatScrollScopesData $chatScrollScopes;
 }

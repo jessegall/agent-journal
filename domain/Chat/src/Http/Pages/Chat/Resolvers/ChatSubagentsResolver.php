@@ -11,6 +11,7 @@ use Domain\Chat\Data\SubagentsData;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Support\AgentSubagents;
 use Domain\Chat\Support\ChatCatalogue;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The subagents of the one agent the open chat is with, for the chat bar's Subagents button; none for a chat of several
@@ -18,6 +19,7 @@ use Domain\Chat\Support\ChatCatalogue;
  *
  * @extends Resolver<SubagentsData>
  */
+#[Scoped]
 final class ChatSubagentsResolver extends Resolver
 {
     public function __construct(
@@ -26,7 +28,7 @@ final class ChatSubagentsResolver extends Resolver
         private readonly AgentSubagents $subagents,
     ) {}
 
-    public function resolve(): SubagentsData
+    protected function resolveValue(): SubagentsData
     {
         return $this->request->chosenInbox()->map($this->subagentsInChat(...))->getOrCall($this->noSubagents(...));
     }

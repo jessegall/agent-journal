@@ -8,17 +8,19 @@ use App\Http\Navigation\Declarations\NamedMenuRoute;
 use App\Http\Navigation\Declarations\RecordMenuChoice;
 use App\Http\Pages\Resolver;
 use App\Setups\Enums\SetupStatus;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Continue shows the step an open run is at; a run that is not open has no step to continue.
  *
  * @extends Resolver<RecordMenuChoice|null>
  */
+#[Scoped]
 final class SetupContinueChoiceResolver extends Resolver
 {
     public function __construct(private readonly SetupMenuSubject $subject) {}
 
-    public function resolve(): RecordMenuChoice|null
+    protected function resolveValue(): RecordMenuChoice|null
     {
         if ($this->subject->status !== SetupStatus::Open) {
             return null;

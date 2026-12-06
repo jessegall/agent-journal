@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware\Web;
 
-use App\Http\Pages\ChildPages\ChildPageVisit;
+use App\Http\ChildPages\ChildPageVisit;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;

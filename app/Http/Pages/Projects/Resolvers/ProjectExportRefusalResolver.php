@@ -9,12 +9,14 @@ use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Why the updater last refused the folders the owner asked for, or nothing while it binds every one.
  *
  * @extends Resolver<string|null>
  */
+#[Scoped]
 final class ProjectExportRefusalResolver extends Resolver
 {
     public function __construct(
@@ -23,7 +25,7 @@ final class ProjectExportRefusalResolver extends Resolver
         private readonly string $refusal,
     ) {}
 
-    public function resolve(): string|null
+    protected function resolveValue(): string|null
     {
         $path = FilePath::in(RootFolder::Project, $this->refusal);
 

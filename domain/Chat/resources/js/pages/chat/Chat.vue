@@ -3,7 +3,7 @@ import ToolbarRegion from "./partials/ToolbarRegion.vue";
 import { useFocusMode } from "@shared/focusMode";
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from "vue";
 import { router } from "@inertiajs/vue3";
-import type { ChatPageTargetData, ChatPanelData, ChatWindowData } from "@generated/types/chat";
+import type { ChatPageTargetData, ChatPanelData, ChatData } from "@generated/types/chat";
 import { show as chatPage } from "@generated/routes/chat";
 import { pageComponent } from "@layouts/pageComponents";
 import PanelContent from "@components/reader/PanelContent.vue";
@@ -22,7 +22,7 @@ import ChosenAgent from "./ChosenAgent.vue";
  * the chat, such as an agent's terminal at its own address, sends its panel and the data it draws.
  */
 defineOptions({ inheritAttrs: false });
-const props = defineProps<{ chat: ChatWindowData; target?: ChatPageTargetData; panel: ChatPanelData | null }>();
+const props = defineProps<{ chat: ChatData; target?: ChatPageTargetData; panel: ChatPanelData | null }>();
 const panelView = computed(() => (props.panel === null ? null : pageComponent(props.panel.component)));
 const isSplit = computed(() => panelView.value !== null || split.shown.value !== null);
 

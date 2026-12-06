@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Requests;
 
 use Domain\Integrations\Enums\IntegrationProvider;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
+#[Scoped]
 final class IntegrationsRequest extends FormRequest
 {
     /**

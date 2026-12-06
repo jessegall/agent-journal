@@ -8,6 +8,7 @@ use App\Http\Pages\Resolver;
 use App\Http\Requests\Processes\RunPageRequest;
 use App\Processes\Data\RunOutcomeSummaryData;
 use App\Processes\Repositories\Support\RunOutcomeSummaries;
+use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -15,6 +16,7 @@ use Spatie\LaravelData\Optional;
  *
  * @extends Resolver<RunOutcomeSummaryData|Optional>
  */
+#[Scoped]
 final class RunOutcomeSummaryResolver extends Resolver
 {
     public function __construct(
@@ -22,7 +24,7 @@ final class RunOutcomeSummaryResolver extends Resolver
         private readonly RunPageRequest $request,
     ) {}
 
-    public function resolve(): RunOutcomeSummaryData|Optional
+    protected function resolveValue(): RunOutcomeSummaryData|Optional
     {
         return $this->summaries->summaryOf($this->request->runId())->getOrElse(Optional::create());
     }

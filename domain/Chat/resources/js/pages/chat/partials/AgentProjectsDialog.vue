@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import Button from "@components/button/Button.vue";
 import Dialog from "@components/dialog/Dialog.vue";
+import DialogHeader from "@components/dialog/DialogHeader.vue";
+import NoteBox from "@components/feedback/NoteBox.vue";
+import BoxedList from "@components/list/BoxedList.vue";
+import FactItem from "@components/list/FactItem.vue";
+import FactList from "@components/list/FactList.vue";
 import HintText from "@components/Text/HintText.vue";
 import ListSkeleton from "@components/list/ListSkeleton.vue";
 import type { AgentOptionData, AgentProjectsData } from "@generated/types/chat";
@@ -34,20 +39,6 @@ const isSending = ref(false);
 const localRefusal = ref("");
 const shownRefusal = computed(() => localRefusal.value || props.refusal);
 let requestId = newRequestId();
-
-const outcome = computed(() => {
-    const name = props.agent.name;
-
-    if (props.agent.status.actions.some((action) => action.type === "interrupt")) {
-        return `${name} will be asked to stop and restart with these projects and its conversation.`;
-    }
-
-    if (props.agent.sessionId !== null) {
-        return `${name} will use these projects on its next turn.`;
-    }
-
-    return `${name} will use these projects on its next start.`;
-});
 
 function save(): void {
     const projects = props.projects;
@@ -84,30 +75,31 @@ function save(): void {
 </script>
 
 <template>
-    <Dialog :open="true" :title="`${agent.name}'s projects`" :return-focus="returnFocus" @close="emit('close')">
+    <Dialog :open="true" size="md" title="Projects" :return-focus="returnFocus" @close="emit('close')">
+        <template #header><DialogHeader title="Projects" :description="agent.name" @close="emit('close')" /></template>
         <div class="flex min-h-48 flex-col gap-3" data-agent-projects>
-            <template v-if="projects === undefined && !shownRefusal">
-                <ListSkeleton variant="two" lead label="Loading projects" />
+            <NoteBox v-if="shownRefusal" tone="danger" role="alert">{{ shownRefusal }}</NoteBox>
+            <template v-if="projects === undefined">
+                <BoxedList :items="['loading']" :key-of="String">
+                    <ListSkeleton variant="two" lead label="Loading projects" />
+                </BoxedList>
             </template>
-            <template v-else-if="projects?.isTerminal">
-                <template v-if="projects.terminalPath !== null">
-                    <p>{{ projects.terminalPath }}</p>
-                </template>
-                <HintText>The folder of a terminal chat is fixed by the host machine where it started.</HintText>
+            <template v-else-if="projects.isTerminal">
+                <FactList compact>
+                    <FactItem v-if="projects.terminalPath !== null" term="Folder">{{ projects.terminalPath }}</FactItem>
+                    <FactItem v-if="projects.terminalHost !== null" term="Host">{{ projects.terminalHost }}</FactItem>
+                </FactList>
+                <HintText>A terminal chat keeps the folder it started in.</HintText>
             </template>
-            <template v-else-if="projects !== undefined">
+            <template v-else>
                 <ProjectChoices :projects="projects.choices" :choices="choices" :disabled="isSending" />
-                <HintText>{{ outcome }}</HintText>
-            </template>
-            <template v-if="shownRefusal">
-                <p class="text-small text-danger" role="alert">{{ shownRefusal }}</p>
             </template>
         </div>
         <template #footer>
             <Button variant="ghost" @click="emit('close')">{{ projects?.isTerminal ? "Close" : "Cancel" }}</Button>
-            <template v-if="projects !== undefined && !projects.isTerminal">
-                <Button variant="primary" :pending="isSending" data-save-projects @click="save"> Save </Button>
-            </template>
+            <Button v-if="projects && !projects.isTerminal" variant="primary" :pending="isSending" data-save-projects @click="save">
+                Save
+            </Button>
         </template>
     </Dialog>
 </template>

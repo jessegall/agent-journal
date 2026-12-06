@@ -14,7 +14,7 @@ describe("notificationToasts", () => {
                 item("b", "run", "Run finished"),
                 item("c", "run", "Run outcome unknown"),
                 item("d", "report", "Findings, from Birch"),
-                item("e", "chat.question", "Which port?"),
+                item("e", "inbox.question", "Which port?"),
                 item("f", "merge.ask", "Merge request: main"),
             ],
             "/home",

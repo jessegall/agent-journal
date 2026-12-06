@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Requests;
 
 use App\Processes\Enums\OutputStream;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Inertia\Support\Header;
 
+#[Scoped]
 final class ChatScrollRequest extends FormRequest
 {
     /** @return array<string, list<string>> */

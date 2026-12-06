@@ -6,12 +6,14 @@ namespace App\Http\Requests\Log;
 
 use App\Http\Requests\DataFormRequest;
 use App\Http\Requests\Log\Data\RequestLogPageInput;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The filters the request log section shows, read from its address and checked against RequestLogPageInput's rules.
  *
  * @extends DataFormRequest<RequestLogPageInput>
  */
+#[Scoped]
 final class RequestLogRequest extends DataFormRequest
 {
     protected function dataClass(): string

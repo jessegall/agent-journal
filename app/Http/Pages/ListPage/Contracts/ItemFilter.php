@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\ListPage\Contracts;
 
-use App\Http\Pages\ListPage\ItemQuery;
+use App\Http\ListPage\ItemQuery;
 
 /**
  * One filter of a list page whose query is an item query, of rows held in memory, a case of the enum the page names.

@@ -16,11 +16,11 @@ use Spatie\TypeScriptTransformer\Writers\Writer;
 
 /**
  * Writes each owner's types to generated/types/<owner>/index.ts, importing across owners where a type names another
- * owner's, and keeps types/generated/index.ts as a file that re-exports them all for the pages that still import it.
+ * owner's, and keeps generated/types/all.ts as a file that re-exports them all for the pages that still import it.
  */
 final readonly class DomainTypeWriter implements Writer
 {
-    public const string COMPATIBILITY_FILE = 'types/generated/index.ts';
+    public const string COMPATIBILITY_FILE = 'generated/types/all.ts';
 
     /**
      * One row per transformed PHP type: its class, owner key, exported symbol and module, sorted by class.
@@ -93,8 +93,8 @@ final readonly class DomainTypeWriter implements Writer
         foreach ($names as $path => $declaredNames) {
             $unique = array_values(array_filter($declaredNames, fn (string $name) => $owners[$name] === 1));
             sort($unique);
-            $modulePath = preg_replace('/\/index\.ts$/', '', $path);
-            $exports[] = 'export type { '.implode(', ', $unique)." } from '../../{$modulePath}';";
+            $ownerPath = basename(dirname($path));
+            $exports[] = 'export type { '.implode(', ', $unique)." } from './{$ownerPath}';";
         }
 
         return $exports;

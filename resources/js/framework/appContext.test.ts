@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
-import type { AppContextData, DriverLookData, InstallationData, ViewerData } from "@/types/generated";
+import type { AppContextData, DriverLookData, InstallationData, ViewerData } from "@/generated/types/all";
 import { useAppContext } from "./appContext";
 
 // The page's props as Inertia changes them between visits, which the generated read-only shape does not allow.
@@ -17,6 +17,8 @@ const page = reactive<{
         installation: { name: "Journal", version: "012345678", host: "journal.example.com", isHosted: true, isDevelopment: false },
         viewer: { type: "guest", canShare: false },
         drivers: [],
+        projects: [],
+        startAccounts: [],
     },
 });
 

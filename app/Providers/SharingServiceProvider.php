@@ -9,6 +9,7 @@ use App\Access\Contracts\SharePolicy;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Domains\DomainRegistry;
+use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Layouts\Share\SharePageLayout;
 use App\Http\Pages\Resolvers\ShareResolver;
 use App\Http\Pages\Share\ShareAuditPage;
@@ -43,7 +44,7 @@ final class SharingServiceProvider extends ServiceProvider
         $this->app->singleton(ShareRecordRegistry::class);
     }
 
-    public function boot(ShareGatewayRegistry $gateways, DomainRegistry $domains, PolicyCatalogue $policies): void
+    public function boot(ShareGatewayRegistry $gateways, DomainRegistry $domains, PolicyCatalogue $policies, ChildPageRegistry $children): void
     {
         $policies->register('Core', new PolicyDefinition(
             SharingPolicy::class,
@@ -51,7 +52,7 @@ final class SharingServiceProvider extends ServiceProvider
         ));
 
         $this->registerCoreGateways($gateways);
-        $this->registerSharePages();
+        $this->registerSharePages($children);
 
         $this->registerDomainGateways($domains, $gateways);
 
@@ -78,10 +79,10 @@ final class SharingServiceProvider extends ServiceProvider
         $gateways->register(NgrokGateway::KEY, NgrokGateway::class);
     }
 
-    private function registerSharePages(): void
+    private function registerSharePages(ChildPageRegistry $children): void
     {
-        SharePageLayout::registerChild(ShareDetailsPage::class);
-        SharePageLayout::registerChild(ShareAuditPage::class);
+        $children->add(SharePageLayout::class, ShareDetailsPage::class);
+        $children->add(SharePageLayout::class, ShareAuditPage::class);
     }
 
     private function registerDomainGateways(DomainRegistry $domains, ShareGatewayRegistry $gateways): void

@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Requests\Connections;
 
 use App\Http\Requests\Web\TargetFormRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The Projects page's request: the project its address shows, and the page of its assigned agents and of the others.
  */
+#[Scoped]
 final class ProjectsRequest extends TargetFormRequest
 {
     protected function targetParameter(): string

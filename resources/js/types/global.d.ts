@@ -12,7 +12,7 @@ declare module "vite/client" {
 }
 
 import type { LiveTraceEntry } from "@/composables/liveTrace";
-import type { AppContextData, DriverLookData, InstallationData, ViewerData } from "./generated";
+import type { AppContextData, DriverLookData, EligibleAccountsData, InstallationData, ViewerData } from "@/generated/types/all";
 
 declare module "@inertiajs/core" {
     export interface InertiaConfig {
@@ -22,6 +22,7 @@ declare module "@inertiajs/core" {
             installation: InstallationData;
             viewer: ViewerData;
             drivers: DriverLookData[];
+            startAccounts: EligibleAccountsData[];
         };
         // What a page action flashes with its redirect back: a notice the toast region shows, and any value a form
         // reads from its own answer, such as the id of what it made.

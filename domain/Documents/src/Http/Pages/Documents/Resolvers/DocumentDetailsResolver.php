@@ -8,12 +8,14 @@ use App\Http\Pages\Resolver;
 use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Data\RecordInspection;
 use Domain\Documents\Http\Requests\DocumentPageRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * A document's Details tab: what needs attention and how it was settled.
  *
  * @extends Resolver<RecordInspection>
  */
+#[Scoped]
 final class DocumentDetailsResolver extends Resolver
 {
     public function __construct(
@@ -21,7 +23,7 @@ final class DocumentDetailsResolver extends Resolver
         private readonly DocumentRepository $documents,
     ) {}
 
-    public function resolve(): RecordInspection
+    protected function resolveValue(): RecordInspection
     {
         return $this->documents->inspect($this->request->targetNumber());
     }

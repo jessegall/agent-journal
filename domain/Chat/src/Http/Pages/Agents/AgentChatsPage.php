@@ -27,8 +27,19 @@ final class AgentChatsPage extends AgentRecordsPageLayout
         return 20;
     }
 
-    public static function recordList(): AgentRecordList
+    public static function key(): string
     {
-        return self::listOf(AgentChatsList::class);
+        return AgentChatsList::KEY;
+    }
+
+    public static function label(): string
+    {
+        return AgentChatsList::LABEL;
+    }
+
+    /** @return class-string<AgentRecordList> */
+    public static function recordListType(): string
+    {
+        return AgentChatsList::class;
     }
 }

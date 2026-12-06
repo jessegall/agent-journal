@@ -29,7 +29,7 @@ abstract class DestinationOwnerResolver extends Resolver
      */
     abstract protected function chosenProject(): Option;
 
-    public function resolve(): ProjectOwner
+    protected function resolveValue(): ProjectOwner
     {
         return $this->destination->ownerFor($this->chosenProject());
     }

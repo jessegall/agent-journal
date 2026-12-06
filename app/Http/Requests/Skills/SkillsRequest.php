@@ -6,10 +6,12 @@ namespace App\Http\Requests\Skills;
 
 use App\Http\Requests\Web\TargetFormRequest;
 use App\Skills\Dtos\SkillKey;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The Skills page's route: the skill read beside the list, named by its key, or none on the list's own address.
  */
+#[Scoped]
 final class SkillsRequest extends TargetFormRequest
 {
     protected function targetParameter(): string

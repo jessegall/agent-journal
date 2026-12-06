@@ -7,12 +7,14 @@ namespace Domain\Plans\Http\Requests;
 use App\Http\Requests\Concerns\ReadsChosenProject;
 use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Models\Plan;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
  * A new plan from the create dialog: its title, its goal as the brief, and its type, a choice from the permitted types.
  */
+#[Scoped]
 final class CreatePlanRequest extends FormRequest
 {
     use ReadsChosenProject;

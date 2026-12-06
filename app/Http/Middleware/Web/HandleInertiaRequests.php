@@ -6,9 +6,9 @@ namespace App\Http\Middleware\Web;
 
 use App\Http\AppContextFreshness;
 use App\Http\Pages\AppContext\AppContextData;
-use App\Http\Pages\AppContext\ShellValueSources;
 use App\Http\Pages\Resolvers\UserResolver;
 use App\Http\Responses\LoaderProps;
+use App\Http\Sharing\ShellValueSources;
 use Closure;
 use Illuminate\Http\Request;
 use Inertia\Middleware;

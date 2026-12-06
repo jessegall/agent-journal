@@ -11,6 +11,7 @@ use Domain\Chat\Data\ChatScrollScopeData;
 use Domain\Chat\Data\DockPageData;
 use Domain\Chat\Enums\ScrollReadStatus;
 use Domain\Chat\Support\Docking\DockPageReader;
+use Illuminate\Container\Attributes\Scoped;
 use Inertia\ScrollMetadata;
 
 /**
@@ -18,6 +19,7 @@ use Inertia\ScrollMetadata;
  *
  * @implements ScrollPages<DockPageData>
  */
+#[Scoped]
 final class DockCardsResolver extends Resolver implements ScrollPages
 {
     public function __construct(
@@ -28,7 +30,7 @@ final class DockCardsResolver extends Resolver implements ScrollPages
         private readonly int $requestId,
     ) {}
 
-    public function resolve(): DockPageData
+    protected function resolveValue(): DockPageData
     {
         $page = $this->dock->page($this->inbox, $this->token);
 

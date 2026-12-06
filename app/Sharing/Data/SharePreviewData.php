@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sharing\Data;
 
-use App\Http\Creation\Buildable;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
@@ -18,13 +17,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class SharePreviewData extends Data
 {
-    /**
-     * @use Buildable<SharePreviewDataFields>
-     */
-    use Buildable;
-
-    protected const string FIELDS = SharePreviewDataFields::class;
-
     /**
      * @param  list<ShareCandidateData>  $candidates
      * @param  list<RootShareData>  $openProposals

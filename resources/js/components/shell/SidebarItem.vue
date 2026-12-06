@@ -2,7 +2,7 @@
 import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
-import type { NavigationItemData } from "@/types/generated";
+import type { NavigationItemData } from "@/generated/types/all";
 
 /**
  * One navigation item of the sidebar: its icon and label, its count once the counts arrive (0 is shown, an unavailable

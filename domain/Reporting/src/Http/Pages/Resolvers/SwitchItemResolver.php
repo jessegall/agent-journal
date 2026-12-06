@@ -6,17 +6,19 @@ namespace Domain\Reporting\Http\Pages\Resolvers;
 
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\Resolver;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The update reports switch as a list item, its line saying whether the reporter is on.
  *
  * @extends Resolver<ListPageItemData>
  */
+#[Scoped]
 final class SwitchItemResolver extends Resolver
 {
     public function __construct(private readonly ReporterSwitchResolver $reporter) {}
 
-    public function resolve(): ListPageItemData
+    protected function resolveValue(): ListPageItemData
     {
         $isOn = $this->reporter->resolve()->isOn;
         $line = $isOn ? 'On. A report is filed every few hours.' : 'Off. No reports are filed.';

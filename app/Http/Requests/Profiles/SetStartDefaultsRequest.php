@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Requests\Profiles;
 
 use App\Http\Requests\Concerns\ReadsOptionalInput;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * What the owner chose for new agents on one account: whether it is the default, and its model and effort.
  */
+#[Scoped]
 final class SetStartDefaultsRequest extends FormRequest
 {
     use ReadsOptionalInput;

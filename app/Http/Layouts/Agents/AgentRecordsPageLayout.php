@@ -7,13 +7,16 @@ namespace App\Http\Layouts\Agents;
 use App\Agents\Contracts\AgentRecordList;
 use App\Agents\Data\AgentItemPageData;
 use App\Agents\Data\AgentRecordListData;
+use App\Http\Attributes\Resolver;
+use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Pages\Agents\Resolvers\AgentRecordsResolver;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
-use Illuminate\Container\Container;
 use Inertia\ScrollProp;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Optional;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
@@ -22,12 +25,15 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  */
 abstract class AgentRecordsPageLayout extends AgentShowPageLayout
 {
+    #[Hidden, FromContainer(ChildPageRegistry::class)]
+    public ChildPageRegistry $childRegistry;
+
     /**
      * The tab's list, with how many records the agent has in it.
      */
     #[Computed]
     public ClosureLazy|AgentRecordListData $list {
-        get => Lazy::closure(fn () => AgentRecordListData::ofAgent(static::recordList(), $this->request->targetId()));
+        get => Lazy::closure(fn () => AgentRecordListData::ofAgent($this->childRegistry->recordListOf(static::class), $this->request->targetId()));
     }
 
     /**
@@ -39,34 +45,12 @@ abstract class AgentRecordsPageLayout extends AgentShowPageLayout
     #[Resolver(AgentRecordsResolver::class, scrollIdentity: 'key')]
     public ScrollProp|AgentItemPageData $records;
 
-    /**
-     * The domain's record list the tab shows.
-     */
-    abstract public static function recordList(): AgentRecordList;
+    /** @return class-string<AgentRecordList> */
+    abstract public static function recordListType(): string;
 
-    public static function key(): string
+    public static function countFor(string $targetId): Optional
     {
-        return static::recordList()->key();
-    }
-
-    public static function label(): string
-    {
-        return static::recordList()->label();
-    }
-
-    public static function countFor(string $targetId): int
-    {
-        return static::recordList()->countOf($targetId);
-    }
-
-    /**
-     * Makes the domain's record list from the container.
-     *
-     * @param  class-string<AgentRecordList>  $list
-     */
-    protected static function listOf(string $list): AgentRecordList
-    {
-        return Container::getInstance()->make($list);
+        return Optional::create();
     }
 
     protected function tabComponent(): PageComponentData

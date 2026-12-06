@@ -1,6 +1,6 @@
 import { router } from "@inertiajs/vue3";
 import { ref } from "vue";
-import type { DraftedRecordData } from "@/types/generated";
+import type { DraftedRecordData } from "@/generated/types/all";
 
 /**
  * What a guided creation was opened for: the noun it drafts, and what to do with the fields it drafted, such as filling

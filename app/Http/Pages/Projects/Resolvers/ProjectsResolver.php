@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Projects\Resolvers;
 
-use App\Http\Pages\Projects\ProjectChoices;
 use App\Http\Pages\Resolver;
+use App\Http\Projects\ProjectChoices;
 use App\Projects\Data\ProjectData;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Every project the owner has, read once for the request however many of the Projects page's parts ask for it.
  *
  * @extends Resolver<list<ProjectData>>
  */
+#[Scoped]
 final class ProjectsResolver extends Resolver
 {
     /**
@@ -25,7 +27,7 @@ final class ProjectsResolver extends Resolver
     /**
      * @return list<ProjectData>
      */
-    public function resolve(): array
+    protected function resolveValue(): array
     {
         return $this->listed ??= $this->choices->listed();
     }

@@ -7,10 +7,12 @@ namespace App\Http\Requests\Text;
 use App\Http\Requests\Concerns\ReadsOptionalInput;
 use App\Http\Requests\RecordTargetRequest;
 use App\Support\Reads\Dtos\PageSize;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * A page of the sections of one version of a record's text, after a section number.
  */
+#[Scoped]
 final class TextSectionsRequest extends RecordTargetRequest
 {
     use ReadsOptionalInput;

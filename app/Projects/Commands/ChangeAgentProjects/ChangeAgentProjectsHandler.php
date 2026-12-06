@@ -6,6 +6,8 @@ namespace App\Projects\Commands\ChangeAgentProjects;
 
 use App\Agents\AgentProjectAssignment;
 use App\Agents\Commands\RestartAgent\RestartAgentCommand;
+use App\Agents\Data\AgentProjectChangeData;
+use App\Agents\Data\AgentProjectSetData;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\AtomicChildren;
@@ -29,8 +31,15 @@ final readonly class ChangeAgentProjectsHandler implements CommandHandler
             throw AgentProjectsStale::readAgain();
         }
 
+        $before = AgentProjectSetData::ofAgent($agent->id);
+
         if ($this->assignment->change($agent, $command->projects)) {
-            yield new RestartAgentCommand($agent->id, [RestartSetting::Projects]);
+            $change = AgentProjectChangeData::from([
+                'previous' => $before,
+                'revision' => $agent->project_revision,
+            ]);
+
+            yield new RestartAgentCommand($agent->id, [RestartSetting::Projects], $change);
         }
     }
 }

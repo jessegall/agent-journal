@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Sequences\Http\Requests;
 
 use Domain\Sequences\Dtos\SequenceEdit;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Spatie\LaravelData\Optional;
 
@@ -12,6 +13,7 @@ use Spatie\LaravelData\Optional;
  * The new-sequence editor's address, which may carry a guided draft to start from: a name, the steps one per line,
  * when each is done, and who drafted it. Nothing of it is saved until the editor is sent.
  */
+#[Scoped]
 final class NewSequenceRequest extends FormRequest
 {
     private const int STEPS_CHARACTER_LIMIT = 4000;

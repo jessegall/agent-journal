@@ -189,7 +189,7 @@ afterEach(() => {
 });
 
 describe("AddAccountWizard", () => {
-    it.each(["claude-code", "codex"])("shows the %s challenge on New chat without reopening", async (driver) => {
+    it.each(["claude-code", "codex"])("shows the %s challenge in the embedded wizard without reopening", async (driver) => {
         const view = openWizard("addAccountForm");
         if (driver === "codex") {
             await button(view, "Codex").trigger("click");

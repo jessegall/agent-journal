@@ -13,6 +13,7 @@ use Domain\Tasks\Contracts\TaskRepository;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Data\TaskText;
 use Domain\Tasks\Dtos\TaskSummary;
+use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -20,6 +21,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  *
  * @extends Resolver<PlanTaskPageTargetData>
  */
+#[Scoped]
 final class PlanTaskPageTargetResolver extends Resolver
 {
     public function __construct(
@@ -28,7 +30,7 @@ final class PlanTaskPageTargetResolver extends Resolver
         private readonly TaskVisibility $visible,
     ) {}
 
-    public function resolve(): PlanTaskPageTargetData
+    protected function resolveValue(): PlanTaskPageTargetData
     {
         $plan = Plan::query()->findOrFail($this->request->planId());
         $ids = $plan->taskIds();

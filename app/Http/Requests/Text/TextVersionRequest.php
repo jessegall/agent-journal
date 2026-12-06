@@ -6,10 +6,12 @@ namespace App\Http\Requests\Text;
 
 use App\Http\Requests\Concerns\ReadsOptionalInput;
 use App\Http\Requests\RecordTargetRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Which version of a record's text to describe: the one named, or the current one.
  */
+#[Scoped]
 final class TextVersionRequest extends RecordTargetRequest
 {
     use ReadsOptionalInput;

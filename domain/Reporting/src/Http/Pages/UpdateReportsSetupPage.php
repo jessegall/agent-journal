@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Reporting\Http\Pages;
 
+use App\Http\Attributes\Resolver;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Settings\Data\IntegerChoiceOptionData;

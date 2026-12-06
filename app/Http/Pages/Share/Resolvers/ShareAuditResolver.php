@@ -11,12 +11,14 @@ use App\Http\Sharing\ShareAuditPage;
 use App\Sharing\Data\ShareAuditData;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareAudit;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * A page of the share's audit while the page is at its audit tab; none at another tab.
  *
  * @extends Resolver<ShareAuditData>
  */
+#[Scoped]
 final class ShareAuditResolver extends Resolver
 {
     private const int ITEMS = 50;
@@ -26,7 +28,7 @@ final class ShareAuditResolver extends Resolver
         private readonly ShareRequest $request,
     ) {}
 
-    public function resolve(): ShareAuditData
+    protected function resolveValue(): ShareAuditData
     {
         return ShareAuditData::from($this->auditPage($this->share->resolve(), $this->request->auditAfter()));
     }

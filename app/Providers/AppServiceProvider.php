@@ -6,15 +6,15 @@ namespace App\Providers;
 
 use App\Data\Validation\BuiltValueRules;
 use App\Domains\Bootstrap\TraitRequirements;
+use App\Http\ChildPages\ChildPageRegistry;
+use App\Http\Home\HomeSourceRegistry;
+use App\Http\Home\HomeSources;
+use App\Http\Home\Sources\AgentsHomeSource;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\Agents\AgentGeneralPage;
 use App\Http\Pages\Agents\AgentSessionsPage;
 use App\Http\Pages\Agents\AgentSubagentsPage;
-use App\Http\Pages\AppContext\ShellPropsRegistry;
-use App\Http\Pages\ChildPages\ChildPageRegistry;
-use App\Http\Pages\Home\HomeSourceRegistry;
-use App\Http\Pages\Home\HomeSources;
-use App\Http\Pages\Home\Sources\AgentsHomeSource;
+use App\Http\Sharing\ShellPropsRegistry;
 use App\Installation\AppContext;
 use App\Installation\Contracts\AppContext as AppContextContract;
 use App\Projects\Exceptions\ModelMissing;
@@ -24,6 +24,7 @@ use App\Setups\SetupProviderRegistry;
 use App\Support\WorkerHeartbeat;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Exceptions\Handler;
@@ -62,12 +63,12 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Bootstrap any application services.
      */
-    public function boot(WorkerHeartbeat $heartbeat): void
+    public function boot(WorkerHeartbeat $heartbeat, ChildPageRegistry $children): void
     {
         $this->configureDefaults();
         $this->refuseDestructiveCommandsOutsideTestDatabases();
         $this->enforceMorphAliases();
-        $this->registerAgentTabs();
+        $this->registerAgentTabs($children);
         $this->registerWorkerHeartbeats($heartbeat);
         $this->app->make(HomeSourceRegistry::class)->add(AgentsHomeSource::class);
     }
@@ -83,11 +84,11 @@ class AppServiceProvider extends ServiceProvider
     /**
      * The tabs of an agent's page that core has; domains add their own as they boot.
      */
-    private function registerAgentTabs(): void
+    private function registerAgentTabs(ChildPageRegistry $children): void
     {
-        AgentShowPageLayout::registerChild(AgentGeneralPage::class);
-        AgentShowPageLayout::registerChild(AgentSessionsPage::class);
-        AgentShowPageLayout::registerChild(AgentSubagentsPage::class);
+        $children->add(AgentShowPageLayout::class, AgentGeneralPage::class);
+        $children->add(AgentShowPageLayout::class, AgentSessionsPage::class);
+        $children->add(AgentShowPageLayout::class, AgentSubagentsPage::class);
     }
 
     /**
@@ -149,7 +150,10 @@ class AppServiceProvider extends ServiceProvider
 
     private function bindPageRegistries(): void
     {
-        $this->app->singleton(ChildPageRegistry::class);
+        $this->app->singleton(
+            ChildPageRegistry::class,
+            fn () => new ChildPageRegistry(fn (string $class) => Container::getInstance()->make($class)),
+        );
         $this->app->singleton(HomeSourceRegistry::class);
         $this->app->singleton(ShellPropsRegistry::class);
         $this->app->singleton(SetupProviderRegistry::class);

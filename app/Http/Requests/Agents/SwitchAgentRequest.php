@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Requests\Agents;
 
 use App\Agents\Commands\SwitchAgent\SwitchAgentCommand;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The owner's switch of an agent: the driver, the signed-in account of it, and the model.
  */
+#[Scoped]
 final class SwitchAgentRequest extends FormRequest
 {
     /**

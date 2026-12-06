@@ -29,7 +29,7 @@ abstract class RecordReadsResolver extends Resolver
         private readonly TextRepository $text,
     ) {}
 
-    public function resolve(): RecordReadsData
+    protected function resolveValue(): RecordReadsData
     {
         $record = $this->record();
         $reads = [];

@@ -26,7 +26,7 @@ function addressOf(number: string): string {
 <template>
     <div class="flex min-h-0 flex-1 flex-col" :data-report-panel="recordKey">
         <SidePanelHeader
-            icon="docs"
+            icon="report"
             :title="shown?.title ?? 'Report'"
             :subline="shown ? `Report ${shown.number} · ${dateTime(shown.filedAt)}` : undefined"
             @close="emit('close')"

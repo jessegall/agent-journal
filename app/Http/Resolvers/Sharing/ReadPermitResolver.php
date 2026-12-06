@@ -11,6 +11,7 @@ use App\Sharing\Exceptions\ShareLinkRefused;
 use App\Sharing\Support\ReadPermit;
 use App\Sharing\Support\ReadPermits;
 use App\Sharing\Support\SourceAddressRule;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The permit the request's share token grants; a token that leads nowhere is counted against the invalid-link limits
@@ -18,6 +19,7 @@ use App\Sharing\Support\SourceAddressRule;
  *
  * @extends Resolver<ReadPermit>
  */
+#[Scoped]
 final class ReadPermitResolver extends Resolver
 {
     public function __construct(
@@ -26,7 +28,7 @@ final class ReadPermitResolver extends Resolver
         private readonly ShareReadLimits $limits,
     ) {}
 
-    public function resolve(): ReadPermit
+    protected function resolveValue(): ReadPermit
     {
         try {
             return $this->permits->issue($this->request->token());

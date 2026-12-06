@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Navigation\Layout\Data;
 
-use App\Http\Creation\Buildable;
 use App\Http\Navigation\Enums\Icon;
-use App\Http\Navigation\Layout\LayoutMenuItemDataFields;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -18,13 +16,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class LayoutMenuItemData extends Data
 {
-    /**
-     * @use Buildable<LayoutMenuItemDataFields>
-     */
-    use Buildable;
-
-    protected const string FIELDS = LayoutMenuItemDataFields::class;
-
     public function __construct(
         public readonly string $key,
         public readonly string $label,

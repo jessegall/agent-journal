@@ -20,12 +20,14 @@ use Domain\Documents\Http\Requests\DocumentPageRequest;
 use Domain\Documents\Http\Requests\RecordPageRequest;
 use Domain\Documents\Http\Resolvers\DocumentReadsResolver;
 use Domain\Documents\Http\Support\DocumentFeedbackOffer;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * A document's Text tab: its lines with their comments, the record's comments, and whether it is shared publicly.
  *
  * @extends Resolver<DocumentTextTabData>
  */
+#[Scoped]
 final class DocumentTextTabResolver extends Resolver
 {
     public function __construct(
@@ -39,7 +41,7 @@ final class DocumentTextTabResolver extends Resolver
         private readonly DocumentFeedbackOffer $feedback,
     ) {}
 
-    public function resolve(): DocumentTextTabData
+    protected function resolveValue(): DocumentTextTabData
     {
         $number = $this->request->targetNumber();
         $document = $this->documents->show($number);

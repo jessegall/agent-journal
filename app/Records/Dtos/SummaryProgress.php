@@ -12,4 +12,9 @@ use Spatie\LaravelData\Dto;
 final class SummaryProgress extends Dto
 {
     public function __construct(public readonly int $finished, public readonly int $total) {}
+
+    public static function forCounts(int $finished, int $total): self|null
+    {
+        return $finished === 0 && $total === 0 ? null : new self($finished, $total);
+    }
 }

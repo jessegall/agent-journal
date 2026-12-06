@@ -8,12 +8,14 @@ use App\Http\Pages\Resolver;
 use App\Http\Requests\Text\TextSectionsRequest;
 use App\Records\Contracts\RecordRepository;
 use App\Records\Data\TextSections;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The page of sections of the requested record's text, after the section the request names.
  *
  * @extends Resolver<TextSections>
  */
+#[Scoped]
 final class TextSectionsResolver extends Resolver
 {
     public function __construct(
@@ -22,7 +24,7 @@ final class TextSectionsResolver extends Resolver
         private readonly RecordRepository $records,
     ) {}
 
-    public function resolve(): TextSections
+    protected function resolveValue(): TextSections
     {
         $target = $this->records->identify($this->request->targetReference());
         $version = $this->request->version();

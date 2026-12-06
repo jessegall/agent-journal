@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Plans\Http\Layouts\Plans;
 
 use App\Http\Layouts\ListPage\ListPageLayout;
+use App\Http\ListPage\ProjectItemLabel;
+use App\Http\ListPage\Search\TitleSearch;
 use App\Http\Navigation\Contracts\DraftBuilders;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\CreationFieldData;
@@ -14,8 +16,6 @@ use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
-use App\Http\Pages\ListPage\ProjectItemLabel;
-use App\Http\Pages\ListPage\Search\TitleSearch;
 use Domain\Plans\Dtos\PlanCard;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Enums\PlanType;
@@ -40,6 +40,9 @@ abstract class PlansPageLayout extends ListPageLayout
     public const string COMPONENT = 'plans/Index';
 
     private const string NEW_PLAN = 'plan';
+
+    #[Hidden, FromContainer(TitleSearch::class)]
+    public TitleSearch $search;
 
     /**
      * The plans page, with what it reads the plans from.
@@ -126,9 +129,9 @@ abstract class PlansPageLayout extends ListPageLayout
         return 'Search plans';
     }
 
-    protected function searchProvider(): string
+    protected function searchProvider(): TitleSearch
     {
-        return TitleSearch::class;
+        return $this->search;
     }
 
     /**

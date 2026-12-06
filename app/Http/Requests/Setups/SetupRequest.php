@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Requests\Setups;
 
 use App\Http\Requests\Web\Concerns\ReadsRouteValue;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * A request about one of the owner's setup runs, named in the address.
  */
+#[Scoped]
 final class SetupRequest extends FormRequest
 {
     use ReadsRouteValue;

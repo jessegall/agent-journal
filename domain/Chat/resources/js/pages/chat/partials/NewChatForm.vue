@@ -10,7 +10,8 @@ import { useAppContext } from "@shared/appContext";
 import type { NewChatPage } from "@generated/types/chat";
 import { keyedPost } from "@shared/keyedPost";
 import { newRequestId } from "@shared/requestId";
-import { accountsPage, startAgent } from "@shared/sessionStarts";
+import { startAgent } from "@/routes/chat";
+import { accountsPage } from "@shared/sessionStarts";
 import { newChat } from "@generated/routes/chat";
 import { computed, ref, watch } from "vue";
 import { useProjectChoices } from "../../../composables/useProjectChoices";
@@ -59,7 +60,7 @@ const projects = useProjectChoices([], null);
 const readyProjects = computed(() => props.projectChoices.filter((project) => project.isReady));
 
 if (props.startProjectId !== null && readyProjects.value.some((project) => project.id === props.startProjectId)) {
-    projects.toggle(props.startProjectId, true);
+    projects.setMode(props.startProjectId, "direct");
 }
 const profileOptions = computed(() => props.profiles.map((profile) => ({ value: profile.key, label: profile.label })));
 const isStarting = ref(false);

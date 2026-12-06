@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Settings;
 
+use Illuminate\Container\Attributes\Scoped;
+
 /**
  * A settings group switched on or off from the settings page, with whether it is now on.
  */
+#[Scoped]
 final class SwitchSettingsGroupRequest extends SettingsGroupRequest
 {
     /**

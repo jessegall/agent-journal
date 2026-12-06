@@ -9,7 +9,7 @@ import type {
     NavigationCountsData,
     NavigationData,
     ViewerData,
-} from "@/types/generated";
+} from "@/generated/types/all";
 
 /**
  * The app context every page receives, read from the page props as AppContextData types it: the installation, the
@@ -55,7 +55,7 @@ export function useAppContext(): AppContext {
         navigation: computed(() => page.props.navigation),
         navigationCounts: computed(() => page.props.navigationCounts),
         refusalCode: computed(() => page.props.refusalCode),
-        startAccounts: computed(() => page.props.startAccounts ?? []),
+        startAccounts: computed(() => page.props.startAccounts),
     };
 }
 

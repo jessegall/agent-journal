@@ -25,7 +25,7 @@ use App\Agents\Policies\AgentPolicy;
 use App\Bus\Contracts\CommandAdmission as CommandAdmissionContract;
 use App\Bus\Contracts\CommandPermissionQuery as CommandPermissionResolverContract;
 use App\Http\Pages\Profiles\Contracts\ProfileRules;
-use App\Http\Pages\Profiles\UnreadProfileRules;
+use App\Http\Profiles\UnreadProfileRules;
 use App\Profiles\BuiltInAuthorizations;
 use App\Profiles\Jobs\StopIdleScriptEditor;
 use App\Profiles\OperationNames;

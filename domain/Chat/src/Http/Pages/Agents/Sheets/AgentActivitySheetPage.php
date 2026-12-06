@@ -6,9 +6,9 @@ namespace Domain\Chat\Http\Pages\Agents\Sheets;
 
 use App\Agents\Data\AgentToolCallDetailData;
 use App\Agents\Data\AgentToolCallsData;
+use App\Http\Attributes\Resolver;
 use App\Http\Enums\PageData;
 use App\Http\Layouts\Agents\AgentSheetPageLayout;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Domain\Chat\Http\Pages\Chat\Resolvers\AgentToolCallsResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ToolCallResolver;

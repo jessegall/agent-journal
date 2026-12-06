@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Types;
 
-use App\Http\Pages\Props\DeepMergeValue;
+use App\Http\Responses\DeepMergeValue;
 use Inertia\AlwaysProp;
 use Inertia\LiveProp;
 use Inertia\MergeProp;

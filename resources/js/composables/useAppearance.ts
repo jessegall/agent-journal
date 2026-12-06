@@ -1,16 +1,17 @@
-import { onMounted, ref } from "vue";
+import { onMounted, onUnmounted, ref } from "vue";
 import { keepStored, readStored } from "@/composables/browserStorage";
 
 export type Appearance = "light" | "dark" | "system";
 
 const STORAGE_KEY = "appearance";
+const appearance = ref<Appearance>("system");
 
 /**
  * Light, dark or following the system (the default, choice 23). It touches the browser only once mounted, so server
  * rendering never reads window or localStorage.
  */
 export function useAppearance() {
-    const appearance = ref<Appearance>("system");
+    let preference: MediaQueryList | undefined;
 
     function prefersDark(): boolean {
         return window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -33,8 +34,14 @@ export function useAppearance() {
 
         appearance.value = stored === "light" || stored === "dark" ? stored : "system";
         apply(appearance.value);
-        window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => apply(appearance.value));
+        preference = window.matchMedia("(prefers-color-scheme: dark)");
+        preference.addEventListener("change", applyPreference);
     });
+    onUnmounted(() => preference?.removeEventListener("change", applyPreference));
+
+    function applyPreference(): void {
+        apply(appearance.value);
+    }
 
     return { appearance, update };
 }

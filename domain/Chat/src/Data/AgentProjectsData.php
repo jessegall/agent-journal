@@ -28,5 +28,6 @@ final class AgentProjectsData extends Data
         public readonly array $choices,
         public readonly bool $isTerminal,
         public readonly string|null $terminalPath,
+        public readonly string|null $terminalHost,
     ) {}
 }

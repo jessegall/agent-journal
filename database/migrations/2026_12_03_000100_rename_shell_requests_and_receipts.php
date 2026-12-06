@@ -18,7 +18,6 @@ return new class extends Migration
 
     private const array MORPH_REFERENCES = [
         'assignments' => ['record_type'],
-        'chat_messages' => ['source_type'],
         'comments' => ['target_type'],
         'links' => ['source_type', 'target_type'],
         'number_groups' => ['holder_type', 'record_type'],

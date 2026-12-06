@@ -3648,12 +3648,6 @@
         "module": "generated/types/chat/index.ts"
     },
     {
-        "class": "Domain\\Chat\\Data\\ChatWindowData",
-        "owner": "chat",
-        "symbol": "ChatWindowData",
-        "module": "generated/types/chat/index.ts"
-    },
-    {
         "class": "Domain\\Chat\\Data\\ConversationData",
         "owner": "chat",
         "symbol": "ConversationData",

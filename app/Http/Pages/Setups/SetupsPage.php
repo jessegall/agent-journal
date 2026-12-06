@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Setups;
 
+use App\Http\Declarations\SetupsPages;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
-use App\Http\Pages\SetupsPages;
 use App\Setups\Enums\SetupStatus;
 use App\Setups\Models\SetupRun;
 use App\Setups\Resources\SetupRunResource;

@@ -14,7 +14,7 @@ import { useAppearance } from "@/composables/useAppearance";
 import { useShellOverlays } from "@/composables/useShellOverlays";
 import { useSidebar } from "@/composables/useSidebar";
 import { useAppContext } from "@/framework/appContext";
-import type { NavigationItemData, PaletteHitData } from "@/types/generated";
+import type { NavigationItemData, PaletteHitData } from "@/generated/types/all";
 import { MINIMUM_CHARACTERS, useSearchPalette } from "./useSearchPalette";
 
 /**
@@ -52,14 +52,14 @@ const commands = computed<Entry[]>(() => {
             id: "sidebar",
             group: "Commands",
             label: "Show or hide the sidebar",
-            icon: "list",
+            icon: "command",
             run: toggleSidebar,
         },
         {
             id: "help",
             group: "Commands",
             label: "Open keyboard help",
-            icon: "question",
+            icon: "keyboard",
             run: () => (isHelpOpen.value = true),
         },
     ];
@@ -118,7 +118,7 @@ const pages = computed<Entry[]>(() =>
                 id: `page-${item.key}`,
                 group: item.isInSidebar ? ("Pages" as const) : ("Commands" as const),
                 label: item.isInSidebar ? item.label : `Open ${item.label}`,
-                icon: item.isInSidebar || item.icon === undefined ? ("arrow" as const) : item.icon,
+                icon: item.isInSidebar ? ("page" as const) : ("command" as const),
                 run: () => router.visit(url),
             },
         ];
@@ -150,7 +150,7 @@ const records = computed<Entry[]>(() =>
                             id: `record-${hit.sourceKey}-${hit.recordId}`,
                             group: "Records" as const,
                             label: hit.title,
-                            icon: "arrow" as const,
+                            icon: search.sources.value.find((source) => source.key === hit.sourceKey)?.icon ?? "file",
                             run: () => openHit(hit),
                         },
                     ],

@@ -4,7 +4,7 @@ import type { RunningCommandData } from "@generated/types/core";
 export type { RunningCommandData };
 
 /**
- * The signal that an agent's chat line changed: the live connection raises it with the new line, and the chat's line
+ * The signal that an agent's message changed: the live connection raises it with the new text, and the message
  * above the composer follows it with no page read.
  */
 type RunningCommandListener = (command: RunningCommandData) => void;

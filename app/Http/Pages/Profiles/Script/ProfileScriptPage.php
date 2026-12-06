@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Profiles\Script;
 
+use App\Http\Attributes\Resolver;
+use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Contracts\LivePageProps;
 use App\Http\Enums\PageData;
 use App\Http\LiveEvents;
-use App\Http\Pages\Attributes\Resolver;
-use App\Http\Pages\ChildPages\ChildPageRegistry;
 use App\Http\Pages\ChildPages\Data\PagePanelData;
 use App\Http\Pages\ListPage\Data\FormData;
 use App\Http\Pages\PageObject;

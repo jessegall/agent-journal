@@ -11,7 +11,7 @@ use App\Actors\ActorReference;
 use App\Actors\ActorStore;
 use App\Http\Exceptions\ProjectUnavailable;
 use App\Http\Middleware\Web\SelectProject;
-use App\Http\Pages\Projects\ProjectChoices;
+use App\Http\Projects\ProjectChoices;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;

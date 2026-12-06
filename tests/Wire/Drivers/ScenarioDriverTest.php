@@ -31,11 +31,13 @@ final class ScenarioDriverTest extends TestCase
     use CommitsHookRecords;
     use UsesTemporaryRootFolders;
 
-    private const array TABLES = ['agent_stacks', 'skill_reads', 'messages', 'chat_messages', 'dock_entries'];
+    protected const array TABLES = ['agent_stacks', 'skill_reads', 'messages', 'chat_messages', 'dock_entries'];
 
     private const string OUTPUT = 'journal-scenario-output';
 
     private const string SKILL = 'journal';
+
+    private const string WORK_CONTAINER = 'recorded-work-container';
 
     private int $number;
 
@@ -46,7 +48,6 @@ final class ScenarioDriverTest extends TestCase
         parent::setUp();
 
         $this->skills = $this->useTemporaryFolderFor(RootFolder::SessionSkills);
-        $this->useRecordedDockerExec();
     }
 
     public function test_replay_opens_and_continues_the_chat_and_delivers_output_and_a_tagged_reply(): void
@@ -58,6 +59,7 @@ final class ScenarioDriverTest extends TestCase
         $start = $this->journal->testStartCalled('Scenario');
         $sessionId = $start->session->id;
         $agentId = $start->agent->id;
+        $this->useRecordedDockerExec($sessionId);
         $this->journal->asOwner(new ChangeAgentModelCommand($agentId, $sessionId, 'scenario-standard'));
         $this->journal->refreshSkills();
         $this->app->make(SessionSkillService::class)->hand($start->session);
@@ -110,16 +112,32 @@ final class ScenarioDriverTest extends TestCase
         $this->journal->assertSupervisorStarted($this->number)->superviseOutput($this->number);
     }
 
-    private function useRecordedDockerExec(): void
+    private function useRecordedDockerExec(string $sessionId): void
     {
         $recording = base_path('tests/Fixtures/Docker');
         $output = File::get($recording.'/scenario-exec-output.bin');
         $state = File::get($recording.'/scenario-exec-state.json');
-        Http::fake(function (Request $request, array $options) use ($output, $state) {
+        $inspection = File::get($recording.'/scenario-work-container.json');
+        $container = self::WORK_CONTAINER;
+        $inspectionAddresses = [
+            "http://docker/containers/journal-work-{$sessionId}/json",
+            "http://docker/containers/{$container}/json",
+        ];
+        Http::fake(function (Request $request, array $options) use (
+            $output,
+            $state,
+            $inspection,
+            $container,
+            $inspectionAddresses,
+        ) {
             $url = $request->url();
 
-            if ($url === 'http://docker/containers/recorded-container/exec') {
-                self::assertSame(['/bin/echo', self::OUTPUT], array_slice($request['Cmd'], -2));
+            if (in_array($url, $inspectionAddresses, true)) {
+                return Http::response($inspection);
+            }
+
+            if ($url === "http://docker/containers/{$container}/exec") {
+                self::assertSame(['-c', '/bin/echo '.self::OUTPUT], array_slice($request['Cmd'], -2));
 
                 return Http::response(['Id' => 'recorded-exec'], 201);
             }
