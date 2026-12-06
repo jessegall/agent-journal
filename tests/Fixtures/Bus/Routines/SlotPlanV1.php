@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Bus\Routines;
 use App\Bus\Routines\Exceptions\RoutinePayloadInvalid;
 use App\Bus\Routines\PayloadCodec;
 
-final class SlotPlanV1 implements PayloadCodec
+final readonly class SlotPlanV1 extends PayloadCodec
 {
     public function __construct(private readonly SlotFixture $fixture) {}
 

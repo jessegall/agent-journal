@@ -6,6 +6,7 @@ namespace App\Bus\Routines\Models;
 
 use App\Bus\Routines\RoutineScanPage;
 use App\Bus\Routines\RoutineStatus;
+use App\Bus\Routines\RoutineSubject;
 use App\Bus\Routines\RoutineType;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
@@ -50,6 +51,15 @@ final class RoutineRun extends Model implements Identifiable, LockingModel
             'poll_dirty' => 'boolean',
             'last_observation' => 'array',
         ];
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forSubject(Builder $query, RoutineSubject $subject): void
+    {
+        $query->where('type', $subject->type->name)->where('subject_key', $subject->key);
     }
 
     /**

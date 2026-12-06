@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Bus\Routines;
 use App\Bus\Routines\Exceptions\RoutinePayloadInvalid;
 use App\Bus\Routines\PayloadCodec;
 
-final class SlotInputV1 implements PayloadCodec
+final readonly class SlotInputV1 extends PayloadCodec
 {
     public function encode(object $input): array
     {

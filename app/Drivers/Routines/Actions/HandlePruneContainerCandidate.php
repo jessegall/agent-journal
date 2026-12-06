@@ -13,7 +13,7 @@ use App\Docker\Dtos\ContainerSummary;
 use App\Drivers\AgentContainerService;
 use App\Drivers\Enums\PruneTrigger;
 use App\Drivers\Routines\PruneOwner;
-use App\Drivers\Routines\PruneOwnerReader;
+use App\Drivers\Routines\PruneSessionOwnership;
 use App\Drivers\Routines\RoutineContainerOwnership;
 use App\Sessions\SessionDriverLock;
 use App\Support\Resolver\ResolverContext;
@@ -41,12 +41,26 @@ final readonly class HandlePruneContainerCandidate
         }
 
         if ($this->routineOwnership->claims($candidate)) {
-            if ($request->hasVerifiedDaemon && $this->ownership->hasScope($candidate->labels)) {
-                $this->checkRoutine($candidate, $sessionId);
-            }
+            $this->checkRoutineCandidate($request, $sessionId);
 
             return;
         }
+
+        $this->checkLegacyCandidate($request, $sessionId);
+    }
+
+    private function checkRoutineCandidate(PruneContainerCandidate $request, string $sessionId): void
+    {
+        $candidate = $request->container;
+
+        if ($request->hasVerifiedDaemon && $this->ownership->hasScope($candidate->labels)) {
+            $this->checkRoutine($candidate, $sessionId);
+        }
+    }
+
+    private function checkLegacyCandidate(PruneContainerCandidate $request, string $sessionId): void
+    {
+        $candidate = $request->container;
 
         if ($this->ownership->hasScope($candidate->labels)) {
             if ($request->hasVerifiedDaemon) {
@@ -173,13 +187,13 @@ final readonly class HandlePruneContainerCandidate
         return $owner->canReleaseUnclaimedContainerOf($sessionId);
     }
 
-    private function reader(ContainerInspection $found, string $sessionId): PruneOwnerReader
+    private function reader(ContainerInspection $found, string $sessionId): PruneSessionOwnership
     {
         $turnId = $found->config->labels[AgentContainerService::TURN_LABEL] ?? null;
         $owner = new PruneOwner($sessionId, $found->id, $turnId);
         $context = ResolverContext::of(['command' => $owner]);
 
-        return ResolverFactory::build(PruneOwnerReader::class, $context);
+        return ResolverFactory::build(PruneSessionOwnership::class, $context);
     }
 
     private function canRemoveLeftBehind(ContainerInspection $found, string $sessionId): bool

@@ -129,8 +129,7 @@ final class SessionTurn extends JournalModel implements SessionRecord
      */
     public function claimContainerStart(string $containerId): bool
     {
-        if ($this->status !== SessionTurnStatus::Reserved || $this->container_id !== $containerId
-            || $this->start_claimed_at !== null || $this->prompt_accepted_at !== null) {
+        if (! $this->canStartBoundContainer($containerId) || $this->start_claimed_at !== null) {
             return false;
         }
 
@@ -282,6 +281,12 @@ final class SessionTurn extends JournalModel implements SessionRecord
         $this->status = SessionTurnStatus::Reserved;
         $this->prompt = $request->prompt;
         $this->prompt_digest = self::digestOf($request->prompt);
+    }
+
+    public function canStartBoundContainer(string $containerId): bool
+    {
+        return $this->status === SessionTurnStatus::Reserved && $this->container_id === $containerId
+            && $this->prompt_accepted_at === null;
     }
 
     public function canReleaseUnclaimedContainerOf(string $sessionId): bool

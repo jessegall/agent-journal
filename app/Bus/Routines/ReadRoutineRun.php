@@ -7,7 +7,7 @@ namespace App\Bus\Routines;
 use App\Bus\Routines\Models\RoutineRun;
 use App\Resolvers\Bus\RoutineRunResolver;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use PhpOption\Option;
 
@@ -20,7 +20,7 @@ final readonly class ReadRoutineRun
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::OPTIONAL), Bind('id'), Locked]
+        #[Resolve(Resolve::OPTIONAL), Bind('id'), Lock]
         private RoutineRunResolver $run,
 
     ) {}

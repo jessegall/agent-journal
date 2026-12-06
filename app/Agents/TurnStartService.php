@@ -16,12 +16,14 @@ use App\Bus\AdvisoryLock;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
+use App\Drivers\Contracts\RoutineContainerDriver;
 use App\Drivers\DriverService;
 use App\Drivers\Enums\AgentContainerAccess;
 use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
+use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionDriverLock;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -71,7 +73,7 @@ final readonly class TurnStartService
 
         if ($found->isDefined()) {
             $turn = $found->get();
-            $this->locks->within($turn->session_id, fn () => $this->start($turn->id));
+            $this->locks->within($turn->session_id, fn () => $this->start($turn));
         }
     }
 
@@ -98,8 +100,16 @@ final readonly class TurnStartService
         $this->commands->runAsJournal(CommandEntry::DriverWorker, 'turn dispatch settlement', $settle);
     }
 
-    private function start(string $turnId): void
+    private function start(SessionTurn $requested): void
     {
+        $turnId = $requested->id;
+        $session = $this->session->one($requested->session_id)->resolve();
+        $driver = $this->drivers->get($session->driver_key);
+
+        if ($driver instanceof RoutineContainerDriver && $driver->queueTurn($session, $requested)) {
+            return;
+        }
+
         try {
             $isClaimed = $this->commands->runAsJournal(
                 CommandEntry::DriverWorker,
@@ -112,8 +122,6 @@ final readonly class TurnStartService
             }
 
             $turn = $this->turn->one($turnId)->resolve();
-            $session = $this->session->one($turn->session_id)->resolve();
-            $driver = $this->drivers->get($session->driver_key);
             $reserved = $turn;
             $access = AgentContainerAccess::Observe;
 

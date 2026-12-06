@@ -32,6 +32,7 @@ use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Project\ProjectService;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\ExecutionPolicy;
+use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionDriverLock;
 use App\Sessions\SessionTokenService;
@@ -189,13 +190,14 @@ final readonly class AgentContainerService
     public function stop(AgentSession $session): void
     {
         $live = $this->turn->liveFor($session->id)->optional()->resolve();
-        $starting = $live->filter(self::isStartingWithoutContainer(...));
+        $starting = $live->filter(self::isStarting(...));
 
         if ($starting->isDefined()) {
             $turn = $starting->get();
-            $found = $this->docker->findContainer($turn->container_name);
+            $found = $this->findOwnedTurn($turn);
 
-            if ($found !== null && $found->isRunning() && $this->belongsToTurn($found, $turn)) {
+            if ($found !== null && $found->isRunning()) {
+                $this->locks->assertHeld($session->id);
                 $this->docker->stopContainer($found->id);
             }
         }
@@ -265,10 +267,28 @@ final readonly class AgentContainerService
      */
     public function endRun(SessionTurn $turn): void
     {
-        if ($turn->container_id !== null) {
-            $containerId = $turn->container_id;
-            $this->locks->within($turn->session_id, fn () => $this->docker->killContainer($containerId));
+        $this->locks->within($turn->session_id, fn () => $this->killOwnedTurn($turn));
+    }
+
+    private function killOwnedTurn(SessionTurn $turn): void
+    {
+        $found = $this->findOwnedTurn($turn);
+
+        if ($found !== null && $found->isRunning()) {
+            $this->locks->assertHeld($turn->session_id);
+            $this->docker->killContainer($found->id);
         }
+    }
+
+    private function findOwnedTurn(SessionTurn $turn): ContainerInspection|null
+    {
+        $found = $this->docker->findContainer($turn->container_id ?? $turn->container_name);
+
+        if ($found === null || ! $this->belongsToTurn($found, $turn)) {
+            return null;
+        }
+
+        return $found;
     }
 
     /**
@@ -522,7 +542,9 @@ final readonly class AgentContainerService
 
     private function belongsToTurn(ContainerInspection $found, SessionTurn $turn): bool
     {
-        return $found->hasLabel(self::TURN_LABEL, $turn->id)
+        $matchesBinding = $turn->container_id === null || $turn->container_id === $found->id;
+
+        return $matchesBinding && $found->hasLabel(self::TURN_LABEL, $turn->id)
             && $found->hasLabel(self::SESSION_LABEL, $turn->session_id);
     }
 
@@ -532,11 +554,16 @@ final readonly class AgentContainerService
      * @param  \Closure(): TResult  $work
      * @return TResult
      */
-    private function withExportLock(\Closure $work): mixed
+    public function withExportLock(\Closure $work): mixed
     {
         $lock = FilePath::in(RootFolder::Project, 'project-exports/start.lock');
 
         return $this->files->sharedLocked($lock, $work);
+    }
+
+    public function routineStart(ContainerDriver $driver, AgentSession $session, SessionTurn $turn): ContainerStart
+    {
+        return $this->plannedStart($driver, $session, $turn, '');
     }
 
     private function plannedStart(
@@ -627,10 +654,10 @@ final readonly class AgentContainerService
     }
 
     /**
-     * Whether the turn claimed its start but has no container recorded yet.
+     * Whether the turn claimed preparation but has yet to confirm starting.
      */
-    private static function isStartingWithoutContainer(SessionTurn $turn): bool
+    private static function isStarting(SessionTurn $turn): bool
     {
-        return $turn->launch_claimed_at !== null && $turn->container_id === null;
+        return $turn->launch_claimed_at !== null && $turn->status === SessionTurnStatus::Reserved;
     }
 }

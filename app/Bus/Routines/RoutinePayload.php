@@ -109,18 +109,33 @@ final readonly class RoutinePayload
             throw RoutinePayloadInvalid::forType(implode('|', $output));
         }
 
-        $scalar = ScalarType::tryFrom($name);
         $result = $payload['value'] ?? null;
 
-        if ($scalar !== null && $scalar->accepts($result)) {
-            return $result;
+        return $this->replayValue($name, $version, $result);
+    }
+
+    private function replayValue(string $name, int $version, mixed $result): mixed
+    {
+        $scalar = ScalarType::tryFrom($name);
+
+        if ($scalar !== null) {
+            return $this->replayScalar($scalar, $result);
         }
 
-        if ($scalar === null && is_array($result)) {
+        if (is_array($result)) {
             return $this->decode(new RoutineType($name, $version), $result);
         }
 
         throw RoutinePayloadInvalid::forType($name);
+    }
+
+    private function replayScalar(ScalarType $scalar, mixed $result): mixed
+    {
+        if (! $scalar->accepts($result)) {
+            throw RoutinePayloadInvalid::forType($scalar->value);
+        }
+
+        return $result;
     }
 
     /**

@@ -15,6 +15,13 @@ final readonly class RoutineUndo
 
     public function finish(RoutineRun $run): void
     {
+        if ($this->finishInverses($run)) {
+            $run->finishUndo();
+        }
+    }
+
+    private function finishInverses(RoutineRun $run): bool
+    {
         $before = $run->next_sequence;
         $canFinish = true;
 
@@ -32,9 +39,7 @@ final readonly class RoutineUndo
             $canFinish = $canFinish && $finished;
         } while (true);
 
-        if ($canFinish) {
-            $run->finishUndo();
-        }
+        return $canFinish;
     }
 
     private function undo(RoutineEntry $entry): bool

@@ -33,16 +33,30 @@ final readonly class RoutineContainerOwnership
         return $this->ownership->markForOperation($start, $operation);
     }
 
+    public function recognizes(ContainerInspection $found): bool
+    {
+        $operation = $found->config->labels[ContainerOwnership::OPERATION] ?? null;
+
+        return self::hasRoutineLabel($operation) && $this->ownership->hasScope($found->config->labels);
+    }
+
+    public function matches(ContainerInspection $found, ActionIdentity $identity): bool
+    {
+        $operation = self::PREFIX.$identity->key();
+
+        return $this->recognizes($found) && $found->hasLabel(ContainerOwnership::OPERATION, $operation);
+    }
+
     public function claims(ContainerSummary $candidate): bool
     {
-        $operation = $candidate->labels[ContainerOwnership::OPERATION] ?? '';
+        $operation = $candidate->labels[ContainerOwnership::OPERATION] ?? null;
 
-        return str_starts_with($operation, self::PREFIX);
+        return self::hasRoutineLabel($operation);
     }
 
     public function runIdOf(ContainerSummary $candidate): string|null
     {
-        $operation = $candidate->labels[ContainerOwnership::OPERATION] ?? '';
+        $operation = $candidate->labels[ContainerOwnership::OPERATION] ?? null;
         $entry = $this->entry($operation);
 
         return $entry?->workflow_id;
@@ -50,33 +64,43 @@ final readonly class RoutineContainerOwnership
 
     public function permitsRemoval(ContainerInspection $found, string $runId): bool
     {
-        $operation = $found->config->labels[ContainerOwnership::OPERATION] ?? '';
+        $operation = $found->config->labels[ContainerOwnership::OPERATION] ?? null;
         $entry = $this->entry($operation);
 
         if ($entry === null || $entry->workflow_id !== $runId || $this->hasUnresolvedAttempt($entry)) {
             return false;
         }
 
+        return $this->hasEnded($runId) && $entry->status === EntryStatus::Completed && $entry->inverse_status === null;
+    }
+
+    private function hasEnded(string $runId): bool
+    {
         $reader = RoutineRecord::readerForId(ReadRoutineRun::class, $runId);
         $run = $reader->read()->getOrElse(null);
 
-        if ($run === null || $run->status->isRunnable() || $run->status === RoutineStatus::Blocked) {
-            return false;
-        }
-
-        return $entry->status === EntryStatus::Completed && $entry->inverse_status === null;
+        return $run !== null && ! $run->status->isRunnable() && $run->status !== RoutineStatus::Blocked;
     }
 
-    private function entry(string $operation): RoutineEntry|null
+    private static function hasRoutineLabel(string|null $operation): bool
     {
-        $parts = explode('/', $operation);
+        return $operation !== null && str_starts_with($operation, self::PREFIX);
+    }
 
-        if (count($parts) !== 3 || $parts[0] !== 'routine' || ! Str::isUlid($parts[1])
-            || ActionDirection::tryFrom($parts[2]) !== ActionDirection::Forward) {
+    private function entry(string|null $operation): RoutineEntry|null
+    {
+        if ($operation === null) {
             return null;
         }
 
-        $reader = RoutineRecord::readerForId(ReadRoutineOwnership::class, $parts[1]);
+        $operationSegments = explode('/', $operation);
+
+        if (count($operationSegments) !== 3 || $operationSegments[0] !== 'routine' || ! Str::isUlid($operationSegments[1])
+            || ActionDirection::tryFrom($operationSegments[2]) !== ActionDirection::Forward) {
+            return null;
+        }
+
+        $reader = RoutineRecord::readerForId(ReadRoutineOwnership::class, $operationSegments[1]);
 
         return $reader->read()->getOrElse(null);
     }

@@ -24,12 +24,7 @@ final readonly class RoutineUpdateDelivery
 
     public function accept(RoutineRun $run, string $messageKey, RoutineType $type, Data $input): RoutineUpdate
     {
-        $definition = $this->registry->updateDefinition($run->routineType(), $type);
-
-        if ($input::class !== $definition->input) {
-            throw RoutinePayloadInvalid::forType($type->key());
-        }
-
+        $this->assertInput($run, $type, $input);
         $stored = $this->payload->freezeInput($input, $type->version);
         $update = RoutineUpdate::accept($run->id, $messageKey, $type, $stored);
 
@@ -40,6 +35,15 @@ final readonly class RoutineUpdateDelivery
         }
 
         return $this->acceptedMessage($update);
+    }
+
+    private function assertInput(RoutineRun $run, RoutineType $type, Data $input): void
+    {
+        $definition = $this->registry->updateDefinition($run->routineType(), $type);
+
+        if ($input::class !== $definition->input) {
+            throw RoutinePayloadInvalid::forType($type->key());
+        }
     }
 
     private function acceptedMessage(RoutineUpdate $update): RoutineUpdate
@@ -56,6 +60,20 @@ final readonly class RoutineUpdateDelivery
      */
     public function deliverAt(RoutineRun $run, RoutineEntry $entry, Closure $drive): void
     {
+        $this->replayDelivered($run, $entry, $drive);
+
+        if ($entry->status !== EntryStatus::Pending || $entry->wasRecentlyCreated) {
+            return;
+        }
+
+        $this->deliverAccepted($run, $entry, $drive);
+    }
+
+    /**
+     * @param  Closure(RoutineUpdate): void  $drive
+     */
+    private function replayDelivered(RoutineRun $run, RoutineEntry $entry, Closure $drive): void
+    {
         $sequence = 0;
 
         do {
@@ -70,12 +88,6 @@ final readonly class RoutineUpdateDelivery
             $drive($update);
             $sequence = $update->delivery_sequence ?? $sequence;
         } while (true);
-
-        if ($entry->status !== EntryStatus::Pending || $entry->wasRecentlyCreated) {
-            return;
-        }
-
-        $this->deliverAccepted($run, $entry, $drive);
     }
 
     /**

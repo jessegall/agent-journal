@@ -7,7 +7,7 @@ namespace App\Drivers\Codex;
 use App\Docker\Concerns\NamesItsDockerfile;
 use App\Drivers\AgentContainerService;
 use App\Drivers\Concerns\RunsInContainers;
-use App\Drivers\Contracts\ContainerDriver;
+use App\Drivers\Contracts\RoutineContainerDriver;
 use App\Drivers\DriverKey;
 use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Enums\MarkTone;
@@ -19,7 +19,7 @@ use App\Mcp\Servers\BoostDocumentationServer;
  * message with exec, with the chosen model and reasoning effort, resuming the agent's latest native session; the
  * container is its sandbox.
  */
-final readonly class CodexDriver implements ContainerDriver
+final readonly class CodexDriver implements RoutineContainerDriver
 {
     use NamesItsDockerfile;
     use RunsInContainers;

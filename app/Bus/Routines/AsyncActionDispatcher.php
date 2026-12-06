@@ -31,6 +31,11 @@ final readonly class AsyncActionDispatcher
             return $this->actions->advance($run, $entry, $action);
         }
 
+        return $this->waitForAttempt($run, $entry, $action);
+    }
+
+    private function waitForAttempt(RoutineRun $run, RoutineEntry $entry, Action $action): RoutineOutcome
+    {
         $selection = $this->selection($entry->id);
         $attempt = $this->writer->write(
             fn () => $this->inspect($run, $entry, $action, $selection),
@@ -57,14 +62,18 @@ final readonly class AsyncActionDispatcher
             return;
         }
 
-        try {
-            $result = $this->actions->execute($send->definition, $send->action, $send->identity);
-        } catch (RoutineActionFailed $failure) {
-            $result = $failure;
-        }
-
+        $result = $this->send($send);
         $this->lock->lock($key, fn () => $this->settle($send, $result));
         $this->queue->resume($runId);
+    }
+
+    private function send(LateAction $send): ActionResult|RoutineActionFailed
+    {
+        try {
+            return $this->actions->execute($send->definition, $send->action, $send->identity);
+        } catch (RoutineActionFailed $failure) {
+            return $failure;
+        }
     }
 
     private function inspect(

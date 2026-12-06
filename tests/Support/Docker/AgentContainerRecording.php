@@ -40,6 +40,7 @@ final class AgentContainerRecording
         private readonly Closure|null $beforeStart = null,
         public readonly string $containerId = self::CONTAINER,
         private readonly Closure|null $beforeInspection = null,
+        private readonly Closure|null $afterCreate = null,
     ) {}
 
     public function install(): void
@@ -82,6 +83,10 @@ final class AgentContainerRecording
         $this->creates++;
         $this->createRequest = $request->data();
         $this->state = 'created';
+
+        if ($this->afterCreate !== null) {
+            ($this->afterCreate)($request);
+        }
 
         return $this->response('create');
     }

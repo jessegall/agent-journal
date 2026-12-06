@@ -7,7 +7,7 @@ namespace App\Drivers\Routines\Actions;
 use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\ContainerSummary;
 
-final readonly class HandleListContainerCandidates
+final readonly class HandleListContainerInventory
 {
     public function __construct(private DockerApi $docker) {}
 

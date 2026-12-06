@@ -94,23 +94,33 @@ final readonly class RoutineHistory
         OutcomeTag $tag,
         array|null $reply,
     ): void {
-        $this->writer->write(function () use ($update, $position, $tag, $reply): void {
-            $this->checkTail($position);
-            $code = $tag === OutcomeTag::Thrown ? 'update_failed' : null;
+        $this->writer->write(fn () => $this->settleUpdate($update, $position, $tag, $reply));
+    }
 
-            if ($update->status === UpdateStatus::Settled) {
-                if ($update->outcome_tag !== $tag || $update->reply !== $reply || $update->failure_code !== $code) {
-                    $expected = new RequestDescription($update->updateType(), ['tag' => $update->outcome_tag?->value]);
-                    $actual = new RequestDescription($update->updateType(), ['tag' => $tag->value]);
+    /**
+     * @param  array<string, mixed>|null  $reply
+     */
+    private function settleUpdate(
+        RoutineUpdate $update,
+        HistoryPosition $position,
+        OutcomeTag $tag,
+        array|null $reply,
+    ): void {
+        $this->checkTail($position);
+        $code = $tag === OutcomeTag::Thrown ? 'update_failed' : null;
 
-                    throw RoutineHistoryMismatch::at($position, $expected, $actual);
-                }
+        if ($update->status === UpdateStatus::Settled) {
+            if ($update->outcome_tag !== $tag || $update->reply !== $reply || $update->failure_code !== $code) {
+                $expected = new RequestDescription($update->updateType(), ['tag' => $update->outcome_tag?->value]);
+                $actual = new RequestDescription($update->updateType(), ['tag' => $tag->value]);
 
-                return;
+                throw RoutineHistoryMismatch::at($position, $expected, $actual);
             }
 
-            $update->settle($tag, $reply, $code);
-        });
+            return;
+        }
+
+        $update->settle($tag, $reply, $code);
     }
 
     public function expire(RoutineRun $run, RoutineEntry $entry): void

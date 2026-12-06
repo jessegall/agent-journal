@@ -8,6 +8,7 @@ use App\Bus\Routines\Exceptions\RoutineAdmissionClosed;
 use App\Bus\Routines\Exceptions\RoutineReceiptUncertain;
 use App\Bus\Routines\Models\RoutineCommandReceipt;
 use App\Bus\Transaction;
+use PhpOption\Option;
 
 final readonly class RoutineReceiptStore
 {
@@ -29,18 +30,17 @@ final readonly class RoutineReceiptStore
         RoutineCommandReceipt::record($key, OutcomeTag::Thrown, null, $code);
     }
 
+    public function exists(ReceiptKey $key): bool
+    {
+        return $this->find($key)->isDefined();
+    }
+
     /**
      * @param  list<string>  $types
      */
     public function replay(ReceiptKey $key, array $types): RoutineOutcome
     {
-        $reader = RoutineRecord::reader(ReadRoutineCommandReceipt::class, 'identity', $key->identity);
-        $receipt = $reader->read()->getOrElse(null);
-
-        if ($receipt === null || $receipt->command_type !== $key->command->name
-            || $receipt->command_version !== $key->command->version) {
-            throw RoutineReceiptUncertain::forAction($key->identity);
-        }
+        $receipt = $this->read($key);
 
         if ($receipt->outcome_tag === OutcomeTag::Thrown && $receipt->failure_code !== null) {
             return RoutineOutcome::failed($receipt->failure_code);
@@ -53,6 +53,28 @@ final readonly class RoutineReceiptStore
         $result = $this->payload->replay($types, $key->command->version, $receipt->result);
 
         return RoutineOutcome::returned($result);
+    }
+
+    private function read(ReceiptKey $key): RoutineCommandReceipt
+    {
+        $receipt = $this->find($key)->getOrElse(null);
+
+        if ($receipt === null || $receipt->command_type !== $key->command->name
+            || $receipt->command_version !== $key->command->version) {
+            throw RoutineReceiptUncertain::forAction($key->identity);
+        }
+
+        return $receipt;
+    }
+
+    /**
+     * @return Option<RoutineCommandReceipt>
+     */
+    private function find(ReceiptKey $key): Option
+    {
+        $reader = RoutineRecord::reader(ReadRoutineCommandReceipt::class, 'identity', $key->identity);
+
+        return $reader->read();
     }
 
     private function assertTransaction(): void

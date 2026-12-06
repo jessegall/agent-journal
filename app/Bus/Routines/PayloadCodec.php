@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Bus\Routines;
 
-interface PayloadCodec
+abstract readonly class PayloadCodec
 {
     /**
      * @return array<string|int, mixed>
      */
-    public function encode(object $input): array;
+    abstract public function encode(object $input): array;
 
     /**
      * @param  array<string|int, mixed>  $payload
      */
-    public function decode(string $type, array $payload): object;
+    abstract public function decode(string $type, array $payload): object;
 }

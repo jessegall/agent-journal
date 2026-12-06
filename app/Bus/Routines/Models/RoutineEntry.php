@@ -124,10 +124,7 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel
         $this->completion_sequence = $sequence;
 
         if ($inverse !== null) {
-            $this->inverse_type = $inverse->type->name;
-            $this->inverse_version = $inverse->type->version;
-            $this->inverse_input = $inverse->input;
-            $this->inverse_status = EntryStatus::Pending;
+            $this->setInverse($inverse);
         }
 
         $this->save();
@@ -144,11 +141,16 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel
 
     public function rememberInverse(RequestDescription $inverse): void
     {
+        $this->setInverse($inverse);
+        $this->save();
+    }
+
+    private function setInverse(RequestDescription $inverse): void
+    {
         $this->inverse_type = $inverse->type->name;
         $this->inverse_version = $inverse->type->version;
         $this->inverse_input = $inverse->input;
         $this->inverse_status = EntryStatus::Pending;
-        $this->save();
     }
 
     public function completeInverse(): void

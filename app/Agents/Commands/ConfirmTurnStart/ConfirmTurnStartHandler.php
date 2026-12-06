@@ -8,6 +8,7 @@ use App\Agents\AgentContainerHandoff;
 use App\Agents\Jobs\WatchTurn;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
+use App\Bus\Routines\RoutineCommandScope;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -17,14 +18,18 @@ final readonly class ConfirmTurnStartHandler implements CommandHandler
     public function __construct(
         private Dispatcher $jobs,
         private AgentContainerHandoff $handoff,
+        private RoutineCommandScope $routine,
     ) {}
 
     public function handle(ConfirmTurnStartCommand $command): bool
     {
-        return $this->handoff->run(
+        $accepted = $this->handoff->run(
             $command->turnId,
             fn (SessionTurn $turn, AgentSession $session) => $this->confirm($turn, $session, $command->containerId),
         );
+        $this->routine->recordDecision($command, $accepted);
+
+        return $accepted;
     }
 
     private function confirm(SessionTurn $turn, AgentSession $session, string $containerId): bool

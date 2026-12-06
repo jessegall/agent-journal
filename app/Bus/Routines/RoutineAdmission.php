@@ -21,6 +21,22 @@ final readonly class RoutineAdmission
 
     public function submit(RoutineType $type, string $subjectKey, Data $input): RoutineRun
     {
+        $this->assertCanSubmit($type, $input);
+        $safe = $this->payload->freezeInput($input, $type->version);
+        $returning = $this->existing($type, $subjectKey, $safe);
+
+        if ($returning !== null) {
+            return $returning;
+        }
+
+        $run = RoutineRun::prepare($type, $subjectKey, $safe);
+        $this->queue->resume($run->id);
+
+        return $run;
+    }
+
+    private function assertCanSubmit(RoutineType $type, Data $input): void
+    {
         if (! $this->queue->isEnabled()) {
             throw RoutineAdmissionClosed::disabled();
         }
@@ -34,10 +50,20 @@ final readonly class RoutineAdmission
         if ($definition->input !== $input::class) {
             throw RoutinePayloadInvalid::forType($type->key());
         }
+    }
 
-        $safe = $this->payload->freezeInput($input, $type->version);
-        $run = RoutineRun::prepare($type, $subjectKey, $safe);
-        $this->queue->resume($run->id);
+    /**
+     * @param  array<string|int, mixed>  $input
+     */
+    private function existing(RoutineType $type, string $subjectKey, array $input): RoutineRun|null
+    {
+        $subject = new RoutineSubject($type, $subjectKey);
+        $reader = RoutineRecord::reader(ReadRoutineSubject::class, 'subject', $subject);
+        $run = $reader->read()->getOrElse(null);
+
+        if ($run !== null && ($run->version !== $type->version || RoutinePayload::canonical($run->input) !== $input)) {
+            throw RoutinePayloadInvalid::forType($type->key());
+        }
 
         return $run;
     }

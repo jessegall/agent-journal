@@ -89,7 +89,7 @@ final class RoutineRegistry
             throw RoutineRunMissing::forClass($routine);
         }
 
-        $run = $this->checkedMethod($class, 'run', [$input], Generator::class);
+        $run = $this->generatorMethod($class, 'run', [$input]);
 
         if ($run->declaringClass()->name() !== $routine) {
             throw RoutineSignatureInvalid::forMethod($routine, 'run');
@@ -110,21 +110,26 @@ final class RoutineRegistry
         string $handler,
         string|array $output,
     ): void {
-        $this->assertActionMethod($handler, $input);
+        $usesIdentity = $this->actionUsesIdentity($handler, $input);
         $type = new RoutineType($name, $version);
         $signature = $this->outputTypes($output, $version);
-        $registration = new ActionDefinition($type, $input, $codec, $handler, $signature);
+        $registration = new ActionDefinition($type, $input, $codec, $handler, $signature, $usesIdentity);
         $this->publishAction($registration);
     }
 
     /**
      * @param  class-string  $handler
      */
-    private function assertActionMethod(string $handler, string $input): void
+    private function actionUsesIdentity(string $handler, string $input): bool
     {
         $class = $this->reflection->make($handler);
 
-        $this->checkedMethod($class, 'run', [$input, ActionIdentity::class], ActionResult::class);
+        $method = $this->declaredMethod($class, 'run');
+        $usesIdentity = count($method->parameters()) > 1;
+        $inputs = $usesIdentity ? [$input, ActionIdentity::class] : [$input];
+        self::checkMethod($method, $inputs, ActionResult::class);
+
+        return $usesIdentity;
     }
 
     private function publishAction(ActionDefinition $registration): void
@@ -157,7 +162,7 @@ final class RoutineRegistry
         $definition = $this->definition($routine);
         $class = $this->reflection->make($definition->routine);
 
-        $method = $this->checkedMethod($class, $update->name, [$input], Generator::class);
+        $method = $this->generatorMethod($class, $update->name, [$input]);
 
         if ($method->attributes(Update::class)->first()->isEmpty()) {
             throw RoutineSignatureInvalid::forMethod($definition->routine, $update->name);
@@ -192,7 +197,7 @@ final class RoutineRegistry
 
         $inputTypes = RoutineTypeSet::from($input);
         $outputTypes = RoutineTypeSet::from($output);
-        $this->checkedMethod($class, 'handle', [$inputTypes->names], Generator::class);
+        $this->generatorMethod($class, 'handle', [$inputTypes->names]);
         $this->leaves->put($pipe, new LeafDefinition($inputTypes, $outputTypes));
     }
 
@@ -246,16 +251,26 @@ final class RoutineRegistry
      * @param  Reflector<object>  $class
      * @param  list<string|list<string>>  $inputs
      */
-    private function checkedMethod(Reflector $class, string $name, array $inputs, string $output): ReflectedMethod
+    private function generatorMethod(Reflector $class, string $name, array $inputs): ReflectedMethod
     {
-        if (! $class->isInstantiable() || ! $class->hasMethod($name)) {
-            throw RoutineSignatureInvalid::forMethod($class->name(), $name);
-        }
-
-        $method = $class->method($name);
-        self::checkMethod($method, $inputs, $output);
+        $method = $this->declaredMethod($class, $name);
+        self::checkMethod($method, $inputs, Generator::class);
 
         return $method;
+    }
+
+    /**
+     * @param  Reflector<object>  $class
+     */
+    private function declaredMethod(Reflector $class, string $name): ReflectedMethod
+    {
+        if (! $class->isInstantiable() || ! $class->hasMethod($name)) {
+            $owner = $class->name();
+
+            throw RoutineSignatureInvalid::forMethod($owner, $name);
+        }
+
+        return $class->method($name);
     }
 
     /**
@@ -265,11 +280,13 @@ final class RoutineRegistry
     {
         $parameters = $method->parameters();
         $return = $method->returnType();
+        $owner = $method->declaringClass()->name();
+        $name = $method->name();
 
         if (! $method->isPublicInstance() || $method->isAbstract()
             || $return->isEmpty() || $return->get()->allowsNull || ! $return->get()->isNamedAs($output)
             || count($parameters) !== count($inputs)) {
-            throw RoutineSignatureInvalid::forMethod($method->declaringClass()->name(), $method->name());
+            throw RoutineSignatureInvalid::forMethod($owner, $name);
         }
 
         foreach ($parameters as $index => $parameter) {
@@ -280,7 +297,7 @@ final class RoutineRegistry
             if ($type->isEmpty() || $type->get()->allowsNull
                 || RoutineTypeSet::from($type->get()->names())->names !== $expected->names || $parameter->isOptional()
                 || $parameter->isPassedByReference() || $parameter->isVariadic()) {
-                throw RoutineSignatureInvalid::forMethod($method->declaringClass()->name(), $method->name());
+                throw RoutineSignatureInvalid::forMethod($owner, $name);
             }
         }
     }

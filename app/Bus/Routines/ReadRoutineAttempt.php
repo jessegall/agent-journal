@@ -7,7 +7,7 @@ namespace App\Bus\Routines;
 use App\Bus\Routines\Models\RoutineAttempt;
 use App\Resolvers\Bus\RoutineAttemptResolver;
 use App\Resolvers\Bus\Scopes\RoutineAttemptScope;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\EntryValue;
@@ -28,7 +28,7 @@ final readonly class ReadRoutineAttempt
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::OPTIONAL), Locked]
+        #[Resolve(Resolve::OPTIONAL), Lock]
         private RoutineAttemptResolver $attempt,
 
     ) {}

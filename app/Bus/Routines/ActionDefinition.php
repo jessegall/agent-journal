@@ -7,10 +7,10 @@ namespace App\Bus\Routines;
 final readonly class ActionDefinition
 {
     /**
-     * @param class-string $input
-     * @param class-string<PayloadCodec> $codec
-     * @param class-string $handler
-     * @param list<string> $output
+     * @param  class-string  $input
+     * @param  class-string<PayloadCodec>  $codec
+     * @param  class-string  $handler
+     * @param  list<string>  $output
      */
     public function __construct(
         public RoutineType $type,
@@ -18,5 +18,6 @@ final readonly class ActionDefinition
         public string $codec,
         public string $handler,
         public array $output,
+        public bool $usesIdentity,
     ) {}
 }

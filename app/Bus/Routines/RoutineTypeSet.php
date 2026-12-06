@@ -27,15 +27,22 @@ final readonly class RoutineTypeSet
             throw RoutineSignatureInvalid::forMethod(self::class, 'from');
         }
 
+        self::assertNames($names);
+        sort($names);
+
+        return new self($names);
+    }
+
+    /**
+     * @param  non-empty-list<string>  $names
+     */
+    private static function assertNames(array $names): void
+    {
         foreach ($names as $name) {
             if (ScalarType::tryFrom($name) === null && ! Reflector::exists($name)) {
                 throw RoutineSignatureInvalid::forMethod(self::class, 'from');
             }
         }
-
-        sort($names);
-
-        return new self($names);
     }
 
     public function accepts(self $incoming): bool

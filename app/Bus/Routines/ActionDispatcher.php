@@ -34,25 +34,39 @@ final readonly class ActionDispatcher
         $definition = $this->registry->forAction($action);
 
         if ($entry->status === EntryStatus::Completed) {
-            $stored = $entry->result;
-
-            if ($entry->outcome_tag === OutcomeTag::Thrown && $entry->failure_code !== null) {
-                return RoutineOutcome::failed($entry->failure_code);
-            }
-
-            if ($stored === null || $entry->outcome_tag !== OutcomeTag::Returned) {
-                throw RoutinePayloadInvalid::forType($definition->type->key());
-            }
-
-            $replayed = $this->payload->replay($definition->output, $definition->type->version, $stored);
-
-            return RoutineOutcome::returned($replayed);
+            return $this->replay($definition, $entry);
         }
 
         if (! $this->history->canSend($action)) {
             return RoutineOutcome::pending();
         }
 
+        return $this->send($run, $entry, $action, $definition);
+    }
+
+    private function replay(ActionDefinition $definition, RoutineEntry $entry): RoutineOutcome
+    {
+        $stored = $entry->result;
+
+        if ($entry->outcome_tag === OutcomeTag::Thrown && $entry->failure_code !== null) {
+            return RoutineOutcome::failed($entry->failure_code);
+        }
+
+        if ($stored === null || $entry->outcome_tag !== OutcomeTag::Returned) {
+            throw RoutinePayloadInvalid::forType($definition->type->key());
+        }
+
+        $replayed = $this->payload->replay($definition->output, $definition->type->version, $stored);
+
+        return RoutineOutcome::returned($replayed);
+    }
+
+    private function send(
+        RoutineRun $run,
+        RoutineEntry $entry,
+        Action $action,
+        ActionDefinition $definition,
+    ): RoutineOutcome {
         $identity = new ActionIdentity($entry->id, ActionDirection::Forward);
 
         try {
@@ -95,19 +109,26 @@ final readonly class ActionDispatcher
             return false;
         }
 
+        $this->runInverse($entry, $definition, $action);
+
+        return true;
+    }
+
+    private function runInverse(RoutineEntry $entry, ActionDefinition $definition, Action $action): void
+    {
         $identity = new ActionIdentity($entry->id, ActionDirection::Undo);
         $result = $this->execute($definition, $action, $identity);
         $this->payload->freeze($definition->output, $definition->type->version, $result->result);
         $entry->completeInverse();
-
-        return true;
     }
 
     public function execute(ActionDefinition $definition, Action $action, ActionIdentity $identity): ActionResult
     {
         $handler = $this->container->make($definition->handler);
         $method = $this->reflection->make($definition->handler)->method('run');
-        $result = $method->invokeOn($handler, $action->input, $identity);
+        $arguments = $definition->usesIdentity ? [$action->input, $identity] : [$action->input];
+
+        $result = $method->invokeOn($handler, ...$arguments);
 
         if (! $result instanceof ActionResult) {
             throw RoutinePayloadInvalid::forType($definition->type->key());

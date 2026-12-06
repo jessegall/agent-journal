@@ -6,7 +6,7 @@ namespace App\Drivers;
 
 use App\Bus\Effects\SettleEffect;
 use App\Drivers\Enums\PruneTrigger;
-use App\Drivers\Routines\Actions\HandleListContainerCandidates;
+use App\Drivers\Routines\Actions\HandleListContainerInventory;
 use App\Drivers\Routines\Actions\HandlePruneContainerCandidate;
 use App\Drivers\Routines\Actions\HandleVerifyDockerDaemon;
 use App\Drivers\Routines\Actions\PruneContainerCandidate;
@@ -16,7 +16,7 @@ use Throwable;
 final readonly class OrphanedContainerPruner
 {
     public function __construct(
-        private HandleListContainerCandidates $list,
+        private HandleListContainerInventory $list,
         private HandlePruneContainerCandidate $prune,
         private HandleVerifyDockerDaemon $verify,
         private SettleEffect $diagnostics,

@@ -41,8 +41,10 @@ use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Bus\Routines\Jobs\RoutineTicker;
 use App\Bus\Routines\RoutineQueue;
+use App\Bus\Routines\RoutineRegistry;
 use App\Drivers\Enums\PruneTrigger;
 use App\Drivers\Jobs\RunOrphanedContainerPruner;
+use App\Drivers\Routines\AgentContainerRegistration;
 use App\Inboxes\Contracts\DepartingInboxSource;
 use App\Inboxes\KeptInboxParticipation;
 use App\Providers\Concerns\LoadsCoreRoutes;
@@ -100,7 +102,10 @@ final class AgentsServiceProvider extends ServiceProvider
         PolicyCatalogue $policies,
         Dispatcher $events,
         RoutineQueue $routines,
+        RoutineRegistry $registry,
+        AgentContainerRegistration $containers,
     ): void {
+        $containers->register($registry);
         $this->callAfterResolving(
             Schedule::class,
             fn (Schedule $schedule) => $this->scheduleActivityPruning($schedule, $routines),
