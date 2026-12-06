@@ -6,10 +6,10 @@ namespace Domain\Integrations\Support\CredentialService;
 
 use App\Actors\ActorReference;
 use Domain\Integrations\Contracts\GithubCredentialClient as GithubCredentialClientContract;
-use Domain\Integrations\Data\HeldCredentialData;
-use Domain\Integrations\Data\SealedGithubLoginData;
 use Domain\Integrations\Data\GithubRepository;
 use Domain\Integrations\Data\GithubRepositoryPage;
+use Domain\Integrations\Data\HeldCredentialData;
+use Domain\Integrations\Data\SealedGithubLoginData;
 use Domain\Integrations\Enums\CredentialServiceOperation;
 use Domain\Integrations\Enums\CredentialServiceRefusal;
 use Domain\Integrations\Enums\GitBodyEncoding;
