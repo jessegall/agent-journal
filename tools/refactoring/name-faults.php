@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * The names check: reads every name of the project fresh from the code and prints each that breaks a naming rule
+ * The names check: reads the names of the project through ScanCache and prints each that breaks a naming rule
  * (name-grammar.php, tools/refactoring/naming/forbidden-words.txt). Nothing is written down; a bad pattern is added to the
  * forbidden words, or to the grammar when it is a shape. Run it at every phase end, plan end, or whenever asked.
  *
@@ -11,8 +11,7 @@ declare(strict_types=1);
  *   php tools/refactoring/name-faults.php <paths>    only the names under the paths
  *   php tools/refactoring/name-faults.php --staged   only the names in the files staged for a commit (the pre-commit hook)
  *   php tools/refactoring/name-faults.php --vocabulary   only learns the words of the whole code and writes them
- *       A scan of part of the code judges with the words the last whole scan learned (storage/names/vocabulary.json),
- *       and makes that whole scan first when there is none.
+ *       A scan of part of the code judges with the vocabulary learned from the cached names of the whole code.
  *   php tools/refactoring/name-faults.php rename report notify --type=class --namespace=App\\Pipes [--path=app] [--apply]
  *       lists every name holding the word with its new name, and with --apply renames each from the syntax tree of
  *       its language, PHP, TypeScript and Vue, each loaded once (name-renames.php). Shell names are renamed by hand.
@@ -24,6 +23,10 @@ require_once __DIR__.'/name-renames.php';
 $root = dirname(__DIR__, 2);
 chdir($root);
 
+if (! isset($argv)) {
+    exit(2);
+}
+
 if (($argv[1] ?? '') === 'rename') {
     exit(renameNames(array_slice($argv, 2)));
 }
@@ -32,26 +35,26 @@ const VOCABULARY_FILE = 'storage/names/vocabulary.json';
 
 $arguments = array_slice($argv, 1);
 
-if ($arguments === ['--vocabulary']) {
-    NameVocabulary::of(projectNames(PROJECT_FOLDERS))->writeTo(VOCABULARY_FILE);
-
-    exit(0);
-}
-
 $isStaged = $arguments === ['--staged'];
+$onlyVocabulary = $arguments === ['--vocabulary'];
 $paths = $isStaged ? stagedFiles() : $arguments;
 
 if ($isStaged && $paths === []) {
     exit(0);
 }
 
-$names = projectNames($paths === [] ? PROJECT_FOLDERS : $paths);
-$vocabulary = $paths === [] ? NameVocabulary::of($names) : wholeCodeVocabulary();
+$projectNames = projectNames(PROJECT_FOLDERS);
+$vocabulary = NameVocabulary::of($projectNames);
 
-if ($paths === []) {
+if ($paths === [] || $onlyVocabulary) {
     $vocabulary->writeTo(VOCABULARY_FILE);
 }
 
+if ($onlyVocabulary) {
+    exit(0);
+}
+
+$names = $paths === [] ? $projectNames : projectNames($paths);
 $faults = nameFaults($names, $vocabulary, "{$root}/tools/refactoring/naming/forbidden-words.txt");
 
 if ($faults === []) {
@@ -79,17 +82,4 @@ function stagedFiles(): array
     $staged = commandLines(['git', 'diff', '--cached', '--name-only', '--diff-filter=ACMR', '--', ...PROJECT_FOLDERS]);
 
     return array_values(array_filter($staged, fn (string $file) => is_file($file) && preg_match(NOT_PROJECT_NAMES, $file) !== 1));
-}
-
-/**
- * The words the last whole scan learned, or those of a whole scan made now when none was written.
- */
-function wholeCodeVocabulary(): NameVocabulary
-{
-    // learned in a process of its own: this one parses the scanned files, and a file is parsed once per process
-    if (! is_file(VOCABULARY_FILE)) {
-        commandLines([PHP_BINARY, __FILE__, '--vocabulary']);
-    }
-
-    return NameVocabulary::fromFile(VOCABULARY_FILE);
 }

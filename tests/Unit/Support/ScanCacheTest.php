@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Support;
 
+use DeclaredName;
+use FrontendNameScan;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Tests\Support\ScanCache\FileScan;
@@ -65,6 +67,35 @@ final class ScanCacheTest extends TestCase
         $this->assertSame($parsedBefore, ScanCache::parsedFiles());
     }
 
+    public function test_frontend_names_are_cached_until_the_file_changes(): void
+    {
+        require_once base_path('tools/refactoring/project-names.php');
+        $scan = new FrontendNameScan(base_path());
+        $path = "{$this->folder}/note.ts";
+        $before = 'firstName';
+        $after = 'otherName';
+        $names = fn () => array_map(
+            fn (DeclaredName $name) => [$name->name, $name->words],
+            ScanCache::findings($scan, [$path]),
+        );
+
+        file_put_contents($path, "export const {$before} = 1;");
+        $firstNames = $names();
+        $this->assertSame([[$before, ['first', 'name']]], $firstNames);
+        $parsed = ScanCache::parsedFiles();
+
+        ScanCache::forget();
+        $this->assertSame($firstNames, array_map(
+            fn (DeclaredName $name) => [$name->name, $name->words],
+            ScanCache::findings(new FrontendNameScan(base_path()), [$path]),
+        ));
+        $this->assertSame($parsed, ScanCache::parsedFiles());
+
+        file_put_contents($path, "export const {$after} = 1;");
+        $this->assertSame([[$after, ['other', 'name']]], $names());
+        $this->assertSame($parsed + 1, ScanCache::parsedFiles());
+    }
+
     public function test_a_scan_of_one_folder_reuses_its_folders_results(): void
     {
         $first = "{$this->folder}/first.php";
@@ -78,6 +109,7 @@ final class ScanCacheTest extends TestCase
 
         $entries = glob(storage_path("framework/testing/scan-cache/{$this->key}/*/*"));
 
+        $this->assertIsArray($entries);
         $this->assertCount(1, $entries);
         $this->assertSame([self::ONE], ScanCache::findings($this->scan(), [$first]));
         $this->assertSame($parsedBefore, ScanCache::parsedFiles());
