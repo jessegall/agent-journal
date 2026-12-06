@@ -6,10 +6,10 @@ namespace Domain\Plans\Commands\StartPlan;
 
 use App\Bus\Attributes\Atomic;
 use App\States\Contracts\Work\CallerStackTargetReader;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Events\PlanWorkAccepted;
-use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -21,11 +21,14 @@ use Illuminate\Contracts\Events\Dispatcher;
 #[Atomic]
 final readonly class StartPlanHandler extends PlanCommandHandler
 {
+    /**
+     * @param  PlanResolver<Plan>  $plan
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
+        #[Bind, Lock]
         private PlanResolver $plan,
 
         // ----------[ Dependencies ]----------
@@ -37,7 +40,7 @@ final readonly class StartPlanHandler extends PlanCommandHandler
 
     public function handle(StartPlanCommand $command): void
     {
-        $plan = $this->plan->ofId($command->planId)->locked()->refusing(PlanMissing::withId($command->planId))->one()->resolve();
+        $plan = $this->plan->resolve();
 
         if (! $plan->startOnce($command->actor())) {
             return;

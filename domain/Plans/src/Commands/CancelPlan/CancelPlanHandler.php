@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\CancelPlan;
 
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PlanRevisionChanged;
@@ -19,7 +20,7 @@ final readonly class CancelPlanHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private PlanResolver $plan,
 
     ) {}
@@ -29,10 +30,11 @@ final readonly class CancelPlanHandler extends PlanCommandHandler
      */
     public function handle(CancelPlanCommand $command): void
     {
-        $plan = $this->lockPlanAtRevision($this->plan, $command->planId, $command->expectedRevision);
+        $plan = $this->plan->resolve();
+        $plan->assertEditableAtRevision($command->expectedRevision);
 
-        if ($command->expectedState !== null && $command->expectedState !== $plan->status) {
-            throw PlanRevisionChanged::inState($plan->number, $plan->status->value);
+        if ($command->expectedState !== null) {
+            $plan->assertAtState($command->expectedState);
         }
 
         $plan->cancel($command->reason, $command->actor());

@@ -10,8 +10,8 @@ use App\Sharing\Support\Share\ShareScopeFinder;
 use App\Support\Reads\Contracts\ReadMeter;
 use App\Support\ShareContentRequest;
 use Domain\Plans\Enums\PlanType;
+use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Support\Plan\PlanStructureEditor;
 use Domain\Plans\Support\PlanShareProvider;
 use Domain\Plans\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
@@ -43,7 +43,7 @@ final class PlanShareProviderTest extends TestCase
     {
         $this->journal->owner();
         $plan = Plan::factory()->create(['title' => self::PLAN_TITLE, 'type' => PlanType::Build]);
-        $this->app->make(PlanStructureEditor::class)->addPhase($plan, self::SECRET_PHASE);
+        Phase::create($plan, self::SECRET_PHASE);
         $budget = ShareBudget::forPreview($this->app->make(ReadMeter::class));
 
         $candidates = $this->app->make(ShareScopeFinder::class)->discover($plan->shareIdentity(), $budget);

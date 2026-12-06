@@ -8,14 +8,13 @@ use App\Bus\Contracts\ResultReceiptGate;
 use App\Processes\Dtos\PublishedResult;
 use App\Processes\Enums\ResultOutcome;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Load;
+use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PhaseCheckRefused;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseCheck;
-use Domain\Plans\Resolvers\PhaseCheckResolver;
 use Domain\Plans\Resolvers\PhaseResolver;
-use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Dtos\TaskSummary;
 
@@ -32,14 +31,8 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind]
+        #[Bind, Lock, Load('phaseTasks')]
         private PhaseResolver $phase,
-
-        #[Resolver]
-        private PhaseTaskResolver $task,
-
-        #[Resolver]
-        private PhaseCheckResolver $check,
 
         // ----------[ Dependencies ]----------
 
@@ -57,9 +50,13 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
         $receipt = $this->availableReceipt($command->receiptId);
         $this->assertCurrentFor($phase, $receipt);
 
-        PhaseCheck::create($phase, $receipt, $command->actor());
+        $check = $phase->checkFromReceipt($receipt->receiptId);
 
-        return $this->check->forReceipt($phase, $receipt->receiptId)->one()->resolve()->getKey();
+        if ($check->isDefined()) {
+            return $check->get()->id;
+        }
+
+        return PhaseCheck::create($phase, $receipt, $command->actor())->id;
     }
 
     /**
@@ -82,8 +79,7 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
      */
     private function assertCurrentFor(Phase $phase, PublishedResult $receipt): void
     {
-        $taskIds = $this->task->taskIdsForPhase($phase->id)->resolve();
-        $changes = array_map(fn (TaskSummary $task) => $task->changedAt, $this->tasks->summaries($taskIds));
+        $changes = array_map(fn (TaskSummary $task) => $task->changedAt, $this->tasks->summaries($phase->taskIds()));
 
         if ($changes !== [] && $receipt->publishedAt->lessThan(max($changes))) {
             throw PhaseCheckRefused::stale($receipt->receiptId, $receipt->runId);

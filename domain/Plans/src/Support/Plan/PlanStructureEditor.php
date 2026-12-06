@@ -4,33 +4,25 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support\Plan;
 
-use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Exceptions\PhaseRevisionChanged;
 use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Exceptions\TaskAlreadyInAPhase;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseTask;
-use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Tasks\Contracts\TaskProgressCounter;
 
 /**
- * Changes a plan's structure under the plan's lock: a new phase, and tasks placed in a phase once each, which moves
- * the phase's and the plan's task tallies by the placed tasks alone.
+ * Places tasks in a phase once each and updates the task tallies under the plan and phase locks.
  */
 final readonly class PlanStructureEditor
 {
-    /**
-     * @param  PlanResolver<Plan>  $plan
-     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
-        #[Lock]
-        private PlanResolver $plan,
 
         #[Resolver]
         private PhaseTaskResolver $task,
@@ -38,42 +30,22 @@ final readonly class PlanStructureEditor
         // ----------[ Dependencies ]----------
 
         private TaskProgressCounter $taskCounts,
-        private PlanReviewCheck $approvals,
 
     ) {}
 
-    public function addPhase(Plan $plan, string $title): Phase
+    /** @param list<string> $ids */
+    private function attachTasks(Phase $phase, array $ids): void
     {
-        $this->plan->editableWithId($plan->id)->resolve();
-        $this->approvals->retireCurrentOf($plan);
-
-        return Phase::create($plan, $title);
-    }
-
-    /**
-     * Places the tasks at the end of the phase, in the given order, as a new revision of the phase, so a reader paging
-     * the phase at the old one starts it over; a task already in a phase, or named twice, is refused before anything is
-     * written. It runs inside the caller's transaction.
-     *
-     * @param  list<string>  $ids
-     *
-     * @throws TaskAlreadyInAPhase
-     * @throws PlanUnderReview
-     */
-    public function addTasks(Phase $phase, array $ids): void
-    {
-        $plan = $this->plan->editableWithId($phase->plan_id)->resolve();
-        $phase->refresh();
         $this->assertTasksUnassigned($ids);
 
-        $next = $this->task->countInPhase($phase->id)->resolve() + 1;
+        $next = $phase->nextTaskPosition();
 
         foreach ($ids as $offset => $taskId) {
             PhaseTask::create($phase, $taskId, $next + $offset);
         }
 
-        $this->recordAddedProgress($plan, $phase, $ids);
-        $this->approvals->retireCurrentOf($plan);
+        $this->recordAddedProgress($phase, $ids);
+        $phase->plan->currentApproval?->markHistorical();
     }
 
     /**
@@ -87,10 +59,18 @@ final readonly class PlanStructureEditor
      */
     public function addTasksAtRevision(Phase $phase, int $expectedRevision, array $ids): void
     {
-        $this->plan->editableWithId($phase->plan_id)->resolve();
-        $phase->refresh();
-        $phase->assertAtRevision($expectedRevision);
-        $this->addTasks($phase, $ids);
+        $lockedPhase = $this->lockEditablePhase($phase);
+        $lockedPhase->assertAtRevision($expectedRevision);
+        $this->attachTasks($lockedPhase, $ids);
+    }
+
+    private function lockEditablePhase(Phase $phase): Phase
+    {
+        $plan = PlanResolver::locking()->one($phase->plan_id)->resolve();
+        $plan->assertNotUnderReview();
+        $lockedPhase = PhaseResolver::locking()->one($phase->id)->resolve();
+
+        return $lockedPhase->setRelation('plan', $plan);
     }
 
     /** @param list<string> $ids */
@@ -112,14 +92,14 @@ final readonly class PlanStructureEditor
     }
 
     /** @param list<string> $ids */
-    private function recordAddedProgress(Plan $plan, Phase $phase, array $ids): void
+    private function recordAddedProgress(Phase $phase, array $ids): void
     {
         $count = $this->taskCounts->progressOfPlaced($ids);
         $added = PlanProgressCount::of($count);
         $phaseProgress = $phase->progress->plus($added);
         $phase->recordProgress($phaseProgress);
         $phase->advanceRevision();
-        $planProgress = $plan->progress->plus($added);
-        $plan->recordProgress($planProgress);
+        $planProgress = $phase->plan->progress->plus($added);
+        $phase->plan->recordProgress($planProgress);
     }
 }

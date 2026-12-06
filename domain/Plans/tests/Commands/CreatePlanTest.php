@@ -9,8 +9,8 @@ use App\Bus\Exceptions\CommandInputInvalid;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Enums\PlanType;
+use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Support\Plan\PlanStructureEditor;
 use Domain\Plans\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -119,7 +119,7 @@ final class CreatePlanTest extends TestCase
             $this->journal->run(new CreatePlanCommand('Stock', 'Fill the shelves.', PlanType::Build, $shop))->get(),
         );
 
-        $phase = $this->app->make(PlanStructureEditor::class)->addPhase($plan, 'First');
+        $phase = Phase::create($plan, 'First');
 
         $this->assertSame([$shop, $shop], [$plan->project_id, $phase->project_id]);
     }

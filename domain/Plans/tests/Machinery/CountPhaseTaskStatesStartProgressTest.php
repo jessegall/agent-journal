@@ -7,6 +7,7 @@ namespace Domain\Plans\Tests\Machinery;
 use App\Agents\Models\AgentSession;
 use Domain\Plans\Events\PlanProgressChanged;
 use Domain\Plans\Listeners\CountPhaseTaskState;
+use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansDomain;
 use Domain\Plans\Support\Plan\PlanStructureEditor;
@@ -74,7 +75,8 @@ final class CountPhaseTaskStatesStartProgressTest extends TestCase
     {
         $plan = Plan::factory()->create();
         $task = $this->tasks()->createTask('task');
-        $this->planStructure()->addTasks($this->planStructure()->addPhase($plan, 'Work'), [$task->id]);
+        $phase = Phase::create($plan, 'Work');
+        $this->planStructure()->addTasksAtRevision($phase, $phase->revision, [$task->id]);
         $progress = $this->received();
 
         $this->start($task);
@@ -95,7 +97,8 @@ final class CountPhaseTaskStatesStartProgressTest extends TestCase
     {
         $plan = Plan::factory()->create();
         $task = $this->tasks()->createTask('task');
-        $this->planStructure()->addTasks($this->planStructure()->addPhase($plan, 'Work'), [$task->id]);
+        $phase = Phase::create($plan, 'Work');
+        $this->planStructure()->addTasksAtRevision($phase, $phase->revision, [$task->id]);
         $this->switchDomainOff('plans');
         $progress = $this->received();
 

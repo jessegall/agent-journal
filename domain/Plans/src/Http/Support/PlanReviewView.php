@@ -10,7 +10,6 @@ use App\Assignments\AssignmentGroup;
 use App\Assignments\Contracts\AssigneeRepository;
 use App\Support\Assign\AssigneeName;
 use App\Support\IdListPage;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Data\PlanReviewData;
 use Domain\Plans\Data\PlanReviewReceiptData;
 use Domain\Plans\Data\PlanWorkPreviewData;
@@ -19,7 +18,7 @@ use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Models\PlanReviewEdition;
 use Domain\Plans\Resolvers\PlanResolver;
-use Domain\Plans\Resolvers\PlanReviewEditionResolver;
+use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -33,13 +32,6 @@ final readonly class PlanReviewView
 
     public function __construct(
 
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private PlanReviewEditionResolver $edition,
-
-        // ----------[ Dependencies ]----------
-
         private CurrentAuthorizer $authorizer,
         private AssigneeRepository $assignees,
 
@@ -51,9 +43,10 @@ final readonly class PlanReviewView
 
         $canEdit = $this->authorizer->isAuthorized($plan, AccessType::Edit);
         $canDecide = $this->authorizer->isAuthorized($plan, AccessType::Admin);
-        $requested = $this->edition->requestedFor($plan->id)->optional()->resolve()->getOrElse(null);
-        $latest = $this->edition->latestFor($plan->id)->optional()->resolve()->getOrElse(null);
-        $approval = $this->edition->latestApprovalFor($plan->id)->optional()->resolve()->getOrElse(null);
+
+        $changes = Option::fromValue($plan->latestReview)->filter(
+            static fn (PlanReviewEdition $edition) => $edition->status === PlanReviewStatus::ChangesRequested,
+        );
 
         return PlanReviewData::from([
             'canRequest' => $canEdit && $plan->status === PlanStatus::Planned,
@@ -63,9 +56,9 @@ final readonly class PlanReviewView
             'canFinish' => $canEdit && $plan->status === PlanStatus::Started && $plan->progress->unfinished() === 0,
             'revision' => $plan->revision,
             'work' => $this->workOf($plan, $canEdit),
-            'reviewNumber' => $requested?->number,
-            'receipt' => self::receiptOrMissing($approval),
-            'changesRequested' => $this->changesRequested($latest),
+            'reviewNumber' => $plan->requestedReview?->number,
+            'receipt' => self::receiptOrMissing(Option::fromValue($plan->latestApproval)),
+            'changesRequested' => self::receiptOrMissing($changes),
         ]);
     }
 
@@ -101,13 +94,16 @@ final readonly class PlanReviewView
         return $this->assignees->eligible('agent', new IdListPage(null, self::RECIPIENTS_SHOWN))->items;
     }
 
-    private static function receiptOrMissing(PlanReviewEdition|null $edition): PlanReviewReceiptData|Optional
+    /**
+     * @param  Option<PlanReviewEdition>  $edition
+     */
+    private static function receiptOrMissing(Option $edition): PlanReviewReceiptData|Optional
     {
-        if ($edition === null) {
+        if ($edition->isEmpty()) {
             return Optional::create();
         }
 
-        return self::receiptOf($edition);
+        return self::receiptOf($edition->get());
     }
 
     private static function receiptOf(PlanReviewEdition $edition): PlanReviewReceiptData
@@ -124,14 +120,5 @@ final readonly class PlanReviewView
         ], fn (mixed $receiptValue) => $receiptValue !== null);
 
         return PlanReviewReceiptData::from($payloads);
-    }
-
-    private function changesRequested(PlanReviewEdition|null $latest): PlanReviewReceiptData|Optional
-    {
-        if ($latest === null || $latest->status !== PlanReviewStatus::ChangesRequested) {
-            return Optional::create();
-        }
-
-        return self::receiptOf($latest);
     }
 }

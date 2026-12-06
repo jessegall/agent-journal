@@ -57,12 +57,17 @@ final class RecordPhaseCheckTest extends TestCase
     {
         $receipt = $this->receiptOf(0, self::PASSED_OUTPUT);
 
-        $this->journal->runAsStart(
+        $first = $this->journal->runAsStart(
             $this->start,
             new RecordPhaseCheckCommand($this->phase->id, $receipt),
-        );
+        )->get();
+        $replay = $this->journal->runAsStart(
+            $this->start,
+            new RecordPhaseCheckCommand($this->phase->id, $receipt),
+        )->get();
 
         $check = PhaseCheck::query()->ofPhase($this->phase)->sole();
+        $this->assertSame([$check->id, $check->id], [$first, $replay]);
         $this->assertSame('passed', $check->outcome);
         $this->assertSame(self::OPERATION, $check->operation);
     }

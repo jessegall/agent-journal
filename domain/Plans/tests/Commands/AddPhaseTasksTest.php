@@ -10,7 +10,7 @@ use App\Projects\Exceptions\CrossProjectEdge;
 use Domain\Plans\Commands\AddPhaseTasks\AddPhaseTasksCommand;
 use Domain\Plans\Dtos\PlanProgress;
 use Domain\Plans\Exceptions\TaskAlreadyInAPhase;
-use Domain\Plans\Resolvers\PhaseTaskResolver;
+use Domain\Plans\Models\Phase;
 use Domain\Plans\Support\Plan\PlanStructureEditor;
 use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\Fixtures\TestPhase;
@@ -93,7 +93,7 @@ final class AddPhaseTasksTest extends TestCase
             fn () => $this->journal->run(new AddPhaseTasksCommand($this->phaseId(), 1, [$real, TestId::of(999999)])),
         );
 
-        $this->assertSame([], PhaseTaskResolver::taskIdsForPhase($this->plans->phaseCalled('Read')->id)->resolve());
+        $this->assertSame([], $this->plans->phaseCalled('Read')->taskIds());
     }
 
     public function test_a_task_of_another_project_is_refused_and_both_stay_as_they_were(): void
@@ -112,7 +112,7 @@ final class AddPhaseTasksTest extends TestCase
             fn () => $this->journal->run(new AddPhaseTasksCommand($this->phaseId(), 1, [$elsewhere->id])),
         );
 
-        $this->assertSame([], PhaseTaskResolver::taskIdsForPhase($this->plans->phaseCalled('Read')->id)->resolve());
+        $this->assertSame([], $this->plans->phaseCalled('Read')->taskIds());
         $this->journal->run(new AddPhaseTasksCommand($this->phaseId(), 1, [$this->tasks->taskCalled('First')->id]));
     }
 
@@ -126,17 +126,17 @@ final class AddPhaseTasksTest extends TestCase
             fn (TaskAlreadyInAPhase $refusal) => $this->assertEquals(TaskAlreadyInAPhase::forTask($task), $refusal),
         );
 
-        $this->assertSame([], PhaseTaskResolver::taskIdsForPhase($this->plans->phaseCalled('Read')->id)->resolve());
+        $this->assertSame([], $this->plans->phaseCalled('Read')->taskIds());
     }
 
     public function test_placing_starting_finishing_and_cancelling_moves_the_phase_and_plan_tallies(): void
     {
         $plan = $this->plans()->createPlan('plan');
-        $phase = $this->structure()->addPhase($plan, 'Work');
+        $phase = Phase::create($plan, 'Work');
         [$first, $second, $third] = Task::factory()->count(3)->create()->all();
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
 
-        $this->structure()->addTasks($phase, [$first->id, $second->id, $third->id]);
+        $this->structure()->addTasksAtRevision($phase, $phase->revision, [$first->id, $second->id, $third->id]);
 
         $this->runCommand(new StartTaskCommand($first->id));
         $this->runCommand(new StartTaskCommand($second->id));

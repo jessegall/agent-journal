@@ -4,35 +4,36 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\AddPhase;
 
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
-use Domain\Plans\Exceptions\PlanMissing;
+use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
-use Domain\Plans\Support\Plan\PlanStructureEditor;
 
 /**
  * Adds the phase under the plan's row lock, so two phases added at once get two numbers.
  */
 final readonly class AddPhaseHandler extends PlanCommandHandler
 {
+    /**
+     * @param  PlanResolver<Plan>  $plan
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
+        #[Bind, Lock]
         private PlanResolver $plan,
-
-        // ----------[ Dependencies ]----------
-
-        private PlanStructureEditor $structure,
 
     ) {}
 
     public function handle(AddPhaseCommand $command): string
     {
-        $plan = $this->plan->ofId($command->planId)->refusing(PlanMissing::withId($command->planId))->one()->resolve();
+        $plan = $this->plan->resolve();
+        $plan->assertNotUnderReview();
+        $plan->currentApproval?->markHistorical();
 
-        return $this->structure->addPhase($plan, $command->title)->getKey();
+        return Phase::create($plan, $command->title)->id;
     }
 }

@@ -234,9 +234,6 @@
     "domain/Plans/src/Models/Phase.php": {
         "Domain\\Plans\\Models\\Phase::holdingTask starts PhaseTask::query": 1
     },
-    "domain/Plans/src/Models/PhaseTask.php": {
-        "Domain\\Plans\\Models\\PhaseTask::inPlanOrder starts Phase::query": 1
-    },
     "domain/Plans/src/Repositories/PlanRepository.php": {
         "Domain\\Plans\\Repositories\\PlanRepository::query starts Plan::query": 1
     },

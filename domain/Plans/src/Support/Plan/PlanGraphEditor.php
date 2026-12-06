@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Support\Plan;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Tasks\Contracts\TaskGraphQuery;
 use Domain\Tasks\Data\TaskGraph;
 use Domain\Tasks\Data\TaskGraphEdge;
@@ -22,13 +20,6 @@ final readonly class PlanGraphEditor
 {
     public function __construct(
 
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private PhaseTaskResolver $task,
-
-        // ----------[ Dependencies ]----------
-
         private TaskGraphQuery $graphs,
         private PlanWaitSuggester $suggester,
         private PlanGraphCache $changes,
@@ -38,10 +29,10 @@ final readonly class PlanGraphEditor
 
     public function suggest(Plan $plan): void
     {
-        $taskIds = $this->task->taskIdsForPlan($plan->id)->resolve();
+        $taskIds = $plan->taskIds();
         $graph = $this->graphs->graphOf($plan->id, $taskIds, '', '');
 
-        $this->changes->keepSuggestion($plan->id, $this->actorId(), $this->suggester->suggestionFor($graph));
+        $this->changes->keepSuggestion($plan->id, $this->actorId(), $this->suggester->suggestionFor($plan, $graph));
     }
 
     /**

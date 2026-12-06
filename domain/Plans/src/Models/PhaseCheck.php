@@ -7,7 +7,6 @@ namespace Domain\Plans\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Dtos\PublishedResult;
-use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Plans\Resources\PhaseCheckResource;
@@ -28,7 +27,6 @@ use Illuminate\Database\Eloquent\Builder;
  */
 final class PhaseCheck extends JournalModel
 {
-    use InsertsAbsentRecords;
     use Linkable;
 
     public const string CREATED_AT = 'recorded_at';
@@ -46,15 +44,16 @@ final class PhaseCheck extends JournalModel
     // ----------[ Constructors ]----------
 
     /**
-     * The phase relies on this receipt's result; recording the same receipt again changes nothing, and the caller reads
-     * the check by the receipt.
+     * Records the result of a receipt under the phase's lock.
      */
-    public static function create(Phase $phase, PublishedResult $receipt, ActorReference $recorder): void
+    public static function create(Phase $phase, PublishedResult $receipt, ActorReference $recorder): self
     {
         $check = new self();
         $check->setReceipt($phase, $receipt, $recorder);
 
-        $check->insertIfAbsent();
+        $check->saveAndAssert();
+
+        return $check;
     }
 
     // ----------[ Getters ]----------

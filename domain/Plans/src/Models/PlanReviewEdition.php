@@ -13,6 +13,7 @@ use Domain\Plans\Events\PlanReviewEditionApproved;
 use Domain\Plans\Events\PlanReviewEditionCancelled;
 use Domain\Plans\Events\PlanReviewEditionChangesRequested;
 use Domain\Plans\Events\PlanReviewEditionOutdated;
+use Domain\Plans\Exceptions\PlanReviewRefused;
 use Domain\Plans\Resources\PlanReviewEditionResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -59,8 +60,9 @@ final class PlanReviewEdition extends JournalModel
     /**
      * The plan's next review, asked for by the actor, at the plan's revision as it is now.
      */
-    public static function create(Plan $plan, ActorReference $actor, int $number): self
+    public static function create(Plan $plan, ActorReference $actor): self
     {
+        $number = (int) $plan->reviewEditions()->max('number') + 1;
         $planReviewEdition = new self();
         $planReviewEdition->setRequest($plan, $actor, $number);
         $planReviewEdition->saveAndAssert();
@@ -119,6 +121,15 @@ final class PlanReviewEdition extends JournalModel
     public function asResource(): PlanReviewEditionResource
     {
         return PlanReviewEditionResource::from($this);
+    }
+
+    // ----------[ Asserts ]----------
+
+    public function assertRequestedFor(Plan $plan): void
+    {
+        if ($this->status !== PlanReviewStatus::Requested) {
+            throw PlanReviewRefused::alreadyDecided($plan->number, $this->number, $this->status->value);
+        }
     }
 
     // ----------[ Internals ]----------

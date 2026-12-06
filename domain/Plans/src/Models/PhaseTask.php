@@ -69,22 +69,6 @@ final class PhaseTask extends Pivot implements Identifiable, LockingModel
     // ----------[ Scopes ]----------
 
     /**
-     * The places of one plan's tasks, phase by phase and in each phase's order, the place's id last.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function inPlanOrder(Builder $query, string $planId): void
-    {
-        $phases = Phase::query()->numbersOfPlan($planId);
-
-        $query->joinSub($phases, 'phases', 'phases.id', '=', 'phase_tasks.phase_id')
-            ->orderBy('phases.number')
-            ->orderBy('phase_tasks.position')
-            ->orderBy('phase_tasks.id');
-    }
-
-    /**
      * The phase's tasks.
      *
      * @param  Builder<self>  $query
