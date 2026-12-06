@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\ApproveProposalPageController::__invoke
-* @see app/Http/Controllers/ApproveProposalPageController.php:21
+* @see app/Http/Controllers/ApproveProposalPageController.php:19
 * @route '/processes/proposals/{proposal}/approval'
 */
 const ApproveProposalPageController = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ApproveProposalPageController.definition = {
 
 /**
 * @see \App\Http\Controllers\ApproveProposalPageController::__invoke
-* @see app/Http/Controllers/ApproveProposalPageController.php:21
+* @see app/Http/Controllers/ApproveProposalPageController.php:19
 * @route '/processes/proposals/{proposal}/approval'
 */
 ApproveProposalPageController.url = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ApproveProposalPageController.url = (args: { proposal: string | number } | [prop
 
 /**
 * @see \App\Http\Controllers\ApproveProposalPageController::__invoke
-* @see app/Http/Controllers/ApproveProposalPageController.php:21
+* @see app/Http/Controllers/ApproveProposalPageController.php:19
 * @route '/processes/proposals/{proposal}/approval'
 */
 ApproveProposalPageController.post = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ ApproveProposalPageController.post = (args: { proposal: string | number } | [pro
 
 /**
 * @see \App\Http\Controllers\ApproveProposalPageController::__invoke
-* @see app/Http/Controllers/ApproveProposalPageController.php:21
+* @see app/Http/Controllers/ApproveProposalPageController.php:19
 * @route '/processes/proposals/{proposal}/approval'
 */
 const ApproveProposalPageControllerForm = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const ApproveProposalPageControllerForm = (args: { proposal: string | number } |
 
 /**
 * @see \App\Http\Controllers\ApproveProposalPageController::__invoke
-* @see app/Http/Controllers/ApproveProposalPageController.php:21
+* @see app/Http/Controllers/ApproveProposalPageController.php:19
 * @route '/processes/proposals/{proposal}/approval'
 */
 ApproveProposalPageControllerForm.post = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

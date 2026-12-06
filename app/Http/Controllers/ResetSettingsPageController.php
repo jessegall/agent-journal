@@ -6,7 +6,6 @@ namespace App\Http\Controllers;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Attributes\RefreshesAppContext;
 use App\Http\Requests\Settings\SettingsGroupRequest;
 use App\Http\Responses\PageActionResponses;
 use App\Settings\Commands\ResetSettingsOverrides\ResetSettingsOverridesCommand;
@@ -16,7 +15,6 @@ use Illuminate\Http\RedirectResponse;
  * Takes every changed setting of one group back to its default as one action, against the revision the page read; a
  * group changed meanwhile is refused with its current revision.
  */
-#[RefreshesAppContext]
 final readonly class ResetSettingsPageController
 {
     #[Dispatches(ResetSettingsOverridesCommand::class)]

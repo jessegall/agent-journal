@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\RemoveAccountController::__invoke
-* @see app/Http/Controllers/RemoveAccountController.php:21
+* @see app/Http/Controllers/RemoveAccountController.php:19
 * @route '/accounts/{account}'
 */
 const RemoveAccountController = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -16,7 +16,7 @@ RemoveAccountController.definition = {
 
 /**
 * @see \App\Http\Controllers\RemoveAccountController::__invoke
-* @see app/Http/Controllers/RemoveAccountController.php:21
+* @see app/Http/Controllers/RemoveAccountController.php:19
 * @route '/accounts/{account}'
 */
 RemoveAccountController.url = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RemoveAccountController.url = (args: { account: string | number } | [account: st
 
 /**
 * @see \App\Http\Controllers\RemoveAccountController::__invoke
-* @see app/Http/Controllers/RemoveAccountController.php:21
+* @see app/Http/Controllers/RemoveAccountController.php:19
 * @route '/accounts/{account}'
 */
 RemoveAccountController.delete = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -53,7 +53,7 @@ RemoveAccountController.delete = (args: { account: string | number } | [account:
 
 /**
 * @see \App\Http\Controllers\RemoveAccountController::__invoke
-* @see app/Http/Controllers/RemoveAccountController.php:21
+* @see app/Http/Controllers/RemoveAccountController.php:19
 * @route '/accounts/{account}'
 */
 const RemoveAccountControllerForm = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -68,7 +68,7 @@ const RemoveAccountControllerForm = (args: { account: string | number } | [accou
 
 /**
 * @see \App\Http\Controllers\RemoveAccountController::__invoke
-* @see app/Http/Controllers/RemoveAccountController.php:21
+* @see app/Http/Controllers/RemoveAccountController.php:19
 * @route '/accounts/{account}'
 */
 RemoveAccountControllerForm.delete = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

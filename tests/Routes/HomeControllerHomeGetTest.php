@@ -36,6 +36,21 @@ final class HomeControllerHomeGetTest extends GuardedRouteEntryTestCase
         );
     }
 
+    public function test_a_selected_prop_leaves_unrelated_shared_values_out(): void
+    {
+        $journal = $this->journal->owner()->installProfiles()->setupsSetAside();
+
+        $this->actingAs($journal->ownerUser())->get(route('home'))->assertInertia(
+            fn (AssertableInertia $page) => $page->hasAll(['projects', 'drivers', 'navigation', 'notifications'])
+                ->reloadOnly('projects', fn (AssertableInertia $partial) => $partial
+                    ->where('viewer.type', 'owner')
+                    ->where('selectedProject', null)
+                    ->missingAll(['drivers', 'navigation', 'notifications', 'installation', 'shell'])
+                    ->etc())
+                ->etc(),
+        );
+    }
+
     public function test_the_owners_page_is_kept_encrypted_in_the_history(): void
     {
         $this->journal->owner()->installProfiles()->setupsSetAside();

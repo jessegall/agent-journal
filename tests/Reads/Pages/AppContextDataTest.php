@@ -42,14 +42,21 @@ final class AppContextDataTest extends TestCase
         );
     }
 
-    public function test_every_visit_of_a_signed_in_viewer_brings_its_newest_notifications(): void
+    public function test_notifications_are_read_only_when_requested_on_a_partial_visit(): void
     {
         $owner = $this->journal->owner()->installProfiles()->ownerUser();
 
         $this->actingAs($owner)->get(route('settings.settings'))->assertInertia(
             fn (AssertableInertia $page) => $page->has('notifications.items')
                 ->has('notifications.unread')
-                ->reloadOnly('groups', fn (AssertableInertia $reload) => $reload->has('notifications.items')),
+                ->reloadOnly('groups', fn (AssertableInertia $reload) => $reload
+                    ->where('viewer.id', $owner->id)
+                    ->missing('notifications')
+                    ->etc())
+                ->reloadOnly('notifications', fn (AssertableInertia $reload) => $reload
+                    ->has('notifications.items')
+                    ->missingAll(['groups', 'projects', 'drivers', 'navigation'])
+                    ->etc()),
         );
     }
 }

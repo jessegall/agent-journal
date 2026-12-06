@@ -776,7 +776,7 @@ group.form = groupForm
 
 /**
 * @see \App\Http\Controllers\SaveSettingsPageController::__invoke
-* @see app/Http/Controllers/SaveSettingsPageController.php:23
+* @see app/Http/Controllers/SaveSettingsPageController.php:21
 * @route '/settings/save'
 */
 export const save = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -791,7 +791,7 @@ save.definition = {
 
 /**
 * @see \App\Http\Controllers\SaveSettingsPageController::__invoke
-* @see app/Http/Controllers/SaveSettingsPageController.php:23
+* @see app/Http/Controllers/SaveSettingsPageController.php:21
 * @route '/settings/save'
 */
 save.url = (options?: RouteQueryOptions) => {
@@ -800,7 +800,7 @@ save.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\SaveSettingsPageController::__invoke
-* @see app/Http/Controllers/SaveSettingsPageController.php:23
+* @see app/Http/Controllers/SaveSettingsPageController.php:21
 * @route '/settings/save'
 */
 save.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -810,7 +810,7 @@ save.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\SaveSettingsPageController::__invoke
-* @see app/Http/Controllers/SaveSettingsPageController.php:23
+* @see app/Http/Controllers/SaveSettingsPageController.php:21
 * @route '/settings/save'
 */
 const saveForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -820,7 +820,7 @@ const saveForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => (
 
 /**
 * @see \App\Http\Controllers\SaveSettingsPageController::__invoke
-* @see app/Http/Controllers/SaveSettingsPageController.php:23
+* @see app/Http/Controllers/SaveSettingsPageController.php:21
 * @route '/settings/save'
 */
 saveForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -832,7 +832,7 @@ save.form = saveForm
 
 /**
 * @see \App\Http\Controllers\ResetSettingsPageController::__invoke
-* @see app/Http/Controllers/ResetSettingsPageController.php:23
+* @see app/Http/Controllers/ResetSettingsPageController.php:21
 * @route '/settings/reset'
 */
 export const reset = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -847,7 +847,7 @@ reset.definition = {
 
 /**
 * @see \App\Http\Controllers\ResetSettingsPageController::__invoke
-* @see app/Http/Controllers/ResetSettingsPageController.php:23
+* @see app/Http/Controllers/ResetSettingsPageController.php:21
 * @route '/settings/reset'
 */
 reset.url = (options?: RouteQueryOptions) => {
@@ -856,7 +856,7 @@ reset.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\ResetSettingsPageController::__invoke
-* @see app/Http/Controllers/ResetSettingsPageController.php:23
+* @see app/Http/Controllers/ResetSettingsPageController.php:21
 * @route '/settings/reset'
 */
 reset.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -866,7 +866,7 @@ reset.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\ResetSettingsPageController::__invoke
-* @see app/Http/Controllers/ResetSettingsPageController.php:23
+* @see app/Http/Controllers/ResetSettingsPageController.php:21
 * @route '/settings/reset'
 */
 const resetForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -876,7 +876,7 @@ const resetForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\ResetSettingsPageController::__invoke
-* @see app/Http/Controllers/ResetSettingsPageController.php:23
+* @see app/Http/Controllers/ResetSettingsPageController.php:21
 * @route '/settings/reset'
 */
 resetForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -26,24 +26,11 @@ final class ContextLazy extends ConditionalLazy
     }
 
     /**
-     * A prop sent with the first page and kept by the browser across visits under its key, sent again when it is
-     * stale or the key changes, as it does for another viewer.
+     * A stable prop kept by the browser across visits.
      */
-    public static function once(Closure $read, bool $isStale, string $key): self
+    public static function once(Closure $read, string $key): self
     {
-        return new self(fn () => true, fn () => new OnceProp($read)->as($key)->fresh($isStale));
-    }
-
-    /**
-     * A prop sent with the first page and kept by the browser across visits, sent again when it is stale and read
-     * again when one of the events arrives, as a sign-in that ends in the background changes it.
-     */
-    public static function onceLive(Closure $read, bool $isStale, string $key, LiveListeners $listeners): self
-    {
-        return new self(
-            fn () => true,
-            fn () => new OnceProp($read)->as($key)->fresh($isStale)->live($listeners->events, $listeners->channel),
-        );
+        return new self(fn () => true, fn () => new OnceProp($read)->as($key));
     }
 
     /**
@@ -74,5 +61,4 @@ final class ContextLazy extends ConditionalLazy
     {
         return new self(fn () => true, fn () => new LiveProp($read, $listeners->events, $listeners->channel));
     }
-
 }

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\CancelSignInController::__invoke
-* @see app/Http/Controllers/CancelSignInController.php:21
+* @see app/Http/Controllers/CancelSignInController.php:19
 * @route '/accounts/sign-ins/{attempt}/cancel'
 */
 const CancelSignInController = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CancelSignInController.definition = {
 
 /**
 * @see \App\Http\Controllers\CancelSignInController::__invoke
-* @see app/Http/Controllers/CancelSignInController.php:21
+* @see app/Http/Controllers/CancelSignInController.php:19
 * @route '/accounts/sign-ins/{attempt}/cancel'
 */
 CancelSignInController.url = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ CancelSignInController.url = (args: { attempt: string | number } | [attempt: str
 
 /**
 * @see \App\Http\Controllers\CancelSignInController::__invoke
-* @see app/Http/Controllers/CancelSignInController.php:21
+* @see app/Http/Controllers/CancelSignInController.php:19
 * @route '/accounts/sign-ins/{attempt}/cancel'
 */
 CancelSignInController.post = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ CancelSignInController.post = (args: { attempt: string | number } | [attempt: st
 
 /**
 * @see \App\Http\Controllers\CancelSignInController::__invoke
-* @see app/Http/Controllers/CancelSignInController.php:21
+* @see app/Http/Controllers/CancelSignInController.php:19
 * @route '/accounts/sign-ins/{attempt}/cancel'
 */
 const CancelSignInControllerForm = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const CancelSignInControllerForm = (args: { attempt: string | number } | [attemp
 
 /**
 * @see \App\Http\Controllers\CancelSignInController::__invoke
-* @see app/Http/Controllers/CancelSignInController.php:21
+* @see app/Http/Controllers/CancelSignInController.php:19
 * @route '/accounts/sign-ins/{attempt}/cancel'
 */
 CancelSignInControllerForm.post = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

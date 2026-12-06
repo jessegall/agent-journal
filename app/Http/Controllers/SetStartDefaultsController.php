@@ -7,7 +7,6 @@ namespace App\Http\Controllers;
 use App\Accounts\Commands\SetStartDefaults\SetStartDefaultsCommand;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Attributes\RefreshesAppContext;
 use App\Http\Requests\Profiles\SetStartDefaultsRequest;
 use App\Http\Responses\PageActionResponses;
 use Illuminate\Http\RedirectResponse;
@@ -15,7 +14,6 @@ use Illuminate\Http\RedirectResponse;
 /**
  * Sets what new agents start with on one account through the bus and returns to the Accounts page.
  */
-#[RefreshesAppContext]
 final readonly class SetStartDefaultsController
 {
     #[Dispatches(SetStartDefaultsCommand::class)]

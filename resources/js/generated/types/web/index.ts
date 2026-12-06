@@ -32,10 +32,9 @@ update?: InstallationUpdateNoticeData,
 notifications?: NotificationPage,
 drivers?: DriverLookData[],
 startAccounts?: EligibleAccountsData[],
-refusalCode?: string,
 navigation?: NavigationData,
 navigationCounts?: NavigationCountsData,
-projects: ProjectData[],
+projects?: ProjectData[],
 selectedProject?: string | null,
 };
 export type DraftQuestionsData = {

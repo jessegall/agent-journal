@@ -7,12 +7,14 @@ import { useAppContext } from "./appContext";
 type ChangingProps<T> = { -readonly [Key in keyof T]: T[Key] };
 
 const page = reactive<{
+    flash: Record<string, unknown>;
     props: ChangingProps<AppContextData> & {
         installation: InstallationData;
         viewer: ViewerData;
         drivers: DriverLookData[];
     };
 }>({
+    flash: {},
     props: {
         installation: { name: "Journal", version: "012345678", host: "journal.example.com", isHosted: true, isDevelopment: false },
         viewer: { type: "guest", canShare: false },
@@ -25,6 +27,16 @@ const page = reactive<{
 vi.mock("@inertiajs/vue3", () => ({ usePage: () => page }));
 
 describe("the app context", () => {
+    it("reads a refusal only while its flash is present", () => {
+        const { refusalCode } = useAppContext();
+
+        page.flash = { refusal_code: "state_blocked" };
+        expect(refusalCode.value).toBe("state_blocked");
+
+        page.flash = {};
+        expect(refusalCode.value).toBeUndefined();
+    });
+
     it("reads a guest, who has no navigation", () => {
         const context = useAppContext();
 

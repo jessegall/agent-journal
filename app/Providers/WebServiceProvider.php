@@ -32,6 +32,7 @@ use App\Http\Navigation\Support\DraftBuilders;
 use App\Http\Navigation\Support\NavigationRecords;
 use App\Http\Navigation\Support\RecordMenus;
 use App\Http\ProtectedViews;
+use App\Http\Responses\PageActionResponses;
 use App\Http\Sharing\ShellPropsRegistry;
 use App\Http\Sharing\WebReadProps;
 use App\Http\UserChannel;
@@ -61,7 +62,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Queue\Events\JobProcessing;
-use Illuminate\Routing\Redirector;
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\ValidationException;
@@ -93,6 +93,7 @@ final class WebServiceProvider extends ServiceProvider
         Dispatcher $events,
         Router $router,
         ExceptionHandler $exceptions,
+        PageActionResponses $responses,
         PolicyCatalogue $policies,
         InboxMemberRoutes $memberRoutes,
     ): void {
@@ -105,7 +106,7 @@ final class WebServiceProvider extends ServiceProvider
         // An inbox member may open a record's context menu, which admits it again per menu; no other shell loader.
         $memberRoutes->openExact('records.menu');
 
-        $this->renderRefusals($exceptions);
+        $this->renderRefusals($exceptions, $responses);
         $this->callAfterResolving(Schedule::class, $this->scheduleInstallationRead(...));
 
         $this->loadWebPages();
@@ -163,7 +164,7 @@ final class WebServiceProvider extends ServiceProvider
             ->withoutOverlapping(1);
     }
 
-    private function renderRefusals(ExceptionHandler $exceptions): void
+    private function renderRefusals(ExceptionHandler $exceptions, PageActionResponses $responses): void
     {
         if (! $exceptions instanceof Handler) {
             return;
@@ -172,7 +173,7 @@ final class WebServiceProvider extends ServiceProvider
         $exceptions->renderable(function (
             Throwable $failure,
             Request $request,
-        ): JsonResponse|RedirectResponse|Response|null {
+        ) use ($responses): JsonResponse|RedirectResponse|Response|null {
             if (! $failure instanceof CommandRefusal || $failure instanceof ValidationException) {
                 return null;
             }
@@ -188,10 +189,12 @@ final class WebServiceProvider extends ServiceProvider
                 return new Response($failure->getMessage(), $reason->status);
             }
 
-            return $this->app->make(Redirector::class)
-                ->back(303)
-                ->withErrors(self::fieldErrorOf($failure))
-                ->with(CommandRefusal::CODE_FLASH_KEY, $reason->code);
+            $errors = self::fieldErrorOf($failure);
+            $redirect = array_key_exists('command', $errors)
+                ? $responses->backWithAndNotice(CommandRefusal::CODE_FLASH_KEY, $reason->code, $errors['command'])
+                : $responses->backWith(CommandRefusal::CODE_FLASH_KEY, $reason->code);
+
+            return $redirect->withErrors($errors);
         });
 
         // A coded refusal of a read, such as a page cursor that no longer fits, answers with its own status, so a

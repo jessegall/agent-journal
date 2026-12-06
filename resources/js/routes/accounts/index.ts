@@ -1090,7 +1090,7 @@ account.form = accountForm
 
 /**
 * @see \App\Http\Controllers\SetStartDefaultsController::__invoke
-* @see app/Http/Controllers/SetStartDefaultsController.php:22
+* @see app/Http/Controllers/SetStartDefaultsController.php:20
 * @route '/accounts/{account}/start-defaults'
 */
 export const startDefaults = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1105,7 +1105,7 @@ startDefaults.definition = {
 
 /**
 * @see \App\Http\Controllers\SetStartDefaultsController::__invoke
-* @see app/Http/Controllers/SetStartDefaultsController.php:22
+* @see app/Http/Controllers/SetStartDefaultsController.php:20
 * @route '/accounts/{account}/start-defaults'
 */
 startDefaults.url = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1132,7 +1132,7 @@ startDefaults.url = (args: { account: string | number } | [account: string | num
 
 /**
 * @see \App\Http\Controllers\SetStartDefaultsController::__invoke
-* @see app/Http/Controllers/SetStartDefaultsController.php:22
+* @see app/Http/Controllers/SetStartDefaultsController.php:20
 * @route '/accounts/{account}/start-defaults'
 */
 startDefaults.post = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1142,7 +1142,7 @@ startDefaults.post = (args: { account: string | number } | [account: string | nu
 
 /**
 * @see \App\Http\Controllers\SetStartDefaultsController::__invoke
-* @see app/Http/Controllers/SetStartDefaultsController.php:22
+* @see app/Http/Controllers/SetStartDefaultsController.php:20
 * @route '/accounts/{account}/start-defaults'
 */
 const startDefaultsForm = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1152,7 +1152,7 @@ const startDefaultsForm = (args: { account: string | number } | [account: string
 
 /**
 * @see \App\Http\Controllers\SetStartDefaultsController::__invoke
-* @see app/Http/Controllers/SetStartDefaultsController.php:22
+* @see app/Http/Controllers/SetStartDefaultsController.php:20
 * @route '/accounts/{account}/start-defaults'
 */
 startDefaultsForm.post = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1164,7 +1164,7 @@ startDefaults.form = startDefaultsForm
 
 /**
 * @see \App\Http\Controllers\RenameAccountController::__invoke
-* @see app/Http/Controllers/RenameAccountController.php:22
+* @see app/Http/Controllers/RenameAccountController.php:20
 * @route '/accounts/{account}'
 */
 export const rename = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -1179,7 +1179,7 @@ rename.definition = {
 
 /**
 * @see \App\Http\Controllers\RenameAccountController::__invoke
-* @see app/Http/Controllers/RenameAccountController.php:22
+* @see app/Http/Controllers/RenameAccountController.php:20
 * @route '/accounts/{account}'
 */
 rename.url = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1206,7 +1206,7 @@ rename.url = (args: { account: string | number } | [account: string | number ] |
 
 /**
 * @see \App\Http\Controllers\RenameAccountController::__invoke
-* @see app/Http/Controllers/RenameAccountController.php:22
+* @see app/Http/Controllers/RenameAccountController.php:20
 * @route '/accounts/{account}'
 */
 rename.patch = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -1216,7 +1216,7 @@ rename.patch = (args: { account: string | number } | [account: string | number ]
 
 /**
 * @see \App\Http\Controllers\RenameAccountController::__invoke
-* @see app/Http/Controllers/RenameAccountController.php:22
+* @see app/Http/Controllers/RenameAccountController.php:20
 * @route '/accounts/{account}'
 */
 const renameForm = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1231,7 +1231,7 @@ const renameForm = (args: { account: string | number } | [account: string | numb
 
 /**
 * @see \App\Http\Controllers\RenameAccountController::__invoke
-* @see app/Http/Controllers/RenameAccountController.php:22
+* @see app/Http/Controllers/RenameAccountController.php:20
 * @route '/accounts/{account}'
 */
 renameForm.patch = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1248,7 +1248,7 @@ rename.form = renameForm
 
 /**
 * @see \App\Http\Controllers\StartSignInController::__invoke
-* @see app/Http/Controllers/StartSignInController.php:22
+* @see app/Http/Controllers/StartSignInController.php:20
 * @route '/accounts/sign-ins'
 */
 export const startSignIn = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1263,7 +1263,7 @@ startSignIn.definition = {
 
 /**
 * @see \App\Http\Controllers\StartSignInController::__invoke
-* @see app/Http/Controllers/StartSignInController.php:22
+* @see app/Http/Controllers/StartSignInController.php:20
 * @route '/accounts/sign-ins'
 */
 startSignIn.url = (options?: RouteQueryOptions) => {
@@ -1272,7 +1272,7 @@ startSignIn.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\StartSignInController::__invoke
-* @see app/Http/Controllers/StartSignInController.php:22
+* @see app/Http/Controllers/StartSignInController.php:20
 * @route '/accounts/sign-ins'
 */
 startSignIn.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1282,7 +1282,7 @@ startSignIn.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\StartSignInController::__invoke
-* @see app/Http/Controllers/StartSignInController.php:22
+* @see app/Http/Controllers/StartSignInController.php:20
 * @route '/accounts/sign-ins'
 */
 const startSignInForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1292,7 +1292,7 @@ const startSignInForm = (options?: RouteQueryOptions): RouteFormDefinition<'post
 
 /**
 * @see \App\Http\Controllers\StartSignInController::__invoke
-* @see app/Http/Controllers/StartSignInController.php:22
+* @see app/Http/Controllers/StartSignInController.php:20
 * @route '/accounts/sign-ins'
 */
 startSignInForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1304,7 +1304,7 @@ startSignIn.form = startSignInForm
 
 /**
 * @see \App\Http\Controllers\SignInAgainController::__invoke
-* @see app/Http/Controllers/SignInAgainController.php:22
+* @see app/Http/Controllers/SignInAgainController.php:20
 * @route '/accounts/{account}/sign-in-again'
 */
 export const signInAgain = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1319,7 +1319,7 @@ signInAgain.definition = {
 
 /**
 * @see \App\Http\Controllers\SignInAgainController::__invoke
-* @see app/Http/Controllers/SignInAgainController.php:22
+* @see app/Http/Controllers/SignInAgainController.php:20
 * @route '/accounts/{account}/sign-in-again'
 */
 signInAgain.url = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1346,7 +1346,7 @@ signInAgain.url = (args: { account: string | number } | [account: string | numbe
 
 /**
 * @see \App\Http\Controllers\SignInAgainController::__invoke
-* @see app/Http/Controllers/SignInAgainController.php:22
+* @see app/Http/Controllers/SignInAgainController.php:20
 * @route '/accounts/{account}/sign-in-again'
 */
 signInAgain.post = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1356,7 +1356,7 @@ signInAgain.post = (args: { account: string | number } | [account: string | numb
 
 /**
 * @see \App\Http\Controllers\SignInAgainController::__invoke
-* @see app/Http/Controllers/SignInAgainController.php:22
+* @see app/Http/Controllers/SignInAgainController.php:20
 * @route '/accounts/{account}/sign-in-again'
 */
 const signInAgainForm = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1366,7 +1366,7 @@ const signInAgainForm = (args: { account: string | number } | [account: string |
 
 /**
 * @see \App\Http\Controllers\SignInAgainController::__invoke
-* @see app/Http/Controllers/SignInAgainController.php:22
+* @see app/Http/Controllers/SignInAgainController.php:20
 * @route '/accounts/{account}/sign-in-again'
 */
 signInAgainForm.post = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1378,7 +1378,7 @@ signInAgain.form = signInAgainForm
 
 /**
 * @see \App\Http\Controllers\RemoveAccountController::__invoke
-* @see app/Http/Controllers/RemoveAccountController.php:21
+* @see app/Http/Controllers/RemoveAccountController.php:19
 * @route '/accounts/{account}'
 */
 export const remove = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -1393,7 +1393,7 @@ remove.definition = {
 
 /**
 * @see \App\Http\Controllers\RemoveAccountController::__invoke
-* @see app/Http/Controllers/RemoveAccountController.php:21
+* @see app/Http/Controllers/RemoveAccountController.php:19
 * @route '/accounts/{account}'
 */
 remove.url = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1420,7 +1420,7 @@ remove.url = (args: { account: string | number } | [account: string | number ] |
 
 /**
 * @see \App\Http\Controllers\RemoveAccountController::__invoke
-* @see app/Http/Controllers/RemoveAccountController.php:21
+* @see app/Http/Controllers/RemoveAccountController.php:19
 * @route '/accounts/{account}'
 */
 remove.delete = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -1430,7 +1430,7 @@ remove.delete = (args: { account: string | number } | [account: string | number 
 
 /**
 * @see \App\Http\Controllers\RemoveAccountController::__invoke
-* @see app/Http/Controllers/RemoveAccountController.php:21
+* @see app/Http/Controllers/RemoveAccountController.php:19
 * @route '/accounts/{account}'
 */
 const removeForm = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1445,7 +1445,7 @@ const removeForm = (args: { account: string | number } | [account: string | numb
 
 /**
 * @see \App\Http\Controllers\RemoveAccountController::__invoke
-* @see app/Http/Controllers/RemoveAccountController.php:21
+* @see app/Http/Controllers/RemoveAccountController.php:19
 * @route '/accounts/{account}'
 */
 removeForm.delete = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1536,7 +1536,7 @@ challenge.form = challengeForm
 
 /**
 * @see \App\Http\Controllers\SubmitSignInCodeController::__invoke
-* @see app/Http/Controllers/SubmitSignInCodeController.php:22
+* @see app/Http/Controllers/SubmitSignInCodeController.php:20
 * @route '/accounts/sign-ins/{attempt}/code'
 */
 export const submitCode = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1551,7 +1551,7 @@ submitCode.definition = {
 
 /**
 * @see \App\Http\Controllers\SubmitSignInCodeController::__invoke
-* @see app/Http/Controllers/SubmitSignInCodeController.php:22
+* @see app/Http/Controllers/SubmitSignInCodeController.php:20
 * @route '/accounts/sign-ins/{attempt}/code'
 */
 submitCode.url = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1578,7 +1578,7 @@ submitCode.url = (args: { attempt: string | number } | [attempt: string | number
 
 /**
 * @see \App\Http\Controllers\SubmitSignInCodeController::__invoke
-* @see app/Http/Controllers/SubmitSignInCodeController.php:22
+* @see app/Http/Controllers/SubmitSignInCodeController.php:20
 * @route '/accounts/sign-ins/{attempt}/code'
 */
 submitCode.post = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1588,7 +1588,7 @@ submitCode.post = (args: { attempt: string | number } | [attempt: string | numbe
 
 /**
 * @see \App\Http\Controllers\SubmitSignInCodeController::__invoke
-* @see app/Http/Controllers/SubmitSignInCodeController.php:22
+* @see app/Http/Controllers/SubmitSignInCodeController.php:20
 * @route '/accounts/sign-ins/{attempt}/code'
 */
 const submitCodeForm = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1598,7 +1598,7 @@ const submitCodeForm = (args: { attempt: string | number } | [attempt: string | 
 
 /**
 * @see \App\Http\Controllers\SubmitSignInCodeController::__invoke
-* @see app/Http/Controllers/SubmitSignInCodeController.php:22
+* @see app/Http/Controllers/SubmitSignInCodeController.php:20
 * @route '/accounts/sign-ins/{attempt}/code'
 */
 submitCodeForm.post = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1610,7 +1610,7 @@ submitCode.form = submitCodeForm
 
 /**
 * @see \App\Http\Controllers\CancelSignInController::__invoke
-* @see app/Http/Controllers/CancelSignInController.php:21
+* @see app/Http/Controllers/CancelSignInController.php:19
 * @route '/accounts/sign-ins/{attempt}/cancel'
 */
 export const cancelSignIn = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1625,7 +1625,7 @@ cancelSignIn.definition = {
 
 /**
 * @see \App\Http\Controllers\CancelSignInController::__invoke
-* @see app/Http/Controllers/CancelSignInController.php:21
+* @see app/Http/Controllers/CancelSignInController.php:19
 * @route '/accounts/sign-ins/{attempt}/cancel'
 */
 cancelSignIn.url = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1652,7 +1652,7 @@ cancelSignIn.url = (args: { attempt: string | number } | [attempt: string | numb
 
 /**
 * @see \App\Http\Controllers\CancelSignInController::__invoke
-* @see app/Http/Controllers/CancelSignInController.php:21
+* @see app/Http/Controllers/CancelSignInController.php:19
 * @route '/accounts/sign-ins/{attempt}/cancel'
 */
 cancelSignIn.post = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1662,7 +1662,7 @@ cancelSignIn.post = (args: { attempt: string | number } | [attempt: string | num
 
 /**
 * @see \App\Http\Controllers\CancelSignInController::__invoke
-* @see app/Http/Controllers/CancelSignInController.php:21
+* @see app/Http/Controllers/CancelSignInController.php:19
 * @route '/accounts/sign-ins/{attempt}/cancel'
 */
 const cancelSignInForm = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1672,7 +1672,7 @@ const cancelSignInForm = (args: { attempt: string | number } | [attempt: string 
 
 /**
 * @see \App\Http\Controllers\CancelSignInController::__invoke
-* @see app/Http/Controllers/CancelSignInController.php:21
+* @see app/Http/Controllers/CancelSignInController.php:19
 * @route '/accounts/sign-ins/{attempt}/cancel'
 */
 cancelSignInForm.post = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
