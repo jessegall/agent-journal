@@ -24,6 +24,5 @@ final class PlanOutlineData extends Data
         public readonly array $phases,
         public readonly string $phasesAfter,
         public readonly string|Optional $nextPhasesAfter = new Optional(),
-        public readonly PhaseTaskPageData|Optional $phaseTasks = new Optional(),
     ) {}
 }

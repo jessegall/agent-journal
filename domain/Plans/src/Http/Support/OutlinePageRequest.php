@@ -16,4 +16,9 @@ final readonly class OutlinePageRequest
         public int $tasksAfter = 0,
         public int $revision = 0,
     ) {}
+
+    public static function phaseCursor(int $phase): string
+    {
+        return 'phase_'.$phase.'_after';
+    }
 }

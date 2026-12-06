@@ -30,11 +30,30 @@ final class TasksControllerLogsGetTest extends GuardedRouteEntryTestCase
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('target.number', (string) $task->number)
                 ->where('tab', 'logs')
-                ->has('logs')
+                ->has('logs.newest')
+                ->has('olderLogs.entries', 0)
+                ->where('selectedLog', null)
                 ->missing('proofs')
                 ->missing('waitActions')
                 ->missing('comments')
                 ->etc());
+    }
+
+    public function test_an_older_cursor_only_reads_the_older_log_prop(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $task = $journal->fixtures(TaskFixtures::class)->createTask('Ship the dock');
+        $cursor = $task->id.':0,0';
+
+        $this->actingAs($journal->ownerUser())
+            ->get(route('tasks.logs', ['task' => $task->number, 'logs_before' => $cursor]))
+            ->assertInertia(fn (AssertableInertia $page) => $page->reloadOnly(
+                'olderLogs',
+                fn (AssertableInertia $later) => $later->where('olderLogs.before', $cursor)
+                    ->missing('logs')
+                    ->missing('selectedLog')
+                    ->etc(),
+            )->etc());
     }
 
     protected static function bootedDomains(): array

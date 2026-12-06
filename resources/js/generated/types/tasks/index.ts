@@ -14,6 +14,9 @@ sheet: AgentSheetData | null,
 layout: ListPageLayoutData,
 title?: string | null,
 };
+export type SelectedTaskLogData = {
+readonly entry: TaskStreamEntryData | null,
+};
 export type TaskActionsData = {
 readonly offersStart: boolean,
 readonly canStart: boolean,
@@ -146,12 +149,11 @@ readonly createdAt: string,
 };
 export type TaskLogsData = {
 readonly newest: TaskStreamPageData,
-readonly older?: TaskStreamPageData,
-readonly selected?: TaskStreamEntryData,
-readonly isSelectedGone: boolean,
 };
 export type TaskLogsPage = {
 logs: TaskLogsData,
+olderLogs: TaskStreamPageData,
+selectedLog: SelectedTaskLogData | null,
 target: TaskPageTargetData,
 tab: string,
 tabComponent: PageComponentData,

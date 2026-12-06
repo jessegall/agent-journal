@@ -7,7 +7,6 @@ namespace Domain\Plans\Http\Pages\Plans\Resolvers;
 use App\Http\Pages\Resolver;
 use Domain\Plans\Data\PlanTasksTabData;
 use Domain\Plans\Http\Requests\PlanRequest;
-use Domain\Plans\Http\Support\PlanOutline;
 use Domain\Plans\Http\Support\PlanReviewView;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Repositories\PlanRepository as PlanCardResolver;
@@ -24,7 +23,6 @@ final class PlanTasksTabResolver extends Resolver
     public function __construct(
         private readonly PlanRequest $request,
         private readonly PlanCardResolver $cards,
-        private readonly PlanOutline $outline,
         private readonly PlanReviewView $review,
     ) {}
 
@@ -32,10 +30,8 @@ final class PlanTasksTabResolver extends Resolver
     {
         $plan = Plan::query()->findOrFail($this->request->targetId());
         $card = $this->cards->cardOf($plan);
-        $outlinePage = $this->request->outlinePageRequest();
-        $outline = $this->outline->of($plan->id, $card->currentPhase, $outlinePage);
         $review = $this->review->of($plan->id);
 
-        return PlanTasksTabData::forPlan($card, $plan->brief, $outline, $review);
+        return PlanTasksTabData::forPlan($card, $plan->brief, $review);
     }
 }

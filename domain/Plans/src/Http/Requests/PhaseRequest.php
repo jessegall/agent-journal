@@ -71,6 +71,11 @@ final class PhaseRequest extends TargetFormRequest
         }
     }
 
+    protected function outlinePhase(): int
+    {
+        return $this->routeNumber('phase');
+    }
+
     protected function targetParameter(): string
     {
         return 'phase';

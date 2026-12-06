@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plans\Http\Support;
+
+use App\Http\Responses\ScrolledList;
+use Domain\Plans\Data\PhaseTaskPageData;
+use Domain\Plans\Models\Phase;
+use Inertia\ScrollProp;
+
+/**
+ * A phase's task page under its own Inertia path, replacing an obsolete revision.
+ */
+final readonly class PhaseTaskProps
+{
+    public function __construct(private PlanOutline $outline) {}
+
+    /**
+     * @return array<string, PhaseTaskPageData|ScrollProp<PhaseTaskPageData>>
+     */
+    public function forPhase(Phase $phase, OutlinePageRequest $input): array
+    {
+        $page = $this->outline->tasksOf($phase, $input->tasksAfter, $input->revision);
+
+        return [
+            'phase'.$page->phase => $page->isRevisionChanged
+                ? $page
+                : new ScrolledList(new PhaseTaskScroll($page), 'number'),
+        ];
+    }
+}

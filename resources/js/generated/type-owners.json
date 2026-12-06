@@ -4962,6 +4962,12 @@
         "module": "generated/types/tasks/index.ts"
     },
     {
+        "class": "Domain\\Tasks\\Data\\SelectedTaskLogData",
+        "owner": "tasks",
+        "symbol": "SelectedTaskLogData",
+        "module": "generated/types/tasks/index.ts"
+    },
+    {
         "class": "Domain\\Tasks\\Data\\TaskActionsData",
         "owner": "tasks",
         "symbol": "TaskActionsData",

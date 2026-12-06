@@ -9,7 +9,6 @@ use App\Support\Time\Contracts\VerificationTiming;
 use Domain\Plans\Data\PhaseCheckData;
 use Domain\Plans\Data\PlanPhasePageTargetData;
 use Domain\Plans\Http\Requests\PhaseRequest;
-use Domain\Plans\Http\Support\PlanOutline;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseCheck;
 use Illuminate\Container\Attributes\Scoped;
@@ -25,14 +24,12 @@ final class PlanPhasePageTargetResolver extends Resolver
 {
     public function __construct(
         private readonly PhaseRequest $request,
-        private readonly PlanOutline $outline,
         private readonly VerificationTiming $timing,
     ) {}
 
     protected function resolveValue(): PlanPhasePageTargetData
     {
         $phase = $this->request->phase();
-        $outlinePage = $this->request->outlinePageRequest();
         $progress = $phase->progress;
         $currentNumber = Phase::resolveCurrentNumbersOf([$phase->plan_id])[$phase->plan_id] ?? null;
 
@@ -46,7 +43,6 @@ final class PlanPhasePageTargetResolver extends Resolver
             'totalTasks' => $progress->total,
             'isCurrent' => $currentNumber === $phase->number,
             'canRunChecks' => $this->timing->forCaller()->isAllowed(),
-            'tasks' => $this->outline->tasksOf($phase, $outlinePage->tasksAfter, $outlinePage->revision),
             'checkReceipt' => self::checkReceiptOf($phase),
         ]);
     }

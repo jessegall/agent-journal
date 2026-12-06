@@ -13,7 +13,7 @@ vi.mock("@inertiajs/vue3", () => ({
     InfiniteScroll: {
         props: ["data", "as"],
         setup: (props: { data: string }) => ({ fetch: () => scrollFetches.push(props.data) }),
-        template: '<component :is="as ?? \'div\'"><slot /><slot name="next" :fetch="fetch" :has-more="true" :loading="false" /></component>',
+        template: '<component :is="as ?? \'div\'"><slot /><slot name="next" :fetch="fetch" :has-more="true" :loading="false" /><slot name="previous" :fetch="fetch" :has-more="true" :loading="false" /></component>',
     },
     router: {
         on: vi.fn(),
@@ -39,6 +39,7 @@ function entry(id: string, runNumber: number | undefined, text: string): TaskStr
 
 beforeEach(() => {
     reloads.length = 0;
+    scrollFetches.length = 0;
 });
 
 describe("TaskLogsTab", () => {
@@ -66,18 +67,15 @@ describe("TaskLogsTab", () => {
     it("keeps new entries behind a New entries button while older entries are on screen", async () => {
         const view = mount(TaskLogsTab, { props: { logs: undefined } });
         const newest = { before: "", entries: [entry("3", 5, "Third.")], olderBefore: "2,0" };
-        await view.setProps({ logs: { newest } as TaskLogsData });
+        await view.setProps({ logs: { newest }, olderLogs: { before: "", entries: [], olderBefore: "2,0" } });
 
         await view
             .findAll("button")
             .find((button) => button.text() === "Show older")
             ?.trigger("click");
-        expect(reloads.at(-1)?.data).toEqual({ logs_before: "2,0" });
+        expect(scrollFetches).toEqual(["olderLogs"]);
         await view.setProps({
-            logs: {
-                newest,
-                older: { before: "2,0", entries: [entry("1", 5, "First."), entry("2", 5, "Second.")] },
-            } as TaskLogsData,
+            olderLogs: { before: "2,0", entries: [entry("1", 5, "First."), entry("2", 5, "Second.")] },
         });
 
         await view.setProps({

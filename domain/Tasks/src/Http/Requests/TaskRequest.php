@@ -28,6 +28,8 @@ final class TaskRequest extends TargetFormRequest
      */
     public const string PROOFS_AFTER = 'proofs_after';
 
+    public const string LOGS_BEFORE = 'logs_before';
+
     use ReadsCommentsPage;
     use ReadsOptionalInput;
     use ReadsRouteValue;
@@ -44,10 +46,10 @@ final class TaskRequest extends TargetFormRequest
     public function rules(): array
     {
         return [
-            'logs_before' => [
+            self::LOGS_BEFORE => [
                 'nullable',
                 'string',
-                'regex:/^(n|[0-9]{1,10}),(n|[0-9]{1,10})$/',
+                'regex:/^[0-9a-hjkmnp-tv-z]{26}:(n|[0-9]{1,10}),(n|[0-9]{1,10})$/i',
             ],
             'proofs_after' => [
                 'nullable',
@@ -81,7 +83,7 @@ final class TaskRequest extends TargetFormRequest
      */
     public function logsBefore(): string
     {
-        return $this->string('logs_before')->toString();
+        return $this->string(self::LOGS_BEFORE)->toString();
     }
 
     /**

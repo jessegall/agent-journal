@@ -1,110 +1,78 @@
-import { reactive, watch } from "vue";
-import type { TaskLogsData, TaskStreamEntryData } from "@generated/types/tasks";
-import { onReconnected } from "@shared/retainedPages";
+import { computed, reactive, watch, type WatchSource } from "vue";
+import type { TaskLogsData, TaskStreamEntryData, TaskStreamPageData } from "@generated/types/tasks";
 import { useRecordQuery } from "@shared/useRecordQuery";
 
 /**
- * A task's Logs as the reader holds them: the entries oldest first, the older page's cursor and the last read's
- * outcome. New entries are added at once unless older ones are on screen, when they wait behind a New entries count; a
- * refused read clears the rows.
+ * Projects the live head onto the scroll's older entries, deferring fresh entries while the reader is in history.
  */
-export function useTaskLogs(incoming: () => TaskLogsData | undefined) {
+export function useTaskLogs(
+    incoming: WatchSource<TaskLogsData | undefined>,
+    older: () => TaskStreamPageData | undefined,
+) {
     const reload = useRecordQuery();
     const logs = reactive({
-        entries: [] as TaskStreamEntryData[],
+        head: [] as TaskStreamEntryData[],
         waiting: [] as TaskStreamEntryData[],
-        olderBefore: undefined as string | undefined,
-        askedBefore: "",
-        hasOlderShown: false,
         status: "idle" as "idle" | "loading" | "shown" | "failed" | "restricted",
     });
+    const entries = computed(() => {
+        if (logs.status === "restricted") return [];
 
-    function known(): Set<string> {
-        return new Set([...logs.entries, ...logs.waiting].map((entry) => entry.id));
-    }
+        const headIds = new Set(logs.head.map((entry) => entry.id));
 
-    function show(data: TaskLogsData): void {
-        const isFirst = logs.status !== "shown" && logs.entries.length === 0;
-        const ids = known();
-        const arrived = data.newest.entries.filter((entry) => !ids.has(entry.id));
+        return [...(older()?.entries ?? []).filter((entry) => !headIds.has(entry.id)), ...logs.head];
+    });
 
-        if (isFirst) {
-            logs.entries = [...data.newest.entries];
-            logs.olderBefore = data.newest.olderBefore;
-        } else if (logs.hasOlderShown) {
-            logs.waiting = [...logs.waiting, ...arrived];
+    watch(incoming, (data) => {
+        if (data === undefined) return;
+
+        if (logs.head.length > 0 && older()?.entries.length) {
+            const known = new Set([...logs.head, ...logs.waiting].map((entry) => entry.id));
+            logs.waiting.push(...data.newest.entries.filter((entry) => !known.has(entry.id)));
         } else {
-            logs.entries = [...logs.entries, ...arrived];
-        }
-
-        if (data.older !== undefined && data.older.before === logs.askedBefore) {
-            const older = data.older.entries.filter((entry) => !ids.has(entry.id));
-            logs.entries = [...older, ...logs.entries];
-            logs.olderBefore = data.older.olderBefore;
-            logs.hasOlderShown = true;
+            const head = new Map(logs.head.map((entry) => [entry.id, entry]));
+            data.newest.entries.forEach((entry) => head.set(entry.id, entry));
+            logs.head = [...head.values()];
         }
 
         logs.status = "shown";
+    }, { immediate: true });
+
+    function failed(): false {
+        logs.status = "failed";
+
+        return false;
     }
 
-    watch(incoming, (data) => data !== undefined && show(data), {
-        immediate: true,
-    });
+    function refused(response: { status: number }): false {
+        if (response.status === 403 || response.status === 404) {
+            logs.status = "restricted";
+            logs.head = [];
+            logs.waiting = [];
 
-    function request(values: Record<string, string>): void {
-        logs.status = "loading";
-        reload(
-            values,
-            {
-                onNetworkError: () => {
-                    logs.status = "failed";
-
-                    return false;
-                },
-                onHttpException: (response) => {
-                    const isRefused = response.status === 403 || response.status === 404;
-                    logs.status = isRefused ? "restricted" : "failed";
-
-                    if (isRefused) {
-                        logs.entries = [];
-                        logs.waiting = [];
-                    }
-
-                    return false;
-                },
-            },
-        );
-    }
-
-    function open(): void {
-        if (logs.status === "idle") {
-            request({});
-        }
-    }
-
-    function showOlder(): void {
-        if (logs.olderBefore === undefined) {
-            return;
+            return false;
         }
 
-        logs.askedBefore = logs.olderBefore;
-        request({ logs_before: logs.olderBefore });
-    }
-
-    function revealWaiting(): void {
-        logs.entries = [...logs.entries, ...logs.waiting];
-        logs.waiting = [];
+        return failed();
     }
 
     function retry(): void {
-        request(logs.askedBefore === "" ? {} : { logs_before: logs.askedBefore });
+        logs.status = "loading";
+        reload({}, {
+            only: ["logs"],
+            onNetworkError: failed,
+            onHttpException: refused,
+        });
     }
 
-    onReconnected(() => {
-        if (logs.status !== "idle") {
-            request({});
-        }
-    });
+    function open(): void {
+        if (logs.status === "idle") retry();
+    }
 
-    return { logs, open, showOlder, revealWaiting, retry };
+    function revealWaiting(): void {
+        logs.head.push(...logs.waiting);
+        logs.waiting = [];
+    }
+
+    return { logs, entries, open, revealWaiting, retry, failed, refused };
 }
