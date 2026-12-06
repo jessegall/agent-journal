@@ -8,49 +8,67 @@ use App\Bus\Attributes\Atomic;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Commands\DockProjectedSource\DockProjectedSourceCommand;
 use Domain\Chat\Commands\ShowProjectedTranscriptSource\ShowProjectedTranscriptSourceCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Dtos\MarkChange;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\ActivityMark;
+use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Resolvers\ActivityMarkResolver;
 use Domain\Chat\Resolvers\ChatMessageResolver;
+use Domain\Chat\Resolvers\Scopes\MarkChangeScope;
+use Domain\Chat\Resolvers\Scopes\SourceEntryScope;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Generator;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(ActivityMark::class, MarkChangeScope::class)]
+
+#[Scoped(ChatMessage::class, SourceEntryScope::class)]
+
+#[Scoped(Inbox::class, new PredicateScope('notRemoving'))]
+
+/**
+ * Keeps the newer view of a mark in the chat its fact named and shows it there: a new line of its own, or the record
+ * it stands for docked once and its one row refreshed after. A chat that is gone, a recipient no longer in it, or a
+ * version already shown changes nothing.
+ */
+
 #[Atomic]
 final readonly class ProjectChatMarkHandler extends ChatCommandHandler
 {
     /**
-     * @param  ActivityMarkResolver<ActivityMark>  $mark
-     * @param  InboxResolver<Inbox>  $inbox
+     * @param  InboxResolver<Option<Inbox>>  $inbox
+     * @param  ActivityMarkResolver<Option<ActivityMark>>  $mark
+     * @param  ChatMessageResolver<Option<ChatMessage>>  $message
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Optional, Bind('change.address.inbox.id'), Lock, Load('activeMembers')]
+        private InboxResolver $inbox,
+
+        #[Optional, Lock]
         private ActivityMarkResolver $mark,
 
-        #[Resolver]
+        #[Optional]
         private ChatMessageResolver $message,
-
-        #[Lock]
-        private InboxResolver $inbox,
 
     ) {}
 
     /**
-     * Keeps the newer view of the mark in the chat its fact named and shows it there: a new line of its own, or the
-     * record it stands for docked once and its one row refreshed after; a chat that is gone, a recipient no longer in
-     * it, or a version already shown changes nothing. Answers the mark it changed.
-     *
      * @return Generator<int, DockProjectedSourceCommand|ShowProjectedTranscriptSourceCommand, mixed, Option<RecordIdentity>>
      */
     public function handle(ProjectChatMarkCommand $command): Generator
@@ -61,8 +79,7 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
             return None::create();
         }
 
-        $existing = $this->mark->forChangedSource($change)->optional()->resolve();
-        $mark = $existing->getOrCall(static fn () => ActivityMark::createForChange($change));
+        $mark = $this->mark->resolve()->getOrCall(static fn () => ActivityMark::createForChange($change));
 
         if (! $mark->show($change)) {
             return None::create();
@@ -70,40 +87,31 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
 
         $shown = RecordIdentity::of($mark);
 
-        if ($change->docksSource()) {
-            yield from $this->locationCard($change);
-        } elseif ($mark->wasRecentlyCreated) {
+        if (! $change->docksSource() && $mark->wasRecentlyCreated) {
             yield new ShowProjectedTranscriptSourceCommand($change->chatId(), $shown, ChatMessageType::Event);
+        }
+
+        if ($change->docksSource() && ! $this->refreshes($change)) {
+            yield new DockProjectedSourceCommand($change->chatId(), DockIdentity::of($change->source), $change->recipient());
+            yield new ShowProjectedTranscriptSourceCommand($change->chatId(), $change->source, ChatMessageType::Event);
         }
 
         return Some::create($shown);
     }
 
     /**
-     * The record docks in the chat with its row on the first change; a later one refreshes that row in place. A row
-     * that shows the record in another chat is left where it is.
-     *
-     * @return Generator<int, DockProjectedSourceCommand|ShowProjectedTranscriptSourceCommand, mixed, void>
+     * Whether the record already has its row: a row in this chat is refreshed in place, and a row that shows the
+     * record in another chat is left where it is.
      */
-    private function locationCard(MarkChange $change): Generator
+    private function refreshes(MarkChange $change): bool
     {
-        $chatId = $change->chatId();
-        $found = $this->message->forSourceKey($change->source->type, $change->source->id)->optional()->resolve();
+        $entry = $this->message->resolve();
 
-        if ($found->isEmpty()) {
-            $source = DockIdentity::of($change->source);
-
-            yield new DockProjectedSourceCommand($chatId, $source, $change->recipient());
-            yield new ShowProjectedTranscriptSourceCommand($chatId, $change->source, ChatMessageType::Event);
-
-            return;
+        if ($entry->isDefined() && $entry->get()->inbox_id === $change->chatId()) {
+            $entry->get()->reload();
         }
 
-        $entry = $found->get();
-
-        if ($entry->inbox_id === $chatId) {
-            $entry->reload();
-        }
+        return $entry->isDefined();
     }
 
     /**
@@ -111,18 +119,8 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
      */
     private function admits(MarkChange $change): bool
     {
-        $address = $change->address;
+        $chat = $this->inbox->resolve();
 
-        if ($address->inbox->type !== Inbox::linkType()) {
-            return false;
-        }
-
-        $chat = $this->inbox->notRemovingWithId($address->inbox->id)->optional()->resolve();
-
-        if ($chat->isEmpty()) {
-            return false;
-        }
-
-        return $chat->get()->hasActiveMember($address->recipient);
+        return $chat->isDefined() && $chat->get()->hasActiveMember($change->address->recipient);
     }
 }

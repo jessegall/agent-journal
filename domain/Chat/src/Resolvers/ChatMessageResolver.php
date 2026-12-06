@@ -29,7 +29,6 @@ use PhpOption\Option;
  * @method ChatMessageResolver collection(string ...$ids)
  * @method ChatMessageResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forSource(AuthoredModel $source)
- * @method ScopedRecordSelection forSourceKey(string $sourceType, string $sourceId)
  * @method ScopedRecordSelection forMessage(string $messageId)
  * @method ScopedRecordSelection forQuestion(string $questionId)
  * @method ScopedRecordSelection newestInInbox(string $inboxId)
@@ -59,16 +58,6 @@ class ChatMessageResolver extends ModelResolver
     protected static function scopeForSource(AuthoredModel $source): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->forSource($source));
-    }
-
-    /**
-     * The entry that shows the record of this type and id, or none while it is not recorded yet.
-     *
-     * @return ScopedRecordSelection<ChatMessage>
-     */
-    protected static function scopeForSourceKey(string $sourceType, string $sourceId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->forSourceKey($sourceType, $sourceId));
     }
 
     /**

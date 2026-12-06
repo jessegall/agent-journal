@@ -177,6 +177,19 @@ final class ActivityMark extends JournalModel implements AuthoredModel
     }
 
     /**
+     * The mark a change is about: of its source, in the chat it names.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofChange(Builder $query, MarkChange $change): void
+    {
+        $query->where('chat_id', $change->chatId())
+            ->where('source_type', $change->source->type)
+            ->where('source_id', $change->source->id);
+    }
+
+    /**
      * The marks that stand for the source.
      *
      * @param  Builder<self>  $query
