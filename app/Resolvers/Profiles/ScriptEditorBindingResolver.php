@@ -145,7 +145,7 @@ class ScriptEditorBindingResolver extends ModelResolver implements ResolvesRecor
     }
 
     /**
-     * The ScriptEditorBinding answer named inboxIds.
+     * The inboxes of every script editor binding, as a query to filter by.
      *
      * @return ScriptEditorBindingResolver<Builder<ScriptEditorBinding>>
      */
@@ -164,7 +164,7 @@ class ScriptEditorBindingResolver extends ModelResolver implements ResolvesRecor
     }
 
     /**
-     * The ScriptEditorBinding answer named agentIds.
+     * The agents of every script editor binding, as a query to filter by.
      *
      * @return ScriptEditorBindingResolver<Builder<ScriptEditorBinding>>
      */
