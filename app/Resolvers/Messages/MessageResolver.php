@@ -361,4 +361,27 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
     ): EloquentCollection {
         return $query->unreadBy($reader)->limit($limit)->get();
     }
+
+    /**
+     * Which of these messages another member replied to.
+     *
+     * @param  list<string>  $messageIds
+     * @return MessageResolver<list<string>>
+     */
+    public static function idsRepliedToByOthers(MessageParticipant $reader, array $messageIds): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readIdsRepliedToByOthers($query, $reader, $messageIds));
+    }
+
+    /**
+     * @param  JournalBuilder<Message>  $query
+     * @param  list<string>  $messageIds
+     * @return list<string>
+     */
+    private static function readIdsRepliedToByOthers(JournalBuilder $query, MessageParticipant $reader, array $messageIds): array
+    {
+        $ids = $query->replying($messageIds)->whereNotSender($reader)->pluck('target_message_id')->all();
+
+        return array_values(array_map(strval(...), $ids));
+    }
 }

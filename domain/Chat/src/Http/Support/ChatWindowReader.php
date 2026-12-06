@@ -18,9 +18,9 @@ use App\Messages\Contracts\MessageParticipant;
 use App\Messages\Contracts\MessageParticipants;
 use App\Messages\Enums\InboxPermission;
 use App\Messages\Models\Message;
-use App\Messages\Models\MessageReadEntry;
 use App\Resolvers\Agents\AgentRunningToolResolver;
 use App\Resolvers\Inboxes\InboxMemberResolver;
+use App\Resolvers\Messages\MessageReadEntryResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\MarkdownText;
 use App\Support\Resolver\Attributes\Resolver;
@@ -71,6 +71,8 @@ final readonly class ChatWindowReader
         private InboxMemberResolver $inboxMemberResolver,
         #[Resolver]
         private ChatMessageResolver $chatMessageResolver,
+        #[Resolver]
+        private MessageReadEntryResolver $messageReadEntryResolver,
     ) {}
 
     public function pageFor(ChatAgent|null $agent, Inbox $inbox): ConversationData
@@ -131,10 +133,7 @@ final readonly class ChatWindowReader
     {
         $cursor = $this->chatMessageResolver->inInboxWithId($inboxId, $afterId)->one()->resolve();
 
-        $records = ChatMessage::query()->pageAfter($cursor)
-            ->withSource()
-            ->limit(ChatMessage::PAGE_SIZE + 1)
-            ->get();
+        $records = $this->chatMessageResolver->pageAfterWithSource($cursor, ChatMessage::PAGE_SIZE + 1)->many()->resolve();
 
         return ChatItemsPageData::from([
             'entries' => $this->entriesOf($records->take(ChatMessage::PAGE_SIZE), $this->viewerModel()),
@@ -147,8 +146,8 @@ final readonly class ChatWindowReader
     {
         $anchor = $this->chatMessageResolver->inInboxWithSource($inboxId, $anchorId)->one()->resolve();
         $half = intdiv(ChatMessage::PAGE_SIZE, 2);
-        $before = ChatMessage::query()->pageBefore($inboxId, $anchor)->withSource()->limit($half + 1)->get();
-        $after = ChatMessage::query()->pageAfter($anchor)->withSource()->limit($half + 1)->get();
+        $before = $this->chatMessageResolver->pageBeforeWithSource($inboxId, $anchor, $half + 1)->many()->resolve();
+        $after = $this->chatMessageResolver->pageAfterWithSource($anchor, $half + 1)->many()->resolve();
         $window = $before->take($half)->reverse()->values()->push($anchor)->merge($after->take($half));
 
         return ChatItemsPageData::from([
@@ -164,9 +163,7 @@ final readonly class ChatWindowReader
      */
     public function reviewEntries(string $inboxId, array $entryIds, array $messageIds): ChatItemsPageData
     {
-        $query = ChatMessage::query()->ofInbox($inboxId)->entriesOrMessages($entryIds, $messageIds);
-
-        $records = $query->withSource()->limit(count($entryIds) + count($messageIds))->get();
+        $records = $this->chatMessageResolver->entriesOrMessagesIn($inboxId, $entryIds, $messageIds)->many()->resolve();
 
         return ChatItemsPageData::from([
             'entries' => $this->entriesOf($records, $this->viewerModel()),
@@ -184,11 +181,8 @@ final readonly class ChatWindowReader
     ): ChatItemsPageData {
         $cursor = $this->cursor($beforeId, $inboxId);
 
-        $records = ChatMessage::query()
-            ->pageBefore($inboxId, $cursor)
-            ->withSource()
-            ->limit(ChatMessage::PAGE_SIZE + 1)
-            ->get();
+        $pageSize = ChatMessage::PAGE_SIZE + 1;
+        $records = $this->chatMessageResolver->pageBeforeWithSource($inboxId, $cursor, $pageSize)->many()->resolve();
 
         $shown = $records->take(ChatMessage::PAGE_SIZE)->reverse()->values();
 
@@ -219,10 +213,10 @@ final readonly class ChatWindowReader
     }
 
     /**
-     * @param  ModelCollection<int, ChatMessage>  $records
+     * @param  Collection<int, ChatMessage>  $records
      * @return list<ChatEntryData>
      */
-    private function entriesOf(ModelCollection $records, MessageParticipant $reader): array
+    private function entriesOf(Collection $records, MessageParticipant $reader): array
     {
         $authors = array_values($records->map(fn (ChatMessage $record) => $record->author)->all());
         $names = $this->labels->labelsFor($authors);
@@ -239,7 +233,8 @@ final readonly class ChatWindowReader
         $readByOthers = $this->readByOthersAmong($records, $reader);
         $questions = $this->questionsAmong($records);
 
-        $records->load([
+        $models = new ModelCollection($records->all());
+        $models->load([
             'source' => fn (MorphTo $source) => $source->morphWith([Message::class => ['target', 'uploads']]),
         ]);
 
@@ -372,11 +367,10 @@ final readonly class ChatWindowReader
      */
     private function readIdsAmong(Collection $records, MessageParticipant $reader): array
     {
-        $messageIds = $records->where('source_type', Message::linkType())->pluck('source_id')->all();
+        $sourceIds = $records->where('source_type', Message::linkType())->pluck('source_id')->all();
+        $messageIds = array_values(array_map(strval(...), $sourceIds));
 
-        $readIds = MessageReadEntry::query()->ofReader($reader)->ofMessages($messageIds)->pluck('message_id')->all();
-
-        return array_values(array_map(strval(...), $readIds));
+        return $this->messageReadEntryResolver->messageIdsReadBy($reader, $messageIds)->resolve();
     }
 
     /**
@@ -390,10 +384,10 @@ final readonly class ChatWindowReader
         $sourceIds = $records->where('source_type', Message::linkType())->pluck('source_id')->all();
         $messageIds = array_values(array_map(strval(...), $sourceIds));
 
-        $read = MessageReadEntry::query()->ofMessages($messageIds)->notOfReader($reader)->pluck('message_id')->all();
-        $replied = Message::query()->replying($messageIds)->whereNotSender($reader)->pluck('target_message_id')->all();
+        $read = $this->messageReadEntryResolver->messageIdsReadByOthers($reader, $messageIds)->resolve();
+        $replied = $this->messageResolver->idsRepliedToByOthers($reader, $messageIds)->resolve();
 
-        return array_values(array_unique(array_map(strval(...), [...$read, ...$replied])));
+        return array_values(array_unique([...$read, ...$replied]));
     }
 
     /**

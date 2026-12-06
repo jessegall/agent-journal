@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Messages;
 
+use App\Messages\Contracts\MessageParticipant;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Messages\Models\Message;
@@ -48,5 +49,51 @@ class MessageReadEntryResolver extends ModelResolver implements ResolvesRecordsC
     protected static function scopeOfReader(Message $message, MessageSender&MessageReceiver $reader): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofMessages([$message->id])->ofReader($reader));
+    }
+
+    /**
+     * Which of these messages the reader read.
+     *
+     * @param  list<string>  $messageIds
+     * @return MessageReadEntryResolver<list<string>>
+     */
+    public static function messageIdsReadBy(MessageParticipant $reader, array $messageIds): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readMessageIdsReadBy($query, $reader, $messageIds));
+    }
+
+    /**
+     * @param  JournalBuilder<MessageReadEntry>  $query
+     * @param  list<string>  $messageIds
+     * @return list<string>
+     */
+    private static function readMessageIdsReadBy(JournalBuilder $query, MessageParticipant $reader, array $messageIds): array
+    {
+        $ids = $query->ofReader($reader)->ofMessages($messageIds)->pluck('message_id')->all();
+
+        return array_values(array_map(strval(...), $ids));
+    }
+
+    /**
+     * Which of these messages another member read.
+     *
+     * @param  list<string>  $messageIds
+     * @return MessageReadEntryResolver<list<string>>
+     */
+    public static function messageIdsReadByOthers(MessageParticipant $reader, array $messageIds): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readMessageIdsReadByOthers($query, $reader, $messageIds));
+    }
+
+    /**
+     * @param  JournalBuilder<MessageReadEntry>  $query
+     * @param  list<string>  $messageIds
+     * @return list<string>
+     */
+    private static function readMessageIdsReadByOthers(JournalBuilder $query, MessageParticipant $reader, array $messageIds): array
+    {
+        $ids = $query->ofMessages($messageIds)->notOfReader($reader)->pluck('message_id')->all();
+
+        return array_values(array_map(strval(...), $ids));
     }
 }
