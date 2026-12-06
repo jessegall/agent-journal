@@ -113,7 +113,7 @@ final class ShareGatewayConfiguration extends JournalModel
         return $this->disabled_at !== null;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -122,8 +122,6 @@ final class ShareGatewayConfiguration extends JournalModel
     {
         return ShareGatewayConfigurationResource::from($this);
     }
-
-    // ----------[ Answers ]----------
 
     /**
      * The public address a share's token opens under this configuration.
@@ -156,7 +154,7 @@ final class ShareGatewayConfiguration extends JournalModel
         );
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -166,8 +164,6 @@ final class ShareGatewayConfiguration extends JournalModel
     {
         $query->whereNull('disabled_at');
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

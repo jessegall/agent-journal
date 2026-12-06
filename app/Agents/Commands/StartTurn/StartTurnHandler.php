@@ -6,7 +6,7 @@ namespace App\Agents\Commands\StartTurn;
 
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Commands\AdmitSessionProjects\AdmitSessionProjectsCommand;
 use App\Resolvers\Agents\AgentSessionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Some;
  * Admits the request on its own session only: a session that ended or is to leave closes it, another live turn makes
  * it wait, and a request that was reserved before resumes the same turn.
  */
-#[AtomicChildren('A first turn takes the session\'s projects with it.')]
+#[Atomic]
 final readonly class StartTurnHandler implements CommandHandler
 {
     /**

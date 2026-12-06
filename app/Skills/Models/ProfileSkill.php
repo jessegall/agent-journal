@@ -83,7 +83,7 @@ final class ProfileSkill extends JournalModel
         $this->raise(new ProfileSkillAccessChanged($this->profile_id, $this->skill_key, $access));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -104,7 +104,7 @@ final class ProfileSkill extends JournalModel
         $this->actor_id = $actor->id;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The rows that refuse a profile its skill.
@@ -116,8 +116,6 @@ final class ProfileSkill extends JournalModel
     {
         $query->where('access', SkillAccess::None);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

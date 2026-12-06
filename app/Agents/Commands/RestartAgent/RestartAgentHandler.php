@@ -8,7 +8,7 @@ use App\Agents\Commands\ApplyAgentRestart\ApplyAgentRestartCommand;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
 use App\Agents\Models\AgentSession;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentRestartResolver;
@@ -21,7 +21,7 @@ use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
-#[AtomicChildren('A restart of an idle session is applied with it.')]
+#[Atomic]
 final readonly class RestartAgentHandler implements CommandHandler
 {
     /**

@@ -8,12 +8,11 @@ use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMemberSet;
-use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxMemberSetResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Forgets the member set the inbox was found by and records the set of its members now, unless another inbox is
@@ -28,23 +27,16 @@ final readonly class RecordInboxMemberSetHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Bind, Lock, Load('activeMembers', 'memberSet')]
         private InboxResolver $inbox,
-
-        #[Resolver]
-        private InboxMemberSetResolver $set,
-
-        #[Resolver]
-        private InboxMemberResolver $member,
 
     ) {}
 
     public function handle(RecordInboxMemberSetCommand $command): void
     {
         $inbox = $this->inbox->resolve();
-        $address = $this->set->forInbox($inbox->id)->optional()->resolve();
-        $address->forAll(static fn (InboxMemberSet $set) => $set->detach());
-        $actors = $this->member->activeActorsFor($inbox->id)->resolve();
+        $inbox->memberSet?->detach();
+        $actors = $inbox->activeActors();
 
         if ($actors === []) {
             return;
@@ -52,7 +44,7 @@ final readonly class RecordInboxMemberSetHandler implements CommandHandler
 
         $key = InboxMemberGroup::of($actors)->key();
 
-        if (! $this->set->isHeld($key)->resolve()) {
+        if (! InboxMemberSetResolver::option($key)->exists()) {
             InboxMemberSet::create($key, $inbox);
         }
     }

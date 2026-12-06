@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\HandlerAnswerType;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use Generator;
 
-#[AtomicChildren('The draw commits with the deal.')]
+#[Atomic]
 final class AtomicDrawHandler implements CommandHandler
 {
     public function handle(CardCommand $command): Generator

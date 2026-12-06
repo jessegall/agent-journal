@@ -14,6 +14,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\HasUlidKey;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
@@ -41,7 +42,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property EntryStatus|null $inverse_status
  * @property string|null $discharge_entry_id
  */
-final class RoutineEntry extends Model implements Identifiable, LockingModel
+final class RoutineEntry extends Model implements Identifiable, LockingModel, RootModel
 {
     use BuildsJournalQueries;
     use HasUlidKey;

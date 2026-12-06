@@ -7,7 +7,7 @@ namespace Domain\Chat\Commands\DockRestart;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\AgentRestart;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Resolvers\Agents\AgentRestartResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
@@ -22,7 +22,7 @@ use Generator;
  * Docks the restart in the chat of whoever asked it with the agent, and records its chat mark in the same transaction,
  * so the chat never shows one without the other; with no such chat nothing is shown.
  */
-#[AtomicChildren('The docked restart and its chat mark are shown together.')]
+#[Atomic]
 final readonly class DockRestartHandler extends ChatCommandHandler
 {
     /**

@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Sessions;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\IdentityLinkService;
 use App\Agents\Models\AgentSession;
 use App\Records\LinkRemoval;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\SessionProvenance as SessionProvenanceContract;
 use App\Support\Data\RecordIdentity;
@@ -49,6 +51,32 @@ final readonly class SessionProvenance implements SessionProvenanceContract
         return $this->fromSession($record->newQuery(), $this->session->sessionId())
             ->whereKey($record->getKey())
             ->exists();
+    }
+
+    public function isFromEndedChildSession(Model $record, ActorReference $actor): bool
+    {
+        $origins = $this->links->linkedOfType($record, AgentSession::linkType());
+
+        if (count($origins) !== 1) {
+            return false;
+        }
+
+        $origin = $origins[0];
+        $session = AgentSessionResolver::option($origin->id)->resolve();
+
+        return $session->isDefined() && $this->belongsToEndedChild($session->get(), $actor);
+    }
+
+    private function belongsToEndedChild(AgentSession $session, ActorReference $actor): bool
+    {
+        if (! $session->hasEnded()) {
+            return false;
+        }
+
+        $agent = $session->agent;
+        $parentId = $agent->parent_agent_id;
+
+        return $parentId !== null && $actor->isAgentOf($parentId);
     }
 
     /**

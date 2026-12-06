@@ -162,10 +162,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "5cf889cce4c1e2c345f73378a6ff0ddf9cfba9d4",
-        "old_path": "app/Agents/CommandMiddleware/AnnounceUnavailableStart.php",
-        "old_class": "App\\Agents\\CommandMiddleware\\AnnounceUnavailableStart",
-        "final_path": "app/CommandMiddleware/AnnounceUnavailableStart.php",
-        "final_class": "App\\CommandMiddleware\\AnnounceUnavailableStart",
+        "old_path": "app/Agents/Middleware/AnnounceUnavailableStart.php",
+        "old_class": "App\\Agents\\Middleware\\AnnounceUnavailableStart",
+        "final_path": "app/Middleware/AnnounceUnavailableStart.php",
+        "final_class": "App\\Middleware\\AnnounceUnavailableStart",
         "status": "move",
         "kind": "class",
         "generator": {
@@ -181,10 +181,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "98f95d185139fdc212a8defcbcee217b1ffbcb20",
-        "old_path": "app/Agents/CommandMiddleware/CommitHeldStartRefusals.php",
-        "old_class": "App\\Agents\\CommandMiddleware\\CommitHeldStartRefusals",
-        "final_path": "app/CommandMiddleware/CommitHeldStartRefusals.php",
-        "final_class": "App\\CommandMiddleware\\CommitHeldStartRefusals",
+        "old_path": "app/Agents/Middleware/CommitHeldStartRefusals.php",
+        "old_class": "App\\Agents\\Middleware\\CommitHeldStartRefusals",
+        "final_path": "app/Middleware/CommitHeldStartRefusals.php",
+        "final_class": "App\\Middleware\\CommitHeldStartRefusals",
         "status": "move",
         "kind": "class",
         "generator": {
@@ -200,10 +200,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "52782967c366b7698ce3e1783879d63ddc04e49c",
-        "old_path": "app/Agents/CommandMiddleware/KeepStartReceipt.php",
-        "old_class": "App\\Agents\\CommandMiddleware\\KeepStartReceipt",
-        "final_path": "app/CommandMiddleware/SaveStartReceipt.php",
-        "final_class": "App\\CommandMiddleware\\SaveStartReceipt",
+        "old_path": "app/Agents/Middleware/KeepStartReceipt.php",
+        "old_class": "App\\Agents\\Middleware\\KeepStartReceipt",
+        "final_path": "app/Middleware/SaveStartReceipt.php",
+        "final_class": "App\\Middleware\\SaveStartReceipt",
         "status": "move",
         "kind": "class",
         "generator": {
@@ -6257,10 +6257,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "cc575d53bf5e1f426fd8be7db1a57d16c7c13cac",
-        "old_path": "app/Bus/CommandMiddleware/AdmitStack.php",
-        "old_class": "App\\Bus\\CommandMiddleware\\AdmitStack",
-        "final_path": "app/Bus/CommandMiddleware/AdmitStack.php",
-        "final_class": "App\\Bus\\CommandMiddleware\\AdmitStack",
+        "old_path": "app/Bus/Middleware/AdmitStack.php",
+        "old_class": "App\\Bus\\Middleware\\AdmitStack",
+        "final_path": "app/Bus/Middleware/AdmitStack.php",
+        "final_class": "App\\Bus\\Middleware\\AdmitStack",
         "status": "move",
         "kind": "class",
         "generator": {
@@ -6276,10 +6276,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "6fbc16883f5b6a94aa98cf60fef77012d2292f5b",
-        "old_path": "app/Bus/CommandMiddleware/AuthorizeCommand.php",
-        "old_class": "App\\Bus\\CommandMiddleware\\AuthorizeCommand",
-        "final_path": "app/Bus/CommandMiddleware/AuthorizeCommand.php",
-        "final_class": "App\\Bus\\CommandMiddleware\\AuthorizeCommand",
+        "old_path": "app/Bus/Middleware/AuthorizeCommand.php",
+        "old_class": "App\\Bus\\Middleware\\AuthorizeCommand",
+        "final_path": "app/Bus/Middleware/AuthorizeCommand.php",
+        "final_class": "App\\Bus\\Middleware\\AuthorizeCommand",
         "status": "move",
         "kind": "class",
         "generator": {
@@ -6295,10 +6295,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "20cad2b6a5e0439fecb0f8fca4988631c5c624fd",
-        "old_path": "app/Bus/CommandMiddleware/BindDispatcher.php",
-        "old_class": "App\\Bus\\CommandMiddleware\\BindDispatcher",
-        "final_path": "app/Bus/CommandMiddleware/BindDispatcher.php",
-        "final_class": "App\\Bus\\CommandMiddleware\\BindDispatcher",
+        "old_path": "app/Bus/Middleware/BindDispatcher.php",
+        "old_class": "App\\Bus\\Middleware\\BindDispatcher",
+        "final_path": "app/Bus/Middleware/BindDispatcher.php",
+        "final_class": "App\\Bus\\Middleware\\BindDispatcher",
         "status": "move",
         "kind": "class",
         "generator": {
@@ -6316,10 +6316,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "87bb3f92cd1d330224b0f8dcedaae23c6d6f24b6",
-        "old_path": "app/Bus/CommandMiddleware/CheckEntry.php",
-        "old_class": "App\\Bus\\CommandMiddleware\\CheckEntry",
-        "final_path": "app/Bus/CommandMiddleware/CheckEntry.php",
-        "final_class": "App\\Bus\\CommandMiddleware\\CheckEntry",
+        "old_path": "app/Bus/Middleware/CheckEntry.php",
+        "old_class": "App\\Bus\\Middleware\\CheckEntry",
+        "final_path": "app/Bus/Middleware/CheckEntry.php",
+        "final_class": "App\\Bus\\Middleware\\CheckEntry",
         "status": "move",
         "kind": "class",
         "generator": {
@@ -6337,10 +6337,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "19303ff038861f1f1d80ffa0bc2be4f8ad00f6fa",
-        "old_path": "app/Bus/CommandMiddleware/CheckJobGrant.php",
-        "old_class": "App\\Bus\\CommandMiddleware\\CheckJobGrant",
-        "final_path": "app/Bus/CommandMiddleware/CheckJobGrant.php",
-        "final_class": "App\\Bus\\CommandMiddleware\\CheckJobGrant",
+        "old_path": "app/Bus/Middleware/CheckJobGrant.php",
+        "old_class": "App\\Bus\\Middleware\\CheckJobGrant",
+        "final_path": "app/Bus/Middleware/CheckJobGrant.php",
+        "final_class": "App\\Bus\\Middleware\\CheckJobGrant",
         "status": "move",
         "kind": "class",
         "generator": {
@@ -6356,10 +6356,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "58c8aef223c2fb8271b16b61bd70f5e718e434b5",
-        "old_path": "app/Bus/CommandMiddleware/GuardCommandOrigin.php",
-        "old_class": "App\\Bus\\CommandMiddleware\\GuardCommandOrigin",
-        "final_path": "app/Bus/CommandMiddleware/GuardCommandOrigin.php",
-        "final_class": "App\\Bus\\CommandMiddleware\\GuardCommandOrigin",
+        "old_path": "app/Bus/Middleware/GuardCommandOrigin.php",
+        "old_class": "App\\Bus\\Middleware\\GuardCommandOrigin",
+        "final_path": "app/Bus/Middleware/GuardCommandOrigin.php",
+        "final_class": "App\\Bus\\Middleware\\GuardCommandOrigin",
         "status": "move",
         "kind": "class",
         "generator": {
@@ -6375,10 +6375,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "146183fe3d5f5fc99ddefad8c4143bd3eed89e30",
-        "old_path": "app/Bus/CommandMiddleware/LogCommand.php",
-        "old_class": "App\\Bus\\CommandMiddleware\\LogCommand",
-        "final_path": "app/Bus/CommandMiddleware/LogCommand.php",
-        "final_class": "App\\Bus\\CommandMiddleware\\LogCommand",
+        "old_path": "app/Bus/Middleware/LogCommand.php",
+        "old_class": "App\\Bus\\Middleware\\LogCommand",
+        "final_path": "app/Bus/Middleware/LogCommand.php",
+        "final_class": "App\\Bus\\Middleware\\LogCommand",
         "status": "move",
         "kind": "class",
         "generator": {
@@ -6394,10 +6394,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "f2208343d46d55011b60e0bcb23570dee0900f03",
-        "old_path": "app/Bus/CommandMiddleware/RecordReceipt.php",
-        "old_class": "App\\Bus\\CommandMiddleware\\RecordReceipt",
-        "final_path": "app/Bus/CommandMiddleware/RecordReceipt.php",
-        "final_class": "App\\Bus\\CommandMiddleware\\RecordReceipt",
+        "old_path": "app/Bus/Middleware/RecordReceipt.php",
+        "old_class": "App\\Bus\\Middleware\\RecordReceipt",
+        "final_path": "app/Bus/Middleware/RecordReceipt.php",
+        "final_class": "App\\Bus\\Middleware\\RecordReceipt",
         "status": "move",
         "kind": "class",
         "generator": {
@@ -6413,10 +6413,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "5091996333329ce08f8e257e20aa9f49680f67ba",
-        "old_path": "app/Bus/CommandMiddleware/RecordRefusalReceipt.php",
-        "old_class": "App\\Bus\\CommandMiddleware\\RecordRefusalReceipt",
-        "final_path": "app/Bus/CommandMiddleware/RecordRefusalReceipt.php",
-        "final_class": "App\\Bus\\CommandMiddleware\\RecordRefusalReceipt",
+        "old_path": "app/Bus/Middleware/RecordRefusalReceipt.php",
+        "old_class": "App\\Bus\\Middleware\\RecordRefusalReceipt",
+        "final_path": "app/Bus/Middleware/RecordRefusalReceipt.php",
+        "final_class": "App\\Bus\\Middleware\\RecordRefusalReceipt",
         "status": "move",
         "kind": "class",
         "generator": {
@@ -6432,10 +6432,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "a2ae7a3c690caa955121f72d06a6a7dcb52b6d8f",
-        "old_path": "app/Bus/CommandMiddleware/RunInTransaction.php",
-        "old_class": "App\\Bus\\CommandMiddleware\\RunInTransaction",
-        "final_path": "app/Bus/CommandMiddleware/RunInTransaction.php",
-        "final_class": "App\\Bus\\CommandMiddleware\\RunInTransaction",
+        "old_path": "app/Bus/Middleware/RunInTransaction.php",
+        "old_class": "App\\Bus\\Middleware\\RunInTransaction",
+        "final_path": "app/Bus/Middleware/RunInTransaction.php",
+        "final_class": "App\\Bus\\Middleware\\RunInTransaction",
         "status": "move",
         "kind": "class",
         "generator": {
@@ -6451,10 +6451,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "be52bf30be7e11b7a01819195a1b3b2288499fdf",
-        "old_path": "app/Bus/CommandMiddleware/ValidateCommand.php",
-        "old_class": "App\\Bus\\CommandMiddleware\\ValidateCommand",
-        "final_path": "app/Bus/CommandMiddleware/ValidateCommand.php",
-        "final_class": "App\\Bus\\CommandMiddleware\\ValidateCommand",
+        "old_path": "app/Bus/Middleware/ValidateCommand.php",
+        "old_class": "App\\Bus\\Middleware\\ValidateCommand",
+        "final_path": "app/Bus/Middleware/ValidateCommand.php",
+        "final_class": "App\\Bus\\Middleware\\ValidateCommand",
         "status": "move",
         "kind": "class",
         "generator": {
@@ -14666,9 +14666,9 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "463061a81c5d7d8d32331fb3fc21ebe9991b736f",
-        "old_path": "app/Contracts/CommandMiddleware.php",
+        "old_path": "app/Contracts/Middleware.php",
         "old_class": "App\\Contracts\\CommandMiddleware",
-        "final_path": "app/Contracts/CommandMiddleware.php",
+        "final_path": "app/Contracts/Middleware.php",
         "final_class": "App\\Contracts\\CommandMiddleware",
         "status": "stay",
         "kind": "class",
@@ -26068,10 +26068,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "5581b37daf3072d08c7c290f6c866103ae562e40",
-        "old_path": "app/Engine/CommandMiddleware/GuardTickOrigin.php",
-        "old_class": "App\\Engine\\CommandMiddleware\\GuardTickOrigin",
-        "final_path": "app/Bus/CommandMiddleware/GuardTickOrigin.php",
-        "final_class": "App\\Bus\\CommandMiddleware\\GuardTickOrigin",
+        "old_path": "app/Engine/Middleware/GuardTickOrigin.php",
+        "old_class": "App\\Engine\\Middleware\\GuardTickOrigin",
+        "final_path": "app/Bus/Middleware/GuardTickOrigin.php",
+        "final_class": "App\\Bus\\Middleware\\GuardTickOrigin",
         "status": "move",
         "kind": "class",
         "generator": {
@@ -69099,10 +69099,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "eae7f68d2eeee74eeaa69c7b53cddb9a8b9b02f0",
-        "old_path": "app/Skills/CommandMiddleware/RefuseWritesDuringEvaluation.php",
-        "old_class": "App\\Skills\\CommandMiddleware\\RefuseWritesDuringEvaluation",
-        "final_path": "app/CommandMiddleware/RefuseWritesDuringEvaluation.php",
-        "final_class": "App\\CommandMiddleware\\RefuseWritesDuringEvaluation",
+        "old_path": "app/Skills/Middleware/RefuseWritesDuringEvaluation.php",
+        "old_class": "App\\Skills\\Middleware\\RefuseWritesDuringEvaluation",
+        "final_path": "app/Middleware/RefuseWritesDuringEvaluation.php",
+        "final_class": "App\\Middleware\\RefuseWritesDuringEvaluation",
         "status": "move",
         "kind": "class",
         "generator": {

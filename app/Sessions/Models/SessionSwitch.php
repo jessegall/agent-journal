@@ -69,7 +69,7 @@ final class SessionSwitch extends JournalModel implements SessionRecord
         $this->raise(new SessionSwitchRemembered($this->session_id));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * What the session's successor runs on.
@@ -84,7 +84,7 @@ final class SessionSwitch extends JournalModel implements SessionRecord
         return SessionSwitchResource::from($this);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The switches waiting on any session of the agent.

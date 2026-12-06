@@ -41,7 +41,7 @@ final class TextUploadChunk extends JournalModel
         $textUploadChunk->save();
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.

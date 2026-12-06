@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Messages\Commands\ReadUnreadMessages;
 
 use App\Actors\ActorReference;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Commands\AssignFirstReadWork\AssignFirstReadWorkCommand;
 use App\Messages\Message\MessageParticipantSource;
@@ -25,7 +25,7 @@ use Illuminate\Database\Eloquent\Collection;
  * Returns the reader's unread messages and records a read of each one it returns, and only of those: the messages are
  * locked in ascending id order, and one whose inbox the reader left meanwhile is passed over.
  */
-#[AtomicChildren('Reading work belongs to the read.')]
+#[Atomic]
 final readonly class ReadUnreadMessagesHandler implements CommandHandler
 {
     /**

@@ -72,7 +72,7 @@ final class NotificationOccurrence extends JournalModel
         return $this->wasRecentlyCreated;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.

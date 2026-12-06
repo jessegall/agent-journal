@@ -92,7 +92,7 @@ final class SkillRevision extends JournalModel
         return $skillRevision;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -170,7 +170,7 @@ final class SkillRevision extends JournalModel
         $this->input_digest = $draft->digest();
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -180,8 +180,6 @@ final class SkillRevision extends JournalModel
     {
         $query->where('skill_id', $skill->id);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The revision of that number.

@@ -18,13 +18,11 @@ final class ModelSectionsTest extends TestCase
 
     private const string HOW_TO_FIX = 'Sort them with php tools/refactoring/model-sections.php --fix app domain: ';
 
-    private const string MISPLACED_ACCESSOR = 'accessor progress sits in Transformers, not in Accessors';
+    private const string MISPLACED_ACCESSOR = 'accessor progress sits in Getters, not in Accessors';
 
     private const string VALUE_IN_PREDICATES = 'method label answers no yes or no, so it does not belong in Predicates';
 
-    private const string QUESTION_IN_TRANSFORMERS = 'method isOpen gives no object, so it does not belong in Transformers';
-
-    private const string OBJECT_IN_CALCULATIONS = 'method words gives no string, int or float, so it does not belong in Answers';
+    private const string QUESTION_IN_GETTERS = 'method isOpen gives no value, so it does not belong in Getters';
 
     private const string PLAIN_METHOD_IN_ACCESSORS = 'method isDone is no accessor, so it does not belong in Accessors';
 
@@ -78,8 +76,7 @@ final class ModelSectionsTest extends TestCase
         $output = $this->checkOutput('tests/Fixtures/ModelSections/RepliesInTheWrongSection.php');
 
         $this->assertStringContainsString(self::VALUE_IN_PREDICATES, $output);
-        $this->assertStringContainsString(self::QUESTION_IN_TRANSFORMERS, $output);
-        $this->assertStringContainsString(self::OBJECT_IN_CALCULATIONS, $output);
+        $this->assertStringContainsString(self::QUESTION_IN_GETTERS, $output);
     }
 
     public function test_an_assert_outside_asserts_and_a_plain_method_inside_it_are_flagged(): void

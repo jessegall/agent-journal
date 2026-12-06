@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\StartTask;
 
 use App\Actors\ActorReference;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandFactCollector;
 use App\States\Contracts\Work\CallerStackTargetReader;
 use App\Support\Resolver\Attributes\Resolver;
@@ -31,7 +31,7 @@ use Illuminate\Contracts\Events\Dispatcher;
  * run number: the same session's active run is kept, another session's run is not taken. The start's fact waits for
  * the run and the task's assignment, and its transaction listeners run before the reply.
  */
-#[AtomicChildren('The started task and its assignment to the actor must agree.')]
+#[Atomic]
 final readonly class StartTaskHandler extends TaskCommandHandler
 {
     public function __construct(

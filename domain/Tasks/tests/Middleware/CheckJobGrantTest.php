@@ -11,7 +11,7 @@ use App\Access\ReadGrant;
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
 use App\Agents\Dtos\AgentText;
 use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
-use App\Bus\CommandMiddleware\CheckJobGrant;
+use App\Bus\Middleware\CheckJobGrant;
 use App\Profiles\Enums\AccessRuleType;
 use App\Records\Models\AssignmentRecord;
 use App\States\Engine\Enums\CommandEffectType;

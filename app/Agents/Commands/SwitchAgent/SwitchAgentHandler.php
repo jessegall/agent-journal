@@ -10,7 +10,7 @@ use App\Agents\Exceptions\SessionSettingRefused;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\Contracts\AgentDriver;
@@ -27,7 +27,7 @@ use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Generator;
 
-#[AtomicChildren('The switch and its model change commit together.')]
+#[Atomic]
 final readonly class SwitchAgentHandler implements CommandHandler
 {
     /**

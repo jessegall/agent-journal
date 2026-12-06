@@ -8,6 +8,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Projects\Events\ProjectCreated;
 use App\Projects\Resources\ProjectResource;
 use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Container;
@@ -27,7 +28,7 @@ use Illuminate\Support\Str;
  *
  * @mixin \Eloquent
  */
-final class Project extends JournalModel
+final class Project extends JournalModel implements RootModel
 {
     use Linkable;
 
@@ -70,7 +71,7 @@ final class Project extends JournalModel
         return $this->key === self::localKey();
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -120,7 +121,7 @@ final class Project extends JournalModel
         return Container::getInstance()->make('config')->string('journal.processes.project_key');
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -131,8 +132,6 @@ final class Project extends JournalModel
         $query->whereNotIn('id', ProjectFolder::query()->removedProjectIds())
             ->whereNotIn('id', HostMachineFolder::query()->acrossActors()->removedProjectIds());
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The projects in the order of their label.

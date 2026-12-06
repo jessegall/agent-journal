@@ -1,134 +1,215 @@
 # Reading records: resolvers and scopes
 
-This guideline holds only what is built: each rule joins it in the change that makes it work.
+A record is a row of the database, held as a model. This guideline says how a class reads records. It holds only what
+is built.
 
 ## Why records are read through resolvers
 
-A resolver is the one way a class reads a record from the database. A class says what it needs in its constructor, with a few attributes, and the journal reads it for that class.
+A resolver is the one way a class reads a record from the database. A class says what it needs in its constructor,
+with a few attributes, and the journal reads it for that class.
 
-- **A read cannot leave its bounds by mistake.** The scopes a class declares limit every read it makes: to the signed-in actor, to the project the command works in, to one session. Code that reads never repeats those conditions, so it cannot forget one and show a record of another project or another actor.
-- **You see what a class reads by looking at its constructor.** One line says which record, by which id, whether it may be missing, whether it is locked and what is loaded with it. There is no query to find further down in the code.
-- **Locks are taken the same way everywhere.** `#[Lock]` locks the record and everything read through its relationships, in one known way. No class writes a lock clause of its own, so two changes of one record cannot miss each other.
-- **One meaning has one query.** A scope applies the model's own named condition, the same one every other read uses. The meaning of "active" or "of this project" is written once, on the model.
-- **A missing record is refused the same way.** A record that should be there and is not is refused by its resolver with that record's own refusal, so no class invents its own check.
+- **A read cannot leave its bounds by mistake.** The scopes a class declares limit every read it makes: to the
+  signed-in actor, to the project the command works in, to one session. Code that reads never repeats those
+  conditions, so it cannot forget one and show a record of another project or another actor.
+- **You see what a class reads by looking at its constructor.** One line says which record, by which id, whether it
+  may be missing, whether it is locked and what is loaded with it. There is no query to find further down in the code.
+- **Locks are taken the same way everywhere.** `#[Lock]` locks the record and everything read through its
+  relationships. No class writes a lock clause of its own, so two changes of one record cannot miss each other.
+- **One meaning has one query.** A scope applies the model's own named condition, the same one every other read uses.
+  What "active" or "of this project" means is written once, on the model.
+- **A missing record is refused the same way.** A record that should be there and is not is refused by its resolver,
+  so no class invents its own check.
 - **Handlers stay short.** Reading is declared, not written, so a handler holds only what its action does.
 
-## Entities, groups and targets
+## The words used here
 
-- Everything that belongs to a domain is an `App\Entity`. Every domain has its own entity interface in its root that extends it: `Domain\Tasks\TaskEntity`, `App\Projects\ProjectEntity`. It says only that a class belongs to that domain, and only classes inside the domain implement it.
-- `App\Bus\CommandEntity` extends `Entity` and is the base of every command group; `App\Bus\CommandTarget` extends `CommandEntity` and is the base of every target:
+- **Resolver**: a class that reads the records of one model, such as `AgentSessionResolver` for `AgentSession`. Each
+  lives in a `Resolvers` folder.
+- **Scope**: a condition that limits which records a resolver reads, such as "of this session".
+- **What the method is handed**: the command a handler's `handle` receives, or the event a state's method receives.
+  Attributes read ids and values from it.
+- **Root and child**: a root is a model with an id and a life of its own. A child is a model that only exists as part
+  of a root. See "Which models have a resolver".
 
+## Asking for a record
+
+A class asks for a resolver as a constructor parameter and says with attributes how it reads. The model handler in
+the composing-commands guideline shows all of it in one class.
+
+```php
+#[Bind, Lock, Load('agent')]
+private AgentSessionResolver $session,
 ```
-Entity
-├─ ProjectEntity extends Entity
-│  ├─ ProjectCommand extends ProjectEntity, CommandEntity
-│  └─ ProjectTarget extends ProjectEntity, CommandTarget
-└─ CommandEntity extends Entity
-   └─ CommandTarget extends CommandEntity
-```
-- Every domain has an abstract base command class in its root, `<Domain>\<Singular>Command`, that every command of the domain extends: `abstract readonly class ProjectCommand extends Command implements CommandEntity, ProjectEntity`, and `RemoveProjectCommand extends ProjectCommand`. Its name is always singular, and `ProjectCommand` is only the Projects domain's base. A domain's event groups extend its entity too: `ProjectFolderEvent extends Event, ProjectEntity`.
-- A target interface sits in its domain's root beside the entity and carries the id of the record a command acts on: `TaskTarget` carries `taskId`, `ProjectTarget` carries `projectId`. Targets are shared, so a command implements the targets of every record it acts on, whatever its domain: `DeleteTaskCommand implements TaskCommand, TaskTarget`, `CreateTaskCommand implements TaskCommand, ProjectTarget`.
-- A target interface extends its domain's entity and `CommandTarget`, names its model in `MODEL`, and comes with a trait that reads the record locked, in a method named `read` and the target's name: `ProjectTarget` with `ReadsProjectTarget`, which gives `readProjectTarget()`. A command that implements a target uses its trait.
-- `$command->targetOf(ProjectTarget::class)` reads one target's record, none when it names none, such as a project target that names Global. Never look a target's record up by hand.
-- The bus authorizes a command on its target whose `MODEL` is the policy's model, read then and only then, and hands that record to the handler; with no such target it authorizes on the model class. A record policy needs a command that implements a target of its model, such as `FinishTaskCommand implements TaskTarget` with `ReadsTaskTarget`.
-- The project guard checks every `ProjectTarget` command, and `ProjectTargetScope` keeps a handler's reads to the targeted project.
-- `tests/Architecture/CommandGroupTest.php` fails on a command that does not extend its domain's base command, on a base command outside its domain's entity, on a command that reaches another domain's entity other than through a target and on a command that carries a `projectId` without `ProjectTarget`. Commands written before the rule are in its baseline, which only shrinks: give a new command its interfaces when you write it, and take a command out of the baseline when you give it them.
 
-## The scopes
+- **`#[Bind]`** reads the record by an id of what the method is handed. Alone, it takes the property's name with `Id`:
+  `$session` reads `sessionId`. `#[Bind('restartId')]` names another value, and `#[Bind('request.sessionId')]` a
+  value inside one. The name must match exactly, or the class is refused when the journal starts.
+- **Without `#[Bind]`** a resolver is bound to no id. It reads through the scopes of its class.
+- **`#[Optional]`** says there may be no such record: `resolve()` then gives an option. It is the short form of
+  `#[Resolve(Resolve::OPTIONAL)]`.
+- **`#[Resolve(Resolve::COLLECTION)]`** reads every matching record, and **`#[Resolve(Resolve::PAGINATOR)]`** one page
+  of them. With none of these the property is one record, and a missing one is refused.
+- **`#[Lock]`** locks the records for the change. Use it whenever the class changes what it reads. A resolver without
+  it locks nothing.
+- **`#[Load('agent', 'sessionToken')]`** reads those relationships together with the record, under the same lock. A
+  name the model does not have is refused when the journal starts.
 
-- A read is restricted by scopes from `app/Support/Resolver/Scopes`, never by a scope class written for one read. Pick from these:
-  - the four dimensions, each taking where its value comes from: `ActorScope`, `ProjectScope`, `AgentScope`, `SessionScope`;
-  - the named combinations for what recurs: `AuthenticatedActor`, `AuthenticatedUser`, `AuthenticatedAgent` and `ProjectTargetScope`;
-  - the value scopes: `IdScope`, `VersionScope`, `PageScope`, `NameScope`, `StatusScope`, `TypeScope`, `DeletedScope`.
-  - `InboxScope` for the records of an inbox, and `PredicateScope('active')` for a model's own predicate that takes nothing, which a resolver's narrowing uses when the state is no status or type (`active()` on `InboxMemberResolver`, the model's own word).
-  - A domain's own relation gets a scope class beside its resolvers, such as `Domain\Questions\Resolvers\Scopes\QuestionScope`.
-- A value of what the method is handed (the command, event, route values or page) is named by its path, one word for one idea: `Bind`. A scope takes the path as a plain string, `new SessionScope('stoppedSessionId')`, or spelled out as `new SessionScope(new Bind('sessionId'))`, and alone it reads its conventional name: `new SessionScope` reads `sessionId`, `new AgentScope` `agentId`, `new ProjectScope` `owner`. A path never starts with `command.`; a value inside one is `request.sessionId`.
-- A scope applies the model's own named Eloquent predicate, the same one its makers use, so one meaning has one query: `ActorScope` calls `ownedBy`, `ProjectScope` `inProject`, `StatusScope` `withStatus`, `MessageScope` `ofMessageId`. A resolver holds no restricting method of its own.
-- Both scope validators implement `ScopeValidator`: `validate($scopes)` makes each scope given by its class name, refuses the first that is not valid and returns the scopes. `new ScopeTargetValidator($resolver)->validate($scopes)` refuses with `ScopeRefused` a scope whose predicate the resolver's model does not declare (a `#[Scope]` method or a `scope<Name>` method) and a scope given by class name that takes arguments. A status or type of another model fails on the predicate's own parameter type.
-- A new scope needs a meaning none of these scopes can express. Add it to the folder, not beside it.
-- A scope with a source (`ActorScope`, `ProjectScope`, `AgentScope`, `SessionScope`, `IdScope`, `VersionScope`, `PageScope`) implements `SourcedScope`, and says with `acceptsSourceOf()` which model a resolver source may read: an actor scope takes a resolver of an actor, such as `new ActorScope(new UserResolver(scopes: [...]))`; an id scope takes only entry values.
-- `new ScopeSourceValidator($entries)->validate($scopes)` validates the sources before anything reads: each entry value path must name public typed properties of the entry's classes (`command.version.revision`), and each resolver source must read a model its scope accepts. It refuses with `EntryValueRefused`, naming the first word that does not fit.
+Then the class calls only three things on the property:
 
-## The resolver context
-
-- `ResolverContext` is what the running entry knows: its values by name (`command`, `event`, `route`, `page`, and `authentication` as an `Authentication` holding the signed-in `ActorReference`), the project it works in, and the page of records it asks for. `value(new Bind('projectId'))` reads a path, and a missing word is refused, never guessed.
-- `AuthenticatedActor`, `AuthenticatedUser` and `AuthenticatedAgent` resolve the signed-in actor from the context with their own return type, so no caller casts. A signed-in agent where a user is needed is refused with `ScopeTargetRefused`, and an entry signed in as no one with `ActorContextMissing`.
-
-## Model resolvers and their delegates
-
-- A model's target resolver, such as `ProjectFolderResolver`, has one constructor, shared by every target: `new ProjectFolderResolver(scopes: [...])` names the records it is limited to. A bare target reads nothing: it is a source for a scope, until a maker gives it a delegate.
-- A model resolver delegates its read to one delegate, a `ModelResolverDelegate` from `app/Support/Resolver/Delegates`: `OneResolver` for one record (none is refused), `OptionResolver` for a record or none, `CollectionResolver` for every record and `PaginatorResolver` for a page. `resolve()` stands once, on `ModelResolver`. The makers by id stand there too, for every model resolver: `one($id)`, `option($id)`, `collection(...$ids)` and `paginator($page, ...$ids)`. Each calls `delegateTo(ModelResolverDelegate $delegate)`, which code outside may call as well. A resolver's own maker of a hand-written read uses `self::reading(static fn (JournalBuilder $query) => ...)`, never `new self(...)`.
-- A class asks for a resolver with its constructor parameter's type and says two things with attributes. `#[Optional]` says it resolves as an option, a record or none; `#[Resolve(Resolve::COLLECTION)]` as a collection and `#[Resolve(Resolve::PAGINATOR)]` as a page; without any of them the property resolves as one record. `#[Optional]` is the short form of `#[Resolve(Resolve::OPTIONAL)]`, which means the same and is written as `#[Optional]` by the formatter. `#[Bind]` binds it to an id of what is handed to the method, the command of a handler or the event of a state's method: `#[Bind]` alone to the property's own name with `Id` (`sessionId` for `$session`), `#[Bind('restartId')]` to that value, `#[Bind('request.sessionId')]` to a value inside one. The name must match exactly; the bus refuses the class when it compiles otherwise. A property without `#[Bind]` is bound to no id: it reads through its scopes. The bus builds the delegate inside the parameter's scopes and hands it to the resolver's `delegateTo()`.
-- A resolver's `@method` lines are plain instance methods, written for an editor: one word for the return type and no type arguments. The type check takes each maker's exact types from its scope method, through `Tests\Architecture\PhpStan\ResolverScopeMethodExtension`.
-- `php artisan make:resolver <model>` writes the resolver with its `modelClass()`, and running it again rewrites only the `@method` lines at its top. A resolver has no generated code beside it.
+- `resolve()` reads the record, the option, the collection or the page.
+- `exists()` asks the database whether such a record exists, without reading it. Ask it instead of resolving and
+  counting.
+- A narrowing that takes no argument, where the resolver has one: `$this->member->active()->exists()`.
 
 ## Which models have a resolver
 
-- A model has a resolver when code is handed its id: a command, an event or a route names it. An agent, a session, an inbox, a task and a project are such models. Call them parents.
-- A model that only exists as part of a parent has no resolver. It is a child: a session's turn and its pending switch, an agent's restart, an inbox's members. A child is read through its parent, which the class already holds: `$session->switch`, `$session->liveTurn`, `$agent->restarts()->findOrFail($command->restartId)`.
-- A class that needs a child therefore injects the parent's resolver and nothing for the child. Name the relationships to read with the parent in `#[Load(...)]`, so they come in the same read and under the same lock.
-- When a child is one row under a condition, give the parent a relationship with a name of its own for it (`liveTurn` for the turn that is running), never a `where` chain in the class that reads it.
-- Never write a new resolver for a child. When you find one, move its reads to the parent's relationships and delete it with its last user.
+- Only a root model has a resolver. A root model is marked by hand with the interface
+  `App\Support\Eloquent\Contracts\RootModel`. A model is a root when all three are true:
+  1. It is addressed by itself: commands, routes, events and other records point at it by its own id, without naming
+     anything above it.
+  2. It has a life of its own: its own states and facts, and commands aimed at it.
+  3. It is where the lock is taken: changing it, or anything under it, locks this one row.
+- An agent, a session, an inbox, a task and a project are roots. A session belongs to an agent and is still a root:
+  belonging to something does not make a model a child, having no life of its own does.
+- Every other model is a child and has no resolver: a session's turn and its waiting switch, an agent's restart, an
+  inbox's members. A command may carry a child's id, such as `restartId`; the child is still read through its root,
+  which the class already holds: `$session->switch`, `$session->liveTurn`,
+  `$agent->restarts()->findOrFail($command->restartId)`.
+- A model has no static method that reads. What a model answers from its own row and its loaded relationships is a
+  method of the model, and it gives an option, never null: `$inbox->activeMemberOf($actor)`.
+- `tests/Architecture/ModelReadTest.php` fails on a resolver for a model that is not marked a root and on a static
+  read on a model. What exists today is in its baseline, which only shrinks.
+- A class that needs a child injects the root's resolver and nothing for the child. Name the relationships it needs
+  in `#[Load(...)]`, so they come in the same read and under the same lock.
+- On a relationship, call only `find`, `findOrFail` and the like, by id. Never build a `where` chain on one. When a
+  child is one row under a condition, give the parent a relationship with a name of its own, such as `liveTurn` for
+  the turn that is running.
+- Pass the parent around, never a related record beside it: `$session->agent`, not a second variable `$agent`.
+- A call on a row that may be missing is written `$session->switch?->delete()`. A value that may be missing and is
+  handed on is `Option::fromValue(...)`.
+- An id that is only a column of a record the class holds may be read by a static read of that id:
+  `AgentSessionResolver::one($restart->session_id)->resolve()`, and `AgentResolver::locking()->one($id)->resolve()`
+  to lock it. The static reads a class may make are `one`, `option`, `collection` and `paginator`.
+- Never write a new resolver for a child. When you find one, move its reads to the parent's relationships and delete
+  it with its last user.
+
+## Scopes
+
+A scope limits the records a resolver reads. A class names its scopes above the class, per model:
+
+```php
+#[Scoped(InboxMember::class, [new ActorScope('actor'), new InboxScope()])]
+```
+
+- The first argument says what is limited: one model, a list of models, or an interface, which stands for every model
+  that implements it. `#[Scoped(SessionRecord::class, new SessionScope())]` limits every model that belongs to a
+  session; such a model implements `SessionRecord` and uses the trait `BelongsToSession`.
+- The second argument is one scope or a list of them. Every resolver of that model in the class reads only inside
+  them, on every read.
+- A scope takes its value from what the method is handed, by name: `new ActorScope('actor')` reads the command's
+  `actor`. Given nothing, a scope reads its usual name: `new SessionScope()` reads `sessionId`, `new AgentScope()`
+  `agentId`, `new InboxScope()` `inboxId`, `new MessageScope()` `messageId`, and `new ProjectScope()` `owner`.
+- A value that is not on what the method is handed, such as who is signed in, is named with
+  `Bind::inEntry('authentication', 'actor')`.
+- A scope may be given by its class name when it needs no value: `AuthenticatedActor::class`.
+- Scopes stand on the class. Only a property that needs other scopes than its class states a list of its own, which
+  replaces the class's for that property: `#[Scoped([AuthenticatedActor::class])]`, or `#[Scoped]` for none.
+
+The scopes to pick from are in `app/Support/Resolver/Scopes`:
+
+- by whom or where: `ActorScope`, `ProjectScope`, `AgentScope`, `SessionScope`, `InboxScope`, `MessageScope`;
+- by who is signed in: `AuthenticatedActor`, `AuthenticatedUser`, `AuthenticatedAgent`, and `ProjectTargetScope` for
+  the project a command targets;
+- by a value: `IdScope`, `VersionScope`, `PageScope`, `NameScope`, `StatusScope`, `TypeScope`, `DeletedScope`;
+- `PredicateScope('active')` for a condition of the model that takes no value.
+
+A scope applies a named condition that the model itself declares (a `#[Scope]` method), such as `ownedBy` for
+`ActorScope` and `inProject` for `ProjectScope`. A scope on a model that does not declare its condition is refused.
+
+Write a new scope only for a meaning none of these can say. A scope for one domain's own relation stands beside that
+domain's resolvers, such as `Domain\Questions\Resolvers\Scopes\QuestionScope` and
+`App\Resolvers\Profiles\Scopes\ProfileDraftScope`.
 
 ## Locks
 
-- A read locks its records only through the builder's `locked()`, with a `ReadLock`: `ReadLock::Update` (the default, as the model locks), `ReadLock::KeyShare` (others may read, a delete waits) or `ReadLock::SkipLocked` (a worker claiming due records passes over those another holds). No code outside `app/Support/Eloquent` writes a lock clause of its own; `tests/Architecture/RawLockTest.php` fails on one.
-- A record remembers the lock it was read under, and every read through one of its relationships takes that lock by itself; a record claimed with `ReadLock::SkipLocked` reads its relationships for update.
-- A class that changes records it reads marks the resolver it injects for them `#[Lock]`, or `#[Lock(ReadLock::KeyShare)]` and `#[Lock(ReadLock::SkipLocked)]` for the other modes: every read made through that resolver locks its records. An unmarked resolver locks nothing.
+- A resolver marked `#[Lock]` locks every record it reads, for update. `#[Lock(ReadLock::KeyShare)]` lets others read
+  and makes a delete wait. `#[Lock(ReadLock::SkipLocked)]` passes over records another change holds, for a worker that
+  claims due records.
+- A record remembers the lock it was read under. Whatever is read through its relationships takes that lock too, so a
+  handler never writes a lock for a child.
+- No code outside `app/Support/Eloquent` writes a lock clause. `tests/Architecture/RawLockTest.php` fails on one.
 
-## Asking whether records exist
+## Commands that act on a record
 
-- Every resolver, whatever it resolves as, has `exists()`: one EXISTS query on the records `resolve()` would read, reading none of them. Ask it instead of resolving and counting.
-- A resolver made from a scope or from ids answers it; one made from a hand-written read closure refuses it with `RecordSelectionRefused`. Give that maker a scope before asking.
-
-## Scopes declared on a class
-
-- A class declares the scopes its resolvers read inside with `#[Scoped(...)]`: first what is scoped, one model, a list of models, or an interface for every model that implements it; then one scope or a list. `#[Scoped(ProjectFolder::class, ProjectTargetScope::class)]`, `#[Scoped(SessionRecord::class, new SessionScope)]`. Every resolver of such a model the class is built with reads only those records, on every query it makes. A model that belongs to a session implements `SessionRecord` and uses `BelongsToSession`.
-- `#[Load('projectRecords')]` on a resolver property loads those relationships in the same read as its records, each under the lock its record is read under, so a class that walks them loads none one by one. It names relationships only; a name the model does not declare is refused when the class compiles.
-- Nothing is bound by itself: a resolver reads by an id only where its property carries `#[Bind]`. A bound property still reads inside its class's scopes for that model. A class list never holds an `IdScope`.
-- A record that belongs to one the method already holds is read through that record's relationship, by id: `$agent->restarts()->findOrFail($command->restartId)`. Only `find`, `findOrFail` and the like stand on a relationship, never a `where` chain; a record read under a lock reads what belongs to it under that lock too, so the handler writes no lock: `$agent->restarts()->findOrFail($command->restartId)`. A record read by an id that is only a column of a held record is a static read by id: `AgentSessionResolver::one($restart->session_id)->resolve()`, and `AgentResolver::locking()->one($id)->resolve()` to lock. The static reads a class may make are `one`, `option`, `collection` and `paginator`; a resolver's own makers stay out of classes.
-- A single relationship of a record a resolver reads is loaded with it: `#[Bind, Lock, Load('agent')] private AgentSessionResolver $session`, then `$session->agent`. The class passes the record around, never the related one beside it. A child that is one row under a condition is a named relationship of its parent (`$session->liveTurn`, `$session->switch`); one call on a record that may be missing is written `$session->switch?->delete()`, and `Option::fromValue(...)` makes an option of it.
-- Scopes stand on the class, never on a property by default. Only a resolver parameter that needs other scopes than its class declares states its own full list, which replaces the class's for that parameter: `#[Scoped([AuthenticatedActor::class])]`, or `#[Scoped]` for none. A list on a property whose class declares none for that model is refused by the test below.
-- The doc type of a resolver property follows its attribute exactly, so an editor and the type check both know what `resolve()` gives: `@param AgentResolver<Agent> $agent` for `OneResolver`, `AgentResolver<Option<Agent>>` for `OptionResolver`, `AgentResolver<Collection<int, Agent>>` for `CollectionResolver` and `AgentResolver<LengthAwarePaginator<int, Agent>>` for `PaginatorResolver`. `php tools/refactoring/resolver-shapes.php --docs` writes every missing or wrong one.
-- `ResolverContext` holds only the running entry's values by name, given by the entry: `command`, `event`, `page` (a `PageEntry`) and `authentication` when someone is signed in. It knows no type of its own and nothing switches on one.
-- A scope reads its value along a path of public properties and getters, such as `command.owner` or `page.selection.owner`, and takes exactly one type (`ProjectScope` a `ProjectOwner`, `ActorScope` an `ActorReference`, `IdScope` a string). A value is answered by the object that holds it; a source that gives an empty Option keeps no record, and a missing value refuses the read with `EntryValueRefused`.
-- Each scope applies itself with `restrict()`, through the model's named predicate.
+- Every domain has a base command that all its commands extend, named in the singular: `ProjectCommand`,
+  `SessionCommand`, `TaskCommand`.
+- A command that acts on one record of a model says so by implementing that model's target interface and using its
+  trait: `FinishTaskCommand implements TaskTarget` with `ReadsTaskTarget`. The interface names the model, and the
+  trait reads the record.
+- A command that works inside a project implements `ProjectTarget` with `ReadsProjectTarget` and an `owner()` that
+  says which project. The journal then checks that the sender may write in that project, and `ProjectTargetScope`
+  keeps the handler's reads inside it.
+- When a command has a permission check on a record, the journal reads that record through the command's target,
+  checks it, and hands it to the handler.
+- `tests/Architecture/CommandGroupTest.php` fails on a command that does not extend its domain's base, and on one
+  that carries a `projectId` without `ProjectTarget`. Commands older than the rule are in its baseline, which only
+  shrinks.
 
 ## Pages and states
 
-- A page prop's resolver is built through `ResolverFactory` with the page's entry, `page.selection` and `page.pagination`, and who is signed in.
-- A state's event method may take resolvers after its event: `onSessionProjectAdmitted(SessionProjectAdmitted $event, #[Bind('sessionProjectId')] SessionProjectResolver $admission)`. The engine builds them for that event (the `event` entry), inside the scopes the state class and the parameter declare.
+- A page's values are read through resolvers too. The page is what its resolvers are handed, so a scope reads the
+  page's selection and its page number from it.
+- A state's method that receives an event may take resolvers after the event:
+  `onSessionProjectAdmitted(SessionProjectAdmitted $event, #[Bind('sessionProjectId')] SessionProjectResolver $admission)`.
+  They read from that event.
 
-## The layout of a class that injects resolvers
+## How such a class is laid out
 
-`tests/Architecture/ResolverConstructorTest.php` fails on a class that injects a model resolver, a handler, a state, a page or a service, and is not written this way; `php tools/refactoring/resolver-constructors.php --apply` writes it, as the last step of `composer lint`:
+`composer lint` writes this layout, and `composer lint:check` fails on a class that is not written so.
 
-- The resolvers come first, under the divider `// ----------[ Resolvers ]----------`, with a blank line around the divider and between resolvers. The other dependencies follow under `// ----------[ Dependencies ]----------`, with no blank line between them and one after the last.
-- A resolver's attributes stand on one line, `#[Optional, Bind('restartId'), Lock, Load('sessions')]`, in that order; the formatter leaves out `Resolve::ONE` and writes a bind to the property's own name with `Id` as `Bind`. A property's own `#[Scoped]` list joins that line when it fits the width and takes its own line when it does not.
-- A resolver property is named after the last word of its resolver before `Resolver` (`$folder`, `$worktree`, `$agent`), the plural for a collection or a page, and the word before it when that name is taken (`$machine` for a second folder resolver). Two properties of one resolver keep their own names.
-- The constructor's doc comment gives each resolver the type its attribute names.
-- Every model resolver of the class stands under Resolvers and gets its short name, whatever its attribute.
-- Above the class, each `#[Scoped(Model::class, [...])]` stands under `// ----------[ Resolver Scopes ]----------`, on one line when its list fits the width and else one scope to a line, with a blank line between lists, then the class's doc comment, a blank line and the other attributes.
-- Pint's rules for multi-line argument lists and for a blank line after a doc comment are off, because Pint cannot skip part of a file; `composer lint:check` fails on a class the formatter would change.
+- Above the class stands each `#[Scoped(...)]` under the divider `// ----------[ Resolver Scopes ]----------`, on one
+  line when it fits and else one scope to a line. Then the class's comment and its other attributes.
+- In the constructor the resolvers come first, under `// ----------[ Resolvers ]----------`, with a blank line
+  between them. Everything else follows under `// ----------[ Dependencies ]----------`.
+- A resolver's attributes stand on one line in this order: `#[Optional, Bind('restartId'), Lock, Load('sessions')]`.
+- A resolver property is named after its record: `$session`, `$agent`, `$inbox`, in the plural for a collection or a
+  page.
+- The constructor's comment gives each resolver its type, in the order of the properties:
+  `AgentResolver<Agent>` for one record, `AgentResolver<Option<Agent>>` for an optional one,
+  `AgentResolver<Collection<int, Agent>>` for a collection and `AgentResolver<LengthAwarePaginator<int, Agent>>` for
+  a page.
 
-## The rules a test holds
+## What the test refuses
 
-`tests/Architecture/ResolverShapeTest.php` judges every model resolver and every class that uses one. What breaks a rule today is in its baseline, which only shrinks: a new class follows every rule from its first line.
+`tests/Architecture/ResolverShapeTest.php` checks every class that uses a resolver. What still breaks a rule is in
+its baseline, which only shrinks: a new class follows every rule from its first line.
 
-- Injected: the parameter has the doc type its `#[Resolve]` gives, one record with none, carries no `#[Resolver]` attribute, is a promoted constructor property in a bus handler, and has no `Resolver` in its name. `#[Lock]` stands only on a model resolver property, and a property's own `#[Scoped]` list only where its class declares a list for that model.
-- Used: a class calls only the resolver's own narrowings that take nothing (`removed()`), `resolve()` and `exists()` on a resolver property. It calls no maker on one (`one($id)`, `forProject(...)`, `locked()`, `refusing()`, `optional()`), no static read on a resolver other than a read by id (`XResolver::one($id)`, `option`, `collection`, `paginator`, `locking()`), no `withScope(fn ...)` and no `withoutScope(...)`, and lowers no id before a read. A property that needs other scopes states its own `#[Scoped([...])]` list.
-- Read: a resolver that resolves as an option is not read with `resolve()->getOrThrow(...)`: it resolves as one record, which refuses a missing one by the resolver's own `missing()`. The formatter converts it.
-- Defined: a resolver has no method that takes a context a scope gives (a project, agent, session or actor id, an `ActorReference`, `User`, `Agent`, `Project` or `AgentSession`), no narrowing with an argument, no name with a lock or purpose word (`locked`, `forUpdate`, `keyShared`) or `of`, and no `restrictTo...` method.
+- A class calls `resolve()`, `exists()` and narrowings without arguments on a resolver property, and nothing else.
+- It does not call a resolver's method that takes arguments, such as `->forProject($project)->one()`. These older
+  methods are being removed with their last users.
+- It does not carry `#[Resolver]` on a model resolver; that attribute marks the older way.
+- A resolver that may find nothing is not read with `resolve()->getOrThrow(...)`. Ask for one record, which refuses a
+  missing one itself.
+- A resolver has no method that takes a project, an agent, a session or an actor. A scope says that.
 
-## Moving a read onto a resolver property
+## Moving an old read onto a resolver property
 
-A class that still calls a maker on a resolver is moved one read at a time. Check these questions in order and stop at the first yes.
+A class that still calls a resolver's method with arguments is moved one read at a time. Check these questions in
+order and stop at the first yes.
 
-1. **Is it one record by an id the command, event or route carries?** Inject `#[Bind] private AccountResolver $account` and read `$this->account->resolve()`: it reads `accountId`. For an id under another name write `#[Bind('ownerAccountId')]`; a missing record is refused as the resolver's `missing($id)`. For an id that may be absent, give the command a getter that returns an `Option` (`replacedRuleId()`), bind it, add `#[Resolve(Resolve::OPTIONAL)]` and ask `exists()`. For an id that is a column of a record the method already holds, read it there: `AgentSessionResolver::one($restart->session_id)->resolve()`, or let the command carry that id too.
-2. **Is it the records of the signed-in actor, the targeted project, or an agent or session the entry names?** Put that scope on the class with `#[Scoped(Model::class, [...])]` and inject the resolver with the delegate the caller needs.
-3. **Is it a status or type of those records?** Give the resolver a narrowing that takes nothing, made with `within(new StatusScope(...))`, and call it before `resolve()`. A narrowing has the name of the model predicate it applies: `active()` for `active`, never a second word for it.
-4. **Is it a read no scope of the folder expresses, such as a search with an order?** Write a scope class for it beside the resolver, with the model's own predicates, and name it in `#[Scoped]`.
-5. **Does the value come from a method argument of a service or repository?** The read belongs to the caller that holds the value as an entry value: move it there, and the service keeps only what it does with the records.
+1. **Is it one record by an id the command, event or route carries?** Inject `#[Bind] private AccountResolver
+   $account` and read `$this->account->resolve()`. For an id under another name write `#[Bind('ownerAccountId')]`.
+2. **Does the record belong to one the class already holds?** Read it through that record's relationship, and load
+   it with `#[Load(...)]`.
+3. **Is it the records of the signed-in actor, of the project, or of an agent, session or inbox the command names?**
+   Put that scope on the class with `#[Scoped(Model::class, [...])]` and inject the resolver as optional, a
+   collection or a page.
+4. **Is it a condition of those records that takes no value, such as active?** Give the resolver a narrowing without
+   arguments, named as the model's condition is named, and call it before `resolve()` or `exists()`.
+5. **Is it a read none of the scopes can say?** Write a scope class for it beside the resolver, using the model's own
+   conditions, and name it in `#[Scoped]`.
+6. **Does the value come from an argument of a service or a repository method?** The read belongs to the handler,
+   page or tool that has that value. Move it there; the service keeps only what it does with the records, or goes.
 
-After each batch run `php tools/refactoring/resolver-shapes.php --write`: the baseline must have shrunk.
-
+After a batch run `php tools/refactoring/resolver-shapes.php --write`. It prints how many findings are left, and the
+number must have gone down.

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\ConfirmProjectExportAttempt;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Commands\RequestProjectExport\RequestProjectExportCommand;
 use App\Projects\Exceptions\ProjectFolderRefused;
@@ -26,7 +26,11 @@ use PhpOption\Option;
 
 #[Scoped(HostMachineFolder::class, [new LinkedKeyDigestScope('attemptId')])]
 
-#[AtomicChildren('The folder is asked for in the transaction that confirms its request.')]
+/**
+ * Confirms the folder an export attempt reported, so the updater can check and bind it.
+ */
+
+#[Atomic]
 final readonly class ConfirmProjectExportAttemptHandler implements CommandHandler
 {
     /**

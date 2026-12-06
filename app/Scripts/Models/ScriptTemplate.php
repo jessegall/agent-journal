@@ -11,6 +11,7 @@ use App\Scripts\Events\ScriptTemplateChanged;
 use App\Scripts\Resources\ScriptTemplateResource;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\BelongsToOneActor;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,7 +22,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $description
  * @property ScriptSource $script_source
  */
-final class ScriptTemplate extends JournalModel
+final class ScriptTemplate extends JournalModel implements RootModel
 {
     use BelongsToOneActor;
     use Linkable;
@@ -79,14 +80,12 @@ final class ScriptTemplate extends JournalModel
         $this->raise(new ScriptTemplateChanged(RecordIdentity::of($this)));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): ScriptTemplateResource
     {
         return ScriptTemplateResource::from($this);
     }
-
-    // ----------[ Answers ]----------
 
     public function identityType(): string
     {
@@ -98,7 +97,7 @@ final class ScriptTemplate extends JournalModel
         return $this->id;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -108,8 +107,6 @@ final class ScriptTemplate extends JournalModel
     {
         $query->orderBy('name')->orderBy('id');
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

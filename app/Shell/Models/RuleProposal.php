@@ -20,6 +20,7 @@ use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Resources\RuleProposalResource;
 use App\Shell\Support\Casts\RuleScopeCast;
 use App\Support\Eloquent\Concerns\FindsForUpdate;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
@@ -57,7 +58,7 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class RuleProposal extends JournalModel implements ProjectOwned
+final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
 {
     use FindsForUpdate;
     use Linkable;
@@ -157,7 +158,7 @@ final class RuleProposal extends JournalModel implements ProjectOwned
         return $this->author_type === $actor->type && $this->author_id === $actor->id;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -283,7 +284,7 @@ final class RuleProposal extends JournalModel implements ProjectOwned
         $this->current_revision = 0;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -295,8 +296,6 @@ final class RuleProposal extends JournalModel implements ProjectOwned
             ->where('author_id', $author->id)
             ->where('request_id', $requestId);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The rows of the given command request.

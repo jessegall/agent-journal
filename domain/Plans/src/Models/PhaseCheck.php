@@ -57,7 +57,7 @@ final class PhaseCheck extends JournalModel
         $check->insertIfAbsent();
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -79,7 +79,7 @@ final class PhaseCheck extends JournalModel
         $this->actor_id = $recorder->id;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -89,8 +89,6 @@ final class PhaseCheck extends JournalModel
     {
         $query->where('phase_id', $phase->id);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The check recorded from the receipt.

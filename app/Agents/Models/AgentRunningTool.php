@@ -106,7 +106,7 @@ final class AgentRunningTool extends JournalModel
         $this->raise(new RunningToolChanged($this->agent_id, $line, $isRunning, $this->changed_at_text));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -128,7 +128,7 @@ final class AgentRunningTool extends JournalModel
         return Accessor::get(fn () => $this->changed_at->setTimezone('UTC')->format(self::CHANGED_AT_FORMAT));
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

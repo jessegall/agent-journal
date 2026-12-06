@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Commands\LeaveInbox;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Actors\ActorReference;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Commands\RecordInboxMemberSet\RecordInboxMemberSetCommand;
 use App\Inboxes\Models\Inbox;
-use App\Inboxes\Models\InboxMember;
-use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
 
@@ -21,7 +20,7 @@ use Generator;
  * Detaches each of the actors from the inbox and records the set of members left; an actor that is no
  * member is passed over.
  */
-#[AtomicChildren('The set an inbox is found by changes with its members.')]
+#[Atomic]
 final readonly class LeaveInboxHandler implements CommandHandler
 {
     /**
@@ -31,11 +30,8 @@ final readonly class LeaveInboxHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Bind, Lock, Load('activeMembers')]
         private InboxResolver $inbox,
-
-        #[Resolver]
-        private InboxMemberResolver $member,
 
         // ----------[ Dependencies ]----------
 
@@ -48,13 +44,24 @@ final readonly class LeaveInboxHandler implements CommandHandler
      */
     public function handle(LeaveInboxCommand $command): Generator
     {
-        $this->inbox->resolve();
+        $inbox = $this->inbox->resolve();
 
         foreach ($command->actors as $actor) {
-            $found = $this->member->activeFor($command->inboxId, $actor)->optional()->resolve();
-            $found->forAll(fn (InboxMember $member) => $member->leave($this->clock->now()));
+            $this->leave($inbox, $actor);
         }
 
-        yield new RecordInboxMemberSetCommand($command->inboxId);
+        yield new RecordInboxMemberSetCommand($inbox->id);
+    }
+
+    /**
+     * Ends the actor's membership of the inbox, when it has one.
+     */
+    private function leave(Inbox $inbox, ActorReference $actor): void
+    {
+        $member = $inbox->activeMemberOf($actor);
+
+        if ($member->isDefined()) {
+            $member->get()->leave($this->clock->now());
+        }
     }
 }

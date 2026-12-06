@@ -231,7 +231,21 @@ final class SessionTurn extends JournalModel implements SessionRecord
         return hash('sha256', trim($prompt));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Predicates ]----------
+
+    public function canStartBoundContainer(string $containerId): bool
+    {
+        return $this->status === SessionTurnStatus::Reserved && $this->container_id === $containerId
+            && $this->prompt_accepted_at === null;
+    }
+
+    public function canReleaseUnclaimedContainerOf(string $sessionId): bool
+    {
+        return $this->session_id === $sessionId && ! $this->status->isLive() && $this->start_claimed_at === null
+            && $this->container_id === null && $this->prompt_accepted_at === null;
+    }
+
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -283,19 +297,7 @@ final class SessionTurn extends JournalModel implements SessionRecord
         $this->prompt_digest = self::digestOf($request->prompt);
     }
 
-    public function canStartBoundContainer(string $containerId): bool
-    {
-        return $this->status === SessionTurnStatus::Reserved && $this->container_id === $containerId
-            && $this->prompt_accepted_at === null;
-    }
-
-    public function canReleaseUnclaimedContainerOf(string $sessionId): bool
-    {
-        return $this->session_id === $sessionId && ! $this->status->isLive() && $this->start_claimed_at === null
-            && $this->container_id === null && $this->prompt_accepted_at === null;
-    }
-
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -305,8 +307,6 @@ final class SessionTurn extends JournalModel implements SessionRecord
     {
         $query->where('status', SessionTurnStatus::Reserved);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

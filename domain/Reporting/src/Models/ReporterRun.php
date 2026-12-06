@@ -77,7 +77,7 @@ final class ReporterRun extends JournalModel
         $this->raise(new ReporterRunFiled($this->id, $reportId));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -87,7 +87,7 @@ final class ReporterRun extends JournalModel
         return ReporterRunResource::from($this);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -97,8 +97,6 @@ final class ReporterRun extends JournalModel
     {
         $query->where('actor_type', $reporter->actorType())->where('actor_id', $reporter->actorId());
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

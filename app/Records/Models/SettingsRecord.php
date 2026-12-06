@@ -69,7 +69,7 @@ final class SettingsRecord extends JournalModel
         $this->raise(new SettingsRevised($this->id));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -79,7 +79,7 @@ final class SettingsRecord extends JournalModel
         return SettingsRecordResource::from($this);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -89,8 +89,6 @@ final class SettingsRecord extends JournalModel
     {
         $query->where('owner', $owner);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The records of the owners.

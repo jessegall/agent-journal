@@ -14,6 +14,7 @@ use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\HasUlidKey;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -35,7 +36,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property array<string, mixed>|null $reply
  * @property string|null $failure_code
  */
-final class RoutineUpdate extends Model implements Identifiable, LockingModel
+final class RoutineUpdate extends Model implements Identifiable, LockingModel, RootModel
 {
     use BuildsJournalQueries;
     use HasUlidKey;

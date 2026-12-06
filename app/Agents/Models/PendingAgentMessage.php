@@ -97,7 +97,7 @@ final class PendingAgentMessage extends JournalModel
         $this->raise(new PendingAgentMessageDelivered($this->id, $this->actor_id));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -118,7 +118,4 @@ final class PendingAgentMessage extends JournalModel
     {
         return Accessor::get(fn () => self::RECEIPT_PREFIX.$this->id);
     }
-
-    // ----------[ Queries ]----------
-
 }

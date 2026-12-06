@@ -62,7 +62,7 @@ final class TaskWaitHistory extends JournalModel
         return $taskWaitHistory;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.

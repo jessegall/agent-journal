@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\MakeShareGatewayDefault;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Sharing\Commands\RecordShareAudit\RecordShareAuditCommand;
 use App\Sharing\Commands\SetDefaultShareGateway\SetDefaultShareGatewayCommand;
 use App\Sharing\Commands\Support\SharingCommandHandler;
@@ -14,7 +14,7 @@ use Generator;
 /**
  * Moves the default to the revision and audits the change, in one transaction.
  */
-#[AtomicChildren('Selecting the default and its audit commit together.')]
+#[Atomic]
 final readonly class MakeShareGatewayDefaultHandler extends SharingCommandHandler
 {
     /**

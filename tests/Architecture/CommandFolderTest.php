@@ -87,7 +87,7 @@ final class CommandFolderTest extends TestCase
     {
         $static = [];
 
-        foreach ([...array_values($this->app->make(CommandRegistry::class)->handlerMap()), ...$this->classesIn('CommandMiddleware')] as $class) {
+        foreach ([...array_values($this->app->make(CommandRegistry::class)->handlerMap()), ...$this->classesIn('Middleware')] as $class) {
             foreach (Reflector::of($class)->properties() as $property) {
                 if ($property->isStatic()) {
                     $static[] = "{$class}::\${$property->name()}";

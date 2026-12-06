@@ -6,8 +6,8 @@ namespace Tests\Machinery\Bus;
 
 use App\Access\Exceptions\StackLockTimedOut;
 use App\Bus\CommandCall;
-use App\Bus\CommandMiddleware\RunInTransaction;
 use App\Bus\CommandStopClock;
+use App\Bus\Middleware\RunInTransaction;
 use App\Processes\Contracts\StopTime as StopTimeContract;
 use App\Processes\StopTime;
 use App\Support\Reflection\Reflector;

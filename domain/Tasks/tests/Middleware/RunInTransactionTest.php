@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Middleware;
 
 use App\Bus\CommandCall;
-use App\Bus\CommandMiddleware\RunInTransaction;
 use App\Bus\CommandNesting;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommittedListenerFailureReporter;
@@ -20,6 +19,7 @@ use App\Bus\Exceptions\EventUnitRefused;
 use App\Bus\Exceptions\ExplicitTransactionInCommand;
 use App\Bus\Exceptions\RaisedOutsideUnit;
 use App\Bus\ListenerRegistry;
+use App\Bus\Middleware\RunInTransaction;
 use App\Bus\OutsideCommandAllowance;
 use App\Bus\Publication;
 use App\Bus\TransactionListenerRunner;

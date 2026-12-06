@@ -37,6 +37,7 @@ use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\FindsForUpdate;
 use App\Support\Eloquent\Concerns\HasNumber;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
 use Carbon\CarbonImmutable;
@@ -81,7 +82,7 @@ use PhpOption\Option;
  */
 #[UsePolicy(SharingPolicy::class)]
 #[Hidden(['token_digest', 'token_ciphertext'])]
-final class Share extends JournalModel implements Numbered, ProjectOwned
+final class Share extends JournalModel implements Numbered, ProjectOwned, RootModel
 {
     use BelongsToOneRoot;
     use FindsForUpdate;
@@ -295,7 +296,7 @@ final class Share extends JournalModel implements Numbered, ProjectOwned
         return $this->owner_user_id !== null && in_array($this->owner_user_id, $userIds, true);
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -318,8 +319,6 @@ final class Share extends JournalModel implements Numbered, ProjectOwned
 
         return Option::fromValue($configuration->shareUrl($this->token_ciphertext));
     }
-
-    // ----------[ Answers ]----------
 
     /**
      * The id of the gateway configuration the owner's grant is served under; reading it on a proposal, which has no
@@ -458,7 +457,7 @@ final class Share extends JournalModel implements Numbered, ProjectOwned
         $this->token_ciphertext = null;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -468,8 +467,6 @@ final class Share extends JournalModel implements Numbered, ProjectOwned
     {
         $query->whereIn('status', array_map(fn (ShareStatus $status) => $status->value, ShareStatus::liveStates()));
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

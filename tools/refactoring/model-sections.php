@@ -33,8 +33,7 @@ require_once __DIR__.'/php-parse.php';
 /** The sections a method is placed in by what it is, never kept in because it sits there. */
 const BY_LOOKS = [
     'Predicates',
-    'Transformers',
-    'Answers',
+    'Getters',
     'Accessors',
     'Asserts',
 ];
@@ -43,8 +42,7 @@ const SECTIONS = [
     'Constructors',
     'Mutations',
     'Predicates',
-    'Transformers',
-    'Answers',
+    'Getters',
     'Accessors',
     'Relations',
     'Asserts',
@@ -165,8 +163,7 @@ function sectionOf(ClassMethod $method, string $body): string
         $method->isStatic() => 'Queries',
         in_array($returns, ['void', 'never'], true) || preg_match(ROW_WRITES, $body) === 1 => 'Mutations',
         returnsBool($method) => 'Predicates',
-        returnsScalar($method) => 'Answers',
-        default => 'Transformers',
+        default => 'Getters',
     };
 }
 
@@ -440,8 +437,7 @@ function constructorNameFault(ClassMethod $method, string|null $section, int $co
 }
 
 /**
- * Why a method does not belong in the answer section it sits in: a predicate answers yes or no, a transformer gives an
- * object, a calculation gives a scalar an accessor cannot.
+ * Why a method does not belong in the section it sits in: a predicate answers yes or no, a getter gives a value.
  */
 function lookFaultOf(ClassMethod $method, string $section): string|null
 {
@@ -459,14 +455,8 @@ function lookFaultOf(ClassMethod $method, string $section): string|null
     $returnsNothing = $method->returnType instanceof Identifier
         && in_array($method->returnType->toLowerString(), ['void', 'never'], true);
 
-    $givesObject = ! returnsBool($method) && ! returnsScalar($method) && ! $returnsNothing;
-
-    if ($section === 'Transformers' && (! $isRecordReply || ! $givesObject)) {
-        return "method {$name} gives no object, so it does not belong in Transformers";
-    }
-
-    if ($section === 'Answers' && (! $isRecordReply || ! returnsScalar($method))) {
-        return "method {$name} gives no string, int or float, so it does not belong in Answers";
+    if ($section === 'Getters' && (! $isRecordReply || returnsBool($method) || $returnsNothing)) {
+        return "method {$name} gives no value, so it does not belong in Getters";
     }
 
     return null;
@@ -693,8 +683,8 @@ function currentSectionOf(array $marked, ClassMethod $method): string|null
 
 /**
  * The section the fixer puts a method in: an accessor in Accessors and an assert method in Asserts always, a static
- * method not named create out of Constructors into Queries, any other method in the section it already sits in, or
- * where its looks put it.
+ * method not named create out of Constructors into Queries, a method of the row out of Queries to where its looks
+ * put it, any other method in the section it already sits in, or where its looks put it.
  *
  * @param  array<int, string>  $marked
  */
@@ -718,6 +708,10 @@ function placedSection(array $marked, ClassMethod $method, string $body): string
 
     if ($current === 'Queries' && $method->isStatic() && $method->isPublic() && $isCreate) {
         return 'Constructors';
+    }
+
+    if ($current === 'Queries' && ! $method->isStatic()) {
+        return sectionOf($method, $body);
     }
 
     return $current ?? sectionOf($method, $body);
@@ -798,6 +792,24 @@ function sortModelsIn(string $file, string $source, array $tree): void
 }
 
 /**
+ * Sorts the models of one file; a file the sorter cannot sort is named with the reason and counted.
+ *
+ * @param  list<Node>  $tree
+ */
+function sortedOrReported(string $file, string $source, array $tree): int
+{
+    try {
+        sortModelsIn($file, $source, $tree);
+    } catch (RuntimeException $refusal) {
+        echo "{$file}: {$refusal->getMessage()}\n";
+
+        return 1;
+    }
+
+    return 0;
+}
+
+/**
  * Checks or sorts the models under each path the command names, and exits with whether they are in order.
  *
  * @param  list<string>  $arguments
@@ -813,7 +825,7 @@ function runModelSections(array $arguments): int
             $tree = parsedOnce($file, $source);
 
             if ($fix) {
-                sortModelsIn($file, $source, $tree);
+                $faultCount += sortedOrReported($file, $source, $tree);
 
                 continue;
             }

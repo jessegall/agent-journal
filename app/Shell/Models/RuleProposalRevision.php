@@ -72,7 +72,7 @@ final class RuleProposalRevision extends JournalModel
         return $ruleProposalRevision;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.

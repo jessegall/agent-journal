@@ -21,6 +21,7 @@ use App\Records\Contracts\AuthoredModel;
 use App\Sessions\Models\TurnOriginReceipt;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Casts\StringValueCast;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -59,7 +60,7 @@ use PhpOption\Option;
  * @mixin \Eloquent
  */
 #[UsePolicy(MessagePolicy::class)]
-final class Message extends JournalModel implements AuthoredModel
+final class Message extends JournalModel implements AuthoredModel, RootModel
 {
     use Linkable;
 
@@ -176,7 +177,7 @@ final class Message extends JournalModel implements AuthoredModel
         return ! $this->sender->isSameAs(ActorReference::system());
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -274,7 +275,7 @@ final class Message extends JournalModel implements AuthoredModel
         $this->purpose = $purpose;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -288,8 +289,6 @@ final class Message extends JournalModel implements AuthoredModel
         $receipts = TurnOriginReceipt::query()->originOfOuterMessage($turnId, $prefix, $suffix);
         $query->whereExists($receipts);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * Messages neither delivered to their agent nor given up on yet.

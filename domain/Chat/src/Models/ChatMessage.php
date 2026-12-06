@@ -11,6 +11,7 @@ use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Models\Message;
 use App\Records\Contracts\AuthoredModel;
 use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Enums\ChatMessageType;
@@ -39,7 +40,7 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-final class ChatMessage extends JournalModel
+final class ChatMessage extends JournalModel implements RootModel
 {
     use Linkable;
 
@@ -97,7 +98,17 @@ final class ChatMessage extends JournalModel
         $this->raise(new ChatMessageChanged($this->inbox_id, $this->id));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the entry is an ordinary message, not a reaction, a question or an event.
+     */
+    public function isOrdinaryMessage(): bool
+    {
+        return $this->type === ChatMessageType::Message;
+    }
+
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -199,16 +210,6 @@ final class ChatMessage extends JournalModel
     private function isWithinGroupWindow(CarbonImmutable $at): bool
     {
         return $this->created_at->diffInSeconds($at) <= self::GROUP_SECONDS_LIMIT;
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * Whether the entry is an ordinary message, not a reaction, a question or an event.
-     */
-    public function isOrdinaryMessage(): bool
-    {
-        return $this->type === ChatMessageType::Message;
     }
 
     // ----------[ Scopes ]----------

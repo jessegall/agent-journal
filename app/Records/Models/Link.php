@@ -128,7 +128,7 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
         $this->raise(new LinkRemoved($this->id));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The record on the other side of this link from the one given, by its link alias and id.
@@ -225,7 +225,7 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
         $this->assignOwner($owner);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * Every link with this record on either side.
@@ -237,8 +237,6 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
     {
         $query->touchingKey($record->getMorphClass(), (string) $record->getKey());
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * Every link with the record of this link alias and id on either side.

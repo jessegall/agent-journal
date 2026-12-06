@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\FinishGithubClone;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Projects\Commands\ConnectProjectFolder\ConnectProjectFolderCommand;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
@@ -12,7 +12,7 @@ use Domain\Integrations\Exceptions\GithubImportRefused;
 use Domain\Integrations\Resolvers\GithubImportResolver;
 use Generator;
 
-#[AtomicChildren('the clone ends only with its folder connected as a project')]
+#[Atomic]
 final readonly class FinishGithubCloneHandler extends IntegrationCommandHandler
 {
     public function __construct(

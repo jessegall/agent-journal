@@ -149,7 +149,7 @@ final class ScriptEditorBinding extends JournalModel
         return $this->inbox_id === $inbox;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): ScriptEditorBindingResource
     {
@@ -165,7 +165,7 @@ final class ScriptEditorBinding extends JournalModel
         }
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -175,8 +175,6 @@ final class ScriptEditorBinding extends JournalModel
     {
         $query->oldest('due_at');
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

@@ -105,7 +105,7 @@ final class SkillGeneration extends JournalModel
         return null;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -141,7 +141,7 @@ final class SkillGeneration extends JournalModel
         }
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

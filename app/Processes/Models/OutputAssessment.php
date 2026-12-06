@@ -99,7 +99,7 @@ final class OutputAssessment extends JournalModel implements ProjectOwned
         return $this->interpretation === InterpretationStatus::Valid && $this->problems->items() === [];
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -168,7 +168,7 @@ final class OutputAssessment extends JournalModel implements ProjectOwned
         return $assessment->id;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The segment's assessments.

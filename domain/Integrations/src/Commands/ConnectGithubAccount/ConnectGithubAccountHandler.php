@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\ConnectGithubAccount;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use Domain\Integrations\Commands\HoldGithubCredential\HoldGithubCredentialCommand;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Generator;
 
-#[AtomicChildren('connecting is the account holding the owner\'s credential')]
+#[Atomic]
 final readonly class ConnectGithubAccountHandler extends IntegrationCommandHandler
 {
     /**

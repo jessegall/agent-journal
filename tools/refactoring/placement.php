@@ -58,7 +58,6 @@ const FIXED_HOMES = [
 // These folders already group classes by their architectural role.
 const ROLE_FOLDERS = [
     'Attributes',
-    'CommandMiddleware',
     'Commands',
     'Concerns',
     'Contracts',

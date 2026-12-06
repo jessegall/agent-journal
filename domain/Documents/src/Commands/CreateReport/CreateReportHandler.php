@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\CreateReport;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Records\Commands\LinkRecords\LinkRecordsCommand;
 use App\Sessions\Contracts\SessionProvenance;
 use App\Support\Data\RecordIdentity;
@@ -20,7 +20,7 @@ use Generator;
  * Files the report with its provenance, then links it to each record it is about, in one transaction: a target the
  * author may not read leaves no report.
  */
-#[AtomicChildren('Publication includes the requested links.')]
+#[Atomic]
 final readonly class CreateReportHandler extends DocumentCommandHandler
 {
     public function __construct(

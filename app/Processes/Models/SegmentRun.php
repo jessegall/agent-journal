@@ -285,7 +285,7 @@ final class SegmentRun extends JournalModel
         return array_map(fn (OutputStream $stream) => $this->shownRangeOf($stream), $this->recordedStreams());
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -398,7 +398,7 @@ final class SegmentRun extends JournalModel
         $this->lifecycle = $next;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The ended segments of a run that no reader assessed yet.
@@ -412,8 +412,6 @@ final class SegmentRun extends JournalModel
             ->where('lifecycle', LifecycleStatus::Ended->value)
             ->whereDoesntHave('assessments');
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The segments of the runs.

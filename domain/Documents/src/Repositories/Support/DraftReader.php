@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Repositories\Support;
 
 use App\Access\Contracts\CurrentAuthorizer;
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
 use App\Sessions\Contracts\SessionProvenance;
@@ -46,14 +47,20 @@ final readonly class DraftReader implements DraftReaderContract
 
     public function requireReadable(string $id): RetainedDraft
     {
-        $this->actors->actor();
+        $actor = $this->actors->actor();
         $unavailable = DraftMissing::unavailable();
         $draft = $this->draft->recoverableWithId($id)->refusing($unavailable)->one()->resolve();
 
-        if (! $this->canAdminister() && ! $this->provenance->isFromCurrentSession($draft)) {
+        if (! $this->canRead($draft, $actor)) {
             throw DraftMissing::unavailable();
         }
 
         return $draft;
+    }
+
+    private function canRead(RetainedDraft $draft, ActorReference $actor): bool
+    {
+        return $this->canAdminister() || $this->provenance->isFromCurrentSession($draft)
+            || $this->provenance->isFromEndedChildSession($draft, $actor);
     }
 }

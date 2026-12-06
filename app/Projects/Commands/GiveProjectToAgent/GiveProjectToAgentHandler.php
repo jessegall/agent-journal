@@ -8,7 +8,7 @@ use App\Agents\AgentProjectAssignment;
 use App\Agents\Commands\RestartAgent\RestartAgentCommand;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Models\Agent;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\Attributes\Bind;
@@ -19,7 +19,7 @@ use Generator;
  * Locks the agent, then it works in the project too, in the mode given, beside the projects it already has; a project
  * without a ready folder is refused.
  */
-#[AtomicChildren('The new project and the restart that takes it commit together.')]
+#[Atomic]
 final readonly class GiveProjectToAgentHandler implements CommandHandler
 {
     /**

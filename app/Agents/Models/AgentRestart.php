@@ -158,6 +158,21 @@ final class AgentRestart extends JournalModel implements AuthoredModel
         $this->raise(new AgentRestartFailed($this->id, $this->agent_id, $this->session_id));
     }
 
+    // ----------[ Getters ]----------
+
+    /**
+     * The agent the restart belongs to.
+     */
+    public function author(): ActorReference
+    {
+        return ActorReference::forAgent($this->agent_id);
+    }
+
+    public function asResource(): AgentRestartResource
+    {
+        return AgentRestartResource::from($this);
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -172,21 +187,6 @@ final class AgentRestart extends JournalModel implements AuthoredModel
         $this->stage = RestartStage::Waiting;
         $this->requested_at = CarbonImmutable::now();
         $this->kill_due_at = $this->requested_at->addSeconds(self::KILL_SECOND_LIMIT);
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * The agent the restart belongs to.
-     */
-    public function author(): ActorReference
-    {
-        return ActorReference::forAgent($this->agent_id);
-    }
-
-    public function asResource(): AgentRestartResource
-    {
-        return AgentRestartResource::from($this);
     }
 
     // ----------[ Scopes ]----------

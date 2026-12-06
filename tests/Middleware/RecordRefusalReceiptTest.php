@@ -6,9 +6,9 @@ namespace Tests\Middleware;
 
 use App\Access\Contracts\OperationRepository;
 use App\Access\Exceptions\OperationUnavailable;
-use App\Bus\CommandMiddleware\RecordRefusalReceipt;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\EventUnitRefused;
+use App\Bus\Middleware\RecordRefusalReceipt;
 use App\Bus\RequestKey;
 use App\Shell\Enums\ReceiptStatus;
 use App\Shell\Exceptions\RefusalReplayed;

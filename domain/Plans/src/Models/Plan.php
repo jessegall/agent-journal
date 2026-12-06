@@ -20,6 +20,7 @@ use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\AssignableListing;
 use App\Support\Eloquent\Concerns\FindsChangedRecords;
 use App\Support\Eloquent\Concerns\HasNumber;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use App\Support\ShareRecordCard;
@@ -90,7 +91,7 @@ use PhpOption\Option;
  */
 #[UsePolicy(PlanPolicy::class)]
 #[UseFactory(PlanFactory::class)]
-final class Plan extends JournalModel implements Assignable, Numbered, ProjectOwned, Shareable
+final class Plan extends JournalModel implements Assignable, Numbered, ProjectOwned, RootModel, Shareable
 {
     use AssignableListing;
     use FindsChangedRecords;
@@ -303,7 +304,7 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
         return $this->status === PlanStatus::Started;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.

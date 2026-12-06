@@ -6,7 +6,7 @@ namespace Domain\Questions\Commands\PostQuestion;
 
 use App\Actors\Contracts\ActorRepository;
 use App\Actors\Contracts\RecipientActor;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Resolvers\Inboxes\InboxMemberResolver;
@@ -32,7 +32,7 @@ use PhpOption\Option;
  * question's type; the target is notified in the same transaction.
  */
 
-#[AtomicChildren('The notice to the target must agree with the question.')]
+#[Atomic]
 final readonly class PostQuestionHandler extends QuestionCommandHandler
 {
     /**

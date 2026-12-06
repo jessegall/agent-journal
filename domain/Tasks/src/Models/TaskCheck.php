@@ -97,7 +97,7 @@ final class TaskCheck extends JournalModel
         return $this->result_receipt_id !== null;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -151,7 +151,7 @@ final class TaskCheck extends JournalModel
         $this->process_run_id = $runId;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The run's check.
@@ -163,8 +163,6 @@ final class TaskCheck extends JournalModel
     {
         $query->where('process_run_id', $runId);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The task's checks.

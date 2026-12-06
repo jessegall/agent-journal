@@ -151,7 +151,7 @@ final class ProjectExportAttempt extends JournalModel
         return $this->status->isOpen() && $this->expires_at->isFuture();
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -232,6 +232,13 @@ final class ProjectExportAttempt extends JournalModel
 
     // ----------[ Queries ]----------
 
+    private static function reportStatusDigestOf(string $codeDigest): string
+    {
+        return hash('sha256', 'folder-report-status:'.$codeDigest);
+    }
+
+    // ----------[ Scopes ]----------
+
     /**
      * The requests whose ten minutes have passed by the time given.
      *
@@ -296,10 +303,5 @@ final class ProjectExportAttempt extends JournalModel
     protected function reportedWith(Builder $query, string $codeDigest): void
     {
         $query->where('report_status_digest', self::reportStatusDigestOf($codeDigest));
-    }
-
-    private static function reportStatusDigestOf(string $codeDigest): string
-    {
-        return hash('sha256', 'folder-report-status:'.$codeDigest);
     }
 }

@@ -119,7 +119,7 @@ final class ActivityMark extends JournalModel implements AuthoredModel
         return true;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -127,6 +127,14 @@ final class ActivityMark extends JournalModel implements AuthoredModel
     public function asResource(): ActivityMarkResource
     {
         return ActivityMarkResource::from($this);
+    }
+
+    /**
+     * The agent that did what the mark says.
+     */
+    public function author(): ActorReference
+    {
+        return ActorReference::fromStored($this->actor_type, $this->actor_id);
     }
 
     // ----------[ Accessors ]----------
@@ -155,16 +163,6 @@ final class ActivityMark extends JournalModel implements AuthoredModel
     protected function line(): Attribute
     {
         return Accessor::get(fn () => $this->shown->line);
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * The agent that did what the mark says.
-     */
-    public function author(): ActorReference
-    {
-        return ActorReference::fromStored($this->actor_type, $this->actor_id);
     }
 
     // ----------[ Scopes ]----------

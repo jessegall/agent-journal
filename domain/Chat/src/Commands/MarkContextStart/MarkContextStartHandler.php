@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\MarkContextStart;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Http\Navigation\Enums\Icon;
 use App\Processes\Enums\Tone;
@@ -22,7 +22,7 @@ use Domain\Chat\Support\ChatCatalogue;
 use Generator;
 use Illuminate\Support\Str;
 
-#[AtomicChildren('Every chat the agent takes part in shows the start together.')]
+#[Atomic]
 final readonly class MarkContextStartHandler extends ChatCommandHandler
 {
     public function __construct(private ChatCatalogue $chats) {}

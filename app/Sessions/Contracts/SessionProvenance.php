@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Contracts;
 
+use App\Actors\ActorReference;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -28,6 +29,11 @@ interface SessionProvenance
      * Whether the record came from the session the current request runs in.
      */
     public function isFromCurrentSession(Model $record): bool;
+
+    /**
+     * Whether the record came from an ended session of the actor's direct subagent.
+     */
+    public function isFromEndedChildSession(Model $record, ActorReference $actor): bool;
 
     /**
      * @template T of Model

@@ -112,7 +112,7 @@ final class AssignmentRecord extends MorphPivot implements Identifiable, Locking
         ));
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The record's assignment whoever holds it, for the store that must see the real current holder.
@@ -126,8 +126,6 @@ final class AssignmentRecord extends MorphPivot implements Identifiable, Locking
             ->where('record_type', $record->type)
             ->where('record_id', $record->id);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The assignments of several records whoever holds them, read in one query.

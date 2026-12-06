@@ -17,6 +17,7 @@ use App\Inboxes\Resources\InboxResource;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\OrdersById;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -25,6 +26,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use PhpOption\Option;
 
 /**
  * @property string $id
@@ -36,12 +39,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Collection<int, InboxMember> $members
+ * @property-read Collection<int, InboxMember> $activeMembers
+ * @property-read InboxMemberSet|null $memberSet
  * @property-read int|null $members_count
  *
  * @mixin \Eloquent
  */
 #[Table('inboxes')]
-final class Inbox extends JournalModel implements Assignee, LabelledInbox
+final class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
 {
     use Linkable;
     use OrdersById;
@@ -122,7 +127,7 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox
         return $this->last_message_number;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -132,17 +137,37 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox
         return InboxResource::from($this);
     }
 
-    // ----------[ Queries ]----------
+    public function assigneeIdentity(): AssigneeIdentity
+    {
+        return new AssigneeIdentity(self::ASSIGNEE_TYPE, $this->id);
+    }
+
+    /**
+     * The actor's membership that has not ended, none when the actor is no member.
+     *
+     * @return Option<InboxMember>
+     */
+    public function activeMemberOf(ActorReference $actor): Option
+    {
+        $member = $this->activeMembers->first(static fn (InboxMember $member) => $member->actor()->isSameAs($actor));
+
+        return Option::fromValue($member);
+    }
+
+    /**
+     * @return list<ActorReference>
+     */
+    public function activeActors(): array
+    {
+        return array_values($this->activeMembers->map(static fn (InboxMember $member) => $member->actor())->all());
+    }
 
     public function inboxId(): string
     {
         return $this->id;
     }
 
-    public function assigneeIdentity(): AssigneeIdentity
-    {
-        return new AssigneeIdentity(self::ASSIGNEE_TYPE, $this->id);
-    }
+    // ----------[ Relations ]----------
 
     /**
      * @return HasMany<InboxMember, $this>
@@ -150,6 +175,26 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox
     public function members(): HasMany
     {
         return $this->hasMany(InboxMember::class);
+    }
+
+    /**
+     * The members who have not left, in the order they joined.
+     *
+     * @return HasMany<InboxMember, $this>
+     */
+    public function activeMembers(): HasMany
+    {
+        return $this->members()->whereNull('left_at')->orderBy('joined_at')->orderBy('id');
+    }
+
+    /**
+     * The exact set of members this inbox is found by, while it has members.
+     *
+     * @return HasOne<InboxMemberSet, $this>
+     */
+    public function memberSet(): HasOne
+    {
+        return $this->hasOne(InboxMemberSet::class);
     }
 
     // ----------[ Scopes ]----------

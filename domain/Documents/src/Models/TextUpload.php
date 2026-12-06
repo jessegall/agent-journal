@@ -7,6 +7,7 @@ namespace Domain\Documents\Models;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
@@ -40,7 +41,7 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-final class TextUpload extends JournalModel implements ProjectOwned
+final class TextUpload extends JournalModel implements ProjectOwned, RootModel
 {
     use Linkable;
     use ProjectMembership;
@@ -146,7 +147,7 @@ final class TextUpload extends JournalModel implements ProjectOwned
         return $body;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -257,7 +258,7 @@ final class TextUpload extends JournalModel implements ProjectOwned
         $this->expires_at = CarbonImmutable::now()->addDay();
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -267,8 +268,6 @@ final class TextUpload extends JournalModel implements ProjectOwned
     {
         $query->where('expires_at', '>', CarbonImmutable::now());
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The uploads already sealed.

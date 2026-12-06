@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Commands\CreateDocument;
 
 use App\Actors\ActorReference;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Records\Commands\LinkRecords\LinkRecordsCommand;
 use App\Sessions\Contracts\SessionProvenance;
 use App\Support\Data\RecordIdentity;
@@ -22,7 +22,7 @@ use Generator;
  * Publishes the document with its first revision and provenance, then links it to each record it is about, in one
  * transaction: a target the author may not read leaves no document.
  */
-#[AtomicChildren('Publication includes the requested links.')]
+#[Atomic]
 final readonly class CreateDocumentHandler extends DocumentCommandHandler
 {
     public function __construct(

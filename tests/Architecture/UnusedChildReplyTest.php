@@ -9,13 +9,13 @@ use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * A command handler yields a child command only when it uses the child's reply or its class declares AtomicChildren:
+ * A command handler yields a child command only when it uses the child's reply or its class declares Atomic:
  * a child whose answer nothing needs runs after the commit instead, as an AfterCommit fact's listener would run it.
  */
 #[TimeLimit(seconds: 15, reason: 'It parses the project files it judges.')]
 final class UnusedChildReplyTest extends TestCase
 {
-    private const string HOW_TO_FIX = 'Each of these handlers yields a child and never uses its reply: run it after the commit, or mark the handler AtomicChildren when it must commit with the handler:';
+    private const string HOW_TO_FIX = 'Each of these handlers yields a child and never uses its reply: run it after the commit, or mark the handler Atomic when it must commit with the handler:';
 
     private const string FIXTURES = 'tests/Fixtures/HandlerAnswerType';
 

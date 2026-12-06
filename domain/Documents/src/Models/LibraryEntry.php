@@ -31,7 +31,7 @@ final class LibraryEntry extends JournalModel
 
     protected $keyType = 'string';
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): LibraryEntryResource
     {

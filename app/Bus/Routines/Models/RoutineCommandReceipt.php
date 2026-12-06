@@ -12,6 +12,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\HasUlidKey;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,7 +28,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property array<string, mixed>|null $result
  * @property string|null $failure_code
  */
-final class RoutineCommandReceipt extends Model implements Identifiable, LockingModel
+final class RoutineCommandReceipt extends Model implements Identifiable, LockingModel, RootModel
 {
     use BuildsJournalQueries;
     use HasUlidKey;

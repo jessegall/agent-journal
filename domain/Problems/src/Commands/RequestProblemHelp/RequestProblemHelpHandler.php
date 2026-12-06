@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Commands\RequestProblemHelp;
 
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Contracts\RequestKey;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
@@ -26,7 +26,7 @@ use Generator;
  * that message in one transaction, so a refusal anywhere leaves nothing behind. A retry of the handoff, or a second tab
  * acting on the same version, gets the conversation it already went to.
  */
-#[AtomicChildren('The note and its problem link commit with the handoff.')]
+#[Atomic]
 final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
 {
     /**

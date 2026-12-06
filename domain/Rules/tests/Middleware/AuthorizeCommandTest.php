@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Middleware;
 
-use App\Bus\CommandMiddleware\AuthorizeCommand;
 use App\Bus\CommandScope;
 use App\Bus\Contracts\CommandAdmission;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Dtos\CommandDecision;
 use App\Bus\Dtos\EffectiveCommand;
 use App\Bus\Exceptions\CommandAdmissionRefused;
+use App\Bus\Middleware\AuthorizeCommand;
 use App\Bus\MiddlewareDeclaration;
 use App\Bus\RequestKey;
 use App\Shell\Exceptions\RefusalReplayed;
@@ -18,9 +18,9 @@ use App\Shell\Models\ShellReceipt;
 use App\States\Engine\Enums\CommandAdmissionStage;
 use App\States\Engine\Enums\RefusalCode;
 use Domain\Rules\RulesDomain;
-use Tests\Fixtures\Modules\Notes\CommandMiddleware\UppercasesText;
 use Tests\Fixtures\Modules\Notes\Commands\CopyNote\CopyNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
+use Tests\Fixtures\Modules\Notes\Middleware\UppercasesText;
 use Tests\Fixtures\Modules\Notes\Models\NoteCommandRecord;
 use Tests\Support\Bus\RunsModuleCommands;
 use Tests\Support\DomainBoot;

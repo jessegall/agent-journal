@@ -105,7 +105,7 @@ final class TurnDispatch extends JournalModel
         $this->raise(new TurnDispatchFinished($this->id));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -115,7 +115,7 @@ final class TurnDispatch extends JournalModel
         return TurnDispatchResource::from($this);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -125,8 +125,6 @@ final class TurnDispatch extends JournalModel
     {
         $query->where('due_at', '<=', CarbonImmutable::now());
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

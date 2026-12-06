@@ -15,6 +15,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\Contracts\EventSource;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -48,7 +49,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class SignInAttempt extends JournalModel implements EventSource
+final class SignInAttempt extends JournalModel implements EventSource, RootModel
 {
     use Linkable;
 
@@ -254,7 +255,7 @@ final class SignInAttempt extends JournalModel implements EventSource
         return $this->expires_at->lessThanOrEqualTo($now);
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -301,7 +302,7 @@ final class SignInAttempt extends JournalModel implements EventSource
         $this->expires_at = CarbonImmutable::now()->addMinutes(self::MINUTE_LIMIT);
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -311,8 +312,6 @@ final class SignInAttempt extends JournalModel implements EventSource
     {
         $query->where('account_id', $accountId);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

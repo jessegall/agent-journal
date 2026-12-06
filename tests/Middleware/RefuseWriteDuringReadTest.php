@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Middleware;
 
-use App\Bus\CommandMiddleware\RefuseWriteDuringRead;
 use App\Bus\Exceptions\ReadOnlyWriteRefused;
+use App\Bus\Middleware\RefuseWriteDuringRead;
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
 use App\Settings\Dtos\SettingReference;
 use App\Settings\Setting\SettingRegistry;

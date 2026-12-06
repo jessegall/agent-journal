@@ -14,6 +14,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\HasUlidKey;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -32,7 +33,7 @@ use Spatie\LaravelData\Data;
  * @property int $next_sequence
  * @property array<string, mixed>|null $last_observation
  */
-final class RoutineRun extends Model implements Identifiable, LockingModel
+final class RoutineRun extends Model implements Identifiable, LockingModel, RootModel
 {
     use BuildsJournalQueries;
     use HasUlidKey;

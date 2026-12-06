@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Commands\ReserveContainerStart;
 
 use App\Agents\AgentContainerHandoff;
-use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Routines\RoutineCommandScope;
 use App\Resolvers\Sessions\SessionTurnResolver;
@@ -19,7 +19,7 @@ use Generator;
 /**
  * Reserves the turn's container start once and makes the turn's token the session's credential before Docker starts it.
  */
-#[AtomicChildren('The turn\'s token is admitted with the reservation of its start.')]
+#[Atomic]
 final readonly class ReserveContainerStartHandler implements CommandHandler
 {
     public function __construct(

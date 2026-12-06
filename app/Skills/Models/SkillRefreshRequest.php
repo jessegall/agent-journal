@@ -59,7 +59,7 @@ final class SkillRefreshRequest extends JournalModel
         $this->raise(new SkillRefreshPublished($this->id));
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): SkillRefreshRequestResource
     {

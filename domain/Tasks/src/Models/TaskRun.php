@@ -90,7 +90,7 @@ final class TaskRun extends JournalModel
         return $this->status === TaskRunStatus::Finished;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -137,7 +137,7 @@ final class TaskRun extends JournalModel
         $this->status = TaskRunStatus::Running;
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * The task's run of that number.
@@ -149,8 +149,6 @@ final class TaskRun extends JournalModel
     {
         $query->where('task_id', $taskId)->where('run_number', $number);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The runs of any of the task and run number pairs.

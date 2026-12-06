@@ -24,13 +24,14 @@ place that says, from top to bottom, what that action consists of.
 `App\Sessions\Commands\EndAgentSession\EndAgentSessionHandler` ends a session. Write handlers the way it is written,
 and read it before you write or change one.
 
+<!-- code: app/Sessions/Commands/EndAgentSession/EndAgentSessionHandler.php -->
 ```php
 /**
  * Ends a session whose driver has stopped: its live turn exits, its projects are released, its states close and its
  * token is revoked; the session a switch waited for then opens.
  */
 
-#[AtomicChildren('Releasing the projects and opening the next session belong to the ending.')]
+#[Atomic]
 final readonly class EndAgentSessionHandler implements CommandHandler
 {
     /**
@@ -125,67 +126,58 @@ What makes it a good handler:
 
 ## A handler that reads through a scope
 
-`App\Inboxes\Commands\JoinInbox\JoinInboxHandler` adds an actor to an inbox. It needs a second record, the actor's
-membership of that inbox, which no id in the command names.
+`App\Projects\Commands\ReleaseSessionProjects\ReleaseSessionProjectsHandler` lets go of the projects a session
+worked in. Its command names only the session, and the records it needs are that session's projects and turns.
 
+<!-- code: app/Projects/Commands/ReleaseSessionProjects/ReleaseSessionProjectsHandler.php -->
 ```php
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(InboxMember::class, [new ActorScope('actor'), new InboxScope()])]
+#[Scoped(SessionRecord::class, new SessionScope())]
 
 /**
- * Attaches the actor to the inbox, unless it is a member already, and records the set of members it has now.
+ * Takes each project's state off a session that took its projects.
  */
-
-#[AtomicChildren('The set an inbox is found by changes with its members.')]
-final readonly class JoinInboxHandler implements CommandHandler
+final readonly class ReleaseSessionProjectsHandler implements CommandHandler
 {
     /**
-     * @param  InboxResolver<Inbox>  $inbox
-     * @param  InboxMemberResolver<Option<InboxMember>>  $member
+     * @param  SessionProjectResolver<Collection<int, SessionProject>>  $projects
+     * @param  SessionTurnResolver<Collection<int, SessionTurn>>  $turns
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
-        private InboxResolver $inbox,
+        #[Resolve(Resolve::COLLECTION)]
+        private SessionProjectResolver $projects,
 
-        #[Optional]
-        private InboxMemberResolver $member,
-
-        // ----------[ Dependencies ]----------
-
-        private ServerClock $clock,
+        #[Resolve(Resolve::COLLECTION)]
+        private SessionTurnResolver $turns,
 
     ) {}
 
-    /**
-     * @return Generator<int, RecordInboxMemberSetCommand, mixed, void>
-     */
-    public function handle(JoinInboxCommand $command): Generator
+    public function handle(ReleaseSessionProjectsCommand $command): void
     {
-        $inbox = $this->inbox->resolve();
-
-        if (! $this->member->active()->exists()) {
-            InboxMember::create($inbox->id, $command->actor, $this->clock->now());
+        // A session that never had a turn admitted never took its projects.
+        if (! $this->turns->exists()) {
+            return;
         }
 
-        yield new RecordInboxMemberSetCommand($inbox->id);
+        foreach ($this->projects->resolve() as $record) {
+            $record->release();
+        }
     }
 }
 ```
 
-- The `#[Scoped(...)]` line above the class limits every `InboxMember` this class reads to the command's actor and
-  the command's inbox. `new ActorScope('actor')` takes the actor from the command's `actor`; `new InboxScope()` takes
-  the inbox from its `inboxId`, the name that scope reads when it is given none.
-- `$member` has no `#[Bind]`, because the command carries no id for it: it is found through the scopes alone.
-  `#[Optional]` says there may be no such record.
-- `$this->member->active()` narrows the read to memberships that have not ended, and `exists()` asks the database
-  whether there is one, without reading it.
-- `$inbox` is the record the command names, bound and locked as in the first example. Locking it first makes two
-  joins of the same inbox wait for each other.
-- `ServerClock` stands under Dependencies: what a handler needs that is not a record.
+- The `#[Scoped(...)]` line above the class limits what this class reads to the command's session. `SessionRecord` is
+  an interface that every model belonging to a session implements, so the one line covers both resolvers.
+  `new SessionScope()` takes the session from the command's `sessionId`, the name that scope reads when it is given
+  none.
+- Neither property has a `#[Bind]`, because the command carries no id for them: they are found through the scope.
+  `#[Resolve(Resolve::COLLECTION)]` says each reads every matching record.
+- `$this->turns->exists()` asks the database whether the session has a turn, without reading any.
+- `$this->projects->resolve()` reads the session's projects, and the handler tells each one what happened.
 
 ## Running a child
 
@@ -200,8 +192,8 @@ final readonly class JoinInboxHandler implements CommandHandler
   step into `handle`.
 - Never inject another handler, and never run a command through the bus from inside a handler. The step is a yielded
   child.
-- Mark a handler that yields with `#[AtomicChildren('<why the children belong to this action>')]`. It says in words
-  why its children are committed or undone together with it.
+- Mark a handler that yields with `#[Atomic]`: the handler and the commands it yields are one unit. When one of
+  them fails, everything is rolled back.
 - A child runs in its parent's transaction. A child marked `#[ReadsOneSnapshot]` needs its parent to have opened a
   snapshot; any other child runs either way.
 - A fact that others may only hear once the change is saved is yielded with `->afterCommit()`:
@@ -226,6 +218,12 @@ final readonly class JoinInboxHandler implements CommandHandler
 - A command that only other handlers yield is not open to users or agents: it has no `#[Authorize]` and no
   `#[CommandEntryAttribute]`, and its doc comment says which action runs it, such as "only the ending of a session
   runs it".
+
+## Code shown in a guideline
+
+- A guideline never holds a copy of a class written by hand. Put `<!-- code: app/Path/To/Class.php -->` on the line
+  above a `php` code block, and `composer lint` fills the block with that file as it stands, without its imports.
+- `composer lint:check` fails when a block differs from its file, so an example cannot fall behind the code.
 
 ## Tests
 

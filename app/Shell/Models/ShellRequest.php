@@ -83,141 +83,7 @@ final class ShellRequest extends JournalModel implements ProjectOwned
         return $shellRequest;
     }
 
-    // ----------[ Transformers ]----------
-
-    /**
-     * The row as its one Resource, the value it is sent out as.
-     */
-    public function asResource(): ShellRequestResource
-    {
-        return ShellRequestResource::from($this);
-    }
-
-    // ----------[ Accessors ]----------
-
-    /**
-     * @return Attribute<NextStep, never>
-     */
-    protected function nextStep(): Attribute
-    {
-        return Accessor::get(fn () => $this->status->nextStep($this->id, $this->operation));
-    }
-
-    // ----------[ Asserts ]----------
-
-    /**
-     * Refuses an approval of a request that does not wait for one.
-     */
-    private function assertAwaitingApproval(): void
-    {
-        if ($this->status !== RequestStatus::AwaitingApproval) {
-            throw $this->refusal(RequestStatus::Active);
-        }
-    }
-
-    /**
-     * Refuses a move its present state does not allow.
-     */
-    private function assertMoveAllowed(RequestStatus $next): void
-    {
-        if (! $this->status->allows($next)) {
-            throw $this->refusal($next);
-        }
-    }
-
-    // ----------[ Internals ]----------
-
-    /**
-     * @throws RequestTransitionRefused
-     */
-    private function moveTo(RequestStatus $next): void
-    {
-        $this->assertMoveAllowed($next);
-
-        $this->status = $next;
-        $this->save();
-    }
-
-    private function refusal(RequestStatus $next): RequestTransitionRefused
-    {
-        return RequestTransitionRefused::from($this->status, $next, implode('; ', $this->next_step->steps));
-    }
-
-    private function setOpenRequest(Project $project, ActorReference $actor, OpenShellRequestCommand $command): void
-    {
-        $this->project_id = $project->id;
-        $this->actor_type = $actor->type;
-        $this->actor_id = $actor->id;
-        $this->operation = $command->operation;
-        $this->binding_digest = $command->bindingDigest;
-        $this->source_digest = hash('sha256', $command->line);
-        $this->source_excerpt = self::resolveExcerptOf($command->line);
-        $this->source_line = $command->line;
-        $this->working_folder = $command->workingFolder;
-        $this->pause_reason = $command->reason;
-        $this->status = RequestStatus::CollectingDeclaration;
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * The line as a request shows it: control bytes as spaces, cut to the excerpt length.
-     */
-    public static function resolveExcerptOf(string $line): string
-    {
-        return mb_substr((string) preg_replace('/[\x00-\x1F\x7F]/', ' ', $line), 0, self::EXCERPT_LENGTH);
-    }
-
-    /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function withOperation(Builder $query, string $operation): void
-    {
-        $query->where('operation', $operation);
-    }
-
-    /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function withStatus(Builder $query, RequestStatus $status): void
-    {
-        $query->where('status', $status);
-    }
-
-    /**
-     * Whether the request takes a proven reader: after its sample, or before any, when its agent proves the reader on
-     * its own runs of the command instead of a sample the owner allows.
-     */
-    public function awaitsProof(): bool
-    {
-        return $this->status->awaitsProof();
-    }
-
-    /**
-     * Whether the request's actor read the run's envelope and at least one range of every stream its segments wrote,
-     * as a reader must be proven only against evidence its author looked at (story 202).
-     *
-     * @param  Collection<int, EvidenceRead>  $reads  what the actor read of the run
-     * @param  Collection<int, SegmentRun>  $segments  the run's segments
-     */
-    public function hasReadEvidence(Collection $reads, Collection $segments): bool
-    {
-        if (! $reads->contains(fn (EvidenceRead $read) => $read->source === EvidenceSource::Message)) {
-            return false;
-        }
-
-        return $segments->every(fn (SegmentRun $segment) => $this->hasReadEvidenceFor($segment, $reads));
-    }
-
-    /**
-     * Whether the actor may propose for the request: the actor that opened it, or one that administers processes.
-     */
-    public function acceptsProposalFrom(ActorReference $actor, bool $administers): bool
-    {
-        return $administers || $this->isByActor($actor);
-    }
+    // ----------[ Mutations ]----------
 
     /**
      * @throws RequestTransitionRefused
@@ -337,7 +203,145 @@ final class ShellRequest extends JournalModel implements ProjectOwned
         $this->moveTo(RequestStatus::Cancelled);
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the request takes a proven reader: after its sample, or before any, when its agent proves the reader on
+     * its own runs of the command instead of a sample the owner allows.
+     */
+    public function awaitsProof(): bool
+    {
+        return $this->status->awaitsProof();
+    }
+
+    /**
+     * Whether the request's actor read the run's envelope and at least one range of every stream its segments wrote,
+     * as a reader must be proven only against evidence its author looked at (story 202).
+     *
+     * @param  Collection<int, EvidenceRead>  $reads  what the actor read of the run
+     * @param  Collection<int, SegmentRun>  $segments  the run's segments
+     */
+    public function hasReadEvidence(Collection $reads, Collection $segments): bool
+    {
+        if (! $reads->contains(fn (EvidenceRead $read) => $read->source === EvidenceSource::Message)) {
+            return false;
+        }
+
+        return $segments->every(fn (SegmentRun $segment) => $this->hasReadEvidenceFor($segment, $reads));
+    }
+
+    /**
+     * Whether the actor may propose for the request: the actor that opened it, or one that administers processes.
+     */
+    public function acceptsProposalFrom(ActorReference $actor, bool $administers): bool
+    {
+        return $administers || $this->isByActor($actor);
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ShellRequestResource
+    {
+        return ShellRequestResource::from($this);
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * @return Attribute<NextStep, never>
+     */
+    protected function nextStep(): Attribute
+    {
+        return Accessor::get(fn () => $this->status->nextStep($this->id, $this->operation));
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses an approval of a request that does not wait for one.
+     */
+    private function assertAwaitingApproval(): void
+    {
+        if ($this->status !== RequestStatus::AwaitingApproval) {
+            throw $this->refusal(RequestStatus::Active);
+        }
+    }
+
+    /**
+     * Refuses a move its present state does not allow.
+     */
+    private function assertMoveAllowed(RequestStatus $next): void
+    {
+        if (! $this->status->allows($next)) {
+            throw $this->refusal($next);
+        }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * @throws RequestTransitionRefused
+     */
+    private function moveTo(RequestStatus $next): void
+    {
+        $this->assertMoveAllowed($next);
+
+        $this->status = $next;
+        $this->save();
+    }
+
+    private function refusal(RequestStatus $next): RequestTransitionRefused
+    {
+        return RequestTransitionRefused::from($this->status, $next, implode('; ', $this->next_step->steps));
+    }
+
+    private function setOpenRequest(Project $project, ActorReference $actor, OpenShellRequestCommand $command): void
+    {
+        $this->project_id = $project->id;
+        $this->actor_type = $actor->type;
+        $this->actor_id = $actor->id;
+        $this->operation = $command->operation;
+        $this->binding_digest = $command->bindingDigest;
+        $this->source_digest = hash('sha256', $command->line);
+        $this->source_excerpt = self::resolveExcerptOf($command->line);
+        $this->source_line = $command->line;
+        $this->working_folder = $command->workingFolder;
+        $this->pause_reason = $command->reason;
+        $this->status = RequestStatus::CollectingDeclaration;
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * The line as a request shows it: control bytes as spaces, cut to the excerpt length.
+     */
+    public static function resolveExcerptOf(string $line): string
+    {
+        return mb_substr((string) preg_replace('/[\x00-\x1F\x7F]/', ' ', $line), 0, self::EXCERPT_LENGTH);
+    }
+
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withOperation(Builder $query, string $operation): void
+    {
+        $query->where('operation', $operation);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withStatus(Builder $query, RequestStatus $status): void
+    {
+        $query->where('status', $status);
+    }
 
     /**
      * @param  Builder<self>  $query

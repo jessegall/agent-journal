@@ -63,7 +63,7 @@ final class StopConditionResult extends JournalModel
         return $this->belongsTo(StopCheck::class, 'stop_check_id');
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -72,8 +72,6 @@ final class StopConditionResult extends JournalModel
     {
         return StopConditionResultResource::from($this);
     }
-
-    // ----------[ Queries ]----------
 
     /**
      * This result as an inspection shows it, under its condition's label; its raw output stays out.
@@ -92,6 +90,19 @@ final class StopConditionResult extends JournalModel
             $this->summary,
         );
     }
+
+    // ----------[ Internals ]----------
+
+    private function duration(): int|null
+    {
+        if ($this->ended_at === null) {
+            return null;
+        }
+
+        return (int) $this->started_at->diffInMilliseconds($this->ended_at);
+    }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The results that still keep their raw output.
@@ -113,14 +124,5 @@ final class StopConditionResult extends JournalModel
     protected function createdBefore(Builder $query, CarbonImmutable $moment): void
     {
         $query->where('created_at', '<', $moment);
-    }
-
-    private function duration(): int|null
-    {
-        if ($this->ended_at === null) {
-            return null;
-        }
-
-        return (int) $this->started_at->diffInMilliseconds($this->ended_at);
     }
 }
