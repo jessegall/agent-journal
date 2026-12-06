@@ -10,14 +10,25 @@ use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\Models\ProfileDraftRevision;
-use App\Profiles\ProfileDraftService;
+use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\Scopes\AgentScriptEditorScope;
+use App\Resolvers\Profiles\Scopes\ProfileDraftScope;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Scripts\Contracts\ScriptCompilation;
+use App\Support\Resolver\Attributes\Load;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(ProfileDraft::class, new ProfileDraftScope())]
 
 final readonly class SaveProfileDraftHandler implements CommandHandler
 {
+    /**
+     * @param  ProfileDraftResolver<ProfileDraft>  $draft
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
@@ -25,16 +36,19 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
         #[Resolver]
         private ScriptEditorBindingResolver $binding,
 
+        #[Lock, Load('currentRevision')]
+        private ProfileDraftResolver $draft,
+
         // ----------[ Dependencies ]----------
 
         private ScriptCompilation $scripts,
-        private ProfileDraftService $profileDrafts,
 
     ) {}
 
     public function handle(SaveProfileDraftCommand $command): int
     {
-        $draft = $this->profileDrafts->lockedDraftOf($command->profile);
+        ProfileDraft::createForKeys([$command->profile->key]);
+        $draft = $this->draft->resolve();
         $this->assertUnchanged($draft, $command);
 
         $author = $command->dispatchedBy();

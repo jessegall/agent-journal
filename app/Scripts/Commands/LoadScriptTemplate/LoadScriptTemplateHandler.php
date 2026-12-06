@@ -10,21 +10,41 @@ use App\Profiles\Data\ProfileDraftData;
 use App\Profiles\Dtos\DraftReplacement;
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\Models\ProfileDraftEdit;
-use App\Profiles\ProfileDraftService;
+use App\Resolvers\Profiles\ProfileDraftResolver;
+use App\Resolvers\Profiles\Scopes\ProfileDraftScope;
 use App\Scripts\Enums\TemplateInsertion;
 use App\Scripts\ScriptTemplateCatalogue;
+use App\Support\Resolver\Attributes\Load;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(ProfileDraft::class, new ProfileDraftScope())]
 
 final readonly class LoadScriptTemplateHandler implements CommandHandler
 {
+    /**
+     * @param  ProfileDraftResolver<ProfileDraft>  $draft
+     */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Lock, Load('currentRevision')]
+        private ProfileDraftResolver $draft,
+
+        // ----------[ Dependencies ]----------
+
         private ScriptTemplateCatalogue $templates,
         private ProfileDraftReader $drafts,
-        private ProfileDraftService $profileDrafts,
+
     ) {}
 
     public function handle(LoadScriptTemplateCommand $command): ProfileDraftData
     {
-        $draft = $this->profileDrafts->lockedDraftOf($command->profile);
+        ProfileDraft::createForKeys([$command->profile->key]);
+        $draft = $this->draft->resolve();
         $load = $command->load;
         $draft->assertWorkingVersion($load->version);
         $this->applyTemplate($draft, $command);

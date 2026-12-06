@@ -11,18 +11,32 @@ use App\Profiles\Data\ProfileActivation;
 use App\Profiles\Data\ProfileSettingsData;
 use App\Profiles\Data\ProfileSkillChange;
 use App\Profiles\Dtos\ProfileSettingsAmendment;
-use App\Profiles\ProfileDraftService;
+use App\Profiles\Models\ProfileDraft;
 use App\Profiles\ProfileProposal;
 use App\Profiles\ProfileSettingsService;
+use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\ProfileResolver;
+use App\Resolvers\Profiles\Scopes\ProfileDraftScope;
 use App\Resolvers\Profiles\Scopes\ProfileKeyScope;
 use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
+use App\Support\Resolver\Attributes\Load;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
 use Generator;
+
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(ProfileDraft::class, new ProfileDraftScope())]
+
+// ----------[ Class ]----------
 
 #[AtomicChildren('The profile revision and its skills change together.')]
 final readonly class ApplyProfileSettingsHandler implements CommandHandler
 {
+    /**
+     * @param  ProfileDraftResolver<ProfileDraft>  $draft
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
@@ -30,10 +44,12 @@ final readonly class ApplyProfileSettingsHandler implements CommandHandler
         #[Resolver]
         private ProfileResolver $profile,
 
+        #[Lock, Load('currentRevision')]
+        private ProfileDraftResolver $draft,
+
         // ----------[ Dependencies ]----------
 
         private ProfileSettingsService $settings,
-        private ProfileDraftService $profileDrafts,
 
     ) {}
 
@@ -42,7 +58,8 @@ final readonly class ApplyProfileSettingsHandler implements CommandHandler
      */
     public function handle(ApplyProfileSettingsCommand $command): Generator
     {
-        $draft = $this->profileDrafts->lockedDraftOf($command->profile);
+        ProfileDraft::createForKeys([$command->profile->key]);
+        $draft = $this->draft->resolve();
         $settings = $draft->settingsAt($command->settingsVersion, $command->activeRevision);
         $profile = $this->profile->withScope(new ProfileKeyScope($command->profile))->locked()->one()->resolve();
         $this->settings->assertCanSave($profile, $command->activeRevision, $settings);

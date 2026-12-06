@@ -8,16 +8,25 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Readers\ProfileDraftReader;
 use App\Profiles\Data\ProfileDraftData;
 use App\Profiles\Models\Profile;
+use App\Profiles\Models\ProfileDraft;
 use App\Profiles\Models\ProfileDraftEdit;
-use App\Profiles\ProfileDraftService;
 use App\Profiles\Support\DraftHistory;
+use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\ProfileResolver;
+use App\Resolvers\Profiles\Scopes\ProfileDraftScope;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(ProfileDraft::class, new ProfileDraftScope())]
 
 final readonly class EditScriptDraftHandler implements CommandHandler
 {
     /**
      * @param  ProfileResolver<Profile>  $profile
+     * @param  ProfileDraftResolver<ProfileDraft>  $draft
      */
     public function __construct(
 
@@ -26,18 +35,21 @@ final readonly class EditScriptDraftHandler implements CommandHandler
         #[Lock]
         private ProfileResolver $profile,
 
+        #[Lock, Load('currentRevision')]
+        private ProfileDraftResolver $draft,
+
         // ----------[ Dependencies ]----------
 
         private DraftHistory $history,
         private ProfileDraftReader $drafts,
-        private ProfileDraftService $profileDrafts,
 
     ) {}
 
     public function handle(EditScriptDraftCommand $command): ProfileDraftData
     {
         $this->profile->scriptsEditableBy($command->profile, $command->dispatchedBy())->resolve();
-        $draft = $this->profileDrafts->lockedDraftOf($command->profile);
+        ProfileDraft::createForKeys([$command->profile->key]);
+        $draft = $this->draft->resolve();
         $change = $this->history->translate($draft, $command->change);
         $draft->edit($change);
         ProfileDraftEdit::create($draft, $change, $command->dispatchedBy());

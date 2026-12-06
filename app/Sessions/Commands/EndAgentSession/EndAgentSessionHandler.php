@@ -76,11 +76,7 @@ final readonly class EndAgentSessionHandler implements CommandHandler
     private function end(AgentSession $session): void
     {
         $session->endAt(CarbonImmutable::now());
-        $credential = $session->sessionToken;
-
-        if ($credential !== null) {
-            $credential->revokeAt(CarbonImmutable::now());
-        }
+        $session->sessionToken?->revokeAt(CarbonImmutable::now());
     }
 
     /**
