@@ -26,12 +26,18 @@ final class ReaderWorkProfile
     private array $actions = [];
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private readonly AgentSessionResolver $agentSessionResolver,
+        private readonly AgentSessionResolver $session,
+
         #[Resolver]
-        private readonly ProfileResolver $profileResolver,
+        private readonly ProfileResolver $profile,
+
         #[Resolver]
-        private readonly ProfileRevisionResolver $profileRevisionResolver,
+        private readonly ProfileRevisionResolver $revision,
+
     ) {}
 
     public function actionFor(ActorReference $reader): ReaderAction
@@ -45,10 +51,10 @@ final class ReaderWorkProfile
             return ReaderAction::Observe;
         }
 
-        $found = $this->agentSessionResolver->liveFor($reader->id)->optional()->resolve();
+        $found = $this->session->liveFor($reader->id)->optional()->resolve();
 
         if ($found->isEmpty()) {
-            $found = $this->agentSessionResolver->latestFor($reader->id)->optional()->resolve();
+            $found = $this->session->latestFor($reader->id)->optional()->resolve();
         }
 
         if ($found->isEmpty()) {
@@ -57,9 +63,9 @@ final class ReaderWorkProfile
 
         $session = $found->get();
 
-        $profile = $this->profileResolver->byKey($session->profile_key)->one()->resolve();
+        $profile = $this->profile->byKey($session->profile_key)->one()->resolve();
 
-        return $this->profileRevisionResolver->numbered($profile, $session->profile_revision)->resolve()->message_work
+        return $this->revision->numbered($profile, $session->profile_revision)->resolve()->message_work
             ?? ReaderAction::Participate;
     }
 }

@@ -16,12 +16,18 @@ use Domain\Tasks\Data\TaskGraphSuggestion;
  */
 final readonly class PlanWaitSuggester
 {
-    public function __construct(#[Resolver]
-        private PhaseTaskResolver $phaseTaskResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private PhaseTaskResolver $task,
+
+    ) {}
 
     public function suggestionFor(TaskGraph $graph): TaskGraphSuggestion
     {
-        $phaseOf = $this->phaseTaskResolver->phaseNumbersInPlan($graph->planId)->resolve();
+        $phaseOf = $this->task->phaseNumbersInPlan($graph->planId)->resolve();
 
         $edges = array_filter(
             $graph->edges,

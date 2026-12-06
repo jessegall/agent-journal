@@ -23,29 +23,39 @@ use Domain\Chat\Data\AgentProjectsData;
 final readonly class AgentProjectsLoader
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AgentResolver $agent,
+
+        #[Resolver]
+        private AgentSessionResolver $session,
+
+        #[Resolver]
+        private AgentProjectResolver $project,
+
+        #[Resolver]
+        private HostMachineFolderResolver $folder,
+
+        // ----------[ Dependencies ]----------
+
         private ProjectChoicesResolver $choices,
         private AgentCatalogue $agents,
-        #[Resolver]
-        private AgentResolver $agentResolver,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
-        #[Resolver]
-        private AgentProjectResolver $agentProjectResolver,
-        #[Resolver]
-        private HostMachineFolderResolver $hostMachineFolderResolver,
+
     ) {}
 
     public function __invoke(AgentInput $input): AgentProjectsData
     {
         $this->agents->visibleAgent($input->agentId);
-        $agent = $this->agentResolver->one($input->agentId)->resolve();
-        $session = $this->agentSessionResolver->latestFor($agent->id)->optional()->resolve()->getOrElse(null);
+        $agent = $this->agent->one($input->agentId)->resolve();
+        $session = $this->session->latestFor($agent->id)->optional()->resolve()->getOrElse(null);
         $folderId = $session?->host_machine_folder_id;
-        $assigned = array_values($this->agentProjectResolver->forAgent($agent->id)->many()->resolve()->all());
+        $assigned = array_values($this->project->forAgent($agent->id)->many()->resolve()->all());
         $folder = null;
 
         if ($folderId !== null) {
-            $folder = $this->hostMachineFolderResolver->linkedWithId($folderId)->optional()->resolve()->getOrElse(null);
+            $folder = $this->folder->linkedWithId($folderId)->optional()->resolve()->getOrElse(null);
         }
 
         return AgentProjectsData::from([

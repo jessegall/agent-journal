@@ -22,12 +22,19 @@ use Illuminate\Contracts\Bus\Dispatcher;
 final readonly class AgentStopService
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AgentSessionResolver $session,
+
+        // ----------[ Dependencies ]----------
+
         private DriverService $drivers,
         private JournalCommandDispatcher $commands,
         private Dispatcher $jobs,
         private SessionDriverLock $locks,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
+
     ) {}
 
     public function stop(AgentSession $session): void
@@ -43,14 +50,14 @@ final readonly class AgentStopService
 
     public function queueDeparting(): void
     {
-        foreach ($this->agentSessionResolver->departingIds()->resolve() as $sessionId) {
+        foreach ($this->session->departingIds()->resolve() as $sessionId) {
             $this->jobs->dispatch(new StopDepartingSession($sessionId));
         }
     }
 
     private function stopDriver(string $sessionId): void
     {
-        $session = $this->agentSessionResolver->one($sessionId)->resolve();
+        $session = $this->session->one($sessionId)->resolve();
 
         if (! $session->isDeparting()) {
             return;

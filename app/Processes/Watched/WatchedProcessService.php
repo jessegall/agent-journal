@@ -56,6 +56,17 @@ final readonly class WatchedProcessService
     private const int EXIT_LOOK_MILLISECONDS = 250;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProcessRunResolver $run,
+
+        #[Resolver]
+        private AgentSessionResolver $session,
+
+        // ----------[ Dependencies ]----------
+
         private DockerApi $docker,
         private JournalCommandDispatcher $commands,
         private ProcessFactory $processes,
@@ -64,10 +75,7 @@ final readonly class WatchedProcessService
         private DriverService $drivers,
         #[Config('app.key')]
         private string $appKey,
-        #[Resolver]
-        private ProcessRunResolver $processRunResolver,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
+
     ) {}
 
     /**
@@ -103,7 +111,7 @@ final readonly class WatchedProcessService
             return;
         }
 
-        $run = $this->processRunResolver->forAnyoneWithId($runId)->one()->resolve();
+        $run = $this->run->forAnyoneWithId($runId)->one()->resolve();
 
         $command = $run->plan->watchedCommand();
         $report = $this->queueReport($run, $command);
@@ -123,7 +131,7 @@ final readonly class WatchedProcessService
      */
     private function workContainerIdOf(ProcessRun $run): string
     {
-        $session = $this->agentSessionResolver->one($run->watchingSessionId())->resolve();
+        $session = $this->session->one($run->watchingSessionId())->resolve();
         $driver = $this->drivers->containerDriver($session->driver_key);
 
         return $this->containers->workContainerOf($driver, $session)->id;
@@ -135,7 +143,7 @@ final readonly class WatchedProcessService
      */
     private function claim(string $runId): string|null
     {
-        $run = $this->processRunResolver->lockedForAnyActor($runId)->resolve();
+        $run = $this->run->lockedForAnyActor($runId)->resolve();
 
         if ($run->isStale()) {
             return null;

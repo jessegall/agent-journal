@@ -23,10 +23,17 @@ final readonly class RequestLogPageReader
     public const int PAGE_LIMIT = 50;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private RequestLogEntryResolver $entry,
+
+        // ----------[ Dependencies ]----------
+
         #[Config('journal.request_log.limit')]
         private int $limit,
-        #[Resolver]
-        private RequestLogEntryResolver $requestLogEntryResolver,
+
     ) {}
 
     public function __invoke(RequestLogPageInput $input): RequestLogPageData
@@ -41,14 +48,14 @@ final readonly class RequestLogPageReader
 
     private function page(RequestLogFilter $filter, string|null $beforeId): RequestLogPageData
     {
-        $entries = array_values($this->requestLogEntryResolver->page($filter, $beforeId, self::PAGE_LIMIT + 1)->many()->resolve()->all());
+        $entries = array_values($this->entry->page($filter, $beforeId, self::PAGE_LIMIT + 1)->many()->resolve()->all());
         $page = array_slice($entries, 0, self::PAGE_LIMIT);
         $hasOlder = count($entries) > self::PAGE_LIMIT && $page !== [];
 
         return RequestLogPageData::from([
             'items' => $page,
-            'total' => $this->requestLogEntryResolver->countAll()->resolve(),
-            'matching' => $this->requestLogEntryResolver->countMatching($filter)->resolve(),
+            'total' => $this->entry->countAll()->resolve(),
+            'matching' => $this->entry->countMatching($filter)->resolve(),
             'limit' => $this->limit,
             'slowMs' => RequestLogFilter::SLOW_MS,
             'nextBeforeId' => $this->nextBeforeId($hasOlder, $page),

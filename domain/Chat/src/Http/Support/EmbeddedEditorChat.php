@@ -16,11 +16,18 @@ use Domain\Chat\Data\ScriptEditorChatData;
 final readonly class EmbeddedEditorChat
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProfileResolver $profile,
+
+        // ----------[ Dependencies ]----------
+
         private CurrentActor $actors,
         private AccountOwnerCheck $access,
         private ScriptEditorChat $editor,
-        #[Resolver]
-        private ProfileResolver $profileResolver,
+
     ) {}
 
     public function conversation(string $record): ScriptEditorChatData|null
@@ -62,7 +69,7 @@ final readonly class EmbeddedEditorChat
             return null;
         }
 
-        $profile = $this->profileResolver->option($record)->resolve();
+        $profile = $this->profile->option($record)->resolve();
 
         return $profile->map(static fn (Profile $found) => $found->key)->getOrElse(null);
     }

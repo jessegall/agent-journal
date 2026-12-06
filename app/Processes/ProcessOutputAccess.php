@@ -19,10 +19,15 @@ use PhpOption\Option;
 final readonly class ProcessOutputAccess
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ProcessOutputResolver $processOutputResolver,
+        private ProcessOutputResolver $output,
+
         #[Resolver]
-        private ProcessRunResolver $processRunResolver,
+        private ProcessRunResolver $run,
+
     ) {}
 
     /**
@@ -30,7 +35,7 @@ final readonly class ProcessOutputAccess
      */
     public function runOf(int $number): ProcessRun
     {
-        $output = $this->processOutputResolver->byNumber($number)->optional()->resolve();
+        $output = $this->output->byNumber($number)->optional()->resolve();
         $run = $output->flatMap($this->runOfOutput(...));
         $unknown = OutputNumberUnknown::number($number);
 
@@ -42,6 +47,6 @@ final readonly class ProcessOutputAccess
      */
     private function runOfOutput(ProcessOutput $output): Option
     {
-        return $this->processRunResolver->option($output->process_run_id)->resolve();
+        return $this->run->option($output->process_run_id)->resolve();
     }
 }

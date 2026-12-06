@@ -32,14 +32,21 @@ use Illuminate\Container\Container;
 final readonly class DockRequestCheck
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private InboxResolver $inbox,
+
+        // ----------[ Dependencies ]----------
+
         private ChatAgentReader $agents,
         private ChatCatalogue $chats,
         private DockRegistry $registry,
         private Container $container,
         private CurrentActor $actors,
         private InboxRepository $inboxes,
-        #[Locked]
-        private InboxResolver $inboxResolver,
+
     ) {}
 
     /**
@@ -119,7 +126,7 @@ final readonly class DockRequestCheck
      */
     public function lockedInbox(string|null $chat): Inbox
     {
-        return $this->inboxResolver->one($this->chosenInbox($chat)->id)->resolve();
+        return $this->inbox->one($this->chosenInbox($chat)->id)->resolve();
     }
 
     /**

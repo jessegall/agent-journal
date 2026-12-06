@@ -41,10 +41,17 @@ use Illuminate\Support\Collection;
 final readonly class DocumentRepository implements DocumentResolverContract
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private DocumentResolver $document,
+
+        // ----------[ Dependencies ]----------
+
         private DraftRepository $drafts,
         private RecordRepository $records,
-        #[Resolver]
-        private DocumentResolver $documentResolver,
+
     ) {}
 
     public function list(DocumentListSelection $filters): PublicationList
@@ -84,12 +91,12 @@ final readonly class DocumentRepository implements DocumentResolverContract
     public function cardsOf(array $ids, string $words): array
     {
         if ($words === '') {
-            $documents = $this->documentResolver->amongWithRevisionCards($ids)->many()->resolve();
+            $documents = $this->document->amongWithRevisionCards($ids)->many()->resolve();
 
             return $documents->mapWithKeys(fn (Document $document) => [$document->id => $document->card])->all();
         }
 
-        $documents = $this->documentResolver->amongWithCurrentRevision($ids)->many()->resolve();
+        $documents = $this->document->amongWithCurrentRevision($ids)->many()->resolve();
 
         return $documents->mapWithKeys(
             fn (Document $document) => [$document->id => $document->searchResult($words, 'currentRevision')],
@@ -116,7 +123,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
 
     public function revisions(int $number, int $page): array
     {
-        $document = $this->documentResolver->published($number)->resolve();
+        $document = $this->document->published($number)->resolve();
 
         $revisions = $document->revisions()->closed()->byNumber()->forPage($page, 50)->get();
 
@@ -125,7 +132,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
 
     public function revision(int $documentNumber, int $revisionNumber): RevisionView
     {
-        $document = $this->documentResolver->published($documentNumber)->resolve();
+        $document = $this->document->published($documentNumber)->resolve();
 
         $revision = $document->revisions()->closed()->numbered($revisionNumber)->firstOr(
             DocumentMissing::throwing()->numbered($documentNumber),
@@ -140,7 +147,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
         int|null $revision = null,
         int|null $expectedRevision = null,
     ): RecordText {
-        $document = $this->documentResolver->published($number)->resolve();
+        $document = $this->document->published($number)->resolve();
         $current = $document->currentRevisionOrFail()->number;
 
         if ($expectedRevision !== null && $expectedRevision !== $current) {
@@ -156,7 +163,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
 
     public function show(int $number): DocumentView
     {
-        return $this->documentResolver->published($number)->resolve()->view;
+        return $this->document->published($number)->resolve()->view;
     }
 
     /**
@@ -171,7 +178,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
 
     public function inspect(int $number): RecordInspection
     {
-        $document = $this->documentResolver->published($number)->resolve();
+        $document = $this->document->published($number)->resolve();
 
         return RecordInspection::from([
             'label' => "doc {$number}",
@@ -185,7 +192,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
 
     public function links(int $number): array
     {
-        $document = $this->documentResolver->published($number)->resolve();
+        $document = $this->document->published($number)->resolve();
 
         return $this->records->linkedCards($document);
     }

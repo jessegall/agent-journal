@@ -20,9 +20,16 @@ use Closure;
 final readonly class RetainedPageStore
 {
     public function __construct(
-        private AgentContext $agent,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private RetainedPageResolver $retainedPageResolver,
+        private RetainedPageResolver $page,
+
+        // ----------[ Dependencies ]----------
+
+        private AgentContext $agent,
+
     ) {}
 
     /**
@@ -75,6 +82,6 @@ final readonly class RetainedPageStore
         $now = CarbonImmutable::now();
         $stale = ContinuationStale::expired();
 
-        return $this->retainedPageResolver->unexpiredWithId($pageId, $now)->refusing($stale)->one()->resolve();
+        return $this->page->unexpiredWithId($pageId, $now)->refusing($stale)->one()->resolve();
     }
 }

@@ -26,21 +26,29 @@ use Spatie\LaravelData\Optional;
 final readonly class GithubRepositoryAccountSource implements RepositoryAccountSource
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private GithubImportResolver $import,
+
+        #[Resolver]
+        private IntegrationAccountResolver $account,
+
+        // ----------[ Dependencies ]----------
+
         private GithubRepositoryReader $repositories,
-        #[Resolver]
-        private GithubImportResolver $githubImportResolver,
-        #[Resolver]
-        private IntegrationAccountResolver $integrationAccountResolver,
+
     ) {}
 
     public function reservedExports(ActorReference $owner, array $exports): array
     {
-        return $this->githubImportResolver->reservedExports($owner, $exports)->resolve();
+        return $this->import->reservedExports($owner, $exports)->resolve();
     }
 
     public function github(ActorReference $owner): RepositoryAccountData
     {
-        $found = $this->integrationAccountResolver->githubFor($owner)->optional()->resolve();
+        $found = $this->account->githubFor($owner)->optional()->resolve();
         $connectHref = route('integrations.list', absolute: false);
 
         if ($found->isEmpty()) {
@@ -52,7 +60,7 @@ final readonly class GithubRepositoryAccountSource implements RepositoryAccountS
 
         $account = $found->get();
         $importAddress = route('integrations.github-imports', absolute: false);
-        $import = $this->githubImportResolver->latestFor($owner)->optional()->resolve();
+        $import = $this->import->latestFor($owner)->optional()->resolve();
         $latest = $import->map($this->latestImportView(...))->getOrCall(Optional::create(...));
 
         return RepositoryAccountData::connectedAs($account->login, $connectHref, $importAddress, $latest);
@@ -60,7 +68,7 @@ final readonly class GithubRepositoryAccountSource implements RepositoryAccountS
 
     public function githubRepositories(ActorReference $owner, RepositoryPageInput $input): RepositoryPageData
     {
-        if ($this->integrationAccountResolver->githubFor($owner)->optional()->resolve()->isEmpty()) {
+        if ($this->account->githubFor($owner)->optional()->resolve()->isEmpty()) {
             return RepositoryPageData::none($input->page, $input->words);
         }
 

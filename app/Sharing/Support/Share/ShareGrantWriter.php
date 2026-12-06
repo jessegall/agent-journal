@@ -33,16 +33,25 @@ use Carbon\CarbonImmutable;
 final readonly class ShareGrantWriter
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ShareResolver $share,
+
+        #[Resolver]
+        private SharePreviewResolver $preview,
+
+        #[Locked]
+        private ShareGatewayConfigurationResolver $configuration,
+
+        // ----------[ Dependencies ]----------
+
         private SharePolicy $policy,
         private ShareScopeFinder $scope,
         private ReadMeter $meter,
         private ShareRecordRegistry $shareable,
-        #[Resolver]
-        private ShareResolver $shareResolver,
-        #[Resolver]
-        private SharePreviewResolver $sharePreviewResolver,
-        #[Locked]
-        private ShareGatewayConfigurationResolver $shareGatewayConfigurationResolver,
+
     ) {}
 
     public function create(Actor $owner, string $previewId, string $previewDigest, ShareDuration $duration): Share
@@ -84,7 +93,7 @@ final readonly class ShareGrantWriter
     ): Share {
         $consumed = $this->consume($owner, $previewId, $previewDigest);
         $this->assertLiveSlotFree();
-        $proposal = $this->shareResolver->proposedWithId($proposalId)->locked()->one()->resolve();
+        $proposal = $this->share->proposedWithId($proposalId)->locked()->one()->resolve();
 
         if (! $proposal->root->isSameAs($consumed->root)) {
             throw ShareProposalUnavailable::forOtherRoot($proposalId);
@@ -132,10 +141,10 @@ final readonly class ShareGrantWriter
     private function consume(Actor $owner, string $previewId, string $previewDigest): ConsumedPreview
     {
         $this->policy->assertEditor($owner);
-        $configurationId = $this->sharePreviewResolver->one($previewId)->resolve()->share_gateway_configuration_id;
+        $configurationId = $this->preview->one($previewId)->resolve()->share_gateway_configuration_id;
 
         ShareInstallation::create();
-        $configuration = $this->shareGatewayConfigurationResolver->enabledWithId($configurationId)->one()->resolve();
+        $configuration = $this->configuration->enabledWithId($configurationId)->one()->resolve();
         $preview = SharePreviewResolver::locking()->one($previewId)->resolve();
         $candidates = $this->scope->discover($preview->root, ShareBudget::forPreview($this->meter));
         $selection = $preview->consumeFor($owner->actorId(), $previewDigest, $candidates, $configuration);
@@ -150,7 +159,7 @@ final readonly class ShareGrantWriter
      */
     private function assertLiveSlotFree(): void
     {
-        if ($this->shareResolver->liveCount()->resolve() >= Share::LIVE_LIMIT) {
+        if ($this->share->liveCount()->resolve() >= Share::LIVE_LIMIT) {
             throw ShareQuotaReached::at(Share::LIVE_LIMIT);
         }
     }

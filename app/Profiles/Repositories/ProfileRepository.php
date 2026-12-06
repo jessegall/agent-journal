@@ -25,15 +25,20 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ProfileRepository implements ProfileRepositoryContract, ProfileScriptReader
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ProfileRevisionResolver $profileRevisionResolver,
+        private ProfileRevisionResolver $revision,
+
         #[Resolver]
-        private ProfileResolver $profileResolver,
+        private ProfileResolver $profile,
+
     ) {}
 
     public function snapshotFor(ProfileKey $key): ProfileSnapshot
     {
-        $profileRevision = $this->profileRevisionResolver->withScope(new CurrentProfileRevisionScope($this->admitted($key)))
+        $profileRevision = $this->revision->withScope(new CurrentProfileRevisionScope($this->admitted($key)))
             ->one()
             ->resolve();
 
@@ -56,7 +61,7 @@ final readonly class ProfileRepository implements ProfileRepositoryContract, Pro
     {
         $profile = $this->admitted($key);
 
-        $profileRevision = $this->profileRevisionResolver->withScope(new NumberedProfileRevisionScope($profile, $revision))
+        $profileRevision = $this->revision->withScope(new NumberedProfileRevisionScope($profile, $revision))
             ->one()
             ->resolve();
 
@@ -65,7 +70,7 @@ final readonly class ProfileRepository implements ProfileRepositoryContract, Pro
 
     public function has(ProfileKey $key): bool
     {
-        return $this->profileResolver->hasCurrent($key)->resolve();
+        return $this->profile->hasCurrent($key)->resolve();
     }
 
     /**
@@ -73,11 +78,11 @@ final readonly class ProfileRepository implements ProfileRepositoryContract, Pro
      */
     private function revisionAt(ProfileKey $key, int $revision): ProfileRevision
     {
-        $profile = $this->profileResolver->withScope(new ProfileKeyScope($key))->one()->resolve();
+        $profile = $this->profile->withScope(new ProfileKeyScope($key))->one()->resolve();
 
         $numbered = new NumberedProfileRevisionScope($profile, $revision);
 
-        return $this->profileRevisionResolver->withScope($numbered)->one()->resolve();
+        return $this->revision->withScope($numbered)->one()->resolve();
     }
 
     /**
@@ -85,7 +90,7 @@ final readonly class ProfileRepository implements ProfileRepositoryContract, Pro
      */
     private function admitted(ProfileKey $key): Profile
     {
-        $profile = $this->profileResolver->withScope(new ProfileKeyScope($key))->one()->resolve();
+        $profile = $this->profile->withScope(new ProfileKeyScope($key))->one()->resolve();
 
         if ($profile->isRetired()) {
             throw ProfileRetired::for($key);

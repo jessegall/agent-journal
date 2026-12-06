@@ -28,12 +28,19 @@ final readonly class PendingFactDeliverer
     public const string TRUSTED_ENTRY = 'fact delivery';
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked(ReadLock::SkipLocked)]
+        private PendingFactDeliveryResolver $delivery,
+
+        // ----------[ Dependencies ]----------
+
         private Transaction $transaction,
         private DurableSubscriberRegistry $subscribers,
         private FactCodecRegistry $codecs,
         private JournalCommandDispatcher $journal,
-        #[Locked(ReadLock::SkipLocked)]
-        private PendingFactDeliveryResolver $dueDeliveries,
+
     ) {}
 
     /**
@@ -74,7 +81,7 @@ final readonly class PendingFactDeliverer
      */
     private function claim(array|null $ids, int $limit): array
     {
-        $due = $this->dueDeliveries->due($ids, $limit)->resolve();
+        $due = $this->delivery->due($ids, $limit)->resolve();
 
         foreach ($due as $delivery) {
             $delivery->claim();

@@ -24,14 +24,21 @@ final readonly class MessageChangeReader implements ChangeSource
     public const int TEXT_LIMIT = 600;
 
     public function __construct(
-        private ActorBatchLabelProvider $labels,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private MessageResolver $messageResolver,
+        private MessageResolver $message,
+
+        // ----------[ Dependencies ]----------
+
+        private ActorBatchLabelProvider $labels,
+
     ) {}
 
     public function changesBetween(CarbonImmutable $from, CarbonImmutable $until): array
     {
-        $messages = $this->messageResolver->sentBetween($from, $until, self::CHANGE_LIMIT)->many()->resolve();
+        $messages = $this->message->sentBetween($from, $until, self::CHANGE_LIMIT)->many()->resolve();
         $messageSenders = array_map(self::senderOf(...), $messages->all());
         $senders = array_values($messageSenders);
         $names = $this->labels->labelsFor($senders);

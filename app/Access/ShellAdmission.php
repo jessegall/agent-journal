@@ -64,6 +64,17 @@ final readonly class ShellAdmission implements ShellAdmissionContract
      * @param  Closure(): CommandClassifier  $classifier
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ShellCommandClassificationResolver $classification,
+
+        #[Resolver]
+        private ProcessRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
         private TreeParser $syntax,
         private Closure $classifier,
         private OutputPolicy $outputs,
@@ -81,10 +92,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         private StackAccess $stack,
         private SessionPolicyReader $sessionPolicies,
         private WorkInbox $workInbox,
-        #[Resolver]
-        private ShellCommandClassificationResolver $shellCommandClassificationResolver,
-        #[Resolver]
-        private ProcessRunResolver $processRunResolver,
+
     ) {}
 
     public function admit(
@@ -114,7 +122,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
 
         $actor = $this->actors->actor();
         // A request key answers once for its own actor in the selected project; another's same key is its own.
-        $earlier = $this->processRunResolver->forAdmission($actor, $requestKey)->optional()->resolve();
+        $earlier = $this->run->forAdmission($actor, $requestKey)->optional()->resolve();
 
         if ($earlier->isDefined()) {
             return $this->repeated($earlier->get(), $tree, $line, $admitting, $actor);
@@ -370,7 +378,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         $unknown = array_filter($classification->segments, $this->isUnknownProgram(...));
         $programs = array_values(array_unique(array_map($this->programOf(...), $unknown)));
 
-        return array_values(array_diff($programs, $this->shellCommandClassificationResolver->classifiedAmong($programs)->resolve()));
+        return array_values(array_diff($programs, $this->classification->classifiedAmong($programs)->resolve()));
     }
 
     private function isUnknownProgram(SegmentClassification $segment): bool
@@ -404,7 +412,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
                 fn () => $this->createdRun($actor, $requestKey, $tree, $classification, $context, $plan, $policy),
             );
         } catch (UniqueConstraintViolationException) {
-            $earlier = $this->processRunResolver->forAdmission($actor, $requestKey)->one()->resolve();
+            $earlier = $this->run->forAdmission($actor, $requestKey)->one()->resolve();
 
             return $this->repeated($earlier, $tree, $tree->source, $context, $actor);
         }

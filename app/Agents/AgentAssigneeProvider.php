@@ -25,10 +25,17 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class AgentAssigneeProvider implements AssigneeProvider
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AgentResolver $agent,
+
+        // ----------[ Dependencies ]----------
+
         private CurrentActor $actors,
         private AgentLockService $lifecycle,
-        #[Resolver]
-        private AgentResolver $agentResolver,
+
     ) {}
 
     /**
@@ -70,7 +77,7 @@ final readonly class AgentAssigneeProvider implements AssigneeProvider
         $unique = array_unique($actorIds);
         $ids = array_values($unique);
 
-        $agents = $this->agentResolver->oldestFirstAmong($ids)->many()->resolve();
+        $agents = $this->agent->oldestFirstAmong($ids)->many()->resolve();
 
         return array_values($agents->map(fn (Agent $agent) => self::nameOf($agent))->all());
     }
@@ -82,7 +89,7 @@ final readonly class AgentAssigneeProvider implements AssigneeProvider
     {
         $this->actors->actor();
 
-        $agents = $this->agentResolver->unretiredOnPage($page)->many()->resolve();
+        $agents = $this->agent->unretiredOnPage($page)->many()->resolve();
 
         $shown = $agents->take($page->limit);
 

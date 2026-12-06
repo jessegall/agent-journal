@@ -31,12 +31,20 @@ final readonly class NotificationReceiptService
     public const int MARK_ALL_BATCH = 200;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private NotificationScopeResolver $scope,
+
+        #[Resolver]
+        private NotificationReceiptResolver $receipt,
+
+        // ----------[ Dependencies ]----------
+
         private NotificationScopeKeyFactory $scopes,
         private Dispatcher $jobs,
-        #[Resolver]
-        private NotificationScopeResolver $notificationScopeResolver,
-        #[Resolver]
-        private NotificationReceiptResolver $notificationReceiptResolver,
+
     ) {}
 
     /**
@@ -49,7 +57,7 @@ final readonly class NotificationReceiptService
      */
     public function ownedBy(ActorReference $actor, Closure $find): NotificationReceipt
     {
-        return $this->notificationScopeResolver->for($this->scopes->keyFor($actor), $actor)->optional()->resolve()
+        return $this->scope->for($this->scopes->keyFor($actor), $actor)->optional()->resolve()
             ->flatMap(fn (NotificationScope $scope) => $find($scope->id))
             ->getOrThrow(NotificationUnavailable::create());
     }
@@ -71,7 +79,7 @@ final readonly class NotificationReceiptService
      */
     public function markAllThrough(ActorReference $actor, int $through, CarbonImmutable $at): bool
     {
-        $scope = $this->notificationScopeResolver->for($this->scopes->keyFor($actor), $actor)->optional()->resolve()
+        $scope = $this->scope->for($this->scopes->keyFor($actor), $actor)->optional()->resolve()
             ->map(fn (NotificationScope $found) => NotificationScopeResolver::ofId($found->id)->locked()->one()->resolve())
             ->getOrThrow(NotificationUnavailable::create());
 
@@ -89,7 +97,7 @@ final readonly class NotificationReceiptService
 
     public function queuePendingMarkAll(): void
     {
-        foreach ($this->notificationScopeResolver->pendingMarkAllIds()->resolve() as $scopeId) {
+        foreach ($this->scope->pendingMarkAllIds()->resolve() as $scopeId) {
             $this->jobs->dispatch(new ContinueNotificationRead($scopeId));
         }
     }
@@ -102,7 +110,7 @@ final readonly class NotificationReceiptService
             return true;
         }
 
-        $unread = $this->notificationReceiptResolver->unreadThrough(
+        $unread = $this->receipt->unreadThrough(
             $scope->id,
             $scope->mark_all_after,
             $through,

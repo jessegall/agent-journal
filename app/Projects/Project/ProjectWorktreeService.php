@@ -24,15 +24,24 @@ use Illuminate\Contracts\Bus\Dispatcher;
 final readonly class ProjectWorktreeService
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProjectWorktreeResolver $worktree,
+
+        #[Resolver]
+        private AgentSessionResolver $session,
+
+        #[Resolver]
+        private ProjectFolderResolver $folder,
+
+        // ----------[ Dependencies ]----------
+
         private ProjectFolderService $folders,
         private ProjectExportCatalogue $exports,
         private Dispatcher $jobs,
-        #[Resolver]
-        private ProjectWorktreeResolver $projectWorktreeResolver,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
-        #[Resolver]
-        private ProjectFolderResolver $projectFolderResolver,
+
     ) {}
 
     /**
@@ -68,7 +77,7 @@ final readonly class ProjectWorktreeService
     {
         $tree = ProjectWorktreeResolver::locking()->one($treeId)->resolve();
 
-        if ($this->agentSessionResolver->liveFor($tree->agent_id)->optional()->resolve()->isDefined()) {
+        if ($this->session->liveFor($tree->agent_id)->optional()->resolve()->isDefined()) {
             throw ProjectFolderRefused::worktreeInUse($tree->id);
         }
 
@@ -83,14 +92,14 @@ final readonly class ProjectWorktreeService
 
     public function removalReceipt(ProjectWorktree $tree): WorktreeReceiptData
     {
-        $folder = $this->projectFolderResolver->forProject($tree->project_id)->one()->resolve();
+        $folder = $this->folder->forProject($tree->project_id)->one()->resolve();
 
         return $this->receiptOf($folder, $tree, 'remove');
     }
 
     public function queuePendingRemovals(): void
     {
-        foreach ($this->projectWorktreeResolver->pendingRemovals()->resolve() as $tree) {
+        foreach ($this->worktree->pendingRemovals()->resolve() as $tree) {
             $this->jobs->dispatch(new RemoveProjectCheckout($tree->id, $tree->operation_id));
         }
     }
@@ -134,7 +143,7 @@ final readonly class ProjectWorktreeService
      */
     private function worktreeOf(ProjectFolder $folder, string $agentId): ProjectWorktree
     {
-        $existing = $this->projectWorktreeResolver->forAgentIn($folder->project_id, $agentId)->locked()->optional()->resolve();
+        $existing = $this->worktree->forAgentIn($folder->project_id, $agentId)->locked()->optional()->resolve();
 
         return $existing->getOrCall(fn (): ProjectWorktree => $this->reservedWorktreeOf($folder, $agentId));
     }
@@ -143,6 +152,6 @@ final readonly class ProjectWorktreeService
     {
         $reserved = ProjectWorktree::create($folder, $agentId);
 
-        return $reserved ?? $this->projectWorktreeResolver->forAgentIn($folder->project_id, $agentId)->locked()->one()->resolve();
+        return $reserved ?? $this->worktree->forAgentIn($folder->project_id, $agentId)->locked()->one()->resolve();
     }
 }

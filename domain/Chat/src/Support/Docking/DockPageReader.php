@@ -46,14 +46,21 @@ final readonly class DockPageReader
     private const string UNOPENED_CHAT = 'unopened';
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private DockEntryResolver $entry,
+
+        // ----------[ Dependencies ]----------
+
         private CurrentActor $actors,
         private DockRegistry $registry,
         private CardEncoder $encoder,
         private DestinationGate $gate,
         private Encrypter $encrypter,
         private Container $container,
-        #[Resolver]
-        private DockEntryResolver $dockEntryResolver,
+
     ) {}
 
     /**
@@ -116,7 +123,7 @@ final readonly class DockPageReader
             }
         }
 
-        $entries = $this->dockEntryResolver->inInboxByAssignedAt($inbox, $limit + 1)->many()->resolve();
+        $entries = $this->entry->inInboxByAssignedAt($inbox, $limit + 1)->many()->resolve();
 
         $listed = $entries->take($limit)->map(
             fn (DockEntry $entry) => self::listed($entry, $shown[$entry->id] ?? null),
@@ -135,7 +142,7 @@ final readonly class DockPageReader
     private function batchAfter(Inbox $inbox, DockCursor $location): Collection
     {
         $assignedAt = $location->assignedAt;
-        $older = $this->dockEntryResolver->inInboxOlderThan($inbox, $assignedAt, $location->entryId, self::BATCH_LIMIT);
+        $older = $this->entry->inInboxOlderThan($inbox, $assignedAt, $location->entryId, self::BATCH_LIMIT);
 
         return $older->many()->resolve();
     }

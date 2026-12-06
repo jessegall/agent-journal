@@ -22,15 +22,21 @@ final readonly class CheckDraftPageController
      */
     public const string CHECKED_DRAFT = 'checkedDraft';
 
-    public function __construct(#[Resolver]
-        private ProfileDraftResolver $profileDraftResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProfileDraftResolver $draft,
+
+    ) {}
 
     public function __invoke(
         CheckProfileScriptPayload $call,
         ProfileDraftReader $drafts,
         PageActionResponder $responses,
     ): RedirectResponse {
-        $revision = $this->profileDraftResolver->forProfileOrNew($call->profile)->resolve()->revision;
+        $revision = $this->draft->forProfileOrNew($call->profile)->resolve()->revision;
 
         $checked = $drafts->checked($call->profile, $revision, $call->scriptSource());
 

@@ -77,17 +77,17 @@ Entity
 - A page prop's resolver is built through `ResolverFactory` with the page's entry, `page.selection` and `page.pagination`, and who is signed in.
 - A state's event method may take resolvers after its event: `onSessionProjectAdmitted(SessionProjectAdmitted $event, #[ResolvesAs(ModelResolver::ONE)] SessionProjectResolver $admission)`. The engine builds them for that event (the `event` entry), inside the scopes the state class and the parameter declare.
 
-## A handler's layout
+## The layout of a class that injects resolvers
 
-`tests/Architecture/HandlerConstructorTest.php` fails on a command handler whose constructor is not written this way, and `php tools/refactoring/handler-constructors.php --apply` writes it, as the last step of `composer lint`:
+`tests/Architecture/ResolverConstructorTest.php` fails on a class that injects a model resolver, a handler, a state, a page or a service, and is not written this way; `php tools/refactoring/resolver-constructors.php --apply` writes it, as the last step of `composer lint`:
 
 - The resolvers come first, under the divider `// ----------[ Resolvers ]----------`, with a blank line around the divider and between resolvers. The other dependencies follow under `// ----------[ Dependencies ]----------`, with no blank line between them and one after the last.
 - A resolver's attributes stand on one line, `#[ResolvesAs(ModelResolver::ONE), Locked]`; a property's own `#[Scoped]` list joins that line when it fits the width and takes its own line when it does not.
 - A resolver property is named after the last word of its resolver before `Resolver` (`$folder`, `$worktree`, `$agent`), the plural for a collection or a page, and the word before it when that name is taken (`$machine` for a second folder resolver). Two properties of one resolver keep their own names.
 - The constructor's doc comment gives each resolver the type its attribute names.
-- Every model resolver of a handler stands under Resolvers and gets its short name, whatever its attribute.
+- Every model resolver of the class stands under Resolvers and gets its short name, whatever its attribute.
 - Above the class, each `#[Scoped(Model::class, [...])]` stands under `// ----------[ Resolver Scopes ]----------`, one scope to a line and a blank line between lists, then `// ----------[ Class ]----------` with the class's doc comment, a blank line and the other attributes under it.
-- Pint's rules for multi-line argument lists and for a blank line after a doc comment are off, because Pint cannot skip part of a file; `composer lint:check` fails on a handler the formatter would change.
+- Pint's rules for multi-line argument lists and for a blank line after a doc comment are off, because Pint cannot skip part of a file; `composer lint:check` fails on a class the formatter would change.
 
 ## The rules a test holds
 

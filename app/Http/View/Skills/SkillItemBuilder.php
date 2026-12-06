@@ -24,13 +24,22 @@ final readonly class SkillItemBuilder
     public const int PROFILES = 100;
 
     public function __construct(
-        private SkillRepository $catalogue,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private DisabledSkillResolver $disabledSkillResolver,
+        private DisabledSkillResolver $skill,
+
         #[Resolver]
-        private ProfileSkillResolver $profileSkillResolver,
+        private ProfileSkillResolver $profile,
+
         #[Resolver]
         private ProfileResolver $profileResolver,
+
+        // ----------[ Dependencies ]----------
+
+        private SkillRepository $catalogue,
+
     ) {}
 
     /**
@@ -38,8 +47,8 @@ final readonly class SkillItemBuilder
      */
     public function all(): array
     {
-        $disabled = $this->disabledSkillResolver->keys()->resolve();
-        $refused = $this->profileSkillResolver->noAccessCounts()->resolve();
+        $disabled = $this->skill->keys()->resolve();
+        $refused = $this->profile->noAccessCounts()->resolve();
         $profiles = $this->profileResolver->listed(self::PROFILES)->many()->resolve()->count();
 
         return array_map(

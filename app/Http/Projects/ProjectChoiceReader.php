@@ -20,8 +20,14 @@ final readonly class ProjectChoiceReader
      */
     private const string SCRATCH_FOLDER = 'An empty folder of its own, in its container.';
 
-    public function __construct(#[Resolver]
-        private ProjectResolver $projectResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProjectResolver $project,
+
+    ) {}
 
     public function isListed(string $id): bool
     {
@@ -39,7 +45,7 @@ final readonly class ProjectChoiceReader
      */
     public function listed(): array
     {
-        return array_values(ProjectData::collect(array_values($this->projectResolver->listed()->many()->resolve()->all())));
+        return array_values(ProjectData::collect(array_values($this->project->listed()->many()->resolve()->all())));
     }
 
     public function scratchFolderDescription(): string

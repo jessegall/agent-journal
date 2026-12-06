@@ -18,14 +18,20 @@ final readonly class CredentialRepository
 {
     use RefusesUnusableSessions;
 
-    public function __construct(#[Resolver]
-        private AgentSessionResolver $agentSessionResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AgentSessionResolver $session,
+
+    ) {}
 
     public function sessionFor(string $token): AgentSession
     {
         $digest = SessionTokenService::digestOf($token);
         $unknown = CredentialRefused::unknown();
-        $session = $this->agentSessionResolver->withTokenDigest($digest)->refusing($unknown)->one()->resolve();
+        $session = $this->session->withTokenDigest($digest)->refusing($unknown)->one()->resolve();
 
         $this->assertUsableSession($session);
 

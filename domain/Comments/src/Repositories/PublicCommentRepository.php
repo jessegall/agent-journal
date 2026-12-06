@@ -21,8 +21,12 @@ use Illuminate\Support\Collection;
 final readonly class PublicCommentRepository implements PublicCommentResolverContract
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private CommentResolver $commentResolver,
+        private CommentResolver $comment,
+
     ) {}
 
     public function pageOf(RecordIdentity $parent, int $limit, string|null $after): PublicCommentPage
@@ -50,12 +54,12 @@ final readonly class PublicCommentRepository implements PublicCommentResolverCon
         $characters = self::EXCERPT_CHARACTERS;
 
         if ($after === null) {
-            return $this->commentResolver->publicExcerpts($parent->type, $parent->id, $characters, $limit)->many()->resolve();
+            return $this->comment->publicExcerpts($parent->type, $parent->id, $characters, $limit)->many()->resolve();
         }
 
         [$writtenAt, $id] = explode('|', $after, 2) + [1 => ''];
         $date = CarbonImmutable::parse($writtenAt);
-        $excerpts = $this->commentResolver->publicExcerptsAfter($parent->type, $parent->id, $date, $id, $characters, $limit);
+        $excerpts = $this->comment->publicExcerptsAfter($parent->type, $parent->id, $date, $id, $characters, $limit);
 
         return $excerpts->many()->resolve();
     }

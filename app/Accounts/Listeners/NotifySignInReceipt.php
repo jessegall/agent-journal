@@ -20,9 +20,16 @@ use Illuminate\Contracts\Events\Dispatcher;
 final readonly class NotifySignInReceipt implements Listener
 {
     public function __construct(
-        private Dispatcher $events,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ShellReceiptResolver $shellReceiptResolver,
+        private ShellReceiptResolver $receipt,
+
+        // ----------[ Dependencies ]----------
+
+        private Dispatcher $events,
+
     ) {}
 
     public function handle(CommandReceiptEvent $receipt): void
@@ -31,7 +38,7 @@ final readonly class NotifySignInReceipt implements Listener
             return;
         }
 
-        foreach ($this->shellReceiptResolver->readableKeysFor([$receipt->receiptId])->resolve() as $requestKey) {
+        foreach ($this->receipt->readableKeysFor([$receipt->receiptId])->resolve() as $requestKey) {
             $this->events->dispatch(new PageDataChanged(PageData::SignInReceipts, $requestKey));
         }
     }

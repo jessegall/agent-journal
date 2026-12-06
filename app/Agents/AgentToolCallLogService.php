@@ -20,16 +20,23 @@ use Illuminate\Contracts\Events\Dispatcher;
 final readonly class AgentToolCallLogService
 {
     public function __construct(
-        private Dispatcher $events,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private AgentToolCallResolver $agentToolCallResolver,
+        private AgentToolCallResolver $call,
+
+        // ----------[ Dependencies ]----------
+
+        private Dispatcher $events,
+
     ) {}
 
     public function record(ActorReference $agent, RecordedToolCall $call): void
     {
         AgentToolCall::create($agent, $call);
 
-        foreach ($this->agentToolCallResolver->pastLimitFor($agent)->resolve() as $older) {
+        foreach ($this->call->pastLimitFor($agent)->resolve() as $older) {
             $older->drop();
         }
 

@@ -39,13 +39,21 @@ final readonly class ChatAgentReader
     public const int AGENTS_SHOWN = 50;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AgentSessionResolver $session,
+
+        #[Resolver]
+        private AgentStartChoiceResolver $choice,
+
+        // ----------[ Dependencies ]----------
+
         private AgentCatalogue $catalogue,
         private DriverService $drivers,
         private ProfileRepository $profiles,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
-        #[Resolver]
-        private AgentStartChoiceResolver $agentStartChoiceResolver,
+
     ) {}
 
     /**
@@ -107,7 +115,7 @@ final readonly class ChatAgentReader
     private function optionsOf(EloquentCollection $agents): array
     {
         $agentIds = array_values(array_map(strval(...), $agents->modelKeys()));
-        $sessions = $this->agentSessionResolver->runningForAgents($agentIds)->many()->resolve()->keyBy('agent_id');
+        $sessions = $this->session->runningForAgents($agentIds)->many()->resolve()->keyBy('agent_id');
         $nextStarts = $this->nextStartsOf($agents);
         $read = [];
         $options = [];
@@ -131,8 +139,8 @@ final readonly class ChatAgentReader
     private function nextStartsOf(EloquentCollection $agents): array
     {
         $ids = $agents->modelKeys();
-        $latestSessions = $this->agentSessionResolver->latestForAgents($ids)->resolve();
-        $choices = $this->agentStartChoiceResolver->forAgents($ids)->resolve();
+        $latestSessions = $this->session->latestForAgents($ids)->resolve();
+        $choices = $this->choice->forAgents($ids)->resolve();
 
         $latest = array_map(fn (AgentSession $session) => [
             $session->model,

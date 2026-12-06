@@ -22,11 +22,11 @@ use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * How a command handler is laid out. Its constructor lists the short-named resolvers under a Resolvers divider, each
+ * How a class that injects model resolvers is laid out. Its constructor lists the short-named resolvers under a Resolvers divider, each
  * with its attributes on one line and its doc type, then the dependencies under a Dependencies divider. Above the
  * class stand its #[Scoped] lists under a Resolver Scopes divider, then its doc comment under a Class divider.
  */
-final class HandlerConstructorFormat
+final class ResolverConstructorFormat
 {
     private const string RESOLVERS = '// ----------[ Resolvers ]----------';
 
@@ -48,8 +48,8 @@ final class HandlerConstructorFormat
     private const array PLURAL_DELEGATES = [ModelResolver::COLLECTION, ModelResolver::PAGINATOR];
 
     /**
-     * The file's code with its handler's constructor written this way; a file with no handler, or a handler that
-     * injects no model resolver, is returned as it is.
+     * The file's code with its class's constructor written this way; a file whose class injects no model
+     * resolver is returned as it is.
      */
     public static function formatted(ParsedFile $file): string
     {
@@ -59,7 +59,7 @@ final class HandlerConstructorFormat
             return self::formatted(ParsedFile::fromCode($file->path, $resolved));
         }
 
-        $constructor = self::handlerConstructorIn($file);
+        $constructor = self::constructorIn($file);
 
         if ($constructor === null || self::resolversOf($constructor) === []) {
             return $file->code;
@@ -78,12 +78,12 @@ final class HandlerConstructorFormat
     }
 
     /**
-     * The code with the handler's attributes laid out above its class: each #[Scoped] under a Resolver Scopes divider,
+     * The code with the class's attributes laid out above its class: each #[Scoped] under a Resolver Scopes divider,
      * one scope to a line and a blank line between them, then its doc comment and other attributes under a Class divider.
      */
     private static function withClassAttributes(string $code, ParsedFile $file): string
     {
-        $class = self::handlerIn($file);
+        $class = self::classIn($file);
         $attributes = $class === null ? [] : self::attributesOf($class);
         $scoped = array_values(array_filter($attributes, self::isScoped(...)));
 
@@ -143,7 +143,7 @@ final class HandlerConstructorFormat
     }
 
     /**
-     * The code of a handler with no scope list: no divider above its class, and its doc comment straight above its
+     * The code of a class with no scope list: no divider above its class, and its doc comment straight above its
      * attributes.
      */
     private static function withoutClassDividers(string $code): string
@@ -154,10 +154,10 @@ final class HandlerConstructorFormat
         return $plain === $code ? $code : (string) preg_replace('/^( \*\/\n)\n(#\[)/m', '$1$2', $plain, 1);
     }
 
-    private static function handlerIn(ParsedFile $file): Class_|null
+    private static function classIn(ParsedFile $file): Class_|null
     {
         foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
-            if (str_ends_with((string) $class->name?->toString(), 'Handler')) {
+            if ($class->getMethod('__construct') !== null) {
                 return $class;
             }
         }
@@ -213,7 +213,7 @@ final class HandlerConstructorFormat
      */
     private static function withThrownOptionsAsOne(ParsedFile $file): string
     {
-        $constructor = self::handlerConstructorIn($file);
+        $constructor = self::constructorIn($file);
         $code = $file->code;
 
         $resolvers = $constructor === null ? [] : self::resolversOf($constructor);
@@ -263,13 +263,12 @@ final class HandlerConstructorFormat
         return array_filter($types);
     }
 
-    private static function handlerConstructorIn(ParsedFile $file): ClassMethod|null
+    private static function constructorIn(ParsedFile $file): ClassMethod|null
     {
         foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
             $constructor = $class->getMethod('__construct');
-            $isHandler = str_ends_with((string) $class->name?->toString(), 'Handler');
 
-            if ($isHandler && $constructor !== null && self::isWhollyPromoted($constructor)) {
+            if ($constructor !== null && self::isWhollyPromoted($constructor)) {
                 return $constructor;
             }
         }

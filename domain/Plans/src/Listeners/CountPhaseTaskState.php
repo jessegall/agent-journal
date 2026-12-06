@@ -24,10 +24,15 @@ use Domain\Tasks\Contracts\TaskStateEvent;
 final readonly class CountPhaseTaskState implements Listener
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private PlanResolver $planResolver,
+        private PlanResolver $plan,
+
         #[Resolver]
-        private PhaseResolver $phaseResolver,
+        private PhaseResolver $phase,
+
     ) {}
 
     public function handle(TaskStateEvent $event): void
@@ -38,14 +43,14 @@ final readonly class CountPhaseTaskState implements Listener
             return;
         }
 
-        $holder = $this->phaseResolver->holdingTask($event->taskId)->optional()->resolve();
+        $holder = $this->phase->holdingTask($event->taskId)->optional()->resolve();
 
         if ($holder->isEmpty()) {
             return;
         }
 
-        $plan = $this->planResolver->one($holder->get()->plan_id)->resolve();
-        $phase = $this->phaseResolver->holdingTask($event->taskId)->one()->resolve();
+        $plan = $this->plan->one($holder->get()->plan_id)->resolve();
+        $phase = $this->phase->holdingTask($event->taskId)->one()->resolve();
 
         $phase->recordProgress(PlanProgressCount::afterMove($phase->progress, $event->previousStatus, $enteredState));
         $plan->recordProgress(PlanProgressCount::afterMove($plan->progress, $event->previousStatus, $enteredState));

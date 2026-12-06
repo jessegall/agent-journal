@@ -17,14 +17,21 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class AgentProfileProvider
 {
     public function __construct(
-        private ProfileRepository $profiles,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
+        private AgentSessionResolver $session,
+
+        // ----------[ Dependencies ]----------
+
+        private ProfileRepository $profiles,
+
     ) {}
 
     public function profileAuthorizationOf(Agent $agent): ProfileAuthorization
     {
-        $found = $this->agentSessionResolver->liveFor($agent->id)->optional()->resolve();
+        $found = $this->session->liveFor($agent->id)->optional()->resolve();
 
         if ($found->isEmpty()) {
             $key = $agent->profile_key;

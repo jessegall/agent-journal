@@ -43,9 +43,16 @@ final readonly class GithubRepositoryReader
     private const int SEARCHED_PAGE_LIMIT = 10;
 
     public function __construct(
-        private GithubCredentialClient $credentials,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private IntegrationAccountResolver $integrationAccountResolver,
+        private IntegrationAccountResolver $account,
+
+        // ----------[ Dependencies ]----------
+
+        private GithubCredentialClient $credentials,
+
     ) {}
 
     /**
@@ -172,7 +179,7 @@ final readonly class GithubRepositoryReader
      */
     public function connectedAccountOf(ActorReference $owner): IntegrationAccount
     {
-        return $this->integrationAccountResolver->githubFor($owner)->resolveOrThrow(IntegrationNotConnected::of(IntegrationProvider::Github));
+        return $this->account->githubFor($owner)->resolveOrThrow(IntegrationNotConnected::of(IntegrationProvider::Github));
     }
 
     private function heldOf(ActorReference $owner): HeldCredentialData

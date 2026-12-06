@@ -20,8 +20,14 @@ final readonly class ClearAgentSkillRead implements Listener
 {
     private const int MOST_READS_AT_ONCE = 100;
 
-    public function __construct(#[Resolver]
-        private SkillReadEntryResolver $skillReadEntryResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private SkillReadEntryResolver $entry,
+
+    ) {}
 
     public function handle(ContextStarted $event): void
     {
@@ -46,7 +52,7 @@ final readonly class ClearAgentSkillRead implements Listener
      */
     private function firstReadsOf(string $agentId): Collection
     {
-        return $this->skillReadEntryResolver->withScope(fn (JournalBuilder $query) => $this->entriesOf($query, $agentId))
+        return $this->entry->withScope(fn (JournalBuilder $query) => $this->entriesOf($query, $agentId))
             ->many()
             ->resolve();
     }

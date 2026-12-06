@@ -21,11 +21,18 @@ final readonly class QuestionNotificationTargetQuery implements NotificationTarg
     private const string CHAT_PAGE = 'chat.show';
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private InboxMemberResolver $member,
+
+        // ----------[ Dependencies ]----------
+
         private DeclaredPageCatalogue $pages,
         private QuestionSummaryReader $questions,
         private CurrentActor $actors,
-        #[Resolver]
-        private InboxMemberResolver $inboxMemberResolver,
+
     ) {}
 
     /**
@@ -39,7 +46,7 @@ final readonly class QuestionNotificationTargetQuery implements NotificationTarg
         $unique = array_unique($questionInboxes);
         $inboxIds = array_values($unique);
 
-        $attached = $this->inboxMemberResolver->activeInboxIdsAmong($this->actors->actor(), $inboxIds)->resolve();
+        $attached = $this->member->activeInboxIdsAmong($this->actors->actor(), $inboxIds)->resolve();
 
         $links = [];
 

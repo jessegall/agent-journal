@@ -45,23 +45,32 @@ use PhpOption\Option;
 final readonly class PlanRepository implements PlanResolverContract
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private PlanResolver $plan,
+
+        #[Resolver]
+        private PhaseResolver $phase,
+
+        #[Resolver]
+        private PhaseTaskResolver $task,
+
+        // ----------[ Dependencies ]----------
+
         private CurrentActor $actors,
         private AssignmentRepository $assignments,
         private AssigneeRepository $assignees,
         private AssignmentTransaction $transaction,
         private CurrentState $states,
-        #[Resolver]
-        private PlanResolver $planResolver,
-        #[Resolver]
-        private PhaseResolver $phaseResolver,
-        #[Resolver]
-        private PhaseTaskResolver $phaseTaskResolver,
+
     ) {}
 
     public function list(PlanListSelection $filters): PlanList
     {
         $focused = $this->focusedPlanId();
-        $total = $this->planResolver->countListed($filters->search, $filters->states)->resolve();
+        $total = $this->plan->countListed($filters->search, $filters->states)->resolve();
         $size = min(max(1, $filters->perPage), NumberedPage::LARGEST_SIZE);
         $lastPage = max(1, (int) ceil($total / $size));
         $page = min(max(1, $filters->page), $lastPage);
@@ -118,7 +127,7 @@ final readonly class PlanRepository implements PlanResolverContract
     {
         $this->actors->actor();
         $missing = PlanMissing::withId($planId);
-        $plan = $this->planResolver->ofId($planId)->refusing($missing)->one()->resolve();
+        $plan = $this->plan->ofId($planId)->refusing($missing)->one()->resolve();
         $card = $this->cardOf($plan);
         [$phases, $nextTaskOffset] = $this->phaseWindow($plan, $taskOffset);
 
@@ -129,9 +138,9 @@ final readonly class PlanRepository implements PlanResolverContract
     {
         $this->actors->actor();
         $missing = PhaseMissing::withId($phaseId);
-        $phase = $this->phaseResolver->ofId($phaseId)->refusing($missing)->one()->resolve();
+        $phase = $this->phase->ofId($phaseId)->refusing($missing)->one()->resolve();
 
-        $taskIds = $this->phaseTaskResolver->taskIdsForPhase($phase->id)->resolve();
+        $taskIds = $this->task->taskIdsForPhase($phase->id)->resolve();
 
         return $phase->details($taskIds);
     }
@@ -164,7 +173,7 @@ final readonly class PlanRepository implements PlanResolverContract
 
         $plan = $selected->get();
 
-        $isInsideFilter = $this->planResolver->isListed($plan->id, $filters->search)->resolve();
+        $isInsideFilter = $this->plan->isListed($plan->id, $filters->search)->resolve();
 
         $card = $this->cardsOf($plan->newCollection([$plan]), $focused)[0];
 
@@ -187,7 +196,7 @@ final readonly class PlanRepository implements PlanResolverContract
     private function cardsOf(Collection $plans, Option $focused): array
     {
         $planIds = array_values($plans->map(static fn (Plan $plan) => $plan->id)->all());
-        $currentPhaseOf = $this->phaseResolver->currentNumbersFor($planIds)->resolve();
+        $currentPhaseOf = $this->phase->currentNumbersFor($planIds)->resolve();
 
         $holders = $this->assignees->holdersOfRecords(
             array_values($plans->map(fn (Plan $plan) => $plan->assignmentIdentity())->all()),
@@ -216,7 +225,7 @@ final readonly class PlanRepository implements PlanResolverContract
 
         $planPhases = $plan->phases()->get();
 
-        $taskIdsByPhase = $this->phaseTaskResolver->taskIdsByPhase(
+        $taskIdsByPhase = $this->task->taskIdsByPhase(
             array_values(array_map(strval(...), $planPhases->modelKeys())),
         )->resolve();
 
@@ -239,10 +248,10 @@ final readonly class PlanRepository implements PlanResolverContract
     private function selectedPlan(PlanListSelection $filters): Option
     {
         if ($filters->selectedPlanId !== null) {
-            return $this->planResolver->option($filters->selectedPlanId)->resolve();
+            return $this->plan->option($filters->selectedPlanId)->resolve();
         }
 
-        return $this->planResolver->numbered((int) $filters->selectedPlanNumber)->optional()->resolve();
+        return $this->plan->numbered((int) $filters->selectedPlanNumber)->optional()->resolve();
     }
 
     /**
@@ -251,7 +260,7 @@ final readonly class PlanRepository implements PlanResolverContract
      */
     private function listedCards(PlanListSelection $filters, Option $focused, int $page, int $size): array
     {
-        $listed = $this->planResolver->listedPage($filters->search, $filters->states, $focused, $page, $size);
+        $listed = $this->plan->listedPage($filters->search, $filters->states, $focused, $page, $size);
         $plans = $listed->many()->resolve();
 
         return $this->cardsOf($plans, $focused);
@@ -263,12 +272,12 @@ final readonly class PlanRepository implements PlanResolverContract
     private function heldPlans(AssignedPlanSelection $filters, AssigneeIdentity $holder, Option $focused): AssignedPlanList
     {
         $heldIds = $this->assignments->allRecordIdsFor(Plan::linkType(), $holder);
-        $total = $this->planResolver->countHeld($heldIds, $filters->search, $filters->states)->resolve();
+        $total = $this->plan->countHeld($heldIds, $filters->search, $filters->states)->resolve();
         $number = $filters->page->number;
         $size = $filters->page->size;
         $search = $filters->search;
         $states = $filters->states;
-        $held = $this->planResolver->heldPage($heldIds, $search, $states, $focused, $number, $size);
+        $held = $this->plan->heldPage($heldIds, $search, $states, $focused, $number, $size);
         $plans = $held->many()->resolve();
 
         return new AssignedPlanList($this->cardsOf($plans, $focused), $filters->page, $total);

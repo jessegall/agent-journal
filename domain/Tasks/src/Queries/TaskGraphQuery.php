@@ -25,22 +25,30 @@ use Spatie\LaravelData\Optional;
 final readonly class TaskGraphQuery implements TaskGraphResolverContract
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private TaskResolver $task,
+
+        #[Resolver]
+        private TaskWaitResolver $wait,
+
+        // ----------[ Dependencies ]----------
+
         private TaskVisibility $visibility,
         private TaskWaitGuard $rules,
         private TaskGraphVersion $version,
-        #[Resolver]
-        private TaskResolver $taskResolver,
-        #[Resolver]
-        private TaskWaitResolver $taskWaitResolver,
+
     ) {}
 
     public function graphOf(string $planId, array $ids, string $selectedId, string $returnAddress): TaskGraph
     {
         $this->visibility->requireAllVisible($ids);
 
-        $tasks = $this->taskResolver->forIds($ids)->resolve();
+        $tasks = $this->task->forIds($ids)->resolve();
 
-        $waits = $this->taskWaitResolver->within($ids)->resolve();
+        $waits = $this->wait->within($ids)->resolve();
 
         $edges = array_map(fn (TaskWait $wait) => self::edgeOf($wait, $tasks), $waits);
 

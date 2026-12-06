@@ -26,10 +26,17 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ReaderProofCheck
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProcessRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
         private ReaderReplay $replays,
         private ManifestCheck $manifests,
-        #[Resolver]
-        private ProcessRunResolver $processRunResolver,
+
     ) {}
 
     /**
@@ -46,7 +53,7 @@ final readonly class ReaderProofCheck
     ): array {
         // A sample is a run of the request's actor: one an owner's permit allowed, or one of its own ordinary runs of
         // the command, which runs with no reader; the checks below hold either to the same proof.
-        $runs = $this->processRunResolver->ownedAmong($request->actor(), $runIds, 100)->many()->resolve()->keyBy('id');
+        $runs = $this->run->ownedAmong($request->actor(), $runIds, 100)->many()->resolve()->keyBy('id');
         $failures = [];
         $proven = [];
 

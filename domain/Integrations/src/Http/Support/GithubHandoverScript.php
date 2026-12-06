@@ -19,11 +19,18 @@ use SensitiveParameter;
 final readonly class GithubHandoverScript
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private GithubHandoverResolver $handover,
+
+        // ----------[ Dependencies ]----------
+
         private Factory $views,
         private UrlGenerator $urls,
         private OneTimeCode $codes,
-        #[Resolver]
-        private GithubHandoverResolver $githubHandoverResolver,
+
     ) {}
 
     /**
@@ -31,7 +38,7 @@ final readonly class GithubHandoverScript
      */
     public function text(#[SensitiveParameter] string $code): string
     {
-        if (! $this->githubHandoverResolver->isWaitingFor($this->codes->digestOf($code))->resolve()) {
+        if (! $this->handover->isWaitingFor($this->codes->digestOf($code))->resolve()) {
             throw ConnectionAddressMissing::oneTimeCode();
         }
 

@@ -34,11 +34,18 @@ final class InboxHistoryTool extends JournalReadTool
     private const int LARGEST_LIMIT = 50;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private readonly MessageResolver $message,
+
+        // ----------[ Dependencies ]----------
+
         private readonly CurrentActor $actors,
         private readonly ContinuationCodec $continuations,
         private readonly MessageParticipantSource $participants,
-        #[Resolver]
-        private readonly MessageResolver $messageResolver,
+
     ) {}
 
     public function schema(JsonSchema $schema): array
@@ -102,7 +109,7 @@ final class InboxHistoryTool extends JournalReadTool
         $limit = $filters['limit'];
         $beforeNumber = $filters['before_number'];
 
-        $history = $this->messageResolver->historyFor($reader, $inboxId, $limit, $beforeNumber);
+        $history = $this->message->historyFor($reader, $inboxId, $limit, $beforeNumber);
 
         return array_values($history->many()->resolve()->map(ShownMessage::of(...))->all());
     }

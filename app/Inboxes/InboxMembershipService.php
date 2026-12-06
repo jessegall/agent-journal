@@ -26,15 +26,24 @@ use Closure;
 final readonly class InboxMembershipService
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private InboxMemberSetResolver $set,
+
+        #[Locked]
+        private InboxResolver $inbox,
+
+        #[Resolver]
+        private InboxMemberResolver $member,
+
+        // ----------[ Dependencies ]----------
+
         private ActorBatchLabelProvider $labels,
         private InboxRepository $inboxes,
         private ServerClock $clock,
-        #[Resolver]
-        private InboxMemberSetResolver $inboxMemberSetResolver,
-        #[Locked]
-        private InboxResolver $inboxResolver,
-        #[Resolver]
-        private InboxMemberResolver $inboxMemberResolver,
+
     ) {}
 
     /**
@@ -49,7 +58,7 @@ final readonly class InboxMembershipService
         if ($found->isDefined()) {
             $address = $found->get();
 
-            return $this->inboxResolver->one($address->inbox_id)->resolve();
+            return $this->inbox->one($address->inbox_id)->resolve();
         }
 
         $existing = $this->inboxes->oldestWithExactly($members);
@@ -71,13 +80,13 @@ final readonly class InboxMembershipService
      */
     public function changeMembers(string $inboxId, Closure $change): void
     {
-        $inbox = $this->inboxResolver->one($inboxId)->resolve();
-        $address = $this->inboxMemberSetResolver->forInbox($inbox->id)->optional()->resolve();
+        $inbox = $this->inbox->one($inboxId)->resolve();
+        $address = $this->set->forInbox($inbox->id)->optional()->resolve();
         $address->forAll(static fn (InboxMemberSet $set) => $set->detach());
 
         $change();
 
-        $actors = $this->inboxMemberResolver->activeActorsFor($inbox->id)->resolve();
+        $actors = $this->member->activeActorsFor($inbox->id)->resolve();
 
         if ($actors === []) {
             return;
@@ -85,7 +94,7 @@ final readonly class InboxMembershipService
 
         $key = InboxMemberGroup::of($actors)->key();
 
-        if (! $this->inboxMemberSetResolver->isHeld($key)->resolve()) {
+        if (! $this->set->isHeld($key)->resolve()) {
             InboxMemberSet::create($key, $inbox);
         }
     }

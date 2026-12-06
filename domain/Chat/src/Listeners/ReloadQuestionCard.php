@@ -17,12 +17,18 @@ use Domain\Questions\Events\QuestionAnswered;
 #[InCommandTransaction]
 final readonly class ReloadQuestionCard implements Listener
 {
-    public function __construct(#[Resolver]
-        private ChatMessageResolver $chatMessageResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ChatMessageResolver $message,
+
+    ) {}
 
     public function handle(QuestionAnswered $event): void
     {
-        $card = $this->chatMessageResolver->forQuestion($event->questionId)->optional()->resolve();
+        $card = $this->message->forQuestion($event->questionId)->optional()->resolve();
         $card->forAll(static fn (ChatMessage $question) => $question->reload());
     }
 }

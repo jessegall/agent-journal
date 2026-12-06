@@ -16,12 +16,18 @@ use App\Support\Resolver\Attributes\Locked;
  */
 final readonly class RunningToolTracker implements RunningToolsContract
 {
-    public function __construct(#[Locked]
-        private AgentRunningToolResolver $agentRunningToolResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private AgentRunningToolResolver $tool,
+
+    ) {}
 
     public function started(StackTarget $target, ToolLine $line): void
     {
-        $found = $this->agentRunningToolResolver->shownFor($target->agentId)->optional()->resolve();
+        $found = $this->tool->shownFor($target->agentId)->optional()->resolve();
 
         if ($found->isEmpty()) {
             AgentRunningTool::create($target->agentId, $line);
@@ -36,13 +42,13 @@ final readonly class RunningToolTracker implements RunningToolsContract
 
     public function finished(StackTarget $target): void
     {
-        $tool = $this->agentRunningToolResolver->shownFor($target->agentId)->optional()->resolve();
+        $tool = $this->tool->shownFor($target->agentId)->optional()->resolve();
         $tool->forAll(static fn (AgentRunningTool $running) => $running->finish());
     }
 
     public function cleared(StackTarget $target): void
     {
-        $tool = $this->agentRunningToolResolver->shownFor($target->agentId)->optional()->resolve();
+        $tool = $this->tool->shownFor($target->agentId)->optional()->resolve();
         $tool->forAll(static fn (AgentRunningTool $running) => $running->clear());
     }
 }

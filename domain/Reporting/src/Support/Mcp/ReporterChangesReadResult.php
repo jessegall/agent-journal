@@ -25,11 +25,18 @@ final readonly class ReporterChangesReadResult
     public const int PER_PAGE = 50;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ReporterRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
         private CurrentActor $actor,
         private ChangeFeed $feed,
         private NumberedPageReader $pages,
-        #[Resolver]
-        private ReporterRunResolver $reporterRunResolver,
+
     ) {}
 
     /**
@@ -38,7 +45,7 @@ final readonly class ReporterChangesReadResult
     public function read(ToolArgumentSet $arguments): ToolResult
     {
         $reporter = $this->actor->actor();
-        $run = $this->reporterRunResolver->runningFor($reporter)->resolveOrThrow(ReporterRunMissing::forActor($reporter));
+        $run = $this->run->runningFor($reporter)->resolveOrThrow(ReporterRunMissing::forActor($reporter));
 
         return $this->pages->reply(
             self::TOOL,

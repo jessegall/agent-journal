@@ -40,15 +40,24 @@ use Illuminate\Support\Collection;
 final readonly class ProblemConsoleRead
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProblemChangeResolver $change,
+
+        #[Resolver]
+        private ProblemResolver $problem,
+
+        #[Resolver]
+        private MessageReadEntryResolver $entry,
+
+        // ----------[ Dependencies ]----------
+
         private ProblemAccess $access,
         private ProblemHandoff $handoff,
         private ActorBatchLabelProvider $labels,
-        #[Resolver]
-        private ProblemChangeResolver $problemChangeResolver,
-        #[Resolver]
-        private ProblemResolver $problemResolver,
-        #[Resolver]
-        private MessageReadEntryResolver $messageReadEntryResolver,
+
     ) {}
 
     /**
@@ -61,10 +70,10 @@ final readonly class ProblemConsoleRead
         $counts = [
             'errors' => $this->openShownTo($owner)->ofSeverity(ProblemSeverity::Error)->count(),
             'warnings' => $this->openShownTo($owner)->ofSeverity(ProblemSeverity::Warning)->count(),
-            'cleared' => $this->problemResolver->countClosedAs(ProblemStatus::Cleared)->resolve(),
-            'fixed' => $this->problemResolver->countClosedAs(ProblemStatus::Fixed)->resolve(),
-            'ignored' => $this->problemResolver->countHiddenFrom($owner)->resolve(),
-            'transitionSequence' => $this->problemChangeResolver->latestSequence()->resolve(),
+            'cleared' => $this->problem->countClosedAs(ProblemStatus::Cleared)->resolve(),
+            'fixed' => $this->problem->countClosedAs(ProblemStatus::Fixed)->resolve(),
+            'ignored' => $this->problem->countHiddenFrom($owner)->resolve(),
+            'transitionSequence' => $this->change->latestSequence()->resolve(),
         ];
 
         return ProblemSummaryData::from([
@@ -128,9 +137,9 @@ final readonly class ProblemConsoleRead
     {
         $this->assertOwner();
         $pageLimit = ProblemPage::SIZE + 1;
-        $changes = $this->problemChangeResolver->afterSequence($cursor->after, $pageLimit)->many()->resolve();
+        $changes = $this->change->afterSequence($cursor->after, $pageLimit)->many()->resolve();
         $shown = $changes->take(ProblemPage::SIZE);
-        $oldestKept = $this->problemChangeResolver->oldestSequence()->resolve();
+        $oldestKept = $this->change->oldestSequence()->resolve();
 
         return ProblemTransitionsData::from([
             'entries' => $shown->values()->all(),
@@ -217,7 +226,7 @@ final readonly class ProblemConsoleRead
         }
 
         $messageIds = array_values(array_map(strval(...), $messages));
-        $entries = $this->messageReadEntryResolver->forMessages($messageIds)->many()->resolve();
+        $entries = $this->entry->forMessages($messageIds)->many()->resolve();
 
         return $entries
             ->map(fn (MessageReadEntry $entry) => "{$entry->message_id}|{$entry->reader_type}|{$entry->reader_id}")

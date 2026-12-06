@@ -30,12 +30,20 @@ use Spatie\LaravelData\Optional;
 final readonly class NotificationFeed
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private NotificationScopeResolver $scope,
+
+        #[Resolver]
+        private NotificationReceiptResolver $receipt,
+
+        // ----------[ Dependencies ]----------
+
         private NotificationScopeKeyFactory $scopes,
         private NotificationTargetRegistry $targets,
-        #[Resolver]
-        private NotificationScopeResolver $notificationScopeResolver,
-        #[Resolver]
-        private NotificationReceiptResolver $notificationReceiptResolver,
+
     ) {}
 
     /**
@@ -43,7 +51,7 @@ final readonly class NotificationFeed
      */
     public function page(ActorReference $actor, string|null $cursor): NotificationPage
     {
-        return $this->notificationScopeResolver->for($this->scopes->keyFor($actor), $actor)->optional()->resolve()
+        return $this->scope->for($this->scopes->keyFor($actor), $actor)->optional()->resolve()
             ->map(fn (NotificationScope $scope) => $this->pageOf($scope, $cursor))
             ->getOrCall(fn () => NotificationPage::from([
                 'through' => null,
@@ -60,7 +68,7 @@ final readonly class NotificationFeed
         $scopeResource = $scope->asResource();
 
         $before = $this->before($cursor, $scope);
-        $examined = array_values($this->notificationReceiptResolver->visibleInScope($scope->id, $before, NotificationPage::SIZE + 1)->many()->resolve()->all());
+        $examined = array_values($this->receipt->visibleInScope($scope->id, $before, NotificationPage::SIZE + 1)->many()->resolve()->all());
         $receipts = array_slice($examined, 0, NotificationPage::SIZE);
         $last = end($receipts);
         $hasOlder = count($examined) > NotificationPage::SIZE && $last !== false;

@@ -21,8 +21,14 @@ use Domain\Documents\Resolvers\ReportResolver;
  */
 final readonly class ReportSummaryReader implements SummaryProvider
 {
-    public function __construct(#[Resolver]
-        private ReportResolver $reportResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ReportResolver $report,
+
+    ) {}
 
     public function icon(): Icon
     {
@@ -37,21 +43,21 @@ final readonly class ReportSummaryReader implements SummaryProvider
     public function requireReadable(string $id): RecordSummary
     {
         $unavailable = RecordUnavailable::forModel(Report::class, $id);
-        $report = $this->reportResolver->sharedPublishedWithId($id)->refusing($unavailable)->one()->resolve();
+        $report = $this->report->sharedPublishedWithId($id)->refusing($unavailable)->one()->resolve();
 
         return self::summary($report);
     }
 
     public function ownerOf(string $id): ProjectOwner
     {
-        $report = $this->reportResolver->ofId($id)->refusing(RecordUnavailable::forModel(Report::class, $id))->one()->resolve();
+        $report = $this->report->ofId($id)->refusing(RecordUnavailable::forModel(Report::class, $id))->one()->resolve();
 
         return $report->projectOwner();
     }
 
     public function visibleSummaries(array $ids): array
     {
-        $reports = $this->reportResolver->sharedPublishedAmong($ids)->many()->resolve();
+        $reports = $this->report->sharedPublishedAmong($ids)->many()->resolve();
 
         return array_values($reports->map(self::summary(...))->all());
     }

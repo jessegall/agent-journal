@@ -57,22 +57,33 @@ use Spatie\LaravelData\Optional;
 final readonly class ChatWindowReader
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AgentRunningToolResolver $tool,
+
+        #[Resolver]
+        private MessageResolver $message,
+
+        #[Resolver]
+        private InboxMemberResolver $member,
+
+        #[Resolver]
+        private ChatMessageResolver $chat,
+
+        #[Resolver]
+        private MessageReadEntryResolver $entry,
+
+        // ----------[ Dependencies ]----------
+
         private CurrentActor $actors,
         private ActorBatchLabelProvider $labels,
         private DockPageReader $dock,
         private InboxEligibility $eligibility,
         private MessageParticipantSource $participants,
         private QuestionSummaryReader $questions,
-        #[Resolver]
-        private AgentRunningToolResolver $agentRunningToolResolver,
-        #[Resolver]
-        private MessageResolver $messageResolver,
-        #[Resolver]
-        private InboxMemberResolver $inboxMemberResolver,
-        #[Resolver]
-        private ChatMessageResolver $chatMessageResolver,
-        #[Resolver]
-        private MessageReadEntryResolver $messageReadEntryResolver,
+
     ) {}
 
     public function pageFor(ChatAgent|null $agent, Inbox $inbox): ConversationData
@@ -95,7 +106,7 @@ final readonly class ChatWindowReader
             'participants' => $participants,
             'canEditParticipants' => $capabilities->canAdd || $capabilities->canRemove,
             'capabilities' => $capabilities,
-            'unreadCount' => $this->messageResolver->countUnreadIn($inboxResource->id, $reader)->resolve(),
+            'unreadCount' => $this->message->countUnreadIn($inboxResource->id, $reader)->resolve(),
             'runningCommand' => $this->runningCommand($agent),
         ]);
     }
@@ -105,7 +116,7 @@ final readonly class ChatWindowReader
      */
     private function runningCommandOf(ChatAgent $agent): RunningCommandData|Optional
     {
-        return $this->agentRunningToolResolver->shownFor($agent->agentId)->optional()->resolve()
+        return $this->tool->shownFor($agent->agentId)->optional()->resolve()
             ->map(function (AgentRunningTool $tool) {
                 $toolResource = $tool->asResource();
 
@@ -131,10 +142,10 @@ final readonly class ChatWindowReader
 
     public function entriesAfter(string $inboxId, string $afterId): ChatItemsPageData
     {
-        $cursor = $this->chatMessageResolver->inInboxWithId($inboxId, $afterId)->one()->resolve();
+        $cursor = $this->chat->inInboxWithId($inboxId, $afterId)->one()->resolve();
 
         $pageSize = ChatMessage::PAGE_SIZE + 1;
-        $records = $this->chatMessageResolver->pageAfterWithSource($cursor, $pageSize)->many()->resolve();
+        $records = $this->chat->pageAfterWithSource($cursor, $pageSize)->many()->resolve();
 
         return ChatItemsPageData::from([
             'entries' => $this->entriesOf($records->take(ChatMessage::PAGE_SIZE), $this->viewerModel()),
@@ -145,10 +156,10 @@ final readonly class ChatWindowReader
 
     public function entriesAround(string $inboxId, string $anchorId): ChatItemsPageData
     {
-        $anchor = $this->chatMessageResolver->inInboxWithIdAndSource($inboxId, $anchorId)->one()->resolve();
+        $anchor = $this->chat->inInboxWithIdAndSource($inboxId, $anchorId)->one()->resolve();
         $half = intdiv(ChatMessage::PAGE_SIZE, 2);
-        $before = $this->chatMessageResolver->pageBeforeWithSource($inboxId, $anchor, $half + 1)->many()->resolve();
-        $after = $this->chatMessageResolver->pageAfterWithSource($anchor, $half + 1)->many()->resolve();
+        $before = $this->chat->pageBeforeWithSource($inboxId, $anchor, $half + 1)->many()->resolve();
+        $after = $this->chat->pageAfterWithSource($anchor, $half + 1)->many()->resolve();
         $window = $before->take($half)->reverse()->values()->push($anchor)->merge($after->take($half));
 
         return ChatItemsPageData::from([
@@ -164,7 +175,7 @@ final readonly class ChatWindowReader
      */
     public function reviewEntries(string $inboxId, array $entryIds, array $messageIds): ChatItemsPageData
     {
-        $records = $this->chatMessageResolver->entriesOrMessagesIn($inboxId, $entryIds, $messageIds)->many()->resolve();
+        $records = $this->chat->entriesOrMessagesIn($inboxId, $entryIds, $messageIds)->many()->resolve();
 
         return ChatItemsPageData::from([
             'entries' => $this->entriesOf($records, $this->viewerModel()),
@@ -183,7 +194,7 @@ final readonly class ChatWindowReader
         $cursor = $this->cursor($beforeId, $inboxId);
 
         $pageSize = ChatMessage::PAGE_SIZE + 1;
-        $records = $this->chatMessageResolver->pageBeforeWithSource($inboxId, $cursor, $pageSize)->many()->resolve();
+        $records = $this->chat->pageBeforeWithSource($inboxId, $cursor, $pageSize)->many()->resolve();
 
         $shown = $records->take(ChatMessage::PAGE_SIZE)->reverse()->values();
 
@@ -202,7 +213,7 @@ final readonly class ChatWindowReader
     public function summariesOf(Collection $chats): array
     {
         $inboxIds = array_values($chats->map(fn (Inbox $inbox) => $inbox->id)->all());
-        $unread = $this->messageResolver->unreadCountsIn($inboxIds, $this->viewerModel())->resolve();
+        $unread = $this->message->unreadCountsIn($inboxIds, $this->viewerModel())->resolve();
 
         $summaries = $chats->map(fn (Inbox $inbox) => ChatSummaryData::from([
             'inboxId' => $inbox->id,
@@ -372,7 +383,7 @@ final readonly class ChatWindowReader
         $sourceIds = $records->where('source_type', Message::linkType())->pluck('source_id')->all();
         $messageIds = array_values(array_map(strval(...), $sourceIds));
 
-        return $this->messageReadEntryResolver->messageIdsReadBy($reader, $messageIds)->resolve();
+        return $this->entry->messageIdsReadBy($reader, $messageIds)->resolve();
     }
 
     /**
@@ -386,8 +397,8 @@ final readonly class ChatWindowReader
         $sourceIds = $records->where('source_type', Message::linkType())->pluck('source_id')->all();
         $messageIds = array_values(array_map(strval(...), $sourceIds));
 
-        $read = $this->messageReadEntryResolver->messageIdsReadByOthers($reader, $messageIds)->resolve();
-        $replied = $this->messageResolver->idsRepliedToByOthers($reader, $messageIds)->resolve();
+        $read = $this->entry->messageIdsReadByOthers($reader, $messageIds)->resolve();
+        $replied = $this->message->idsRepliedToByOthers($reader, $messageIds)->resolve();
 
         return array_values(array_unique([...$read, ...$replied]));
     }
@@ -429,7 +440,7 @@ final readonly class ChatWindowReader
             return null;
         }
 
-        return $this->chatMessageResolver->inInboxWithId($inboxId, $beforeId)->one()->resolve();
+        return $this->chat->inInboxWithId($inboxId, $beforeId)->one()->resolve();
     }
 
     /**
@@ -446,8 +457,8 @@ final readonly class ChatWindowReader
     private function membersOf(Inbox $inbox): array
     {
         return [
-            ...$this->inboxMemberResolver->attachedTo([$inbox->id], User::class)->resolve(),
-            ...$this->inboxMemberResolver->attachedTo([$inbox->id], Agent::class)->resolve(),
+            ...$this->member->attachedTo([$inbox->id], User::class)->resolve(),
+            ...$this->member->attachedTo([$inbox->id], Agent::class)->resolve(),
         ];
     }
 

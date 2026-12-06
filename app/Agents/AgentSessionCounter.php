@@ -17,9 +17,16 @@ use Carbon\CarbonImmutable;
 final readonly class AgentSessionCounter implements ActiveActorCounter
 {
     public function __construct(
-        private PresenceWindow $window,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
+        private AgentSessionResolver $session,
+
+        // ----------[ Dependencies ]----------
+
+        private PresenceWindow $window,
+
     ) {}
 
     public static function type(): string
@@ -29,6 +36,6 @@ final readonly class AgentSessionCounter implements ActiveActorCounter
 
     public function count(CarbonImmutable $observedAt): int
     {
-        return $this->agentSessionResolver->presentCount($observedAt, $this->window)->resolve();
+        return $this->session->presentCount($observedAt, $this->window)->resolve();
     }
 }

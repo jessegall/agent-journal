@@ -30,13 +30,20 @@ final readonly class FolderReportScript
     private const string STUB = 'resources/host-scripts/journal-stub.sh';
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProjectExportAttemptResolver $attempt,
+
+        // ----------[ Dependencies ]----------
+
         private Factory $views,
         private MachineMark $mark,
         private UrlGenerator $urls,
         private FileService $files,
         private OneTimeCode $codes,
-        #[Resolver]
-        private ProjectExportAttemptResolver $projectExportAttemptResolver,
+
     ) {}
 
     /**
@@ -44,7 +51,7 @@ final readonly class FolderReportScript
      */
     public function text(#[SensitiveParameter] string $code): string
     {
-        if (! $this->projectExportAttemptResolver->isWaitingFor($this->codes->digestOf($code))->resolve()) {
+        if (! $this->attempt->isWaitingFor($this->codes->digestOf($code))->resolve()) {
             throw ConnectionAddressMissing::oneTimeCode();
         }
 

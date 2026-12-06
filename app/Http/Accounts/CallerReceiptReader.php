@@ -15,9 +15,16 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class CallerReceiptReader
 {
     public function __construct(
-        private ReceiptCallerFinder $callers,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ShellReceiptResolver $shellReceiptResolver,
+        private ShellReceiptResolver $receipt,
+
+        // ----------[ Dependencies ]----------
+
+        private ReceiptCallerFinder $callers,
+
     ) {}
 
     /**
@@ -26,7 +33,7 @@ final readonly class CallerReceiptReader
     public function resultFor(string $command, string $requestKey, string $target): array
     {
         $caller = $this->callers->forCommand($command, $this->callers->current()->actor);
-        $receipt = $this->shellReceiptResolver->forCallerRequest($caller, $command, $requestKey)->resolve();
+        $receipt = $this->receipt->forCallerRequest($caller, $command, $requestKey)->resolve();
 
         if ($receipt === null || ! $receipt->isForTarget($target)) {
             return [];

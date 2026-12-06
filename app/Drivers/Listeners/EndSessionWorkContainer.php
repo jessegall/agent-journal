@@ -17,13 +17,20 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class EndSessionWorkContainer implements Listener
 {
     public function __construct(
-        private AgentContainerService $containers,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
+        private AgentSessionResolver $session,
+
+        // ----------[ Dependencies ]----------
+
+        private AgentContainerService $containers,
+
     ) {}
 
     public function handle(SessionClosed $event): void
     {
-        $this->containers->endWork($this->agentSessionResolver->one($event->sessionId)->resolve());
+        $this->containers->endWork($this->session->one($event->sessionId)->resolve());
     }
 }

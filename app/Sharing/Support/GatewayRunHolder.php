@@ -19,10 +19,15 @@ use App\Support\Resolver\Attributes\Locked;
 final readonly class GatewayRunHolder
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private ShareGatewayEndpointResolver $shareGatewayEndpointResolver,
+        private ShareGatewayEndpointResolver $endpoint,
+
         #[Locked]
-        private ShareGatewayOperationResolver $shareGatewayOperationResolver,
+        private ShareGatewayOperationResolver $operation,
+
     ) {}
 
     /**
@@ -47,7 +52,7 @@ final readonly class GatewayRunHolder
      */
     private function stopAllButRun(string $runId): void
     {
-        foreach (array_values($this->shareGatewayEndpointResolver->runningForOtherRuns($runId)->many()->resolve()->all()) as $endpoint) {
+        foreach (array_values($this->endpoint->runningForOtherRuns($runId)->many()->resolve()->all()) as $endpoint) {
             $endpoint->moveTo(GatewayEndpointStatus::Closed);
         }
     }
@@ -58,7 +63,7 @@ final readonly class GatewayRunHolder
      */
     private function releaseAllButRun(string $runId): void
     {
-        foreach ($this->shareGatewayOperationResolver->unfinishedClaimedByOtherThan($runId)->many()->resolve() as $operation) {
+        foreach ($this->operation->unfinishedClaimedByOtherThan($runId)->many()->resolve() as $operation) {
             $operation->releaseLease();
         }
     }

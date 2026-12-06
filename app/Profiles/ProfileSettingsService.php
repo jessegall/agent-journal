@@ -27,22 +27,31 @@ use Illuminate\Contracts\Routing\UrlGenerator;
 final readonly class ProfileSettingsService
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProfileDraftResolver $draft,
+
+        #[Resolver]
+        private ProfileSkillResolver $skill,
+
+        #[Resolver]
+        private ProfileRevisionResolver $revision,
+
+        // ----------[ Dependencies ]----------
+
         private DriverService $drivers,
         private PolicyCatalogue $policies,
         private UrlGenerator $urls,
-        #[Resolver]
-        private ProfileDraftResolver $profileDraftResolver,
-        #[Resolver]
-        private ProfileSkillResolver $profileSkillResolver,
-        #[Resolver]
-        private ProfileRevisionResolver $profileRevisionResolver,
+
     ) {}
 
     public function editorFor(Profile $profile): ProfileSettingsEditorData
     {
         $resource = $profile->asResource();
         $key = $resource->key;
-        $draft = $this->profileDraftResolver->forProfileOrNew($key)->resolve();
+        $draft = $this->draft->forProfileOrNew($key)->resolve();
         $draftResource = $draft->asResource();
         $active = $this->activeSnapshot($profile);
 
@@ -59,7 +68,7 @@ final readonly class ProfileSettingsService
 
         $this->assertDriverAndGrantsOffered($settings, $active);
 
-        $accesses = $this->profileSkillResolver->accessesFor($profile->id)->resolve();
+        $accesses = $this->skill->accessesFor($profile->id)->resolve();
 
         foreach ($settings->skills as $change) {
             if (($accesses[$change->skill] ?? SkillAccess::Access) !== $change->expected) {
@@ -71,7 +80,7 @@ final readonly class ProfileSettingsService
     private function activeSnapshot(Profile $profile): ProfileSnapshot
     {
         $key = $profile->key;
-        $revision = $this->profileRevisionResolver->withScope(new CurrentProfileRevisionScope($profile))->one()->resolve();
+        $revision = $this->revision->withScope(new CurrentProfileRevisionScope($profile))->one()->resolve();
 
         return $revision->snapshot($key);
     }

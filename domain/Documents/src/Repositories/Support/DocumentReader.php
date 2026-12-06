@@ -33,16 +33,23 @@ final readonly class DocumentReader implements DocumentReaderContract
     private const int REVISIONS = 8;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private DocumentResolver $document,
+
+        // ----------[ Dependencies ]----------
+
         private ContinuationCodecContract $continuations,
         private PublicationChunker $chunks,
         private PublicationPageReader $pages,
-        #[Resolver]
-        private DocumentResolver $documentResolver,
+
     ) {}
 
     public function document(int|string $id, ToolArgumentSet $arguments): ToolResult
     {
-        $document = $this->documentResolver->published($id)->resolve();
+        $document = $this->document->published($id)->resolve();
         $current = $document->currentRevisionOrFail();
         $cursor = $arguments->continuation();
 

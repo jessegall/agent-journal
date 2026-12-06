@@ -31,11 +31,18 @@ use Psr\Log\LoggerInterface;
 final readonly class BroadcastPageChange implements Listener
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private InboxMemberResolver $member,
+
+        // ----------[ Dependencies ]----------
+
         private AdmittedAudience $recipients,
         private Dispatcher $events,
         private LoggerInterface $log,
-        #[Resolver]
-        private InboxMemberResolver $inboxMemberResolver,
+
     ) {}
 
     public function handle(ClientUpdate $fact): void
@@ -87,7 +94,7 @@ final readonly class BroadcastPageChange implements Listener
      */
     private function inboxUserIds(InboxScopedFact $fact): array
     {
-        $users = $this->inboxMemberResolver->attachedTo([$fact->scopedInboxId()], User::class)->resolve();
+        $users = $this->member->attachedTo([$fact->scopedInboxId()], User::class)->resolve();
 
         return array_map(fn (ActorReference $user) => $user->id, $users);
     }

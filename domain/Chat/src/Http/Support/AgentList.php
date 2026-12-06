@@ -49,6 +49,23 @@ final readonly class AgentList
     public const int PAGE_SIZE = 20;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ScriptEditorBindingResolver $binding,
+
+        #[Resolver]
+        private AgentRestartResolver $restart,
+
+        #[Resolver]
+        private MessageResolver $message,
+
+        #[Resolver]
+        private ChatMessageResolver $chat,
+
+        // ----------[ Dependencies ]----------
+
         private ChatAgentReader $agents,
         private ChatCatalogue $chats,
         private CurrentActor $actors,
@@ -57,14 +74,7 @@ final readonly class AgentList
         private ProjectChoiceReader $projects,
         private JournalAdmission $admission,
         private ConnectionsOwnerAccess $projectAccess,
-        #[Resolver]
-        private ScriptEditorBindingResolver $scriptEditorBindingResolver,
-        #[Resolver]
-        private AgentRestartResolver $agentRestartResolver,
-        #[Resolver]
-        private MessageResolver $messageResolver,
-        #[Resolver]
-        private ChatMessageResolver $chatMessageResolver,
+
     ) {}
 
     /**
@@ -117,7 +127,7 @@ final readonly class AgentList
     public function suggestedName(): string
     {
         $count = $this->agents->visibleQuery()->notDeleted()
-            ->whereNotIn('agents.id', $this->scriptEditorBindingResolver->agentIds()->resolve())
+            ->whereNotIn('agents.id', $this->binding->agentIds()->resolve())
             ->count();
 
         return 'Agent '.($count + 1);
@@ -185,7 +195,7 @@ final readonly class AgentList
         $waiting = $this->waitingIn($inboxIds);
         $scratchFolder = $this->projects->scratchFolderDescription();
         $isOwner = $this->admission->isOwner($this->actors->actor());
-        $restarts = $this->agentRestartResolver->openForAgents(array_keys($byAgent))->resolve();
+        $restarts = $this->restart->openForAgents(array_keys($byAgent))->resolve();
         $canEditProjects = $this->projectAccess->isGranted();
 
         return array_map(function (ChatAgent $agent) use (
@@ -257,7 +267,7 @@ final readonly class AgentList
 
         return $this->agents->visibleQuery()
             ->notDeleted()
-            ->whereNotIn('agents.id', $this->scriptEditorBindingResolver->agentIds()->resolve())
+            ->whereNotIn('agents.id', $this->binding->agentIds()->resolve())
             ->leftJoinSub($members, 'members', 'members.actor_id', '=', 'agents.id')
             ->leftJoinSub($activity, 'activity', 'activity.inbox_id', '=', 'members.inbox_id')
             ->select(['agents.id', 'members.inbox_id', 'activity.last_active_at'])
@@ -310,7 +320,7 @@ final readonly class AgentList
      */
     private function unreadIn(array $inboxIds): array
     {
-        return $this->messageResolver->unreadCountsIn($inboxIds, $this->participants->reader($this->actors->actor()))->resolve();
+        return $this->message->unreadCountsIn($inboxIds, $this->participants->reader($this->actors->actor()))->resolve();
     }
 
     /**
@@ -323,7 +333,7 @@ final readonly class AgentList
     {
         $viewer = $this->actors->actor();
 
-        $questionIds = $this->chatMessageResolver->newestQuestionSourceIds($inboxIds, self::QUESTIONS_READ)->resolve();
+        $questionIds = $this->chat->newestQuestionSourceIds($inboxIds, self::QUESTIONS_READ)->resolve();
 
         $open = new Collection($this->questions->shownByIds($questionIds))->filter(
             fn (ShownQuestion $question) => $question->answer === null

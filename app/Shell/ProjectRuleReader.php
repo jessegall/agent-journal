@@ -21,11 +21,19 @@ use Illuminate\Database\QueryException;
 final readonly class ProjectRuleReader
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ClassificationRuleResolver $rule,
+
+        #[Resolver]
+        private ModuleRuleBundleResolver $bundle,
+
+        // ----------[ Dependencies ]----------
+
         private AgentTextRenderer $texts,
-        #[Resolver]
-        private ClassificationRuleResolver $classificationRuleResolver,
-        #[Resolver]
-        private ModuleRuleBundleResolver $moduleRuleBundleResolver,
+
     ) {}
 
     /**
@@ -36,7 +44,7 @@ final readonly class ProjectRuleReader
     public function activeRevisions(): array
     {
         try {
-            $rules = $this->classificationRuleResolver->activeWithRevision(1_000)->many()->resolve();
+            $rules = $this->rule->activeWithRevision(1_000)->many()->resolve();
             $revisions = $rules->map(fn (ClassificationRule $rule) => $rule->activeRevision);
 
             return array_values($revisions->all());
@@ -54,7 +62,7 @@ final readonly class ProjectRuleReader
     {
         try {
             return array_values(
-                $this->moduleRuleBundleResolver->atMost(500)->many()->resolve()->all(),
+                $this->bundle->atMost(500)->many()->resolve()->all(),
             );
         } catch (QueryException $failure) {
             throw ClassificationUnavailable::storeFailed($failure, $this->texts);

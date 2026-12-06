@@ -18,9 +18,16 @@ use Illuminate\Container\Attributes\Scoped;
 final class StartProjectIdResolver extends PageDataResolver
 {
     public function __construct(
-        private readonly CurrentProject $project,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private readonly ProjectFolderResolver $projectFolderResolver,
+        private readonly ProjectFolderResolver $folder,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly CurrentProject $project,
+
     ) {}
 
     protected function resolveValue(): string|null
@@ -32,7 +39,7 @@ final class StartProjectIdResolver extends PageDataResolver
         }
 
         $projectId = $selection->projectId();
-        $folder = $this->projectFolderResolver->readyForProject($projectId)->optional()->resolve()->getOrElse(null);
+        $folder = $this->folder->readyForProject($projectId)->optional()->resolve()->getOrElse(null);
 
         return $folder?->project_id;
     }

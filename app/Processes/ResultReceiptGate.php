@@ -18,29 +18,34 @@ use PhpOption\Option;
 final readonly class ResultReceiptGate implements ResultReceiptsContract
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ResultReceiptResolver $resultReceiptResolver,
+        private ResultReceiptResolver $receipt,
+
         #[Resolver]
-        private SegmentRunResolver $segmentRunResolver,
+        private SegmentRunResolver $run,
+
     ) {}
 
     public function find(string $receiptId): Option
     {
-        $receipt = $this->resultReceiptResolver->current($receiptId)->optional()->resolve();
+        $receipt = $this->receipt->current($receiptId)->optional()->resolve();
 
         return $receipt->map($this->publishedOf(...));
     }
 
     public function forSegment(string $runId): Option
     {
-        $receipt = $this->resultReceiptResolver->currentForSegment($runId)->optional()->resolve();
+        $receipt = $this->receipt->currentForSegment($runId)->optional()->resolve();
 
         return $receipt->map($this->publishedOf(...));
     }
 
     private function publishedOf(ResultReceipt $receipt): PublishedResult
     {
-        $operation = $this->segmentRunResolver->operationFor($receipt->segment_run_id)->resolve();
+        $operation = $this->run->operationFor($receipt->segment_run_id)->resolve();
 
         return $receipt->published($operation);
     }

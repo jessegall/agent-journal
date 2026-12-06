@@ -16,15 +16,21 @@ use App\Support\Resolver\Attributes\Locked;
  */
 final readonly class HandOverWaitingMessage implements Pipe
 {
-    public function __construct(#[Locked]
-        private PendingAgentMessageResolver $pendingAgentMessageResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private PendingAgentMessageResolver $message,
+
+    ) {}
 
     public function handle(WalkedCall $walked): WalkedCall
     {
         $lines = [];
         $receipts = [];
 
-        foreach ($this->pendingAgentMessageResolver->waitingFor($walked->agent())->resolve() as $message) {
+        foreach ($this->message->waitingFor($walked->agent())->resolve() as $message) {
             foreach ($message->lines as $line) {
                 $lines[] = $line;
                 $receipts[] = new ContextReceipt($line, $message->receipt_key);

@@ -14,8 +14,14 @@ use Domain\Rules\Resolvers\RuleResolver;
  */
 final readonly class ActiveRuleReader
 {
-    public function __construct(#[Resolver]
-        private RuleResolver $ruleResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private RuleResolver $rule,
+
+    ) {}
 
     /**
      * @return list<AgentText>
@@ -35,6 +41,6 @@ final readonly class ActiveRuleReader
      */
     public function all(): array
     {
-        return $this->ruleResolver->activeOldestFirst()->resolve();
+        return $this->rule->activeOldestFirst()->resolve();
     }
 }

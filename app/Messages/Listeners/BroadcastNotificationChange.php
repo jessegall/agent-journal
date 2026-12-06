@@ -19,14 +19,21 @@ use Illuminate\Contracts\Events\Dispatcher;
 final readonly class BroadcastNotificationChange implements Listener
 {
     public function __construct(
-        private Dispatcher $events,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private NotificationScopeResolver $notificationScopeResolver,
+        private NotificationScopeResolver $scope,
+
+        // ----------[ Dependencies ]----------
+
+        private Dispatcher $events,
+
     ) {}
 
     public function handle(NotificationsChanged $fact): void
     {
-        $this->notificationScopeResolver->userFor($fact->scopeId)->resolve()->forAll(
+        $this->scope->userFor($fact->scopeId)->resolve()->forAll(
             fn (string $userId) => $this->events->dispatch(new NotificationsInvalidated([$userId])),
         );
     }

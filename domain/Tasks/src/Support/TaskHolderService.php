@@ -28,13 +28,21 @@ use PhpOption\Some;
 final readonly class TaskHolderService
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AssignmentRecordResolver $record,
+
+        #[Resolver]
+        private InboxMemberResolver $member,
+
+        // ----------[ Dependencies ]----------
+
         private AssignmentStorage $store,
         private AgentLockService $agents,
         private AssignmentRelease $release,
-        #[Resolver]
-        private AssignmentRecordResolver $assignmentRecordResolver,
-        #[Resolver]
-        private InboxMemberResolver $inboxMemberResolver,
+
     ) {}
 
     /**
@@ -67,7 +75,7 @@ final readonly class TaskHolderService
     public function holdersOf(array $tasks): array
     {
         $taskIds = array_map(fn (Task $task) => $task->id, $tasks);
-        $assignments = array_values($this->assignmentRecordResolver->forRecords(Task::linkType(), $taskIds)->many()->resolve()->all());
+        $assignments = array_values($this->record->forRecords(Task::linkType(), $taskIds)->many()->resolve()->all());
         $holders = [];
 
         foreach ($assignments as $assignment) {
@@ -102,7 +110,7 @@ final readonly class TaskHolderService
             return false;
         }
 
-        return $this->inboxMemberResolver->activeFor($held->holder()->id, $actor)->optional()->resolve()->isDefined();
+        return $this->member->activeFor($held->holder()->id, $actor)->optional()->resolve()->isDefined();
     }
 
     /**

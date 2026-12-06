@@ -23,8 +23,14 @@ final class ReviewRuleRequest extends FormRequest
     use ReadsChosenProject;
     use ReadsRouteNumber;
 
-    public function __construct(#[Resolver]
-        private readonly RuleResolver $ruleResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private readonly RuleResolver $rule,
+
+    ) {}
 
     /**
      * @return array<string, list<string>>
@@ -36,6 +42,6 @@ final class ReviewRuleRequest extends FormRequest
 
     public function ruleId(): string
     {
-        return $this->ruleResolver->numbered($this->routeNumber('rule'))->resolveOrThrow(new NotFoundHttpException())->id;
+        return $this->rule->numbered($this->routeNumber('rule'))->resolveOrThrow(new NotFoundHttpException())->id;
     }
 }

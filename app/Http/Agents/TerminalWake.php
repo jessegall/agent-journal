@@ -24,16 +24,23 @@ use Illuminate\Support\Sleep;
 final readonly class TerminalWake
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AgentSessionResolver $session,
+
+        #[Resolver]
+        private AgentStackRecordResolver $record,
+
+        // ----------[ Dependencies ]----------
+
         private StackAccess $access,
         private StackRestorer $restorer,
         private AgentStateMachine $machine,
         private StackOperationDeadline $deadline,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
-        #[Resolver]
-        private AgentStackRecordResolver $agentStackRecordResolver,
-        // The signed call must still be fresh when waiting work is taken.
         private int $waitSeconds = 240,
+
     ) {}
 
     /**
@@ -53,7 +60,7 @@ final readonly class TerminalWake
     private function wait(): string|null
     {
         $target = $this->access->target();
-        $session = $this->agentSessionResolver->one($target->sessionId)->resolve();
+        $session = $this->session->one($target->sessionId)->resolve();
 
         if ($session->terminal_name === null) {
             return null;
@@ -62,7 +69,7 @@ final readonly class TerminalWake
         $until = hrtime(true) + $this->waitSeconds * 1_000_000_000;
 
         do {
-            $record = $this->agentStackRecordResolver->activeFor($target)->resolve();
+            $record = $this->record->activeFor($target)->resolve();
 
             if ($record->isEmpty()) {
                 return null;

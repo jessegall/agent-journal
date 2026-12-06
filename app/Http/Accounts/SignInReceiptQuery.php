@@ -18,9 +18,16 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class SignInReceiptQuery
 {
     public function __construct(
-        private CallerReceiptReader $receipts,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private SignInAttemptResolver $signInAttemptResolver,
+        private SignInAttemptResolver $attempt,
+
+        // ----------[ Dependencies ]----------
+
+        private CallerReceiptReader $receipts,
+
     ) {}
 
     public function of(SignInReceiptInput $input): SignInReceiptData
@@ -44,7 +51,7 @@ final readonly class SignInReceiptQuery
 
     private function started(string $attemptId): SignInReceiptData
     {
-        $found = $this->signInAttemptResolver->option($attemptId)->resolve();
+        $found = $this->attempt->option($attemptId)->resolve();
 
         if ($found->isEmpty()) {
             return SignInReceiptData::without(SignInReceiptStatus::Unknown);

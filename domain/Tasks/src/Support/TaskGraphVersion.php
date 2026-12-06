@@ -17,10 +17,15 @@ use Domain\Tasks\Resolvers\TaskWaitResolver;
 final readonly class TaskGraphVersion
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private TaskResolver $taskResolver,
+        private TaskResolver $task,
+
         #[Resolver]
-        private TaskWaitResolver $taskWaitResolver,
+        private TaskWaitResolver $wait,
+
     ) {}
 
     /**
@@ -54,7 +59,7 @@ final readonly class TaskGraphVersion
      */
     public function current(array $ids): string
     {
-        return $this->of($this->taskResolver->forIds($ids)->resolve(), $this->taskWaitResolver->within($ids)->resolve());
+        return $this->of($this->task->forIds($ids)->resolve(), $this->wait->within($ids)->resolve());
     }
 
     /**

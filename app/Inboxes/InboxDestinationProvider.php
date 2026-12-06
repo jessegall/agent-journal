@@ -17,12 +17,18 @@ use App\Support\Resolver\Attributes\Locked;
  */
 final readonly class InboxDestinationProvider implements DestinationProvider
 {
-    public function __construct(#[Locked]
-        private InboxResolver $inboxResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private InboxResolver $inbox,
+
+    ) {}
 
     public function destinationsFor(AssigneeIdentity $requested): AssignmentDestinationContract
     {
-        $inbox = $this->inboxResolver->namedForAssignee($requested)->one()->resolve();
+        $inbox = $this->inbox->namedForAssignee($requested)->one()->resolve();
 
         return AssignmentDestination::resolved($inbox, $inbox);
     }

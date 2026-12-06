@@ -24,19 +24,25 @@ final readonly class AgentsHomeSource implements HomeSource
     private const int FAILED_SHOWN_LIMIT = 3;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
+        private AgentSessionResolver $session,
+
         #[Resolver]
-        private AgentResolver $agentResolver,
+        private AgentResolver $agent,
+
         #[Resolver]
-        private SessionTurnResolver $sessionTurnResolver,
+        private SessionTurnResolver $turn,
+
     ) {}
 
     public function needs(): array
     {
-        $failed = $this->agentSessionResolver->failedRecentFirst(self::FAILED_SHOWN_LIMIT)->many()->resolve();
+        $failed = $this->session->failedRecentFirst(self::FAILED_SHOWN_LIMIT)->many()->resolve();
         $agentIds = array_values($failed->map(static fn (AgentSession $session) => $session->agent_id)->all());
-        $names = $this->agentResolver->namesById($agentIds)->resolve();
+        $names = $this->agent->namesById($agentIds)->resolve();
         $needs = [];
 
         foreach ($failed as $session) {
@@ -49,7 +55,7 @@ final readonly class AgentsHomeSource implements HomeSource
     public function figures(): array
     {
         $weekStart = CarbonImmutable::now()->startOfWeek();
-        $turns = $this->sessionTurnResolver->countCreatedSince($weekStart)->resolve();
+        $turns = $this->turn->countCreatedSince($weekStart)->resolve();
 
         return [new HomeFigureData((string) $turns, 'agent turns')];
     }

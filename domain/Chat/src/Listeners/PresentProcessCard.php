@@ -25,10 +25,15 @@ final readonly class PresentProcessCard implements Listener
     public const int QUICK_RUN_SECONDS_LIMIT = 10;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private ProcessCardResolver $processCardResolver,
+        private ProcessCardResolver $card,
+
         #[Resolver]
-        private ProcessRunResolver $processRunResolver,
+        private ProcessRunResolver $run,
+
     ) {}
 
     public function handle(ProcessRunAdmitted $event): void
@@ -48,7 +53,7 @@ final readonly class PresentProcessCard implements Listener
 
     public function handleHeartbeat(ProcessRunHeartbeatRecorded $event): void
     {
-        $foundCard = $this->processCardResolver->option($event->runId)->resolve();
+        $foundCard = $this->card->option($event->runId)->resolve();
 
         if ($foundCard->isEmpty()) {
             return;
@@ -60,7 +65,7 @@ final readonly class PresentProcessCard implements Listener
             return;
         }
 
-        $run = $this->processRunResolver->forAnyoneWithId($event->runId)->one()->resolve();
+        $run = $this->run->forAnyoneWithId($event->runId)->one()->resolve();
         $visibleAt = $run->started_at?->addSeconds(self::QUICK_RUN_SECONDS_LIMIT);
 
         if ($visibleAt !== null && $visibleAt->isPast()) {
@@ -81,7 +86,7 @@ final readonly class PresentProcessCard implements Listener
 
     private function present(string $runId, RunPresentation $next): void
     {
-        $found = $this->processCardResolver->option($runId)->resolve();
+        $found = $this->card->option($runId)->resolve();
 
         if ($found->isDefined()) {
             $card = $found->get();
@@ -91,14 +96,14 @@ final readonly class PresentProcessCard implements Listener
 
     private function presentIfShown(string $runId, RunPresentation $next): void
     {
-        $card = $this->processCardResolver->option($runId)->resolve();
+        $card = $this->card->option($runId)->resolve();
         $shown = $card->filter(static fn (ProcessCard $found) => $found->hasShown());
         $shown->forAll(fn (ProcessCard $found) => $this->presentRun($found, $next));
     }
 
     private function presentRun(ProcessCard $card, RunPresentation $next): void
     {
-        $run = $this->processRunResolver->forAnyoneWithId($card->id)->one()->resolve();
+        $run = $this->run->forAnyoneWithId($card->id)->one()->resolve();
         $card->present($run, $next);
     }
 }

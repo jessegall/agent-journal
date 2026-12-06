@@ -25,8 +25,14 @@ use Domain\Sequences\Resolvers\SequenceRunResolver;
  */
 final readonly class SequenceRunSummaryProvider implements SummaryProvider
 {
-    public function __construct(#[Resolver]
-        private SequenceRunResolver $sequenceRunResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private SequenceRunResolver $run,
+
+    ) {}
 
     public function icon(): Icon
     {
@@ -36,7 +42,7 @@ final readonly class SequenceRunSummaryProvider implements SummaryProvider
     public function requireReadable(string $id): RecordSummary
     {
         $unavailable = RecordUnavailable::forModel(SequenceRun::class, $id);
-        $run = $this->sequenceRunResolver->forAnyoneWithId($id)->refusing($unavailable)->one()->resolve();
+        $run = $this->run->forAnyoneWithId($id)->refusing($unavailable)->one()->resolve();
 
         return self::summary($run);
     }
@@ -51,7 +57,7 @@ final readonly class SequenceRunSummaryProvider implements SummaryProvider
 
     public function visibleSummaries(array $ids): array
     {
-        $runs = $this->sequenceRunResolver->forAnyoneAmong($ids)->many()->resolve();
+        $runs = $this->run->forAnyoneAmong($ids)->many()->resolve();
 
         return array_values($runs->map(self::summary(...))->all());
     }

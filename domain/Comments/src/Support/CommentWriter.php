@@ -28,9 +28,16 @@ use Illuminate\Database\Eloquent\Model;
 final readonly class CommentWriter
 {
     public function __construct(
-        private RecordRepository $records,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private CommentResolver $commentResolver,
+        private CommentResolver $comment,
+
+        // ----------[ Dependencies ]----------
+
+        private RecordRepository $records,
+
     ) {}
 
     public function post(
@@ -44,7 +51,7 @@ final readonly class CommentWriter
 
         $body = MarkdownText::comment($text);
         $digest = self::digestOf($targetIdentity, $subject, $body);
-        $found = $this->commentResolver->submittedAs($actor, $submissionKey)->optional()->resolve();
+        $found = $this->comment->submittedAs($actor, $submissionKey)->optional()->resolve();
 
         if ($found->isDefined()) {
             $earlier = $found->get();

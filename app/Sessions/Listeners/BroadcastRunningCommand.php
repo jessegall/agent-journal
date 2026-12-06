@@ -21,17 +21,24 @@ use Illuminate\Contracts\Events\Dispatcher;
 final readonly class BroadcastRunningCommand implements Listener
 {
     public function __construct(
-        private Dispatcher $events,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private InboxMemberResolver $inboxMemberResolver,
+        private InboxMemberResolver $member,
+
+        // ----------[ Dependencies ]----------
+
+        private Dispatcher $events,
+
     ) {}
 
     public function handle(RunningToolChanged $change): void
     {
         $agent = ActorReference::forAgent($change->agentId);
-        $inboxIds = $this->inboxMemberResolver->activeInboxIdsFor($agent)->resolve();
+        $inboxIds = $this->member->activeInboxIdsFor($agent)->resolve();
 
-        $resolveAttachedTo = $this->inboxMemberResolver->attachedTo($inboxIds, User::class)->resolve();
+        $resolveAttachedTo = $this->member->attachedTo($inboxIds, User::class)->resolve();
 
         $userIds = array_map(
             fn (ActorReference $user) => $user->id,

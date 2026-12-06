@@ -35,14 +35,21 @@ final readonly class ReportShareProvider implements ShareRecordProvider
     ];
 
     public function __construct(
-        private PublicCommentRepository $comments,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ReportResolver $reportResolver,
+        private ReportResolver $report,
+
+        // ----------[ Dependencies ]----------
+
+        private PublicCommentRepository $comments,
+
     ) {}
 
     public function canDisclose(RecordIdentity $record): bool
     {
-        return $record->type === Report::linkType() && $this->reportResolver->isSharedPublished($record->id)->resolve();
+        return $record->type === Report::linkType() && $this->report->isSharedPublished($record->id)->resolve();
     }
 
     /**
@@ -50,7 +57,7 @@ final readonly class ReportShareProvider implements ShareRecordProvider
      */
     public function ownerOf(RecordIdentity $record): ProjectOwner
     {
-        $report = $this->reportResolver->ofId($record->id)->refusing(RecordUnavailable::forActor($record))->one()->resolve();
+        $report = $this->report->ofId($record->id)->refusing(RecordUnavailable::forActor($record))->one()->resolve();
 
         return $report->projectOwner();
     }
@@ -62,9 +69,9 @@ final readonly class ReportShareProvider implements ShareRecordProvider
     public function content(ShareContentRequest $read, ShareBudget $budget): SharedContent
     {
         $unavailable = RecordUnavailable::forActor($read->record);
-        $report = $this->reportResolver->sharedPublishedWithId($read->record->id)->refusing($unavailable)->one()->resolve();
+        $report = $this->report->sharedPublishedWithId($read->record->id)->refusing($unavailable)->one()->resolve();
 
-        $bytes = $this->reportResolver->bodyBytesFor($report->id)->resolve();
+        $bytes = $this->report->bodyBytesFor($report->id)->resolve();
 
         if ($bytes > MarkdownText::BODY_BYTES) {
             throw ContentTooLarge::field("body of report {$report->number}", '1 MiB');
@@ -72,7 +79,7 @@ final readonly class ReportShareProvider implements ShareRecordProvider
 
         $budget->chargeText($bytes);
 
-        $body = $this->reportResolver->bodyFor($report->id)->resolve();
+        $body = $this->report->bodyFor($report->id)->resolve();
 
         return new SharedContent($report->shareCard, $body);
     }
@@ -84,7 +91,7 @@ final readonly class ReportShareProvider implements ShareRecordProvider
 
     private function cardsOf(array $ids): array
     {
-        $reports = $this->reportResolver->sharedPublishedAmongWithColumns($ids, self::CARD_COLUMNS)->many()->resolve();
+        $reports = $this->report->sharedPublishedAmongWithColumns($ids, self::CARD_COLUMNS)->many()->resolve();
 
         return array_values($reports->map(fn (Report $report) => $report->share_card)->all());
     }

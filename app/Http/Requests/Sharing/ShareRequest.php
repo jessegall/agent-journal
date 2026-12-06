@@ -24,8 +24,14 @@ final class ShareRequest extends FormRequest
     use ReadsOptionalInput;
     use ReadsShareId;
 
-    public function __construct(#[Resolver]
-        private readonly ShareResolver $shareResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private readonly ShareResolver $share,
+
+    ) {}
 
     /**
      * @return array<string, list<string>>
@@ -55,7 +61,7 @@ final class ShareRequest extends FormRequest
             throw new NotFoundHttpException();
         }
 
-        return $this->shareResolver->one($id)->resolve();
+        return $this->share->one($id)->resolve();
     }
 
     /**

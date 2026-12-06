@@ -87,6 +87,14 @@ final readonly class AgentContainerService
     ];
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private SessionTurnResolver $turn,
+
+        // ----------[ Dependencies ]----------
+
         private DockerApi $docker,
         private AgentImageService $images,
         private SessionTokenService $tokens,
@@ -105,8 +113,7 @@ final readonly class AgentContainerService
         private string $accounts,
         #[Config('journal.accounts.session_skills_root')]
         private string $sessionSkills,
-        #[Resolver]
-        private SessionTurnResolver $sessionTurnResolver,
+
     ) {}
 
     /**
@@ -181,7 +188,7 @@ final readonly class AgentContainerService
      */
     public function stop(AgentSession $session): void
     {
-        $live = $this->sessionTurnResolver->liveFor($session->id)->optional()->resolve();
+        $live = $this->turn->liveFor($session->id)->optional()->resolve();
         $starting = $live->filter(self::isStartingWithoutContainer(...));
 
         if ($starting->isDefined()) {

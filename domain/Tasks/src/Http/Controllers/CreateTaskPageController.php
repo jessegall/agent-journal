@@ -20,8 +20,14 @@ use Illuminate\Routing\Redirector;
  */
 final readonly class CreateTaskPageController
 {
-    public function __construct(#[Resolver]
-        private TaskResolver $taskResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private TaskResolver $task,
+
+    ) {}
 
     #[DispatchesCommand(CreateTaskCommand::class)]
     public function __invoke(
@@ -40,6 +46,6 @@ final readonly class CreateTaskPageController
             $projectId,
         ))->get();
 
-        return $redirect->to(route('tasks.task', ['task' => $this->taskResolver->numberFor($id)->resolve()], false), 303);
+        return $redirect->to(route('tasks.task', ['task' => $this->task->numberFor($id)->resolve()], false), 303);
     }
 }

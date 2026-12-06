@@ -19,21 +19,27 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ShellRequestView
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ShellRequestResolver $shellRequestResolver,
+        private ShellRequestResolver $request,
+
         #[Resolver]
-        private RuleProposalResolver $ruleProposalResolver,
+        private RuleProposalResolver $proposal,
+
         #[Resolver]
-        private ReaderRevisionResolver $readerRevisionResolver,
+        private ReaderRevisionResolver $revision,
+
     ) {}
 
     public function show(string $requestId): ShellRequestShown
     {
-        $request = $this->shellRequestResolver->one($requestId)->resolve();
+        $request = $this->request->one($requestId)->resolve();
 
         $next = $request->nextStep;
-        $proposals = $this->ruleProposalResolver->forShellRequestUpTo($request->id, 50)->many()->resolve();
-        $readers = $this->readerRevisionResolver->forShellRequest($request->id, 50)->many()->resolve();
+        $proposals = $this->proposal->forShellRequestUpTo($request->id, 50)->many()->resolve();
+        $readers = $this->revision->forShellRequest($request->id, 50)->many()->resolve();
 
         return ShellRequestShown::from([
             'requestId' => $request->id,

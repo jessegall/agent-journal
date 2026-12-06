@@ -22,9 +22,16 @@ use Illuminate\Support\Collection;
 final readonly class TaskVisibility implements TaskVisibilityContract
 {
     public function __construct(
-        private CurrentActor $actors,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private TaskResolver $taskResolver,
+        private TaskResolver $task,
+
+        // ----------[ Dependencies ]----------
+
+        private CurrentActor $actors,
+
     ) {}
 
     public function requireVisible(string $taskId): void
@@ -41,7 +48,7 @@ final readonly class TaskVisibility implements TaskVisibilityContract
         $unique = array_unique($ids);
         $requestedTaskIds = array_values($unique);
 
-        $visibleTaskIds = $this->taskResolver->existingIdsAmong($requestedTaskIds)->resolve();
+        $visibleTaskIds = $this->task->existingIdsAmong($requestedTaskIds)->resolve();
 
         $this->assertAllFound($requestedTaskIds, $visibleTaskIds);
     }
@@ -74,7 +81,7 @@ final readonly class TaskVisibility implements TaskVisibilityContract
     {
         $this->actors->actor();
         $requestedTaskIds = array_values(array_unique($ids));
-        $found = $this->taskResolver->collection(...$requestedTaskIds)->resolve();
+        $found = $this->task->collection(...$requestedTaskIds)->resolve();
         $tasks = $found->keyBy('id');
         $foundIds = array_map(strval(...), $tasks->keys()->all());
         $this->assertAllFound($requestedTaskIds, array_values($foundIds));

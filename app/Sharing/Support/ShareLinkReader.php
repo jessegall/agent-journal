@@ -19,8 +19,18 @@ use PhpOption\Option;
  */
 final readonly class ShareLinkReader
 {
-    public function __construct(private SharePolicy $policy, #[Resolver]
-        private ShareResolver $shareResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ShareResolver $share,
+
+        // ----------[ Dependencies ]----------
+
+        private SharePolicy $policy,
+
+    ) {}
 
     /**
      * @return Option<string>
@@ -31,7 +41,7 @@ final readonly class ShareLinkReader
             return None::create();
         }
 
-        $share = $this->shareResolver->grantedBy($resolver->actorId(), $shareId)->optional()->resolve();
+        $share = $this->share->grantedBy($resolver->actorId(), $shareId)->optional()->resolve();
 
         return $share->flatMap(self::ownerUrlOf(...));
     }

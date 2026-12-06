@@ -14,13 +14,19 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class ShowProfileRunController
 {
-    public function __construct(#[Resolver]
-        private ProfileRunResolver $profileRunResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProfileRunResolver $run,
+
+    ) {}
 
     public function __invoke(ShowProfileRunPayload $call): ProfileRunData
     {
         $runId = strtolower($call->id);
-        $profileRun = $this->profileRunResolver->withIdAndResults($runId)->one()->resolve();
+        $profileRun = $this->run->withIdAndResults($runId)->one()->resolve();
 
         return ProfileRunData::from($profileRun);
     }

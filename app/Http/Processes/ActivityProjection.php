@@ -23,10 +23,17 @@ use Illuminate\Contracts\Filesystem\Factory;
 final readonly class ActivityProjection
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private OutputChunkResolver $chunk,
+
+        // ----------[ Dependencies ]----------
+
         private Factory $disks,
         private StoredOutput $output,
-        #[Resolver]
-        private OutputChunkResolver $outputChunkResolver,
+
     ) {}
 
     /**
@@ -41,7 +48,7 @@ final readonly class ActivityProjection
 
     public function ofSegment(SegmentRun $segment): SegmentActivity
     {
-        $newest = $this->outputChunkResolver->newestForSegment($segment->id)->optional()->resolve()->getOrElse(null);
+        $newest = $this->chunk->newestForSegment($segment->id)->optional()->resolve()->getOrElse(null);
         $started = $segment->started_at ?? $segment->created_at;
         $until = $segment->ended_at ?? CarbonImmutable::now();
 

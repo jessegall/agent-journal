@@ -19,12 +19,20 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class MessageWorkAccess
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private InboxMemberResolver $member,
+
+        #[Resolver]
+        private MessageReadEntryResolver $entry,
+
+        // ----------[ Dependencies ]----------
+
         private MessageParticipantSource $participants,
         private MessageReaderPolicy $policy,
-        #[Resolver]
-        private InboxMemberResolver $inboxMemberResolver,
-        #[Resolver]
-        private MessageReadEntryResolver $messageReadEntryResolver,
+
     ) {}
 
     public function allows(Message $message, ActorReference $actor, ReaderAction $action): bool
@@ -32,8 +40,8 @@ final readonly class MessageWorkAccess
         $reader = $this->participants->reader($actor);
 
         return $message->expectsReply()
-            && $this->inboxMemberResolver->isAttached($message->inbox_id, $actor)->resolve()
-            && $this->messageReadEntryResolver->forReader($message, $reader)->optional()->resolve()->isDefined()
+            && $this->member->isAttached($message->inbox_id, $actor)->resolve()
+            && $this->entry->forReader($message, $reader)->optional()->resolve()->isDefined()
             && $this->policy->actionFor($actor) === $action;
     }
 }

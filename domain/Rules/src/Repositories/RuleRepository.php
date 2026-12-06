@@ -29,9 +29,16 @@ use Spatie\LaravelData\Optional;
 final readonly class RuleRepository implements RuleResolverContract
 {
     public function __construct(
-        private CurrentActor $actors,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private RuleResolver $ruleResolver,
+        private RuleResolver $rule,
+
+        // ----------[ Dependencies ]----------
+
+        private CurrentActor $actors,
+
     ) {}
 
     /**
@@ -39,7 +46,7 @@ final readonly class RuleRepository implements RuleResolverContract
      */
     public function all(): array
     {
-        $rules = $this->ruleResolver->newestFirst()->many()->resolve();
+        $rules = $this->rule->newestFirst()->many()->resolve();
 
         return array_values($rules->all());
     }
@@ -48,7 +55,7 @@ final readonly class RuleRepository implements RuleResolverContract
     {
         $this->actors->actor();
         $statuses = self::statusesOf($filters);
-        $total = $this->ruleResolver->countListed($filters->search, $statuses)->resolve();
+        $total = $this->rule->countListed($filters->search, $statuses)->resolve();
         $size = min(max(1, $filters->perPage), NumberedPage::LARGEST_SIZE);
         $lastPage = max(1, (int) ceil($total / $size));
         $page = min(max(1, $filters->page), $lastPage);
@@ -70,7 +77,7 @@ final readonly class RuleRepository implements RuleResolverContract
      */
     private function viewsOnPage(string $search, array $statuses, int $page, int $size): array
     {
-        $rules = $this->ruleResolver->listedPage($search, $statuses, $page, $size)->many()->resolve();
+        $rules = $this->rule->listedPage($search, $statuses, $page, $size)->many()->resolve();
 
         return array_values($rules->map(self::viewOf(...))->all());
     }
@@ -92,7 +99,7 @@ final readonly class RuleRepository implements RuleResolverContract
     {
         $this->actors->actor();
 
-        $rule = $this->ruleResolver->option($ruleId)->resolve();
+        $rule = $this->rule->option($ruleId)->resolve();
 
         return $rule->map(self::viewOf(...));
     }
@@ -101,13 +108,13 @@ final readonly class RuleRepository implements RuleResolverContract
     {
         $this->actors->actor();
 
-        return $this->ruleResolver->isAnyAwaitingReview()->resolve();
+        return $this->rule->isAnyAwaitingReview()->resolve();
     }
 
     public function rule(string $ruleId): RuleDetail
     {
         $this->actors->actor();
-        $rule = $this->ruleResolver->one($ruleId)->resolve();
+        $rule = $this->rule->one($ruleId)->resolve();
         $replacedNumber = $this->replacedNumberOf($rule);
 
         return $rule->details($replacedNumber);
@@ -117,7 +124,7 @@ final readonly class RuleRepository implements RuleResolverContract
     {
         $this->actors->actor();
 
-        return $this->ruleResolver->countActive()->resolve();
+        return $this->rule->countActive()->resolve();
     }
 
     /**
@@ -145,7 +152,7 @@ final readonly class RuleRepository implements RuleResolverContract
             return None::create();
         }
 
-        return $this->ruleResolver->option($filters->selectedRuleId)->resolve();
+        return $this->rule->option($filters->selectedRuleId)->resolve();
     }
 
     private static function viewOf(Rule $rule): RuleView
@@ -170,7 +177,7 @@ final readonly class RuleRepository implements RuleResolverContract
             return null;
         }
 
-        $replaced = $this->ruleResolver->option($rule->replaces_rule_id)->resolve();
+        $replaced = $this->rule->option($rule->replaces_rule_id)->resolve();
 
         return $replaced->map(static fn (Rule $replacedRule) => $replacedRule->number)->getOrElse(null);
     }

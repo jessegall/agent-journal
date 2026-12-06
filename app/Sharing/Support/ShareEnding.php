@@ -22,8 +22,14 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class ShareEnding
 {
-    public function __construct(#[Resolver]
-        private ShareResolver $shareResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ShareResolver $share,
+
+    ) {}
 
     /**
      * Revokes a live share or dismisses a proposal; returns whether anything changed.
@@ -68,7 +74,7 @@ final readonly class ShareEnding
 
         $configurationId = $share->share_gateway_configuration_id;
 
-        if ($wasLive && $configurationId !== null && ! $this->shareResolver->hasAnyLiveOn($configurationId)->resolve()) {
+        if ($wasLive && $configurationId !== null && ! $this->share->hasAnyLiveOn($configurationId)->resolve()) {
             $configuration = ShareGatewayConfigurationResolver::one($share->share_gateway_configuration_id)->resolve();
             ShareGatewayOperation::create($configuration, GatewayOperationType::Close);
         }

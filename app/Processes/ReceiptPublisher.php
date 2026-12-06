@@ -18,19 +18,27 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ReceiptPublisher
 {
     public function __construct(
-        private EvidenceValidator $validator,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private OutputAssessmentResolver $outputAssessmentResolver,
+        private OutputAssessmentResolver $assessment,
+
         #[Locked]
-        private ResultReceiptResolver $resultReceiptResolver,
+        private ResultReceiptResolver $receipt,
+
+        // ----------[ Dependencies ]----------
+
+        private EvidenceValidator $validator,
+
     ) {}
 
     public function publish(VerifiedOutput $verified): ResultReceipt
     {
-        $stored = $this->outputAssessmentResolver->one($verified->result->id)->resolve();
+        $stored = $this->assessment->one($verified->result->id)->resolve();
         $checked = $this->validator->verify($stored);
 
-        $earlier = $this->resultReceiptResolver->currentForSegment($checked->segment->id)->optional()->resolve();
+        $earlier = $this->receipt->currentForSegment($checked->segment->id)->optional()->resolve();
         $receipt = ResultReceipt::create($checked, $this->exitPolicyDigest($checked));
         $earlier->forAll(static fn (ResultReceipt $superseded) => $superseded->supersedeBy($receipt));
 

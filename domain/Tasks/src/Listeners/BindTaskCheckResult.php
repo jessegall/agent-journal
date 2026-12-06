@@ -24,15 +24,22 @@ final readonly class BindTaskCheckResult implements Listener
     public const string ENTRY = 'task checks';
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private TaskCheckResolver $check,
+
+        // ----------[ Dependencies ]----------
+
         private ResultReceiptGate $receipts,
         private JournalCommandDispatcher $journal,
-        #[Resolver]
-        private TaskCheckResolver $taskCheckResolver,
+
     ) {}
 
     public function handle(RunChanged $event): void
     {
-        $foundCheck = $this->taskCheckResolver->forProcessRun($event->runId)->optional()->resolve();
+        $foundCheck = $this->check->forProcessRun($event->runId)->optional()->resolve();
 
         if ($foundCheck->isEmpty()) {
             return;

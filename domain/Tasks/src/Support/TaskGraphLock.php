@@ -17,9 +17,16 @@ use Domain\Tasks\Resolvers\TaskResolver;
 final readonly class TaskGraphLock
 {
     public function __construct(
-        private AdvisoryLock $advisoryLock,
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private TaskResolver $taskResolver,
+        private TaskResolver $task,
+
+        // ----------[ Dependencies ]----------
+
+        private AdvisoryLock $advisoryLock,
+
     ) {}
 
     /**
@@ -31,7 +38,7 @@ final readonly class TaskGraphLock
         $locked = $this->lockAll([$dependentId, $prerequisiteId]);
 
         return [
-            $locked[$dependentId] ?? $this->taskResolver->one($dependentId)->resolve(),
+            $locked[$dependentId] ?? $this->task->one($dependentId)->resolve(),
             $locked[$prerequisiteId] ?? null,
         ];
     }
@@ -57,7 +64,7 @@ final readonly class TaskGraphLock
         $distinct = array_unique($ids);
         $unique = array_values($distinct);
 
-        $projectOf = $this->taskResolver->projectIdsFor($unique)->resolve();
+        $projectOf = $this->task->projectIdsFor($unique)->resolve();
         $graphs = $this->graphKeys($projectOf);
         sort($graphs);
 
@@ -96,7 +103,7 @@ final readonly class TaskGraphLock
         $locked = [];
 
         foreach ($sorted as $id) {
-            $locked[$id] = $this->taskResolver->one($id)->resolve();
+            $locked[$id] = $this->task->one($id)->resolve();
         }
 
         return $locked;

@@ -20,9 +20,16 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ProcessOutputCopy
 {
     public function __construct(
-        private FileService $files,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private OutputChunkResolver $outputChunkResolver,
+        private OutputChunkResolver $chunk,
+
+        // ----------[ Dependencies ]----------
+
+        private FileService $files,
+
     ) {}
 
     /**
@@ -36,7 +43,7 @@ final readonly class ProcessOutputCopy
         $after = '';
 
         do {
-            $page = $this->outputChunkResolver->pageAfter($after)->resolve();
+            $page = $this->chunk->pageAfter($after)->resolve();
 
             foreach ($page as $chunk) {
                 $fault = $this->bring($chunk, $oldRoot);

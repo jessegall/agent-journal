@@ -26,11 +26,18 @@ use PhpOption\Option;
 final readonly class UserAssigneeProvider implements AssigneeProvider
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private UserResolver $user,
+
+        // ----------[ Dependencies ]----------
+
         private CurrentActor $actors,
         private JournalAdmission $admission,
         private AdmittedAudience $recipients,
-        #[Resolver]
-        private UserResolver $userResolver,
+
     ) {}
 
     /**
@@ -40,7 +47,7 @@ final readonly class UserAssigneeProvider implements AssigneeProvider
     {
         $this->actors->actor();
 
-        $user = $this->userResolver->ofId($recipient->id)->locked()->optional()->resolve();
+        $user = $this->user->ofId($recipient->id)->locked()->optional()->resolve();
 
         return $this->admitted($user, $recipient);
     }
@@ -49,7 +56,7 @@ final readonly class UserAssigneeProvider implements AssigneeProvider
     {
         $this->actors->actor();
 
-        $user = $this->userResolver->ofId($recipient->id)->locked()->optional()->resolve();
+        $user = $this->user->ofId($recipient->id)->locked()->optional()->resolve();
 
         return $this->admitted($user, $recipient);
     }
@@ -78,7 +85,7 @@ final readonly class UserAssigneeProvider implements AssigneeProvider
         $uniqueIds = array_unique($userIds);
         $ids = array_values($uniqueIds);
 
-        $users = $this->userResolver->byIdAmong($ids)->many()->resolve();
+        $users = $this->user->byIdAmong($ids)->many()->resolve();
 
         return array_values($users->map(fn (User $user) => self::nameOf($user))->all());
     }

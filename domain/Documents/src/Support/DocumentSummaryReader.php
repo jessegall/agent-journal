@@ -21,8 +21,14 @@ use Domain\Documents\Resolvers\DocumentResolver;
  */
 final readonly class DocumentSummaryReader implements SummaryProvider
 {
-    public function __construct(#[Resolver]
-        private DocumentResolver $documentResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private DocumentResolver $document,
+
+    ) {}
 
     public function icon(): Icon
     {
@@ -32,21 +38,21 @@ final readonly class DocumentSummaryReader implements SummaryProvider
     public function requireReadable(string $id): RecordSummary
     {
         $unavailable = RecordUnavailable::forModel(Document::class, $id);
-        $document = $this->documentResolver->sharedWithIdAndCurrentRevision($id)->refusing($unavailable)->one()->resolve();
+        $document = $this->document->sharedWithIdAndCurrentRevision($id)->refusing($unavailable)->one()->resolve();
 
         return self::summary($document);
     }
 
     public function ownerOf(string $id): ProjectOwner
     {
-        $document = $this->documentResolver->ofId($id)->refusing(RecordUnavailable::forModel(Document::class, $id))->one()->resolve();
+        $document = $this->document->ofId($id)->refusing(RecordUnavailable::forModel(Document::class, $id))->one()->resolve();
 
         return $document->projectOwner();
     }
 
     public function visibleSummaries(array $ids): array
     {
-        $documents = $this->documentResolver->sharedAmongWithCurrentRevision($ids)->many()->resolve();
+        $documents = $this->document->sharedAmongWithCurrentRevision($ids)->many()->resolve();
 
         return array_values($documents->map(self::summary(...))->all());
     }

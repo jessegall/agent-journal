@@ -14,8 +14,14 @@ use Domain\Questions\Resolvers\QuestionResolver;
  */
 final readonly class QuestionSummaryReader implements QuestionSummaryReaderContract
 {
-    public function __construct(#[Resolver]
-        private QuestionResolver $questionResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private QuestionResolver $question,
+
+    ) {}
 
     public function byIds(array $ids): array
     {
@@ -24,7 +30,7 @@ final readonly class QuestionSummaryReader implements QuestionSummaryReaderContr
 
     public function unanswered(int $limit): array
     {
-        $questions = $this->questionResolver->unansweredNewestFirst($limit)->many()->resolve()->all();
+        $questions = $this->question->unansweredNewestFirst($limit)->many()->resolve()->all();
 
         $items = array_values($questions);
 
@@ -42,6 +48,6 @@ final readonly class QuestionSummaryReader implements QuestionSummaryReaderContr
      */
     private function questionsOf(array $ids): array
     {
-        return array_values($this->questionResolver->collection(...$ids)->resolve()->all());
+        return array_values($this->question->collection(...$ids)->resolve()->all());
     }
 }

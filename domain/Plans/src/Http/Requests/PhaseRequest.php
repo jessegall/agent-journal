@@ -29,10 +29,15 @@ final class PhaseRequest extends TargetFormRequest
     use ReadsRouteNumber;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private readonly PlanResolver $planResolver,
+        private readonly PlanResolver $plan,
+
         #[Resolver]
-        private readonly PhaseResolver $phaseResolver,
+        private readonly PhaseResolver $phase,
+
     ) {}
 
     /**
@@ -64,11 +69,11 @@ final class PhaseRequest extends TargetFormRequest
 
     public function phase(): Phase
     {
-        $found = $this->planResolver->numbered($this->routeNumber('plan'))->optional()->resolve();
+        $found = $this->plan->numbered($this->routeNumber('plan'))->optional()->resolve();
         $plan = $found->getOrThrow(new NotFoundHttpException());
 
         $number = $this->routeNumber('phase');
-        $numbered = $this->phaseResolver->numberedInPlanId($plan->id, $number)->optional()->resolve();
+        $numbered = $this->phase->numberedInPlanId($plan->id, $number)->optional()->resolve();
         $phase = $numbered->getOrThrow(new NotFoundHttpException());
 
         return $phase->setRelation('plan', $plan);

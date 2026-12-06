@@ -42,6 +42,14 @@ use App\Support\Time\Dtos\TimingVerdict;
 final readonly class EvidenceRunIssuer
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProcessRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
         private TreeParser $syntax,
         private CommandClassifier $classifier,
         private ExecutionPlanner $planner,
@@ -51,8 +59,7 @@ final readonly class EvidenceRunIssuer
         private VerificationTiming $timing,
         private AgentTextRenderer $texts,
         private StackTransaction $transaction,
-        #[Resolver]
-        private ProcessRunResolver $processRunResolver,
+
     ) {}
 
     /**
@@ -107,7 +114,7 @@ final readonly class EvidenceRunIssuer
         $permit->assertUsable($runner, $requestId, $this->digestOf($classification));
 
         if ($permit->wasStartedBy($requestId)) {
-            return $this->processRunResolver->forAnyoneWithId($permit->process_run_id)->one()->resolve();
+            return $this->run->forAnyoneWithId($permit->process_run_id)->one()->resolve();
         }
 
         $this->checkedClassification(

@@ -34,8 +34,14 @@ final class PlanTaskRequest extends TargetFormRequest
         'state',
     ];
 
-    public function __construct(#[Resolver]
-        private readonly PlanResolver $planResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private readonly PlanResolver $plan,
+
+    ) {}
 
     /**
      * @return array<string, list<string>>
@@ -62,7 +68,7 @@ final class PlanTaskRequest extends TargetFormRequest
 
     public function planId(): string
     {
-        return $this->planResolver->numbered($this->planNumber())->resolveOrThrow(new NotFoundHttpException())->id;
+        return $this->plan->numbered($this->planNumber())->resolveOrThrow(new NotFoundHttpException())->id;
     }
 
     /**

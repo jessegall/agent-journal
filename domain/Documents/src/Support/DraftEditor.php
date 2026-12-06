@@ -24,11 +24,19 @@ final readonly class DraftEditor
     use RefusesOtherDrafts;
 
     public function __construct(
-        private RequestEditor $editors,
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private DocumentResolver $documentResolver,
+        private DocumentResolver $document,
+
         #[Resolver]
-        private DocumentDraftResolver $documentDraftResolver,
+        private DocumentDraftResolver $draft,
+
+        // ----------[ Dependencies ]----------
+
+        private RequestEditor $editors,
+
     ) {}
 
     /**
@@ -40,10 +48,10 @@ final readonly class DraftEditor
             throw DraftConflict::withoutVersion();
         }
 
-        $document = $this->documentResolver->forReferenceWithCurrentRevision($target->documentKey())->resolve();
+        $document = $this->document->forReferenceWithCurrentRevision($target->documentKey())->resolve();
 
         $missing = DraftMissing::forDocument($document->number);
-        $draft = $this->documentDraftResolver->withToken($document->id, $target->token)->refusing($missing)->one()->resolve();
+        $draft = $this->draft->withToken($document->id, $target->token)->refusing($missing)->one()->resolve();
 
         $this->assertDraftEditor($draft, $this->editors);
         $this->assertCurrentDraftVersion($draft, $target->expectedVersion);

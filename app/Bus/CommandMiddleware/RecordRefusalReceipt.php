@@ -28,12 +28,19 @@ use Throwable;
 final readonly class RecordRefusalReceipt implements CommandMiddleware
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ShellReceiptResolver $receipt,
+
+        // ----------[ Dependencies ]----------
+
         private RequestKey $key,
         private ReceiptCallerFinder $callers,
         private CommandRegistry $registry,
         private StackTransactionRunner $transaction,
-        #[Resolver]
-        private ShellReceiptResolver $shellReceiptResolver,
+
     ) {}
 
     public function handle(CommandCall $call, Closure $next): mixed
@@ -50,7 +57,7 @@ final readonly class RecordRefusalReceipt implements CommandMiddleware
         $code = RefusalCode::of($failure);
         $caller = $this->callers->forCommand($call->name(), $call->actor());
         $recovery = $failure instanceof RefusalRecovery ? $failure->recovery() : null;
-        $taken = $this->shellReceiptResolver->lockedFor($caller, $call->command()::class, $key)->resolve();
+        $taken = $this->receipt->lockedFor($caller, $call->command()::class, $key)->resolve();
 
         if ($taken !== null) {
             $taken->refuse($code, $failure->getMessage(), $recovery);

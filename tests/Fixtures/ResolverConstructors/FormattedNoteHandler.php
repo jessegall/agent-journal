@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\HandlerConstructors;
+namespace Tests\Fixtures\ResolverConstructors;
 
 use App\Bus\Attributes\AtomicChildren;
 use App\Support\Resolver\Attributes\Locked;

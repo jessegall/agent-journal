@@ -18,12 +18,22 @@ use Illuminate\Contracts\Events\Dispatcher;
  */
 final readonly class NotifyProblemHandoffRead implements Listener
 {
-    public function __construct(private Dispatcher $events, #[Resolver]
-        private ProblemResolver $problemResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProblemResolver $problem,
+
+        // ----------[ Dependencies ]----------
+
+        private Dispatcher $events,
+
+    ) {}
 
     public function handle(MessageRead $event): void
     {
-        if ($this->problemResolver->isHandoffMessage($event->reader, $event->messageId)->resolve()) {
+        if ($this->problem->isHandoffMessage($event->reader, $event->messageId)->resolve()) {
             $this->events->dispatch(new ProblemHandoffRead());
         }
     }

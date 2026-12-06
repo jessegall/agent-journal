@@ -22,11 +22,19 @@ use PhpOption\Option;
 final readonly class RunOutcomeSummaryReader
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private RunOutcomeResolver $outcome,
+
+        #[Resolver]
+        private ProcessRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
         private CurrentActor $actors,
-        #[Resolver]
-        private RunOutcomeResolver $runOutcomeResolver,
-        #[Resolver]
-        private ProcessRunResolver $processRunResolver,
+
     ) {}
 
     /**
@@ -34,7 +42,7 @@ final readonly class RunOutcomeSummaryReader
      */
     public function summaryOf(string $runId): Option
     {
-        $run = $this->processRunResolver->forAnyoneInProjectWithId($runId)->optional()->resolve();
+        $run = $this->run->forAnyoneInProjectWithId($runId)->optional()->resolve();
 
         return $run
             ->filter(fn (ProcessRun $found) => $this->canHearOf($found))
@@ -46,7 +54,7 @@ final readonly class RunOutcomeSummaryReader
      */
     public function canOpenFullRun(string $runId): bool
     {
-        return $this->processRunResolver->isFullyReadable($runId)->resolve();
+        return $this->run->isFullyReadable($runId)->resolve();
     }
 
     private function canHearOf(ProcessRun $run): bool
@@ -81,7 +89,7 @@ final readonly class RunOutcomeSummaryReader
      */
     private function outcomeSummaryOf(ProcessRun $found): Option
     {
-        return $this->runOutcomeResolver->forRun($found)->optional()->resolve()
+        return $this->outcome->forRun($found)->optional()->resolve()
             ->map(fn (RunOutcome $outcome) => $this->summary($found, $outcome));
     }
 }

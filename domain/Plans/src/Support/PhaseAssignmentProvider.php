@@ -26,14 +26,23 @@ use Illuminate\Container\Attributes\Scoped;
 final readonly class PhaseAssignmentProvider implements AssignableProvider
 {
     public function __construct(
-        private CurrentActor $actors,
-        private TaskAssignmentRepository $tasks,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
         private PhaseResolver $phaseResolver,
+
         #[Locked(ReadLock::KeyShare)]
         private PhaseResolver $assignablePhases,
+
         #[Resolver]
-        private PhaseTaskResolver $phaseTaskResolver,
+        private PhaseTaskResolver $task,
+
+        // ----------[ Dependencies ]----------
+
+        private CurrentActor $actors,
+        private TaskAssignmentRepository $tasks,
+
     ) {}
 
     public function requireAssignable(RecordIdentity $record): Assignable
@@ -107,7 +116,7 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
     {
         $taskGroups = array_fill_keys($ids, []);
 
-        $phaseTasks = $this->phaseTaskResolver->forPhasesByPosition($ids)->many()->resolve();
+        $phaseTasks = $this->task->forPhasesByPosition($ids)->many()->resolve();
 
         foreach ($phaseTasks as $phaseTask) {
             $taskGroups[$phaseTask->phase_id][] = $phaseTask->task_id;

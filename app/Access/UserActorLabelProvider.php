@@ -15,8 +15,18 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class UserActorLabelProvider implements ActorLabelProvider
 {
-    public function __construct(private CurrentActor $actors, #[Resolver]
-        private UserResolver $userResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private UserResolver $user,
+
+        // ----------[ Dependencies ]----------
+
+        private CurrentActor $actors,
+
+    ) {}
 
     /**
      * @param  list<string>  $actorIds
@@ -28,7 +38,7 @@ final readonly class UserActorLabelProvider implements ActorLabelProvider
         $uniqueIds = array_unique($actorIds);
         $ids = array_values($uniqueIds);
 
-        return $this->userResolver->collection(...$ids)->resolve()
+        return $this->user->collection(...$ids)->resolve()
             ->mapWithKeys(fn (User $user) => [$user->id => $user->name])
             ->all();
     }

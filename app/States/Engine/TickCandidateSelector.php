@@ -32,10 +32,17 @@ final class TickCandidateSelector
     private ScanProgress $progress;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private readonly AgentStackRecordResolver $record,
+
+        // ----------[ Dependencies ]----------
+
         private readonly StateTypeCatalogue $types,
         private readonly StateBuilder $builder,
-        #[Resolver]
-        private readonly AgentStackRecordResolver $agentStackRecordResolver,
+
     ) {
         $this->progress = ScanProgress::start();
     }
@@ -67,7 +74,7 @@ final class TickCandidateSelector
      */
     public function refresh(TickCandidate $candidate): Option
     {
-        $found = $this->agentStackRecordResolver->authorizedFor($candidate->target)->optional()->resolve();
+        $found = $this->record->authorizedFor($candidate->target)->optional()->resolve();
         $active = $found->filter(static fn (AgentStackRecord $record) => $record->isActive());
 
         if ($active->isEmpty()) {

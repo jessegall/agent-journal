@@ -32,12 +32,18 @@ final readonly class PlanShareProvider implements ShareRecordProvider
         'state',
     ];
 
-    public function __construct(#[Resolver]
-        private PlanResolver $planResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private PlanResolver $plan,
+
+    ) {}
 
     public function canDisclose(RecordIdentity $record): bool
     {
-        return $record->type === Plan::linkType() && $this->planResolver->existsWithId($record->id)->resolve();
+        return $record->type === Plan::linkType() && $this->plan->existsWithId($record->id)->resolve();
     }
 
     /**
@@ -45,7 +51,7 @@ final readonly class PlanShareProvider implements ShareRecordProvider
      */
     public function ownerOf(RecordIdentity $record): ProjectOwner
     {
-        $plan = $this->planResolver->ofId($record->id)->refusing(RecordUnavailable::forActor($record))->one()->resolve();
+        $plan = $this->plan->ofId($record->id)->refusing(RecordUnavailable::forActor($record))->one()->resolve();
 
         return $plan->projectOwner();
     }
@@ -110,7 +116,7 @@ final readonly class PlanShareProvider implements ShareRecordProvider
             throw RecordUnavailable::forActor($record);
         }
 
-        $plan = $this->planResolver->ofId($record->id)->refusing(RecordUnavailable::forActor($record))->one()->resolve();
+        $plan = $this->plan->ofId($record->id)->refusing(RecordUnavailable::forActor($record))->one()->resolve();
         $budget->chargeMetadata($plan->title);
 
         return $plan;
@@ -123,7 +129,7 @@ final readonly class PlanShareProvider implements ShareRecordProvider
         $planIds = array_map(fn (RecordIdentity $target) => $target->id, $planTargets);
         $ids = array_values($planIds);
 
-        $plans = $this->planResolver->amongWithColumns($ids, self::SUMMARY_COLUMNS)->many()->resolve();
+        $plans = $this->plan->amongWithColumns($ids, self::SUMMARY_COLUMNS)->many()->resolve();
         $cards = $plans->map(fn (Plan $plan) => $plan->share_card)->all();
 
         return array_values($cards);

@@ -29,10 +29,17 @@ final readonly class PlanOutline
     public const int TASKS_PER_PAGE = 50;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private PhaseTaskResolver $task,
+
+        // ----------[ Dependencies ]----------
+
         private TaskVisibility $tasks,
         private TaskWaitRepository $waits,
-        #[Resolver]
-        private PhaseTaskResolver $phaseTaskResolver,
+
     ) {}
 
     /**
@@ -68,7 +75,7 @@ final readonly class PlanOutline
 
         $isRevisionChanged = $revision !== 0 && $revision !== $phaseResource->revision;
         $after = $isRevisionChanged ? 0 : $afterPosition;
-        $page = $this->phaseTaskResolver->pageFor($phaseResource->id, $after, self::TASKS_PER_PAGE + 1)->resolve();
+        $page = $this->task->pageFor($phaseResource->id, $after, self::TASKS_PER_PAGE + 1)->resolve();
         $shown = array_slice($page, 0, self::TASKS_PER_PAGE, true);
 
         return PhaseTaskPageData::from([

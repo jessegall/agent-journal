@@ -20,15 +20,22 @@ use Domain\Tasks\Http\View\TaskListView;
 final readonly class AgentTasksLoader
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AgentResolver $agent,
+
+        // ----------[ Dependencies ]----------
+
         private TaskRepository $tasks,
         private TaskListPage $views,
-        #[Resolver]
-        private AgentResolver $agentResolver,
+
     ) {}
 
     public function __invoke(AgentTasksInput $input): TaskListView
     {
-        $agent = $this->agentResolver->one($input->agentId)->resolve();
+        $agent = $this->agent->one($input->agentId)->resolve();
         $held = $this->tasks->assignedTo($agent->assigneeIdentity(), new TaskListSelection());
 
         return $this->views->of($held);

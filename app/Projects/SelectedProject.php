@@ -19,9 +19,16 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class SelectedProject
 {
     public function __construct(
-        private CurrentProject $projects,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ProjectResolver $projectResolver,
+        private ProjectResolver $project,
+
+        // ----------[ Dependencies ]----------
+
+        private CurrentProject $projects,
+
     ) {}
 
     /**
@@ -33,9 +40,9 @@ final readonly class SelectedProject
         $selection = $this->projects->selection();
 
         if ($selection->type === ProjectSelectionType::All) {
-            return $this->projectResolver->withKey(Project::localKey())->one()->resolve();
+            return $this->project->withKey(Project::localKey())->one()->resolve();
         }
 
-        return $this->projectResolver->one($selection->projectId())->resolve();
+        return $this->project->one($selection->projectId())->resolve();
     }
 }

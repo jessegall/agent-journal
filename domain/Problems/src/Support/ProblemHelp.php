@@ -31,11 +31,18 @@ final readonly class ProblemHelp
     private const int AGENTS_READ_LIMIT = 50;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AgentSessionResolver $session,
+
+        // ----------[ Dependencies ]----------
+
         private AgentCatalogue $agents,
         private ProblemAccess $access,
         private ProblemHandoff $handoff,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
+
     ) {}
 
     /**
@@ -131,7 +138,7 @@ final readonly class ProblemHelp
     private function recipientsOf(array $agents): array
     {
         $ids = array_map(fn (Agent $agent) => $agent->id, $agents);
-        $sessions = $this->agentSessionResolver->runningForAgents($ids)->many()->resolve()->keyBy('agent_id');
+        $sessions = $this->session->runningForAgents($ids)->many()->resolve()->keyBy('agent_id');
 
         $recipients = [];
 

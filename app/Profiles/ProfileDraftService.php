@@ -14,8 +14,12 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ProfileDraftService
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ProfileDraftResolver $profileDraftResolver,
+        private ProfileDraftResolver $draft,
+
     ) {}
 
     /**
@@ -25,6 +29,6 @@ final readonly class ProfileDraftService
     {
         ProfileDraft::createForKeys([$profile->key]);
 
-        return $this->profileDraftResolver->lockedFor($profile)->resolve();
+        return $this->draft->lockedFor($profile)->resolve();
     }
 }

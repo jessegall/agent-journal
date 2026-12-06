@@ -19,11 +19,18 @@ use Domain\Documents\Resolvers\RetainedDraftResolver;
 final readonly class DraftReader implements DraftReaderContract
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private RetainedDraftResolver $draft,
+
+        // ----------[ Dependencies ]----------
+
         private CurrentActor $actors,
         private CurrentAuthorizer $authorizer,
         private SessionProvenance $provenance,
-        #[Resolver]
-        private RetainedDraftResolver $retainedDraftResolver,
+
     ) {}
 
     public function canAdminister(): bool
@@ -41,7 +48,7 @@ final readonly class DraftReader implements DraftReaderContract
     {
         $this->actors->actor();
         $unavailable = DraftMissing::unavailable();
-        $draft = $this->retainedDraftResolver->recoverableWithId($id)->refusing($unavailable)->one()->resolve();
+        $draft = $this->draft->recoverableWithId($id)->refusing($unavailable)->one()->resolve();
 
         if (! $this->canAdminister() && ! $this->provenance->isFromCurrentSession($draft)) {
             throw DraftMissing::unavailable();

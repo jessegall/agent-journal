@@ -31,10 +31,17 @@ use PhpOption\Option;
 final readonly class AssignmentStorage implements AssignmentStorageContract
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private AssignmentRecordResolver $record,
+
+        // ----------[ Dependencies ]----------
+
         private ResultFrameFactory $replies,
         private Transaction $transaction,
-        #[Locked]
-        private AssignmentRecordResolver $assignmentRecordResolver,
+
     ) {}
 
     /**
@@ -45,7 +52,7 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
     public function lockCurrent(RecordIdentity $record): Option
     {
         $this->assertInTransaction();
-        $assignment = $this->assignmentRecordResolver->forRecord($record)->optional()->resolve();
+        $assignment = $this->record->forRecord($record)->optional()->resolve();
 
         return $assignment->map(static fn (AssignmentRecord $held) => $held->to_assignment);
     }
@@ -76,7 +83,7 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
         $this->assertInTransaction();
         AssignmentRecord::createForFreeRecord($record, $holder);
 
-        return $this->assignmentRecordResolver->forRecord($record)->one()->resolve()->to_assignment;
+        return $this->record->forRecord($record)->one()->resolve()->to_assignment;
     }
 
     /**
@@ -111,7 +118,7 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
     {
         $this->assertInTransaction();
 
-        $assignments = $this->assignmentRecordResolver->heldForRetirement($holder)->locked()->many()->resolve();
+        $assignments = $this->record->heldForRetirement($holder)->locked()->many()->resolve();
 
         $held = $assignments->map(fn (AssignmentRecord $assignment) => $assignment->to_assignment)->all();
         $released = $choose(array_values($held));

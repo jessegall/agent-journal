@@ -32,10 +32,17 @@ final readonly class PlanReviewView
     public const int RECIPIENTS_SHOWN = 20;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private PlanReviewEditionResolver $edition,
+
+        // ----------[ Dependencies ]----------
+
         private CurrentAuthorizer $authorizer,
         private AssigneeRepository $assignees,
-        #[Resolver]
-        private PlanReviewEditionResolver $planReviewEditionResolver,
+
     ) {}
 
     public function of(string $planId): PlanReviewData
@@ -44,9 +51,9 @@ final readonly class PlanReviewView
 
         $canEdit = $this->authorizer->isAuthorized($plan, AccessType::Edit);
         $canDecide = $this->authorizer->isAuthorized($plan, AccessType::Admin);
-        $requested = $this->planReviewEditionResolver->requestedFor($plan->id)->optional()->resolve()->getOrElse(null);
-        $latest = $this->planReviewEditionResolver->latestFor($plan->id)->optional()->resolve()->getOrElse(null);
-        $approval = $this->planReviewEditionResolver->latestApprovalFor($plan->id)->optional()->resolve()->getOrElse(null);
+        $requested = $this->edition->requestedFor($plan->id)->optional()->resolve()->getOrElse(null);
+        $latest = $this->edition->latestFor($plan->id)->optional()->resolve()->getOrElse(null);
+        $approval = $this->edition->latestApprovalFor($plan->id)->optional()->resolve()->getOrElse(null);
 
         return PlanReviewData::from([
             'canRequest' => $canEdit && $plan->status === PlanStatus::Planned,

@@ -36,13 +36,20 @@ use App\Support\Storage\SettingsDocument;
 final readonly class SettingsWriter
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private SettingsRecordResolver $record,
+
+        // ----------[ Dependencies ]----------
+
         private CommandTransaction $transaction,
         private SettingRegistry $registry,
         private SettingCodec $codec,
         private SettingsRepository $resolver,
         private ResultFrameFactory $replies,
-        #[Locked]
-        private SettingsRecordResolver $settingsRecordResolver,
+
     ) {}
 
     /**
@@ -163,7 +170,7 @@ final readonly class SettingsWriter
     {
         $this->transaction->assertRunning(new SettingsRecord()->getConnection());
         SettingsRecord::create($owner);
-        $record = $this->settingsRecordResolver->forOwner($owner)->resolve();
+        $record = $this->record->forOwner($owner)->resolve();
 
         if ($record->revision !== $expectedRevision) {
             throw SettingsConflict::for($owner, $key, $expectedRevision, $record->revision);

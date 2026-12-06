@@ -30,12 +30,19 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
     private const int LARGEST_BATCH = 100;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AssignmentRecordResolver $record,
+
+        // ----------[ Dependencies ]----------
+
         private CurrentActor $actors,
         private AssignmentProviderRegistry $providers,
         private LoggerInterface $log,
         private SharedHolderQuery $shared,
-        #[Resolver]
-        private AssignmentRecordResolver $assignmentRecordResolver,
+
     ) {}
 
     /**
@@ -67,7 +74,7 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
         while (true) {
             $shared = $this->shared->sharedWith($holder);
             $batch = self::LARGEST_BATCH;
-            $heldIds = $this->assignmentRecordResolver->heldOrSharedRecordIds($holder, $shared, $type, $examinedUpTo, $batch);
+            $heldIds = $this->record->heldOrSharedRecordIds($holder, $shared, $type, $examinedUpTo, $batch);
             $candidates = $heldIds->resolve();
 
             if ($candidates === []) {
@@ -193,7 +200,7 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
     private function assignmentSetOf(array $visibleIdsByType): AssignmentSet
     {
         $limit = $this->assignmentLimit($visibleIdsByType);
-        $assignments = $this->assignmentRecordResolver->forAnyRecordsOldest($visibleIdsByType, $limit)->many()->resolve();
+        $assignments = $this->record->forAnyRecordsOldest($visibleIdsByType, $limit)->many()->resolve();
         $held = $assignments->map(fn (AssignmentRecord $assignment) => $assignment->to_assignment)->all();
 
         return new AssignmentSet(array_values($held));

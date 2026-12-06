@@ -23,9 +23,16 @@ use Illuminate\Container\Attributes\Scoped;
 final readonly class TaskAssignmentRepository implements TaskAssignmentResolverContract
 {
     public function __construct(
-        private CurrentActor $actors,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private TaskResolver $taskResolver,
+        private TaskResolver $task,
+
+        // ----------[ Dependencies ]----------
+
+        private CurrentActor $actors,
+
     ) {}
 
     /**
@@ -78,7 +85,7 @@ final readonly class TaskAssignmentRepository implements TaskAssignmentResolverC
         $this->actors->actor();
         $requestedTaskIds = array_values(array_unique($ids));
 
-        $states = $this->taskResolver->statusesById($requestedTaskIds)->resolve();
+        $states = $this->task->statusesById($requestedTaskIds)->resolve();
 
         foreach ($requestedTaskIds as $taskId) {
             if (! array_key_exists($taskId, $states)) {

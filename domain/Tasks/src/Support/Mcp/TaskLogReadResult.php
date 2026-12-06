@@ -28,10 +28,17 @@ final readonly class TaskLogReadResult
     private const int CONTEXT_LINES = 3;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private TaskLogEntryResolver $entry,
+
+        // ----------[ Dependencies ]----------
+
         private TaskRepository $tasks,
         private TaskActivityRepository $log,
-        #[Resolver]
-        private TaskLogEntryResolver $taskLogEntryResolver,
+
     ) {}
 
     /**
@@ -41,7 +48,7 @@ final readonly class TaskLogReadResult
     {
         $task = $this->tasks->details($taskId, ReadView::Summary);
         $unavailable = TaskLocationUnavailable::make();
-        $entry = $this->taskLogEntryResolver->forTaskWithId($taskId, $entryId)->refusing($unavailable)->one()->resolve();
+        $entry = $this->entry->forTaskWithId($taskId, $entryId)->refusing($unavailable)->one()->resolve();
 
         $line = $entry->line;
 

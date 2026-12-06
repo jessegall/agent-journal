@@ -8,22 +8,22 @@ use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * Whether a file's handler constructor is written as HandlerConstructorFormat writes it: one finding for a file the
+ * Whether a file's constructor is written as ResolverConstructorFormat writes it: one finding for a file the
  * format would change.
  *
  * @implements FileScan<string>
  */
-final readonly class HandlerConstructorScan implements FileScan
+final readonly class ResolverConstructorScan implements FileScan
 {
     public const string FINDING = 'the constructor is not formatted';
 
     public function key(): string
     {
-        return 'handler-constructors-1';
+        return 'resolver-constructors-2';
     }
 
     public function resultsIn(ParsedFile $file): array
     {
-        return HandlerConstructorFormat::formatted($file) === $file->code ? [] : [self::FINDING];
+        return ResolverConstructorFormat::formatted($file) === $file->code ? [] : [self::FINDING];
     }
 }

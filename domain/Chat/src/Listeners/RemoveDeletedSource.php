@@ -17,14 +17,20 @@ use Domain\Chat\Support\Cards\DockIdentity;
 #[InCommandTransaction]
 final readonly class RemoveDeletedSource implements Listener
 {
-    public function __construct(#[Locked]
-        private DockEntryResolver $dockEntryResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private DockEntryResolver $entry,
+
+    ) {}
 
     public function handle(RecordDeleted $fact): void
     {
         $source = new DockIdentity($fact->recordType(), $fact->recordId());
 
-        foreach ($this->dockEntryResolver->forSource($source)->many()->resolve() as $entry) {
+        foreach ($this->entry->forSource($source)->many()->resolve() as $entry) {
             $entry->remove();
         }
     }

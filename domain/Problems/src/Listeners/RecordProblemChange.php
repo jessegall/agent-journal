@@ -25,16 +25,23 @@ final readonly class RecordProblemChange implements Listener
     private const string LOCK = 'journal.problem-changes';
 
     public function __construct(
-        private AdvisoryLock $lock,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ProblemChangeResolver $problemChangeResolver,
+        private ProblemChangeResolver $change,
+
+        // ----------[ Dependencies ]----------
+
+        private AdvisoryLock $lock,
+
     ) {}
 
     public function handle(ProblemTransitionEvent $event): void
     {
         $this->lock->lock(
             self::LOCK,
-            fn () => ProblemChange::create($this->problemChangeResolver->nextSequence()->resolve(), $event->transition()),
+            fn () => ProblemChange::create($this->change->nextSequence()->resolve(), $event->transition()),
         );
     }
 }

@@ -29,11 +29,19 @@ use Illuminate\Support\Collection;
 final readonly class PlanSummaryReader implements SummaryProvider
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private PlanResolver $plan,
+
+        #[Resolver]
+        private PhaseResolver $phase,
+
+        // ----------[ Dependencies ]----------
+
         private PlanRepository $plans,
-        #[Resolver]
-        private PlanResolver $planResolver,
-        #[Resolver]
-        private PhaseResolver $phaseResolver,
+
     ) {}
 
     public function icon(): Icon
@@ -44,7 +52,7 @@ final readonly class PlanSummaryReader implements SummaryProvider
     public function requireReadable(string $id): RecordSummary
     {
         $unavailable = RecordUnavailable::forModel(Plan::class, $id);
-        $plan = $this->planResolver->ofId($id)->refusing($unavailable)->one()->resolve();
+        $plan = $this->plan->ofId($id)->refusing($unavailable)->one()->resolve();
 
         return $this->summaries($plan->newCollection([$plan]))[0];
     }
@@ -52,14 +60,14 @@ final readonly class PlanSummaryReader implements SummaryProvider
     public function ownerOf(string $id): ProjectOwner
     {
         $unavailable = RecordUnavailable::forModel(Plan::class, $id);
-        $plan = $this->planResolver->ofId($id)->refusing($unavailable)->one()->resolve();
+        $plan = $this->plan->ofId($id)->refusing($unavailable)->one()->resolve();
 
         return $plan->projectOwner();
     }
 
     public function visibleSummaries(array $ids): array
     {
-        $plans = $this->planResolver->collection(...$ids)->resolve();
+        $plans = $this->plan->collection(...$ids)->resolve();
 
         return $this->summaries($plans);
     }
@@ -73,7 +81,7 @@ final readonly class PlanSummaryReader implements SummaryProvider
         $titles = [];
 
         $planIds = array_values($plans->map(static fn (Plan $plan) => $plan->id)->all());
-        $phases = $this->phaseResolver->forPlans($planIds)->many()->resolve();
+        $phases = $this->phase->forPlans($planIds)->many()->resolve();
 
         foreach ($phases as $phase) {
             $titles["{$phase->plan_id}:{$phase->number}"] = $phase->title;

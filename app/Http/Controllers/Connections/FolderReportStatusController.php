@@ -15,15 +15,22 @@ use Illuminate\Http\Response;
 final readonly class FolderReportStatusController
 {
     public function __construct(
-        private OneTimeCode $codes,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ProjectExportAttemptResolver $projectExportAttemptResolver,
+        private ProjectExportAttemptResolver $attempt,
+
+        // ----------[ Dependencies ]----------
+
+        private OneTimeCode $codes,
+
     ) {}
 
     public function __invoke(Request $request): Response
     {
         $bearer = (string) $request->bearerToken();
-        $status = $this->projectExportAttemptResolver->folderReportStatus($this->codes->digestOf($bearer))->resolve();
+        $status = $this->attempt->folderReportStatus($this->codes->digestOf($bearer))->resolve();
         $httpStatus = $status === FolderReportStatus::Unavailable ? Response::HTTP_NOT_FOUND : Response::HTTP_OK;
 
         return new PlainTextResponse($status->value."\n", $httpStatus);

@@ -24,10 +24,15 @@ final readonly class ProblemPreferenceSet
     private const int CHUNK_LIMIT = 100;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ProblemIgnoreResolver $problemIgnoreResolver,
+        private ProblemIgnoreResolver $ignore,
+
         #[Resolver]
-        private ProblemResolver $problemResolver,
+        private ProblemResolver $problem,
+
     ) {}
 
     /**
@@ -38,7 +43,7 @@ final readonly class ProblemPreferenceSet
     public function ignore(ActorReference $owner, ProblemVersion $shown): void
     {
         $problem = $this->current($shown);
-        $ignore = $this->problemIgnoreResolver->forOwnerForProblem($owner, $problem)->optional()->resolve();
+        $ignore = $this->ignore->forOwnerForProblem($owner, $problem)->optional()->resolve();
 
         if ($ignore->isEmpty()) {
             ProblemIgnore::create($problem, $owner);
@@ -57,7 +62,7 @@ final readonly class ProblemPreferenceSet
     public function show(ActorReference $owner, ProblemVersion $shown): void
     {
         $problem = $this->current($shown);
-        $ignore = $this->problemIgnoreResolver->forOwnerForProblem($owner, $problem)->optional()->resolve();
+        $ignore = $this->ignore->forOwnerForProblem($owner, $problem)->optional()->resolve();
         $ignore->forAll(static fn (ProblemIgnore $kept) => $kept->show());
     }
 
@@ -77,7 +82,7 @@ final readonly class ProblemPreferenceSet
      */
     public function isIgnored(Problem $problem, ActorReference $owner): bool
     {
-        return $this->problemIgnoreResolver->isIgnoredBy($problem, $owner)->resolve();
+        return $this->ignore->isIgnoredBy($problem, $owner)->resolve();
     }
 
     /**
@@ -87,7 +92,7 @@ final readonly class ProblemPreferenceSet
      */
     private function current(ProblemVersion $shown): Problem
     {
-        $problem = $this->problemResolver->ofId($shown->id)->locked()->one()->resolve();
+        $problem = $this->problem->ofId($shown->id)->locked()->one()->resolve();
         $problem->assertCurrent($shown->version);
 
         return $problem;

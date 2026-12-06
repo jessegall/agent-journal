@@ -27,9 +27,16 @@ final readonly class GithubCloneRelay
     private const int BODY_LIMIT = 8 * 1024 * 1024;
 
     public function __construct(
-        private GithubRepositoryReader $repositories,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private GithubImportResolver $githubImportResolver,
+        private GithubImportResolver $import,
+
+        // ----------[ Dependencies ]----------
+
+        private GithubRepositoryReader $repositories,
+
     ) {}
 
     /**
@@ -85,7 +92,7 @@ final readonly class GithubCloneRelay
     private function cloningImport(Request $request, string $importId): GithubImport
     {
         $digest = hash('sha256', (string) $request->bearerToken());
-        $found = $this->githubImportResolver->cloningByDigest($digest)->optional()->resolve();
+        $found = $this->import->cloningByDigest($digest)->optional()->resolve();
 
         if ($found->isEmpty()) {
             throw GitRelayRefused::notCloning();

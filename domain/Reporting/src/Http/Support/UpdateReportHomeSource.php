@@ -26,14 +26,21 @@ final readonly class UpdateReportHomeSource implements HomeSource
     public const string REPORT_RECORD_TYPE = 'documents.report';
 
     public function __construct(
-        private ReportRepository $reports,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ReporterRunResolver $reporterRunResolver,
+        private ReporterRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
+        private ReportRepository $reports,
+
     ) {}
 
     public function needs(): array
     {
-        $found = $this->reporterRunResolver->newestFiled()->optional()->resolve();
+        $found = $this->run->newestFiled()->optional()->resolve();
 
         if ($found->isEmpty()) {
             return [];

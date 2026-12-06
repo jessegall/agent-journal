@@ -22,9 +22,16 @@ final readonly class RunReconciler
     public const int REPLAY_WINDOW_SECONDS = 60;
 
     public function __construct(
-        private RunOutcomeRecorder $outcomes,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ProcessRunResolver $processRunResolver,
+        private ProcessRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
+        private RunOutcomeRecorder $outcomes,
+
     ) {}
 
     /**
@@ -33,13 +40,13 @@ final readonly class RunReconciler
     public function reconcile(CarbonImmutable $now): int
     {
         $moment = $now->subSeconds(self::REPLAY_WINDOW_SECONDS);
-        $runs = $this->processRunResolver->silentSince($moment, 200)->many()->resolve();
+        $runs = $this->run->silentSince($moment, 200)->many()->resolve();
 
         $lost = 0;
 
         foreach ($runs as $candidate) {
             // A heartbeat may land between the read and the loss: the run is locked and judged silent again first.
-            $stillSilent = $this->processRunResolver->silentSinceWithId($moment, $candidate->id)->locked()->optional()->resolve();
+            $stillSilent = $this->run->silentSinceWithId($moment, $candidate->id)->locked()->optional()->resolve();
 
             if ($stillSilent->isEmpty()) {
                 continue;

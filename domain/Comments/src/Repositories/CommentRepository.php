@@ -39,10 +39,17 @@ use Illuminate\Database\Eloquent\Model;
 final readonly class CommentRepository implements CommentResolverContract
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private CommentResolver $comment,
+
+        // ----------[ Dependencies ]----------
+
         private RecordRepository $records,
         private ActorBatchLabelProvider $labels,
-        #[Resolver]
-        private CommentResolver $commentResolver,
+
     ) {}
 
     public function list(RecordIdentity $target, IdListPage $page): CommentList
@@ -79,7 +86,7 @@ final readonly class CommentRepository implements CommentResolverContract
         $id = (string) $record->getKey();
         $unavailable = CommentUnavailable::for($commentId);
 
-        return $this->commentResolver->onTargetWithId($type, $id, $commentId)->refusing($unavailable)->one()->resolve();
+        return $this->comment->onTargetWithId($type, $id, $commentId)->refusing($unavailable)->one()->resolve();
     }
 
     public function location(
@@ -120,10 +127,10 @@ final readonly class CommentRepository implements CommentResolverContract
         $limit = $page->limit + 1;
 
         if ($page->afterId === null) {
-            return $this->commentResolver->onTarget($type, $id, $limit);
+            return $this->comment->onTarget($type, $id, $limit);
         }
 
-        return $this->commentResolver->onTargetAfter($type, $id, $page->afterId, $limit);
+        return $this->comment->onTargetAfter($type, $id, $page->afterId, $limit);
     }
 
     private function commentable(RecordIdentity $target): Model&Commentable

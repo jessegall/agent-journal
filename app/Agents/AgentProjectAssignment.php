@@ -28,14 +28,21 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class AgentProjectAssignment
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
+        private AgentSessionResolver $session,
+
         #[Locked]
-        private AgentResolver $agentResolver,
+        private AgentResolver $agent,
+
         #[Locked]
-        private ProjectFolderResolver $projectFolderResolver,
+        private ProjectFolderResolver $folder,
+
         #[Resolver]
-        private AgentProjectResolver $agentProjectResolver,
+        private AgentProjectResolver $project,
+
     ) {}
 
     /**
@@ -93,7 +100,7 @@ final readonly class AgentProjectAssignment
 
     public function restore(string $agentId, AgentProjectChangeData $change): bool
     {
-        $agent = $this->agentResolver->one($agentId)->resolve();
+        $agent = $this->agent->one($agentId)->resolve();
 
         if ($agent->project_revision !== $change->revision) {
             return false;
@@ -120,7 +127,7 @@ final readonly class AgentProjectAssignment
     private function assertUsable(AgentProjectChoiceData $choice): void
     {
         $refusal = ProjectFolderRefused::notReady($choice->projectId);
-        $folder = $this->projectFolderResolver->forProject($choice->projectId)->resolveOrThrow($refusal);
+        $folder = $this->folder->forProject($choice->projectId)->resolveOrThrow($refusal);
 
         $folder->assertUsableIn($choice->mode);
     }
@@ -131,7 +138,7 @@ final readonly class AgentProjectAssignment
      */
     private function writeRecords(Agent $agent, AgentProjectSetData $projects): void
     {
-        $records = array_values($this->agentProjectResolver->forAgent($agent->id)->many()->resolve()->all());
+        $records = array_values($this->project->forAgent($agent->id)->many()->resolve()->all());
         $kept = [];
 
         foreach ($records as $record) {
@@ -169,7 +176,7 @@ final readonly class AgentProjectAssignment
      */
     private function assertNotInTerminal(Agent $agent): void
     {
-        $session = $this->agentSessionResolver->latestFor($agent->id)->optional()->resolve();
+        $session = $this->session->latestFor($agent->id)->optional()->resolve();
         $inTerminal = $session->filter(static fn (AgentSession $latest) => $latest->host_machine_folder_id !== null);
 
         if ($inTerminal->isDefined()) {

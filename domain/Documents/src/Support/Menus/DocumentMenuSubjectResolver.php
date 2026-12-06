@@ -21,9 +21,16 @@ use Illuminate\Container\Attributes\Scoped;
 final class DocumentMenuSubjectResolver extends AbstractResolver
 {
     public function __construct(
-        private readonly RecordMenuTargetData $target,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private readonly DocumentResolver $documentResolver,
+        private readonly DocumentResolver $document,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly RecordMenuTargetData $target,
+
     ) {}
 
     /**
@@ -31,6 +38,6 @@ final class DocumentMenuSubjectResolver extends AbstractResolver
      */
     protected function resolveValue(): DocumentMenuSubject
     {
-        return new DocumentMenuSubject($this->documentResolver->numberFor($this->target->id)->resolve());
+        return new DocumentMenuSubject($this->document->numberFor($this->target->id)->resolve());
     }
 }

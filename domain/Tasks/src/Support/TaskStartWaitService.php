@@ -23,12 +23,20 @@ use Domain\Tasks\Resolvers\TaskStartWaitResolver;
 final readonly class TaskStartWaitService
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private TaskResolver $task,
+
+        #[Locked]
+        private TaskStartWaitResolver $wait,
+
+        // ----------[ Dependencies ]----------
+
         private TaskGraphLock $lock,
         private TaskWaitRepository $waits,
-        #[Resolver]
-        private TaskResolver $taskResolver,
-        #[Locked]
-        private TaskStartWaitResolver $taskStartWaitResolver,
+
     ) {}
 
     /**
@@ -37,14 +45,14 @@ final readonly class TaskStartWaitService
      */
     public function remember(string $taskId, ActorReference $agent): void
     {
-        $task = $this->lock->lockForStart($this->taskResolver->forId($taskId)->one()->resolve());
+        $task = $this->lock->lockForStart($this->task->forId($taskId)->one()->resolve());
         $unmet = $this->unmetOf($task);
 
         if (! $this->isWaitingToStart($task) || $unmet === []) {
             return;
         }
 
-        foreach ($this->taskStartWaitResolver->openFor($task->id)->many()->resolve() as $older) {
+        foreach ($this->wait->openFor($task->id)->many()->resolve() as $older) {
             $older->endWith(TaskStartWaitEnd::Superseded);
         }
 
@@ -57,7 +65,7 @@ final readonly class TaskStartWaitService
      */
     public function review(TaskStartWait $wait): void
     {
-        $task = $this->lock->lockForStart($this->taskResolver->forId($wait->task_id)->one()->resolve());
+        $task = $this->lock->lockForStart($this->task->forId($wait->task_id)->one()->resolve());
 
         match (true) {
             $task->status === TaskStatus::Started => $wait->endWith(TaskStartWaitEnd::Started),

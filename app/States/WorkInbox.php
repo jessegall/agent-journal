@@ -18,14 +18,21 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class WorkInbox
 {
     public function __construct(
-        private StackRestorer $restorer,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private AgentStackRecordResolver $agentStackRecordResolver,
+        private AgentStackRecordResolver $record,
+
+        // ----------[ Dependencies ]----------
+
+        private StackRestorer $restorer,
+
     ) {}
 
     public function addressOf(StackTarget $target): FactAddress|null
     {
-        $found = $this->agentStackRecordResolver->authorizedFor($target)->optional()->resolve();
+        $found = $this->record->authorizedFor($target)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return null;

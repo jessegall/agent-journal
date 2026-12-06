@@ -24,13 +24,22 @@ use Illuminate\Support\Collection;
 final readonly class MessagePinReader
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private InboxMemberResolver $member,
+
+        #[Resolver]
+        private MessagePinResolver $pin,
+
+        #[Resolver]
+        private MessageResolver $message,
+
+        // ----------[ Dependencies ]----------
+
         private CurrentActor $actors,
-        #[Resolver]
-        private InboxMemberResolver $inboxMemberResolver,
-        #[Resolver]
-        private MessagePinResolver $messagePinResolver,
-        #[Resolver]
-        private MessageResolver $messageResolver,
+
     ) {}
 
     /**
@@ -40,7 +49,7 @@ final readonly class MessagePinReader
     {
         $actor = $this->actors->actor();
         $shownLimit = max(1, min($limit, MessagePin::LARGEST_LIMIT));
-        $pins = $this->messagePinResolver->newestOwned($actor, $shownLimit)->many()->resolve();
+        $pins = $this->pin->newestOwned($actor, $shownLimit)->many()->resolve();
         $messages = $this->pinnedMessagesOf($actor, $pins);
         $views = [];
 
@@ -64,7 +73,7 @@ final readonly class MessagePinReader
     private function pinnedMessagesOf(ActorReference $actor, Collection $pins): Collection
     {
         $ids = array_values($pins->map(static fn (MessagePin $pin) => $pin->message_id)->all());
-        $pinnedMessages = $this->messageResolver->inInboxesForAmong($actor, $ids)->many()->resolve();
+        $pinnedMessages = $this->message->inInboxesForAmong($actor, $ids)->many()->resolve();
 
         return $pinnedMessages->keyBy('id');
     }
@@ -74,8 +83,8 @@ final readonly class MessagePinReader
      */
     public function requireIn(string $inboxId, string $messageId): MessageView
     {
-        $found = $this->messageResolver->inInboxWithId($inboxId, $messageId)->optional()->resolve();
-        $isAttached = $this->inboxMemberResolver->isAttached($inboxId, $this->actors->actor())->resolve();
+        $found = $this->message->inInboxWithId($inboxId, $messageId)->optional()->resolve();
+        $isAttached = $this->member->isAttached($inboxId, $this->actors->actor())->resolve();
 
         if ($found->isEmpty() || ! $isAttached) {
             throw MessageMissing::forId($messageId);

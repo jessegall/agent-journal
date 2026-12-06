@@ -40,12 +40,19 @@ final class SharingSupervisor
     public readonly string $runId;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private readonly ShareGatewayEndpointResolver $endpoint,
+
+        // ----------[ Dependencies ]----------
+
         private readonly JournalCommandDispatcher $dispatchers,
         private readonly ShareGatewayRegistry $gateways,
         private readonly LoggerInterface $log,
         private readonly Transaction $transaction,
-        #[Resolver]
-        private readonly ShareGatewayEndpointResolver $shareGatewayEndpointResolver,
+
     ) {
         $this->runId = Str::ulid()->toBase32();
     }
@@ -104,7 +111,7 @@ final class SharingSupervisor
      */
     public function checkHealth(): void
     {
-        foreach (array_values($this->shareGatewayEndpointResolver->openForRun($this->runId)->many()->resolve()->all()) as $endpoint) {
+        foreach (array_values($this->endpoint->openForRun($this->runId)->many()->resolve()->all()) as $endpoint) {
             $this->assertNoTransaction();
             $healthy = $this->gateways->healthOf($endpoint)->isHealthy();
 
@@ -144,7 +151,7 @@ final class SharingSupervisor
      */
     public function stopAll(): void
     {
-        foreach (array_values($this->shareGatewayEndpointResolver->openForRun($this->runId)->many()->resolve()->all()) as $endpoint) {
+        foreach (array_values($this->endpoint->openForRun($this->runId)->many()->resolve()->all()) as $endpoint) {
             $gatewayKey = ShareGatewayConfigurationResolver::gatewayKeyFor($endpoint->share_gateway_configuration_id)->resolve();
             $this->gateways->get($gatewayKey)->close($endpoint->toGatewayEndpoint);
         }

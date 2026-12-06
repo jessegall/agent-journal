@@ -27,13 +27,22 @@ use Illuminate\Support\Collection;
 final readonly class PlanAssignmentGroup
 {
     public function __construct(
-        private TaskAssignmentRepository $tasks,
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private PlanResolver $planResolver,
+        private PlanResolver $plan,
+
         #[Resolver]
-        private PhaseResolver $phaseResolver,
+        private PhaseResolver $phase,
+
         #[Resolver]
-        private PhaseTaskResolver $phaseTaskResolver,
+        private PhaseTaskResolver $task,
+
+        // ----------[ Dependencies ]----------
+
+        private TaskAssignmentRepository $tasks,
+
     ) {}
 
     public function for(RecordIdentity $root): AssignmentGroup
@@ -47,10 +56,10 @@ final readonly class PlanAssignmentGroup
 
     private function forPlan(RecordIdentity $root): AssignmentGroup
     {
-        $plan = $this->planResolver->one($root->id)->resolve();
+        $plan = $this->plan->one($root->id)->resolve();
         self::assertWithinLimit(1 + $plan->phases()->count() + $plan->total_tasks);
 
-        $phases = $this->phaseResolver->forPlanByNumber($plan->id)->many()->resolve();
+        $phases = $this->phase->forPlanByNumber($plan->id)->many()->resolve();
 
         return $this->group($root, $plan->id, [
             ...array_values($phases->map(fn (Phase $phase) => $phase->assignmentIdentity())->all()),
@@ -60,8 +69,8 @@ final readonly class PlanAssignmentGroup
 
     private function forPhase(RecordIdentity $root): AssignmentGroup
     {
-        $phase = $this->phaseResolver->ofId($root->id)->refusing(RecordUnavailable::for($root))->one()->resolve();
-        $this->planResolver->one($phase->plan_id)->resolve();
+        $phase = $this->phase->ofId($root->id)->refusing(RecordUnavailable::for($root))->one()->resolve();
+        $this->plan->one($phase->plan_id)->resolve();
         self::assertWithinLimit(1 + $phase->total_tasks);
 
         return $this->group($root, $phase->plan_id, $this->tasks->records($this->taskIdsOf(new Collection([$phase]))));
@@ -83,7 +92,7 @@ final readonly class PlanAssignmentGroup
     {
         $phaseIds = array_values($phases->map(static fn (Phase $phase) => $phase->id)->all());
 
-        return $this->phaseTaskResolver->taskIdsForPhases($phaseIds)->resolve();
+        return $this->task->taskIdsForPhases($phaseIds)->resolve();
     }
 
     /**

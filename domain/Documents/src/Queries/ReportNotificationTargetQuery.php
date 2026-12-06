@@ -24,16 +24,23 @@ final readonly class ReportNotificationTargetQuery implements NotificationTarget
     private const string REPORT_PAGE = 'documents.report';
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ReportResolver $report,
+
+        // ----------[ Dependencies ]----------
+
         private DeclaredPageCatalogue $pages,
         private ActorBatchLabelProvider $labels,
-        #[Resolver]
-        private ReportResolver $reportResolver,
+
     ) {}
 
     public function linksFor(array $ids): array
     {
         $numbers = self::reportNumbers($ids);
-        $reports = $this->reportResolver->sharedPublishedNumbered($numbers)->many()->resolve();
+        $reports = $this->report->sharedPublishedNumbered($numbers)->many()->resolve();
 
         $creators = $reports->map(
             fn (Report $report) => ActorReference::fromStored($report->creator_type, $report->creator_id),

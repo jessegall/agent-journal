@@ -30,9 +30,16 @@ use Illuminate\Support\Collection;
 final readonly class ReportRepository implements ReportResolverContract
 {
     public function __construct(
-        private RecordRepository $records,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ReportResolver $reportResolver,
+        private ReportResolver $report,
+
+        // ----------[ Dependencies ]----------
+
+        private RecordRepository $records,
+
     ) {}
 
     public function list(DocumentListSelection $filters): PublicationList
@@ -60,7 +67,7 @@ final readonly class ReportRepository implements ReportResolverContract
      */
     public function cardsOf(array $ids, string $words): array
     {
-        $reports = $this->reportResolver->collection(...$ids)->resolve();
+        $reports = $this->report->collection(...$ids)->resolve();
 
         if ($words === '') {
             return $reports->mapWithKeys(fn (Report $report) => [$report->id => $report->card])->all();
@@ -82,24 +89,24 @@ final readonly class ReportRepository implements ReportResolverContract
 
     public function read(int $number, TextSelection $selection): RecordText
     {
-        $report = $this->reportResolver->published($number)->resolve();
+        $report = $this->report->published($number)->resolve();
 
         return TextRepository::read("report {$number}", $report, $selection);
     }
 
     public function openCount(): int
     {
-        return $this->reportResolver->countOpen()->resolve();
+        return $this->report->countOpen()->resolve();
     }
 
     public function show(int $number): ReportView
     {
-        return $this->reportResolver->published($number)->resolve()->view;
+        return $this->report->published($number)->resolve()->view;
     }
 
     public function inspect(int $number): RecordInspection
     {
-        $report = $this->reportResolver->published($number)->resolve();
+        $report = $this->report->published($number)->resolve();
 
         return RecordInspection::from([
             'label' => "report {$number}",
@@ -113,7 +120,7 @@ final readonly class ReportRepository implements ReportResolverContract
 
     public function links(int $number): array
     {
-        $report = $this->reportResolver->published($number)->resolve();
+        $report = $this->report->published($number)->resolve();
 
         return $this->records->linkedCards($report);
     }

@@ -14,11 +14,17 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class AgentToolCallLoader
 {
-    public function __construct(#[Resolver]
-        private AgentToolCallResolver $agentToolCallResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AgentToolCallResolver $call,
+
+    ) {}
 
     public function __invoke(AgentToolCallInput $input): AgentToolCallDetailData
     {
-        return AgentToolCallDetailData::from($this->agentToolCallResolver->requiredFor($input->agentId, $input->callId)->resolve());
+        return AgentToolCallDetailData::from($this->call->requiredFor($input->agentId, $input->callId)->resolve());
     }
 }

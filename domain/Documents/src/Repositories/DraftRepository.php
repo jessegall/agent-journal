@@ -22,16 +22,23 @@ use Illuminate\Container\Attributes\Scoped;
 final readonly class DraftRepository implements DraftResolverContract
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private DocumentResolver $document,
+
+        // ----------[ Dependencies ]----------
+
         private RequestEditor $editors,
         private CurrentAuthorizer $authorizer,
-        #[Resolver]
-        private DocumentResolver $documentResolver,
+
     ) {}
 
     public function current(int $documentNumber): DraftView
     {
         $missing = DraftMissing::forDocument($documentNumber);
-        $document = $this->documentResolver->publishedNumberedWithDraft($documentNumber)->refusing($missing)->one()->resolve();
+        $document = $this->document->publishedNumberedWithDraft($documentNumber)->refusing($missing)->one()->resolve();
 
         $draft = $document->draft ?? throw DraftMissing::forDocument($documentNumber);
 
@@ -45,7 +52,7 @@ final readonly class DraftRepository implements DraftResolverContract
     public function stateOf(int $documentNumber): DraftState
     {
         $missing = DraftMissing::forDocument($documentNumber);
-        $document = $this->documentResolver->publishedNumberedWithDraft($documentNumber)->refusing($missing)->one()->resolve();
+        $document = $this->document->publishedNumberedWithDraft($documentNumber)->refusing($missing)->one()->resolve();
 
         $draft = $document->draft;
 

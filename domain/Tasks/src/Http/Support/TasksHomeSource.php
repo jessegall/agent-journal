@@ -20,12 +20,18 @@ final readonly class TasksHomeSource implements HomeSource
 {
     private const int BLOCKED_SHOWN_LIMIT = 3;
 
-    public function __construct(#[Resolver]
-        private TaskResolver $taskResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private TaskResolver $task,
+
+    ) {}
 
     public function needs(): array
     {
-        $blocked = $this->taskResolver->blockedLongestFirst(self::BLOCKED_SHOWN_LIMIT)->many()->resolve()->all();
+        $blocked = $this->task->blockedLongestFirst(self::BLOCKED_SHOWN_LIMIT)->many()->resolve()->all();
 
         $tasks = array_values($blocked);
 
@@ -35,7 +41,7 @@ final readonly class TasksHomeSource implements HomeSource
     public function figures(): array
     {
         $weekStart = CarbonImmutable::now()->startOfWeek();
-        $finished = $this->taskResolver->finishedCountSince($weekStart)->resolve();
+        $finished = $this->task->finishedCountSince($weekStart)->resolve();
 
         return [new HomeFigureData((string) $finished, 'tasks closed')];
     }

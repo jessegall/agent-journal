@@ -34,8 +34,14 @@ final readonly class OutputDockableProvider implements DockableProvider
      */
     public const string DOCK_TYPE = 'process.output';
 
-    public function __construct(#[Resolver]
-        private ProcessRunResolver $processRunResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProcessRunResolver $run,
+
+    ) {}
 
     public function requireReadable(DockDefinition $definition, string $id): Dockable
     {
@@ -50,7 +56,7 @@ final readonly class OutputDockableProvider implements DockableProvider
         $runId = self::parsed($id)->getOrThrow(DockSourceUnavailable::of($definition->type, $id))[0];
 
         $unavailable = DockSourceUnavailable::of($definition->type, $id);
-        $processRun = $this->processRunResolver->ofId($runId)->refusing($unavailable)->one()->resolve();
+        $processRun = $this->run->ofId($runId)->refusing($unavailable)->one()->resolve();
 
         return $processRun->projectOwner();
     }
@@ -75,7 +81,7 @@ final readonly class OutputDockableProvider implements DockableProvider
         $keys = array_filter(array_map(self::parsed(...), $ids), fn (Option $key) => $key->isDefined());
         $runIds = array_values(array_unique(array_map(fn (Option $key) => $key->get()[0], $keys)));
 
-        $found = $this->processRunResolver->withAllSegmentsById($runIds)->many()->resolve();
+        $found = $this->run->withAllSegmentsById($runIds)->many()->resolve();
         $runs = $found->keyBy('id');
 
         $outputs = [];

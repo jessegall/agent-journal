@@ -20,20 +20,27 @@ use Illuminate\Database\Eloquent\Model;
 final readonly class RecordLinker implements RecordLinkerContract
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private LinkResolver $link,
+
+        // ----------[ Dependencies ]----------
+
         private RecordRepository $records,
         private CommandTransaction $transaction,
         private LinkRemoval $removal,
         private ActiveEventUnitRegistry $units,
         private ConnectionInterface $database,
-        #[Resolver]
-        private LinkResolver $linkResolver,
+
     ) {}
 
     public function link(RecordIdentity $source, RecordIdentity $target): void
     {
         $from = $this->sourceForLink($source);
         [$from, $to] = $this->lockedPair($from, $target);
-        $existing = $this->linkResolver->between($from, $to)->optional()->resolve();
+        $existing = $this->link->between($from, $to)->optional()->resolve();
 
         if ($existing->isEmpty()) {
             Link::createForModels($from, $to);

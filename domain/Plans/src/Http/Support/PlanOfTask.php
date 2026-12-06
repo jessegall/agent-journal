@@ -15,12 +15,18 @@ use Domain\Plans\Resolvers\PhaseResolver;
  */
 final readonly class PlanOfTask implements RecordHolderLabel
 {
-    public function __construct(#[Resolver]
-        private PhaseResolver $phaseResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private PhaseResolver $phase,
+
+    ) {}
 
     public function labelOf(RecordIdentity $record): string|null
     {
-        $phase = $this->phaseResolver->holdingTask($record->id)->optional()->resolve();
+        $phase = $this->phase->holdingTask($record->id)->optional()->resolve();
 
         return $phase->map(static fn (Phase $holder) => "plan {$holder->plan->number}")->getOrElse(null);
     }

@@ -17,14 +17,21 @@ use Illuminate\Contracts\Events\Dispatcher;
 final readonly class AgentNoticeSender implements AgentNoticesContract
 {
     public function __construct(
-        private Dispatcher $events,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
+        private AgentSessionResolver $session,
+
+        // ----------[ Dependencies ]----------
+
+        private Dispatcher $events,
+
     ) {}
 
     public function notify(string $agentId, string $text, string $key): bool
     {
-        $found = $this->agentSessionResolver->liveFor($agentId)->optional()->resolve();
+        $found = $this->session->liveFor($agentId)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return false;

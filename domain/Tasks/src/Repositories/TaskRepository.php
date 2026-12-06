@@ -38,6 +38,17 @@ use Illuminate\Support\Collection;
 final readonly class TaskRepository implements TaskResolverContract
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private TaskResolver $task,
+
+        #[Resolver]
+        private TaskRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
         private CurrentActor $actors,
         private AssigneeRepository $assignees,
         private TaskExecutionReader $executions,
@@ -45,10 +56,7 @@ final readonly class TaskRepository implements TaskResolverContract
         private TaskVisibility $visibility,
         private AssignmentTransaction $transaction,
         private AssignmentRepository $heldAssignments,
-        #[Resolver]
-        private TaskResolver $taskResolver,
-        #[Resolver]
-        private TaskRunResolver $taskRunResolver,
+
     ) {}
 
     public function list(TaskListSelection $filters): TaskList
@@ -63,7 +71,7 @@ final readonly class TaskRepository implements TaskResolverContract
     public function details(string $taskId, ReadView $view): TaskDetail
     {
         $this->visibility->requireVisible($taskId);
-        $task = $this->taskResolver->one($taskId)->resolve();
+        $task = $this->task->one($taskId)->resolve();
 
         $holder = $this->assignees->holdersOfRecords(
             [$task->assignmentIdentity()],
@@ -140,7 +148,7 @@ final readonly class TaskRepository implements TaskResolverContract
         $states = $filters->states;
 
         return match ($filters->holder) {
-            TaskHolderChoice::Any => $this->taskResolver->listed($search, $states),
+            TaskHolderChoice::Any => $this->task->listed($search, $states),
             TaskHolderChoice::Unassigned => $this->unassignedListed($search, $states),
             TaskHolderChoice::Caller => $this->listedHeldBy($caller, $search, $states),
         };
@@ -156,7 +164,7 @@ final readonly class TaskRepository implements TaskResolverContract
     {
         $assignedIds = $this->assignments->assignedIds(TaskType::linkType());
 
-        return $this->taskResolver->listedOutside($assignedIds, $search, $states);
+        return $this->task->listedOutside($assignedIds, $search, $states);
     }
 
     /**
@@ -169,7 +177,7 @@ final readonly class TaskRepository implements TaskResolverContract
     {
         $heldIds = $this->assignments->heldIds(TaskType::linkType(), $holder);
 
-        return $this->taskResolver->listedAmong($heldIds, $search, $states);
+        return $this->task->listedAmong($heldIds, $search, $states);
     }
 
     /**
@@ -182,7 +190,7 @@ final readonly class TaskRepository implements TaskResolverContract
     {
         $pairs = array_values($tasks->map(self::currentRunPairOf(...))->all());
 
-        return $this->taskRunResolver->forPairs($pairs)->resolve()->keyBy('task_id')->all();
+        return $this->run->forPairs($pairs)->resolve()->keyBy('task_id')->all();
     }
 
     /**
@@ -202,7 +210,7 @@ final readonly class TaskRepository implements TaskResolverContract
     {
         $heldIds = $this->heldAssignments->allRecordIdsFor(Task::linkType(), $holder);
 
-        $listed = $this->taskResolver->listedHeld($heldIds, $filters->search, $filters->states);
+        $listed = $this->task->listedHeld($heldIds, $filters->search, $filters->states);
         $page = new RecordPage($filters->page->number, $filters->page->size);
         $tasks = $listed->page($page)->resolve();
 
