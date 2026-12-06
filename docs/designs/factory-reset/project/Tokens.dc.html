@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Danger colours, today and designed</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1280px; height: 420px; box-sizing: border-box; padding: 32px; background: #ffffff; font-family: 'Geist', -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; color: #4a4540; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px">
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-size: 16px; font-weight: 600; color: #1c1a18">Today</h2>
+    <p style="margin: 0; font-size: 12px">--danger-soft is #c4675a, a strong red. The card fills with it and draws its title and button in --danger on top: red on red.</p>
+    <section style="display: flex; justify-content: space-between; gap: 16px; padding: 16px; border-radius: 6px; border: 1px solid rgba(191,79,61,.6); background: #c4675a">
+      <div><h3 style="margin: 0; font-size: 13px; font-weight: 500; color: #bf4f3d">Factory reset</h3><p style="margin: 0; font-size: 12px; color: #4a4540">Removes every agent, message, task, setting and container, and installs the journal again as new. This cannot be undone.</p></div>
+      <button type="button" style="height: 24px; flex-shrink: 0; padding: 0 9px; border-radius: 7px; border: 1px solid #d59a8e; background: transparent; color: #bf4f3d; font: inherit; font-size: 12px">Factory reset</button>
+    </section>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-size: 16px; font-weight: 600; color: #1c1a18">Designed</h2>
+    <p style="margin: 0; font-size: 12px">--danger-soft becomes a pale tint (#f9ecea light, #2b1c19 dark) used only behind the warning mark. The card stays on --bg with a soft red border; text keeps the text tokens; red is kept for the mark and the button.</p>
+    <section style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 12px; border: 1px solid #ecccc5; background: #ffffff">
+      <span style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 7px; background: #f9ecea; display: flex; align-items: center; justify-content: center">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#bf4f3d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2 14.2 13H1.8z"/><path d="M8 6.5v3"/><path d="M8 11.4v.1"/></svg>
+      </span>
+      <div style="flex: 1"><h3 style="margin: 0; font-size: 13.5px; font-weight: 500; color: #1c1a18">Factory reset</h3><p style="margin: 0; font-size: 12px">Removes everything this journal holds and installs it again as new. This cannot be undone.</p></div>
+      <button type="button" style="height: 24px; flex-shrink: 0; padding: 0 9px; border-radius: 7px; border: 1px solid #d59a8e; background: transparent; color: #bf4f3d; font: inherit; font-size: 12px">Factory reset…</button>
+    </section>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; font-size: 11px">
+      <div><div style="height: 28px; border-radius: 6px; background: #bf4f3d"></div>--danger</div>
+      <div><div style="height: 28px; border-radius: 6px; background: #f9ecea; border: 1px solid #e9e6e2"></div>--danger-soft</div>
+      <div><div style="height: 28px; border-radius: 6px; background: #ecccc5"></div>--danger-line (new)</div>
+      <div><div style="height: 28px; border-radius: 6px; background: #d59a8e"></div>danger button border</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":420}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

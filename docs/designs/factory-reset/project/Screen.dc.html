@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings, System, factory reset</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font:inherit;margin:0;cursor:pointer}
+input{font:inherit;margin:0}
+@keyframes frspin{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<div style="position: relative; width: 100%; height: 720px; display: flex; background: {{c.bg}}; font-family: 'Geist', -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.45; color: {{c.text2}}; overflow: hidden; -webkit-font-smoothing: antialiased">
+
+  <nav aria-label="Main" style="width: 216px; flex-shrink: 0; background: {{c.side}}; border-right: 1px solid {{c.line}}; padding: 10px 8px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+    <div style="height: 30px; display: flex; align-items: center; padding: 0 8px; font-weight: 600; color: {{c.text}}">Journal</div>
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="7">
+      <div style="height: 28px; display: flex; align-items: center; padding: 0 8px; border-radius: 6px; background: {{n.fill}}; color: {{n.color}}">{{n.label}}</div>
+    </sc-for>
+  </nav>
+
+  <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+    <div style="height: 40px; flex-shrink: 0; border-bottom: 1px solid {{c.line}}"></div>
+    <div style="flex: 1; min-height: 0; display: flex">
+
+      <section aria-label="Settings" style="width: 460px; flex-shrink: 0; border-right: 1px solid {{c.line}}; display: flex; flex-direction: column">
+        <div style="height: 52px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid {{c.line}}">
+          <h1 style="margin: 0; font-size: 16px; font-weight: 600; color: {{c.text}}">Settings</h1>
+        </div>
+        <sc-for list="{{items}}" as="it" hint-placeholder-count="7">
+          <div style="height: 52px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; border-bottom: 1px solid {{c.line}}; background: {{it.fill}}">
+            <span style="font-size: 12.5px; color: {{c.text}}">{{it.label}}</span>
+            <span style="font-size: 12px; color: {{c.text3}}">{{it.line}}</span>
+          </div>
+        </sc-for>
+      </section>
+
+      <section aria-label="System" style="flex: 1; min-width: 0; overflow: auto">
+        <div style="max-width: 760px; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+          <header>
+            <h2 style="margin: 0; font-size: 16px; font-weight: 600; color: {{c.text}}">System</h2>
+            <p style="margin: 0; font-size: 12px; color: {{c.text2}}">The installation of this journal.</p>
+          </header>
+
+          <sc-if value="{{isSilent}}" hint-placeholder-val="{{ false }}">
+            <div role="status" style="display: flex; gap: 8px; align-items: flex-start; padding: 12px; border: 1px solid {{c.line}}; border-radius: 8px; background: {{c.raised}}; font-size: 12px; color: {{c.text2}}">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="{{c.warn}}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M8 2.2 14.2 13H1.8z"/><path d="M8 6.5v3"/><path d="M8 11.4v.1"/></svg>
+              <div><strong style="font-weight: 500; color: {{c.text}}">The updater is not reporting</strong><br>A factory reset waits until it runs again. Start it on the machine with <code style="font-family: 'Geist Mono', ui-monospace, Menlo, monospace">docker compose --profile updater up -d updater</code>.</div>
+            </div>
+          </sc-if>
+
+          <div style="border: 1px solid {{c.dangerLine}}; border-radius: 12px; background: {{c.bg}}">
+            <sc-if value="{{isRequested}}" hint-placeholder-val="{{ false }}">
+              <div role="status" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px">
+                <span style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 7px; background: {{c.dangerSoft}}; display: flex; align-items: center; justify-content: center">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="{{c.danger}}" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="animation: frspin 0.9s linear infinite"><path d="M8 2a6 6 0 1 1-6 6"/></svg>
+                </span>
+                <div style="flex: 1; min-width: 0">
+                  <h3 style="margin: 0; font-size: 13.5px; font-weight: 500; color: {{c.text}}">Factory reset asked for</h3>
+                  <p style="margin: 0; font-size: 12px; color: {{c.text2}}">The updater removes everything within a minute. This page then loses its connection and opens the first setup of the new journal.</p>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{isOffered}}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; gap: 12px; align-items: flex-start; padding: 14px">
+                <span style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 7px; background: {{c.dangerSoft}}; display: flex; align-items: center; justify-content: center">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="{{c.danger}}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2 14.2 13H1.8z"/><path d="M8 6.5v3"/><path d="M8 11.4v.1"/></svg>
+                </span>
+                <div style="flex: 1; min-width: 0">
+                  <h3 style="margin: 0; font-size: 13.5px; font-weight: 500; color: {{c.text}}">Factory reset</h3>
+                  <p style="margin: 0; font-size: 12px; color: {{c.text2}}">Removes everything this journal holds and installs it again as new. This cannot be undone.</p>
+                </div>
+                <button type="button" onClick="{{ask}}" style="height: 24px; flex-shrink: 0; padding: 0 9px; border-radius: 7px; border: 1px solid {{c.dangerButtonLine}}; background: transparent; color: {{c.danger}}; font-size: 12px">Factory reset…</button>
+              </div>
+            </sc-if>
+            <div style="border-top: 1px solid {{c.line}}; padding: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+              <div>
+                <div style="font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: {{c.text3}}; margin-bottom: 6px">What is removed</div>
+                <sc-for list="{{removed}}" as="r" hint-placeholder-count="5">
+                  <div style="display: flex; gap: 8px; align-items: flex-start; padding: 3px 0; font-size: 12px; color: {{c.text2}}">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="{{c.danger}}" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 2px"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+                    <span>{{r}}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <div>
+                <div style="font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: {{c.text3}}; margin-bottom: 6px">What stays</div>
+                <sc-for list="{{kept}}" as="k" hint-placeholder-count="3">
+                  <div style="display: flex; gap: 8px; align-items: flex-start; padding: 3px 0; font-size: 12px; color: {{c.text2}}">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="{{c.good}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 2px"><path d="M3 8.5l3 3 7-7"/></svg>
+                    <span>{{k}}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <sc-if value="{{isAsking}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: {{c.scrim}}; display: flex; align-items: center; justify-content: center">
+      <div role="dialog" aria-modal="true" aria-labelledby="fr-title" style="width: 440px; max-width: calc(100% - 32px); box-sizing: border-box; background: {{c.raised}}; border: 1px solid {{c.border2}}; border-radius: 12px; box-shadow: {{c.shadow}}">
+        <div style="padding: 16px 16px 0">
+          <h2 id="fr-title" style="margin: 0 0 4px; font-size: 16px; font-weight: 600; color: {{c.text}}">Factory reset this journal?</h2>
+          <p style="margin: 0; font-size: 12.5px; color: {{c.text2}}">Every agent, message, task, setting and saved account is removed for everyone who uses this journal. It then starts again as a new installation. This cannot be undone.</p>
+        </div>
+        <div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+          <label for="fr-confirm" style="font-size: 12px; color: {{c.text2}}">Type <span style="font-family: 'Geist Mono', ui-monospace, Menlo, monospace; font-size: 11.5px; padding: 1px 5px; border-radius: 4px; background: {{c.chip}}; color: {{c.text}}">factory reset the journal</span> to confirm</label>
+          <input id="fr-confirm" autocomplete="off" spellcheck="false" value="{{typed}}" onInput="{{type}}" placeholder="factory reset the journal" aria-invalid="{{ariaInvalid}}" style="height: 30px; box-sizing: border-box; padding: 0 10px; border-radius: 8px; border: 1px solid {{inputLine}}; background: {{c.bg}}; color: {{c.text}}; font-size: 12.5px; outline: none">
+          <sc-if value="{{isRefused}}" hint-placeholder-val="{{ false }}">
+            <p role="alert" style="margin: 0; font-size: 12px; color: {{c.danger}}">The sentence does not match. Type it exactly as shown.</p>
+          </sc-if>
+        </div>
+        <div style="padding: 0 16px 16px; display: flex; justify-content: flex-end; gap: 8px">
+          <button type="button" onClick="{{cancel}}" style="height: 28px; padding: 0 12px; border-radius: 7px; border: 1px solid {{c.border2}}; background: transparent; color: {{c.text2}}; font-size: 12.5px">Cancel</button>
+          <button type="button" onClick="{{confirm}}" disabled="{{isLocked}}" style="height: 28px; padding: 0 12px; border-radius: 7px; border: 1px solid {{c.danger}}; background: {{c.danger}}; color: {{c.onDanger}}; font-size: 12.5px; font-weight: 500; opacity: {{confirmOpacity}}; display: flex; align-items: center; gap: 6px">
+            <sc-if value="{{isSending}}" hint-placeholder-val="{{ false }}">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="animation: frspin 0.9s linear infinite"><path d="M8 2a6 6 0 1 1-6 6"/></svg>
+            </sc-if>
+            Reset the journal
+          </button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"stage":{"editor":"enum","options":["rest","asking","typing","ready","sending","refused","requested","silent"],"default":"rest"},"dark":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { stage: null, typed: null };
+  }
+  renderVals() {
+    const SENTENCE = 'factory reset the journal';
+    const dark = this.props.dark ?? false;
+    const c = dark ? {
+      bg: '#141312', side: '#0e0d0c', raised: '#1a1817', sel: '#252220', chip: '#282523', line: '#252220',
+      border2: '#33302d', border3: '#3f3b37', text: '#e9e6e2', text2: '#b0aaa3', text3: '#a09a93',
+      danger: '#df8b7e', onDanger: '#17181b', dangerSoft: '#2b1c19', dangerLine: '#4d302b', dangerButtonLine: '#7a4d45',
+      good: '#63b37c', warn: '#d8a94a', focus: '#e8e6e3', scrim: 'rgba(0,0,0,0.45)',
+      shadow: '0 14px 36px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.4)'
+    } : {
+      bg: '#ffffff', side: '#f6f5f3', raised: '#f7f6f4', sel: '#e8e5e1', chip: '#edeae6', line: '#e9e6e2',
+      border2: '#dcd8d3', border3: '#ccc7c1', text: '#1c1a18', text2: '#4a4540', text3: '#625c56',
+      danger: '#bf4f3d', onDanger: '#ffffff', dangerSoft: '#f9ecea', dangerLine: '#ecccc5', dangerButtonLine: '#d59a8e',
+      good: '#2e8a4e', warn: '#a4731a', focus: '#1c1a18', scrim: 'rgba(28,26,24,0.28)',
+      shadow: '0 14px 36px rgba(28,26,24,0.16), 0 1px 3px rgba(28,26,24,0.08)'
+    };
+    const stage = this.state.stage ?? this.props.stage ?? 'rest';
+    const presetTyped = { typing: 'factory reset', ready: SENTENCE, sending: SENTENCE, refused: 'factory reset journal' }[stage] ?? '';
+    const typed = this.state.typed ?? presetTyped;
+    const isAsking = ['asking', 'typing', 'ready', 'sending', 'refused'].includes(stage);
+    const isMatch = typed === SENTENCE;
+    const isSending = stage === 'sending';
+    const isRefused = stage === 'refused';
+    const nav = ['Home', 'Chat', 'Tasks', 'Agents', 'Projects', 'Documents', 'Settings'].map((label) => ({
+      label, fill: label === 'Settings' ? c.sel : 'transparent', color: label === 'Settings' ? c.text : c.text2
+    }));
+    const items = [
+      ['General', 'Name and language of the journal'],
+      ['Sharing', 'Links that open the journal from elsewhere'],
+      ['Notifications', 'What reaches you and where'],
+      ['Request log', 'The newest requests the journal served'],
+      ['Services', 'Engine services and agent containers'],
+      ['Setups', 'Steps you set aside for later'],
+      ['System', 'Factory reset']
+    ].map(([label, line]) => ({ label, line, fill: label === 'System' ? c.sel : 'transparent' }));
+    return {
+      c, nav, items, typed, isAsking, isSending, isRefused,
+      isRequested: stage === 'requested',
+      isOffered: stage !== 'requested',
+      isSilent: stage === 'silent',
+      isLocked: !isMatch || isSending,
+      confirmOpacity: (!isMatch || isSending) && !isSending ? 0.45 : 1,
+      ariaInvalid: isRefused ? 'true' : 'false',
+      inputLine: isRefused ? c.danger : (isMatch ? c.focus : c.border3),
+      removed: [
+        'Every agent, its sessions and its containers',
+        'Messages, tasks, plans, documents and memories',
+        'Settings, rules, profiles and scripts',
+        'Saved accounts and sign-ins to Claude and Codex',
+        'Logs, command outputs and exported projects'
+      ],
+      kept: [
+        'Your project folders on this computer',
+        'The installation folder and its settings file',
+        'The updater, which installs the journal again'
+      ],
+      ask: () => this.setState({ stage: 'asking', typed: '' }),
+      cancel: () => this.setState({ stage: 'rest', typed: '' }),
+      type: (e) => this.setState({ typed: e.target.value, stage: e.target.value === SENTENCE ? 'ready' : 'typing' }),
+      confirm: () => {
+        if (!isMatch) { return; }
+        this.setState({ stage: 'sending' });
+        setTimeout(() => this.setState({ stage: 'requested', typed: '' }), 1400);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

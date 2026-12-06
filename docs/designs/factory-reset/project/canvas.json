@@ -1,0 +1,17 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-06T02:50:00Z"},"title":"Factory reset settings page","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1280,"h":720,"title":"1 · Settings › System, try the whole flow","expand":"fill","is_interactive":true},
+"Asking.dc.html":{"x":1360,"y":0,"w":1280,"h":720,"title":"2 · Confirmation open, nothing typed","expand":"fill","is_interactive":true},
+"Typing.dc.html":{"x":2720,"y":0,"w":1280,"h":720,"title":"3 · Sentence half typed, button stays off","expand":"fill","is_interactive":true},
+"Ready.dc.html":{"x":0,"y":840,"w":1280,"h":720,"title":"4 · Sentence matches, Reset the journal works","expand":"fill","is_interactive":true},
+"Refused.dc.html":{"x":1360,"y":840,"w":1280,"h":720,"title":"5 · Refused by the server","expand":"fill","is_interactive":true},
+"Requested.dc.html":{"x":2720,"y":840,"w":1280,"h":720,"title":"6 · Reset asked for, waiting on the updater","expand":"fill"},
+"Silent.dc.html":{"x":0,"y":1680,"w":1280,"h":720,"title":"7 · The updater is not reporting","expand":"fill","is_interactive":true},
+"DarkRest.dc.html":{"x":1360,"y":1680,"w":1280,"h":720,"title":"8 · Dark","expand":"fill","is_interactive":true},
+"DarkReady.dc.html":{"x":2720,"y":1680,"w":1280,"h":720,"title":"9 · Dark, sentence matches","expand":"fill","is_interactive":true},
+"Tokens.dc.html":{"x":0,"y":2520,"w":1280,"h":420,"title":"10 · Danger colours, today and designed"},
+"Screen.dc.html":{"x":1360,"y":2520,"w":1280,"h":720,"title":"Component · System reader with its states","expand":"fill","is_interactive":true}
+},
+"order":["Main.dc.html","Asking.dc.html","Typing.dc.html","Ready.dc.html","Refused.dc.html","Requested.dc.html","Silent.dc.html","DarkRest.dc.html","DarkReady.dc.html","Tokens.dc.html","Screen.dc.html"],
+"notes":{},
+"designSystems":[{"title":"Journal","namespace":"journal","artifact":"https://claude.ai/artifact/D72cUmKiffn5gGPjUnM7sp","version":null,"copiedAt":"2026-12-06T02:48:21Z"}]}
