@@ -9,8 +9,6 @@ use App\Resolvers\Scripts\ScriptTemplateResolver;
 use App\Scripts\Models\ScriptTemplate;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 
 final readonly class RemoveScriptTemplateHandler implements CommandHandler
 {
@@ -21,7 +19,7 @@ final readonly class RemoveScriptTemplateHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Bind('command.template.id'), Locked]
+        #[Bind('template.id'), Locked]
         private ScriptTemplateResolver $template,
 
     ) {}

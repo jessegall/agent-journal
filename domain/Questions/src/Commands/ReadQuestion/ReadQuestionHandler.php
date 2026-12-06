@@ -43,7 +43,6 @@ final readonly class ReadQuestionHandler extends QuestionCommandHandler
         #[ResolvesAs(ModelResolver::OPTION)]
         private QuestionAnswerNoticeResolver $notice,
 
-        #[ResolvesAs(ModelResolver::ONE)]
         private QuestionResolver $question,
 
     ) {}

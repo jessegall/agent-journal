@@ -10,8 +10,6 @@ use App\Setups\Models\SetupRun;
 use App\Setups\SetupCatalogue;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 
 final readonly class ChooseSetupActionHandler implements CommandHandler
 {
@@ -22,7 +20,7 @@ final readonly class ChooseSetupActionHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Bind('runId'), Locked]
+        #[Bind('runId'), Locked]
         private SetupRunResolver $run,
 
         // ----------[ Dependencies ]----------

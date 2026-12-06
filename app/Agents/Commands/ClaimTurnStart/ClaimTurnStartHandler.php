@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\ClaimTurnStart;
 
-use App\Accounts\Models\Account;
 use App\Agents\Exceptions\ProfileRefused;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
@@ -27,9 +26,7 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
 {
     /**
      * @param  SessionTurnResolver<Option<SessionTurn>>  $found
-     * @param  AgentSessionResolver<AgentSession>  $session
      * @param  SessionTurnResolver<Option<SessionTurn>>  $turn
-     * @param  AccountResolver<Account>  $account
      */
     public function __construct(
 
@@ -38,17 +35,11 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
         #[ResolvesAs(ModelResolver::OPTION), Bind('turnId')]
         private SessionTurnResolver $found,
 
-        #[ResolvesAs(ModelResolver::ONE), Bind('found.session_id'), Locked]
-        private AgentSessionResolver $session,
-
         #[ResolvesAs(ModelResolver::OPTION), Bind('turnId'), Locked]
         private SessionTurnResolver $turn,
 
         #[Resolver]
         private ProfileRevisionRetirementResolver $retirement,
-
-        #[ResolvesAs(ModelResolver::ONE), Bind('session.account_id')]
-        private AccountResolver $account,
 
         // ----------[ Dependencies ]----------
 
@@ -69,7 +60,7 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
     private function isClaimedFor(SessionTurn $turn): bool
     {
         $this->locks->assertHeld($turn->session_id);
-        $session = $this->session->resolve();
+        $session = AgentSessionResolver::locking()->one($turn->session_id)->resolve();
         $locked = $this->turn->reserved()->resolve();
 
         if ($locked->isEmpty() || ! $session->isTakingTurns()) {
@@ -90,7 +81,7 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
         }
 
         $this->skills->hand($session);
-        $account = $this->account->resolve();
+        $account = AccountResolver::one($session->account_id)->resolve();
         $locked->claimStart($account->login_folder);
     }
 }

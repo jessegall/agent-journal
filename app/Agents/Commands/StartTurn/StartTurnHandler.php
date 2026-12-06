@@ -38,13 +38,13 @@ final readonly class StartTurnHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Bind('command.request.sessionId'), Locked]
+        #[Bind('request.sessionId'), Locked]
         private AgentSessionResolver $session,
 
         #[Resolver]
         private ScriptEditorBindingResolver $binding,
 
-        #[ResolvesAs(ModelResolver::OPTION), Bind('command.request.id')]
+        #[ResolvesAs(ModelResolver::OPTION), Bind('request.id')]
         private SessionTurnResolver $turn,
 
         #[Resolver]

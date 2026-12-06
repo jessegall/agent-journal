@@ -8,8 +8,6 @@ use App\Bus\Contracts\ResultReceiptGate;
 use App\Processes\Dtos\PublishedResult;
 use App\Processes\Enums\ResultOutcome;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PhaseCheckRefused;
 use Domain\Plans\Models\Phase;
@@ -33,7 +31,6 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE)]
         private PhaseResolver $phase,
 
         #[Resolver]

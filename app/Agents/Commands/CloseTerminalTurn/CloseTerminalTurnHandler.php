@@ -11,8 +11,6 @@ use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 
 final readonly class CloseTerminalTurnHandler implements CommandHandler
 {
@@ -23,7 +21,7 @@ final readonly class CloseTerminalTurnHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Bind('sessionId'), Locked]
+        #[Bind('sessionId'), Locked]
         private AgentSessionResolver $session,
 
         #[Resolver]

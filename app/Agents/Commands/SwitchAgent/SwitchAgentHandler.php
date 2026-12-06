@@ -24,8 +24,6 @@ use App\Sessions\Models\SessionSwitch;
 use App\Support\Lifecycle\AgentLockService;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 use Generator;
 
 #[AtomicChildren('The switch and its model change commit together.')]
@@ -38,7 +36,6 @@ final readonly class SwitchAgentHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE)]
         private AccountResolver $account,
 
         #[Resolver]

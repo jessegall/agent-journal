@@ -29,6 +29,8 @@ final class ApplyAgentRestartTest extends TestCase
 {
     use RefreshHookDatabase;
 
+    private string $agentId;
+
     private string $restartId;
 
     protected function setUp(): void
@@ -38,15 +40,15 @@ final class ApplyAgentRestartTest extends TestCase
         $this->journal->owner()->agent('Main');
         $request = TurnRequest::forSession($this->journal->sessionCalled('Main'), 'Go on.', []);
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
-        $agentId = $this->journal->agentCalled('Main')->id;
-        $this->restartId = $this->journal->asOwner(new RestartAgentCommand($agentId, [RestartSetting::Model]))->get();
+        $this->agentId = $this->journal->agentCalled('Main')->id;
+        $this->restartId = $this->journal->asOwner(new RestartAgentCommand($this->agentId, [RestartSetting::Model]))->get();
     }
 
     public function test_the_stopped_agent_is_woken_and_the_restart_is_done(): void
     {
         Event::fake([TurnWorkArrived::class, AgentRestartApplied::class]);
 
-        $this->journal->asOwner(new ApplyAgentRestartCommand($this->restartId));
+        $this->journal->asOwner(new ApplyAgentRestartCommand($this->agentId, $this->restartId));
 
         $this->assertSame(RestartStage::Restarted, AgentRestart::query()->sole()->stage);
         Event::assertDispatched(TurnWorkArrived::class, fn (TurnWorkArrived $work) => $work->originKey === "notice:restart:{$this->restartId}");
@@ -55,20 +57,20 @@ final class ApplyAgentRestartTest extends TestCase
 
     public function test_a_restart_applied_twice_is_applied_once(): void
     {
-        $this->journal->asOwner(new ApplyAgentRestartCommand($this->restartId));
+        $this->journal->asOwner(new ApplyAgentRestartCommand($this->agentId, $this->restartId));
         $appliedAt = AgentRestart::query()->sole()->applied_at;
 
         $this->travel(5)->seconds();
-        $this->journal->asOwner(new ApplyAgentRestartCommand($this->restartId));
+        $this->journal->asOwner(new ApplyAgentRestartCommand($this->agentId, $this->restartId));
 
         $this->assertEquals($appliedAt, AgentRestart::query()->sole()->applied_at);
     }
 
     public function test_a_failed_restart_is_not_applied(): void
     {
-        $this->journal->asOwner(new FailAgentRestartCommand($this->restartId, 'gone'));
+        $this->journal->asOwner(new FailAgentRestartCommand($this->agentId, $this->restartId, 'gone'));
 
-        $this->journal->asOwner(new ApplyAgentRestartCommand($this->restartId));
+        $this->journal->asOwner(new ApplyAgentRestartCommand($this->agentId, $this->restartId));
 
         $this->assertSame(RestartStage::Failed, AgentRestart::query()->sole()->stage);
     }

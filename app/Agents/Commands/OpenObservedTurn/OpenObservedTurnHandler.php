@@ -12,8 +12,6 @@ use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 
 final readonly class OpenObservedTurnHandler implements CommandHandler
 {
@@ -24,7 +22,7 @@ final readonly class OpenObservedTurnHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Bind('command.request.sessionId'), Locked]
+        #[Bind('request.sessionId'), Locked]
         private AgentSessionResolver $session,
 
         #[Resolver]

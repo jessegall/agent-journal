@@ -92,7 +92,11 @@ final readonly class ClassScopeDeclaration
     {
         $resolved = $parameter->attributes(ResolvesAs::class)->first();
 
-        return $resolved->isDefined() && in_array($resolved->get()->delegate, self::SINGLE_RECORD_DELEGATES, true);
+        if ($resolved->isEmpty()) {
+            return ! ResolverFactory::isLockedForMakers($parameter);
+        }
+
+        return in_array($resolved->get()->delegate, self::SINGLE_RECORD_DELEGATES, true);
     }
 
     /**

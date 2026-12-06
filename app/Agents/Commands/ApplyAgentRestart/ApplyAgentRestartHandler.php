@@ -12,7 +12,6 @@ use App\Agents\Enums\RestartFailure;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
-use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Project\ProjectService;
@@ -22,31 +21,32 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
+use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\Scopes\AgentScope;
+use App\Support\Resolver\Scopes\EntryValue;
+
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(AgentRestart::class, [
+    new AgentScope(new EntryValue('command.agentId')),
+])]
 
 final readonly class ApplyAgentRestartHandler implements CommandHandler
 {
     /**
-     * @param  AgentRestartResolver<AgentRestart>  $found
      * @param  AgentResolver<Agent>  $agent
      * @param  AgentRestartResolver<AgentRestart>  $restart
-     * @param  AgentSessionResolver<AgentSession>  $session
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Bind('restartId')]
-        private AgentRestartResolver $found,
-
-        #[ResolvesAs(ModelResolver::ONE), Bind('found.agent_id'), Locked]
+        #[ResolvesAs(ModelResolver::ONE), Locked]
         private AgentResolver $agent,
 
-        #[ResolvesAs(ModelResolver::ONE), Bind('restartId'), Locked]
+        #[Bind('restartId'), Locked]
         private AgentRestartResolver $restart,
-
-        #[ResolvesAs(ModelResolver::ONE), Bind('restart.session_id')]
-        private AgentSessionResolver $session,
 
         // ----------[ Dependencies ]----------
 
@@ -70,7 +70,7 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
             return;
         }
 
-        $session = $this->session->resolve();
+        $session = AgentSessionResolver::one($restart->session_id)->resolve();
 
         try {
             $this->projects->reconcile($session);

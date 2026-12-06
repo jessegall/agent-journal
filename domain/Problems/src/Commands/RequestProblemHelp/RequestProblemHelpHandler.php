@@ -15,8 +15,6 @@ use App\Records\Commands\LinkRecords\LinkRecordsCommand;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Resolvers\ProblemResolver;
@@ -38,7 +36,7 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Bind('command.problem.id'), Locked]
+        #[Bind('problem.id'), Locked]
         private ProblemResolver $problem,
 
         // ----------[ Dependencies ]----------

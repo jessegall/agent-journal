@@ -27,7 +27,7 @@ use PhpOption\Option;
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(HostMachineFolder::class, [
-    new LinkedKeyDigestScope(new EntryValue('attempt.folder_key_digest')),
+    new LinkedKeyDigestScope(new EntryValue('command.attemptId')),
 ])]
 
 // ----------[ Class ]----------
@@ -43,7 +43,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Bind('attemptId'), Locked]
+        #[Bind('attemptId'), Locked]
         private ProjectExportAttemptResolver $attempt,
 
         #[ResolvesAs(ModelResolver::OPTION)]

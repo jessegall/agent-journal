@@ -9,8 +9,6 @@ use App\Agents\Models\AgentStop;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 
 final readonly class RecordAgentStoppedHandler implements CommandHandler
 {
@@ -21,7 +19,7 @@ final readonly class RecordAgentStoppedHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Bind('command.stack.agentId')]
+        #[Bind('stack.agentId')]
         private AgentResolver $agent,
 
     ) {}

@@ -27,6 +27,8 @@ final class KillAgentRunTest extends TestCase
 {
     use RefreshHookDatabase;
 
+    private string $agentId;
+
     private string $restartId;
 
     protected function setUp(): void
@@ -36,8 +38,8 @@ final class KillAgentRunTest extends TestCase
         $this->journal->owner()->agent('Main');
         $request = TurnRequest::forSession($this->journal->sessionCalled('Main'), 'Go on.', []);
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
-        $agentId = $this->journal->agentCalled('Main')->id;
-        $this->restartId = $this->journal->asOwner(new RestartAgentCommand($agentId, [RestartSetting::Model]))->get();
+        $this->agentId = $this->journal->agentCalled('Main')->id;
+        $this->restartId = $this->journal->asOwner(new RestartAgentCommand($this->agentId, [RestartSetting::Model]))->get();
     }
 
     public function test_the_turns_run_is_ended_and_the_restart_is_stopping(): void
@@ -51,7 +53,7 @@ final class KillAgentRunTest extends TestCase
 
     public function test_a_restart_no_longer_open_ends_no_run(): void
     {
-        $this->journal->asOwner(new FailAgentRestartCommand($this->restartId, 'gone'));
+        $this->journal->asOwner(new FailAgentRestartCommand($this->agentId, $this->restartId, 'gone'));
 
         $this->journal->asOwner(new KillAgentRunCommand($this->restartId));
 

@@ -125,6 +125,19 @@ final class HostMachineFolder extends JournalModel
     }
 
     /**
+     * The linked folder, of any actor, whose folder key has the digest the export attempt reported.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function linkedByKeyOfAttempt(Builder $query, string $attemptId): void
+    {
+        $reported = ProjectExportAttempt::query()->whereKey($attemptId)->whereNotNull('folder_key_digest');
+
+        $query->acrossActors()->linked()->whereIn('key_digest', $reported->select('folder_key_digest'));
+    }
+
+    /**
      * The linked folder, of any actor, whose folder key has the digest.
      *
      * @param  Builder<self>  $query

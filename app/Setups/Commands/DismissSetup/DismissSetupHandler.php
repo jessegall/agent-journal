@@ -9,8 +9,6 @@ use App\Resolvers\Setups\SetupRunResolver;
 use App\Setups\Models\SetupRun;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 
 final readonly class DismissSetupHandler implements CommandHandler
 {
@@ -21,7 +19,7 @@ final readonly class DismissSetupHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Bind('runId'), Locked]
+        #[Bind('runId'), Locked]
         private SetupRunResolver $run,
 
     ) {}

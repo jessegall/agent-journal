@@ -7,8 +7,6 @@ namespace Domain\Questions\Commands\NotifyQuestionTarget;
 use App\Notifications\Contracts\NotificationDelivery;
 use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Dtos\QuestionNotificationKey;
 use Domain\Questions\Models\Question;
@@ -26,7 +24,6 @@ final readonly class NotifyQuestionTargetHandler extends QuestionCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE)]
         private QuestionResolver $question,
 
         // ----------[ Dependencies ]----------

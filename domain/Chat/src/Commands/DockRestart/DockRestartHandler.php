@@ -11,8 +11,6 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Resolvers\Agents\AgentRestartResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
@@ -34,7 +32,7 @@ final readonly class DockRestartHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Bind('restartId'), Locked]
+        #[Bind('restartId'), Locked]
         private AgentRestartResolver $restart,
 
         // ----------[ Dependencies ]----------

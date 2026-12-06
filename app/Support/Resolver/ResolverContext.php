@@ -9,11 +9,9 @@ use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\CurrentActor;
 use App\Actors\Exceptions\ActorContextMissing;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\Scopes\EntryValue;
 use Illuminate\Container\Container;
-use Illuminate\Database\Eloquent\Model;
 use PhpOption\Option;
 
 /**
@@ -36,15 +34,6 @@ final readonly class ResolverContext
     public static function of(array $entries): self
     {
         return new self($entries);
-    }
-
-    /**
-     * This entry holding one more value under the name: a resolver property of the class being built, which a later
-     * property's scope reads by that name.
-     */
-    public function with(string $name, object $entry): self
-    {
-        return new self([...$this->entries, $name => $entry]);
     }
 
     /**
@@ -79,9 +68,8 @@ final readonly class ResolverContext
     }
 
     /**
-     * The value at the path: the entry its first word names, resolved first when it is a resolver, then each next word
-     * a public property of the value before it, a getter of it that takes nothing, or a model's column. An option on
-     * the way is read through, and an empty one, such as a column that holds nothing, is the answer.
+     * The value at the path: the entry its first word names, then each next word a public property of the value before
+     * it, or a getter of it: a public method that takes nothing.
      *
      * @throws EntryValueRefused at the first word the entry does not hold
      */
@@ -89,16 +77,10 @@ final readonly class ResolverContext
     {
         $words = explode('.', $value->path);
         $entry = array_shift($words);
-        $held = Option::fromArraysValue($this->entries, $entry)->getOrThrow(EntryValueRefused::missing($value->path, $entry));
-        $found = $held instanceof Resolver ? $held->resolve() : $held;
+        $found = Option::fromArraysValue($this->entries, $entry)->getOrThrow(EntryValueRefused::missing($value->path, $entry));
 
         foreach ($words as $word) {
-            if ($found instanceof Option && $found->isEmpty()) {
-                return $found;
-            }
-
-            $holder = $found instanceof Option ? $found->get() : $found;
-            $found = self::valueAt($holder, $word, $value->path);
+            $found = self::valueAt($found, $word, $value->path);
         }
 
         return $found;
@@ -108,10 +90,6 @@ final readonly class ResolverContext
     {
         if (! is_object($holder)) {
             throw EntryValueRefused::missing($path, $word);
-        }
-
-        if ($holder instanceof Model) {
-            return Option::fromValue($holder->getAttribute($word));
         }
 
         $declaration = Reflector::of($holder);

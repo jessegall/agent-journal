@@ -47,10 +47,10 @@ final readonly class FinishSessionStopHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Bind('sessionId'), Locked]
+        #[Bind('sessionId'), Locked]
         private AgentSessionResolver $session,
 
-        #[ResolvesAs(ModelResolver::ONE), Bind('sessionId'), Locked]
+        #[Bind('sessionId'), Locked]
         private AgentSessionResolver $latestSession,
 
         #[ResolvesAs(ModelResolver::OPTION)]

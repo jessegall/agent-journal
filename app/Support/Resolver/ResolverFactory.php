@@ -8,6 +8,7 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Attributes\ResolvesAs;
@@ -17,7 +18,6 @@ use App\Support\Resolver\Delegates\ModelResolverDelegate;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
-use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
 use App\Support\Resolver\Exceptions\ScopeRefused;
 use App\Support\Resolver\Scopes\ScopeSourceValidator;
 use App\Support\Resolver\Scopes\ScopeTargetValidator;
@@ -106,7 +106,6 @@ final class ResolverFactory
                 $declared = $scopes->scopesFor($parameter, $target->get());
                 $fitting = new ScopeTargetValidator($target->get())->validate($declared);
                 new ScopeSourceValidator($entries)->validate($fitting);
-                $entries[$parameter->name()] = $target->get()::modelClass();
             }
         }
     }
@@ -123,8 +122,7 @@ final class ResolverFactory
     }
 
     /**
-     * The reader of each model resolver parameter, by parameter name; a later parameter's scope may read an earlier
-     * one by its name, such as turn.session_id.
+     * The reader of each model resolver parameter, by parameter name.
      *
      * @return array<string, Resolver<mixed>>
      */
@@ -137,7 +135,6 @@ final class ResolverFactory
 
             if ($reader->isDefined()) {
                 $readers[$parameter->name()] = $reader->get();
-                $context = $context->with($parameter->name(), $reader->get());
             }
         }
 
@@ -145,8 +142,8 @@ final class ResolverFactory
     }
 
     /**
-     * The parameter's reader inside its scopes: the target reading through the delegate #[ResolvesAs] names, or for
-     * a target marked only #[Locked] the target whose makers carry the scopes and the lock.
+     * The parameter's reader inside its scopes: the target reading through the delegate #[ResolvesAs] names, one
+     * record when it names none, or for a target marked only #[Locked] the target whose makers carry the lock.
      *
      * @return Option<Resolver<mixed>>
      */
@@ -164,17 +161,27 @@ final class ResolverFactory
         $options = $scopes->optionsFor($parameter, $target->get(), $context);
         $resolved = $parameter->attributes(ResolvesAs::class)->first();
 
-        if ($resolved->isDefined()) {
-            $delegate = self::delegateWithin($resolved->get()->delegate, $options);
-
-            return Some::create($target->get()::delegateTo($delegate)->carrying($options));
+        if ($resolved->isEmpty() && self::isLockedForMakers($parameter)) {
+            return Some::create($target->get()::injected($options));
         }
 
-        if ($parameter->attributes(Locked::class)->first()->isEmpty()) {
-            throw ResolverInjectionRefused::withoutResolvesAs($parameter->name());
-        }
+        $named = $resolved->map(static fn (ResolvesAs $attribute) => $attribute->delegate);
+        $delegate = self::delegateWithin($named->getOrElse(ModelResolver::ONE), $options);
 
-        return Some::create($target->get()::injected($options));
+        return Some::create($target->get()::delegateTo($delegate)->carrying($options));
+    }
+
+    /**
+     * Whether the parameter is marked only #[Locked], with neither #[ResolvesAs] nor #[Bind]: a target whose makers
+     * read under the lock. Any other parameter without #[ResolvesAs] resolves as one record.
+     */
+    public static function isLockedForMakers(ReflectedParameter $parameter): bool
+    {
+        $isLocked = $parameter->attributes(Locked::class)->first()->isDefined();
+        $isNamed = $parameter->attributes(ResolvesAs::class)->first()->isDefined();
+        $isBound = $parameter->attributes(Bind::class)->first()->isDefined();
+
+        return $isLocked && ! $isNamed && ! $isBound;
     }
 
     /**
@@ -206,7 +213,6 @@ final class ResolverFactory
 
             if ($reader->isDefined()) {
                 $readers[$parameter->name()] = $reader->get();
-                $context = $context->with($parameter->name(), $reader->get());
             }
         }
 
@@ -243,19 +249,21 @@ final class ResolverFactory
     }
 
     /**
-     * The delegate selecting what the scopes keep: the record of the id an id scope names, read when the record is,
-     * so a missing one is refused by that id, or else every record inside the scopes.
+     * The delegate selecting what the scopes keep: the record of the id an id scope names, so a missing one is
+     * refused by that id, or else every record inside the scopes.
      *
      * @param  class-string<ModelResolverDelegate<mixed>>  $delegate
      * @return ModelResolverDelegate<mixed>
      */
     private static function delegateWithin(string $delegate, ModelResolverConfiguration $options): ModelResolverDelegate
     {
-        if (! in_array($delegate, self::DELEGATES_BY_ID, true) || ! $options->selectsById()) {
+        if (! in_array($delegate, self::DELEGATES_BY_ID, true)) {
             return $delegate::inScope(self::everyRecord(...));
         }
 
-        return $delegate::byIdFrom($options->selectedId(...));
+        $id = $options->selectedId();
+
+        return $id->isDefined() ? $delegate::byId($id->get()) : $delegate::inScope(self::everyRecord(...));
     }
 
     /**

@@ -46,7 +46,7 @@ final readonly class ResumeAgentHandler implements CommandHandler
         #[ResolvesAs(ModelResolver::OPTION)]
         private AgentSessionResolver $session,
 
-        #[ResolvesAs(ModelResolver::ONE), Bind('command.request.agentId')]
+        #[Bind('request.agentId')]
         private AgentResolver $agent,
 
         // ----------[ Dependencies ]----------

@@ -24,8 +24,6 @@ use App\Shell\Enums\EvidenceSource;
 use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
 use Generator;
 
@@ -43,7 +41,7 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Bind('requestId')]
+        #[Bind('requestId')]
         private ShellRequestResolver $request,
 
         #[Resolver]

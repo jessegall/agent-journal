@@ -13,8 +13,6 @@ use App\Setups\Models\SetupRun;
 use App\Setups\SetupCatalogue;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 use Generator;
 
 #[AtomicChildren('The clone starts in the transaction that moves the run on.')]
@@ -27,7 +25,7 @@ final readonly class ChooseSetupRepositoryHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Bind('runId'), Locked]
+        #[Bind('runId'), Locked]
         private SetupRunResolver $run,
 
         // ----------[ Dependencies ]----------

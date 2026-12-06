@@ -11,8 +11,6 @@ use App\Skills\Data\RequestedSkillRead;
 use App\Skills\Exceptions\SkillReadRefused;
 use App\Skills\SkillReadRequester;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 
 final readonly class RequestSkillReadHandler implements CommandHandler
 {
@@ -23,7 +21,7 @@ final readonly class RequestSkillReadHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Bind('sessionId')]
+        #[Bind('sessionId')]
         private AgentSessionResolver $session,
 
         // ----------[ Dependencies ]----------

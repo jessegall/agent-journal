@@ -12,8 +12,6 @@ use App\Resolvers\Setups\SetupRunResolver;
 use App\Setups\Models\SetupRun;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 use Generator;
 
 #[AtomicChildren('The run waits on the folder request in the transaction that makes it.')]
@@ -26,7 +24,7 @@ final readonly class IssueSetupCommandLineHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Bind('runId'), Locked]
+        #[Bind('runId'), Locked]
         private SetupRunResolver $run,
 
     ) {}

@@ -44,7 +44,7 @@ final class ChangeAgentProjectsTest extends TestCase
         $this->assertSame(RestartStage::Waiting, $restart->stage);
         $this->assertCount(1, array_values(AgentProjectResolver::forAgent($writer->id)->many()->resolve()->all()));
 
-        $this->journal->asOwner(new FailAgentRestartCommand($restart->id, 'The turn was lost.'));
+        $this->journal->asOwner(new FailAgentRestartCommand($writer->id, $restart->id, 'The turn was lost.'));
 
         $this->assertSame([], array_values(AgentProjectResolver::forAgent($writer->id)->many()->resolve()->all()));
         $this->assertTrue($restart->refresh()->projects_restored);

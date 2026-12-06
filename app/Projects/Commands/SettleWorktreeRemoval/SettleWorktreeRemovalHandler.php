@@ -9,8 +9,6 @@ use App\Projects\Models\ProjectWorktree;
 use App\Resolvers\Projects\ProjectWorktreeResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 
 final readonly class SettleWorktreeRemovalHandler implements CommandHandler
 {
@@ -21,7 +19,7 @@ final readonly class SettleWorktreeRemovalHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Bind('treeId'), Locked]
+        #[Bind('treeId'), Locked]
         private ProjectWorktreeResolver $worktree,
 
     ) {}

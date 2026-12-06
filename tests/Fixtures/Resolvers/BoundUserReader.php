@@ -11,28 +11,20 @@ use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\ModelResolver;
 
 /**
- * A class whose users are bound: the first to an id of the command, the second to a column of the first.
+ * A class whose user is bound to the id its command carries as userId, and names no delegate: it reads one record.
  */
 final readonly class BoundUserReader
 {
     /**
      * @param  UserResolver<User>  $picked
-     * @param  UserResolver<User>  $beside
      */
     public function __construct(
-        #[ResolvesAs(ModelResolver::ONE), Bind('userId')]
+        #[Bind('userId')]
         private UserResolver $picked,
-        #[ResolvesAs(ModelResolver::ONE), Bind('picked.id')]
-        private UserResolver $beside,
     ) {}
 
     public function pickedId(): string
     {
         return $this->picked->resolve()->id;
-    }
-
-    public function besideId(): string
-    {
-        return $this->beside->resolve()->id;
     }
 }

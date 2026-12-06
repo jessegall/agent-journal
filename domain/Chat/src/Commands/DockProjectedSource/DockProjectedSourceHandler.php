@@ -10,8 +10,6 @@ use App\Projects\Dtos\ProjectOwner;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
@@ -29,7 +27,7 @@ final readonly class DockProjectedSourceHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Bind('chatId'), Locked]
+        #[Bind('chatId'), Locked]
         private InboxResolver $inbox,
 
         #[Locked]

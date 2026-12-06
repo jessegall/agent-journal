@@ -9,8 +9,8 @@ use App\Support\Resolver\Scopes\IdScope;
 use Attribute;
 
 /**
- * Names the id a resolver parameter reads its record by: a property of the command, such as sessionId, or a dotted
- * path to another value of the entry, such as a column of an earlier resolver property, restart.session_id.
+ * Names the id a resolver parameter reads its record by: a value of the command, such as sessionId or
+ * request.sessionId.
  */
 #[Attribute(Attribute::TARGET_PARAMETER | Attribute::TARGET_PROPERTY)]
 final readonly class Bind
@@ -21,8 +21,6 @@ final readonly class Bind
 
     public function scope(): IdScope
     {
-        $path = str_contains($this->path, '.') ? $this->path : self::COMMAND.'.'.$this->path;
-
-        return new IdScope(new EntryValue($path));
+        return new IdScope(new EntryValue(self::COMMAND.'.'.$this->path));
     }
 }

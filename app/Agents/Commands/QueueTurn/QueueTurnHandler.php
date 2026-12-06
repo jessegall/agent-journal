@@ -11,8 +11,6 @@ use App\Drivers\Enums\WorkAdmission;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Models\TurnDispatch;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 
 final readonly class QueueTurnHandler implements CommandHandler
 {
@@ -23,7 +21,7 @@ final readonly class QueueTurnHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Bind('command.request.sessionId')]
+        #[Bind('request.sessionId')]
         private AgentSessionResolver $session,
 
         // ----------[ Dependencies ]----------

@@ -17,5 +17,5 @@ use App\Bus\Attributes\Authorize;
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
 final readonly class ApplyAgentRestartCommand extends AgentCommand
 {
-    public function __construct(public string $restartId) {}
+    public function __construct(public string $agentId, public string $restartId) {}
 }

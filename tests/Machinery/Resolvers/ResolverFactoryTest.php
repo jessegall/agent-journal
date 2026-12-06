@@ -5,21 +5,15 @@ declare(strict_types=1);
 namespace Tests\Machinery\Resolvers;
 
 use App\Support\Resolver\Exceptions\EntryValueRefused;
-use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use Closure;
 use Tests\Fixtures\Resolvers\BoundUserReader;
 use Tests\Fixtures\Resolvers\EveryUserReader;
 use Tests\Fixtures\Resolvers\PickedUserReader;
-use Tests\Fixtures\Resolvers\UnshapedUserReader;
-use Tests\Fixtures\Resolvers\UserBesideOptionalUser;
-use Tests\Fixtures\Resolvers\UserBesidePickedUser;
 use Tests\Fixtures\Resolvers\UserPick;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
-use Throwable;
 
 #[TestsMachinery(ResolverFactory::class)]
 final class ResolverFactoryTest extends TestCase
@@ -33,14 +27,6 @@ final class ResolverFactoryTest extends TestCase
         $names = ResolverFactory::build(EveryUserReader::class, ResolverContext::of([]))->names();
 
         $this->assertContains($ada->name, $names);
-    }
-
-    public function test_a_target_resolver_with_no_shape_is_refused_by_its_parameter_name(): void
-    {
-        $this->assertThrows(
-            fn () => ResolverFactory::build(UnshapedUserReader::class, ResolverContext::of([])),
-            self::refusesUnshaped('users'),
-        );
     }
 
     public function test_a_class_scope_keeps_its_readers_to_the_records_the_entry_picks(): void
@@ -64,19 +50,7 @@ final class ResolverFactoryTest extends TestCase
         $this->assertGreaterThan(1, $reader->everyUserCount());
     }
 
-    public function test_a_scope_reads_a_column_of_an_earlier_resolver_property_by_its_name(): void
-    {
-        $ada = $this->journal->createUser('Ada');
-        $this->journal->createUser('Grace');
-        $entry = ResolverContext::of(['pick' => new UserPick($ada->id)]);
-
-        $reader = ResolverFactory::build(UserBesidePickedUser::class, $entry);
-        ResolverFactory::checkScopes(UserBesidePickedUser::class, ['pick' => UserPick::class]);
-
-        $this->assertSame([$ada->id, $ada->id], [$reader->pickedId(), $reader->besideId()]);
-    }
-
-    public function test_a_bound_parameter_reads_by_the_commands_id_or_an_earlier_propertys_column(): void
+    public function test_a_bound_parameter_with_no_delegate_named_reads_one_record_by_the_commands_id(): void
     {
         $ada = $this->journal->createUser('Ada');
         $this->journal->createUser('Grace');
@@ -85,24 +59,11 @@ final class ResolverFactoryTest extends TestCase
         $reader = ResolverFactory::build(BoundUserReader::class, $entry);
         ResolverFactory::checkScopes(BoundUserReader::class, ['command' => UserPick::class]);
 
-        $this->assertSame([$ada->id, $ada->id], [$reader->pickedId(), $reader->besideId()]);
+        $this->assertSame($ada->id, $reader->pickedId());
         $this->assertThrows(
             fn () => ResolverFactory::checkScopes(BoundUserReader::class, ['command' => BoundUserReader::class]),
             EntryValueRefused::class,
         );
-    }
-
-    public function test_a_scope_reading_an_absent_earlier_record_keeps_no_record(): void
-    {
-        $ada = $this->journal->createUser('Ada');
-        $absent = ResolverContext::of(['pick' => new UserPick(strrev($ada->id))]);
-        $present = ResolverContext::of(['pick' => new UserPick($ada->id)]);
-
-        $withoutUser = ResolverFactory::build(UserBesideOptionalUser::class, $absent);
-        $withUser = ResolverFactory::build(UserBesideOptionalUser::class, $present);
-
-        $this->assertSame([false, false], [$withoutUser->hasPicked(), $withoutUser->hasBeside()]);
-        $this->assertSame([true, true], [$withUser->hasPicked(), $withUser->hasBeside()]);
     }
 
     public function test_a_scope_whose_entry_value_is_missing_refuses_the_read(): void
@@ -122,18 +83,5 @@ final class ResolverFactoryTest extends TestCase
             fn () => ResolverFactory::checkScopes(PickedUserReader::class, ['command' => UserPick::class]),
             EntryValueRefused::class,
         );
-    }
-
-    /**
-     * Whether a failure is the refusal of this parameter for naming a target without what it resolves as.
-     *
-     * @return Closure(Throwable): bool
-     */
-    private static function refusesUnshaped(string $parameter): Closure
-    {
-        $expected = ResolverInjectionRefused::withoutResolvesAs($parameter);
-
-        return fn (Throwable $failure): bool => $failure instanceof ResolverInjectionRefused
-            && $failure->getMessage() === $expected->getMessage();
     }
 }

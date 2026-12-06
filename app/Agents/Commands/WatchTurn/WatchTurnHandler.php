@@ -26,8 +26,6 @@ final readonly class WatchTurnHandler implements CommandHandler
 {
     /**
      * @param  SessionTurnResolver<Option<SessionTurn>>  $turn
-     * @param  AgentSessionResolver<AgentSession>  $session
-     * @param  AgentSessionResolver<AgentSession>  $latestSession
      */
     public function __construct(
 
@@ -38,12 +36,6 @@ final readonly class WatchTurnHandler implements CommandHandler
 
         #[Resolver]
         private AgentRestartResolver $restart,
-
-        #[ResolvesAs(ModelResolver::ONE), Bind('turn.session_id')]
-        private AgentSessionResolver $session,
-
-        #[ResolvesAs(ModelResolver::ONE), Bind('turn.session_id')]
-        private AgentSessionResolver $latestSession,
 
         // ----------[ Dependencies ]----------
 
@@ -65,7 +57,7 @@ final readonly class WatchTurnHandler implements CommandHandler
             return false;
         }
 
-        $session = $this->session->resolve();
+        $session = AgentSessionResolver::one($turn->session_id)->resolve();
 
         return $this->watch($turn, $session);
     }
@@ -84,12 +76,12 @@ final readonly class WatchTurnHandler implements CommandHandler
         $run = $exit->get();
 
         if ($run->failure === null || $this->restart->isKilledTurn($turn->id)->resolve()) {
-            $this->latestSession->resolve()->endTurn(true);
+            AgentSessionResolver::one($turn->session_id)->resolve()->endTurn(true);
 
             return false;
         }
 
-        $this->latestSession->resolve()->failTurn($run->failure);
+        AgentSessionResolver::one($turn->session_id)->resolve()->failTurn($run->failure);
 
         return false;
     }

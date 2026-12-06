@@ -9,8 +9,6 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Skills\Models\SkillReadEntry;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 
 final readonly class RecordSkillReadHandler implements CommandHandler
 {
@@ -21,7 +19,7 @@ final readonly class RecordSkillReadHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Bind('sessionId')]
+        #[Bind('sessionId')]
         private AgentSessionResolver $session,
 
     ) {}

@@ -130,8 +130,3 @@ services:
         class: Tests\Architecture\PhpStan\ResolverScopeMethodExtension
         tags:
             - phpstan.broker.methodsClassReflectionExtension
-    # A resolver property a scope names in an entry value path is read by the journal.
-    -
-        class: Tests\Architecture\PhpStan\ScopePathPropertyExtension
-        tags:
-            - phpstan.properties.readWriteExtension

@@ -19,6 +19,7 @@ use App\Support\Resolver\Scopes\AuthenticatedActor;
 final readonly class BrokenNoteHandler
 {
     public function __construct(
+        #[Locked]
         private NoteRecordResolver $noteResolver,
         #[Resolver]
         #[Scoped([AuthenticatedActor::class])]
