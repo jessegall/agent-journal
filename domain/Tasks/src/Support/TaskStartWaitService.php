@@ -13,6 +13,7 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskStartWait;
 use Domain\Tasks\Resolvers\TaskResolver;
+use Domain\Tasks\Resolvers\TaskStartWaitResolver;
 
 /**
  * Agents' waits to start a task: one is kept when an agent's start is refused on unfinished prerequisites, and read
@@ -25,6 +26,8 @@ final readonly class TaskStartWaitService
         private TaskWaitRepository $waits,
         #[Resolver]
         private TaskResolver $taskResolver,
+        #[Resolver(lock: true)]
+        private TaskStartWaitResolver $taskStartWaitResolver,
     ) {}
 
     /**
@@ -40,7 +43,7 @@ final readonly class TaskStartWaitService
             return;
         }
 
-        foreach (TaskStartWait::locked()->openFor($task->id)->get() as $older) {
+        foreach ($this->taskStartWaitResolver->openFor($task->id)->many()->resolve() as $older) {
             $older->endWith(TaskStartWaitEnd::Superseded);
         }
 

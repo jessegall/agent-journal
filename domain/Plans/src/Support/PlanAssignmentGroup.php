@@ -11,12 +11,12 @@ use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Models\Phase;
-use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PhaseResolver;
+use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Tasks\Contracts\TaskAssignmentRepository;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 /**
  * Collects the records a plan or phase cascade covers, under the plan's structure lock: a plan with its phases and
@@ -29,6 +29,10 @@ final readonly class PlanAssignmentGroup
         private TaskAssignmentRepository $tasks,
         #[Resolver(lock: true)]
         private PlanResolver $planResolver,
+        #[Resolver]
+        private PhaseResolver $phaseResolver,
+        #[Resolver]
+        private PhaseTaskResolver $phaseTaskResolver,
     ) {}
 
     public function for(RecordIdentity $root): AssignmentGroup
@@ -45,7 +49,7 @@ final readonly class PlanAssignmentGroup
         $plan = $this->planResolver->structure($root->id)->one()->resolve();
         self::assertWithinLimit(1 + $plan->phases()->count() + $plan->total_tasks);
 
-        $phases = Phase::query()->ofPlan($plan->id)->byNumber()->get();
+        $phases = $this->phaseResolver->ofPlanByNumber($plan->id)->many()->resolve();
 
         return $this->group($root, $plan->id, [
             ...array_values($phases->map(fn (Phase $phase) => $phase->assignmentIdentity())->all()),
@@ -55,7 +59,7 @@ final readonly class PlanAssignmentGroup
 
     private function forPhase(RecordIdentity $root): AssignmentGroup
     {
-        $phase = PhaseResolver::ofId($root->id)->refusing(RecordUnavailable::for($root))->one()->resolve();
+        $phase = $this->phaseResolver->ofId($root->id)->refusing(RecordUnavailable::for($root))->one()->resolve();
         $this->planResolver->structure($phase->plan_id)->one()->resolve();
         self::assertWithinLimit(1 + $phase->total_tasks);
 
@@ -76,9 +80,9 @@ final readonly class PlanAssignmentGroup
      */
     private function taskIdsOf(Collection $phases): array
     {
-        $taskIds = PhaseTask::query()->ofPhases($phases->modelKeys())->byPhaseIdThenPosition()->pluck('task_id')->all();
+        $phaseIds = array_values($phases->map(static fn (Phase $phase) => $phase->id)->all());
 
-        return array_map(strval(...), array_values($taskIds));
+        return $this->phaseTaskResolver->taskIdsOfPhases($phaseIds)->resolve();
     }
 
     /**

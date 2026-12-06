@@ -84,4 +84,22 @@ class PlanResolver extends ModelResolver implements ResolvesRecordsContract
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->numberedInJournal($number));
     }
+
+    /**
+     * Whether a plan with this id exists.
+     *
+     * @return PlanResolver<bool>
+     */
+    public static function existsWithId(string $id): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readExistsWithId($query, $id));
+    }
+
+    /**
+     * @param  JournalBuilder<Plan>  $query
+     */
+    private static function readExistsWithId(JournalBuilder $query, string $id): bool
+    {
+        return $query->whereKey($id)->exists();
+    }
 }

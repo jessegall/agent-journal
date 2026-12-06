@@ -6,9 +6,17 @@ namespace Domain\Plans\Resolvers;
 
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
 use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Resolvers\Generated\PhaseTaskResolverMakers;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The PhaseTask records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -19,6 +27,8 @@ use Domain\Plans\Resolvers\Generated\PhaseTaskResolverMakers;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<PhaseTask>
+ *
+ * @method static ScopedRecords<PhaseTask, PhaseTaskResolver<PhaseTask> & RecordResolver<PhaseTask>, PhaseTaskResolver<Option<PhaseTask>> & OptionResolver<PhaseTask>, PhaseTaskResolver<Collection<int, PhaseTask>> & CollectionResolver<PhaseTask>, PhaseTaskResolver<LengthAwarePaginator<int, PhaseTask>> & PaginatorResolver<PhaseTask>> ofTasks(list<string> $taskIds)
  */
 class PhaseTaskResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -119,5 +129,39 @@ class PhaseTaskResolver extends ModelResolver implements ResolvesRecordsContract
     private static function readCountInPhase(JournalBuilder $query, string $phaseId): int
     {
         return $query->ofPhase($phaseId)->count();
+    }
+
+    /**
+     * The placements of these tasks in any phase.
+     *
+     * @param  list<string>  $taskIds
+     * @return ScopedRecords<PhaseTask, PhaseTaskResolver<PhaseTask> & RecordResolver<PhaseTask>, PhaseTaskResolver<Option<PhaseTask>> & OptionResolver<PhaseTask>, PhaseTaskResolver<Collection<int, PhaseTask>> & CollectionResolver<PhaseTask>, PhaseTaskResolver<LengthAwarePaginator<int, PhaseTask>> & PaginatorResolver<PhaseTask>>
+     */
+    protected static function scopeOfTasks(array $taskIds): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofTasks($taskIds));
+    }
+
+    /**
+     * The ids of the tasks these phases hold, by phase and then by place.
+     *
+     * @param  list<string>  $phaseIds
+     * @return PhaseTaskResolver<list<string>>
+     */
+    public static function taskIdsOfPhases(array $phaseIds): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readTaskIdsOfPhases($query, $phaseIds));
+    }
+
+    /**
+     * @param  JournalBuilder<PhaseTask>  $query
+     * @param  list<string>  $phaseIds
+     * @return list<string>
+     */
+    private static function readTaskIdsOfPhases(JournalBuilder $query, array $phaseIds): array
+    {
+        $taskIds = $query->ofPhases($phaseIds)->byPhaseIdThenPosition()->pluck('task_id')->all();
+
+        return array_map(strval(...), array_values($taskIds));
     }
 }

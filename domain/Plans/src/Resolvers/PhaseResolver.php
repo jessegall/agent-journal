@@ -33,6 +33,7 @@ use PhpOption\Option;
  *
  * @method static ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>> numberedInPlanId(string $planId, int $number)
  * @method static ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>> holdingTask(string $taskId)
+ * @method static ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>> ofPlanByNumber(string $planId)
  */
 class PhaseResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -110,5 +111,15 @@ class PhaseResolver extends ModelResolver implements ResolvesRecordsContract
     protected static function scopeHoldingTask(string $taskId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->holdingTask($taskId)->withPlan());
+    }
+
+    /**
+     * The plan's phases in their order.
+     *
+     * @return ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>>
+     */
+    protected static function scopeOfPlanByNumber(string $planId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofPlan($planId)->byNumber());
     }
 }

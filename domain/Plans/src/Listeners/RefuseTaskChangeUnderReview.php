@@ -10,6 +10,7 @@ use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Tasks\Events\TaskDescribed;
 
@@ -20,19 +21,19 @@ use Domain\Tasks\Events\TaskDescribed;
 #[InCommandTransaction]
 final readonly class RefuseTaskChangeUnderReview implements Listener
 {
-    public function __construct(#[Resolver] private PlanResolver $planResolver) {}
+    public function __construct(
+        #[Resolver]
+        private PlanResolver $planResolver,
+        #[Resolver]
+        private PhaseResolver $phaseResolver,
+    ) {}
 
     /**
      * @throws PlanUnderReview
      */
     public function handle(TaskDescribed $event): void
     {
-        $planId = Phase::query()->holdingTask($event->taskId)->value('plan_id');
-
-        if ($planId === null) {
-            return;
-        }
-
-        $this->planResolver->lockedForChange((string) $planId)->resolve();
+        $holder = $this->phaseResolver->holdingTask($event->taskId)->optional()->resolve();
+        $holder->forAll(fn (Phase $phase) => $this->planResolver->lockedForChange($phase->plan_id)->resolve());
     }
 }

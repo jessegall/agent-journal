@@ -9,6 +9,7 @@ use App\Records\Contracts\ShareBudget;
 use App\Records\Contracts\ShareRecordProvider;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\ShareContentRequest;
 use App\Support\SharedContent;
 use App\Support\ShareRecordCard;
@@ -31,9 +32,11 @@ final readonly class PlanShareProvider implements ShareRecordProvider
         'state',
     ];
 
+    public function __construct(#[Resolver] private PlanResolver $planResolver) {}
+
     public function canDisclose(RecordIdentity $record): bool
     {
-        return $record->type === Plan::linkType() && Plan::query()->whereKey($record->id)->exists();
+        return $record->type === Plan::linkType() && $this->planResolver->existsWithId($record->id)->resolve();
     }
 
     /**
@@ -41,7 +44,7 @@ final readonly class PlanShareProvider implements ShareRecordProvider
      */
     public function ownerOf(RecordIdentity $record): ProjectOwner
     {
-        $plan = PlanResolver::ofId($record->id)->refusing(RecordUnavailable::forActor($record))->one()->resolve();
+        $plan = $this->planResolver->ofId($record->id)->refusing(RecordUnavailable::forActor($record))->one()->resolve();
 
         return $plan->projectOwner();
     }
@@ -106,7 +109,7 @@ final readonly class PlanShareProvider implements ShareRecordProvider
             throw RecordUnavailable::forActor($record);
         }
 
-        $plan = PlanResolver::ofId($record->id)->refusing(RecordUnavailable::forActor($record))->one()->resolve();
+        $plan = $this->planResolver->ofId($record->id)->refusing(RecordUnavailable::forActor($record))->one()->resolve();
         $budget->chargeMetadata($plan->title);
 
         return $plan;

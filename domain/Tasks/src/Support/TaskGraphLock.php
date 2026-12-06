@@ -57,7 +57,7 @@ final readonly class TaskGraphLock
         $distinct = array_unique($ids);
         $unique = array_values($distinct);
 
-        $projectOf = Task::query()->whereKey($unique)->pluck('project_id', 'id')->all();
+        $projectOf = $this->taskResolver->projectIdsOf($unique)->resolve();
         $graphs = $this->graphKeys($projectOf);
         sort($graphs);
 

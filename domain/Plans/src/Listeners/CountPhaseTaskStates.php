@@ -37,13 +37,13 @@ final readonly class CountPhaseTaskStates implements Listener
             return;
         }
 
-        $planId = Phase::query()->holdingTask($event->taskId)->value('plan_id');
+        $holder = $this->phaseResolver->holdingTask($event->taskId)->optional()->resolve();
 
-        if ($planId === null) {
+        if ($holder->isEmpty()) {
             return;
         }
 
-        $plan = $this->planResolver->structure((string) $planId)->one()->resolve();
+        $plan = $this->planResolver->structure($holder->get()->plan_id)->one()->resolve();
         $phase = $this->phaseResolver->holdingTask($event->taskId)->one()->resolve();
 
         $phase->recordProgress(PlanProgressCount::afterMove($phase->progress, $event->previousStatus, $enteredState));

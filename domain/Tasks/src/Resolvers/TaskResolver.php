@@ -182,4 +182,25 @@ class TaskResolver extends ModelResolver implements ResolvesRecordsContract
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->blockedLongestFirst()->limit($limit));
     }
+
+    /**
+     * The project id of each of these tasks, by task id.
+     *
+     * @param  list<string>  $ids
+     * @return TaskResolver<array<string, string>>
+     */
+    public static function projectIdsOf(array $ids): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readProjectIdsOf($query, $ids));
+    }
+
+    /**
+     * @param  JournalBuilder<Task>  $query
+     * @param  list<string>  $ids
+     * @return array<string, string>
+     */
+    private static function readProjectIdsOf(JournalBuilder $query, array $ids): array
+    {
+        return $query->whereKey($ids)->pluck('project_id', 'id')->all();
+    }
 }
