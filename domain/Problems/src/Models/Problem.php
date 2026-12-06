@@ -13,7 +13,7 @@ use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Data\ProblemObservation;
-use Domain\Problems\Data\ProblemTarget;
+use Domain\Problems\Data\ProblemSubject;
 use Domain\Problems\Enums\ProblemSeverity;
 use Domain\Problems\Enums\ProblemStatus;
 use Domain\Problems\Enums\ProblemTransitionType;
@@ -267,7 +267,7 @@ final class Problem extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function activeFor(Builder $query, ProblemTarget $subject): void
+    protected function activeFor(Builder $query, ProblemSubject $subject): void
     {
         $query->where('active_key', $subject->key());
     }

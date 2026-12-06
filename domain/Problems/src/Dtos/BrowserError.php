@@ -7,7 +7,7 @@ namespace Domain\Problems\Dtos;
 use App\Bus\Support\Validation\ValidationOnRead;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Data\ProblemObservation;
-use Domain\Problems\Data\ProblemTarget;
+use Domain\Problems\Data\ProblemSubject;
 use Domain\Problems\Enums\ProblemReason;
 use Domain\Problems\Enums\ProblemSeverity;
 use Domain\Problems\Enums\ProblemType;
@@ -67,10 +67,10 @@ final class BrowserError extends Dto
         );
     }
 
-    private function subject(): ProblemTarget
+    private function subject(): ProblemSubject
     {
         $fingerprint = hash('sha256', "{$this->message}\n{$this->source}");
 
-        return new ProblemTarget(ProblemType::BrowserError, $fingerprint);
+        return new ProblemSubject(ProblemType::BrowserError, $fingerprint);
     }
 }

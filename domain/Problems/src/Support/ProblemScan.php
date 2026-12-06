@@ -7,7 +7,7 @@ namespace Domain\Problems\Support;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use Domain\Problems\Commands\ReconcileProblem\ReconcileProblemCommand;
-use Domain\Problems\Data\ProblemTarget;
+use Domain\Problems\Data\ProblemSubject;
 use Domain\Problems\Models\Problem;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Database\Eloquent\Collection;
@@ -45,7 +45,7 @@ final readonly class ProblemScan
 
     }
 
-    private function reconcile(ProblemTarget $subject, ProblemScanContext $scan): void
+    private function reconcile(ProblemSubject $subject, ProblemScanContext $scan): void
     {
         try {
             $this->commands->runAsJournal(

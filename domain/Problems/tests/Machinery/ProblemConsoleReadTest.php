@@ -8,7 +8,7 @@ use App\Access\Contracts\JournalAdmission;
 use App\Actors\ActorReference;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Data\ProblemObservation;
-use Domain\Problems\Data\ProblemTarget;
+use Domain\Problems\Data\ProblemSubject;
 use Domain\Problems\Dtos\ProblemCursor;
 use Domain\Problems\Dtos\ProblemHistoryView;
 use Domain\Problems\Dtos\ProblemTransition;
@@ -170,7 +170,7 @@ final class ProblemConsoleReadTest extends TestCase
     private function problem(string $service, ProblemSeverity $severity, CarbonImmutable|null $since = null): Problem
     {
         return Problem::create(new ProblemObservation(
-            new ProblemTarget(ProblemType::InstallationService, $service),
+            new ProblemSubject(ProblemType::InstallationService, $service),
             $severity,
             InstallationProblemScanner::sourceOf($service),
             $since ?? CarbonImmutable::parse('2026-11-28 14:40:00'),

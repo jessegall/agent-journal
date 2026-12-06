@@ -8,9 +8,9 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;
-use Domain\Problems\Data\ProblemTarget;
+use Domain\Problems\Data\ProblemSubject;
 
-final readonly class ProblemTargetScope implements SourcedScope
+final readonly class ProblemSubjectScope implements SourcedScope
 {
     use RestrictsBySourceValue;
 
@@ -31,6 +31,6 @@ final readonly class ProblemTargetScope implements SourcedScope
 
     public function restrict(JournalBuilder $query, ResolverContext $context): void
     {
-        $this->restrictBySource($query, $context, ProblemTarget::class);
+        $this->restrictBySource($query, $context, ProblemSubject::class);
     }
 }

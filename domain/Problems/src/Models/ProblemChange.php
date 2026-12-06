@@ -46,22 +46,22 @@ final class ProblemChange extends JournalModel
     // ----------[ Constructors ]----------
 
     /**
-     * Appends to the installation's replay stream while the caller holds its numbering lock.
-     */
-    public static function recordTransition(ProblemTransition $transition): self
-    {
-        $change = new self();
-        $sequence = (int) $change->newQuery()->max('sequence') + 1;
-
-        return $change->record($sequence, $transition);
-    }
-
-    /**
      * The change numbered by the caller, who holds the installation's revision lock.
      */
     public static function create(int $sequence, ProblemTransition $transition): self
     {
         return new self()->record($sequence, $transition);
+    }
+
+    /**
+     * Appends to the installation's replay stream while the caller holds its numbering lock.
+     */
+    public static function createForTransition(ProblemTransition $transition): self
+    {
+        $change = new self();
+        $sequence = (int) $change->newQuery()->max('sequence') + 1;
+
+        return $change->record($sequence, $transition);
     }
 
     private function record(int $sequence, ProblemTransition $transition): self

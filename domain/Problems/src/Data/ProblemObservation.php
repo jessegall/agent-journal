@@ -15,7 +15,7 @@ use Spatie\LaravelData\Data;
 final class ProblemObservation extends Data
 {
     public function __construct(
-        public readonly ProblemTarget $subject,
+        public readonly ProblemSubject $subject,
         public readonly ProblemSeverity $severity,
         public readonly string $source,
         public readonly CarbonImmutable $since,

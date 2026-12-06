@@ -7,7 +7,7 @@ namespace Domain\Problems\Tests\Commands;
 use App\Installation\Dtos\InstallationProblemSnapshot;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Commands\ReconcileProblem\ReconcileProblemCommand;
-use Domain\Problems\Data\ProblemTarget;
+use Domain\Problems\Data\ProblemSubject;
 use Domain\Problems\Enums\ProblemStatus;
 use Domain\Problems\Enums\ProblemType;
 use Domain\Problems\Models\Problem;
@@ -103,14 +103,14 @@ final class ReconcileProblemTest extends TestCase
         $scan = ProblemScanContext::at(CarbonImmutable::parse('2026-11-28T15:01:00Z'), $snapshot);
 
         $this->journal->asSystem(new ReconcileProblemCommand(
-            new ProblemTarget(ProblemType::InstallationService, self::SERVICE),
+            new ProblemSubject(ProblemType::InstallationService, self::SERVICE),
             $scan,
         ));
     }
 
     private function active(): Problem
     {
-        return Problem::query()->activeFor(new ProblemTarget(ProblemType::InstallationService, self::SERVICE))
+        return Problem::query()->activeFor(new ProblemSubject(ProblemType::InstallationService, self::SERVICE))
             ->firstOrFail();
     }
 

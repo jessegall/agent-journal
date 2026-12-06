@@ -28,7 +28,7 @@ final readonly class RecordProblemChange implements Listener
     {
         $this->lock->lock(
             self::LOCK,
-            fn () => ProblemChange::recordTransition($event->transition()),
+            fn () => ProblemChange::createForTransition($event->transition()),
         );
     }
 }

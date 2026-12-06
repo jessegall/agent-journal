@@ -13,7 +13,7 @@ use App\Messages\Models\Message;
 use App\Records\Models\Link;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Data\ProblemObservation;
-use Domain\Problems\Data\ProblemTarget;
+use Domain\Problems\Data\ProblemSubject;
 use Domain\Problems\Enums\ProblemReason;
 use Domain\Problems\Enums\ProblemSeverity;
 use Domain\Problems\Enums\ProblemTransitionType;
@@ -65,7 +65,7 @@ final class NotifyProblemHandoffReadTest extends TestCase
     {
         $agent = ActorReference::forAgent('01JAGENT000000000000000001');
         $problem = Problem::create(new ProblemObservation(
-            new ProblemTarget(ProblemType::InstallationService, '01JHOST0000000000000000001'),
+            new ProblemSubject(ProblemType::InstallationService, '01JHOST0000000000000000001'),
             ProblemSeverity::Error,
             'Host mac-1.home',
             CarbonImmutable::parse('2026-11-28 15:13:00'),
