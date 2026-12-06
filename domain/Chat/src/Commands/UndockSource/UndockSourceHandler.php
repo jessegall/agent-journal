@@ -40,15 +40,17 @@ final readonly class UndockSourceHandler extends ChatCommandHandler implements R
     {
         $chat = $this->chat->resolve();
         $chat->assertAttached($command->actor());
-        $this->requests->assertReadable($command->source);
-        $docked = $chat->dockEntryOf($command->source);
+        $source = $command->source;
+        $entryId = $command->entryId;
+        $this->requests->assertReadable($source);
+        $docked = $chat->dockEntryOf($source);
 
-        if ($docked->isEmpty() || $docked->get()->id !== $command->entryId) {
+        if ($docked->isEmpty() || $docked->get()->id !== $entryId) {
             return DockResult::unavailable();
         }
 
         $docked->get()->remove();
 
-        return DockResult::of(DockOutcome::Removed, $command->entryId);
+        return DockResult::of(DockOutcome::Removed, $entryId);
     }
 }

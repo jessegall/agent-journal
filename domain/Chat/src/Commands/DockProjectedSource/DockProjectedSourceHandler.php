@@ -9,7 +9,6 @@ use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
-use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\DockEntry;
@@ -37,17 +36,18 @@ final readonly class DockProjectedSourceHandler extends ChatCommandHandler
      */
     public function handle(DockProjectedSourceCommand $command): string
     {
+        $source = $command->source;
         $chat = $this->chat->resolve();
-        $docked = $chat->dockEntryOf($command->source);
+        $docked = $chat->dockEntryOf($source);
 
         if ($docked->isDefined()) {
             return $docked->get()->id;
         }
 
-        $owner = $this->ownerOf($command->source);
-        $presentation = DockDefinition::DEFAULT_PRESENTATION;
+        $owner = $this->ownerOf($source);
+        $entry = DockEntry::create($chat, $source, $owner, $command->assignedBy);
 
-        return DockEntry::create($chat, $command->source, $owner, $presentation, $command->assignedBy)->id;
+        return $entry->id;
     }
 
     /**

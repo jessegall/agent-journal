@@ -29,6 +29,7 @@ use PhpOption\Option;
  * @property-read Collection<int, ActivityMark> $marks
  * @property-read Collection<int, DockEntry> $dockEntries
  * @property-read ScriptEditorBinding|null $scriptEditor
+ * @property-read Inbox $inbox
  */
 final class Chat extends Inbox implements RootModel
 {
@@ -97,6 +98,16 @@ final class Chat extends Inbox implements RootModel
     }
 
     // ----------[ Relations ]----------
+
+    /**
+     * The inbox this chat is, as the record that may be changed.
+     *
+     * @return HasOne<Inbox, $this>
+     */
+    public function inbox(): HasOne
+    {
+        return $this->hasOne(Inbox::class, 'id', 'id');
+    }
 
     /**
      * @return HasMany<Message, $this>
@@ -179,13 +190,15 @@ final class Chat extends Inbox implements RootModel
     // ----------[ Scopes ]----------
 
     /**
-     * The chats that dock the source.
+     * The chats that dock the record of that type and id.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function docking(Builder $query, DockIdentity $source): void
+    protected function dockingRecord(Builder $query, string $type, string $id): void
     {
+        $source = new DockIdentity($type, $id);
+
         $query->whereHas('dockEntries', static fn (Builder $entries) => $entries->ofSource($source));
     }
 

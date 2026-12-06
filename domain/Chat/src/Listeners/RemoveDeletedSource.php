@@ -6,20 +6,21 @@ namespace Domain\Chat\Listeners;
 
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Contracts\RecordDeleted;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Resolvers\ChatResolver;
-use Domain\Chat\Resolvers\Scopes\DockedSourceScope;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Database\Eloquent\Collection;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(Chat::class, DockedSourceScope::class)]
+#[Scoped(Chat::class, new PredicateScope('dockingRecord', new Bind('recordType'), new Bind('recordId')))]
 
 /**
  * A deleted source leaves every chat it was docked in.

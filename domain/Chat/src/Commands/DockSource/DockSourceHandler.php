@@ -39,17 +39,19 @@ final readonly class DockSourceHandler extends ChatCommandHandler implements Req
 
     public function handle(DockSourceCommand $command): DockResult
     {
+        $source = $command->source;
+        $actor = $command->actor();
         $chat = $this->chat->resolve();
-        $chat->assertAttached($command->actor());
-        $this->requests->assertReadable($command->source, $command->presentation);
-        $docked = $chat->dockEntryOf($command->source);
+        $chat->assertAttached($actor);
+        $this->requests->assertReadable($source, $command->presentation);
+        $docked = $chat->dockEntryOf($source);
 
         if ($docked->isDefined()) {
             return DockResult::of(DockOutcome::Present, $docked->get()->id);
         }
 
-        $owner = $this->requests->ownerOf($command->source);
-        $entry = DockEntry::create($chat, $command->source, $owner, $command->presentation, $command->actor());
+        $owner = $this->requests->ownerOf($source);
+        $entry = DockEntry::create($chat, $source, $owner, $actor, $command->presentation);
 
         return DockResult::of(DockOutcome::Added, $entry->id);
     }

@@ -65,8 +65,8 @@ final class DockEntry extends JournalModel implements ProjectOwned
         Inbox $inbox,
         DockIdentity $source,
         ProjectOwner $sourceOwner,
-        string $presentation,
         ActorReference $assignedBy,
+        string $presentation = DockDefinition::DEFAULT_PRESENTATION,
     ): self {
         $entry = new self();
         $entry->setDock($inbox, $source, $sourceOwner, $presentation, $assignedBy);

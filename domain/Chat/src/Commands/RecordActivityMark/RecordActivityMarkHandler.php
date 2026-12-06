@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\RecordActivityMark;
 
 use App\Bus\Attributes\Atomic;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
@@ -14,8 +15,6 @@ use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
-use Domain\Chat\Resolvers\Scopes\MemberScope;
-use Domain\Chat\Resolvers\Scopes\OldestScope;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -36,9 +35,9 @@ final readonly class RecordActivityMarkHandler extends ChatCommandHandler
 
         #[Resolve(Resolve::COLLECTION)]
         #[Scoped([
-            new MemberScope('agent'),
+            new PredicateScope('attachedTo', new Bind('agent')),
             new PredicateScope('conversations'),
-            new OldestScope(self::CHAT_LIMIT),
+            new PredicateScope('oldestUpTo', self::CHAT_LIMIT),
         ])]
         private ChatResolver $chats,
 
