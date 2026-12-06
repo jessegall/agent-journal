@@ -8,6 +8,7 @@ use App\Access\Models\User;
 use App\Http\Actors\CurrentUser;
 use App\Http\Pages\PageDataResolver;
 use App\Resolvers\Access\AuthenticatedUserResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Container\Attributes\Scoped;
 use PhpOption\Option;
 
@@ -17,9 +18,11 @@ use PhpOption\Option;
 #[Scoped]
 final class UserResolver extends PageDataResolver
 {
+    public function __construct(#[Resolver] private readonly AuthenticatedUserResolver $user) {}
+
     protected function resolveValue(): Option
     {
-        return new AuthenticatedUserResolver()->resolve()->map(self::currentUserOf(...));
+        return $this->user->resolve()->map(self::currentUserOf(...));
     }
 
     private static function currentUserOf(User $user): CurrentUser

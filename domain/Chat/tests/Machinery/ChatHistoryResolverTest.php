@@ -57,7 +57,7 @@ final class ChatHistoryResolverTest extends TestCase
 
     private function read(string $inboxId): ChatItemsPageData
     {
-        return $this->app->makeWith(ChatHistoryResolver::class, [
+        return ChatHistoryResolver::forInbox(...[
             'inboxId' => $inboxId,
             'token' => null,
             'position' => null,

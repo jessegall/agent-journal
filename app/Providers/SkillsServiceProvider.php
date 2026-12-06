@@ -27,6 +27,7 @@ use App\Skills\SkillTables;
 use App\Skills\Support\Reads\Contracts\MarkdownExcerptReader;
 use App\Skills\Support\SkillReadCodec;
 use App\Support\Reads\ReadOnlyRange;
+use App\Support\Resolver\ResolverFactory;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\DatabaseManager;
@@ -82,7 +83,7 @@ final class SkillsServiceProvider extends ServiceProvider
         $registry = $app->make(SkillRegistry::class);
         $renderer = $app->make(CanonicalRenderer::class);
         $conditions = $app->make(ConditionTree::class);
-        $stored = $app->make(StoredSkillsResolver::class);
+        $stored = ResolverFactory::make(StoredSkillsResolver::class);
 
         return SkillCatalogue::build($registry, $app, $renderer, $conditions, $stored);
     }

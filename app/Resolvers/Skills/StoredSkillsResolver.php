@@ -10,43 +10,38 @@ use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRevision;
 use App\Skills\StoredSkill;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CallbackResolver;
-use App\Support\Resolver\DelegatingResolver;
-use App\Support\Resolver\Resolver;
+use App\Support\Resolver\AbstractResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;
 
 /**
  * The current revision of every unretired stored skill visible in this environment, read in two queries.
  *
- * @extends DelegatingResolver<Collection<int, StoredSkill>>
+ * @extends AbstractResolver<Collection<int, StoredSkill>>
  */
 #[Scoped]
-final class StoredSkillsResolver extends DelegatingResolver
+final class StoredSkillsResolver extends AbstractResolver
 {
     private const int MOST_SKILLS = 1_000;
 
-    protected function delegate(): Resolver
-    {
-        return new CallbackResolver($this->storedSkills(...));
-    }
+    private function __construct(private readonly ConditionTree $conditions) {}
 
     /**
      * @return Collection<int, StoredSkill>
      */
-    private function storedSkills(ConditionTree $conditions): Collection
+    protected function resolveValue(): Collection
     {
         $skills = SkillResolver::withScope($this->activeSkills(...))->many()->resolve();
         $revisions = $this->currentRevisionsOf($skills);
         $revised = $skills->filter(fn (Skill $skill) => $revisions->has($skill->id));
 
-        return $revised->map(fn (Skill $skill) => self::storedSkillOf($skill, $revisions[$skill->id], $conditions))
+        return $revised->map(fn (Skill $skill) => $this->storedSkillOf($skill, $revisions[$skill->id]))
             ->values();
     }
 
-    private static function storedSkillOf(Skill $skill, SkillRevision $revision, ConditionTree $conditions): StoredSkill
+    private function storedSkillOf(Skill $skill, SkillRevision $revision): StoredSkill
     {
-        return new StoredSkill($skill->key, $revision, $revision->conditionThrough($conditions));
+        return new StoredSkill($skill->key, $revision, $revision->conditionThrough($this->conditions));
     }
 
     /**

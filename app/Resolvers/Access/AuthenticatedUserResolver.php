@@ -21,7 +21,7 @@ use PhpOption\Option;
 #[Scoped]
 final class AuthenticatedUserResolver extends UserResolver implements OptionResolver
 {
-    public function __construct()
+    private function __construct()
     {
         parent::__construct(self::signedIn(...));
     }

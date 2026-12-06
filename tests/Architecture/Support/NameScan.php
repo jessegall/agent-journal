@@ -117,7 +117,7 @@ final class NameScan
             $parent instanceof Expr\ConstFetch => NameType::Constant,
             $parent instanceof Expr\ClassConstFetch => self::classConstantType($parent),
             $parent instanceof Expr\StaticCall, $parent instanceof Expr\StaticPropertyFetch => NameType::StaticAccess,
-            $parent instanceof Expr\New_ => NameType::Construction,
+            $parent instanceof Expr\New_ => NameType::Instantiation,
             $parent instanceof Stmt\Class_ => self::classStatementType($parent, $name),
             self::isStateEventParameter($parent, $name) => NameType::StateEventParameter,
             self::isType($parent, $name) => NameType::Type,
@@ -140,7 +140,7 @@ final class NameScan
     private static function classStatementType(Stmt\Class_ $class, Name $name): NameType
     {
         if ($class->isAnonymous() && $class->extends === $name) {
-            return NameType::Construction;
+            return NameType::Instantiation;
         }
 
         return NameType::Other;

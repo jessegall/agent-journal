@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Names\Plans;
 
 use Tests\Fixtures\Names\Chat\Message;
 
-final class ConstructionUse
+final class InstantiationUse
 {
     /**
      * @return list<Message>

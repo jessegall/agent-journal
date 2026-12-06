@@ -76,7 +76,7 @@ final class TerminalOutputResolverTest extends TestCase
         $scope = $occurrence->descriptor($encryption->encrypt($occurrence));
         $segment = $this->journal->segmentOf('Build', 1);
 
-        return $this->app->makeWith(TerminalOutputResolver::class, [
+        return TerminalOutputResolver::forOccurrence(...[
             'occurrence' => $occurrence,
             'scope' => $scope,
             'segment' => $segment,

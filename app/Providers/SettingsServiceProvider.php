@@ -50,8 +50,11 @@ final class SettingsServiceProvider extends ServiceProvider
 
     private static function currentSettingsResolver(): CurrentSettingsResolver
     {
-        return new CurrentSettingsResolver(
-            static fn () => Container::getInstance()->make(SettingsResolverContract::class),
-        );
+        return CurrentSettingsResolver::forSettings(self::settings(...));
+    }
+
+    private static function settings(): SettingsResolverContract
+    {
+        return Container::getInstance()->make(SettingsResolverContract::class);
     }
 }

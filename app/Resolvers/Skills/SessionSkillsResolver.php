@@ -18,9 +18,8 @@ use App\States\Contracts\StackInspectionQuery;
 use App\States\ReadSkillState;
 use App\States\StateTypes;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CallbackResolver;
-use App\Support\Resolver\DelegatingResolver;
-use App\Support\Resolver\Resolver;
+use App\Support\Resolver\AbstractResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Container\Attributes\Scoped;
 use PhpOption\None;
 use PhpOption\Option;
@@ -30,40 +29,44 @@ use PhpOption\Some;
  * Every catalogue skill as one session the actor of this request may see has it, read afresh each time; another
  * session is refused.
  *
- * @extends DelegatingResolver<list<SessionSkillStatus>>
+ * @extends AbstractResolver<list<SessionSkillStatus>>
  */
 #[Scoped]
-final class SessionSkillsResolver extends DelegatingResolver
+final class SessionSkillsResolver extends AbstractResolver
 {
     private const int MOST_READS = 200;
 
-    private function __construct(private readonly string $sessionId) {}
+    private function __construct(
+        #[Resolver(initializer: self::sessionOf(...))]
+        private readonly VisibleSkillSessionResolver $session,
+        private readonly SkillRepository $skills,
+        private readonly SkillSelection $selection,
+        private readonly StackInspectionQuery $stacks,
+    ) {}
 
     public static function forSession(string $sessionId): self
     {
-        return new self($sessionId);
+        return self::construct(sessionId: $sessionId);
     }
 
-    protected function delegate(): Resolver
+    // @phpstan-ignore method.unused (the #[Resolver] initializer of the constructor calls it)
+    private static function sessionOf(string $sessionId): VisibleSkillSessionResolver
     {
-        return new CallbackResolver($this->skillsOf(...));
+        return VisibleSkillSessionResolver::forSession($sessionId);
     }
 
     /**
      * @return list<SessionSkillStatus>
      */
-    private function skillsOf(
-        SkillRepository $skills,
-        SkillSelection $selection,
-        StackInspectionQuery $stacks,
-    ): array {
-        $session = VisibleSkillSessionResolver::forSession($this->sessionId)->resolve();
-        $entries = $skills->all();
-        $selected = $this->selectionOf($session, $entries, $selection);
+    protected function resolveValue(): array
+    {
+        $session = $this->session->resolve();
+        $entries = $this->skills->all();
+        $selected = $this->selectionOf($session, $entries);
         $handed = $this->handedGeneration($session);
         $latest = SkillGenerationResolver::withScope(new ReadyGenerationScope())->optional()->resolve();
         $lastReads = $this->lastReadsOf($session);
-        $waitingKeys = $this->waitingSkillsOf($session, $stacks);
+        $waitingKeys = $this->waitingSkillsOf($session);
         $facts = new SessionSkillFacts($session, $selected, $handed, $latest, $lastReads, $waitingKeys);
 
         return array_map($facts->statusOf(...), $entries);
@@ -75,13 +78,10 @@ final class SessionSkillsResolver extends DelegatingResolver
      * @param  list<SkillEntry>  $entries
      * @return array{selected: list<string>, reasons: array<string, string>}
      */
-    private function selectionOf(
-        AgentSession $session,
-        array $entries,
-        SkillSelection $selection,
-    ): array {
+    private function selectionOf(AgentSession $session, array $entries): array
+    {
         try {
-            $selected = $selection->select($entries, SkillRecipientResolver::forSession($session)->resolve());
+            $selected = $this->selection->select($entries, SkillRecipientResolver::forSession($session)->resolve());
         } catch (SkillRecipientUnavailable $refused) {
             $keys = array_map(fn (SkillEntry $entry) => $entry->key->key, $entries);
 
@@ -131,12 +131,12 @@ final class SessionSkillsResolver extends DelegatingResolver
      *
      * @return list<string>
      */
-    private function waitingSkillsOf(AgentSession $session, StackInspectionQuery $stacks): array
+    private function waitingSkillsOf(AgentSession $session): array
     {
         $typeKey = StateTypes::keyOf(ReadSkillState::class);
         $waiting = [];
 
-        foreach ($stacks->forTarget($session->target)->frames as $frame) {
+        foreach ($this->stacks->forTarget($session->target)->frames as $frame) {
             if ($frame->typeKey === $typeKey) {
                 $waiting = [...$waiting, ...$frame->textList('skillKeys')];
             }

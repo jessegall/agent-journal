@@ -21,7 +21,7 @@ use Inertia\ScrollMetadata;
 #[Scoped]
 final class ChatHistoryResolver extends PageDataResolver implements ScrollPages
 {
-    public function __construct(
+    private function __construct(
         private readonly ChatWindowReader $reader,
         private readonly string $inboxId,
         private readonly string|null $token,
@@ -29,8 +29,28 @@ final class ChatHistoryResolver extends PageDataResolver implements ScrollPages
         private readonly string $pageName,
         private readonly string $scope,
         private readonly int $requestId,
-        private readonly string|null $anchor = null,
+        private readonly string|null $anchor,
     ) {}
+
+    public static function forInbox(
+        string $inboxId,
+        string|null $token,
+        ChatHistoryPosition|null $position,
+        string $pageName,
+        string $scope,
+        int $requestId,
+        string|null $anchor = null,
+    ): self {
+        return self::construct(
+            inboxId: $inboxId,
+            token: $token,
+            position: $position,
+            pageName: $pageName,
+            scope: $scope,
+            requestId: $requestId,
+            anchor: $anchor,
+        );
+    }
 
     protected function resolveValue(): ChatItemsPageData
     {

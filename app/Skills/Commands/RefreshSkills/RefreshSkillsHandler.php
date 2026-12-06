@@ -23,6 +23,7 @@ use App\Skills\Models\SkillRefreshRequest;
 use App\Skills\Repositories\Support\SkillCatalogue;
 use App\Skills\SkillRegistry;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Container\Container;
 use PhpOption\Option;
@@ -36,6 +37,7 @@ final readonly class RefreshSkillsHandler implements CommandHandler
         private Container $container,
         private CanonicalRenderer $renderer,
         private ConditionTree $conditions,
+        #[Resolver]
         private StoredSkillsResolver $stored,
         private AdvisoryLock $lock,
     ) {}

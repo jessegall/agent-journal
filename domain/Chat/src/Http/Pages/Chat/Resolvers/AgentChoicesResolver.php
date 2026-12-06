@@ -26,7 +26,7 @@ final class AgentChoicesResolver extends PageDataResolver implements ScrollPages
 {
     public const string AFTER = 'agentsAfter';
 
-    public function __construct(
+    private function __construct(
         private readonly AgentList $listing,
         private readonly Encrypter $encryption,
         private readonly AgentChoiceScopeData $scope,
@@ -34,6 +34,20 @@ final class AgentChoicesResolver extends PageDataResolver implements ScrollPages
         private readonly string|null $token,
         private readonly int $requestId,
     ) {}
+
+    public static function forScope(
+        AgentChoiceScopeData $scope,
+        AgentPageCursorData|null $after,
+        string|null $token,
+        int $requestId,
+    ): self {
+        return self::construct(
+            scope: $scope,
+            after: $after,
+            token: $token,
+            requestId: $requestId,
+        );
+    }
 
     protected function resolveValue(): AgentPageData
     {

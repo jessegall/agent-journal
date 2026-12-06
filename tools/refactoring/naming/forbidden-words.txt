@@ -213,3 +213,4 @@ name:prop	says nothing (owner 53801): name the value for what it is, such as Cha
 helper	use subagent for a child agent and name other code for what it does (owner 50893)
 helpers	use subagents for child agents and name other code for what it does (owner 50893)
 narrow	vague: say what is left (filter, limit, restrict to)
+name:construction	say what it is: making an object with new is instantiation, and a class that makes things is a factory (owner 56927, 56939)

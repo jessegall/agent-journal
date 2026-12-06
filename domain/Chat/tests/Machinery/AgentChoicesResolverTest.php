@@ -34,7 +34,7 @@ final class AgentChoicesResolverTest extends TestCase
         rsort($ids);
         $this->journal->actAs('Owner');
 
-        $page = $this->app->makeWith(AgentChoicesResolver::class, [
+        $page = AgentChoicesResolver::forScope(...[
             'after' => AgentPageCursorData::from(['afterAgentId' => $ids[0]]),
             'scope' => AgentChoiceScopeData::from([
                 'viewer' => $this->journal->actorCalled('Owner')->text(),

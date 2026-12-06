@@ -45,7 +45,7 @@ final class RawReflectionUses
         return \ReflectionMethod::createFromMethodName(self::class.'::staticCall');
     }
 
-    public function dynamicConstruction(): object
+    public function dynamicInstantiation(): object
     {
         $class = NativeClass::class;
 

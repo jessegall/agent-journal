@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Resolvers\Skills;
 
 use App\Skills\Data\SkillStatus;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\DelegatingResolver;
-use App\Support\Resolver\Resolver;
+use App\Support\Resolver\Resolver as ResolverContract;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -17,10 +18,12 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class AuthenticatedSkillStatusResolver extends DelegatingResolver
 {
-    protected function delegate(): Resolver
-    {
-        $visible = new VisibleSkillSessionsResolver()->resolve();
+    private function __construct(#[Resolver] private readonly VisibleSkillSessionsResolver $visible) {}
 
-        return SkillStatusResolver::forSessions($visible);
+    protected function delegate(): ResolverContract
+    {
+        $sessions = $this->visible->resolve();
+
+        return SkillStatusResolver::forSessions($sessions);
     }
 }

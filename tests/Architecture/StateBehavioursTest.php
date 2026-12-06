@@ -20,7 +20,7 @@ final class StateBehavioursTest extends TestCase
         $this->assertNoResults(array_filter($findings));
     }
 
-    public function test_cached_construction_is_named_and_a_conditional_local_list_passes(): void
+    public function test_cached_instantiation_is_named_and_a_conditional_local_list_passes(): void
     {
         $fixtures = base_path('tests/Fixtures/StateBehaviours');
         $stored = $fixtures.'/StoredBehaviourState.php';

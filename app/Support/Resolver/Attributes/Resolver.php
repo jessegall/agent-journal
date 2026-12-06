@@ -26,7 +26,9 @@ use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\RecordScope;
 use App\Support\Resolver\Resolver as ResolverContract;
+use App\Support\Resolver\ResolverFactory;
 use Attribute;
+use Closure;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Container\ContextualAttribute;
 use Illuminate\Database\Eloquent\Model;
@@ -82,10 +84,13 @@ class Resolver extends AbstractResolver implements ContextualAttribute
 
     /**
      * @param  class-string<RecordScope<*>>|null  $scope
+     * @param  Closure|null  $initializer  makes the resolver from the inputs of the resolver whose constructor holds it,
+     *                                     asked for by name
      */
     public function __construct(
         public readonly string|null $route = null,
         public readonly string|null $scope = null,
+        public readonly Closure|null $initializer = null,
     ) {}
 
     /**
@@ -125,7 +130,12 @@ class Resolver extends AbstractResolver implements ContextualAttribute
         $type = $this->parameter->type()->getOrThrow($untyped);
 
         if ($type->namesClass() && Reflector::extendsType($type->name(), ResolverContract::class)) {
-            return $this->container->make($type->name());
+            /**
+             * @var class-string<ResolverContract<mixed>> $resolverClass extendsType has just checked it
+             */
+            $resolverClass = $type->name();
+
+            return ResolverFactory::make($resolverClass);
         }
 
         return $this->madeBySubject($type);

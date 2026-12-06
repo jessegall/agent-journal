@@ -16,7 +16,7 @@ final readonly class NamesUsed implements FileScan
 {
     public function key(): string
     {
-        return 'names-used-1';
+        return 'names-used-2';
     }
 
     public function resultsIn(ParsedFile $file): array

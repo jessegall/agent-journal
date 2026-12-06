@@ -166,16 +166,19 @@ final readonly class ChatScrollProps
             return $this->failure(ScrollReadStatus::Expired);
         }
 
-        return new ScrolledList(new ChatHistoryResolver(
-            $this->reader,
+        $requestId = $this->request->requestId();
+        $historyAnchor = $position === null ? $anchor : null;
+        $history = ChatHistoryResolver::forInbox(
             $descriptor->inboxId,
             $before,
             $position,
             $descriptor->before,
             $descriptor->history,
-            $this->request->requestId(),
-            $position === null ? $anchor : null,
-        ), 'id');
+            $requestId,
+            $historyAnchor,
+        );
+
+        return new ScrolledList($history, 'id');
     }
 
     private function review(ChatScrollScopeData $scope): ChatItemsPageData
@@ -205,13 +208,10 @@ final readonly class ChatScrollProps
             return $this->failure(ScrollReadStatus::Expired);
         }
 
-        return new ScrolledList(new DockCardsResolver(
-            $this->dock,
-            $inbox,
-            $scope,
-            $token,
-            $this->request->requestId(),
-        ), 'entryId');
+        $requestId = $this->request->requestId();
+        $cards = DockCardsResolver::forInbox($inbox, $scope, $token, $requestId);
+
+        return new ScrolledList($cards, 'entryId');
     }
 
     private function authorizedScope(): ChatScrollScopeData|null

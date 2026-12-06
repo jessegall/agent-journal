@@ -14,6 +14,7 @@ use App\Skills\Data\SkillStatus;
 use App\Skills\Dtos\SessionSkillStatus;
 use App\Skills\Exceptions\SkillSessionHidden;
 use App\Skills\SkillAuthoringService;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Console\Command;
 
 /**
@@ -28,10 +29,13 @@ final class SkillStatusCommand extends Command
 
     protected $description = 'Show the skill generation and the skills each session was handed';
 
-    public function handle(SkillAuthoringService $authoring): int
-    {
+    public function handle(
+        SkillAuthoringService $authoring,
+        #[Resolver]
+        AuthenticatedSkillStatusResolver $authenticatedStatus,
+    ): int {
         try {
-            return $authoring->within($this->printRequested(...));
+            return $authoring->within(fn () => $this->printRequested($authenticatedStatus));
         } catch (ConsoleOwnerMissing $refusal) {
             $this->error($refusal->getMessage());
 
@@ -39,12 +43,12 @@ final class SkillStatusCommand extends Command
         }
     }
 
-    private function printRequested(): int
+    private function printRequested(AuthenticatedSkillStatusResolver $authenticatedStatus): int
     {
         $session = $this->option('session');
 
         try {
-            $status = $this->status($session);
+            $status = $this->status($session, $authenticatedStatus);
             $skills = $this->skills($session);
         } catch (SkillSessionHidden $hidden) {
             $this->error($hidden->getMessage());
@@ -139,10 +143,10 @@ final class SkillStatusCommand extends Command
         $this->line("Catalogue digest: {$generation->catalogueDigest}");
     }
 
-    private function status(string|null $session): SkillStatus
+    private function status(string|null $session, AuthenticatedSkillStatusResolver $authenticatedStatus): SkillStatus
     {
         if (! is_string($session)) {
-            return new AuthenticatedSkillStatusResolver()->resolve();
+            return $authenticatedStatus->resolve();
         }
 
         return SessionSkillStatusResolver::forSession($session)->resolve();

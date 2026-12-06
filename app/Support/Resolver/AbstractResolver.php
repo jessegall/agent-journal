@@ -42,6 +42,17 @@ abstract class AbstractResolver implements Resolver
     }
 
     /**
+     * A resolver of this class, built by the container: the maker's inputs are passed by name, the rest is injected.
+     */
+    final protected static function construct(mixed ...$inputs): static
+    {
+        /**
+         * @var array<string, mixed> $inputs named arguments arrive keyed by name
+         */
+        return ResolverFactory::make(static::class, $inputs);
+    }
+
+    /**
      * @return T
      */
     abstract protected function resolveValue(): mixed;

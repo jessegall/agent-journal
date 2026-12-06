@@ -171,7 +171,7 @@ final class McpToolRulesTest extends TestCase
         }
 
         $command = $declared->first()->get()->command;
-        $constructions = $finder->find($node->stmts, fn (Node $node): bool => $node instanceof Expr\New_
+        $instantiations = $finder->find($node->stmts, fn (Node $node): bool => $node instanceof Expr\New_
             && $node->class instanceof ParsedName
             && Reflector::find($node->class->toString())->filter(fn (Reflector $made) => $made->is(Command::class))
                 ->isDefined());
@@ -179,7 +179,7 @@ final class McpToolRulesTest extends TestCase
         $subject = $type->name().'::command';
         $violations = [];
 
-        if (count($constructions) !== 1 || ! $returned instanceof Return_ || ! $returned->expr instanceof Expr\New_
+        if (count($instantiations) !== 1 || ! $returned instanceof Return_ || ! $returned->expr instanceof Expr\New_
             || ! $returned->expr->class instanceof ParsedName || $returned->expr->class->toString() !== $command) {
             $violations[] = sprintf(self::NOT_ONE_COMMAND, $subject);
         }

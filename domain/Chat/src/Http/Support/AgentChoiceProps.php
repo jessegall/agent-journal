@@ -13,7 +13,6 @@ use Domain\Chat\Data\ScrollReadFailureData;
 use Domain\Chat\Enums\ScrollReadStatus;
 use Domain\Chat\Http\Pages\Chat\Resolvers\AgentChoicesResolver;
 use Domain\Chat\Http\Requests\ChatScrollRequest;
-use Illuminate\Contracts\Encryption\Encrypter;
 use Inertia\Inertia;
 use Inertia\OptionalProp;
 use Inertia\ScrollProp;
@@ -23,7 +22,6 @@ final readonly class AgentChoiceProps
     public function __construct(
         private CurrentActor $actors,
         private ChatScrollRequest $request,
-        private Encrypter $encryption,
         private ScrollTokens $tokens,
         private AgentList $listing,
     ) {}
@@ -50,14 +48,9 @@ final readonly class AgentChoiceProps
             return ScrollReadFailureData::from(['status' => ScrollReadStatus::Expired, 'requestId' => $requestId]);
         }
 
-        return new ScrolledList(new AgentChoicesResolver(
-            $this->listing,
-            $this->encryption,
-            $scope,
-            $after,
-            $token,
-            $requestId,
-        ), 'id');
+        $choices = AgentChoicesResolver::forScope($scope, $after, $token, $requestId);
+
+        return new ScrolledList($choices, 'id');
     }
 
     private function cursor(AgentChoiceScopeData $scope, string|null $token, int $requestId): AgentPageCursorData|null

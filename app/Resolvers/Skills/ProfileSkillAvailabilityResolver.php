@@ -26,7 +26,7 @@ final class ProfileSkillAvailabilityResolver extends AbstractResolver
 
     public static function forProfile(ProfileKey $key): self
     {
-        return new self($key);
+        return self::construct(key: $key);
     }
 
     protected function resolveValue(): SkillAvailability

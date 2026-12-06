@@ -47,7 +47,7 @@ final class NameScanTest extends TestCase
 
         yield 'class name' => ['ClassNameUse', 'Message', NameType::ClassName, 13];
 
-        yield 'new' => ['ConstructionUse', 'Message', NameType::Construction, 16];
+        yield 'new' => ['InstantiationUse', 'Message', NameType::Instantiation, 16];
 
         yield 'class constant' => ['StaticUses', 'Message', NameType::StaticAccess, 14];
 
@@ -79,7 +79,7 @@ final class NameScanTest extends TestCase
 
         yield 'fully written type' => ['FullyWritten', 'Message', NameType::Type, 9];
 
-        yield 'fully written new' => ['FullyWritten', 'Message', NameType::Construction, 11];
+        yield 'fully written new' => ['FullyWritten', 'Message', NameType::Instantiation, 11];
     }
 
     #[DataProvider('nameUses')]
@@ -99,14 +99,14 @@ final class NameScanTest extends TestCase
 
     public function test_an_anonymous_class_constructs_the_class_it_extends(): void
     {
-        $file = ParsedFile::fromPath(dirname(__DIR__).'/Fixtures/Names/Plans/ConstructionUse.php');
+        $file = ParsedFile::fromPath(dirname(__DIR__).'/Fixtures/Names/Plans/InstantiationUse.php');
 
-        $constructions = array_filter(
+        $instantiations = array_filter(
             NameScan::of($file),
-            fn (NameUse $use) => $use->type === NameType::Construction && $use->line === 16,
+            fn (NameUse $use) => $use->type === NameType::Instantiation && $use->line === 16,
         );
 
-        $this->assertCount(2, $constructions);
+        $this->assertCount(2, $instantiations);
     }
 
     public function test_a_file_that_cannot_be_parsed_is_named(): void

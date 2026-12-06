@@ -18,7 +18,15 @@ final class CurrentSettingsResolver extends PageDataResolver
     /**
      * @param  Closure(): SettingsRepository  $settings
      */
-    public function __construct(private readonly Closure $settings) {}
+    private function __construct(private readonly Closure $settings) {}
+
+    /**
+     * @param  Closure(): SettingsRepository  $settings
+     */
+    public static function forSettings(Closure $settings): self
+    {
+        return self::construct(settings: $settings);
+    }
 
     protected function resolveValue(): SettingsRepository
     {

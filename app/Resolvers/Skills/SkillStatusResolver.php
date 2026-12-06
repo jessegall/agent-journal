@@ -31,7 +31,7 @@ final class SkillStatusResolver extends AbstractResolver
      */
     public static function forSessions(Collection $sessions): self
     {
-        return new self($sessions);
+        return self::construct(sessions: $sessions);
     }
 
     protected function resolveValue(): SkillStatus

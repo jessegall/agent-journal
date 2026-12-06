@@ -31,7 +31,7 @@ final class TerminalOutputResolver extends PageDataResolver implements ScrollPag
 {
     private const int BLOCK_SIZE = 4096;
 
-    public function __construct(
+    private function __construct(
         private readonly StoredOutput $output,
         private readonly Encrypter $encryption,
         private readonly TerminalOccurrence $occurrence,
@@ -40,8 +40,28 @@ final class TerminalOutputResolver extends PageDataResolver implements ScrollPag
         private readonly TerminalPosition|null $position,
         private readonly string|null $token,
         private readonly int $requestId,
-        private readonly StreamPositionData|null $anchor = null,
+        private readonly StreamPositionData|null $anchor,
     ) {}
+
+    public static function forOccurrence(
+        TerminalOccurrence $occurrence,
+        TerminalScrollScopeData $scope,
+        SegmentRun|null $segment,
+        TerminalPosition|null $position,
+        string|null $token,
+        int $requestId,
+        StreamPositionData|null $anchor = null,
+    ): self {
+        return self::construct(
+            occurrence: $occurrence,
+            scope: $scope,
+            segment: $segment,
+            position: $position,
+            token: $token,
+            requestId: $requestId,
+            anchor: $anchor,
+        );
+    }
 
     protected function resolveValue(): TerminalLinesPageData
     {

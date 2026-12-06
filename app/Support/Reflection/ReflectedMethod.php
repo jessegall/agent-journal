@@ -96,6 +96,15 @@ final class ReflectedMethod
     }
 
     /**
+     * The method as a closure bound to the object, whatever its visibility, for the container to call with what it
+     * asks for.
+     */
+    public function closureOn(object $target): Closure
+    {
+        return $this->method->getClosure($target);
+    }
+
+    /**
      * @return list<ReflectedParameter>
      */
     public function parameters(): array

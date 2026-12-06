@@ -6,7 +6,6 @@ namespace Domain\Chat\Http\Support;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Responses\ScrolledList;
-use App\Processes\Contracts\StoredOutput;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
@@ -30,7 +29,6 @@ final readonly class TerminalScrollProps
         private Encrypter $encryption,
         private ScrollTokens $tokens,
         private VisibleRuns $runs,
-        private StoredOutput $output,
     ) {}
 
     /** @return list<TerminalScrollScopeData> */
@@ -149,16 +147,16 @@ final readonly class TerminalScrollProps
             return $this->failure(ScrollReadStatus::Expired);
         }
 
-        $resolver = new TerminalOutputResolver(
-            $this->output,
-            $this->encryption,
+        $requestId = $this->request->requestId();
+        $anchor = $this->terminalAnchor();
+        $resolver = TerminalOutputResolver::forOccurrence(
             $occurrence,
             $scope,
             $segment,
             $position,
             $cursor,
-            $this->request->requestId(),
-            $this->terminalAnchor(),
+            $requestId,
+            $anchor,
         );
 
         return new ScrolledList($resolver, 'fragmentId');

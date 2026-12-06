@@ -22,13 +22,27 @@ use Inertia\ScrollMetadata;
 #[Scoped]
 final class DockCardsResolver extends PageDataResolver implements ScrollPages
 {
-    public function __construct(
+    private function __construct(
         private readonly DockPageReader $dock,
         private readonly Inbox $inbox,
         private readonly ChatScrollScopeData $scope,
         private readonly string|null $token,
         private readonly int $requestId,
     ) {}
+
+    public static function forInbox(
+        Inbox $inbox,
+        ChatScrollScopeData $scope,
+        string|null $token,
+        int $requestId,
+    ): self {
+        return self::construct(
+            inbox: $inbox,
+            scope: $scope,
+            token: $token,
+            requestId: $requestId,
+        );
+    }
 
     protected function resolveValue(): DockPageData
     {

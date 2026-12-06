@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Resolvers\Skills;
 
 use App\Skills\Data\SkillStatus;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\DelegatingResolver;
-use App\Support\Resolver\Resolver;
+use App\Support\Resolver\Resolver as ResolverContract;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;
 
@@ -18,17 +19,26 @@ use Illuminate\Support\Collection;
 #[Scoped]
 final class SessionSkillStatusResolver extends DelegatingResolver
 {
-    private function __construct(private readonly string $sessionId) {}
+    private function __construct(
+        #[Resolver(initializer: self::sessionOf(...))]
+        private readonly VisibleSkillSessionResolver $session,
+    ) {}
 
     public static function forSession(string $sessionId): self
     {
-        return new self($sessionId);
+        return self::construct(sessionId: $sessionId);
     }
 
-    protected function delegate(): Resolver
+    protected function delegate(): ResolverContract
     {
-        $session = VisibleSkillSessionResolver::forSession($this->sessionId)->resolve();
+        $sessions = new Collection([$this->session->resolve()]);
 
-        return SkillStatusResolver::forSessions(new Collection([$session]));
+        return SkillStatusResolver::forSessions($sessions);
+    }
+
+    // @phpstan-ignore method.unused (the #[Resolver] initializer of the constructor calls it)
+    private static function sessionOf(string $sessionId): VisibleSkillSessionResolver
+    {
+        return VisibleSkillSessionResolver::forSession($sessionId);
     }
 }

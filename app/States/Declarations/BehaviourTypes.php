@@ -67,7 +67,7 @@ final class BehaviourTypes
         foreach ($methods as $candidate) {
             if ($candidate->name->toString() === 'behaviours'
                 && $candidate->name->getStartLine() === $method->startLine()) {
-                return $this->constructions($candidate, $finder);
+                return $this->instantiations($candidate, $finder);
             }
         }
 
@@ -77,7 +77,7 @@ final class BehaviourTypes
     /**
      * @return list<class-string<Behaviour>>
      */
-    private function constructions(ClassMethod $method, NodeFinder $finder): array
+    private function instantiations(ClassMethod $method, NodeFinder $finder): array
     {
         $classes = [];
 
@@ -87,14 +87,14 @@ final class BehaviourTypes
             return [];
         }
 
-        $constructions = $finder->findInstanceOf($statements, New_::class);
+        $made = $finder->findInstanceOf($statements, New_::class);
 
-        foreach ($constructions as $construction) {
-            if (! $construction->class instanceof Name) {
+        foreach ($made as $instantiation) {
+            if (! $instantiation->class instanceof Name) {
                 continue;
             }
 
-            $class = $construction->class->toString();
+            $class = $instantiation->class->toString();
 
             if ($this->reflectors->isSubclassOf($class, Behaviour::class)) {
                 $classes[] = $class;

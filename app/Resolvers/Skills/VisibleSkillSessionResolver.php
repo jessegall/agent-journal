@@ -7,6 +7,7 @@ namespace App\Resolvers\Skills;
 use App\Agents\Models\AgentSession;
 use App\Skills\Exceptions\SkillSessionHidden;
 use App\Support\Resolver\AbstractResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Container\Attributes\Scoped;
 use PhpOption\Option;
 
@@ -18,17 +19,20 @@ use PhpOption\Option;
 #[Scoped]
 final class VisibleSkillSessionResolver extends AbstractResolver
 {
-    private function __construct(private readonly string $sessionId) {}
+    private function __construct(
+        private readonly string $sessionId,
+        #[Resolver]
+        private readonly VisibleSkillSessionsResolver $visible,
+    ) {}
 
     public static function forSession(string $sessionId): self
     {
-        return new self($sessionId);
+        return self::construct(sessionId: $sessionId);
     }
 
     protected function resolveValue(): AgentSession
     {
-        $visible = new VisibleSkillSessionsResolver()->resolve();
-        $session = $visible->firstWhere('id', $this->sessionId);
+        $session = $this->visible->resolve()->firstWhere('id', $this->sessionId);
 
         return Option::fromValue($session)->getOrThrow(SkillSessionHidden::create());
     }

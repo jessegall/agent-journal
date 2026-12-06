@@ -100,7 +100,7 @@ final readonly class RawReflectionScan implements FileScan
         'trait_exists' => 'Reflector::exists($name) and Reflector::of($name)->isTrait()',
     ];
 
-    private const string CONSTRUCTION_HINT = 'Reflector::of($target), or reflect() of the Reflects trait';
+    private const string INSTANTIATION_HINT = 'Reflector::of($target), or reflect() of the Reflects trait';
 
     private const string METHOD_HINT = 'the Reflector answer for it; add that answer to the wrapper when it has none';
 
@@ -159,7 +159,7 @@ final readonly class RawReflectionScan implements FileScan
     {
         return match (true) {
             $node instanceof Expr\New_ => array_map(
-                fn (string $name) => self::finding($node, "new {$name}", self::CONSTRUCTION_HINT),
+                fn (string $name) => self::finding($node, "new {$name}", self::INSTANTIATION_HINT),
                 self::natives(match (true) {
                     $node->class instanceof Name => [$node->class->toString()],
                     $node->class instanceof Expr => $this->types->typesOf($node->class),
@@ -167,7 +167,7 @@ final readonly class RawReflectionScan implements FileScan
                 }),
             ),
             $node instanceof Expr\StaticCall && $node->class instanceof Name && $node->name instanceof Identifier => array_map(
-                fn (string $name) => self::finding($node, "{$name}::{$node->name->toString()}()", self::CONSTRUCTION_HINT),
+                fn (string $name) => self::finding($node, "{$name}::{$node->name->toString()}()", self::INSTANTIATION_HINT),
                 self::natives([$node->class->toString()]),
             ),
             $node instanceof Expr\FuncCall => $this->functionFindings($node),
@@ -178,7 +178,7 @@ final readonly class RawReflectionScan implements FileScan
             $node instanceof Expr\ArrowFunction => self::typeFindings($node->getReturnType(), $node),
             $node instanceof Stmt\Property => self::typeFindings($node->type, $node),
             $node instanceof Stmt\Class_ => array_map(
-                fn (string $name) => self::finding($node, "a class extending {$name}", self::CONSTRUCTION_HINT),
+                fn (string $name) => self::finding($node, "a class extending {$name}", self::INSTANTIATION_HINT),
                 self::natives(array_map(
                     fn (Name $name) => $name->toString(),
                     [...($node->extends === null ? [] : [$node->extends]), ...$node->implements],
@@ -216,7 +216,7 @@ final readonly class RawReflectionScan implements FileScan
         }
 
         return array_map(
-            fn (string $name) => self::finding($node, "instanceof {$name}", self::CONSTRUCTION_HINT),
+            fn (string $name) => self::finding($node, "instanceof {$name}", self::INSTANTIATION_HINT),
             self::natives([$node->class->toString()]),
         );
     }
