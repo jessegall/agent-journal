@@ -20,7 +20,7 @@ final readonly class ApproveProvenReaderHandler implements CommandHandler
 
     public function handle(ApproveProvenReaderCommand $command): ApprovalReceipt
     {
-        $proposal = RuleProposal::query()->ofShellRequest($command->requestId)->lockForUpdate()->sole();
+        $proposal = RuleProposal::locked()->ofShellRequest($command->requestId)->sole();
         $reader = ReaderRevision::query()->ofShellRequest($command->requestId)->whereKey($command->readerId)->sole();
         ReaderProof::query()->ofReaderRevision($reader->id)->whereKey($command->proofId)->sole();
 

@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace App\Profiles\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\RevokedPatternData;
 use App\Profiles\Resources\PermissionRevocationResource;
-use App\Records\Contracts\ReadableModel;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Data\ShellPattern;
 use App\Shell\Data\ShellPatternSet;
@@ -36,9 +34,8 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class PermissionRevocation extends JournalModel implements ReadableModel
+final class PermissionRevocation extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
     use OrdersById;
 

@@ -14,7 +14,7 @@ use Tests\Support\TestIds;
 use Tests\TestCase;
 
 /**
- * Domains reach the stack through three narrow contracts; each names the private Core class that does the work.
+ * Domains reach the stack through three small contracts; each names the private Core class that does the work.
  */
 #[TestsMachinery(StackTransactionRunner::class)]
 final class StackTransactionRunnerContractsTest extends TestCase

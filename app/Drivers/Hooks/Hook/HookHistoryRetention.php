@@ -9,7 +9,7 @@ use App\Drivers\Hooks\PrunedHistory;
 use App\Drivers\Models\HookCall;
 use App\Records\LinkRemoval;
 use App\Sessions\Models\StopConditionResult;
-use App\Support\BoundedReadBuilder;
+use App\Support\Eloquent\JournalBuilder;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 
@@ -49,7 +49,7 @@ final readonly class HookHistoryRetention
     }
 
     /**
-     * @param  callable(): BoundedReadBuilder<covariant Model>  $prunable
+     * @param  callable(): JournalBuilder<covariant Model>  $prunable
      */
     private function deleteInBatches(callable $prunable): int
     {

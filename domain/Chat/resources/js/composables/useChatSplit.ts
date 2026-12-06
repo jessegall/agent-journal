@@ -13,7 +13,7 @@ const shown = ref<SplitRecord | null>(null);
 
 /**
  * The record the chat page shows beside the chat. Another record opened from the chat takes its place, and a window
- * too narrow for two shows it as a side panel instead.
+ * too small for two shows it as a side panel instead.
  */
 export function useChatSplit(): {
     shown: ComputedRef<SplitRecord | null>;

@@ -8,11 +8,9 @@ use App\Actors\ActorReference;
 use App\Agents\Enums\ActivityLevel;
 use App\Agents\Enums\ActivityType;
 use App\Agents\Resources\ActivityEntryResource;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\HasActorColumns;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
@@ -39,9 +37,8 @@ use Illuminate\Database\Eloquent\Model;
  * @mixin \Eloquent
  */
 #[Table('activity_entries')]
-final class ActivityEntry extends JournalModel implements ProjectOwned, ReadableModel
+final class ActivityEntry extends JournalModel implements ProjectOwned
 {
-    use BoundedReads;
     use HasActorColumns;
     use Linkable;
     use ProjectMembership;

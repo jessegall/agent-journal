@@ -30,10 +30,9 @@ final readonly class StartSampleHandler implements CommandHandler
     {
         $request = ShellRequest::findLockedForChange($command->shellRequestId);
 
-        $permit = EvidencePermit::query()
+        $permit = EvidencePermit::locked()
             ->whereKey($command->permitId)
             ->ofShellRequest($request->id)
-            ->lockForUpdate()
             ->first();
 
         if ($permit !== null && $permit->wasStartedBy($command->requestKey)) {

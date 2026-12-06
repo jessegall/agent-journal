@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Records\Events\NumberGroupRetired;
 use App\Records\Events\NumberTaken;
 use App\Records\Exceptions\NumberLimitReached;
@@ -28,9 +26,8 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class NumberGroup extends JournalModel implements ReadableModel
+final class NumberGroup extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     /**
@@ -140,14 +137,5 @@ final class NumberGroup extends JournalModel implements ReadableModel
         $query->where('holder_type', new GlobalGroup()->getMorphClass())
             ->whereIn('holder_id', GlobalGroup::query()->named(GlobalGroup::JOURNAL)->keys())
             ->where('record_type', $recordType);
-    }
-
-    /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function locked(Builder $query): void
-    {
-        $query->lockForUpdate();
     }
 }

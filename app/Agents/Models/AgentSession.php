@@ -7,10 +7,8 @@ namespace App\Agents\Models;
 use App\Actors\PresenceWindow;
 use App\Agents\Events\SessionDepartureRequested;
 use App\Agents\Resources\AgentSessionResource;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\StartProfilePin;
-use App\Records\Contracts\ReadableModel;
 use App\Sessions\Enums\SessionStatus;
 use App\Sessions\Enums\TurnStatus;
 use App\Sessions\Events\AgentSessionEnded;
@@ -65,9 +63,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  *
  * @mixin \Eloquent
  */
-final class AgentSession extends JournalModel implements ReadableModel
+final class AgentSession extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
     use OrdersById;
 
@@ -616,7 +613,7 @@ final class AgentSession extends JournalModel implements ReadableModel
 
     public static function findLockedForUpdate(string $sessionId): self
     {
-        return self::findLockedById($sessionId);
+        return self::locked()->findOrFail($sessionId);
     }
 
     /**
@@ -624,7 +621,7 @@ final class AgentSession extends JournalModel implements ReadableModel
      */
     public static function findLockedForHeartbeat(string $sessionId): self
     {
-        return self::query()->whereKey($sessionId)->with(['sessionToken', 'agent'])->lockForUpdate()->firstOrFail();
+        return self::locked()->whereKey($sessionId)->with(['sessionToken', 'agent'])->firstOrFail();
     }
 
     /**
@@ -632,12 +629,12 @@ final class AgentSession extends JournalModel implements ReadableModel
      */
     public static function findSharedLockFor(string $sessionId): self
     {
-        return self::query()->whereKey($sessionId)->sharedLock()->firstOrFail();
+        return self::locked()->whereKey($sessionId)->firstOrFail();
     }
 
     public static function hasLockedRunningTarget(StackTarget $target): bool
     {
-        $running = self::query()->runningFor($target->agentId)->whereKey($target->sessionId)->sharedLock()->first();
+        $running = self::locked()->runningFor($target->agentId)->whereKey($target->sessionId)->first();
 
         return $running !== null;
     }

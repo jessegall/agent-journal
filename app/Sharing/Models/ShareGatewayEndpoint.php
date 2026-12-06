@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Sharing\Enums\GatewayEndpointStatus;
 use App\Sharing\Events\ShareGatewayEndpointFoundHealthy;
 use App\Sharing\Events\ShareGatewayEndpointMoved;
@@ -36,9 +34,8 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-final class ShareGatewayEndpoint extends JournalModel implements ReadableModel
+final class ShareGatewayEndpoint extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
     use OrdersById;
 
@@ -175,8 +172,8 @@ final class ShareGatewayEndpoint extends JournalModel implements ReadableModel
      */
     public static function findLockedRunningOf(ShareGatewayConfiguration $configuration, string $runId): Option
     {
-        $endpoint = self::query()->ofConfiguration($configuration->id)->ofRun($runId)->stillRunning()
-            ->newestVersionFirst()->lockForUpdate()->first();
+        $endpoint = self::locked()->ofConfiguration($configuration->id)->ofRun($runId)->stillRunning()
+            ->newestVersionFirst()->first();
 
         return Option::fromValue($endpoint);
     }
@@ -200,7 +197,7 @@ final class ShareGatewayEndpoint extends JournalModel implements ReadableModel
      */
     public static function findLockedRunningOfOtherRuns(string $runId): array
     {
-        $endpoints = self::query()->notOfRun($runId)->stillRunning()->lockForUpdate()->get();
+        $endpoints = self::locked()->notOfRun($runId)->stillRunning()->get();
 
         return array_values($endpoints->all());
     }
@@ -232,11 +229,11 @@ final class ShareGatewayEndpoint extends JournalModel implements ReadableModel
      */
     public static function findLockedHeldBy(string $configurationId, int $version, string $runId): self
     {
-        return self::query()
+        return self::locked()
             ->ofConfiguration($configurationId)
             ->atVersion($version)
             ->ofRun($runId)
-            ->lockForUpdate()->firstOr(GatewayLeaseRefused::throwing()->forEndpoint($configurationId, $version));
+            ->firstOr(GatewayLeaseRefused::throwing()->forEndpoint($configurationId, $version));
     }
 
     /**

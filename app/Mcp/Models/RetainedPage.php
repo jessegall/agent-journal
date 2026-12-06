@@ -6,10 +6,8 @@ namespace App\Mcp\Models;
 
 use App\Actors\Contracts\ActorVisibility;
 use App\Agents\AgentContext;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Mcp\Resources\RetainedPageResource;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\AgentSessionScope;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -29,9 +27,8 @@ use Illuminate\Database\Eloquent\MassPrunable;
  *
  * @mixin \Eloquent
  */
-final class RetainedPage extends JournalModel implements ReadableModel
+final class RetainedPage extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
     use MassPrunable;
 

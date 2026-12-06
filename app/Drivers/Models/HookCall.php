@@ -11,9 +11,7 @@ use App\Drivers\Support\Storage\Data\RecordedReply;
 use App\Drivers\Support\Storage\Data\RecordedSteps;
 use App\Drivers\Support\Storage\RecordedReplyCast;
 use App\Drivers\Support\Storage\RecordedStepsCast;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\States\Data\StackTarget;
 use App\Support\Eloquent\AgentSessionScope;
 use App\Support\Eloquent\JournalModel;
@@ -35,9 +33,8 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class HookCall extends JournalModel implements ReadableModel
+final class HookCall extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     /**

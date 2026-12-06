@@ -5,12 +5,9 @@ declare(strict_types=1);
 namespace App\Profiles\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Dtos\DraftReplacement;
 use App\Profiles\Resources\ProfileDraftEditResource;
-use App\Records\Contracts\ReadableModel;
-use App\Records\Dtos\ReadOrder;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -29,9 +26,8 @@ use Illuminate\Database\Eloquent\Collection;
  * @property string $author_id
  * @property-read DraftReplacement $replacement
  */
-final class ProfileDraftEdit extends JournalModel implements ReadableModel
+final class ProfileDraftEdit extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     public $timestamps = false;
@@ -109,13 +105,5 @@ final class ProfileDraftEdit extends JournalModel implements ReadableModel
     protected function afterVersion(Builder $query, ProfileDraft $draft, int $version): void
     {
         $query->where('draft_id', $draft->id)->where('version', '>', $version)->orderBy('version');
-    }
-
-    /**
-     * Edits have no timestamps, so they are read in the order of their keys.
-     */
-    public function defaultReadOrder(): ReadOrder
-    {
-        return ReadOrder::by([], $this->getKeyName());
     }
 }

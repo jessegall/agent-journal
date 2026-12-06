@@ -111,12 +111,11 @@ trait BelongsToOneActor
      */
     public static function lockedForActorOrUnassigned(string $id, Closure $missing): static
     {
-        return static::query()->forActor()->whereKey($id)->lockForUpdate()->firstOr(
-            fn () => static::query()
+        return static::locked()->forActor()->whereKey($id)->firstOr(
+            fn () => static::locked()
                 ->withoutGlobalScope(static::ownerScope())
                 ->whereNull('actor_id')
                 ->whereKey($id)
-                ->lockForUpdate()
                 ->firstOr($missing),
         );
     }

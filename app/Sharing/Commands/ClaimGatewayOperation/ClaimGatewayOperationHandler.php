@@ -34,12 +34,12 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
             return null;
         }
 
-        $configuration = ShareGatewayConfiguration::findLockedById(
+        $configuration = ShareGatewayConfiguration::locked()->findOrFail(
             ShareGatewayOperation::findOf($operationId)->share_gateway_configuration_id,
         );
 
         $running = ShareGatewayEndpoint::findLockedRunningOf($configuration, $command->runId);
-        $operation = ShareGatewayOperation::findLockedById($operationId);
+        $operation = ShareGatewayOperation::locked()->findOrFail($operationId);
 
         return $this->claim($operation, $running, $configuration, $command->runId);
     }

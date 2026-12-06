@@ -8,10 +8,8 @@ use App\Actors\ActorReference;
 use App\Agents\Dtos\RecordedToolCall;
 use App\Agents\Events\AgentToolCallDropped;
 use App\Agents\Resources\AgentToolCallResource;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Exceptions\ModelMissing;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Concerns\OrdersByCreation;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\JournalModel;
@@ -37,10 +35,9 @@ use Illuminate\Database\Eloquent\Collection;
  *
  * @mixin \Eloquent
  */
-final class AgentToolCall extends JournalModel implements ReadableModel
+final class AgentToolCall extends JournalModel
 {
     use BelongsToOneActor;
-    use BoundedReads;
     use Linkable;
     use OrdersByCreation;
 
@@ -163,7 +160,7 @@ final class AgentToolCall extends JournalModel implements ReadableModel
     {
         $agent = ActorReference::of(Agent::findRequired($agentId));
 
-        return self::query()->ownedBy($agent)->whereKey($id)->firstOption()
+        return self::query()->ownedBy($agent)->whereKey($id)->option()
             ->getOrThrow(ModelMissing::for(self::class, $id));
     }
 

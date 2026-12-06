@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\GatewayOutcome;
 use App\Sharing\Events\ShareGatewayOperationClaimed;
@@ -40,9 +38,8 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-final class ShareGatewayOperation extends JournalModel implements ReadableModel
+final class ShareGatewayOperation extends JournalModel
 {
-    use BoundedReads;
     use InsertsRecordSets;
     use Linkable;
     use OrdersById;
@@ -254,8 +251,8 @@ final class ShareGatewayOperation extends JournalModel implements ReadableModel
      */
     public static function findLockedUnfinishedOpensOf(string $configurationId): Collection
     {
-        return self::query()->unfinished()->ofConfiguration($configurationId)->ofType(GatewayOperationType::Open)
-            ->lockForUpdate()->get();
+        return self::locked()->unfinished()->ofConfiguration($configurationId)->ofType(GatewayOperationType::Open)
+            ->get();
     }
 
     /**
@@ -265,7 +262,7 @@ final class ShareGatewayOperation extends JournalModel implements ReadableModel
      */
     public static function findLockedUnfinishedClaimedByOtherThan(string $runId): Collection
     {
-        return self::query()->unfinished()->claimedByOtherThan($runId)->lockForUpdate()->get();
+        return self::locked()->unfinished()->claimedByOtherThan($runId)->get();
     }
 
     /**

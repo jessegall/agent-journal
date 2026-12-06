@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Records\Contracts\ReadableModel;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
@@ -39,11 +38,6 @@ final readonly class InboxOwnershipScan implements FileScan
             $node instanceof Variable && is_string($node->name) => $node->name,
             default => '',
         };
-
-        // A method every readable model must name so is the contract's word, not the inbox's.
-        if (in_array($name, get_class_methods(ReadableModel::class), true)) {
-            return false;
-        }
 
         $words = preg_replace('/(?<=[a-z])(?=[A-Z])/', ' ', $name) ?? $name;
 

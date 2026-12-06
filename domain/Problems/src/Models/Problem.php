@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Domain\Problems\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Models\Message;
-use App\Records\Contracts\ReadableModel;
 use App\Records\Models\Link;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\JournalModel;
@@ -50,9 +48,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @mixin \Eloquent
  */
-final class Problem extends JournalModel implements ReadableModel
+final class Problem extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     /**
@@ -82,7 +79,7 @@ final class Problem extends JournalModel implements ReadableModel
         $problem->setOpening($observation);
 
         if (! $problem->insertIfAbsent()) {
-            return self::query()->activeFor($observation->subject)->lockForUpdate()->firstOrFail();
+            return self::locked()->activeFor($observation->subject)->firstOrFail();
         }
 
         $problem->raise(new ProblemChanged($problem->id, ProblemTransitionType::New, $observation->title));
@@ -236,7 +233,7 @@ final class Problem extends JournalModel implements ReadableModel
      */
     public static function findLockedActive(ProblemSubject $subject): self|null
     {
-        return self::query()->activeFor($subject)->lockForUpdate()->first();
+        return self::locked()->activeFor($subject)->first();
     }
 
     // ----------[ Scopes ]----------

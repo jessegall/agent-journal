@@ -6,12 +6,10 @@ namespace Domain\Chat\Models;
 
 use App\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Models\Message;
 use App\Records\Contracts\AuthoredModel;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -41,9 +39,8 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  *
  * @mixin \Eloquent
  */
-final class ChatMessage extends JournalModel implements ReadableModel
+final class ChatMessage extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     public const int PAGE_SIZE = 50;
@@ -85,23 +82,7 @@ final class ChatMessage extends JournalModel implements ReadableModel
             return $existing;
         }
 
-        $author = $source->author();
-        $latest = self::findLockedNewestInInbox($inboxId);
-
-        $entry = new self();
-        $entry->inbox_id = $inboxId;
-        $entry->source_type = $source->getMorphClass();
-        $entry->source_id = $source->getKey();
-        $entry->type = $type;
-        $entry->group_number = self::groupAfter($latest, $author, $at);
-        $entry->author_type = $author->type;
-        $entry->author_id = $author->id;
-
-        $entry->saveAndAssert();
-
-        $entry->raise(new ChatMessageChanged($inboxId, $entry->id));
-
-        return $entry;
+        return self::recordNew($inboxId, $source, $type, $at);
     }
 
     // ----------[ Mutations ]----------
@@ -163,6 +144,34 @@ final class ChatMessage extends JournalModel implements ReadableModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * A new entry for the source, in its author's open group or the next one, saved and announced.
+     */
+    private static function recordNew(
+        string $inboxId,
+        AuthoredModel $source,
+        ChatMessageType $type,
+        CarbonImmutable $at,
+    ): self {
+        $author = $source->author();
+        $latest = self::findLockedNewestInInbox($inboxId);
+
+        $entry = new self();
+        $entry->inbox_id = $inboxId;
+        $entry->source_type = $source->getMorphClass();
+        $entry->source_id = $source->getKey();
+        $entry->type = $type;
+        $entry->group_number = self::groupAfter($latest, $author, $at);
+        $entry->author_type = $author->type;
+        $entry->author_id = $author->id;
+
+        $entry->saveAndAssert();
+
+        $entry->raise(new ChatMessageChanged($inboxId, $entry->id));
+
+        return $entry;
+    }
 
     /**
      * The group of the next entry: the latest group while it is the same author's and within the window, else the next.
@@ -251,7 +260,7 @@ final class ChatMessage extends JournalModel implements ReadableModel
      */
     public static function findLockedNewestInInbox(string $inboxId): self|null
     {
-        return self::query()->newestInInbox($inboxId)->lockForUpdate()->first();
+        return self::locked()->newestInInbox($inboxId)->first();
     }
 
     // ----------[ Scopes ]----------

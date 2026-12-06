@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Profiles\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Enums\ReaderAction;
 use App\Profiles\Concerns\PreventsRevisionUpdates;
@@ -22,7 +21,6 @@ use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\ProfileSnapshotFactory;
 use App\Profiles\Resources\ProfileRevisionResource;
 use App\Profiles\Support\Casts\ProfileBaseCast;
-use App\Records\Contracts\ReadableModel;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\ScriptSource;
 use App\Support\Eloquent\Accessor;
@@ -54,9 +52,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class ProfileRevision extends JournalModel implements ReadableModel
+final class ProfileRevision extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
     use PreventsRevisionUpdates;
 

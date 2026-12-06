@@ -8,10 +8,8 @@ use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Events\AgentProjectKept;
 use App\Agents\Events\AgentProjectLeft;
 use App\Agents\Resources\AgentProjectResource;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Enums\WorkspaceMode;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -29,9 +27,8 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class AgentProject extends JournalModel implements ReadableModel
+final class AgentProject extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     public const ?string UPDATED_AT = null;

@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Records\Exceptions\GlobalGroupMissing;
 use App\Records\Resources\GlobalGroupResource;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
@@ -23,9 +21,8 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class GlobalGroup extends JournalModel implements ReadableModel
+final class GlobalGroup extends JournalModel
 {
-    use BoundedReads;
     use InsertsAbsentRecords;
     use Linkable;
 

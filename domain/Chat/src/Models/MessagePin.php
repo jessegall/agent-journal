@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -27,10 +25,9 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class MessagePin extends JournalModel implements ReadableModel
+final class MessagePin extends JournalModel
 {
     use BelongsToOneActor;
-    use BoundedReads;
     use Linkable;
 
     public const int DEFAULT_LIMIT = 50;

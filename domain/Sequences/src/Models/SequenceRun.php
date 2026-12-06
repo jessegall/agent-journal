@@ -6,11 +6,9 @@ namespace Domain\Sequences\Models;
 
 use App\Actors\ActorReference;
 use App\Actors\Exceptions\CrossOwnerReadRefused;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\AuthoredModel;
 use App\Records\Contracts\Numbered;
-use App\Records\Contracts\ReadableModel;
 use App\States\Data\StackTarget;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\Concerns\HasNumber;
@@ -45,10 +43,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-final class SequenceRun extends JournalModel implements AuthoredModel, Numbered, ReadableModel
+final class SequenceRun extends JournalModel implements AuthoredModel, Numbered
 {
     use BelongsToOneActor;
-    use BoundedReads;
     use HasNumber;
     use Linkable;
 
@@ -183,6 +180,7 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
 
     /**
      * @param  array<array-key, mixed>  $steps
+     *
      * @phpstan-assert non-empty-list<string> $steps
      */
     private static function assertInstructions(array $steps): void
@@ -316,5 +314,4 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
     {
         $query->whereNotNull('actor_id')->select(['actor_type', 'actor_id'])->groupBy('actor_type', 'actor_id');
     }
-
 }

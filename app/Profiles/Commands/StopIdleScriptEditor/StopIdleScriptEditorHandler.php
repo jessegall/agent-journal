@@ -22,7 +22,7 @@ final readonly class StopIdleScriptEditorHandler implements CommandHandler
      */
     public function handle(StopIdleScriptEditorCommand $command): Generator
     {
-        $binding = ScriptEditorBinding::findLockedById($command->bindingId);
+        $binding = ScriptEditorBinding::locked()->findOrFail($command->bindingId);
         $now = $this->clock->now();
 
         if (! $binding->isDue($command->generation, $now)) {

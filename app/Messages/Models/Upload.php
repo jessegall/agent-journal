@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace App\Messages\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Events\UploadAttached;
 use App\Messages\Events\UploadStored;
 use App\Messages\Resources\UploadResource;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -35,10 +33,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-final class Upload extends JournalModel implements ReadableModel
+final class Upload extends JournalModel
 {
     use BelongsToOneActor;
-    use BoundedReads;
     use Linkable;
 
     protected function casts(): array
@@ -121,7 +118,7 @@ final class Upload extends JournalModel implements ReadableModel
      */
     public static function findUnsentOfActor(array $ids): array
     {
-        $uploads = self::query()->whereKey($ids)->unsent()->lockForUpdate()->get();
+        $uploads = self::locked()->whereKey($ids)->unsent()->get();
 
         return array_values($uploads->all());
     }

@@ -35,7 +35,7 @@ final readonly class UserAssignees implements AssigneeProvider
     {
         $this->actors->actor();
 
-        $user = User::query()->whereKey($recipient->id)->sharedLock()->first();
+        $user = User::locked()->whereKey($recipient->id)->first();
 
         return $this->admitted($user, $recipient);
     }
@@ -44,7 +44,7 @@ final readonly class UserAssignees implements AssigneeProvider
     {
         $this->actors->actor();
 
-        $user = User::query()->whereKey($recipient->id)->lockForUpdate()->first();
+        $user = User::locked()->whereKey($recipient->id)->first();
 
         return $this->admitted($user, $recipient);
     }

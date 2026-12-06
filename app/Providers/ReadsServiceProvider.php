@@ -4,23 +4,18 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Mcp\Concerns\Linkable;
-use App\Providers\Exceptions\ReadPolicyMissing;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Reads\Contracts\ReadLog as ReadLogContract;
 use App\Support\Reads\Contracts\ReadMeter as ReadMeterContract;
 use App\Support\Reads\ReadLog;
 use App\Support\Reads\ReadMeter;
 use App\Support\Reads\ReadSettings;
 use App\Support\Reads\SelfMeasuredCommands;
-use App\Support\Reflection\Reflector;
 use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
-use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Queue\Events\JobFailed;
@@ -58,16 +53,6 @@ final class ReadsServiceProvider extends ServiceProvider
         SelfMeasuredCommands $selfMeasured,
     ): void {
         $settings->assertValid();
-
-        $this->app->booted(static function (): void {
-            foreach (Relation::morphMap() as $linkType => $model) {
-                $isLinkable = in_array(Linkable::class, class_uses_recursive($model), true);
-
-                if ($isLinkable && ! Reflector::factory()->isSubclassOf($model, ReadableModel::class)) {
-                    throw ReadPolicyMissing::for($model, $linkType);
-                }
-            }
-        });
 
         $this->listenForQueryActivity($databases, $events);
 

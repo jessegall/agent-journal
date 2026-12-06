@@ -15,14 +15,13 @@ use App\Agents\Exceptions\StackMissing;
 use App\Agents\Resources\AgentStackRecordResource;
 use App\Agents\Storage\Data\StoredFrames;
 use App\Agents\Storage\FrameRecordsCast;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Sessions\Enums\SessionStatus;
 use App\States\Data\StackTarget;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\AgentSessionScope;
+use App\Support\Eloquent\JournalBuilder;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Storage\FrameRecords;
 use App\Support\Ticks\TickingTypes;
@@ -50,9 +49,8 @@ use PhpOption\Some;
  *
  * @mixin \Eloquent
  */
-final class AgentStackRecord extends JournalModel implements ReadableModel
+final class AgentStackRecord extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
     use OrdersById;
 
@@ -229,7 +227,7 @@ final class AgentStackRecord extends JournalModel implements ReadableModel
      */
     public static function findLockedActiveAuthorizedFor(StackTarget $target): Option
     {
-        $record = self::query()->authorizedFor($target)->lockForUpdate()->first();
+        $record = self::locked()->authorizedFor($target)->first();
 
         if ($record !== null && $record->isActive()) {
             return new Some($record);
@@ -243,9 +241,8 @@ final class AgentStackRecord extends JournalModel implements ReadableModel
      */
     public static function findLockedFor(StackTarget $target): self
     {
-        $record = self::query()
+        $record = self::locked()
             ->forTarget($target)
-            ->lockForUpdate()
             ->firstOr(StackMissing::throwing()->forTarget($target->description()));
 
         $record->assertOpen($target);
@@ -257,11 +254,11 @@ final class AgentStackRecord extends JournalModel implements ReadableModel
      * The target's stack as the given query finds it, open or closed, locked for this transaction: a closed stack is
      * history, kept as it is, while a missing one is refused.
      *
-     * @param  Builder<self>  $query
+     * @param  JournalBuilder<self>  $query
      */
-    public static function findLockedKeptFor(Builder $query, StackTarget $target): self
+    public static function findLockedKeptFor(JournalBuilder $query, StackTarget $target): self
     {
-        return $query->lockForUpdate()->firstOr(StackMissing::throwing()->forTarget($target->description()));
+        return $query->locked()->firstOr(StackMissing::throwing()->forTarget($target->description()));
     }
 
     /**
@@ -270,9 +267,8 @@ final class AgentStackRecord extends JournalModel implements ReadableModel
      */
     public static function findLockedAuthorizedFor(StackTarget $target): self
     {
-        $record = self::query()
+        $record = self::locked()
             ->authorizedFor($target)
-            ->lockForUpdate()
             ->firstOr(StackMissing::throwing()->forTarget($target->description()));
 
         $record->assertOpen($target);
@@ -290,9 +286,9 @@ final class AgentStackRecord extends JournalModel implements ReadableModel
             return [];
         }
 
-        $stacks = self::query()->historyOf($actor)->ofSessions($sessions)
+        $stacks = self::locked()->historyOf($actor)->ofSessions($sessions)
             ->inStatus(StackStatus::Active)
-            ->inSessionOrder()->lockForUpdate()->get();
+            ->inSessionOrder()->get();
 
         return array_values($stacks->all());
     }
@@ -518,7 +514,7 @@ final class AgentStackRecord extends JournalModel implements ReadableModel
     #[Scope]
     protected function heldForOuterHookCall(Builder $query): void
     {
-        $query->select('id')
+        $query->keys()
             ->whereColumn('agent_stacks.agent_id', 'hook_calls.agent_id')
             ->whereColumn('agent_stacks.session_id', 'hook_calls.session_id')
             ->whereNotNull('agent_stacks.held_at');

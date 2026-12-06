@@ -7,6 +7,7 @@ namespace App\Records\Contracts;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Pages\Data\RecordCard;
 use App\Support\Data\RecordIdentity;
+use App\Support\Eloquent\Contracts\LockingModel;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -35,12 +36,12 @@ interface RecordProvider
     /**
      * @throws RecordUnavailable
      */
-    public function requireReadable(RecordIdentity $record): Model;
+    public function requireReadable(RecordIdentity $record): Model&LockingModel;
 
     /**
      * @throws RecordUnavailable when the record is missing, unreadable, or readable but not to be changed by the actor
      */
-    public function requireWritable(RecordIdentity $record): Model;
+    public function requireWritable(RecordIdentity $record): Model&LockingModel;
 
     /**
      * The cards of the records the actor may see, in the order given; the others are left out without saying why.

@@ -21,7 +21,7 @@ use App\Shell\Dtos\ShellPermissions;
 
 /**
  * What an actor may run, read from the profile its session was started under: the caller's own pinned profile, or a
- * target's live pin, so a caller's rights never widen another agent's ceiling. Revocations narrow both. An owner or
+ * target's live pin, so a caller's rights never widen another agent's ceiling. Revocations limit both. An owner or
  * trusted infrastructure acting without a profile runs under no profile ceiling.
  */
 final readonly class CommandPermissionQuery implements CommandPermissionResolverContract

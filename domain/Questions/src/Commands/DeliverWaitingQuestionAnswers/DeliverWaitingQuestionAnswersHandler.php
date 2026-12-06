@@ -16,9 +16,8 @@ final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionComman
 
     public function handle(DeliverWaitingQuestionAnswersCommand $command): int
     {
-        $waiting = QuestionAnswerNotice::query()
+        $waiting = QuestionAnswerNotice::locked()
             ->undeliveredFor(ActorReference::ofClass(Agent::class, $command->agentId))
-            ->lockForUpdate()
             ->limit(DeliverWaitingQuestionAnswersCommand::BATCH)
             ->get();
 

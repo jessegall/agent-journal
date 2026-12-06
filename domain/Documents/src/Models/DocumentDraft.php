@@ -6,9 +6,7 @@ namespace Domain\Documents\Models;
 
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use App\Support\MarkdownText;
@@ -45,9 +43,8 @@ use Illuminate\Support\Str;
  *
  * @mixin \Eloquent
  */
-final class DocumentDraft extends JournalModel implements ReadableModel
+final class DocumentDraft extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     protected $attributes = ['version' => 1];

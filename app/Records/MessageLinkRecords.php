@@ -6,11 +6,12 @@ namespace App\Records;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
+use App\Actors\Enums\ActorAbility;
 use App\Messages\Models\Message;
 use App\Records\Concerns\ProvidesModelRecords;
 use App\Records\Contracts\RecordProvider;
 use App\Records\Pages\Data\RecordCard;
-use App\Support\BoundedReadBuilder;
+use App\Support\Eloquent\JournalBuilder;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Model;
 
@@ -39,11 +40,11 @@ final readonly class MessageLinkRecords implements RecordProvider
         return Message::linkType();
     }
 
-    protected function readableRecords(): BoundedReadBuilder
+    protected function readableRecords(): JournalBuilder
     {
         $reader = $this->actors->actor();
 
-        if (! $reader->isAgent()) {
+        if (ActorAbility::ReadsEveryMessage->isHeldBy($reader)) {
             return Message::query();
         }
 

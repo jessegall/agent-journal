@@ -12,7 +12,7 @@ use App\Shell\Enums\ShellClass;
 use Tests\TestCase;
 
 /**
- * Each role runs only what its permissions and ceiling allow; denies heartbeat allows and revocations narrow the next
+ * Each role runs only what its permissions and ceiling allow; denies heartbeat allows and revocations limit the next
  * admission.
  */
 final class ShellPermissionsTest extends TestCase

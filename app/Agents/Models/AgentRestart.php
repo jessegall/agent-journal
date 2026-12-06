@@ -14,10 +14,8 @@ use App\Agents\Events\AgentRestartRequested;
 use App\Agents\Events\AgentRestartWidened;
 use App\Agents\Events\AgentRunKillRequested;
 use App\Agents\Resources\AgentRestartResource;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\AuthoredModel;
-use App\Records\Contracts\ReadableModel;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -50,9 +48,8 @@ use Illuminate\Support\Str;
  *
  * @mixin \Eloquent
  */
-final class AgentRestart extends JournalModel implements AuthoredModel, ReadableModel
+final class AgentRestart extends JournalModel implements AuthoredModel
 {
-    use BoundedReads;
     use Linkable;
 
     public const int FAILURE_CHARACTER_LIMIT = 300;
@@ -175,7 +172,7 @@ final class AgentRestart extends JournalModel implements AuthoredModel, Readable
 
     public static function findLocked(string $id): self
     {
-        return self::query()->lockForUpdate()->findOrFail($id);
+        return self::locked()->findOrFail($id);
     }
 
     public static function findLockedForSettlement(string $id): self
@@ -188,7 +185,7 @@ final class AgentRestart extends JournalModel implements AuthoredModel, Readable
 
     public static function findOpenOfAgent(string $agentId): self|null
     {
-        return self::query()->ofAgent($agentId)->open()->lockForUpdate()->first();
+        return self::locked()->ofAgent($agentId)->open()->first();
     }
 
     /**

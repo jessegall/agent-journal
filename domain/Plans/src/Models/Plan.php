@@ -7,12 +7,10 @@ namespace Domain\Plans\Models;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Assignments\Contracts\Assignable;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\Numbered;
-use App\Records\Contracts\ReadableModel;
 use App\Records\Contracts\Shareable;
 use App\Records\Dtos\ShareRelationSet;
 use App\Support\Assign\AssignmentHolder;
@@ -92,10 +90,9 @@ use PhpOption\Option;
  */
 #[UsePolicy(PlanPolicy::class)]
 #[UseFactory(PlanFactory::class)]
-final class Plan extends JournalModel implements Assignable, Numbered, ProjectOwned, ReadableModel, Shareable
+final class Plan extends JournalModel implements Assignable, Numbered, ProjectOwned, Shareable
 {
     use AssignableListing;
-    use BoundedReads;
     use FindsChangedRecords;
 
     /**
@@ -519,7 +516,7 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
      */
     public static function findLockedStructure(string $planId): self
     {
-        return self::findLockedById($planId);
+        return self::locked()->findOrFail($planId);
     }
 
     /**

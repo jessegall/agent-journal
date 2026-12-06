@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Reflection\ReflectedProperty;
 use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -101,35 +99,6 @@ final class ModelConventions
                         'none',
                         'none',
                         ViolationType::ModelNotLinkable,
-                    );
-                }
-            }
-        }
-
-        return $violations;
-    }
-
-    /**
-     * Every model bounds its reads: it implements ReadableModel and uses BoundedReads.
-     *
-     * @param  list<string>  $files
-     * @return list<Violation>
-     */
-    public static function readPolicyViolations(array $files): array
-    {
-        $violations = [];
-
-        foreach (self::modelsIn($files) as $path => $models) {
-            foreach ($models as $line => $class) {
-                if (! Reflector::of($class)->isSubclassOf(ReadableModel::class)
-                    || ! in_array(BoundedReads::class, class_uses_recursive($class), true)) {
-                    $violations[] = new Violation(
-                        $path,
-                        $line,
-                        $class,
-                        'none',
-                        'none',
-                        ViolationType::ModelReadsUnbounded,
                     );
                 }
             }

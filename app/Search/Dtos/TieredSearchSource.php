@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Search\Dtos;
 
 use App\Search\Enums\ScoreTier;
-use App\Support\BoundedReadBuilder;
+use App\Support\Eloquent\JournalBuilder;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\LaravelData\Dto;
@@ -20,7 +20,7 @@ use Spatie\LaravelData\Dto;
 final class TieredSearchSource extends Dto
 {
     /**
-     * @param  Closure(): BoundedReadBuilder<TModel>  $admitted
+     * @param  Closure(): JournalBuilder<TModel>  $admitted
      * @param  list<string>  $columns
      * @param  Closure(TModel): string  $titleOf
      * @param  Closure(TModel, ScoreTier): SearchResult  $hitOf
@@ -41,9 +41,9 @@ final class TieredSearchSource extends Dto
     ) {}
 
     /**
-     * @return BoundedReadBuilder<TModel>
+     * @return JournalBuilder<TModel>
      */
-    public function records(): BoundedReadBuilder
+    public function records(): JournalBuilder
     {
         return ($this->admitted)();
     }

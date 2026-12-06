@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Sessions\Dtos\StopConditionResultLine;
 use App\Sessions\Enums\StopConditionResultType;
 use App\Sessions\Resources\StopConditionResultResource;
@@ -36,9 +34,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-final class StopConditionResult extends JournalModel implements ReadableModel
+final class StopConditionResult extends JournalModel
 {
-    use BoundedReads;
     use InsertsRecordSets;
     use Linkable;
 

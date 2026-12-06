@@ -7,7 +7,6 @@ namespace App\Processes\Models;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Agents\Dtos\EvidenceRange;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\ExecutionPlan;
 use App\Processes\Dtos\RunAdmission;
@@ -38,13 +37,11 @@ use App\Processes\Exceptions\RunNotWatched;
 use App\Processes\Resources\ProcessRunResource;
 use App\Projects\Contracts\ProjectOwned;
 use App\Records\Contracts\AuthoredModel;
-use App\Records\Contracts\ReadableModel;
 use App\Shell\Enums\WaitPolicy;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
-use App\Support\Reads\Dtos\RelationRead;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -107,10 +104,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @mixin \Eloquent
  */
-final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwned, ReadableModel
+final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwned
 {
     use BelongsToOneActor;
-    use BoundedReads;
     use Linkable;
     use ProjectMembership;
 
@@ -688,7 +684,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
      */
     public static function findLockedAcrossActors(string $runId): self
     {
-        return self::query()->acrossActors()->acrossProjects()->whereKey($runId)->lockForUpdate()->sole();
+        return self::locked()->acrossActors()->acrossProjects()->whereKey($runId)->sole();
     }
 
     protected static function showsGlobalRecords(): bool
@@ -720,7 +716,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
      */
     public static function findLockedForAnyActor(string $id): self
     {
-        return self::query()->acrossActors()->acrossProjects()->whereKey($id)->lockForUpdate()->firstOrFail();
+        return self::locked()->acrossActors()->acrossProjects()->whereKey($id)->firstOrFail();
     }
 
     // ----------[ Scopes ]----------
@@ -733,7 +729,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     #[Scope]
     protected function withAllSegments(Builder $query): void
     {
-        $query->with(['segments' => RelationRead::complete(max: self::SEGMENT_LIMIT)->constraint()]);
+        $query->with('segments');
     }
 
     /**

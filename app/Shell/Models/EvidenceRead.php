@@ -6,11 +6,9 @@ namespace App\Shell\Models;
 
 use App\Actors\ActorReference;
 use App\Agents\Dtos\EvidenceRange;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Models\ProcessRun;
 use App\Projects\Contracts\ProjectOwned;
-use App\Records\Contracts\ReadableModel;
 use App\Shell\Enums\EvidenceSource;
 use App\Shell\Resources\EvidenceReadResource;
 use App\Support\Concerns\InsertsRecordSets;
@@ -34,9 +32,8 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class EvidenceRead extends JournalModel implements ProjectOwned, ReadableModel
+final class EvidenceRead extends JournalModel implements ProjectOwned
 {
-    use BoundedReads;
     use InsertsRecordSets;
     use Linkable;
     use ProjectMembership;

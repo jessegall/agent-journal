@@ -56,18 +56,6 @@ final class DomainModelConventionTest extends TestCase
         );
     }
 
-    public function test_a_model_without_bounded_reads_fails(): void
-    {
-        $violations = ModelConventions::readPolicyViolations(DomainFiles::in([$this->fixtureFolder().'/Identity']));
-
-        $this->assertSame(
-            ['IntegerKeyModel', 'UnlinkedModel'],
-            array_values(
-                array_unique(array_map(fn (Violation $violation) => class_basename($violation->subject), $violations)),
-            ),
-        );
-    }
-
     #[TimeLimit(seconds: 45, reason: 'A cold cache reads the full tree and resolves each model through Laravel.')]
     public function test_the_models_of_the_domains_and_the_core_follow_rule_six(): void
     {
@@ -79,7 +67,6 @@ final class DomainModelConventionTest extends TestCase
             ...ModelConventions::modelViolations($files),
             ...ModelConventions::openingCalls($files),
             ...ModelConventions::identityViolations($files),
-            ...ModelConventions::readPolicyViolations($files),
         ];
 
         $this->assertNoResults($violations, BoundaryReport::of($violations, base_path()));

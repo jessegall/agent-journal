@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace App\Sharing\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\Numbered;
-use App\Records\Contracts\ReadableModel;
 use App\Sharing\Concerns\BelongsToOneRoot;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Events\ShareActivated;
@@ -84,10 +82,9 @@ use PhpOption\Option;
  */
 #[UsePolicy(SharingPolicy::class)]
 #[Hidden(['token_digest', 'token_ciphertext'])]
-final class Share extends JournalModel implements Numbered, ProjectOwned, ReadableModel
+final class Share extends JournalModel implements Numbered, ProjectOwned
 {
     use BelongsToOneRoot;
-    use BoundedReads;
     use FindsForUpdate;
     use HasNumber;
     use Linkable;
@@ -509,7 +506,7 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
     public static function findLockedPastDeadline(int $most): array
     {
         return array_values(
-            self::query()->pastDeadline()->oldestFirst()->lockForUpdate()->limit($most)->get()->all(),
+            self::locked()->pastDeadline()->oldestFirst()->limit($most)->get()->all(),
         );
     }
 
@@ -520,11 +517,10 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
      */
     public static function findLockedAwaitingGatewayOf(string $configurationId): array
     {
-        $shares = self::query()
+        $shares = self::locked()
             ->servedBy($configurationId)
             ->awaitingGateway()
             ->oldestFirst()
-            ->lockForUpdate()
             ->limit(self::LIVE_LIMIT)
             ->get();
 
@@ -572,11 +568,10 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
      */
     public static function findLockedOpenOf(string $configurationId): array
     {
-        $shares = self::query()
+        $shares = self::locked()
             ->servedBy($configurationId)
             ->stillOpen()
             ->oldestFirst()
-            ->lockForUpdate()
             ->limit(self::LIVE_LIMIT)
             ->get();
 
@@ -590,11 +585,10 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
      */
     public static function findLockedPendingOf(string $configurationId): array
     {
-        $shares = self::query()
+        $shares = self::locked()
             ->servedBy($configurationId)
             ->inState(ShareStatus::Pending)
             ->oldestFirst()
-            ->lockForUpdate()
             ->limit(self::LIVE_LIMIT)
             ->get();
 
@@ -624,10 +618,9 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
      */
     public static function findLockedProposal(string $id): self
     {
-        return self::query()
+        return self::locked()
             ->whereKey($id)
             ->proposedNow()
-            ->lockForUpdate()
             ->firstOr(ShareProposalUnavailable::throwing()->for($id));
     }
 
@@ -744,15 +737,6 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
         return Option::fromValue(
             $share,
         );
-    }
-
-    /**
-     * The share locked for reading until the transaction ends: readers share the lock, while a revoke or a scope
-     * change waits for them.
-     */
-    public static function findLockedForRead(string $id): self
-    {
-        return self::query()->whereKey($id)->sharedLock()->firstOrFail();
     }
 
     // ----------[ Scopes ]----------

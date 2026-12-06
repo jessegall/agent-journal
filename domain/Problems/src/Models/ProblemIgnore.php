@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Problems\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\HasActorColumns;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -29,9 +27,8 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class ProblemIgnore extends JournalModel implements ReadableModel
+final class ProblemIgnore extends JournalModel
 {
-    use BoundedReads;
     use HasActorColumns;
     use Linkable;
 

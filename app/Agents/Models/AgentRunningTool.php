@@ -7,9 +7,7 @@ namespace App\Agents\Models;
 use App\Agents\Dtos\ToolLine;
 use App\Agents\Events\RunningToolChanged;
 use App\Agents\Resources\AgentRunningToolResource;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -33,9 +31,8 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-final class AgentRunningTool extends JournalModel implements ReadableModel
+final class AgentRunningTool extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     public const string CHANGED_AT_FORMAT = 'Y-m-d\TH:i:s.u\Z';
@@ -151,7 +148,7 @@ final class AgentRunningTool extends JournalModel implements ReadableModel
      */
     public static function findLockedFor(string $agentId): self|null
     {
-        return self::query()->ofAgent($agentId)->lockForUpdate()->first();
+        return self::locked()->ofAgent($agentId)->first();
     }
 
     // ----------[ Scopes ]----------

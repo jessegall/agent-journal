@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace App\Notifications\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Notifications\Events\NotificationReceiptHidden;
 use App\Notifications\Events\NotificationReceiptRead;
 use App\Notifications\Events\NotificationReceiptRevealed;
 use App\Notifications\Resources\NotificationReceiptResource;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -32,9 +30,8 @@ use PhpOption\Option;
  * @mixin \Eloquent
  */
 #[Table('notification_receipts')]
-final class NotificationReceipt extends JournalModel implements ReadableModel
+final class NotificationReceipt extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     public const ?string UPDATED_AT = null;

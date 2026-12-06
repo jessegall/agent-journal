@@ -7,10 +7,8 @@ namespace App\Records\Models;
 use App\Actors\Contracts\ActorVisibility;
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Policies\AssignmentPolicy;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Concerns\CountsPivotLoads;
-use App\Records\Contracts\ReadableModel;
 use App\Records\Support\Eloquent\SignedInScope;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
@@ -18,9 +16,12 @@ use App\Support\Assign\AssignmentReference;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\Identifiable;
+use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\HasUlidKey;
+use App\Support\Eloquent\JournalBuilder;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -41,12 +42,14 @@ use Illuminate\Database\Eloquent\Relations\MorphPivot;
  * @property-read mixed $to_assignment
  *
  * @mixin \Eloquent
+ *
+ * @method static JournalBuilder<self> query()
  */
 #[Table('assignments')]
 #[UsePolicy(AssignmentPolicy::class)]
-final class AssignmentRecord extends MorphPivot implements Identifiable, ReadableModel
+final class AssignmentRecord extends MorphPivot implements Identifiable, LockingModel
 {
-    use BoundedReads;
+    use BuildsJournalQueries;
     use CountsPivotLoads;
     use HasUlidKey;
     use InsertsAbsentRecords;

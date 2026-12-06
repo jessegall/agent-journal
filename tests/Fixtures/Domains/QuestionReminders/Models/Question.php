@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\QuestionReminders\Models;
 
-use App\Mcp\Concerns\BoundedReads;
-use App\Records\Contracts\ReadableModel;
+use App\Support\Eloquent\Concerns\BuildsJournalQueries;
+use App\Support\Eloquent\Contracts\LockingModel;
+use App\Support\Eloquent\JournalBuilder;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -19,12 +20,14 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $text
  * @property bool $answered
  * @property CarbonImmutable|null $reminded_at
+ *
+ * @method static JournalBuilder<self> query()
  */
 #[Fillable(['text'])]
 #[Table('reminder_questions')]
-final class Question extends Model implements ReadableModel
+final class Question extends Model implements LockingModel
 {
-    use BoundedReads;
+    use BuildsJournalQueries;
     use HasUlids;
 
     /**
@@ -40,7 +43,7 @@ final class Question extends Model implements ReadableModel
 
     public static function findLockedById(string $id): self
     {
-        return self::query()->whereKey($id)->lockForUpdate()->firstOrFail();
+        return self::locked()->whereKey($id)->firstOrFail();
     }
 
     public function answer(): void

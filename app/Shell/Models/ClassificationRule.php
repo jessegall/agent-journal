@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
-use App\Records\Contracts\ReadableModel;
 use App\Shell\Concerns\NamedByRuleScope;
 use App\Shell\Data\RuleScope;
 use App\Shell\Data\ShellClassSet;
@@ -48,9 +46,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-final class ClassificationRule extends JournalModel implements ProjectOwned, ReadableModel
+final class ClassificationRule extends JournalModel implements ProjectOwned
 {
-    use BoundedReads;
     use Linkable;
     use NamedByRuleScope;
     use ProjectMembership;

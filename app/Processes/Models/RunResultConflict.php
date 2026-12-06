@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Resources\RunResultConflictResource;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -24,9 +22,8 @@ use Illuminate\Database\Eloquent\Attributes\Table;
  * @mixin \Eloquent
  */
 #[Table('run_result_conflicts')]
-final class RunResultConflict extends JournalModel implements ReadableModel
+final class RunResultConflict extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     public const ?string UPDATED_AT = null;

@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Models\ProcessRun;
-use App\Records\Contracts\ReadableModel;
-use App\Records\Dtos\ReadOrder;
 use App\States\Data\ChangeOrigin;
 use App\States\Data\FactAddress;
 use App\Support\Data\RecordIdentity;
@@ -28,9 +25,8 @@ use Illuminate\Support\Str;
  * @property RunPresentation|null $presentation
  * @property int $revision
  */
-final class ProcessCard extends JournalModel implements ReadableModel
+final class ProcessCard extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     public $timestamps = false;
@@ -118,16 +114,8 @@ final class ProcessCard extends JournalModel implements ReadableModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * Cards have no timestamps, so they are read in the order of their keys.
-     */
-    public function defaultReadOrder(): ReadOrder
-    {
-        return ReadOrder::by([], $this->getKeyName());
-    }
-
     public static function findLockedForRun(string $runId): self|null
     {
-        return self::query()->whereKey($runId)->lockForUpdate()->first();
+        return self::locked()->whereKey($runId)->first();
     }
 }

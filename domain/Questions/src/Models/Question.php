@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace Domain\Questions\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\AuthoredModel;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
@@ -48,9 +46,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class Question extends JournalModel implements AuthoredModel, ProjectOwned, ReadableModel
+final class Question extends JournalModel implements AuthoredModel, ProjectOwned
 {
-    use BoundedReads;
     use Linkable;
     use ProjectMembership;
 
@@ -243,7 +240,7 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
 
     public static function findLockedById(string $id): self
     {
-        return self::query()->whereKey($id)->lockForUpdate()->firstOrFail();
+        return self::locked()->whereKey($id)->firstOrFail();
     }
 
     /**

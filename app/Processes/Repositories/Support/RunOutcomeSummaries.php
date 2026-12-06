@@ -28,7 +28,7 @@ final readonly class RunOutcomeSummaries
         $run = ProcessRun::query()
             ->acrossActors()
             ->whereKey($runId)
-            ->firstOption();
+            ->option();
 
         return $run
             ->filter(fn (ProcessRun $found) => $this->canHearOf($found))

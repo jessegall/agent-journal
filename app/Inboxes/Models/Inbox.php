@@ -6,6 +6,7 @@ namespace App\Inboxes\Models;
 
 use App\Actors\ActorReference;
 use App\Assignments\Contracts\Assignee;
+use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Inboxes\Contracts\LabelledInbox;
 use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Events\InboxForwardingStarted;
@@ -14,10 +15,8 @@ use App\Inboxes\Events\InboxNameBound;
 use App\Inboxes\Events\InboxOpened;
 use App\Inboxes\Events\InboxRemovalRequested;
 use App\Inboxes\Resources\InboxResource;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Exceptions\InboxUnavailable;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\JournalModel;
@@ -45,9 +44,8 @@ use PhpOption\Option;
  * @mixin \Eloquent
  */
 #[Table('inboxes')]
-final class Inbox extends JournalModel implements Assignee, LabelledInbox, ReadableModel
+final class Inbox extends JournalModel implements Assignee, LabelledInbox
 {
-    use BoundedReads;
     use Linkable;
     use OrdersById;
 
@@ -162,10 +160,9 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox, Reada
      */
     public static function findOldestLockedWithExactly(InboxMembers $members): self|null
     {
-        return self::query()
+        return self::locked()
             ->withExactly($members)
             ->oldestFirst()
-            ->lockForUpdate()
             ->first();
     }
 
@@ -179,9 +176,21 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox, Reada
      *
      * @throws InboxUnavailable
      */
+    /**
+     * The named inbox an assignment goes to, locked until the transaction ends; one that is gone refuses the assignee.
+     *
+     * @throws AssigneeUnavailable
+     */
+    public static function findLockedAssignee(AssigneeIdentity $assignee): self
+    {
+        return self::locked()->named()->whereKey($assignee->id)->firstOr(
+            AssigneeUnavailable::throwing()->forActor($assignee),
+        );
+    }
+
     public static function findLockedById(string $id): self
     {
-        return self::query()->whereKey($id)->lockForUpdate()->firstOr(InboxUnavailable::throwing()->forId($id));
+        return self::locked()->whereKey($id)->firstOr(InboxUnavailable::throwing()->forId($id));
     }
 
     public function inboxId(): string

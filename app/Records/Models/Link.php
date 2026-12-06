@@ -4,20 +4,21 @@ declare(strict_types=1);
 
 namespace App\Records\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Exceptions\CrossProjectEdge;
 use App\Records\Concerns\CountsPivotLoads;
 use App\Records\Concerns\RaisesEvents;
-use App\Records\Contracts\ReadableModel;
 use App\Records\Events\LinkRemoved;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
+use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\Contracts\Identifiable;
+use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\HasUlidKey;
+use App\Support\Eloquent\JournalBuilder;
 use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -40,11 +41,13 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * @property-read Model $target
  *
  * @mixin \Eloquent
+ *
+ * @method static JournalBuilder<self> query()
  */
 #[Table('links')]
-final class Link extends MorphPivot implements EventSource, Identifiable, ProjectOwned, ReadableModel
+final class Link extends MorphPivot implements EventSource, Identifiable, LockingModel, ProjectOwned
 {
-    use BoundedReads;
+    use BuildsJournalQueries;
     use CountsPivotLoads;
     use HasUlidKey;
     use Linkable;

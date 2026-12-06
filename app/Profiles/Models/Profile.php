@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace App\Profiles\Models;
 
 use App\Accounts\Events\ProfileRetired;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\Policies\ProfilePolicy;
 use App\Profiles\Resources\ProfileResource;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -33,9 +31,8 @@ use Illuminate\Database\Eloquent\Collection;
  * @mixin \Eloquent
  */
 #[UsePolicy(ProfilePolicy::class)]
-final class Profile extends JournalModel implements ReadableModel
+final class Profile extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     /**
@@ -120,7 +117,7 @@ final class Profile extends JournalModel implements ReadableModel
      */
     public static function findLockedByKey(ProfileKey $key): self
     {
-        return self::query()->withKey($key)->lockForUpdate()->firstOr(ProfileMissing::throwing()->for($key));
+        return self::locked()->withKey($key)->firstOr(ProfileMissing::throwing()->for($key));
     }
 
     /**

@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Domain\Documents\Resources\LibraryEntryResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -19,9 +17,8 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $type
  * @property string $id
  */
-final class LibraryEntry extends JournalModel implements ReadableModel
+final class LibraryEntry extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     public const string DOCUMENT = 'doc';

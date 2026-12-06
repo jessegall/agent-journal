@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\FindsForUpdate;
 use App\Support\Eloquent\JournalModel;
@@ -38,9 +36,8 @@ use Illuminate\Database\Eloquent\Collection;
  * @mixin \Eloquent
  */
 #[Table('task_runs')]
-final class TaskRun extends JournalModel implements ReadableModel
+final class TaskRun extends JournalModel
 {
-    use BoundedReads;
     use FindsForUpdate;
     use Linkable;
 

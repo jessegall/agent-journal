@@ -6,9 +6,7 @@ namespace App\Sessions\Models;
 
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Events\SessionTurnContainerReserved;
@@ -50,9 +48,8 @@ use Illuminate\Database\Eloquent\Builder;
  * @mixin \Eloquent
  */
 #[Table('session_turns')]
-final class SessionTurn extends JournalModel implements ReadableModel
+final class SessionTurn extends JournalModel
 {
-    use BoundedReads;
     use InsertsAbsentRecords;
     use Linkable;
 
@@ -269,7 +266,7 @@ final class SessionTurn extends JournalModel implements ReadableModel
 
     public static function findLockedReservation(string $turnId): self|null
     {
-        return self::query()->whereKey($turnId)->reserved()->lockForUpdate()->first();
+        return self::locked()->whereKey($turnId)->reserved()->first();
     }
 
     /**

@@ -21,10 +21,9 @@ final readonly class ReceiptPublisher
         $stored = OutputAssessment::query()->findOrFail($verified->result->id);
         $checked = $this->validator->verify($stored);
 
-        $earlier = ResultReceipt::query()
+        $earlier = ResultReceipt::locked()
             ->current()
             ->ofSegmentRun($checked->segment->id)
-            ->lockForUpdate()
             ->first();
 
         $receipt = ResultReceipt::create($checked, $this->exitPolicyDigest($checked));

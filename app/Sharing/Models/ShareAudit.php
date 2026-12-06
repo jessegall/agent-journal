@@ -5,16 +5,14 @@ declare(strict_types=1);
 namespace App\Sharing\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Sharing\Enums\ShareAuditActor;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Resources\ShareAuditResource;
 use App\Sharing\Support\ShareAuditEntry;
-use App\Support\BoundedReadBuilder;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\JournalBuilder;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -33,9 +31,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class ShareAudit extends JournalModel implements ReadableModel
+final class ShareAudit extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
     use OrdersById;
 
@@ -149,7 +146,7 @@ final class ShareAudit extends JournalModel implements ReadableModel
      */
     public static function findLockedPastRetention(CarbonImmutable $now, int $most): array
     {
-        $audits = self::query()->pastRetentionAt($now)->oldestFirst()->lockForUpdate()->limit($most)->get();
+        $audits = self::locked()->pastRetentionAt($now)->oldestFirst()->limit($most)->get();
 
         return array_values($audits->all());
     }
@@ -206,14 +203,14 @@ final class ShareAudit extends JournalModel implements ReadableModel
     /**
      * @param  Builder<self>  $query
      * @param  list<'activated'|'activation_failed'|'approved'|'audit_pruned'|'created'|'expired'|'gateway_changed'|'read_allowed'|'read_denied'|'retried'|'revoked'|'scope_refreshed'>  $reads
-     * @param  BoundedReadBuilder<Share>  $endedLongAgo
+     * @param  JournalBuilder<Share>  $endedLongAgo
      */
     #[Scope]
     protected function expiredRecords(
         Builder $query,
         array $reads,
         CarbonImmutable $readCutoff,
-        BoundedReadBuilder $endedLongAgo,
+        JournalBuilder $endedLongAgo,
     ): void {
         $query
             ->where(fn (Builder $read) => $read->whereIn('type', $reads)->where('created_at', '<', $readCutoff))

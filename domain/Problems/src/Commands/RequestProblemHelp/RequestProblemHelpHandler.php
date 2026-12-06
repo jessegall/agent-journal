@@ -38,7 +38,7 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
     {
         $this->handoff->assertAvailable();
         $key = $this->keys->requireFor(RequestProblemHelpCommand::class);
-        $problem = Problem::findLockedById($command->problem->id);
+        $problem = Problem::locked()->findOrFail($command->problem->id);
         $handedTo = $problem->handoffInboxFor($key, $command->problem->version);
 
         if ($handedTo !== null) {

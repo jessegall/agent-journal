@@ -7,24 +7,25 @@ namespace App\Records\Concerns;
 use App\Records\Contracts\RecordProvider;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Pages\Data\RecordCard;
-use App\Support\BoundedReadBuilder;
 use App\Support\Data\RecordIdentity;
+use App\Support\Eloquent\Contracts\LockingModel;
+use App\Support\Eloquent\JournalBuilder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
  * A record provider over one numbered model: the owner gives the query of the records the actor may read, how one
  * looks as a card, and whether the actor may change it; reads, numbers and batches follow from those.
  *
- * @template TRecord of Model
+ * @template TRecord of Model&LockingModel
  *
  * @phpstan-require-implements RecordProvider
  */
 trait ProvidesModelRecords
 {
     /**
-     * @return BoundedReadBuilder<TRecord>
+     * @return JournalBuilder<TRecord>
      */
-    abstract protected function readableRecords(): BoundedReadBuilder;
+    abstract protected function readableRecords(): JournalBuilder;
 
     /**
      * @param  TRecord  $record
@@ -78,7 +79,7 @@ trait ProvidesModelRecords
     /**
      * @return TRecord
      */
-    public function requireReadable(RecordIdentity $record): Model
+    public function requireReadable(RecordIdentity $record): Model&LockingModel
     {
         return $this->readableRecords()->whereKey($record->id)->firstOr(
             RecordUnavailable::throwing()->forActor($record),
@@ -88,7 +89,7 @@ trait ProvidesModelRecords
     /**
      * @return TRecord
      */
-    public function requireWritable(RecordIdentity $record): Model
+    public function requireWritable(RecordIdentity $record): Model&LockingModel
     {
         $readable = $this->requireReadable($record);
 

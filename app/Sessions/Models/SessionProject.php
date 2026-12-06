@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace App\Sessions\Models;
 
 use App\Agents\Models\AgentSession;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Data\GitObservationReceiptData;
 use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Models\Project;
-use App\Records\Contracts\ReadableModel;
 use App\Sessions\Data\SessionProjectVersion;
 use App\Sessions\Events\SessionGitStartRecorded;
 use App\Sessions\Events\SessionProjectAdmitted;
@@ -48,9 +46,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class SessionProject extends JournalModel implements ReadableModel
+final class SessionProject extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     public const ?string UPDATED_AT = null;

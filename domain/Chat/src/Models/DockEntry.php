@@ -6,11 +6,9 @@ namespace Domain\Chat\Models;
 
 use App\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
@@ -39,9 +37,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class DockEntry extends JournalModel implements ProjectOwned, ReadableModel
+final class DockEntry extends JournalModel implements ProjectOwned
 {
-    use BoundedReads;
     use Linkable;
     use ProjectOrGlobalMembership;
 
@@ -148,7 +145,7 @@ final class DockEntry extends JournalModel implements ProjectOwned, ReadableMode
      */
     public static function findDocked(Inbox $inbox, DockIdentity $source): self|null
     {
-        return self::query()->inInbox($inbox)->ofSource($source)->lockForUpdate()->first();
+        return self::locked()->inInbox($inbox)->ofSource($source)->first();
     }
 
     /**
@@ -156,11 +153,10 @@ final class DockEntry extends JournalModel implements ProjectOwned, ReadableMode
      */
     public static function findMatching(Inbox $inbox, string $entryId, DockIdentity $source): self|null
     {
-        return self::query()
+        return self::locked()
             ->inInbox($inbox)
             ->ofSource($source)
             ->whereKey($entryId)
-            ->lockForUpdate()
             ->first();
     }
 

@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Sharing\Events\ShareGatewayChanged;
 use App\Sharing\Events\ShareGatewayDefaultLost;
 use App\Sharing\Events\ShareGatewayMadeDefault;
@@ -37,9 +35,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class ShareGatewayConfiguration extends JournalModel implements ReadableModel
+final class ShareGatewayConfiguration extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
     use OrdersById;
 
@@ -202,7 +199,7 @@ final class ShareGatewayConfiguration extends JournalModel implements ReadableMo
      */
     public static function findLockedDefaultsOtherThan(string $configurationId): array
     {
-        $defaults = self::query()->markedDefault()->whereKeyNot($configurationId)->lockForUpdate()->get();
+        $defaults = self::locked()->markedDefault()->whereKeyNot($configurationId)->get();
 
         return array_values($defaults->all());
     }
@@ -214,10 +211,9 @@ final class ShareGatewayConfiguration extends JournalModel implements ReadableMo
      */
     public static function findLockedUsable(string $configurationId): self
     {
-        return self::query()
+        return self::locked()
             ->enabled()
             ->whereKey($configurationId)
-            ->lockForUpdate()
             ->firstOr(ShareGatewayUnavailable::throwing()->forConfiguration($configurationId));
     }
 
@@ -229,10 +225,9 @@ final class ShareGatewayConfiguration extends JournalModel implements ReadableMo
      */
     public static function findLockedAllById(array $ids): array
     {
-        $configurations = self::query()
+        $configurations = self::locked()
             ->whereKey($ids)
             ->oldestFirst()
-            ->lockForUpdate()
             ->get();
 
         return array_values($configurations->all());

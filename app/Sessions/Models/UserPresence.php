@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Sessions\Models;
 
 use App\Actors\PresenceWindow;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Sessions\Events\UserPresenceConfirmed;
 use App\Sessions\Resources\UserPresenceResource;
 use App\Support\Eloquent\JournalModel;
@@ -26,9 +24,8 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @mixin \Eloquent
  */
-final class UserPresence extends JournalModel implements ReadableModel
+final class UserPresence extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     /**
@@ -85,7 +82,7 @@ final class UserPresence extends JournalModel implements ReadableModel
      */
     public static function findLockedOfUser(string $userId): self
     {
-        return self::query()->ofUser($userId)->lockForUpdate()->sole();
+        return self::locked()->ofUser($userId)->sole();
     }
 
     // ----------[ Scopes ]----------

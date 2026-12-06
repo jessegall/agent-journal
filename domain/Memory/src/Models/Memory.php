@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Domain\Memory\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\Numbered;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\Concerns\FindsForUpdate;
 use App\Support\Eloquent\Concerns\HasNumber;
@@ -36,10 +34,9 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class Memory extends JournalModel implements Numbered, ReadableModel
+final class Memory extends JournalModel implements Numbered
 {
     use BelongsToOneActor;
-    use BoundedReads;
     use FindsForUpdate;
     use HasNumber;
     use Linkable;
@@ -154,7 +151,7 @@ final class Memory extends JournalModel implements Numbered, ReadableModel
      */
     public static function findOwnedForUpdate(): array
     {
-        return array_values(self::query()->lockForUpdate()->get()->all());
+        return array_values(self::locked()->get()->all());
     }
 
     public function saveFor(ActorReference $actor): void

@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Records\Events\SettingsRevised;
 use App\Records\Resources\SettingsRecordResource;
 use App\Records\Support\Casts\SettingsDocumentCast;
@@ -29,9 +27,8 @@ use PhpOption\Option;
  * @mixin \Eloquent
  */
 #[Table('settings_records')]
-final class SettingsRecord extends JournalModel implements ReadableModel
+final class SettingsRecord extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     /**
@@ -124,7 +121,7 @@ final class SettingsRecord extends JournalModel implements ReadableModel
      */
     public static function findLockedForOwner(string $owner): self
     {
-        return self::query()->ownedBy($owner)->lockForUpdate()->firstOrFail();
+        return self::locked()->ownedBy($owner)->firstOrFail();
     }
 
     // ----------[ Scopes ]----------

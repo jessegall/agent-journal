@@ -5,20 +5,17 @@ declare(strict_types=1);
 namespace App\Profiles\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Enums\ProfileRunStatus;
 use App\Profiles\Events\ProfileRunFinished;
 use App\Profiles\Events\ProfileRunStarted;
 use App\Profiles\Events\ProfileRunSuspended;
 use App\Profiles\Resources\ProfileRunResource;
-use App\Records\Contracts\ReadableModel;
 use App\States\Dtos\WorkReference;
 use App\States\Engine\Dtos\StepOutcome;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\HasActorColumns;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Reads\Dtos\RelationRead;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -52,17 +49,11 @@ use PhpOption\Some;
  * @mixin \Eloquent
  */
 #[Table('profile_runs')]
-final class ProfileRun extends JournalModel implements ReadableModel
+final class ProfileRun extends JournalModel
 {
     use BelongsToOneActor;
-    use BoundedReads;
     use HasActorColumns;
     use Linkable;
-
-    /**
-     * The most step results one run is read with: a profile script runs far fewer steps.
-     */
-    private const int RESULT_LIMIT = 500;
 
     /**
      * @return array<string, string>
@@ -251,7 +242,7 @@ final class ProfileRun extends JournalModel implements ReadableModel
 
     public static function findLockedForStep(string $runId): self
     {
-        return self::query()->acrossActors()->whereKey($runId)->lockForUpdate()->firstOrFail();
+        return self::locked()->acrossActors()->whereKey($runId)->firstOrFail();
     }
 
     // ----------[ Scopes ]----------
@@ -343,6 +334,6 @@ final class ProfileRun extends JournalModel implements ReadableModel
     #[Scope]
     protected function withResults(Builder $query): void
     {
-        $query->with(['results' => RelationRead::complete(max: self::RESULT_LIMIT)->constraint()]);
+        $query->with('results');
     }
 }

@@ -10,9 +10,7 @@ use App\Accounts\Enums\SignInType;
 use App\Accounts\Events\SignInAttemptChanged;
 use App\Accounts\Exceptions\SignInRefused;
 use App\Accounts\Resources\SignInAttemptResource;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\JournalModel;
@@ -44,9 +42,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class SignInAttempt extends JournalModel implements EventSource, ReadableModel
+final class SignInAttempt extends JournalModel implements EventSource
 {
-    use BoundedReads;
     use Linkable;
 
     /**
@@ -242,7 +239,7 @@ final class SignInAttempt extends JournalModel implements EventSource, ReadableM
 
     public static function findLocked(string $attemptId): self
     {
-        return self::query()->whereKey($attemptId)->lockForUpdate()->firstOrFail();
+        return self::locked()->whereKey($attemptId)->firstOrFail();
     }
 
     public static function findLiveOfAccount(string $accountId): self|null

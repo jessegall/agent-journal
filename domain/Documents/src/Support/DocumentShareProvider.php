@@ -9,8 +9,8 @@ use App\Records\Contracts\ShareBudget;
 use App\Records\Contracts\ShareRecordProvider;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Skills\Exceptions\ContentTooLarge;
-use App\Support\BoundedReadBuilder;
 use App\Support\Data\RecordIdentity;
+use App\Support\Eloquent\JournalBuilder;
 use App\Support\MarkdownText;
 use App\Support\ShareContentRequest;
 use App\Support\SharedContent;
@@ -92,9 +92,9 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
      * The published documents of these ids with the card columns of their current closed revision.
      *
      * @param  list<string>  $ids
-     * @return BoundedReadBuilder<Document>
+     * @return JournalBuilder<Document>
      */
-    private function cardQuery(array $ids): BoundedReadBuilder
+    private function cardQuery(array $ids): JournalBuilder
     {
         return Document::query()->sharedPublished()->withCurrentRevisionCard()->whereKey($ids);
     }

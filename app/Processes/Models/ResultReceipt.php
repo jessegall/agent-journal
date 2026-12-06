@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Dtos\PublishedResult;
 use App\Processes\Dtos\VerifiedOutput;
@@ -12,7 +11,6 @@ use App\Processes\Enums\ResultOutcome;
 use App\Processes\Events\ResultReceiptSuperseded;
 use App\Processes\Resources\ResultReceiptResource;
 use App\Projects\Contracts\ProjectOwned;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
@@ -37,9 +35,8 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class ResultReceipt extends JournalModel implements ProjectOwned, ReadableModel
+final class ResultReceipt extends JournalModel implements ProjectOwned
 {
-    use BoundedReads;
     use Linkable;
     use ProjectMembership;
 

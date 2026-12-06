@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Skills\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Events\SkillDisabled;
 use App\Skills\Events\SkillEnabled;
@@ -30,9 +28,8 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class DisabledSkill extends JournalModel implements ReadableModel
+final class DisabledSkill extends JournalModel
 {
-    use BoundedReads;
     use HasActorColumns;
     use Linkable;
 

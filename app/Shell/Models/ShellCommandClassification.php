@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace App\Shell\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
 use App\Records\Concerns\RaisesEvents;
-use App\Records\Contracts\ReadableModel;
 use App\Shell\Data\ReaderDefinition;
 use App\Shell\Enums\ShellCommandGroup;
 use App\Shell\Events\ShellCommandClassified;
@@ -39,9 +37,8 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class ShellCommandClassification extends JournalModel implements EventSource, ProjectOwned, ReadableModel
+final class ShellCommandClassification extends JournalModel implements EventSource, ProjectOwned
 {
-    use BoundedReads;
     use Linkable;
     use ProjectMembership;
     use RaisesEvents;

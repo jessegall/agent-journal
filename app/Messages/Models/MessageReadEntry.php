@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Messages\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageParticipant;
 use App\Messages\Contracts\MessageReceiver;
@@ -13,7 +12,6 @@ use App\Messages\Contracts\MessageSender;
 use App\Messages\Events\MessageRead;
 use App\Messages\Events\MessageReadAgain;
 use App\Messages\Resources\MessageReadEntryResource;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -33,9 +31,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-final class MessageReadEntry extends JournalModel implements ReadableModel
+final class MessageReadEntry extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     public const string CREATED_AT = 'read_at';

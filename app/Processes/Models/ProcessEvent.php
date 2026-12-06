@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\ProcessEventFacts;
 use App\Processes\Resources\ProcessEventResource;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -25,9 +23,8 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class ProcessEvent extends JournalModel implements ReadableModel
+final class ProcessEvent extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     public const string OPERATIONAL_ERROR = 'operational_error';

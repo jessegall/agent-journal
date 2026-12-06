@@ -17,8 +17,8 @@ use App\Search\Dtos\SearchResult;
 use App\Search\Dtos\SearchWords;
 use App\Search\Dtos\TieredSearchSource;
 use App\Search\Enums\ScoreTier;
-use App\Support\BoundedReadBuilder;
 use App\Support\Data\RecordIdentity;
+use App\Support\Eloquent\JournalBuilder;
 use Domain\Documents\Dtos\PublicationLocation;
 use Domain\Documents\Models\Report;
 
@@ -59,9 +59,9 @@ final readonly class ReportSearchProvider implements SearchProvider
     }
 
     /**
-     * @return BoundedReadBuilder<Report>
+     * @return JournalBuilder<Report>
      */
-    private static function admitted(AdmittedConstraints $constraints): BoundedReadBuilder
+    private static function admitted(AdmittedConstraints $constraints): JournalBuilder
     {
         return $constraints->applyTo(Report::query());
     }
@@ -109,6 +109,13 @@ final readonly class ReportSearchProvider implements SearchProvider
             return null;
         }
 
-        return self::bodyHit($report, new BodyMatch($excerpt, $words->columnIn($excerpt), 0, $location->line));
+        $column = $words->columnIn($excerpt);
+
+        return self::bodyHit($report, new BodyMatch(
+            $excerpt,
+            $column,
+            0,
+            $location->line,
+        ));
     }
 }

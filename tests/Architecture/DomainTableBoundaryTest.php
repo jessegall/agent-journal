@@ -28,8 +28,6 @@ final class DomainTableBoundaryTest extends TestCase
 {
     private const string RAW_FIXTURES = 'tests/Fixtures/Boundary/RawRows';
 
-    private const string BOUNDED_READS_FIXTURE = '.commandments/custom/samples/BoundedReads.php';
-
     #[TimeLimit(seconds: 45, reason: 'A cold cache reads the full tree for model declarations and table calls.')]
     public function test_no_domain_uses_a_table_it_can_not(): void
     {
@@ -67,16 +65,6 @@ final class DomainTableBoundaryTest extends TestCase
         );
     }
 
-    public function test_raw_queries_in_the_bounded_reads_fixture_are_found(): void
-    {
-        $violations = ScanCache::findings(new RawRecordAccess(), [base_path(self::BOUNDED_READS_FIXTURE)]);
-
-        $this->assertSame(
-            ['DB::table()', 'DB::table()', 'DB::select()'],
-            array_map(fn (Violation $violation) => $violation->subject, $violations),
-        );
-    }
-
     /** @return list<string> */
     private static function projectPhpFiles(): array
     {
@@ -85,7 +73,6 @@ final class DomainTableBoundaryTest extends TestCase
             ->exclude(['vendor', 'node_modules', '.journal', 'project-checkouts', 'storage', 'bootstrap/cache'])
             ->notPath('~(?:^|/)migrations/~i')
             ->notPath('~^'.preg_quote(self::RAW_FIXTURES, '~').'/~')
-            ->notPath(self::BOUNDED_READS_FIXTURE)
             ->sortByName();
         $paths = [];
 

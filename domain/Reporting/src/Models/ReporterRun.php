@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Reporting\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Reporting\Enums\ReporterRunStatus;
@@ -32,9 +30,8 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class ReporterRun extends JournalModel implements ReadableModel
+final class ReporterRun extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     /**
@@ -105,7 +102,7 @@ final class ReporterRun extends JournalModel implements ReadableModel
      */
     public static function findLockedRunningOf(ActorReference $reporter): self|null
     {
-        return self::query()->ofReporter($reporter)->running()->lockForUpdate()->first();
+        return self::locked()->ofReporter($reporter)->running()->first();
     }
 
     /**

@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Profiles\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Resources\ProfileStepResultResource;
-use App\Records\Contracts\ReadableModel;
 use App\Scripts\Enums\StepStatus;
 use App\States\Engine\Dtos\StepOutcome;
 use App\Support\Eloquent\Accessor;
@@ -32,9 +30,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @mixin \Eloquent
  */
 #[Table('profile_step_results')]
-final class ProfileStepResult extends JournalModel implements ReadableModel
+final class ProfileStepResult extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     /**

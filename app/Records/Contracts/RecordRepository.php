@@ -8,6 +8,7 @@ use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Exceptions\UnknownLinkType;
 use App\Records\Pages\Data\RecordCard;
 use App\Support\Data\RecordIdentity;
+use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\RecordReference;
 use Illuminate\Database\Eloquent\Model;
 
@@ -54,10 +55,10 @@ interface RecordRepository
     /**
      * @throws UnknownLinkType|RecordUnavailable
      */
-    public function requireReadable(RecordIdentity $record): Model;
+    public function requireReadable(RecordIdentity $record): Model&LockingModel;
 
     /**
      * @throws UnknownLinkType|RecordUnavailable
      */
-    public function requireWritable(RecordIdentity $record): Model;
+    public function requireWritable(RecordIdentity $record): Model&LockingModel;
 }

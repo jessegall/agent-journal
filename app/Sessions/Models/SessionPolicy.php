@@ -6,9 +6,7 @@ namespace App\Sessions\Models;
 
 use App\Access\Data\AccessPolicy;
 use App\Agents\Models\AgentSession;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Data\StopConditions;
 use App\Sessions\Dtos\StartPolicy;
@@ -40,9 +38,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @mixin \Eloquent
  */
 #[Table('session_policies')]
-final class SessionPolicy extends JournalModel implements ReadableModel
+final class SessionPolicy extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     /**

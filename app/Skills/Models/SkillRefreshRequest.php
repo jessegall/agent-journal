@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Skills\Events\SkillRefreshPublished;
 use App\Skills\Resources\SkillRefreshRequestResource;
 use App\Support\Eloquent\JournalModel;
@@ -22,9 +20,8 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class SkillRefreshRequest extends JournalModel implements ReadableModel
+final class SkillRefreshRequest extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     private const int PUBLICATION_BATCH_LIMIT = 500;

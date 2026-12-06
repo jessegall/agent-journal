@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Scripts\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Scripts\Data\ScriptSource;
 use App\Scripts\Events\ScriptTemplateChanged;
 use App\Scripts\Resources\ScriptTemplateResource;
@@ -23,10 +21,9 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $description
  * @property ScriptSource $script_source
  */
-final class ScriptTemplate extends JournalModel implements ReadableModel
+final class ScriptTemplate extends JournalModel
 {
     use BelongsToOneActor;
-    use BoundedReads;
     use Linkable;
 
     public const int NAME_LIMIT = 120;
@@ -105,7 +102,7 @@ final class ScriptTemplate extends JournalModel implements ReadableModel
 
     public static function findLockedForChange(RecordIdentity $template): self
     {
-        return self::query()->whereKey($template->id)->lockForUpdate()->firstOrFail();
+        return self::locked()->whereKey($template->id)->firstOrFail();
     }
 
     // ----------[ Scopes ]----------

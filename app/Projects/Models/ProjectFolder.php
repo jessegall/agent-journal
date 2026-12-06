@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Projects\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Dtos\FolderOperation;
 use App\Projects\Dtos\ProjectWorkspace;
@@ -16,7 +15,6 @@ use App\Projects\Events\ProjectFolderPrepared;
 use App\Projects\Events\ProjectFolderRemoved;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Resources\ProjectFolderResource;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
@@ -52,9 +50,8 @@ use Illuminate\Support\Str;
  *
  * @mixin \Eloquent
  */
-final class ProjectFolder extends JournalModel implements ReadableModel
+final class ProjectFolder extends JournalModel
 {
-    use BoundedReads;
     use InsertsAbsentRecords;
     use Linkable;
 
@@ -296,7 +293,7 @@ final class ProjectFolder extends JournalModel implements ReadableModel
      */
     public static function findLocked(string $id): self
     {
-        return self::query()->whereKey($id)->lockForUpdate()->sole();
+        return self::locked()->whereKey($id)->sole();
     }
 
     /**
@@ -304,7 +301,7 @@ final class ProjectFolder extends JournalModel implements ReadableModel
      */
     public static function findLockedOfProject(string $projectId): self
     {
-        return self::query()->ofProject($projectId)->lockForUpdate()->sole();
+        return self::locked()->ofProject($projectId)->sole();
     }
 
     public static function findOfProject(string $projectId): self
@@ -317,7 +314,7 @@ final class ProjectFolder extends JournalModel implements ReadableModel
      */
     public static function findLockedDestination(string $projectId): self|null
     {
-        return self::query()->ofProject($projectId)->lockForUpdate()->first();
+        return self::locked()->ofProject($projectId)->first();
     }
 
     /**

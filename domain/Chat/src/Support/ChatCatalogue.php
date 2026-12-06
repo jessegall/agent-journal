@@ -16,6 +16,7 @@ use App\Inboxes\Models\InboxMember;
 use App\Messages\Enums\InboxPermission;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Profiles\Models\ScriptEditorBinding;
+use App\Support\Eloquent\JournalBuilder;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -106,7 +107,7 @@ final readonly class ChatCatalogue
     {
         $viewer = $this->actors->actor();
 
-        if (! $viewer->isUser() || ! ScriptEditorBinding::hasCurrentInbox($position, $viewer->id, $inbox)
+        if (! ScriptEditorBinding::hasCurrentInbox($position, $viewer->id, $inbox)
             || ! InboxMember::isAttached($inbox, $viewer)) {
             throw ChatUnavailable::notAttached($inbox);
         }
@@ -116,7 +117,7 @@ final readonly class ChatCatalogue
     {
         $this->assertEdits($inboxId);
 
-        return self::conversations()->whereKey($inboxId)->lockForUpdate()->firstOr(
+        return self::conversations()->whereKey($inboxId)->locked()->firstOr(
             fn () => throw ChatUnavailable::notAttached($inboxId),
         );
     }
@@ -156,9 +157,9 @@ final readonly class ChatCatalogue
     /**
      * Inboxes available in the conversation list. Actors name the inboxes they keep for their own mail.
      *
-     * @return Builder<Inbox>
+     * @return JournalBuilder<Inbox>
      */
-    public static function conversations(): Builder
+    public static function conversations(): JournalBuilder
     {
         $agentInboxes = Agent::query()->defaultInboxIds();
         $userInboxes = User::query()->defaultInboxIds();

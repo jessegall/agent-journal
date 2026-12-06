@@ -103,7 +103,7 @@ final class ProblemModelsTest extends TestCase
         $subject = new ProblemSubject(ProblemType::InstallationService, self::HOST);
 
         [$byId, $active, $none] = DB::transaction(fn () => [
-            Problem::findLockedById($problem->id),
+            Problem::locked()->findOrFail($problem->id),
             Problem::findLockedActive($subject),
             Problem::findLockedActive(new ProblemSubject(ProblemType::InstallationService, '01JHOST0000000000000000002')),
         ]);

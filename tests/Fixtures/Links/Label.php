@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Links;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
+use App\Support\Eloquent\Concerns\BuildsJournalQueries;
+use App\Support\Eloquent\Contracts\LockingModel;
+use App\Support\Eloquent\JournalBuilder;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
@@ -16,11 +17,13 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @property string $id
  * @property string $name
+ *
+ * @method static JournalBuilder<self> query()
  */
 #[Fillable(['name'])]
-final class Label extends Model implements ReadableModel
+final class Label extends Model implements LockingModel
 {
-    use BoundedReads;
+    use BuildsJournalQueries;
     use HasUlids;
     use Linkable;
 

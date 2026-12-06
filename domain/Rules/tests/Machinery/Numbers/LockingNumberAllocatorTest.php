@@ -121,7 +121,7 @@ final class LockingNumberAllocatorTest extends TestCase
         config(['database.connections.second_writer' => config('database.connections.'.config('database.default'))]);
         $secondWriter = DB::connection('second_writer');
         $secondWriter->beginTransaction();
-        NumberGroup::on('second_writer')->where('holder_id', $ledger)->lockForUpdate()->first();
+        NumberGroup::on('second_writer')->where('holder_id', $ledger)->locked()->first();
 
         try {
             $this->app->forgetScopedInstances();

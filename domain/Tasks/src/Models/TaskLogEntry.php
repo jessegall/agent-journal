@@ -5,10 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
-use App\Records\Dtos\ReadOrder;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
@@ -36,9 +33,8 @@ use Illuminate\Database\Eloquent\Collection;
  *
  * @mixin \Eloquent
  */
-final class TaskLogEntry extends JournalModel implements ReadableModel
+final class TaskLogEntry extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
     use OrdersById;
     use TaskSequence;
@@ -81,14 +77,6 @@ final class TaskLogEntry extends JournalModel implements ReadableModel
     public function asResource(): TaskLogEntryResource
     {
         return TaskLogEntryResource::from($this);
-    }
-
-    /**
-     * The lines of one task in their order; the table has no updated_at.
-     */
-    public function defaultReadOrder(): ReadOrder
-    {
-        return ReadOrder::by(['task_log_entries.task_id', 'task_log_entries.sequence'], 'task_log_entries.id');
     }
 
     // ----------[ Accessors ]----------

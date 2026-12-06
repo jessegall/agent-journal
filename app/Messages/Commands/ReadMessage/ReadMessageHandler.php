@@ -34,7 +34,7 @@ final readonly class ReadMessageHandler implements CommandHandler
     public function handle(ReadMessageCommand $command): Generator
     {
         $reader = $this->participants->reader($command->dispatchedBy());
-        $message = Message::findLockedById($command->messageId);
+        $message = Message::locked()->findOrFail($command->messageId);
 
         if (! InboxMember::isAttached($message->inbox_id, ActorReference::of($reader))) {
             throw InboxUnavailable::forActor($message->inbox_id);

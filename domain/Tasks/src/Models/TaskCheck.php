@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace Domain\Tasks\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Dtos\PublishedResult;
-use App\Records\Contracts\ReadableModel;
-use App\Records\Dtos\ReadOrder;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
@@ -39,9 +36,8 @@ use Illuminate\Database\Eloquent\Collection;
  *
  * @mixin \Eloquent
  */
-final class TaskCheck extends JournalModel implements ReadableModel
+final class TaskCheck extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
     use OrdersById;
 
@@ -110,14 +106,6 @@ final class TaskCheck extends JournalModel implements ReadableModel
     public function asResource(): TaskCheckResource
     {
         return TaskCheckResource::from($this);
-    }
-
-    /**
-     * A task's checks in the order they were asked for; the table has no updated_at.
-     */
-    public function defaultReadOrder(): ReadOrder
-    {
-        return ReadOrder::by(['task_checks.task_id'], 'task_checks.id');
     }
 
     // ----------[ Accessors ]----------

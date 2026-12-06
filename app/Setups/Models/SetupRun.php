@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Setups\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Setups\Dtos\Support\SetupStep;
 use App\Setups\Enums\SetupStatus;
 use App\Setups\Events\SetupChanged;
@@ -44,10 +42,9 @@ use Illuminate\Database\Eloquent\Builder;
  * @mixin \Eloquent
  */
 #[Table('setup_runs')]
-final class SetupRun extends JournalModel implements ReadableModel
+final class SetupRun extends JournalModel
 {
     use BelongsToOneActor;
-    use BoundedReads;
     use InsertsAbsentRecords;
     use Linkable;
 
@@ -288,7 +285,7 @@ final class SetupRun extends JournalModel implements ReadableModel
      */
     public static function findOfOwnerLocked(string $id): self
     {
-        return self::query()->whereKey($id)->lockForUpdate()->firstOrFail();
+        return self::locked()->whereKey($id)->firstOrFail();
     }
 
     /**

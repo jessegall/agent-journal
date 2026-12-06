@@ -35,7 +35,6 @@ final class BoundedReads
     {
         $everyTask = Task::all(); // @sin ModelReadAllDetector
         $raw = DB::table('tasks')->get(); // @sin RawTableReadDetector
-        $base = Task::query()->toBase(); // @sin QueryEscapeDetector
         $titles = [];
 
         foreach ($ids as $id) {
@@ -49,7 +48,7 @@ final class BoundedReads
         // @righteous RawTableReadDetector
         DB::select('SELECT pg_stat_clear_snapshot()');
 
-        return [...$titles, (string) $everyTask->count(), (string) $raw->count(), (string) $base->count()];
+        return [...$titles, (string) $everyTask->count(), (string) $raw->count()];
     }
 
     // @sin QueryInAccessorDetector

@@ -14,9 +14,7 @@ use App\Accounts\Events\AccountSignedIn;
 use App\Accounts\Events\AccountStartDefaultsChanged;
 use App\Accounts\Resources\AccountResource;
 use App\Drivers\Contracts\TerminalDriver;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\JournalModel;
@@ -45,9 +43,8 @@ use Illuminate\Pagination\LengthAwarePaginator;
  *
  * @mixin \Eloquent
  */
-final class Account extends JournalModel implements EventSource, ReadableModel
+final class Account extends JournalModel implements EventSource
 {
-    use BoundedReads;
     use Linkable;
 
     protected $attributes = [

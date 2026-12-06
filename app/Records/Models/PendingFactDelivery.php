@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace App\Records\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Records\Data\DeliveredFields;
 use App\Records\Enums\FactDeliveryStatus;
+use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\Identifiable;
+use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\HasUlidKey;
+use App\Support\Eloquent\JournalBuilder;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -40,10 +41,12 @@ use Throwable;
  * @property CarbonImmutable|null $updated_at
  *
  * @mixin \Eloquent
+ *
+ * @method static JournalBuilder<self> query()
  */
-final class PendingFactDelivery extends Model implements Identifiable, ReadableModel
+final class PendingFactDelivery extends Model implements Identifiable, LockingModel
 {
-    use BoundedReads;
+    use BuildsJournalQueries;
     use HasUlidKey;
     use InsertsAbsentRecords;
     use Linkable;
@@ -155,6 +158,9 @@ final class PendingFactDelivery extends Model implements Identifiable, ReadableM
 
     // ----------[ Internals ]----------
 
+    /**
+     * @param  array<string, mixed>  $fields
+     */
     private function prepare(
         string $subscriber,
         string $factType,

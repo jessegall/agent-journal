@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Notifications\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
 use App\Notifications\Resources\NotificationOccurrenceResource;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -28,9 +26,8 @@ use Illuminate\Database\Eloquent\Builder;
  * @mixin \Eloquent
  */
 #[Table('notification_occurrences')]
-final class NotificationOccurrence extends JournalModel implements ReadableModel
+final class NotificationOccurrence extends JournalModel
 {
-    use BoundedReads;
     use InsertsAbsentRecords;
     use Linkable;
 

@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace Domain\Documents\Models;
 
 use App\Actors\Contracts\Actor;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\Numbered;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\HasNumber;
+use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Reads\Exceptions\TextVersionUnavailable;
 use Carbon\CarbonImmutable;
@@ -46,9 +45,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-final class DocumentRevision extends JournalModel implements Numbered, ReadableModel
+final class DocumentRevision extends JournalModel implements Numbered
 {
-    use BoundedReads;
     use HasNumber;
     use Linkable;
     use MeasuresBody;
@@ -97,7 +95,7 @@ final class DocumentRevision extends JournalModel implements Numbered, ReadableM
     /**
      * A revision is numbered within its document.
      */
-    public function numberHolder(): Model
+    public function numberHolder(): Model&LockingModel
     {
         if ($this->relationLoaded('document')) {
             return $this->document;

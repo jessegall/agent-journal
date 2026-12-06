@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Ledger\Models;
 
-use App\Mcp\Concerns\BoundedReads;
-use App\Support\Eloquent\Concerns\HasNumber;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\Numbered;
-use App\Records\Contracts\ReadableModel;
+use App\Support\Eloquent\Concerns\HasNumber;
+use App\Support\Eloquent\Contracts\LockingModel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
@@ -22,9 +21,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $text
  */
 #[Fillable(['ledger_id', 'text'])]
-final class LedgerEntry extends Model implements Numbered, ReadableModel
+final class LedgerEntry extends Model implements Numbered
 {
-    use BoundedReads;
     use HasNumber;
     use HasUlids;
     use Linkable;
@@ -37,7 +35,7 @@ final class LedgerEntry extends Model implements Numbered, ReadableModel
         return $this->belongsTo(Ledger::class);
     }
 
-    public function numberHolder(): Model
+    public function numberHolder(): Model&LockingModel
     {
         return $this->relationLoaded('ledger') ? $this->ledger : $this->ledger()->sole();
     }

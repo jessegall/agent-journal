@@ -9,7 +9,7 @@ use App\Actors\Contracts\ActorLabels;
 use App\Inboxes\Contracts\ProblemHandoff;
 use App\Messages\Models\MessageReadEntry;
 use App\Support\ActorNames;
-use App\Support\BoundedReadBuilder;
+use App\Support\Eloquent\JournalBuilder;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Data\ProblemConsoleData;
 use Domain\Problems\Data\ProblemListItemData;
@@ -232,10 +232,10 @@ final readonly class ProblemConsoleRead
     }
 
     /**
-     * @param  BoundedReadBuilder<Problem>  $items
-     * @return BoundedReadBuilder<Problem>
+     * @param  JournalBuilder<Problem>  $items
+     * @return JournalBuilder<Problem>
      */
-    private function items(ProblemView $view, BoundedReadBuilder $items, ActorReference $owner): BoundedReadBuilder
+    private function items(ProblemView $view, JournalBuilder $items, ActorReference $owner): JournalBuilder
     {
         if ($view->section === ProblemSection::Ignored) {
             return $items->hiddenFrom($owner);

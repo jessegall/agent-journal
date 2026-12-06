@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Actors\Enums;
+
+use App\Actors\ActorReference;
+
+/**
+ * What an actor may do: the one place that says which kind of actor holds which ability, so code asks the ability
+ * and never the kind.
+ */
+enum ActorAbility
+{
+    /**
+     * Writes a profile's scripts through the script editor it is bound to, never directly.
+     */
+    case EditsScriptsThroughBinding;
+
+    /**
+     * Reads every message, not only those of the inboxes it is in.
+     */
+    case ReadsEveryMessage;
+
+    public function isHeldBy(ActorReference $actor): bool
+    {
+        return match ($this) {
+            self::EditsScriptsThroughBinding => $actor->isAgent(),
+            self::ReadsEveryMessage => ! $actor->isAgent(),
+        };
+    }
+}

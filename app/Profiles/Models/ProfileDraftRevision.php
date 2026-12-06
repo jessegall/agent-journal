@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace App\Profiles\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Concerns\PreventsRevisionUpdates;
 use App\Profiles\Resources\ProfileDraftRevisionResource;
-use App\Records\Contracts\ReadableModel;
 use App\Scripts\Data\ScriptSource;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -25,9 +23,8 @@ use Carbon\CarbonImmutable;
  *
  * @mixin \Eloquent
  */
-final class ProfileDraftRevision extends JournalModel implements ReadableModel
+final class ProfileDraftRevision extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
     use PreventsRevisionUpdates;
 

@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Sharing\Concerns\BelongsToOneRoot;
 use App\Sharing\Events\SharePreviewConsumed;
 use App\Sharing\Exceptions\SharePreviewRefused;
@@ -41,10 +39,9 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class SharePreview extends JournalModel implements ReadableModel
+final class SharePreview extends JournalModel
 {
     use BelongsToOneRoot;
-    use BoundedReads;
     use Linkable;
     use OrdersById;
 
@@ -235,9 +232,8 @@ final class SharePreview extends JournalModel implements ReadableModel
      */
     public static function findLockedFor(string $previewId): self
     {
-        return self::query()
+        return self::locked()
             ->whereKey($previewId)
-            ->lockForUpdate()
             ->firstOr(SharePreviewRefused::throwing()->unknown($previewId));
     }
 

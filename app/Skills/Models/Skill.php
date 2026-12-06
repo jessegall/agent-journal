@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\Skills\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\Numbered;
-use App\Records\Contracts\ReadableModel;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Events\SkillsChanged;
 use App\Skills\Exceptions\SkillOwnerRequired;
@@ -43,9 +41,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @mixin \Eloquent
  */
 #[UsePolicy(SkillPolicy::class)]
-final class Skill extends JournalModel implements Numbered, ReadableModel
+final class Skill extends JournalModel implements Numbered
 {
-    use BoundedReads;
     use HasNumber;
     use Linkable;
 
@@ -173,10 +170,9 @@ final class Skill extends JournalModel implements Numbered, ReadableModel
      */
     public static function findLockedVisible(string $skillId): self
     {
-        return self::query()
+        return self::locked()
             ->visibleIn(SkillContextReader::ENVIRONMENT)
             ->whereKey($skillId)
-            ->lockForUpdate()
             ->firstOrFail();
     }
 

@@ -50,7 +50,7 @@ final readonly class RuleApprovals
     {
         $declaration = $this->reviewableDeclaration($proposal, $approval);
         $classification = $this->classificationFor($proposal, $declaration, $approval);
-        $request = $proposal->shellRequest()->lockForUpdate()->first();
+        $request = $proposal->shellRequest()->locked()->first();
 
         $approved = RuleRevision::create($declaration, $proposal->project, $approver, $approval->readers, []);
         $this->activateProposal($proposal, $classification, $approved, $approval);

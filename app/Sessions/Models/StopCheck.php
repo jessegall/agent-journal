@@ -7,9 +7,7 @@ namespace App\Sessions\Models;
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Scripts\Dtos\StopCheckReference;
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Dtos\StopIdentity;
@@ -22,7 +20,6 @@ use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\AgentSessionScope;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Reads\Dtos\RelationRead;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -51,9 +48,8 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-final class StopCheck extends JournalModel implements ReadableModel
+final class StopCheck extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
     use OrdersById;
 
@@ -324,7 +320,7 @@ final class StopCheck extends JournalModel implements ReadableModel
     #[Scope]
     protected function withResults(Builder $query): void
     {
-        $query->with(['results' => RelationRead::complete(max: 50)->constraint()]);
+        $query->with('results');
     }
 
     /**

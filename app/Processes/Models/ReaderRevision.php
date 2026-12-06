@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace App\Processes\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Exceptions\RevisionImmutable;
 use App\Processes\Resources\ReaderRevisionResource;
 use App\Projects\Contracts\ProjectOwned;
-use App\Records\Contracts\ReadableModel;
 use App\Shell\Data\ReaderDefinition;
 use App\Shell\Models\ShellRequest;
 use App\Support\Eloquent\JournalModel;
@@ -39,9 +37,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @mixin \Eloquent
  */
-final class ReaderRevision extends JournalModel implements ProjectOwned, ReadableModel
+final class ReaderRevision extends JournalModel implements ProjectOwned
 {
-    use BoundedReads;
     use Linkable;
     use ProjectMembership;
 

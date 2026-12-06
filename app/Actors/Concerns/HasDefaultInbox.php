@@ -34,7 +34,7 @@ trait HasDefaultInbox
 
     public static function findLockedHolder(string $id): static
     {
-        return static::query()->lockForUpdate()->findOrFail($id);
+        return static::locked()->findOrFail($id);
     }
 
     public function hasDefaultInbox(): bool

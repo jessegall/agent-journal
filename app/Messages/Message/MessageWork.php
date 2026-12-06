@@ -23,7 +23,7 @@ final readonly class MessageWork
      */
     public function admit(string $messageId, ActorReference $reader): bool
     {
-        $message = Message::findLockedById($messageId);
+        $message = Message::locked()->findOrFail($messageId);
 
         if (! $this->access->allows($message, $reader, ReaderAction::Participate)) {
             return false;

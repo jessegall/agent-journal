@@ -46,7 +46,7 @@ final class FinishChatRemoval implements ShouldQueueAfterCommit
 
     private function purge(LinkRemoval $links, Files $files): void
     {
-        $inboxes = Inbox::query()->whereKey($this->inboxIds)->oldestFirst()->lockForUpdate()->get();
+        $inboxes = Inbox::locked()->whereKey($this->inboxIds)->oldestFirst()->get();
         $messages = Message::query()->inInboxes($this->inboxIds);
         $uploads = Upload::query()->acrossActors()->ofMessages($messages);
 

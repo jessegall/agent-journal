@@ -6,10 +6,8 @@ namespace App\Shell\Models;
 
 use App\Bus\CommandName;
 use App\Bus\Contracts\TargetedCommand;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\RecoveryCall;
-use App\Records\Contracts\ReadableModel;
 use App\Shell\Enums\ReceiptStatus;
 use App\Shell\Events\CommandReceiptCompleted;
 use App\Shell\Events\CommandReceiptRefused;
@@ -55,9 +53,8 @@ use Illuminate\Database\Eloquent\Collection;
  *
  * @mixin \Eloquent
  */
-final class ShellReceipt extends JournalModel implements ReadableModel
+final class ShellReceipt extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     /**
@@ -313,7 +310,7 @@ final class ShellReceipt extends JournalModel implements ReadableModel
      */
     public static function findLockedPastRetention(CarbonImmutable $now, int $batch): Collection
     {
-        return self::query()->pastRetention($now)->oldestFirst()->limit($batch)->lockForUpdate()->get();
+        return self::locked()->pastRetention($now)->oldestFirst()->limit($batch)->get();
     }
 
     /**
@@ -337,7 +334,7 @@ final class ShellReceipt extends JournalModel implements ReadableModel
         $query = self::query()->withoutGlobalScope('caller');
         $caller->limit($query);
 
-        return $query->ofRequest($command, $requestKey)->lockForUpdate()->first();
+        return $query->ofRequest($command, $requestKey)->locked()->first();
     }
 
     // ----------[ Scopes ]----------

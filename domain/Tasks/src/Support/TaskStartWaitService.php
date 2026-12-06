@@ -33,7 +33,7 @@ final readonly class TaskStartWaitService
             return;
         }
 
-        foreach (TaskStartWait::query()->openFor($task->id)->lockForUpdate()->get() as $older) {
+        foreach (TaskStartWait::locked()->openFor($task->id)->get() as $older) {
             $older->endWith(TaskStartWaitEnd::Superseded);
         }
 

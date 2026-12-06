@@ -36,7 +36,7 @@ final class RemoveScriptEditorChatTest extends TestCase
 
         $this->journal->asOwner(new RemoveScriptEditorChatCommand($profile, $first));
 
-        $binding = ScriptEditorBinding::findLockedById($first);
+        $binding = ScriptEditorBinding::locked()->findOrFail($first);
         $this->assertNotNull($binding->removed_at);
         $this->assertFalse(InboxMember::isAttached($binding->inbox_id, ActorReference::forAgent($binding->agent_id)));
     }

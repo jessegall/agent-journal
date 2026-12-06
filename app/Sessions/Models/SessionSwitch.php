@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Sessions\Models;
 
 use App\Agents\Models\AgentSession;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Sessions\Resources\SessionSwitchResource;
 use App\Support\Eloquent\JournalModel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -22,9 +20,8 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class SessionSwitch extends JournalModel implements ReadableModel
+final class SessionSwitch extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     // ----------[ Mutations ]----------

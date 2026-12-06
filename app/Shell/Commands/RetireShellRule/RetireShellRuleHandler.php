@@ -20,9 +20,8 @@ final readonly class RetireShellRuleHandler implements CommandHandler
      */
     public function handle(RetireShellRuleCommand $command): Generator
     {
-        $rule = ClassificationRule::query()
+        $rule = ClassificationRule::locked()
             ->whereKey($command->classificationRuleId)
-            ->lockForUpdate()
             ->sole();
 
         $rule->retire($command->expectedRevision, $command->reason);

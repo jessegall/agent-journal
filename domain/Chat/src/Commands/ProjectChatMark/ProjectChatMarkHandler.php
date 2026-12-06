@@ -90,7 +90,7 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
             return false;
         }
 
-        $chat = Inbox::query()->notRemoving()->whereKey($address->inbox->id)->lockForUpdate()->first();
+        $chat = Inbox::locked()->notRemoving()->whereKey($address->inbox->id)->first();
 
         return $chat !== null && InboxMember::isAttached($chat->id, $address->recipient);
     }

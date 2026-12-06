@@ -84,7 +84,7 @@ final readonly class ProveReaderHandler implements CommandHandler
         ReaderProof $proof,
         ShellRule $rule,
     ): ApproveProvenReaderCommand {
-        $proposal = RuleProposal::query()->ofShellRequest($request->id)->lockForUpdate()->sole();
+        $proposal = RuleProposal::locked()->ofShellRequest($request->id)->sole();
         $proposal->loadMissing('project');
         $inForce = ClassificationRule::create($proposal->project, $rule)->active_revision;
 

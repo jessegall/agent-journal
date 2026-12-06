@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use App\Support\MarkdownText;
@@ -37,9 +35,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class RetainedDraft extends JournalModel implements ReadableModel
+final class RetainedDraft extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     public const string DRAFT_SCOPE = 'private_draft';

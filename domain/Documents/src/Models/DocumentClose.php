@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Models;
 
 use App\Actors\Contracts\Actor;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -43,9 +41,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class DocumentClose extends JournalModel implements ReadableModel
+final class DocumentClose extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     protected function casts(): array

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\OutputProblem;
 use App\Processes\Dtos\OutputValidation;
@@ -15,7 +14,6 @@ use App\Processes\Enums\ResultOutcome;
 use App\Processes\Exceptions\RevisionImmutable;
 use App\Processes\Resources\OutputAssessmentResource;
 use App\Projects\Contracts\ProjectOwned;
-use App\Records\Contracts\ReadableModel;
 use App\Shell\Models\RuleRevision;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
@@ -40,9 +38,8 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class OutputAssessment extends JournalModel implements ProjectOwned, ReadableModel
+final class OutputAssessment extends JournalModel implements ProjectOwned
 {
-    use BoundedReads;
     use Linkable;
     use ProjectMembership;
 

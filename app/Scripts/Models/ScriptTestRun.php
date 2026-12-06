@@ -6,13 +6,11 @@ namespace App\Scripts\Models;
 
 use App\Access\Data\AccessPolicy;
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Models\ProfileDraft;
-use App\Records\Contracts\ReadableModel;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\ScriptScenario;
 use App\Scripts\Data\ScriptSource;
@@ -22,7 +20,6 @@ use App\Scripts\Events\ScriptTestProgressed;
 use App\Scripts\Events\ScriptTestQueued;
 use App\Scripts\Resources\ScriptTestRunResource;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Reads\Dtos\RelationRead;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -45,14 +42,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property ScriptTestFrame $frame
  * @property-read Collection<int, ScriptTestStep> $steps
  */
-final class ScriptTestRun extends JournalModel implements ReadableModel
+final class ScriptTestRun extends JournalModel
 {
-    /**
-     * The most steps a run holds: a scenario has at most 25.
-     */
-    private const int STEP_LIMIT = 25;
-
-    use BoundedReads;
     use Linkable;
 
     protected function casts(): array
@@ -120,8 +111,7 @@ final class ScriptTestRun extends JournalModel implements ReadableModel
 
     public function asResource(): ScriptTestRunResource
     {
-        $steps = RelationRead::complete(max: self::STEP_LIMIT)->constraint();
-        $this->loadMissing(['steps' => $steps]);
+        $this->loadMissing('steps');
 
         return ScriptTestRunResource::from($this);
     }
@@ -159,8 +149,7 @@ final class ScriptTestRun extends JournalModel implements ReadableModel
      */
     public static function resolveRecentOf(ProfileKey $profile, int $limit): array
     {
-        $steps = RelationRead::complete(max: self::STEP_LIMIT)->constraint();
-        $runs = self::query()->with(['steps' => $steps])->ofProfile($profile)->newestFirst()->limit($limit)->get();
+        $runs = self::query()->with('steps')->ofProfile($profile)->newestFirst()->limit($limit)->get();
 
         return array_values($runs->map(fn (self $run) => $run->asResource())->all());
     }

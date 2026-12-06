@@ -26,6 +26,7 @@ final class ActorCategoryRuleTest extends TestCase
      */
     private const array ALLOWED = [
         'app/Sharing/Enums/ShareAuditActor.php' => 'maps the kind of actor to the label an audit line shows',
+        'app/Actors/Enums/ActorAbility.php' => 'maps each kind of actor to the abilities it holds',
     ];
 
     public function test_no_code_chooses_behaviour_by_the_type_of_actor(): void

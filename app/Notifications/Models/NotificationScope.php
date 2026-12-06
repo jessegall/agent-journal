@@ -6,14 +6,12 @@ namespace App\Notifications\Models;
 
 use App\Access\Models\User;
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Events\NotificationsChanged;
 use App\Notifications\Events\NotificationsMarkAllAdvanced;
 use App\Notifications\Events\NotificationsMarkAllFinished;
 use App\Notifications\Events\NotificationsMarkAllStarted;
 use App\Notifications\Resources\NotificationScopeResource;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -37,9 +35,8 @@ use PhpOption\Option;
  * @mixin \Eloquent
  */
 #[Table('notification_scopes')]
-final class NotificationScope extends JournalModel implements ReadableModel
+final class NotificationScope extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     private const int PENDING_MARK_ALL_LIMIT = 100;
@@ -214,7 +211,7 @@ final class NotificationScope extends JournalModel implements ReadableModel
      */
     public static function findLockedFor(string $key, ActorReference $recipient): self
     {
-        return self::query()->ofRecipient($key, $recipient)->lockForUpdate()->firstOrFail();
+        return self::locked()->ofRecipient($key, $recipient)->firstOrFail();
     }
 
     /**

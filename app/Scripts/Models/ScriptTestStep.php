@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Scripts\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Scripts\Data\ScriptTestResult;
 use App\Scripts\Resources\ScriptTestStepResource;
 use App\Support\Eloquent\JournalModel;
@@ -17,9 +15,8 @@ use App\Support\Eloquent\JournalModel;
  * @property int $ordinal
  * @property ScriptTestResult $result
  */
-final class ScriptTestStep extends JournalModel implements ReadableModel
+final class ScriptTestStep extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     protected function casts(): array

@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
-use App\Records\Contracts\ReadableModel;
 use App\Sessions\Contracts\SessionProvenance;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
@@ -42,9 +40,8 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class TextUpload extends JournalModel implements ProjectOwned, ReadableModel
+final class TextUpload extends JournalModel implements ProjectOwned
 {
-    use BoundedReads;
     use Linkable;
     use ProjectMembership;
 
@@ -278,10 +275,9 @@ final class TextUpload extends JournalModel implements ProjectOwned, ReadableMod
 
     public static function findLocked(string $id): self
     {
-        return self::query()
+        return self::locked()
             ->unexpired()
             ->whereKey($id)
-            ->lockForUpdate()
             ->firstOr(UploadExpired::throwing()->forUpload());
     }
 

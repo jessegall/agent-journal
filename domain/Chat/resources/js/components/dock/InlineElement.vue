@@ -3,7 +3,7 @@ import type { RowNode } from "@shared/dockCards";
 import DockElement from "./DockElement.vue";
 
 /**
- * Elements side by side in their order, wrapping on a narrow card, placed by the row's alignment.
+ * Elements side by side in their order, wrapping on a small card, placed by the row's alignment.
  */
 defineProps<{ node: RowNode; path: string }>();
 

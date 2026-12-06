@@ -11,6 +11,7 @@ use App\Records\Contracts\RecordRepository;
 use App\Records\Models\Link;
 use App\Support\ActiveEventUnits;
 use App\Support\Data\RecordIdentity;
+use App\Support\Eloquent\Contracts\LockingModel;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Eloquent\Model;
 
@@ -36,7 +37,7 @@ final readonly class RecordLinker implements RecordLinkerContract
         $this->removal->removeBetween(...$this->lockedPair($this->records->requireWritable($source), $target));
     }
 
-    private function sourceForLink(RecordIdentity $record): Model
+    private function sourceForLink(RecordIdentity $record): Model&LockingModel
     {
         $inserted = $this->units->activeFor($this->database)
             ->map(fn (EventUnit $unit): bool => $unit->inserted($record))
@@ -53,9 +54,9 @@ final readonly class RecordLinker implements RecordLinkerContract
      * The source and the target the actor may read, locked in alias and id order so two writers never wait on each
      * other the other way round.
      *
-     * @return array{Model, Model}
+     * @return array{Model&LockingModel, Model&LockingModel}
      */
-    private function lockedPair(Model $from, RecordIdentity $target): array
+    private function lockedPair(Model&LockingModel $from, RecordIdentity $target): array
     {
         $to = $this->records->requireReadable($target);
         $this->transaction->assertRunning($from->getConnection());
@@ -67,7 +68,7 @@ final readonly class RecordLinker implements RecordLinkerContract
 
         usort(
             $ordered,
-            fn (Model $one, Model $other) => [
+            fn (Model&LockingModel $one, Model&LockingModel $other) => [
                 $one->getMorphClass(),
                 (string) $one->getKey(),
             ] <=> [
@@ -85,8 +86,8 @@ final readonly class RecordLinker implements RecordLinkerContract
         ];
     }
 
-    private static function lock(Model $record): void
+    private static function lock(Model&LockingModel $record): void
     {
-        $record->newQuery()->whereKey($record->getKey())->lockForUpdate()->first();
+        $record::locked()->whereKey($record->getKey())->first();
     }
 }

@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Events\ProcessOutputMoved;
 use App\Processes\Events\ProcessOutputNumbered;
 use App\Processes\Resources\ProcessOutputResource;
 use App\Projects\Contracts\ProjectOwned;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
@@ -33,9 +31,8 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class ProcessOutput extends JournalModel implements ProjectOwned, ReadableModel
+final class ProcessOutput extends JournalModel implements ProjectOwned
 {
-    use BoundedReads;
     use Linkable;
     use ProjectMembership;
 

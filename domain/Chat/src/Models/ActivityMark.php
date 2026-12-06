@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\AuthoredModel;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
@@ -46,9 +44,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class ActivityMark extends JournalModel implements AuthoredModel, ReadableModel
+final class ActivityMark extends JournalModel implements AuthoredModel
 {
-    use BoundedReads;
     use Linkable;
 
     protected $table = 'chat_activity_marks';
@@ -167,7 +164,7 @@ final class ActivityMark extends JournalModel implements AuthoredModel, Readable
      */
     public static function findLockedForChange(MarkChange $change): self|null
     {
-        return self::query()->inChat($change->chatId())->forSource($change->source)->lockForUpdate()->first();
+        return self::locked()->inChat($change->chatId())->forSource($change->source)->first();
     }
 
     /**

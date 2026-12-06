@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Ledger\Models;
 
-use App\Mcp\Concerns\BoundedReads;
-use App\Support\Eloquent\Concerns\HasNumber;
 use App\Mcp\Concerns\Linkable;
-use App\Support\Eloquent\Contracts\Identifiable;
-use App\Support\Eloquent\HasUlidKey;
 use App\Records\Contracts\Numbered;
-use App\Records\Contracts\ReadableModel;
+use App\Support\Eloquent\Concerns\BuildsJournalQueries;
+use App\Support\Eloquent\Concerns\HasNumber;
+use App\Support\Eloquent\Contracts\Identifiable;
+use App\Support\Eloquent\Contracts\LockingModel;
+use App\Support\Eloquent\HasUlidKey;
+use App\Support\Eloquent\JournalBuilder;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
@@ -19,11 +20,13 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @property string $id
  * @property string $title
+ *
+ * @method static JournalBuilder<self> query()
  */
 #[Fillable(['title'])]
-final class Ledger extends Model implements Identifiable, Numbered, ReadableModel
+final class Ledger extends Model implements Identifiable, Numbered, LockingModel
 {
-    use BoundedReads;
+    use BuildsJournalQueries;
     use HasNumber;
     use HasUlidKey;
     use Linkable;

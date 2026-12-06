@@ -17,7 +17,7 @@ trait FindsForUpdate
      */
     public static function ownedForUpdate(string $id): static
     {
-        return static::query()->whereKey($id)->lockForUpdate()->firstOr(
+        return static::locked()->whereKey($id)->firstOr(
             ModelMissing::throwing()->for(static::class, $id),
         );
     }

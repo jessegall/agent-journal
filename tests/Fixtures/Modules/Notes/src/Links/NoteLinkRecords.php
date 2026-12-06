@@ -8,7 +8,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Records\Pages\Data\RecordCard;
 use App\Records\Concerns\ProvidesModelRecords;
 use App\Records\Contracts\RecordProvider;
-use App\Support\BoundedReadBuilder;
+use App\Support\Eloquent\JournalBuilder;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Model;
 use Tests\Fixtures\Modules\Notes\Models\Note;
@@ -36,7 +36,7 @@ final readonly class NoteLinkRecords implements RecordProvider
         return Note::linkType();
     }
 
-    protected function readableRecords(): BoundedReadBuilder
+    protected function readableRecords(): JournalBuilder
     {
         return Note::query()->forActor();
     }

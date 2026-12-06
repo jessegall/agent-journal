@@ -8,9 +8,7 @@ use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
 use App\Agents\Events\PendingAgentMessageDelivered;
 use App\Agents\Resources\PendingAgentMessageResource;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Concerns\InsertsRecordSets;
 use App\Support\Concerns\OrdersByCreation;
 use App\Support\Eloquent\Accessor;
@@ -33,10 +31,9 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class PendingAgentMessage extends JournalModel implements ReadableModel
+final class PendingAgentMessage extends JournalModel
 {
     use BelongsToOneActor;
-    use BoundedReads;
     use InsertsRecordSets;
     use Linkable;
     use OrdersByCreation;
@@ -131,10 +128,9 @@ final class PendingAgentMessage extends JournalModel implements ReadableModel
      */
     public static function findLockedWaitingFor(ActorReference $agent): array
     {
-        $messages = self::query()
+        $messages = self::locked()
             ->ownedBy($agent)
             ->byCreatedAt()
-            ->lockForUpdate()
             ->limit(self::DELIVERY_LIMIT)
             ->get();
 
@@ -153,7 +149,7 @@ final class PendingAgentMessage extends JournalModel implements ReadableModel
         $prefixLength = strlen(self::RECEIPT_PREFIX);
         $id = substr($receiptKey, $prefixLength);
 
-        return self::query()->whereKey($id)->lockForUpdate()->first();
+        return self::locked()->whereKey($id)->first();
     }
 
     public static function countFor(ActorReference $agent): int

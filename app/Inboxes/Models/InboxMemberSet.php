@@ -6,10 +6,7 @@ namespace App\Inboxes\Models;
 
 use App\Inboxes\Exceptions\InboxAddressTaken;
 use App\Inboxes\Resources\InboxMemberSetResource;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
-use App\Records\Dtos\ReadOrder;
 use App\Support\Eloquent\JournalModel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -24,9 +21,8 @@ use Illuminate\Database\Eloquent\Builder;
  * @mixin \Eloquent
  */
 #[Table('inbox_member_sets')]
-final class InboxMemberSet extends JournalModel implements ReadableModel
+final class InboxMemberSet extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     public $timestamps = false;
@@ -103,7 +99,7 @@ final class InboxMemberSet extends JournalModel implements ReadableModel
      */
     public static function findLocked(string $memberKey): self|null
     {
-        return self::query()->whereKey($memberKey)->lockForUpdate()->first();
+        return self::locked()->whereKey($memberKey)->first();
     }
 
     /**
@@ -112,11 +108,6 @@ final class InboxMemberSet extends JournalModel implements ReadableModel
     public static function isHeld(string $memberKey): bool
     {
         return self::query()->whereKey($memberKey)->exists();
-    }
-
-    public function defaultReadOrder(): ReadOrder
-    {
-        return ReadOrder::by([], $this->getKeyName());
     }
 
     // ----------[ Scopes ]----------

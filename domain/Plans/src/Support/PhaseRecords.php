@@ -9,8 +9,8 @@ use App\Records\Concerns\ProvidesModelRecords;
 use App\Records\Contracts\RecordProvider;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Pages\Data\RecordCard;
-use App\Support\BoundedReadBuilder;
 use App\Support\Data\RecordIdentity;
+use App\Support\Eloquent\JournalBuilder;
 use Domain\Plans\Models\Phase;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Model;
@@ -44,7 +44,7 @@ final readonly class PhaseRecords implements RecordProvider
         return Phase::linkType();
     }
 
-    protected function readableRecords(): BoundedReadBuilder
+    protected function readableRecords(): JournalBuilder
     {
         $this->actors->actor();
 

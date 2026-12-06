@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Shell\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Models\ProcessRun;
@@ -13,7 +12,6 @@ use App\Processes\Models\SegmentRun;
 use App\Processes\Policies\ProcessPolicy;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
-use App\Records\Contracts\ReadableModel;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Data\ExitBranch;
 use App\Shell\Data\ExitPolicy;
@@ -55,9 +53,8 @@ use Illuminate\Database\Eloquent\Collection;
  * @mixin \Eloquent
  */
 #[UsePolicy(ProcessPolicy::class)]
-final class ShellRequest extends JournalModel implements ProjectOwned, ReadableModel
+final class ShellRequest extends JournalModel implements ProjectOwned
 {
-    use BoundedReads;
     use HasActorColumns;
     use Linkable;
     use ProjectMembership;
@@ -184,7 +181,7 @@ final class ShellRequest extends JournalModel implements ProjectOwned, ReadableM
 
     public static function findLockedForChange(string $id): self
     {
-        return self::query()->with('project')->whereKey($id)->lockForUpdate()->sole();
+        return self::locked()->with('project')->whereKey($id)->sole();
     }
 
     /**

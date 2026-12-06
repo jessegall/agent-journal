@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Projects\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Events\HostMachineFolderConnected;
 use App\Projects\Events\HostMachineFolderRemoved;
 use App\Projects\Resources\HostMachineFolderResource;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -34,10 +32,9 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-final class HostMachineFolder extends JournalModel implements ReadableModel
+final class HostMachineFolder extends JournalModel
 {
     use BelongsToOneActor;
-    use BoundedReads;
     use Linkable;
 
     protected function casts(): array
@@ -107,7 +104,7 @@ final class HostMachineFolder extends JournalModel implements ReadableModel
      */
     public static function findLockedLinkedOfProject(string $projectId): self|null
     {
-        return self::query()->acrossActors()->linked()->ofProject($projectId)->lockForUpdate()->first();
+        return self::locked()->acrossActors()->linked()->ofProject($projectId)->first();
     }
 
     /**

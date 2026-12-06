@@ -168,7 +168,7 @@ final class ReadShareTest extends SharingTestCase
         $revoker->beginTransaction();
 
         try {
-            Share::on('revoker')->whereKey($shareId)->lockForUpdate()->sole();
+            Share::on('revoker')->whereKey($shareId)->locked()->sole();
             $this->app->instance(StackOperationDeadline::class, new StackOperationDeadline(500));
 
             $this->assertThrows(fn () => $this->read($token), StackLockTimedOut::class);

@@ -13,8 +13,8 @@ use App\Search\Dtos\SearchQuery;
 use App\Search\Dtos\SearchResult;
 use App\Search\Dtos\TieredSearchSource;
 use App\Search\Enums\ScoreTier;
-use App\Support\BoundedReadBuilder;
 use App\Support\Data\RecordIdentity;
+use App\Support\Eloquent\JournalBuilder;
 use Domain\Memory\Models\Memory;
 
 /**
@@ -42,9 +42,9 @@ final readonly class MemorySearchProvider implements SearchProvider
     }
 
     /**
-     * @return BoundedReadBuilder<Memory>
+     * @return JournalBuilder<Memory>
      */
-    private static function ownedBy(ActorReference $owner): BoundedReadBuilder
+    private static function ownedBy(ActorReference $owner): JournalBuilder
     {
         return Memory::query()->ownedBy($owner);
     }

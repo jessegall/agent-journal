@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Sharing\Events\ShareInstallationHeld;
 use App\Sharing\Exceptions\GatewayRunStale;
 use App\Sharing\Resources\ShareInstallationResource;
@@ -25,9 +23,8 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class ShareInstallation extends JournalModel implements ReadableModel
+final class ShareInstallation extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     private const string NAME = 'installation';
@@ -61,7 +58,7 @@ final class ShareInstallation extends JournalModel implements ReadableModel
 
         $installation->insertIfAbsent();
 
-        return self::query()->named(self::NAME)->lockForUpdate()->firstOrFail();
+        return self::locked()->named(self::NAME)->firstOrFail();
     }
 
     // ----------[ Mutations ]----------

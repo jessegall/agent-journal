@@ -8,9 +8,7 @@ use App\Http\Requests\Log\Data\RequestHeaderData;
 use App\Http\Requests\Log\Dtos\RecordedRequest;
 use App\Http\Requests\Log\Dtos\RequestLogFilter;
 use App\Http\Resources\RequestLogEntryResource;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -40,9 +38,8 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class RequestLogEntry extends JournalModel implements ReadableModel
+final class RequestLogEntry extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     public const null UPDATED_AT = null;

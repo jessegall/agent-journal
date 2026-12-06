@@ -64,7 +64,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
         }
 
         $permit = $this->permits->take($command->permitReference);
-        $share = Share::findLockedForRead($permit->shareId);
+        $share = Share::locked()->findOrFail($permit->shareId);
         $root = $share->root;
 
         if (! $share->isReadableNow()

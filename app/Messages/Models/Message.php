@@ -8,7 +8,6 @@ use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
 use App\Agents\Models\AgentSession;
 use App\Inboxes\Models\Inbox;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageParticipant;
 use App\Messages\Data\ReplyRecoveryCursor;
@@ -19,7 +18,6 @@ use App\Messages\Events\MessageSent;
 use App\Messages\Policies\MessagePolicy;
 use App\Messages\Resources\MessageResource;
 use App\Records\Contracts\AuthoredModel;
-use App\Records\Contracts\ReadableModel;
 use App\Sessions\Models\TurnOriginReceipt;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
@@ -59,9 +57,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @mixin \Eloquent
  */
 #[UsePolicy(MessagePolicy::class)]
-final class Message extends JournalModel implements AuthoredModel, ReadableModel
+final class Message extends JournalModel implements AuthoredModel
 {
-    use BoundedReads;
     use Linkable;
 
     /**
@@ -311,7 +308,7 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
      */
     public static function findLockedInIdOrder(Collection $messages): Collection
     {
-        return self::query()->whereKey($messages->modelKeys())->inIdOrder()->lockForUpdate()->get(['id']);
+        return self::locked()->whereKey($messages->modelKeys())->inIdOrder()->get(['id']);
     }
 
     /**
@@ -410,8 +407,8 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
      */
     public static function findLockedUnreadPage(string $inboxId, MessageParticipant $reader, array $ids): Collection
     {
-        return self::query()->inInbox($inboxId)->unreadBy($reader)->whereKey($ids)
-            ->reorder('id')->lockForUpdate()->get();
+        return self::locked()->inInbox($inboxId)->unreadBy($reader)->whereKey($ids)
+            ->reorder('id')->get();
     }
 
     /**
@@ -422,8 +419,8 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
         string $turnId,
         int $limit,
     ): Collection {
-        return self::query()->unreadBy($reader)->awaitingDelivery()
-            ->ofTurnOrigins($reader, $turnId)->limit($limit)->lockForUpdate()->get();
+        return self::locked()->unreadBy($reader)->awaitingDelivery()
+            ->ofTurnOrigins($reader, $turnId)->limit($limit)->get();
     }
 
     // ----------[ Scopes ]----------
@@ -755,14 +752,10 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     }
 
     /**
-     * The driver the agent's running session is on, for its message to keep; a user writes on none.
+     * The driver the sender's running session is on, for its message to keep; only an agent has a session.
      */
     private static function driverKeyOf(ActorReference $from): string|null
     {
-        if (! $from->isAgent()) {
-            return null;
-        }
-
         return AgentSession::findLiveOf($from->id)?->driver_key;
     }
 }

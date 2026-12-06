@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Plans\Enums\PlanReviewStatus;
@@ -38,9 +36,8 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class PlanReviewEdition extends JournalModel implements ReadableModel
+final class PlanReviewEdition extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     /**

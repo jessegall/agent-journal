@@ -42,7 +42,6 @@ enum ViolationType: string
     case ModelNotLinkable = 'model-not-linkable';
     case RawRecordAccess = 'raw-row-access';
     case ListenerRegisteredByHand = 'listener-registered-by-hand';
-    case ModelReadsUnbounded = 'model-reads-unbounded';
 
     public function reason(Violation $violation): string
     {
@@ -132,10 +131,6 @@ enum ViolationType: string
                 .'which is open to mass assignment; close its guard',
             self::OpeningModelCall => "calls {$violation->subject}, which opens a model to mass assignment",
             self::KeyNotUlid => "declares model {$violation->subject}, whose key is no ULID; use HasUlids",
-            self::ModelReadsUnbounded => sprintf(
-                'declares model %s, whose reads are not bounded; implement ReadableModel and use BoundedReads',
-                $violation->subject,
-            ),
             self::ListenerRegisteredByHand => sprintf(
                 'registers a listener for %s by hand; write a concrete typed listener in a Listeners folder',
                 $violation->subject,

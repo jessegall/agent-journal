@@ -16,11 +16,10 @@ final readonly class OpenShellRequestHandler implements CommandHandler
     {
         $actor = $command->dispatchedBy();
 
-        $open = ShellRequest::query()
+        $open = ShellRequest::locked()
             ->byActor($actor)
             ->forOperation($command->operation, $command->bindingDigest)
             ->stillOpen()
-            ->lockForUpdate()
             ->first();
 
         if ($open !== null) {

@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandRefusal;
 use InvalidArgumentException;
 
 /**
- * A profile that withholds a grant its base does not hold, such as a misspelt one; it would narrow nothing.
+ * A profile that withholds a grant its base does not hold, such as a misspelt one; it would limit nothing.
  */
 final class GrantNotRefused extends InvalidArgumentException implements CommandRefusal
 {

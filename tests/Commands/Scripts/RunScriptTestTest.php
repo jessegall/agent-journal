@@ -39,7 +39,7 @@ final class RunScriptTestTest extends TestCase
         ]);
 
         $receipt = $this->journal->asOwner(new RunScriptTestCommand(ProfileKey::fromString('agent'), 0, $scenario));
-        $run = ScriptTestRun::findLockedById($receipt->id)->asResource();
+        $run = ScriptTestRun::locked()->findOrFail($receipt->id)->asResource();
 
         $this->assertSame(0, $receipt->workingVersion);
         $this->assertSame(2, $run->stepCount);
@@ -63,7 +63,7 @@ final class RunScriptTestTest extends TestCase
         foreach ($examples as $example) {
             $scenario = new ScriptScenario($example->scenario->protocol, $example->scenario->steps, $example->key);
             $receipt = $this->journal->asOwner(new RunScriptTestCommand($profile, 0, $scenario));
-            $run = ScriptTestRun::findLockedById($receipt->id);
+            $run = ScriptTestRun::locked()->findOrFail($receipt->id);
             $this->assertSame($example->source, $run->script_source->text, $example->key);
 
             foreach (array_keys($scenario->steps) as $index) {
@@ -95,7 +95,7 @@ final class RunScriptTestTest extends TestCase
         $step = new ScriptScenarioStep($fixture->trigger, $fixture->payload, expectsOutcome: false);
         $scenario = new ScriptScenario($example->scenario->protocol, [$step], $example->key);
         $receipt = $this->journal->asOwner(new RunScriptTestCommand($profile, 0, $scenario));
-        $run = ScriptTestRun::findLockedById($receipt->id);
+        $run = ScriptTestRun::locked()->findOrFail($receipt->id);
         $result = $this->app->make(ScriptTestDriver::class)->runStep($run, 0);
         $stored = ScriptTestResult::from($result->toArray());
 

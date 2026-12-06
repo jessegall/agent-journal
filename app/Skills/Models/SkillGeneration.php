@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Skills\Data\GeneratedSkillData;
 use App\Skills\Data\GenerationReport;
 use App\Skills\Enums\GenerationStatus;
@@ -34,9 +32,8 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class SkillGeneration extends JournalModel implements ReadableModel
+final class SkillGeneration extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
     use OrdersById;
 

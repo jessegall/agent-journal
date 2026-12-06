@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Concerns\CountsPivotLoads;
-use App\Records\Contracts\ReadableModel;
-use App\Records\Dtos\ReadOrder;
+use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Contracts\Identifiable;
+use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\HasUlidKey;
+use App\Support\Eloquent\JournalBuilder;
 use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -25,11 +25,13 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
  * @property int $position
  *
  * @mixin \Eloquent
+ *
+ * @method static JournalBuilder<self> query()
  */
 #[Table('phase_tasks')]
-final class PhaseTask extends Pivot implements Identifiable, ReadableModel
+final class PhaseTask extends Pivot implements Identifiable, LockingModel
 {
-    use BoundedReads;
+    use BuildsJournalQueries;
     use CountsPivotLoads;
     use HasUlidKey;
     use Linkable;
@@ -68,14 +70,6 @@ final class PhaseTask extends Pivot implements Identifiable, ReadableModel
     }
 
     // ----------[ Transformers ]----------
-
-    /**
-     * The places of a phase in their order; the table has no created_at.
-     */
-    public function defaultReadOrder(): ReadOrder
-    {
-        return ReadOrder::by(['phase_tasks.phase_id', 'phase_tasks.position'], 'phase_tasks.id');
-    }
 
     // ----------[ Queries ]----------
 

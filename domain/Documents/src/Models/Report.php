@@ -6,13 +6,11 @@ namespace Domain\Documents\Models;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\Numbered;
-use App\Records\Contracts\ReadableModel;
 use App\Records\Contracts\Shareable;
 use App\Records\Reads\Contracts\TextContent;
 use App\Support\Concerns\OrdersById;
@@ -72,11 +70,9 @@ final class Report extends JournalModel implements
     EventSource,
     Numbered,
     ProjectOwned,
-    ReadableModel,
     Shareable,
     TextContent
 {
-    use BoundedReads;
     use CreatedWithAttention;
     use FindsChangedRecords;
     use HasNumber;
@@ -206,7 +202,7 @@ final class Report extends JournalModel implements
 
     public static function findLockedForClosing(int|string $reference): self
     {
-        $reports = self::query()->lockForUpdate();
+        $reports = self::locked();
 
         if (is_int($reference)) {
             return $reports->numberedInJournal($reference)->firstOr(ReportMissing::throwing()->numbered($reference));

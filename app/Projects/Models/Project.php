@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Projects\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Events\ProjectCreated;
 use App\Projects\Exceptions\ModelMissing;
 use App\Projects\Resources\ProjectResource;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -31,9 +29,8 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-final class Project extends JournalModel implements ReadableModel
+final class Project extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     /**

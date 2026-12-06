@@ -13,8 +13,8 @@ use App\Search\Dtos\SearchQuery;
 use App\Search\Dtos\SearchResult;
 use App\Search\Dtos\TieredSearchSource;
 use App\Search\Enums\ScoreTier;
-use App\Support\BoundedReadBuilder;
 use App\Support\Data\RecordIdentity;
+use App\Support\Eloquent\JournalBuilder;
 use Domain\Plans\Models\Plan;
 
 /**
@@ -50,9 +50,9 @@ final readonly class PlanSearchProvider implements SearchProvider
     }
 
     /**
-     * @return BoundedReadBuilder<Plan>
+     * @return JournalBuilder<Plan>
      */
-    private static function admitted(AdmittedConstraints $constraints): BoundedReadBuilder
+    private static function admitted(AdmittedConstraints $constraints): JournalBuilder
     {
         return $constraints->applyTo(Plan::query());
     }

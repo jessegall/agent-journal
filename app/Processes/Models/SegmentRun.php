@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Processes\Models;
 
 use App\Agents\Dtos\EvidenceRange;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Dtos\SegmentEnd;
 use App\Processes\Dtos\SegmentKey;
@@ -24,7 +23,6 @@ use App\Processes\Events\SegmentRunStarted;
 use App\Processes\Events\SegmentRunStopped;
 use App\Processes\Exceptions\SegmentTransitionRefused;
 use App\Processes\Resources\SegmentRunResource;
-use App\Records\Contracts\ReadableModel;
 use App\Shell\Enums\EvidenceSource;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\FindsForUpdate;
@@ -70,9 +68,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @mixin \Eloquent
  */
-final class SegmentRun extends JournalModel implements ReadableModel
+final class SegmentRun extends JournalModel
 {
-    use BoundedReads;
     use FindsForUpdate;
     use Linkable;
 

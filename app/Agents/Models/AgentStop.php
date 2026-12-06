@@ -6,9 +6,7 @@ namespace App\Agents\Models;
 
 use App\Agents\Events\AgentStopped;
 use App\Agents\Resources\AgentStopResource;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -28,9 +26,8 @@ use Illuminate\Database\Eloquent\Attributes\Table;
  * @mixin \Eloquent
  */
 #[Table('agent_stops')]
-final class AgentStop extends JournalModel implements ReadableModel
+final class AgentStop extends JournalModel
 {
-    use BoundedReads;
     use InsertsAbsentRecords;
     use Linkable;
 

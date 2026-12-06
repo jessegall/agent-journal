@@ -11,9 +11,9 @@ use App\Records\Exceptions\TargetHasNoText;
 use App\Records\Pages\Data\RecordCard;
 use App\Records\Reads\Contracts\TextContent;
 use App\Support\ActorNames;
-use App\Support\BoundedReadBuilder;
 use App\Support\Data\RecordIdentity;
 use App\Support\Data\TextSelection;
+use App\Support\Eloquent\JournalBuilder;
 use App\Support\IdListPage;
 use App\Support\MarkdownText;
 use App\Support\Text\Data\TextAnchor;
@@ -99,9 +99,9 @@ final readonly class CommentRepository implements CommentResolverContract
     /**
      * The comments on one record, oldest first.
      *
-     * @return BoundedReadBuilder<Comment>
+     * @return JournalBuilder<Comment>
      */
-    private static function commentsOf(Model $record): BoundedReadBuilder
+    private static function commentsOf(Model $record): JournalBuilder
     {
         return Comment::query()->onTarget($record->getMorphClass(), (string) $record->getKey())->withAnchor();
     }

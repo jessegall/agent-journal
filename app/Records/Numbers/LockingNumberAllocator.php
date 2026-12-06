@@ -37,7 +37,7 @@ final readonly class LockingNumberAllocator
             throw NumberHolderUnsaved::for($record);
         }
 
-        $holder->newQuery()->whereKey($holder->getKey())->lockForUpdate()->sole();
+        $holder::locked()->whereKey($holder->getKey())->sole();
         $group = $this->lockedGroup($holder, $record->getMorphClass());
         $record->assignNumber($group->id, $group->takeNumber());
     }

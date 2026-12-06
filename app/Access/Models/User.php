@@ -9,15 +9,16 @@ use App\Actors\Contracts\DefaultInboxHolder;
 use App\Actors\Contracts\RecipientActor;
 use App\Assignments\Contracts\Assignee;
 use App\Inboxes\Models\InboxMember;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\ParticipatesInMessages;
+use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
+use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\HasUlidKey;
+use App\Support\Eloquent\JournalBuilder;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -60,20 +61,22 @@ use Override;
  * @method static \Database\Factories\UserFactory factory($count = null, $state = [])
  *
  * @mixin \Eloquent
+ *
+ * @method static JournalBuilder<self> query()
  */
 #[UseFactory(UserFactory::class)]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements
     Assignee,
     DefaultInboxHolder,
+    LockingModel,
     MessageReceiver,
     MessageSender,
     MustVerifyEmail,
     PasskeyUser,
-    ReadableModel,
     RecipientActor
 {
-    use BoundedReads;
+    use BuildsJournalQueries;
     use HasDefaultInbox;
 
     /**

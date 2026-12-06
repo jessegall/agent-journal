@@ -5,16 +5,15 @@ declare(strict_types=1);
 namespace Domain\Plans\Models;
 
 use App\Assignments\Contracts\Assignable;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Records\Contracts\Numbered;
-use App\Records\Contracts\ReadableModel;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\HasNumber;
+use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
@@ -52,9 +51,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-final class Phase extends JournalModel implements Assignable, Numbered, ProjectOwned, ReadableModel
+final class Phase extends JournalModel implements Assignable, Numbered, ProjectOwned
 {
-    use BoundedReads;
     use HasNumber;
     use Linkable;
     use OrdersById;
@@ -160,7 +158,7 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
     /**
      * A phase is numbered within its plan: plan 12's phase 2.
      */
-    public function numberHolder(): Model
+    public function numberHolder(): Model&LockingModel
     {
         if ($this->relationLoaded('plan')) {
             return $this->plan;

@@ -17,8 +17,8 @@ use App\Search\Dtos\SearchResult;
 use App\Search\Dtos\TieredSearchSource;
 use App\Search\Enums\ScoreTier;
 use App\Search\TieredSearch;
-use App\Support\BoundedReadBuilder;
 use App\Support\Data\RecordIdentity;
+use App\Support\Eloquent\JournalBuilder;
 
 /**
  * Searches message bodies through the shared bounded tiered search. Every read goes through the Message model,
@@ -53,9 +53,9 @@ final readonly class MessageSearch implements MessageSearchContract
     }
 
     /**
-     * @return BoundedReadBuilder<Message>
+     * @return JournalBuilder<Message>
      */
-    private static function admitted(AdmittedConstraints $constraints, SearchReader $reader): BoundedReadBuilder
+    private static function admitted(AdmittedConstraints $constraints, SearchReader $reader): JournalBuilder
     {
         $actor = ActorReference::fromStored($reader->actor->actorType(), $reader->actor->actorId());
 

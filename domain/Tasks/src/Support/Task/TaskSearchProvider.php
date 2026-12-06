@@ -17,8 +17,8 @@ use App\Search\Dtos\SearchResult;
 use App\Search\Dtos\SearchWords;
 use App\Search\Dtos\TieredSearchSource;
 use App\Search\Enums\ScoreTier;
-use App\Support\BoundedReadBuilder;
 use App\Support\Data\RecordIdentity;
+use App\Support\Eloquent\JournalBuilder;
 use Domain\Tasks\Dtos\TaskBriefLocation;
 use Domain\Tasks\Models\Task;
 
@@ -62,9 +62,9 @@ final readonly class TaskSearchProvider implements SearchProvider
     /**
      * The tasks the reader may search, limited to the admitted ids.
      *
-     * @return BoundedReadBuilder<Task>
+     * @return JournalBuilder<Task>
      */
-    private function admitted(AdmittedConstraints $constraints): BoundedReadBuilder
+    private function admitted(AdmittedConstraints $constraints): JournalBuilder
     {
         return $constraints->applyTo(Task::query());
     }

@@ -30,7 +30,7 @@ final class AdvanceScriptTestStepTest extends TestCase
         $this->journal->owner()->installProfiles();
         $scenario = new ScriptScenario('claude-code', [new ScriptScenarioStep('stop')]);
         $run = $this->journal->asOwner(new RunScriptTestCommand(ProfileKey::fromString('agent'), 0, $scenario));
-        $pending = ScriptTestRun::findLockedById($run->id);
+        $pending = ScriptTestRun::locked()->findOrFail($run->id);
         $target = $pending->frame->target();
         $journal = $this->app->make(JournalCommands::class);
 
@@ -40,7 +40,7 @@ final class AdvanceScriptTestStepTest extends TestCase
         $next = new AdvanceScriptTestStepCommand($run->id);
         $this->assertFalse($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $next));
 
-        $stored = ScriptTestRun::findLockedById($run->id);
+        $stored = ScriptTestRun::locked()->findOrFail($run->id);
         $this->assertTrue($target->isSameAs($stored->frame->target()));
         $this->assertSame(2, $stored->frame->nextOrdinal);
         $this->assertCount(1, $stored->asResource()->results);
@@ -77,7 +77,7 @@ final class AdvanceScriptTestStepTest extends TestCase
         $this->assertTrue($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $step));
         $this->assertTrue($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $step));
 
-        $results = ScriptTestRun::findLockedById($run->id)->asResource()->results;
+        $results = ScriptTestRun::locked()->findOrFail($run->id)->asResource()->results;
         $this->assertSame(['matched', 'missed'], array_column($results, 'stdout'));
     }
 }

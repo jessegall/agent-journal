@@ -8,6 +8,7 @@ use App\Records\Contracts\Numbered;
 use App\Records\Models\GlobalGroup;
 use App\Records\Models\NumberGroup;
 use App\Records\Observers\NumberObserver;
+use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\Exceptions\NumberChanged;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -35,7 +36,7 @@ trait HasNumber
         });
     }
 
-    public function numberHolder(): Model
+    public function numberHolder(): Model&LockingModel
     {
         return GlobalGroup::findJournal();
     }

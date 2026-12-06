@@ -6,13 +6,11 @@ namespace Domain\Documents\Models;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\Numbered;
-use App\Records\Contracts\ReadableModel;
 use App\Records\Contracts\Shareable;
 use App\Records\Reads\Contracts\TextContent;
 use App\Support\Concerns\OrdersById;
@@ -76,11 +74,9 @@ final class Document extends JournalModel implements
     EventSource,
     Numbered,
     ProjectOwned,
-    ReadableModel,
     Shareable,
     TextContent
 {
-    use BoundedReads;
     use CreatedWithAttention;
     use FindsChangedRecords;
     use HasNumber;
@@ -319,7 +315,7 @@ final class Document extends JournalModel implements
      */
     public static function findLockedForEditing(int|string $number): self
     {
-        $query = self::query()->with('currentRevision')->lockForUpdate();
+        $query = self::locked()->with('currentRevision');
 
         if (is_int($number)) {
             return $query->numberedInJournal($number)->firstOr(DocumentMissing::throwing()->numbered($number));

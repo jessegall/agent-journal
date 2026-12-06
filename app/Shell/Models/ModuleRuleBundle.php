@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace App\Shell\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
-use App\Records\Contracts\ReadableModel;
 use App\Shell\Dtos\RuleBundle;
 use App\Shell\Resources\ModuleRuleBundleResource;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
@@ -31,9 +29,8 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class ModuleRuleBundle extends JournalModel implements ProjectOwned, ReadableModel
+final class ModuleRuleBundle extends JournalModel implements ProjectOwned
 {
-    use BoundedReads;
     use InsertsAbsentRecords;
     use Linkable;
     use ProjectMembership;

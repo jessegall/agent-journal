@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Reminders\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\Concerns\FindsForUpdate;
 use App\Support\Eloquent\JournalModel;
@@ -31,10 +29,9 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class Reminder extends JournalModel implements ReadableModel
+final class Reminder extends JournalModel
 {
     use BelongsToOneActor;
-    use BoundedReads;
     use FindsForUpdate;
     use Linkable;
 

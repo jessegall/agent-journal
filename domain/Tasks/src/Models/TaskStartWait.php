@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Domain\Tasks\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Exceptions\ModelMissing;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\Concerns\FindsForUpdate;
 use App\Support\Eloquent\JournalModel;
@@ -30,10 +28,9 @@ use Illuminate\Database\Eloquent\Builder;
  * @property TaskStartWaitEnd|null $end_reason
  * @property CarbonImmutable|null $ended_at
  */
-final class TaskStartWait extends JournalModel implements ReadableModel
+final class TaskStartWait extends JournalModel
 {
     use BelongsToOneActor;
-    use BoundedReads;
     use FindsForUpdate;
     use Linkable;
 
@@ -127,7 +124,7 @@ final class TaskStartWait extends JournalModel implements ReadableModel
      */
     public static function findLockedForReview(string $id): self
     {
-        return self::query()->acrossActors()->whereKey($id)->lockForUpdate()->firstOr(
+        return self::locked()->acrossActors()->whereKey($id)->firstOr(
             ModelMissing::throwing()->for(self::class, $id),
         );
     }

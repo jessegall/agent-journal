@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Data\CloneProgressData;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\JournalModel;
 use Domain\Integrations\Data\GithubCloneOutputData;
@@ -34,10 +32,9 @@ use Illuminate\Database\Eloquent\Builder;
  * @property int|null $progress_percent
  * @property string|null $progress_received
  */
-final class GithubImport extends JournalModel implements ReadableModel
+final class GithubImport extends JournalModel
 {
     use BelongsToOneActor;
-    use BoundedReads;
     use Linkable;
 
     /**
@@ -247,15 +244,6 @@ final class GithubImport extends JournalModel implements ReadableModel
     protected function newestFirst(Builder $query): void
     {
         $query->latest('id');
-    }
-
-    /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function locked(Builder $query): void
-    {
-        $query->lockForUpdate();
     }
 
     /**

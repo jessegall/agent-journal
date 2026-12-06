@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Profiles\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSettingsData;
@@ -12,7 +11,6 @@ use App\Profiles\Dtos\DraftReplacement;
 use App\Profiles\Events\ProfileDraftChanged;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Resources\ProfileDraftResource;
-use App\Records\Contracts\ReadableModel;
 use App\Scripts\Data\ScriptSource;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
@@ -38,9 +36,8 @@ use Illuminate\Support\Str;
  *
  * @mixin \Eloquent
  */
-final class ProfileDraft extends JournalModel implements ReadableModel
+final class ProfileDraft extends JournalModel
 {
-    use BoundedReads;
     use InsertsAbsentRecords;
     use Linkable;
 
@@ -307,10 +304,9 @@ final class ProfileDraft extends JournalModel implements ReadableModel
      */
     public static function findLockedOfProfiles(array $profiles): array
     {
-        return self::query()
+        return self::locked()
             ->ofProfiles($profiles)
             ->inProfileOrder()
-            ->lockForUpdate()
             ->with('currentRevision')
             ->get()
             ->keyBy('profile_key')

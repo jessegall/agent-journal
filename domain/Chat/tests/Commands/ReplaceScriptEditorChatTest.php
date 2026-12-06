@@ -35,7 +35,7 @@ final class ReplaceScriptEditorChatTest extends TestCase
         $second = $this->journal->asOwner(new ReplaceScriptEditorChatCommand($profile, $first));
 
         $this->assertNotSame($first, $second);
-        $this->assertNotNull(ScriptEditorBinding::findLockedById($first)->removed_at);
-        $this->assertNull(ScriptEditorBinding::findLockedById($second)->removed_at);
+        $this->assertNotNull(ScriptEditorBinding::locked()->findOrFail($first)->removed_at);
+        $this->assertNull(ScriptEditorBinding::locked()->findOrFail($second)->removed_at);
     }
 }

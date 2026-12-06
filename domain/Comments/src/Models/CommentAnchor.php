@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
-use App\Records\Dtos\ReadOrder;
 use App\Records\Enums\TextAnchorType;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Exceptions\IncompleteTextAnchor;
@@ -32,9 +29,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-final class CommentAnchor extends JournalModel implements ReadableModel
+final class CommentAnchor extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     public $timestamps = false;
@@ -76,11 +72,6 @@ final class CommentAnchor extends JournalModel implements ReadableModel
     public function asResource(): CommentAnchorResource
     {
         return CommentAnchorResource::from($this);
-    }
-
-    public function defaultReadOrder(): ReadOrder
-    {
-        return ReadOrder::by(['comment_anchors.comment_id'], 'comment_anchors.id');
     }
 
     /**

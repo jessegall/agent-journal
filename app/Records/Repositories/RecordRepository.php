@@ -12,6 +12,7 @@ use App\Records\Exceptions\UnknownLinkType;
 use App\Records\Models\Link;
 use App\Records\Pages\Data\RecordCard;
 use App\Support\Data\RecordIdentity;
+use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\RecordReference;
 use App\Support\Reflection\Reflector;
 use App\Support\Registry;
@@ -102,12 +103,12 @@ final class RecordRepository implements RecordProviderRegistration, RecordReposi
         return $this->visibleCards($linked);
     }
 
-    public function requireReadable(RecordIdentity $record): Model
+    public function requireReadable(RecordIdentity $record): Model&LockingModel
     {
         return $this->providerOf($record->type)->requireReadable($record);
     }
 
-    public function requireWritable(RecordIdentity $record): Model
+    public function requireWritable(RecordIdentity $record): Model&LockingModel
     {
         return $this->providerOf($record->type)->requireWritable($record);
     }

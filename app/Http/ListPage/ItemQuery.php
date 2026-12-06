@@ -7,8 +7,8 @@ namespace App\Http\ListPage;
 use Illuminate\Support\Collection;
 
 /**
- * A list page's query over rows held in memory, such as the skills the code ships: it narrows, counts and pages them
- * the way a database query does, so a search provider and a filter narrow either.
+ * A list page's query over rows held in memory, such as the skills the code ships: it filters, counts and pages them
+ * the way a database query does, so a search provider and a filter work on either.
  *
  * @template TItem
  */

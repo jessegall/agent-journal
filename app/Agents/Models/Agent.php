@@ -24,7 +24,6 @@ use App\Assignments\Contracts\Assignee;
 use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
@@ -38,7 +37,6 @@ use App\Projects\Exceptions\ModelMissing;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\OrdersByCreation;
 use App\Support\Concerns\OrdersById;
@@ -46,7 +44,6 @@ use App\Support\Concerns\ParticipatesInMessages;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectScope;
-use App\Support\Reads\Dtos\RelationRead;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -95,10 +92,8 @@ final class Agent extends JournalModel implements
     MessageReceiver,
     MessageSender,
     ProjectOwned,
-    ReadableModel,
     RecipientActor
 {
-    use BoundedReads;
     use HasDefaultInbox;
     use HasProjectColumn;
     use Linkable;
@@ -117,11 +112,6 @@ final class Agent extends JournalModel implements
      * The most agents a removed project moves out at once.
      */
     private const int PROJECT_AGENT_LIMIT = 500;
-
-    /**
-     * The most projects of one agent a project's list of agents reads with it.
-     */
-    private const int PROJECT_RECORD_LIMIT = 50;
 
     /**
      * The most children of one agent a read lists.
@@ -456,7 +446,7 @@ final class Agent extends JournalModel implements
      */
     public static function findLockedForSettings(string $id): self
     {
-        return self::query()->lockForUpdate()->findOrFail($id);
+        return self::locked()->findOrFail($id);
     }
 
     /**
@@ -464,7 +454,7 @@ final class Agent extends JournalModel implements
      */
     public static function findLockedForFolderChange(string $id): self
     {
-        return self::query()->lockForUpdate()->findOrFail($id);
+        return self::locked()->findOrFail($id);
     }
 
     /**
@@ -529,7 +519,7 @@ final class Agent extends JournalModel implements
      */
     public static function findWithId(string $id): Option
     {
-        return self::query()->whereKey($id)->firstOption();
+        return self::query()->whereKey($id)->option();
     }
 
     /**
@@ -657,8 +647,7 @@ final class Agent extends JournalModel implements
      */
     public static function findListedInProject(string $projectId, int $page): LengthAwarePaginator
     {
-        $projects = RelationRead::complete(max: self::PROJECT_RECORD_LIMIT)->constraint();
-        $query = self::query()->listedWithProject($projectId)->with(['projectRecords' => $projects]);
+        $query = self::query()->listedWithProject($projectId)->with('projectRecords');
 
         return self::listedPage($query, $page);
     }

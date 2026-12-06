@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace App\Shell\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Models\ProcessRun;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
-use App\Records\Contracts\ReadableModel;
 use App\Shell\Data\ShellRule;
 use App\Shell\Dtos\PermitLimits;
 use App\Shell\Dtos\PermittedLine;
@@ -48,9 +46,8 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class EvidencePermit extends JournalModel implements ProjectOwned, ReadableModel
+final class EvidencePermit extends JournalModel implements ProjectOwned
 {
-    use BoundedReads;
     use Linkable;
     use ProjectMembership;
 

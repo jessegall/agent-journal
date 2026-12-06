@@ -159,7 +159,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
         ScriptSource $source,
         CompiledScript $compiled,
     ): ProfileRevision {
-        $profile = Profile::query()->withKey($definition->key)->lockForUpdate()->first();
+        $profile = Profile::locked()->withKey($definition->key)->first();
 
         if ($profile === null) {
             $profile = Profile::create($definition->key, $definition->label, $definition->description);

@@ -33,7 +33,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
     {
         $this->assertCurrentGatewayRun(ShareInstallation::create(), $command->runId);
         $claimed = ShareGatewayOperation::findOf($command->operationId);
-        $configuration = ShareGatewayConfiguration::findLockedById($claimed->share_gateway_configuration_id);
+        $configuration = ShareGatewayConfiguration::locked()->findOrFail($claimed->share_gateway_configuration_id);
 
         $endpoint = ShareGatewayEndpoint::findLockedHeldBy(
             $configuration->id,
@@ -43,7 +43,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
 
         $opens = $claimed->type === GatewayOperationType::Open;
         $shares = $this->shares($opens, $configuration);
-        $operation = ShareGatewayOperation::findLockedById($command->operationId);
+        $operation = ShareGatewayOperation::locked()->findOrFail($command->operationId);
 
         $this->applyOutcome($command, $operation, $endpoint, $configuration, $shares, $opens);
     }

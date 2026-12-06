@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -27,10 +25,9 @@ use PhpOption\Option;
  * @property GithubHandoverStatus $status
  * @property CarbonImmutable $expires_at
  */
-final class GithubHandover extends JournalModel implements ReadableModel
+final class GithubHandover extends JournalModel
 {
     use BelongsToOneActor;
-    use BoundedReads;
     use Linkable;
 
     /**
@@ -94,7 +91,7 @@ final class GithubHandover extends JournalModel implements ReadableModel
      */
     public static function findWaitingByDigest(string $codeDigest): self|null
     {
-        return self::query()->acrossActors()->waitingOn($codeDigest)->lockForUpdate()->first();
+        return self::locked()->acrossActors()->waitingOn($codeDigest)->first();
     }
 
     /**

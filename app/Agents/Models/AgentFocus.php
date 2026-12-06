@@ -7,9 +7,7 @@ namespace App\Agents\Models;
 use App\Agents\Events\AgentFocusCleared;
 use App\Agents\Events\AgentFocusMoved;
 use App\Agents\Resources\AgentFocusResource;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
@@ -30,9 +28,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class AgentFocus extends JournalModel implements ReadableModel
+final class AgentFocus extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     protected $table = 'agent_focuses';
@@ -131,7 +128,7 @@ final class AgentFocus extends JournalModel implements ReadableModel
      */
     public static function findLockedOfAgent(string $agentId): self|null
     {
-        return self::query()->ofAgent($agentId)->lockForUpdate()->first();
+        return self::locked()->ofAgent($agentId)->first();
     }
 
     // ----------[ Scopes ]----------

@@ -28,9 +28,7 @@ final readonly class InboxAssignees implements AssigneeProvider
     {
         $this->actors->actor();
 
-        return Inbox::query()->named()->whereKey($recipient->id)->sharedLock()->firstOr(
-            AssigneeUnavailable::throwing()->forActor($recipient),
-        );
+        return Inbox::findLockedAssignee($recipient);
     }
 
     /**
@@ -40,9 +38,7 @@ final readonly class InboxAssignees implements AssigneeProvider
     {
         $this->actors->actor();
 
-        return Inbox::query()->named()->whereKey($recipient->id)->lockForUpdate()->firstOr(
-            AssigneeUnavailable::throwing()->forActor($recipient),
-        );
+        return Inbox::findLockedAssignee($recipient);
     }
 
     /**

@@ -16,7 +16,7 @@ final readonly class RecordReplyDeliveryHandler implements CommandHandler
 
     public function handle(RecordReplyDeliveryCommand $command): void
     {
-        $message = Message::findLockedById($command->messageId);
+        $message = Message::locked()->findOrFail($command->messageId);
         $grant = MessageHandling::findLockedOfReader($message->id, $command->reader);
 
         if ($grant === null || $grant->delivered_at !== null) {

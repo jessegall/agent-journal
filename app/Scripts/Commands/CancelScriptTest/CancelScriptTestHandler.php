@@ -12,7 +12,7 @@ final readonly class CancelScriptTestHandler implements CommandHandler
 {
     public function handle(CancelScriptTestCommand $command): void
     {
-        $run = ScriptTestRun::findLockedById($command->runId);
+        $run = ScriptTestRun::locked()->findOrFail($command->runId);
 
         if ($run->profile_key !== $command->profile->key) {
             throw ProfileDraftRefused::invalidScenario();

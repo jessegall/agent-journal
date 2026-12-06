@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Records\Models\Link;
 use App\Sharing\Resources\ShareMemberResource;
 use App\Sharing\Support\Share\ConsumedPreview;
@@ -36,9 +34,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class ShareMember extends JournalModel implements ReadableModel
+final class ShareMember extends JournalModel
 {
-    use BoundedReads;
     use InsertsRecordSets;
     use Linkable;
     use OrdersById;

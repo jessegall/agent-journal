@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
 use Carbon\CarbonImmutable;
@@ -38,9 +36,8 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class Sequence extends JournalModel implements ProjectOwned, ReadableModel
+final class Sequence extends JournalModel implements ProjectOwned
 {
-    use BoundedReads;
     use Linkable;
     use ProjectOrGlobalMembership;
 
@@ -144,7 +141,7 @@ final class Sequence extends JournalModel implements ProjectOwned, ReadableModel
      */
     public static function findLockedById(string $id): self
     {
-        return self::query()->whereKey($id)->lockForUpdate()->firstOr(SequenceMissing::throwing()->forId($id));
+        return self::locked()->whereKey($id)->firstOr(SequenceMissing::throwing()->forId($id));
     }
 
     /**

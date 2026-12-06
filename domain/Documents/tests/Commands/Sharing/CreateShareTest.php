@@ -434,7 +434,7 @@ final class CreateShareTest extends SharingTestCase
         $secondCreator->beginTransaction();
 
         try {
-            ShareInstallation::on('second_creator')->lockForUpdate()->sole();
+            ShareInstallation::on('second_creator')->locked()->sole();
             Share::on('second_creator')->insert($this->lastSlotRecord($first));
 
             $this->app->instance(StackOperationDeadline::class, new StackOperationDeadline(500));

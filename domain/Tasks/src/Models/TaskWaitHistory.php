@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Enums\TaskWaitChange;
@@ -29,9 +27,8 @@ use Illuminate\Database\Eloquent\Attributes\Table;
  * @mixin \Eloquent
  */
 #[Table('task_wait_history')]
-final class TaskWaitHistory extends JournalModel implements ReadableModel
+final class TaskWaitHistory extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     public const null UPDATED_AT = null;

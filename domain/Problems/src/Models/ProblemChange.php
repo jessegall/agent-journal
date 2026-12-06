@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Dtos\ProblemTransition;
@@ -28,9 +26,8 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class ProblemChange extends JournalModel implements ReadableModel
+final class ProblemChange extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     public const null UPDATED_AT = null;

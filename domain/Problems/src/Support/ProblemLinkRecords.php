@@ -10,8 +10,8 @@ use App\Records\Concerns\ProvidesModelRecords;
 use App\Records\Contracts\RecordProvider;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Pages\Data\RecordCard;
-use App\Support\BoundedReadBuilder;
 use App\Support\Data\RecordIdentity;
+use App\Support\Eloquent\JournalBuilder;
 use Domain\Problems\Models\Problem;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Model;
@@ -49,7 +49,7 @@ final readonly class ProblemLinkRecords implements RecordProvider
         return Problem::linkType();
     }
 
-    protected function readableRecords(): BoundedReadBuilder
+    protected function readableRecords(): JournalBuilder
     {
         $reader = $this->actors->actor();
 

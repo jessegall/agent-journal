@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace Domain\Rules\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Exceptions\CrossProjectEdge;
 use App\Records\Contracts\Numbered;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\JournalModel;
@@ -46,9 +44,8 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class Rule extends JournalModel implements Numbered, ProjectOwned, ReadableModel
+final class Rule extends JournalModel implements Numbered, ProjectOwned
 {
-    use BoundedReads;
     use HasNumber;
     use Linkable;
     use OrdersById;
@@ -280,7 +277,7 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, Readabl
      */
     public static function findLockedById(string $ruleId): self
     {
-        return self::query()->whereKey($ruleId)->lockForUpdate()->firstOr(RuleMissing::throwing()->withId($ruleId));
+        return self::locked()->whereKey($ruleId)->firstOr(RuleMissing::throwing()->withId($ruleId));
     }
 
     // ----------[ Scopes ]----------

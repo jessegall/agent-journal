@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Contracts;
 
+use App\Support\Eloquent\Contracts\LockingModel;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -14,7 +15,7 @@ interface Numbered
     /**
      * The saved record whose group numbers this one.
      */
-    public function numberHolder(): Model;
+    public function numberHolder(): Model&LockingModel;
 
     /**
      * Gives the record its number within the number group of this id, as it is created.

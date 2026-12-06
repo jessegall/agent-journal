@@ -6,14 +6,13 @@ namespace App\Profiles\Models;
 
 use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
+use App\Actors\Enums\ActorAbility;
 use App\Agents\Models\AgentSession;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Events\ScriptEditorBindingChanged;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Resources\ScriptEditorBindingResource;
-use App\Records\Contracts\ReadableModel;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnOriginReceipt;
 use App\Support\Eloquent\JournalModel;
@@ -34,9 +33,8 @@ use Illuminate\Database\Eloquent\Builder;
  * @property int|null $save_version
  * @property string|null $save_message_id
  */
-final class ScriptEditorBinding extends JournalModel implements ReadableModel
+final class ScriptEditorBinding extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     private const int IDLE_MINUTES = 30;
@@ -169,7 +167,7 @@ final class ScriptEditorBinding extends JournalModel implements ReadableModel
     {
         Profile::findLockedByKey($profile);
 
-        if ($actor->isAgent()) {
+        if (ActorAbility::EditsScriptsThroughBinding->isHeldBy($actor)) {
             self::findLockedForAgent($profile, $actor);
         }
     }
@@ -205,7 +203,7 @@ final class ScriptEditorBinding extends JournalModel implements ReadableModel
 
     public static function findLockedForAgent(ProfileKey $profile, ActorReference $actor): self
     {
-        return self::query()->current()->forProfile($profile)->ofAgent($actor->id)->lockForUpdate()->firstOr(
+        return self::locked()->current()->forProfile($profile)->ofAgent($actor->id)->firstOr(
             ProfileDraftRefused::throwing()->scriptEditorNotBound(),
         );
     }
@@ -222,12 +220,12 @@ final class ScriptEditorBinding extends JournalModel implements ReadableModel
 
     public static function findLockedCurrentFor(ProfileKey $profile, string $owner): self|null
     {
-        return self::query()->current()->forProfile($profile)->ofOwner($owner)->lockForUpdate()->first();
+        return self::locked()->current()->forProfile($profile)->ofOwner($owner)->first();
     }
 
     public static function findLockedForInbox(string $inbox): self|null
     {
-        return self::query()->ofInbox($inbox)->lockForUpdate()->first();
+        return self::locked()->ofInbox($inbox)->first();
     }
 
     public static function isEditorInbox(string $inbox): bool

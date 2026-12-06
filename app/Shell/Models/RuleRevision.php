@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace App\Shell\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Exceptions\RevisionImmutable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
-use App\Records\Contracts\ReadableModel;
 use App\Shell\Concerns\NamedByRuleScope;
 use App\Shell\Data\ReaderApproval;
 use App\Shell\Data\RuleScope;
@@ -48,9 +46,8 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class RuleRevision extends JournalModel implements ProjectOwned, ReadableModel
+final class RuleRevision extends JournalModel implements ProjectOwned
 {
-    use BoundedReads;
     use Linkable;
     use NamedByRuleScope;
     use ProjectMembership;

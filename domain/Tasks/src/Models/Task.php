@@ -7,13 +7,11 @@ namespace Domain\Tasks\Models;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Assignments\Contracts\Assignable;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\Numbered;
-use App\Records\Contracts\ReadableModel;
 use App\States\Contracts\Work\Focusable;
 use App\Support\ActorNames;
 use App\Support\Assign\AssignmentHolder;
@@ -40,7 +38,6 @@ use Domain\Tasks\Events\TaskCancelled;
 use Domain\Tasks\Events\TaskDescribed;
 use Domain\Tasks\Events\TaskFinished;
 use Domain\Tasks\Events\TaskStarted;
-use Domain\Tasks\Exceptions\CandidateLimitInvalid;
 use Domain\Tasks\Exceptions\TaskChangedSinceRead;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Exceptions\TaskRestartRefused;
@@ -89,11 +86,9 @@ final class Task extends JournalModel implements
     EventSource,
     Focusable,
     Numbered,
-    ProjectOwned,
-    ReadableModel
+    ProjectOwned
 {
     use AssignableListing;
-    use BoundedReads;
     use FindsChangedRecords;
 
     /**
@@ -405,18 +400,6 @@ final class Task extends JournalModel implements
         }
     }
 
-    /**
-     * Refuses a candidate limit below one or above what an ordered list of ids holds.
-     *
-     * @throws CandidateLimitInvalid
-     */
-    private static function assertCandidateLimit(int $limit): void
-    {
-        if ($limit < 1 || $limit > OrderedRecordIds::LARGEST) {
-            throw CandidateLimitInvalid::for($limit, OrderedRecordIds::LARGEST);
-        }
-    }
-
     // ----------[ Queries ]----------
 
     /**
@@ -474,7 +457,7 @@ final class Task extends JournalModel implements
      */
     public static function findLockedById(string $id): self
     {
-        return self::query()->whereKey($id)->lockForUpdate()->firstOr(TaskMissing::throwing()->forId($id));
+        return self::locked()->whereKey($id)->firstOr(TaskMissing::throwing()->forId($id));
     }
 
     /**

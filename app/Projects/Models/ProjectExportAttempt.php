@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Projects\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Enums\FolderReportStatus;
 use App\Projects\Enums\ProjectExportAttemptStatus;
@@ -13,7 +12,6 @@ use App\Projects\Events\ProjectExportAttemptChanged;
 use App\Projects\Exceptions\FolderReportRefused;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Resources\ProjectExportAttemptResource;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -41,10 +39,9 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class ProjectExportAttempt extends JournalModel implements ReadableModel
+final class ProjectExportAttempt extends JournalModel
 {
     use BelongsToOneActor;
-    use BoundedReads;
     use Linkable;
 
     /**
@@ -212,9 +209,8 @@ final class ProjectExportAttempt extends JournalModel implements ReadableModel
      */
     public static function findWaitingByDigest(string $codeDigest): self|null
     {
-        return self::query()->acrossActors()
+        return self::locked()->acrossActors()
             ->waitingOn($codeDigest)
-            ->lockForUpdate()
             ->first();
     }
 
@@ -322,7 +318,7 @@ final class ProjectExportAttempt extends JournalModel implements ReadableModel
      */
     public static function findLockedOfActor(string $attemptId): self|null
     {
-        return self::query()->whereKey($attemptId)->lockForUpdate()->first();
+        return self::locked()->whereKey($attemptId)->first();
     }
 
     /**
@@ -346,7 +342,7 @@ final class ProjectExportAttempt extends JournalModel implements ReadableModel
      */
     public static function findOpenOfActor(): array
     {
-        $open = self::query()->open()->lockForUpdate()->limit(50)->get();
+        $open = self::locked()->open()->limit(50)->get();
 
         return array_values($open->all());
     }

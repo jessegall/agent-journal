@@ -6,9 +6,7 @@ namespace App\Skills\Models;
 
 use App\Actors\ActorReference;
 use App\Agents\Models\AgentSession;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Skills\Enums\ReadEvidence;
 use App\Skills\Events\SkillRead;
 use App\Skills\Events\SkillReadForgotten;
@@ -36,9 +34,8 @@ use Illuminate\Database\Eloquent\Collection;
  *
  * @mixin \Eloquent
  */
-final class SkillReadEntry extends JournalModel implements ReadableModel
+final class SkillReadEntry extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
     use OrdersById;
 

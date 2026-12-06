@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace App\Messages\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Events\MessageHandlingDelivered;
 use App\Messages\Events\MessageHandlingGranted;
 use App\Messages\Resources\MessageHandlingResource;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -31,9 +29,8 @@ use Illuminate\Database\Eloquent\Builder;
  * @mixin \Eloquent
  */
 #[Table('message_handlings')]
-final class MessageHandling extends JournalModel implements ReadableModel
+final class MessageHandling extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     public const string CREATED_AT = 'granted_at';
@@ -108,7 +105,7 @@ final class MessageHandling extends JournalModel implements ReadableModel
      */
     public static function findLockedOfReader(string $messageId, ActorReference $reader): self|null
     {
-        return self::query()->ofMessage($messageId)->ofReader($reader)->lockForUpdate()->first();
+        return self::locked()->ofMessage($messageId)->ofReader($reader)->first();
     }
 
     // ----------[ Scopes ]----------

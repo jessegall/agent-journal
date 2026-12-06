@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Modules\Notes\Links;
 use App\Records\Pages\Data\RecordCard;
 use App\Records\Concerns\ProvidesModelRecords;
 use App\Records\Contracts\RecordProvider;
-use App\Support\BoundedReadBuilder;
+use App\Support\Eloquent\JournalBuilder;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Model;
 use Tests\Fixtures\Modules\Notes\Models\NoteSnapshot;
@@ -33,7 +33,7 @@ final readonly class NoteSnapshotLinkRecords implements RecordProvider
         return NoteSnapshot::linkType();
     }
 
-    protected function readableRecords(): BoundedReadBuilder
+    protected function readableRecords(): JournalBuilder
     {
         return NoteSnapshot::query();
     }

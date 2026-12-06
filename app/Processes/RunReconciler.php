@@ -33,8 +33,8 @@ final readonly class RunReconciler
 
         foreach ($runs as $candidate) {
             // A heartbeat may land between the read and the loss: the run is locked and judged silent again first.
-            $run = ProcessRun::query()->acrossActors()->silentSince($moment)->whereKey($candidate->id)
-                ->lockForUpdate()->first();
+            $run = ProcessRun::locked()->acrossActors()->silentSince($moment)->whereKey($candidate->id)
+                ->first();
 
             if ($run === null) {
                 continue;

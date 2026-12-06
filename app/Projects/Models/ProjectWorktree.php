@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace App\Projects\Models;
 
 use App\Agents\Models\Agent;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Data\WorktreeReceiptData;
 use App\Projects\Enums\ProjectWorktreeStatus;
 use App\Projects\Events\ProjectWorktreeChanged;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Resources\ProjectWorktreeResource;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Files\Dtos\RelativeWorkspacePath;
@@ -43,9 +41,8 @@ use Illuminate\Support\Str;
  *
  * @mixin \Eloquent
  */
-final class ProjectWorktree extends JournalModel implements ReadableModel
+final class ProjectWorktree extends JournalModel
 {
-    use BoundedReads;
     use InsertsAbsentRecords;
     use Linkable;
 
@@ -249,7 +246,7 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
      */
     public static function findLocked(string $id): self
     {
-        return self::query()->whereKey($id)->lockForUpdate()->sole();
+        return self::locked()->whereKey($id)->sole();
     }
 
     /**
@@ -286,7 +283,7 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
      */
     public static function findLockedOfAgentIn(string $projectId, string $agentId): self|null
     {
-        return self::query()->ofAgentIn($projectId, $agentId)->lockForUpdate()->first();
+        return self::locked()->ofAgentIn($projectId, $agentId)->first();
     }
 
     public static function findRemoval(string $treeId, string $operationId): self|null

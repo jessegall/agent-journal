@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Skills\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Skills\ConditionTree;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Data\Conditions\StoredConditionData;
@@ -43,9 +41,8 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class SkillRevision extends JournalModel implements ReadableModel
+final class SkillRevision extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
 
     public const null UPDATED_AT = null;

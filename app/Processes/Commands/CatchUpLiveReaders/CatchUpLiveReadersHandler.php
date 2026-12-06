@@ -29,10 +29,9 @@ final readonly class CatchUpLiveReadersHandler implements CommandHandler
      */
     public function handle(CatchUpLiveReadersCommand $command): int
     {
-        $segments = SegmentRun::query()
+        $segments = SegmentRun::locked()
             ->withOutputSince(CarbonImmutable::now()->subMinutes(self::LOOKBACK_MINUTES))
             ->limit(self::SEGMENT_LIMIT)
-            ->lockForUpdate()
             ->get();
 
         foreach ($segments as $segment) {

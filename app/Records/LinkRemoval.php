@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandFacts;
 use App\Bus\Results\ResultFrames;
 use App\Records\Events\LinksRemoved;
 use App\Records\Models\Link;
-use App\Support\BoundedReadBuilder;
+use App\Support\Eloquent\JournalBuilder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -44,10 +44,10 @@ final readonly class LinkRemoval
     }
 
     /**
-     * @param  BoundedReadBuilder<Link>  $query
+     * @param  JournalBuilder<Link>  $query
      * @return list<string>
      */
-    private function removeAll(BoundedReadBuilder $query): array
+    private function removeAll(JournalBuilder $query): array
     {
         $links = $query->get();
 

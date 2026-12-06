@@ -40,7 +40,7 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
     public function lockCurrent(RecordIdentity $record): Option
     {
         $this->assertInTransaction();
-        $assignment = AssignmentRecord::query()->forRecord($record)->lockForUpdate()->first();
+        $assignment = AssignmentRecord::locked()->forRecord($record)->first();
 
         if ($assignment === null) {
             return None::create();
@@ -75,7 +75,7 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
         $this->assertInTransaction();
         AssignmentRecord::createForFreeRecord($record, $holder);
 
-        return AssignmentRecord::query()->forRecord($record)->lockForUpdate()->firstOrFail()->toAssignment;
+        return AssignmentRecord::locked()->forRecord($record)->firstOrFail()->toAssignment;
     }
 
     /**
@@ -110,10 +110,9 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
     {
         $this->assertInTransaction();
 
-        $assignments = AssignmentRecord::query()
+        $assignments = AssignmentRecord::locked()
             ->heldForRetirement($holder)
             ->oldestFirst()
-            ->lockForUpdate()
             ->get();
 
         $held = $assignments->map(fn (AssignmentRecord $assignment) => $assignment->to_assignment)->all();

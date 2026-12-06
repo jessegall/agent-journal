@@ -19,7 +19,7 @@ final readonly class AgentLocks
      */
     public function lockShared(string $agentId): Agent
     {
-        $agent = Agent::query()->whereKey($agentId)->sharedLock()->firstOr(
+        $agent = Agent::locked()->whereKey($agentId)->firstOr(
             AgentNotAvailable::throwing()->forAgent($agentId),
         );
 
@@ -35,7 +35,7 @@ final readonly class AgentLocks
      */
     public function lockExclusive(string $agentId): Agent
     {
-        return Agent::query()->whereKey($agentId)->lockForUpdate()->firstOr(
+        return Agent::locked()->whereKey($agentId)->firstOr(
             AgentNotAvailable::throwing()->forAgent($agentId),
         );
     }

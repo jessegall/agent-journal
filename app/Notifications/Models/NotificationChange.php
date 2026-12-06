@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace App\Notifications\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Notifications\Enums\NotificationMutationType;
 use App\Notifications\Resources\NotificationChangeResource;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Concerns\OrdersByCreation;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -31,9 +29,8 @@ use PhpOption\Option;
  * @mixin \Eloquent
  */
 #[Table('notification_changes')]
-final class NotificationChange extends JournalModel implements ReadableModel
+final class NotificationChange extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
     use OrdersByCreation;
 

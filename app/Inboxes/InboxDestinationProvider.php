@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Inboxes;
 
-use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Inboxes\Models\Inbox;
 use App\Records\AssignmentDestination;
 use App\Records\Contracts\AssignmentDestination as AssignmentDestinationContract;
@@ -18,9 +17,7 @@ final readonly class InboxDestinationProvider implements DestinationProvider
 {
     public function destinationsFor(AssigneeIdentity $requested): AssignmentDestinationContract
     {
-        $inbox = Inbox::query()->named()->whereKey($requested->id)->sharedLock()->firstOr(
-            AssigneeUnavailable::throwing()->forActor($requested),
-        );
+        $inbox = Inbox::findLockedAssignee($requested);
 
         return AssignmentDestination::resolved($inbox, $inbox);
     }

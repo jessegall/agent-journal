@@ -4,21 +4,22 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Models;
 
-use App\Support\Eloquent\Contracts\Identifiable;
-use App\Assignments\Contracts\Assignable;
-use App\Mcp\Concerns\BoundedReads;
-use App\Support\Eloquent\Concerns\HasNumber;
-use App\Mcp\Concerns\Linkable;
+use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
-use App\Support\Eloquent\BelongsToOneActor;
+use App\Assignments\Contracts\Assignable;
+use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\Numbered;
-use App\Records\Contracts\ReadableModel;
-use App\Actors\ActorReference;
 use App\Support\Data\RecordIdentity;
+use App\Support\Eloquent\BelongsToOneActor;
+use App\Support\Eloquent\Concerns\BuildsJournalQueries;
+use App\Support\Eloquent\Concerns\HasNumber;
+use App\Support\Eloquent\Contracts\Identifiable;
+use App\Support\Eloquent\Contracts\LockingModel;
+use App\Support\Eloquent\HasUlidKey;
+use App\Support\Eloquent\JournalBuilder;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
-use App\Support\Eloquent\HasUlidKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
@@ -32,13 +33,15 @@ use Illuminate\Support\Carbon;
  * @property string $text
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ *
+ * @method static JournalBuilder<self> query()
  */
 #[Fillable(['text'])]
 #[Table('module_notes')]
-final class Note extends Model implements Assignable, Commentable, Numbered, ReadableModel, Identifiable
+final class Note extends Model implements Assignable, Commentable, Numbered, Identifiable, LockingModel
 {
+    use BuildsJournalQueries;
     use BelongsToOneActor;
-    use BoundedReads;
     use HasNumber;
     use HasUlidKey;
     use Linkable;

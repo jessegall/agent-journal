@@ -10,7 +10,7 @@ use App\States\StateCatalog\Registration\Contracts\StateRegistration;
 
 /**
  * Raised while collecting state declarations: a domain listener registers its own state types here, at
- * once, through the narrow registration it is handed.
+ * once, through the limited registration it is handed.
  */
 final readonly class StateTypesRequested implements HookEvent, RepliedAtOnce
 {

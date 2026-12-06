@@ -10,10 +10,8 @@ use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Events\InboxJoined;
 use App\Inboxes\Events\InboxLeft;
 use App\Inboxes\Resources\InboxMemberResource;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageParticipant;
-use App\Records\Contracts\ReadableModel;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -31,9 +29,8 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-final class InboxMember extends JournalModel implements ReadableModel
+final class InboxMember extends JournalModel
 {
-    use BoundedReads;
     use Linkable;
     use OrdersById;
 

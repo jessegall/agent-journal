@@ -36,7 +36,7 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
         $owner = $command->dispatchedBy();
         $this->policy->assertEditor($owner);
         ShareInstallation::create();
-        $configuration = ShareGatewayConfiguration::findLockedById($command->configurationId);
+        $configuration = ShareGatewayConfiguration::locked()->findOrFail($command->configurationId);
 
         $this->closeAffected($configuration, $owner);
 

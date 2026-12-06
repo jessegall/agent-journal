@@ -39,6 +39,6 @@ final class StopIdleScriptEditorTest extends TestCase
             new StopIdleScriptEditorCommand($id, 0),
         );
 
-        $this->assertNull(ScriptEditorBinding::findLockedById($id)->stopped_at);
+        $this->assertNull(ScriptEditorBinding::locked()->findOrFail($id)->stopped_at);
     }
 }

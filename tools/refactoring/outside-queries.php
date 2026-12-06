@@ -36,7 +36,7 @@ const ALLOWED_READS = [
     'first',
     'firstOr',
     'firstOrFail',
-    'firstOption',
+    'option',
     'sole',
     'find',
     'findOr',
@@ -67,8 +67,8 @@ const ALLOWED_READS = [
     'readExactlyOf',
     'readAll',
     'readInChunks',
-    'readRelationCompletely',
     'lockForUpdate',
+    'locked',
     'sharedLock',
     'getModels',
     'whereKey',
@@ -77,7 +77,6 @@ const ALLOWED_READS = [
     'lock',
     'when',
     'keys',
-    'excludingKeys',
 ];
 
 /**
@@ -88,7 +87,7 @@ const ENDING_READS = [
     'first',
     'firstOr',
     'firstOrFail',
-    'firstOption',
+    'option',
     'sole',
     'find',
     'findOr',

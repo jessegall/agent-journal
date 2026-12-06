@@ -13,8 +13,8 @@ use App\Search\Dtos\SearchQuery;
 use App\Search\Dtos\SearchResult;
 use App\Search\Dtos\SourcePosition;
 use App\Search\Enums\ScoreTier;
-use App\Support\BoundedReadBuilder;
 use App\Support\Data\RecordIdentity;
+use App\Support\Eloquent\JournalBuilder;
 use App\Support\TextSearch;
 use Domain\Tasks\Dtos\TaskLogLocation;
 use Domain\Tasks\Models\Task;
@@ -169,9 +169,9 @@ final readonly class TaskLogSearchProvider implements SearchProvider
     /**
      * The lines of the tasks the reader may search, limited to the admitted task ids.
      *
-     * @return BoundedReadBuilder<TaskLogEntry>
+     * @return JournalBuilder<TaskLogEntry>
      */
-    private function lines(AdmittedConstraints $constraints): BoundedReadBuilder
+    private function lines(AdmittedConstraints $constraints): JournalBuilder
     {
         $tasks = $constraints->applyTo(Task::query());
 

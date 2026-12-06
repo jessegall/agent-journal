@@ -9,7 +9,7 @@ use Domain\Chat\Contracts\Docking\DockElement;
 use Domain\Chat\Enums\ElementType;
 
 /**
- * Elements shown side by side, wrapping on a narrow card, placed by the alignment.
+ * Elements shown side by side, wrapping on a small card, placed by the alignment.
  */
 final readonly class Inline implements DockElement
 {

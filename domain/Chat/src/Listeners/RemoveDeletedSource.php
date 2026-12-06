@@ -20,7 +20,7 @@ final readonly class RemoveDeletedSource implements Listener
     {
         $source = new DockIdentity($fact->recordType(), $fact->recordId());
 
-        foreach (DockEntry::query()->ofSource($source)->lockForUpdate()->get() as $entry) {
+        foreach (DockEntry::locked()->ofSource($source)->get() as $entry) {
             $entry->remove();
         }
     }

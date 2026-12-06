@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Domain\Comments\Models;
 
 use App\Actors\ActorReference;
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\Commentable;
-use App\Records\Contracts\ReadableModel;
 use App\Records\Contracts\Shareable;
 use App\Records\Dtos\ShareRelationSet;
 use App\Support\Data\RecordIdentity;
@@ -42,9 +40,8 @@ use Override;
  *
  * @mixin \Eloquent
  */
-final class Comment extends JournalModel implements ReadableModel, Shareable
+final class Comment extends JournalModel implements Shareable
 {
-    use BoundedReads;
     use Linkable;
 
     public const null UPDATED_AT = null;

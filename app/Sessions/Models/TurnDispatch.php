@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Models;
 
-use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Records\Contracts\ReadableModel;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Events\TurnDispatchClaimed;
 use App\Sessions\Events\TurnDispatchFinished;
@@ -35,9 +33,8 @@ use Illuminate\Support\Str;
  * @mixin \Eloquent
  */
 #[Table('turn_dispatches')]
-final class TurnDispatch extends JournalModel implements ReadableModel
+final class TurnDispatch extends JournalModel
 {
-    use BoundedReads;
     use InsertsAbsentRecords;
     use Linkable;
 
@@ -133,7 +130,7 @@ final class TurnDispatch extends JournalModel implements ReadableModel
      */
     public static function findHeldLocked(string $id, string $claim): self|null
     {
-        return self::query()->whereKey($id)->heldBy($claim)->lockForUpdate()->first();
+        return self::locked()->whereKey($id)->heldBy($claim)->first();
     }
 
     /**
@@ -143,7 +140,7 @@ final class TurnDispatch extends JournalModel implements ReadableModel
      */
     public static function findClaimedLocked(int $limit): array
     {
-        return array_values(self::query()->claimed()->lockForUpdate()->limit($limit)->get()->all());
+        return array_values(self::locked()->claimed()->limit($limit)->get()->all());
     }
 
     // ----------[ Scopes ]----------
