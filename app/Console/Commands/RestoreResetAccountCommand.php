@@ -39,6 +39,7 @@ final class RestoreResetAccountCommand extends Command
     private function restoreOwner(FactoryResetAccount $account, JournalCommandDispatcher $commands): void
     {
         User::createForFactoryReset($account->userId, $account->name, $account->email, $account->passwordHash, $account->verifiedAt);
+
         $commands->runAsJournal(
             CommandEntry::HostControl,
             'restore reset account',

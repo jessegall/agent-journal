@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Text\ReadTextController::__invoke
-* @see app/Http/Controllers/Text/ReadTextController.php:17
+* @see Http/Controllers/Text/ReadTextController.php:17
 * @route '/text/read'
 */
 const ReadTextController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ ReadTextController.definition = {
 
 /**
 * @see \App\Http\Controllers\Text\ReadTextController::__invoke
-* @see app/Http/Controllers/Text/ReadTextController.php:17
+* @see Http/Controllers/Text/ReadTextController.php:17
 * @route '/text/read'
 */
 ReadTextController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ReadTextController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Text\ReadTextController::__invoke
-* @see app/Http/Controllers/Text/ReadTextController.php:17
+* @see Http/Controllers/Text/ReadTextController.php:17
 * @route '/text/read'
 */
 ReadTextController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ ReadTextController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> =
 
 /**
 * @see \App\Http\Controllers\Text\ReadTextController::__invoke
-* @see app/Http/Controllers/Text/ReadTextController.php:17
+* @see Http/Controllers/Text/ReadTextController.php:17
 * @route '/text/read'
 */
 ReadTextController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ ReadTextController.head = (options?: RouteQueryOptions): RouteDefinition<'head'>
 
 /**
 * @see \App\Http\Controllers\Text\ReadTextController::__invoke
-* @see app/Http/Controllers/Text/ReadTextController.php:17
+* @see Http/Controllers/Text/ReadTextController.php:17
 * @route '/text/read'
 */
 const ReadTextControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const ReadTextControllerForm = (options?: RouteQueryOptions): RouteFormDefinitio
 
 /**
 * @see \App\Http\Controllers\Text\ReadTextController::__invoke
-* @see app/Http/Controllers/Text/ReadTextController.php:17
+* @see Http/Controllers/Text/ReadTextController.php:17
 * @route '/text/read'
 */
 ReadTextControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ ReadTextControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<
 
 /**
 * @see \App\Http\Controllers\Text\ReadTextController::__invoke
-* @see app/Http/Controllers/Text/ReadTextController.php:17
+* @see Http/Controllers/Text/ReadTextController.php:17
 * @route '/text/read'
 */
 ReadTextControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Pages\ApplyProfileSettingsController::__invoke
-* @see app/Http/Controllers/Pages/ApplyProfileSettingsController.php:18
+* @see Http/Controllers/Pages/ApplyProfileSettingsController.php:18
 * @route '/accounts/profiles/{profile}/settings/apply'
 */
 const ApplyProfileSettingsController = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ApplyProfileSettingsController.definition = {
 
 /**
 * @see \App\Http\Controllers\Pages\ApplyProfileSettingsController::__invoke
-* @see app/Http/Controllers/Pages/ApplyProfileSettingsController.php:18
+* @see Http/Controllers/Pages/ApplyProfileSettingsController.php:18
 * @route '/accounts/profiles/{profile}/settings/apply'
 */
 ApplyProfileSettingsController.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ApplyProfileSettingsController.url = (args: { profile: string | number } | [prof
 
 /**
 * @see \App\Http\Controllers\Pages\ApplyProfileSettingsController::__invoke
-* @see app/Http/Controllers/Pages/ApplyProfileSettingsController.php:18
+* @see Http/Controllers/Pages/ApplyProfileSettingsController.php:18
 * @route '/accounts/profiles/{profile}/settings/apply'
 */
 ApplyProfileSettingsController.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ ApplyProfileSettingsController.post = (args: { profile: string | number } | [pro
 
 /**
 * @see \App\Http\Controllers\Pages\ApplyProfileSettingsController::__invoke
-* @see app/Http/Controllers/Pages/ApplyProfileSettingsController.php:18
+* @see Http/Controllers/Pages/ApplyProfileSettingsController.php:18
 * @route '/accounts/profiles/{profile}/settings/apply'
 */
 const ApplyProfileSettingsControllerForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const ApplyProfileSettingsControllerForm = (args: { profile: string | number } |
 
 /**
 * @see \App\Http\Controllers\Pages\ApplyProfileSettingsController::__invoke
-* @see app/Http/Controllers/Pages/ApplyProfileSettingsController.php:18
+* @see Http/Controllers/Pages/ApplyProfileSettingsController.php:18
 * @route '/accounts/profiles/{profile}/settings/apply'
 */
 ApplyProfileSettingsControllerForm.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

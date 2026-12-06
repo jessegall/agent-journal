@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Text\TextSectionsController::__invoke
-* @see app/Http/Controllers/Text/TextSectionsController.php:15
+* @see Http/Controllers/Text/TextSectionsController.php:15
 * @route '/text/sections'
 */
 const TextSectionsController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ TextSectionsController.definition = {
 
 /**
 * @see \App\Http\Controllers\Text\TextSectionsController::__invoke
-* @see app/Http/Controllers/Text/TextSectionsController.php:15
+* @see Http/Controllers/Text/TextSectionsController.php:15
 * @route '/text/sections'
 */
 TextSectionsController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ TextSectionsController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Text\TextSectionsController::__invoke
-* @see app/Http/Controllers/Text/TextSectionsController.php:15
+* @see Http/Controllers/Text/TextSectionsController.php:15
 * @route '/text/sections'
 */
 TextSectionsController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ TextSectionsController.get = (options?: RouteQueryOptions): RouteDefinition<'get
 
 /**
 * @see \App\Http\Controllers\Text\TextSectionsController::__invoke
-* @see app/Http/Controllers/Text/TextSectionsController.php:15
+* @see Http/Controllers/Text/TextSectionsController.php:15
 * @route '/text/sections'
 */
 TextSectionsController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ TextSectionsController.head = (options?: RouteQueryOptions): RouteDefinition<'he
 
 /**
 * @see \App\Http\Controllers\Text\TextSectionsController::__invoke
-* @see app/Http/Controllers/Text/TextSectionsController.php:15
+* @see Http/Controllers/Text/TextSectionsController.php:15
 * @route '/text/sections'
 */
 const TextSectionsControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const TextSectionsControllerForm = (options?: RouteQueryOptions): RouteFormDefin
 
 /**
 * @see \App\Http\Controllers\Text\TextSectionsController::__invoke
-* @see app/Http/Controllers/Text/TextSectionsController.php:15
+* @see Http/Controllers/Text/TextSectionsController.php:15
 * @route '/text/sections'
 */
 TextSectionsControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ TextSectionsControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinit
 
 /**
 * @see \App\Http\Controllers\Text\TextSectionsController::__invoke
-* @see app/Http/Controllers/Text/TextSectionsController.php:15
+* @see Http/Controllers/Text/TextSectionsController.php:15
 * @route '/text/sections'
 */
 TextSectionsControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

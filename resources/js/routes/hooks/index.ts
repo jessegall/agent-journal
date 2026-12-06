@@ -3,7 +3,7 @@ import journal from './journal'
 import stacks from './stacks'
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see app/Http/Controllers/Hooks/HookController.php:21
+* @see Http/Controllers/Hooks/HookController.php:21
 * @route '/hooks/{driver}'
 */
 export const reply = (args: { driver: string | number } | [driver: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -18,7 +18,7 @@ reply.definition = {
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see app/Http/Controllers/Hooks/HookController.php:21
+* @see Http/Controllers/Hooks/HookController.php:21
 * @route '/hooks/{driver}'
 */
 reply.url = (args: { driver: string | number } | [driver: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -45,7 +45,7 @@ reply.url = (args: { driver: string | number } | [driver: string | number ] | st
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see app/Http/Controllers/Hooks/HookController.php:21
+* @see Http/Controllers/Hooks/HookController.php:21
 * @route '/hooks/{driver}'
 */
 reply.post = (args: { driver: string | number } | [driver: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -55,7 +55,7 @@ reply.post = (args: { driver: string | number } | [driver: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see app/Http/Controllers/Hooks/HookController.php:21
+* @see Http/Controllers/Hooks/HookController.php:21
 * @route '/hooks/{driver}'
 */
 const replyForm = (args: { driver: string | number } | [driver: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -65,7 +65,7 @@ const replyForm = (args: { driver: string | number } | [driver: string | number 
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see app/Http/Controllers/Hooks/HookController.php:21
+* @see Http/Controllers/Hooks/HookController.php:21
 * @route '/hooks/{driver}'
 */
 replyForm.post = (args: { driver: string | number } | [driver: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

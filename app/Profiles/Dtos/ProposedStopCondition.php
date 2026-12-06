@@ -17,7 +17,10 @@ final class ProposedStopCondition extends Dto
     {
         $definition = $proposal + [
             'arguments' => [],
-            'access' => ['read', 'execute'],
+            'access' => [
+                'read',
+                'execute',
+            ],
             'folder' => 'workspace',
             'timeout_seconds' => StopCondition::DEFAULT_SECONDS,
             'output_bytes' => StopCondition::OUTPUT_BYTES,
@@ -27,6 +30,7 @@ final class ProposedStopCondition extends Dto
         if (isset($definition['key'])) {
             $definition['label'] ??= $definition['key'];
         }
+
         $definition['access_types'] = array_map(AccessType::from(...), $definition['access']);
 
         return new self(StopCondition::from($definition));

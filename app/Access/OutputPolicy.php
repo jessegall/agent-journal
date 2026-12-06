@@ -107,7 +107,10 @@ final readonly class OutputPolicy
     {
         $pipelineChildren = $tree->children($pipeline->id);
 
-        $children = collect($pipelineChildren)->reject(fn (ShellNode $child) => in_array($child->type, [NodeType::Comment, NodeType::Redirect], true))->all();
+        $children = collect($pipelineChildren)->reject(fn (ShellNode $child) => in_array($child->type, [
+            NodeType::Comment,
+            NodeType::Redirect,
+        ], true))->all();
 
         $commands = array_values($children);
 

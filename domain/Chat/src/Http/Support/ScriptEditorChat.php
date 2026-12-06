@@ -7,7 +7,6 @@ namespace Domain\Chat\Http\Support;
 use App\Actors\Contracts\CurrentActor;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
-use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\Resolver\Attributes\Resolver;
@@ -27,9 +26,6 @@ final readonly class ScriptEditorChat
 
         #[Resolver]
         private ScriptEditorBindingResolver $binding,
-
-        #[Resolver]
-        private InboxMemberResolver $member,
 
         #[Resolver]
         private InboxResolver $inbox,
@@ -54,7 +50,7 @@ final readonly class ScriptEditorChat
 
         $binding = $found->get();
 
-        if (! $this->member->isAttached($binding->inbox_id, $owner)->resolve()) {
+        if (! InboxResolver::one($binding->inbox_id)->resolve()->hasActiveMember($owner)) {
             return null;
         }
 

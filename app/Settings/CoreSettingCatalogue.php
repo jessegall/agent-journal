@@ -32,6 +32,7 @@ final class CoreSettingCatalogue implements SettingsDefinition
     public function __construct(private readonly array $domainSwitches = [], string $journalName = 'Journal')
     {
         $this->resources = new ResourceLimitCatalogue();
+
         $this->displayName = StringSetting::make(
             key: self::DISPLAY_NAME,
             label: 'Journal name',

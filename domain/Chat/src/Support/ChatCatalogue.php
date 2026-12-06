@@ -188,6 +188,6 @@ final readonly class ChatCatalogue
 
     private function isAttachedToCaller(Inbox $inbox): bool
     {
-        return InboxMemberResolver::isAttached($inbox->id, $this->actors->actor())->resolve();
+        return $inbox->hasActiveMember($this->actors->actor());
     }
 }

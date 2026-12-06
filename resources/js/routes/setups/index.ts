@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setups\ShowSetupController::__invoke
-* @see app/Http/Controllers/Setups/ShowSetupController.php:16
+* @see Http/Controllers/Setups/ShowSetupController.php:16
 * @route '/setups/{run}'
 */
 export const show = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Setups\ShowSetupController::__invoke
-* @see app/Http/Controllers/Setups/ShowSetupController.php:16
+* @see Http/Controllers/Setups/ShowSetupController.php:16
 * @route '/setups/{run}'
 */
 show.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ show.url = (args: { run: string | number } | [run: string | number ] | string | 
 
 /**
 * @see \App\Http\Controllers\Setups\ShowSetupController::__invoke
-* @see app/Http/Controllers/Setups/ShowSetupController.php:16
+* @see Http/Controllers/Setups/ShowSetupController.php:16
 * @route '/setups/{run}'
 */
 show.get = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ show.get = (args: { run: string | number } | [run: string | number ] | string | 
 
 /**
 * @see \App\Http\Controllers\Setups\ShowSetupController::__invoke
-* @see app/Http/Controllers/Setups/ShowSetupController.php:16
+* @see Http/Controllers/Setups/ShowSetupController.php:16
 * @route '/setups/{run}'
 */
 show.head = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ show.head = (args: { run: string | number } | [run: string | number ] | string |
 
 /**
 * @see \App\Http\Controllers\Setups\ShowSetupController::__invoke
-* @see app/Http/Controllers/Setups/ShowSetupController.php:16
+* @see Http/Controllers/Setups/ShowSetupController.php:16
 * @route '/setups/{run}'
 */
 const showForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const showForm = (args: { run: string | number } | [run: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\Setups\ShowSetupController::__invoke
-* @see app/Http/Controllers/Setups/ShowSetupController.php:16
+* @see Http/Controllers/Setups/ShowSetupController.php:16
 * @route '/setups/{run}'
 */
 showForm.get = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ showForm.get = (args: { run: string | number } | [run: string | number ] | strin
 
 /**
 * @see \App\Http\Controllers\Setups\ShowSetupController::__invoke
-* @see app/Http/Controllers/Setups/ShowSetupController.php:16
+* @see Http/Controllers/Setups/ShowSetupController.php:16
 * @route '/setups/{run}'
 */
 showForm.head = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -100,7 +100,7 @@ show.form = showForm
 
 /**
 * @see \App\Http\Controllers\Setups\ChooseSetupActionController::__invoke
-* @see app/Http/Controllers/Setups/ChooseSetupActionController.php:20
+* @see Http/Controllers/Setups/ChooseSetupActionController.php:20
 * @route '/setups/{run}/choices/{choice}'
 */
 export const choose = (args: { run: string | number, choice: string | number } | [run: string | number, choice: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -115,7 +115,7 @@ choose.definition = {
 
 /**
 * @see \App\Http\Controllers\Setups\ChooseSetupActionController::__invoke
-* @see app/Http/Controllers/Setups/ChooseSetupActionController.php:20
+* @see Http/Controllers/Setups/ChooseSetupActionController.php:20
 * @route '/setups/{run}/choices/{choice}'
 */
 choose.url = (args: { run: string | number, choice: string | number } | [run: string | number, choice: string | number ], options?: RouteQueryOptions) => {
@@ -141,7 +141,7 @@ choose.url = (args: { run: string | number, choice: string | number } | [run: st
 
 /**
 * @see \App\Http\Controllers\Setups\ChooseSetupActionController::__invoke
-* @see app/Http/Controllers/Setups/ChooseSetupActionController.php:20
+* @see Http/Controllers/Setups/ChooseSetupActionController.php:20
 * @route '/setups/{run}/choices/{choice}'
 */
 choose.post = (args: { run: string | number, choice: string | number } | [run: string | number, choice: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -151,7 +151,7 @@ choose.post = (args: { run: string | number, choice: string | number } | [run: s
 
 /**
 * @see \App\Http\Controllers\Setups\ChooseSetupActionController::__invoke
-* @see app/Http/Controllers/Setups/ChooseSetupActionController.php:20
+* @see Http/Controllers/Setups/ChooseSetupActionController.php:20
 * @route '/setups/{run}/choices/{choice}'
 */
 const chooseForm = (args: { run: string | number, choice: string | number } | [run: string | number, choice: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -161,7 +161,7 @@ const chooseForm = (args: { run: string | number, choice: string | number } | [r
 
 /**
 * @see \App\Http\Controllers\Setups\ChooseSetupActionController::__invoke
-* @see app/Http/Controllers/Setups/ChooseSetupActionController.php:20
+* @see Http/Controllers/Setups/ChooseSetupActionController.php:20
 * @route '/setups/{run}/choices/{choice}'
 */
 chooseForm.post = (args: { run: string | number, choice: string | number } | [run: string | number, choice: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -173,7 +173,7 @@ choose.form = chooseForm
 
 /**
 * @see \App\Http\Controllers\Setups\IssueSetupCommandLineController::__invoke
-* @see app/Http/Controllers/Setups/IssueSetupCommandLineController.php:22
+* @see Http/Controllers/Setups/IssueSetupCommandLineController.php:22
 * @route '/setups/{run}/command-line'
 */
 export const commandLine = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -188,7 +188,7 @@ commandLine.definition = {
 
 /**
 * @see \App\Http\Controllers\Setups\IssueSetupCommandLineController::__invoke
-* @see app/Http/Controllers/Setups/IssueSetupCommandLineController.php:22
+* @see Http/Controllers/Setups/IssueSetupCommandLineController.php:22
 * @route '/setups/{run}/command-line'
 */
 commandLine.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -215,7 +215,7 @@ commandLine.url = (args: { run: string | number } | [run: string | number ] | st
 
 /**
 * @see \App\Http\Controllers\Setups\IssueSetupCommandLineController::__invoke
-* @see app/Http/Controllers/Setups/IssueSetupCommandLineController.php:22
+* @see Http/Controllers/Setups/IssueSetupCommandLineController.php:22
 * @route '/setups/{run}/command-line'
 */
 commandLine.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -225,7 +225,7 @@ commandLine.post = (args: { run: string | number } | [run: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\Setups\IssueSetupCommandLineController::__invoke
-* @see app/Http/Controllers/Setups/IssueSetupCommandLineController.php:22
+* @see Http/Controllers/Setups/IssueSetupCommandLineController.php:22
 * @route '/setups/{run}/command-line'
 */
 const commandLineForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -235,7 +235,7 @@ const commandLineForm = (args: { run: string | number } | [run: string | number 
 
 /**
 * @see \App\Http\Controllers\Setups\IssueSetupCommandLineController::__invoke
-* @see app/Http/Controllers/Setups/IssueSetupCommandLineController.php:22
+* @see Http/Controllers/Setups/IssueSetupCommandLineController.php:22
 * @route '/setups/{run}/command-line'
 */
 commandLineForm.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -247,7 +247,7 @@ commandLine.form = commandLineForm
 
 /**
 * @see \App\Http\Controllers\Setups\ConfirmSetupFolderController::__invoke
-* @see app/Http/Controllers/Setups/ConfirmSetupFolderController.php:20
+* @see Http/Controllers/Setups/ConfirmSetupFolderController.php:20
 * @route '/setups/{run}/folder'
 */
 export const folder = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -262,7 +262,7 @@ folder.definition = {
 
 /**
 * @see \App\Http\Controllers\Setups\ConfirmSetupFolderController::__invoke
-* @see app/Http/Controllers/Setups/ConfirmSetupFolderController.php:20
+* @see Http/Controllers/Setups/ConfirmSetupFolderController.php:20
 * @route '/setups/{run}/folder'
 */
 folder.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -289,7 +289,7 @@ folder.url = (args: { run: string | number } | [run: string | number ] | string 
 
 /**
 * @see \App\Http\Controllers\Setups\ConfirmSetupFolderController::__invoke
-* @see app/Http/Controllers/Setups/ConfirmSetupFolderController.php:20
+* @see Http/Controllers/Setups/ConfirmSetupFolderController.php:20
 * @route '/setups/{run}/folder'
 */
 folder.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -299,7 +299,7 @@ folder.post = (args: { run: string | number } | [run: string | number ] | string
 
 /**
 * @see \App\Http\Controllers\Setups\ConfirmSetupFolderController::__invoke
-* @see app/Http/Controllers/Setups/ConfirmSetupFolderController.php:20
+* @see Http/Controllers/Setups/ConfirmSetupFolderController.php:20
 * @route '/setups/{run}/folder'
 */
 const folderForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -309,7 +309,7 @@ const folderForm = (args: { run: string | number } | [run: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\Setups\ConfirmSetupFolderController::__invoke
-* @see app/Http/Controllers/Setups/ConfirmSetupFolderController.php:20
+* @see Http/Controllers/Setups/ConfirmSetupFolderController.php:20
 * @route '/setups/{run}/folder'
 */
 folderForm.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -321,7 +321,7 @@ folder.form = folderForm
 
 /**
 * @see \App\Http\Controllers\Setups\ChooseSetupRepositoryController::__invoke
-* @see app/Http/Controllers/Setups/ChooseSetupRepositoryController.php:20
+* @see Http/Controllers/Setups/ChooseSetupRepositoryController.php:20
 * @route '/setups/{run}/repository'
 */
 export const repository = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -336,7 +336,7 @@ repository.definition = {
 
 /**
 * @see \App\Http\Controllers\Setups\ChooseSetupRepositoryController::__invoke
-* @see app/Http/Controllers/Setups/ChooseSetupRepositoryController.php:20
+* @see Http/Controllers/Setups/ChooseSetupRepositoryController.php:20
 * @route '/setups/{run}/repository'
 */
 repository.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -363,7 +363,7 @@ repository.url = (args: { run: string | number } | [run: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\Setups\ChooseSetupRepositoryController::__invoke
-* @see app/Http/Controllers/Setups/ChooseSetupRepositoryController.php:20
+* @see Http/Controllers/Setups/ChooseSetupRepositoryController.php:20
 * @route '/setups/{run}/repository'
 */
 repository.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -373,7 +373,7 @@ repository.post = (args: { run: string | number } | [run: string | number ] | st
 
 /**
 * @see \App\Http\Controllers\Setups\ChooseSetupRepositoryController::__invoke
-* @see app/Http/Controllers/Setups/ChooseSetupRepositoryController.php:20
+* @see Http/Controllers/Setups/ChooseSetupRepositoryController.php:20
 * @route '/setups/{run}/repository'
 */
 const repositoryForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -383,7 +383,7 @@ const repositoryForm = (args: { run: string | number } | [run: string | number ]
 
 /**
 * @see \App\Http\Controllers\Setups\ChooseSetupRepositoryController::__invoke
-* @see app/Http/Controllers/Setups/ChooseSetupRepositoryController.php:20
+* @see Http/Controllers/Setups/ChooseSetupRepositoryController.php:20
 * @route '/setups/{run}/repository'
 */
 repositoryForm.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -395,7 +395,7 @@ repository.form = repositoryForm
 
 /**
 * @see \App\Http\Controllers\Setups\OpenSetupController::__invoke
-* @see app/Http/Controllers/Setups/OpenSetupController.php:20
+* @see Http/Controllers/Setups/OpenSetupController.php:20
 * @route '/setups/{run}/open'
 */
 export const open = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -410,7 +410,7 @@ open.definition = {
 
 /**
 * @see \App\Http\Controllers\Setups\OpenSetupController::__invoke
-* @see app/Http/Controllers/Setups/OpenSetupController.php:20
+* @see Http/Controllers/Setups/OpenSetupController.php:20
 * @route '/setups/{run}/open'
 */
 open.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -437,7 +437,7 @@ open.url = (args: { run: string | number } | [run: string | number ] | string | 
 
 /**
 * @see \App\Http\Controllers\Setups\OpenSetupController::__invoke
-* @see app/Http/Controllers/Setups/OpenSetupController.php:20
+* @see Http/Controllers/Setups/OpenSetupController.php:20
 * @route '/setups/{run}/open'
 */
 open.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -447,7 +447,7 @@ open.post = (args: { run: string | number } | [run: string | number ] | string |
 
 /**
 * @see \App\Http\Controllers\Setups\OpenSetupController::__invoke
-* @see app/Http/Controllers/Setups/OpenSetupController.php:20
+* @see Http/Controllers/Setups/OpenSetupController.php:20
 * @route '/setups/{run}/open'
 */
 const openForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -457,7 +457,7 @@ const openForm = (args: { run: string | number } | [run: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\Setups\OpenSetupController::__invoke
-* @see app/Http/Controllers/Setups/OpenSetupController.php:20
+* @see Http/Controllers/Setups/OpenSetupController.php:20
 * @route '/setups/{run}/open'
 */
 openForm.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -469,7 +469,7 @@ open.form = openForm
 
 /**
 * @see \App\Http\Controllers\Setups\DismissSetupController::__invoke
-* @see app/Http/Controllers/Setups/DismissSetupController.php:20
+* @see Http/Controllers/Setups/DismissSetupController.php:20
 * @route '/setups/{run}/dismiss'
 */
 export const dismiss = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -484,7 +484,7 @@ dismiss.definition = {
 
 /**
 * @see \App\Http\Controllers\Setups\DismissSetupController::__invoke
-* @see app/Http/Controllers/Setups/DismissSetupController.php:20
+* @see Http/Controllers/Setups/DismissSetupController.php:20
 * @route '/setups/{run}/dismiss'
 */
 dismiss.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -511,7 +511,7 @@ dismiss.url = (args: { run: string | number } | [run: string | number ] | string
 
 /**
 * @see \App\Http\Controllers\Setups\DismissSetupController::__invoke
-* @see app/Http/Controllers/Setups/DismissSetupController.php:20
+* @see Http/Controllers/Setups/DismissSetupController.php:20
 * @route '/setups/{run}/dismiss'
 */
 dismiss.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -521,7 +521,7 @@ dismiss.post = (args: { run: string | number } | [run: string | number ] | strin
 
 /**
 * @see \App\Http\Controllers\Setups\DismissSetupController::__invoke
-* @see app/Http/Controllers/Setups/DismissSetupController.php:20
+* @see Http/Controllers/Setups/DismissSetupController.php:20
 * @route '/setups/{run}/dismiss'
 */
 const dismissForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -531,7 +531,7 @@ const dismissForm = (args: { run: string | number } | [run: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\Setups\DismissSetupController::__invoke
-* @see app/Http/Controllers/Setups/DismissSetupController.php:20
+* @see Http/Controllers/Setups/DismissSetupController.php:20
 * @route '/setups/{run}/dismiss'
 */
 dismissForm.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -543,7 +543,7 @@ dismiss.form = dismissForm
 
 /**
 * @see \App\Http\Controllers\Setups\RestartSetupController::__invoke
-* @see app/Http/Controllers/Setups/RestartSetupController.php:20
+* @see Http/Controllers/Setups/RestartSetupController.php:20
 * @route '/setups/{run}/restart'
 */
 export const restart = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -558,7 +558,7 @@ restart.definition = {
 
 /**
 * @see \App\Http\Controllers\Setups\RestartSetupController::__invoke
-* @see app/Http/Controllers/Setups/RestartSetupController.php:20
+* @see Http/Controllers/Setups/RestartSetupController.php:20
 * @route '/setups/{run}/restart'
 */
 restart.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -585,7 +585,7 @@ restart.url = (args: { run: string | number } | [run: string | number ] | string
 
 /**
 * @see \App\Http\Controllers\Setups\RestartSetupController::__invoke
-* @see app/Http/Controllers/Setups/RestartSetupController.php:20
+* @see Http/Controllers/Setups/RestartSetupController.php:20
 * @route '/setups/{run}/restart'
 */
 restart.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -595,7 +595,7 @@ restart.post = (args: { run: string | number } | [run: string | number ] | strin
 
 /**
 * @see \App\Http\Controllers\Setups\RestartSetupController::__invoke
-* @see app/Http/Controllers/Setups/RestartSetupController.php:20
+* @see Http/Controllers/Setups/RestartSetupController.php:20
 * @route '/setups/{run}/restart'
 */
 const restartForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -605,7 +605,7 @@ const restartForm = (args: { run: string | number } | [run: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\Setups\RestartSetupController::__invoke
-* @see app/Http/Controllers/Setups/RestartSetupController.php:20
+* @see Http/Controllers/Setups/RestartSetupController.php:20
 * @route '/setups/{run}/restart'
 */
 restartForm.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -617,7 +617,7 @@ restart.form = restartForm
 
 /**
 * @see \App\Http\Controllers\Setups\CompleteSetupController::__invoke
-* @see app/Http/Controllers/Setups/CompleteSetupController.php:20
+* @see Http/Controllers/Setups/CompleteSetupController.php:20
 * @route '/setups/{run}/finish'
 */
 export const finish = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -632,7 +632,7 @@ finish.definition = {
 
 /**
 * @see \App\Http\Controllers\Setups\CompleteSetupController::__invoke
-* @see app/Http/Controllers/Setups/CompleteSetupController.php:20
+* @see Http/Controllers/Setups/CompleteSetupController.php:20
 * @route '/setups/{run}/finish'
 */
 finish.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -659,7 +659,7 @@ finish.url = (args: { run: string | number } | [run: string | number ] | string 
 
 /**
 * @see \App\Http\Controllers\Setups\CompleteSetupController::__invoke
-* @see app/Http/Controllers/Setups/CompleteSetupController.php:20
+* @see Http/Controllers/Setups/CompleteSetupController.php:20
 * @route '/setups/{run}/finish'
 */
 finish.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -669,7 +669,7 @@ finish.post = (args: { run: string | number } | [run: string | number ] | string
 
 /**
 * @see \App\Http\Controllers\Setups\CompleteSetupController::__invoke
-* @see app/Http/Controllers/Setups/CompleteSetupController.php:20
+* @see Http/Controllers/Setups/CompleteSetupController.php:20
 * @route '/setups/{run}/finish'
 */
 const finishForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -679,7 +679,7 @@ const finishForm = (args: { run: string | number } | [run: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\Setups\CompleteSetupController::__invoke
-* @see app/Http/Controllers/Setups/CompleteSetupController.php:20
+* @see Http/Controllers/Setups/CompleteSetupController.php:20
 * @route '/setups/{run}/finish'
 */
 finishForm.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

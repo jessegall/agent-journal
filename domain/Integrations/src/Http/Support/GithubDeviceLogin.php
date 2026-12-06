@@ -64,9 +64,14 @@ final readonly class GithubDeviceLogin
         }
 
         $now = $this->clock->now()->getTimestamp();
+
         $attempt = GithubDeviceAttempt::from([
-            'deviceCode' => $code, 'expiresAt' => $now + $expires, 'checkAt' => $now + $seconds, 'waitSeconds' => $seconds,
+            'deviceCode' => $code,
+            'expiresAt' => $now + $expires,
+            'checkAt' => $now + $seconds,
+            'waitSeconds' => $seconds,
         ]);
+
         $this->save($attempt);
 
         return DeviceLoginCode::from([
@@ -132,6 +137,7 @@ final readonly class GithubDeviceLogin
             if ($error === 'slow_down') {
                 $wait = max($wait + 5, $report->integer('interval'));
             }
+
             $this->save($attempt->withCheckAt($now, $wait));
 
             return $this->waiting($wait);
@@ -159,7 +165,10 @@ final readonly class GithubDeviceLogin
     /** @return Fluent<string, mixed> */
     private function requestToken(GithubDeviceAttempt $attempt): Fluent
     {
-        $request = GithubDeviceTokenRequest::from(['clientId' => $this->clientId, 'deviceCode' => $attempt->deviceCode]);
+        $request = GithubDeviceTokenRequest::from([
+            'clientId' => $this->clientId,
+            'deviceCode' => $attempt->deviceCode,
+        ]);
 
         return $this->github()->post('oauth/access_token', $request)->throw()->fluent();
     }

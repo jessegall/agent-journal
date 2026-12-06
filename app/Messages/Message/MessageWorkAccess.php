@@ -8,7 +8,6 @@ use App\Actors\ActorReference;
 use App\Messages\Contracts\MessageReaderPolicy;
 use App\Messages\Enums\ReaderAction;
 use App\Messages\Models\Message;
-use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Messages\MessageReadEntryResolver;
 use App\Support\Resolver\Attributes\Resolver;
 
@@ -21,9 +20,6 @@ final readonly class MessageWorkAccess
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private InboxMemberResolver $member,
 
         #[Resolver]
         private MessageReadEntryResolver $entry,
@@ -40,7 +36,7 @@ final readonly class MessageWorkAccess
         $reader = $this->participants->reader($actor);
 
         return $message->expectsReply()
-            && $this->member->isAttached($message->inbox_id, $actor)->resolve()
+            && $message->inbox->hasActiveMember($actor)
             && $this->entry->forReader($message, $reader)->optional()->resolve()->isDefined()
             && $this->policy->actionFor($actor) === $action;
     }

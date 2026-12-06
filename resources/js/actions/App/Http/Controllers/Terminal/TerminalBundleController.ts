@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleController::__invoke
-* @see app/Http/Controllers/Terminal/TerminalBundleController.php:16
+* @see Http/Controllers/Terminal/TerminalBundleController.php:16
 * @route '/terminal/bundle/{digest}'
 */
 const TerminalBundleController = (args: { digest: string | number } | [digest: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ TerminalBundleController.definition = {
 
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleController::__invoke
-* @see app/Http/Controllers/Terminal/TerminalBundleController.php:16
+* @see Http/Controllers/Terminal/TerminalBundleController.php:16
 * @route '/terminal/bundle/{digest}'
 */
 TerminalBundleController.url = (args: { digest: string | number } | [digest: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ TerminalBundleController.url = (args: { digest: string | number } | [digest: str
 
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleController::__invoke
-* @see app/Http/Controllers/Terminal/TerminalBundleController.php:16
+* @see Http/Controllers/Terminal/TerminalBundleController.php:16
 * @route '/terminal/bundle/{digest}'
 */
 TerminalBundleController.get = (args: { digest: string | number } | [digest: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ TerminalBundleController.get = (args: { digest: string | number } | [digest: str
 
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleController::__invoke
-* @see app/Http/Controllers/Terminal/TerminalBundleController.php:16
+* @see Http/Controllers/Terminal/TerminalBundleController.php:16
 * @route '/terminal/bundle/{digest}'
 */
 TerminalBundleController.head = (args: { digest: string | number } | [digest: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ TerminalBundleController.head = (args: { digest: string | number } | [digest: st
 
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleController::__invoke
-* @see app/Http/Controllers/Terminal/TerminalBundleController.php:16
+* @see Http/Controllers/Terminal/TerminalBundleController.php:16
 * @route '/terminal/bundle/{digest}'
 */
 const TerminalBundleControllerForm = (args: { digest: string | number } | [digest: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const TerminalBundleControllerForm = (args: { digest: string | number } | [diges
 
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleController::__invoke
-* @see app/Http/Controllers/Terminal/TerminalBundleController.php:16
+* @see Http/Controllers/Terminal/TerminalBundleController.php:16
 * @route '/terminal/bundle/{digest}'
 */
 TerminalBundleControllerForm.get = (args: { digest: string | number } | [digest: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ TerminalBundleControllerForm.get = (args: { digest: string | number } | [digest:
 
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleController::__invoke
-* @see app/Http/Controllers/Terminal/TerminalBundleController.php:16
+* @see Http/Controllers/Terminal/TerminalBundleController.php:16
 * @route '/terminal/bundle/{digest}'
 */
 TerminalBundleControllerForm.head = (args: { digest: string | number } | [digest: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
