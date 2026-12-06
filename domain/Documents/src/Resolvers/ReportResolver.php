@@ -12,6 +12,7 @@ use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
+use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Exceptions\ReportMissing;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Resolvers\Generated\ReportResolverMakers;
@@ -40,6 +41,34 @@ class ReportResolver extends ModelResolver implements ResolvesRecordsContract
      * @use ReportResolverMakers<T>
      */
     use ReportResolverMakers;
+
+    /**
+     * The published report with this number or id; refused when it is missing or hidden.
+     *
+     * @return ReportResolver<Report>
+     *
+     * @throws ReportMissing
+     */
+    public static function published(int|string $reference): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readPublished($query, $reference));
+    }
+
+    /**
+     * @param  JournalBuilder<Report>  $query
+     *
+     * @throws ReportMissing
+     */
+    private static function readPublished(JournalBuilder $query, int|string $reference): Report
+    {
+        $reports = $query->sharedPublished();
+
+        if (is_int($reference)) {
+            return $reports->where('number', $reference)->firstOr(ReportMissing::throwing()->numbered($reference));
+        }
+
+        return $reports->whereKey($reference)->firstOr(ReportMissing::throwing()->identified($reference));
+    }
 
     /**
      * The report with this number or id, locked for closing.
@@ -161,5 +190,23 @@ class ReportResolver extends ModelResolver implements ResolvesRecordsContract
     private static function readBodyOf(JournalBuilder $query, string $id): string
     {
         return (string) $query->whereKey($id)->value('body');
+    }
+
+    /**
+     * How many published reports are open.
+     *
+     * @return ReportResolver<int>
+     */
+    public static function countOpen(): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readCountOpen($query));
+    }
+
+    /**
+     * @param  JournalBuilder<Report>  $query
+     */
+    private static function readCountOpen(JournalBuilder $query): int
+    {
+        return $query->sharedPublished()->inAttention(AttentionStatus::Active)->count();
     }
 }

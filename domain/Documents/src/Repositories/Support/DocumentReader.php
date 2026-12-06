@@ -13,12 +13,13 @@ use App\Mcp\Support\Text\TextPreview;
 use App\Mcp\Support\ToolArguments;
 use App\Support\Data\RecordIdentity;
 use App\Support\MarkdownText;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Contracts\Documents\DocumentReader as DocumentReaderContract;
 use Domain\Documents\Data\DocumentReadCard;
 use Domain\Documents\Enums\PublicationView;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentRevision;
-use Domain\Documents\Repositories\DocumentRepository;
+use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Support\Mcp\PublicationChunks;
 use Domain\Documents\Support\Mcp\PublicationPages;
 use Illuminate\Database\Eloquent\Collection;
@@ -35,11 +36,13 @@ final readonly class DocumentReader implements DocumentReaderContract
         private ContinuationCodecContract $continuations,
         private PublicationChunks $chunks,
         private PublicationPages $pages,
+        #[Resolver]
+        private DocumentResolver $documentResolver,
     ) {}
 
     public function document(int|string $id, ToolArguments $arguments): ToolResult
     {
-        $document = DocumentRepository::published($id);
+        $document = $this->documentResolver->published($id)->resolve();
         $current = $document->currentRevisionOrFail();
         $cursor = $arguments->continuation();
 

@@ -8,11 +8,13 @@ use App\Access\Contracts\CurrentAuthorizer;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
 use App\Sessions\Contracts\SessionProvenance;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Contracts\Drafts\DraftReader as DraftReaderContract;
 use Domain\Documents\Dtos\RetainedDraftView;
 use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\RetainedDraft;
+use Domain\Documents\Resolvers\RetainedDraftResolver;
 
 final readonly class DraftReader implements DraftReaderContract
 {
@@ -20,6 +22,8 @@ final readonly class DraftReader implements DraftReaderContract
         private CurrentActor $actors,
         private CurrentAuthorizer $authorizer,
         private SessionProvenance $provenance,
+        #[Resolver]
+        private RetainedDraftResolver $retainedDraftResolver,
     ) {}
 
     public function canAdminister(): bool
@@ -36,7 +40,8 @@ final readonly class DraftReader implements DraftReaderContract
     public function requireReadable(string $id): RetainedDraft
     {
         $this->actors->actor();
-        $draft = RetainedDraft::query()->forRecovery()->findOr($id, DraftMissing::throwing()->unavailable());
+        $unavailable = DraftMissing::unavailable();
+        $draft = $this->retainedDraftResolver->forRecovery($id)->refusing($unavailable)->one()->resolve();
 
         if (! $this->canAdminister() && ! $this->provenance->isFromCurrentSession($draft)) {
             throw DraftMissing::unavailable();

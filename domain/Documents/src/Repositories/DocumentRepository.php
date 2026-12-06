@@ -6,6 +6,7 @@ namespace Domain\Documents\Repositories;
 
 use App\Records\Contracts\RecordRepository;
 use App\Support\Data\TextSelection;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Contracts\Documents\DocumentRepository as DocumentResolverContract;
 use Domain\Documents\Contracts\Drafts\DraftRepository;
 use Domain\Documents\Data\DocumentFilters;
@@ -19,6 +20,7 @@ use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Exceptions\StaleRead;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentRevision;
+use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Support\Repositories\TextRepository;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
@@ -32,7 +34,12 @@ use Illuminate\Support\Collection;
 #[Scoped]
 final readonly class DocumentRepository implements DocumentResolverContract
 {
-    public function __construct(private DraftRepository $drafts, private RecordRepository $records) {}
+    public function __construct(
+        private DraftRepository $drafts,
+        private RecordRepository $records,
+        #[Resolver]
+        private DocumentResolver $documentResolver,
+    ) {}
 
     public function list(DocumentFilters $filters): PublicationList
     {
@@ -71,12 +78,12 @@ final readonly class DocumentRepository implements DocumentResolverContract
     public function cardsOf(array $ids, string $words): array
     {
         if ($words === '') {
-            $documents = Document::query()->whereKey($ids)->withCurrentRevisionCard()->get();
+            $documents = $this->documentResolver->cardsAmong($ids)->many()->resolve();
 
             return $documents->mapWithKeys(fn (Document $document) => [$document->id => $document->card])->all();
         }
 
-        $documents = Document::query()->whereKey($ids)->withCurrentRevision()->get();
+        $documents = $this->documentResolver->revisionsAmong($ids)->many()->resolve();
 
         return $documents->mapWithKeys(
             fn (Document $document) => [$document->id => $document->searchResult($words, 'currentRevision')],
@@ -103,7 +110,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
 
     public function revisions(int $number, int $page): array
     {
-        $document = self::published($number);
+        $document = $this->documentResolver->published($number)->resolve();
 
         $revisions = $document->revisions()->closed()->byNumber()->forPage($page, 50)->get();
 
@@ -112,7 +119,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
 
     public function revision(int $documentNumber, int $revisionNumber): RevisionView
     {
-        $document = self::published($documentNumber);
+        $document = $this->documentResolver->published($documentNumber)->resolve();
 
         $revision = $document->revisions()->closed()->numbered($revisionNumber)->firstOr(
             DocumentMissing::throwing()->numbered($documentNumber),
@@ -127,7 +134,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
         int|null $revision = null,
         int|null $expectedRevision = null,
     ): RecordText {
-        $document = self::published($number);
+        $document = $this->documentResolver->published($number)->resolve();
         $current = $document->currentRevisionOrFail()->number;
 
         if ($expectedRevision !== null && $expectedRevision !== $current) {
@@ -143,7 +150,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
 
     public function show(int $number): DocumentView
     {
-        return self::published($number)->view;
+        return $this->documentResolver->published($number)->resolve()->view;
     }
 
     /**
@@ -158,7 +165,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
 
     public function inspect(int $number): RecordInspection
     {
-        $document = self::published($number);
+        $document = $this->documentResolver->published($number)->resolve();
 
         return RecordInspection::from([
             'label' => "doc {$number}",
@@ -172,27 +179,9 @@ final readonly class DocumentRepository implements DocumentResolverContract
 
     public function links(int $number): array
     {
-        $document = self::published($number);
+        $document = $this->documentResolver->published($number)->resolve();
 
         return $this->records->linkedCards($document);
-    }
-
-    /**
-     * The published document with that number, with its current revision; refused when it is missing or hidden.
-     *
-     * @throws DocumentMissing
-     */
-    public static function published(int|string $reference): Document
-    {
-        $documents = Document::query()->sharedPublished()->withCurrentRevision();
-
-        if (is_int($reference)) {
-            return $documents->where('number', $reference)->firstOr(
-                DocumentMissing::throwing()->numbered($reference),
-            );
-        }
-
-        return $documents->whereKey($reference)->firstOr(DocumentMissing::throwing()->identified($reference));
     }
 
     /**

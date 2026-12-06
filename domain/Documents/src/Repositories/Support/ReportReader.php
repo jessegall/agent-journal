@@ -11,11 +11,12 @@ use App\Mcp\Support\McpReadContinuation;
 use App\Mcp\Support\ToolArguments;
 use App\Support\Data\RecordIdentity;
 use App\Support\MarkdownText;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Contracts\Reports\ReportReader as ReportReaderContract;
 use Domain\Documents\Data\ReportReadCard;
 use Domain\Documents\Enums\PublicationView;
 use Domain\Documents\Models\Report;
-use Domain\Documents\Repositories\ReportRepository;
+use Domain\Documents\Resolvers\ReportResolver;
 use Domain\Documents\Support\Mcp\PublicationChunks;
 use Domain\Documents\Support\Mcp\PublicationPages;
 
@@ -29,11 +30,13 @@ final readonly class ReportReader implements ReportReaderContract
         private ContinuationCodecContract $continuations,
         private PublicationChunks $chunks,
         private PublicationPages $pages,
+        #[Resolver]
+        private ReportResolver $reportResolver,
     ) {}
 
     public function report(int|string $id, ToolArguments $arguments): ToolResult
     {
-        $report = ReportRepository::published($id);
+        $report = $this->reportResolver->published($id)->resolve();
         $cursor = $arguments->continuation();
 
         $position = $this->position($cursor, $id, $arguments);

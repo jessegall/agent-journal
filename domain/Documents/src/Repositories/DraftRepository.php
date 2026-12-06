@@ -6,6 +6,7 @@ namespace Domain\Documents\Repositories;
 
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Contracts\Drafts\DraftRepository as DraftResolverContract;
 use Domain\Documents\Data\DraftState;
 use Domain\Documents\Data\DraftView;
@@ -13,19 +14,24 @@ use Domain\Documents\Enums\EditingStatus;
 use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
+use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Support\RequestEditor;
 use Illuminate\Container\Attributes\Scoped;
 
 #[Scoped]
 final readonly class DraftRepository implements DraftResolverContract
 {
-    public function __construct(private RequestEditor $editors, private CurrentAuthorizer $authorizer) {}
+    public function __construct(
+        private RequestEditor $editors,
+        private CurrentAuthorizer $authorizer,
+        #[Resolver]
+        private DocumentResolver $documentResolver,
+    ) {}
 
     public function current(int $documentNumber): DraftView
     {
-        $document = Document::query()->sharedPublished()->withDraft()->withNumber($documentNumber)->firstOr(
-            DraftMissing::throwing()->forDocument($documentNumber),
-        );
+        $missing = DraftMissing::forDocument($documentNumber);
+        $document = $this->documentResolver->publishedDraft($documentNumber)->refusing($missing)->one()->resolve();
 
         $draft = $document->draft ?? throw DraftMissing::forDocument($documentNumber);
 
@@ -38,9 +44,8 @@ final readonly class DraftRepository implements DraftResolverContract
 
     public function stateOf(int $documentNumber): DraftState
     {
-        $document = Document::query()->sharedPublished()->withDraft()->withNumber($documentNumber)->firstOr(
-            DraftMissing::throwing()->forDocument($documentNumber),
-        );
+        $missing = DraftMissing::forDocument($documentNumber);
+        $document = $this->documentResolver->publishedDraft($documentNumber)->refusing($missing)->one()->resolve();
 
         $draft = $document->draft;
 

@@ -6,6 +6,7 @@ namespace Domain\Documents\Repositories;
 
 use App\Records\Contracts\RecordRepository;
 use App\Support\Data\TextSelection;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Contracts\Reports\ReportRepository as ReportResolverContract;
 use Domain\Documents\Data\DocumentFilters;
 use Domain\Documents\Data\PublicationCard;
@@ -13,10 +14,9 @@ use Domain\Documents\Data\PublicationList;
 use Domain\Documents\Data\RecordInspection;
 use Domain\Documents\Data\RecordText;
 use Domain\Documents\Data\ReportView;
-use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Enums\EditingStatus;
-use Domain\Documents\Exceptions\ReportMissing;
 use Domain\Documents\Models\Report;
+use Domain\Documents\Resolvers\ReportResolver;
 use Domain\Documents\Support\Repositories\TextRepository;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
@@ -29,7 +29,11 @@ use Illuminate\Support\Collection;
 #[Scoped]
 final readonly class ReportRepository implements ReportResolverContract
 {
-    public function __construct(private RecordRepository $records) {}
+    public function __construct(
+        private RecordRepository $records,
+        #[Resolver]
+        private ReportResolver $reportResolver,
+    ) {}
 
     public function list(DocumentFilters $filters): PublicationList
     {
@@ -56,7 +60,7 @@ final readonly class ReportRepository implements ReportResolverContract
      */
     public function cardsOf(array $ids, string $words): array
     {
-        $reports = Report::query()->whereKey($ids)->get();
+        $reports = $this->reportResolver->manyById(...$ids)->resolve();
 
         if ($words === '') {
             return $reports->mapWithKeys(fn (Report $report) => [$report->id => $report->card])->all();
@@ -78,24 +82,24 @@ final readonly class ReportRepository implements ReportResolverContract
 
     public function read(int $number, TextSelection $selection): RecordText
     {
-        $report = self::published($number);
+        $report = $this->reportResolver->published($number)->resolve();
 
         return TextRepository::read("report {$number}", $report, $selection);
     }
 
     public function openCount(): int
     {
-        return Report::query()->sharedPublished()->inAttention(AttentionStatus::Active)->count();
+        return $this->reportResolver->countOpen()->resolve();
     }
 
     public function show(int $number): ReportView
     {
-        return self::published($number)->view;
+        return $this->reportResolver->published($number)->resolve()->view;
     }
 
     public function inspect(int $number): RecordInspection
     {
-        $report = self::published($number);
+        $report = $this->reportResolver->published($number)->resolve();
 
         return RecordInspection::from([
             'label' => "report {$number}",
@@ -109,25 +113,9 @@ final readonly class ReportRepository implements ReportResolverContract
 
     public function links(int $number): array
     {
-        $report = self::published($number);
+        $report = $this->reportResolver->published($number)->resolve();
 
         return $this->records->linkedCards($report);
-    }
-
-    /**
-     * The published report with that number; refused when it is missing or hidden.
-     *
-     * @throws ReportMissing
-     */
-    public static function published(int|string $reference): Report
-    {
-        $reports = Report::query()->sharedPublished();
-
-        if (is_int($reference)) {
-            return $reports->where('number', $reference)->firstOr(ReportMissing::throwing()->numbered($reference));
-        }
-
-        return $reports->whereKey($reference)->firstOr(ReportMissing::throwing()->identified($reference));
     }
 
     /**

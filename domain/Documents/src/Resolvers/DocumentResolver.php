@@ -31,6 +31,9 @@ use PhpOption\Option;
  *
  * @method static ScopedRecords<Document, DocumentResolver<Document> & RecordResolver<Document>, DocumentResolver<Option<Document>> & OptionResolver<Document>, DocumentResolver<Collection<int, Document>> & CollectionResolver<Document>, DocumentResolver<LengthAwarePaginator<int, Document>> & PaginatorResolver<Document>> sharedWithCurrentRevision(string $id)
  * @method static ScopedRecords<Document, DocumentResolver<Document> & RecordResolver<Document>, DocumentResolver<Option<Document>> & OptionResolver<Document>, DocumentResolver<Collection<int, Document>> & CollectionResolver<Document>, DocumentResolver<LengthAwarePaginator<int, Document>> & PaginatorResolver<Document>> sharedAmongWithCurrentRevision(list<string> $ids)
+ * @method static ScopedRecords<Document, DocumentResolver<Document> & RecordResolver<Document>, DocumentResolver<Option<Document>> & OptionResolver<Document>, DocumentResolver<Collection<int, Document>> & CollectionResolver<Document>, DocumentResolver<LengthAwarePaginator<int, Document>> & PaginatorResolver<Document>> cardsAmong(list<string> $ids)
+ * @method static ScopedRecords<Document, DocumentResolver<Document> & RecordResolver<Document>, DocumentResolver<Option<Document>> & OptionResolver<Document>, DocumentResolver<Collection<int, Document>> & CollectionResolver<Document>, DocumentResolver<LengthAwarePaginator<int, Document>> & PaginatorResolver<Document>> revisionsAmong(list<string> $ids)
+ * @method static ScopedRecords<Document, DocumentResolver<Document> & RecordResolver<Document>, DocumentResolver<Option<Document>> & OptionResolver<Document>, DocumentResolver<Collection<int, Document>> & CollectionResolver<Document>, DocumentResolver<LengthAwarePaginator<int, Document>> & PaginatorResolver<Document>> publishedDraft(int $number)
  */
 class DocumentResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -38,6 +41,34 @@ class DocumentResolver extends ModelResolver implements ResolvesRecordsContract
      * @use DocumentResolverMakers<T>
      */
     use DocumentResolverMakers;
+
+    /**
+     * The published document with this number or id, with its current revision; refused when it is missing or hidden.
+     *
+     * @return DocumentResolver<Document>
+     *
+     * @throws DocumentMissing
+     */
+    public static function published(int|string $reference): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readPublished($query, $reference));
+    }
+
+    /**
+     * @param  JournalBuilder<Document>  $query
+     *
+     * @throws DocumentMissing
+     */
+    private static function readPublished(JournalBuilder $query, int|string $reference): Document
+    {
+        $documents = $query->sharedPublished()->withCurrentRevision();
+
+        if (is_int($reference)) {
+            return $documents->where('number', $reference)->firstOr(DocumentMissing::throwing()->numbered($reference));
+        }
+
+        return $documents->whereKey($reference)->firstOr(DocumentMissing::throwing()->identified($reference));
+    }
 
     /**
      * The number of the document with this id, such as a search hit or a chat card names it by.
@@ -126,5 +157,37 @@ class DocumentResolver extends ModelResolver implements ResolvesRecordsContract
     protected static function scopeSharedAmongWithCurrentRevision(array $ids): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->sharedPublished()->withCurrentRevision()->whereKey($ids));
+    }
+
+    /**
+     * These documents with their current revision's card.
+     *
+     * @param  list<string>  $ids
+     * @return ScopedRecords<Document, DocumentResolver<Document> & RecordResolver<Document>, DocumentResolver<Option<Document>> & OptionResolver<Document>, DocumentResolver<Collection<int, Document>> & CollectionResolver<Document>, DocumentResolver<LengthAwarePaginator<int, Document>> & PaginatorResolver<Document>>
+     */
+    protected static function scopeCardsAmong(array $ids): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->withCurrentRevisionCard());
+    }
+
+    /**
+     * These documents with their current revision.
+     *
+     * @param  list<string>  $ids
+     * @return ScopedRecords<Document, DocumentResolver<Document> & RecordResolver<Document>, DocumentResolver<Option<Document>> & OptionResolver<Document>, DocumentResolver<Collection<int, Document>> & CollectionResolver<Document>, DocumentResolver<LengthAwarePaginator<int, Document>> & PaginatorResolver<Document>>
+     */
+    protected static function scopeRevisionsAmong(array $ids): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->withCurrentRevision());
+    }
+
+    /**
+     * The published document with this number and its draft.
+     *
+     * @return ScopedRecords<Document, DocumentResolver<Document> & RecordResolver<Document>, DocumentResolver<Option<Document>> & OptionResolver<Document>, DocumentResolver<Collection<int, Document>> & CollectionResolver<Document>, DocumentResolver<LengthAwarePaginator<int, Document>> & PaginatorResolver<Document>>
+     */
+    protected static function scopePublishedDraft(int $number): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->sharedPublished()->withDraft()->withNumber($number));
     }
 }

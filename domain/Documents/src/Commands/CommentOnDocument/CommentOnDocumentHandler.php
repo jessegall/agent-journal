@@ -6,15 +6,20 @@ namespace Domain\Documents\Commands\CommentOnDocument;
 
 use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Models\Document;
-use Domain\Documents\Repositories\DocumentRepository;
+use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Support\RecordComments;
 use Generator;
 
 final readonly class CommentOnDocumentHandler extends DocumentCommandHandler
 {
-    public function __construct(private RecordComments $comments) {}
+    public function __construct(
+        private RecordComments $comments,
+        #[Resolver]
+        private readonly DocumentResolver $documentResolver,
+    ) {}
 
     public function handle(CommentOnDocumentCommand $command): Generator
     {
@@ -34,6 +39,6 @@ final readonly class CommentOnDocumentHandler extends DocumentCommandHandler
             return $reference;
         }
 
-        return DocumentRepository::published($reference)->id;
+        return $this->documentResolver->published($reference)->resolve()->id;
     }
 }
