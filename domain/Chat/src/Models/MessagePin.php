@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $id
  * @property string $actor_type
  * @property string $actor_id
- * @property string $inbox_id
+ * @property string $chat_id
  * @property string $message_id
  * @property CarbonImmutable $pinned_at
  * @property CarbonImmutable|null $created_at
@@ -59,6 +59,16 @@ final class MessagePin extends JournalModel
         return $pin;
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * The owner no longer pins the message.
+     */
+    public function remove(): void
+    {
+        $this->delete();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -73,7 +83,7 @@ final class MessagePin extends JournalModel
 
     private function setMessage(ActorReference $owner, string $inboxId, string $messageId): void
     {
-        $this->inbox_id = $inboxId;
+        $this->chat_id = $inboxId;
         $this->message_id = $messageId;
         $this->pinned_at = CarbonImmutable::now();
 
@@ -90,7 +100,7 @@ final class MessagePin extends JournalModel
     #[Scope]
     protected function ofMessage(Builder $query, string $inboxId, string $messageId): void
     {
-        $query->where('inbox_id', $inboxId)->where('message_id', $messageId);
+        $query->where('chat_id', $inboxId)->where('message_id', $messageId);
     }
 
     /**

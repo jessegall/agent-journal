@@ -4,29 +4,40 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\UnpinMessage;
 
+use App\Support\Resolver\Attributes\Load;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
-use Domain\Chat\Models\MessagePin;
-use Domain\Chat\Repositories\Support\MessagePinReader;
+use Domain\Chat\Models\Chat;
+use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Support\Exceptions\MessageMissing;
 
+/**
+ * Removes the caller's pin of a message of the chat, when there is one.
+ */
 final readonly class UnpinMessageHandler extends ChatCommandHandler
 {
+    /**
+     * @param  ChatResolver<Chat>  $chat
+     */
     public function __construct(
-        private MessagePinReader $pinnable,
+
+        // ----------[ Resolvers ]----------
+
+        #[Load('activeMembers')]
+        private ChatResolver $chat,
+
     ) {}
 
     /**
-     * Removes the caller's pin of the message in the conversation, when there is one.
-     *
      * @throws MessageMissing
      */
     public function handle(UnpinMessageCommand $command): void
     {
-        $this->pinnable->requireIn($command->inboxId, $command->messageId);
+        $chat = $this->chat->resolve();
+        $chat->assertShows($command->actor(), $command->messageId);
+        $pinned = $chat->pinOf($command->actor(), $command->messageId);
 
-        MessagePin::query()
-            ->ownedBy($command->actor())
-            ->ofMessage($command->inboxId, $command->messageId)
-            ->delete();
+        if ($pinned->isDefined()) {
+            $pinned->get()->remove();
+        }
     }
 }

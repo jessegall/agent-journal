@@ -6,12 +6,14 @@ namespace Domain\Chat\Models;
 
 use App\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
+use App\Messages\Models\Message;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Concerns\IsReadOnly;
 use App\Support\Eloquent\Contracts\RootModel;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Support\Cards\DockIdentity;
+use Domain\Chat\Support\Exceptions\MessageMissing;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -65,6 +67,16 @@ final class Chat extends Inbox implements RootModel
     }
 
     /**
+     * The owner's pin of the message in this chat, none when the owner has not pinned it.
+     *
+     * @return Option<MessagePin>
+     */
+    public function pinOf(ActorReference $owner, string $messageId): Option
+    {
+        return Option::fromValue($this->pins()->ownedBy($owner)->ofMessageId($messageId)->first());
+    }
+
+    /**
      * The mark that stands for the source in this chat, none when the source was never shown here.
      *
      * @return Option<ActivityMark>
@@ -75,6 +87,22 @@ final class Chat extends Inbox implements RootModel
     }
 
     // ----------[ Relations ]----------
+
+    /**
+     * @return HasMany<Message, $this>
+     */
+    public function messages(): HasMany
+    {
+        return $this->hasMany(Message::class, 'inbox_id');
+    }
+
+    /**
+     * @return HasMany<MessagePin, $this>
+     */
+    public function pins(): HasMany
+    {
+        return $this->hasMany(MessagePin::class, 'chat_id');
+    }
 
     /**
      * @return HasMany<DockEntry, $this>
@@ -103,6 +131,18 @@ final class Chat extends Inbox implements RootModel
     }
 
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a message that is not in this chat, and an actor who is no member of the chat and so cannot see it.
+     *
+     * @throws MessageMissing
+     */
+    public function assertShows(ActorReference $actor, string $messageId): void
+    {
+        if (! $this->hasActiveMember($actor) || $this->messages()->find($messageId) === null) {
+            throw MessageMissing::forId($messageId);
+        }
+    }
 
     /**
      * Refuses an actor who is no member of the chat, and a script editor's inbox, which is no chat to dock in.
