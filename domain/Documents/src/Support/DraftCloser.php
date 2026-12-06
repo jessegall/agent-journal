@@ -18,6 +18,7 @@ use Domain\Documents\Models\DocumentClose;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Models\RetainedDraft;
+use Domain\Documents\Resolvers\DocumentCloseResolver;
 use Domain\Documents\Resolvers\DocumentDraftResolver;
 use Domain\Documents\Resolvers\DocumentResolver;
 
@@ -95,10 +96,10 @@ final readonly class DraftCloser
         string|null $reason,
     ): CloseResult {
         $document = $this->documentResolver->lockedForEditing($target->documentKey())->resolve();
-        $closed = $document->closeOf($target->token);
+        $closed = DocumentCloseResolver::withToken($document->id, $target->token)->optional()->resolve();
 
-        if ($closed !== null) {
-            return $closed->result;
+        if ($closed->isDefined()) {
+            return $closed->get()->result;
         }
 
         $missing = DraftMissing::forDocument($document->number);

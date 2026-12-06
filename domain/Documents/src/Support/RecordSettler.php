@@ -8,6 +8,7 @@ use App\Actors\Contracts\Actor;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\RecordSettlement;
 use Domain\Documents\Models\Report;
+use Domain\Documents\Resolvers\RecordSettlementResolver;
 
 /**
  * Settles a document or a report for a reason and keeps the settlement in its history, once: the same reason again
@@ -19,7 +20,9 @@ final readonly class RecordSettler
     {
         $trimmed = trim($reason);
 
-        if (! $record->settle($trimmed)) {
+        $last = RecordSettlementResolver::onRecord($record::linkType(), $record->id)->optional()->resolve();
+
+        if (! $record->settle($trimmed, $last)) {
             return false;
         }
 

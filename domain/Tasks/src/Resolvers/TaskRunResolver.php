@@ -18,6 +18,7 @@ use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Resolvers\Generated\TaskRunResolverMakers;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -87,5 +88,37 @@ class TaskRunResolver extends ModelResolver implements ResolvesRecordsContract
             ->ofAnyPair($pairs)
             ->limit(count($pairs))
             ->get();
+    }
+
+    /**
+     * The task's latest run, when it was ever started.
+     *
+     * @return TaskRunResolver<Option<TaskRun>>
+     */
+    public static function currentOf(Task $task): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readCurrentOf($query, $task));
+    }
+
+    /**
+     * @param  JournalBuilder<TaskRun>  $query
+     * @return Option<TaskRun>
+     */
+    private static function readCurrentOf(JournalBuilder $query, Task $task): Option
+    {
+        return self::latestRunOf($query, $task);
+    }
+
+    /**
+     * @param  JournalBuilder<TaskRun>  $query
+     * @return Option<TaskRun>
+     */
+    private static function latestRunOf(JournalBuilder $query, Task $task): Option
+    {
+        if ($task->run_number === 0) {
+            return None::create();
+        }
+
+        return Option::fromValue($query->ofRun($task->id, $task->run_number)->first());
     }
 }

@@ -7,11 +7,13 @@ namespace Domain\Tasks\Listeners;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Contracts\TaskStateEvent;
 use Domain\Tasks\Events\TaskStarted;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskHistoryEntry;
 use Domain\Tasks\Resolvers\TaskResolver;
+use Domain\Tasks\Resolvers\TaskRunResolver;
 
 /**
  * Appends each committed task change to the task's history in the change's own transaction, under the id its fact
@@ -21,14 +23,20 @@ use Domain\Tasks\Resolvers\TaskResolver;
 #[InCommandTransaction]
 final readonly class RecordTaskHistory implements Listener
 {
-    public function __construct(private CurrentActor $actors) {}
+    public function __construct(
+        private CurrentActor $actors,
+        #[Resolver]
+        private TaskResolver $taskResolver,
+        #[Resolver]
+        private TaskRunResolver $taskRunResolver,
+    ) {}
 
     public function handle(TaskStateEvent $event): void
     {
-        $task = TaskResolver::oneById($event->taskId)->resolve();
+        $task = $this->taskResolver->oneById($event->taskId)->resolve();
         $actor = $event instanceof TaskStarted ? $event->actor : $this->actors->actor();
 
-        $currentRun = $task->currentRun();
+        $currentRun = $this->taskRunResolver->currentOf($task)->resolve()->getOrElse(null);
 
         TaskHistoryEntry::create(
             $event->historyEntryId,

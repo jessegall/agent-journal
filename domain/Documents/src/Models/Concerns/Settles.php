@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Documents\Models\Concerns;
 
 use App\Actors\Contracts\Actor;
-use Domain\Documents\Data\SettlementCard;
 use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Events\RecordSettled;
 use Domain\Documents\Exceptions\SettlementRefused;
 use Domain\Documents\Models\RecordSettlement;
+use PhpOption\Option;
 
 /**
  * Settling a document or a report: who may, what a repeated or different reason does, and the settlement history.
@@ -19,17 +19,19 @@ trait Settles
     /**
      * Settles the record for this reason and announces it; the same reason again changes nothing, another one is
      * refused. Who may is decided before, and the settlement row is written beside it, by the caller.
+     *
+     * @param  Option<RecordSettlement>  $last  the record's first settlement, the one a settled record keeps
      */
-    public function settle(string $reason): bool
+    public function settle(string $reason, Option $last): bool
     {
-        $last = RecordSettlement::query()->onRecord(static::linkType(), $this->id)->first();
+        $lastReason = $last->map(static fn (RecordSettlement $settlement) => $settlement->reason)->getOrElse('');
 
-        if ($this->attention === AttentionStatus::Settled && $last?->reason === $reason) {
+        if ($this->attention === AttentionStatus::Settled && $lastReason === $reason) {
             return false;
         }
 
         if ($this->attention === AttentionStatus::Settled) {
-            throw SettlementRefused::settledFor((string) $last?->reason);
+            throw SettlementRefused::settledFor($lastReason);
         }
 
         $this->attention = AttentionStatus::Settled;
@@ -45,15 +47,5 @@ trait Settles
     public function isCreatedBy(Actor $actor): bool
     {
         return $this->creator_type === $actor->actorType() && $this->creator_id === $actor->actorId();
-    }
-
-    /**
-     * @return list<SettlementCard>
-     */
-    public function settlements(): array
-    {
-        $settlements = RecordSettlement::query()->onRecord(static::linkType(), $this->id)->get();
-
-        return array_values($settlements->map(fn (RecordSettlement $settlement) => $settlement->card)->all());
     }
 }

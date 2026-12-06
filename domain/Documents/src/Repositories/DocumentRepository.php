@@ -9,6 +9,7 @@ use App\Support\Data\TextSelection;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Contracts\Documents\DocumentRepository as DocumentResolverContract;
 use Domain\Documents\Contracts\Drafts\DraftRepository;
+use Domain\Documents\Data\CloseCard;
 use Domain\Documents\Data\DocumentFilters;
 use Domain\Documents\Data\DocumentView;
 use Domain\Documents\Data\PublicationCard;
@@ -16,11 +17,16 @@ use Domain\Documents\Data\PublicationList;
 use Domain\Documents\Data\RecordInspection;
 use Domain\Documents\Data\RecordText;
 use Domain\Documents\Data\RevisionView;
+use Domain\Documents\Data\SettlementCard;
 use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Exceptions\StaleRead;
 use Domain\Documents\Models\Document;
+use Domain\Documents\Models\DocumentClose;
 use Domain\Documents\Models\DocumentRevision;
+use Domain\Documents\Models\RecordSettlement;
+use Domain\Documents\Resolvers\DocumentCloseResolver;
 use Domain\Documents\Resolvers\DocumentResolver;
+use Domain\Documents\Resolvers\RecordSettlementResolver;
 use Domain\Documents\Support\Repositories\TextRepository;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
@@ -171,8 +177,8 @@ final readonly class DocumentRepository implements DocumentResolverContract
             'label' => "doc {$number}",
             'attention' => $document->attention,
             'editing' => $this->drafts->stateOf($number),
-            'settlements' => $document->settlements(),
-            'closes' => $document->closes(),
+            'settlements' => self::settlementCardsOf($document::linkType(), $document->id),
+            'closes' => self::closeCardsOf($document->id),
             'links' => $this->records->linkedCards($document),
         ]);
     }
@@ -254,5 +260,29 @@ final readonly class DocumentRepository implements DocumentResolverContract
         $total = $matches->count();
 
         return PublicationList::ofPage($listed, $filters->page, $fetchedCount, $size, $lastId, $total);
+    }
+
+    /**
+     * How a document or report was settled, in order.
+     *
+     * @return list<SettlementCard>
+     */
+    public static function settlementCardsOf(string $type, string $id): array
+    {
+        $settlements = RecordSettlementResolver::onRecord($type, $id)->many()->resolve();
+
+        return array_values($settlements->map(static fn (RecordSettlement $settlement) => $settlement->card)->all());
+    }
+
+    /**
+     * How the document's drafts ended, newest first.
+     *
+     * @return list<CloseCard>
+     */
+    private static function closeCardsOf(string $documentId): array
+    {
+        $closes = DocumentCloseResolver::lastClosedFirstOf($documentId)->many()->resolve();
+
+        return array_values($closes->map(static fn (DocumentClose $close) => $close->card)->all());
     }
 }

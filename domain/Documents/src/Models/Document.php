@@ -24,7 +24,6 @@ use App\Support\Reads\Exceptions\TextVersionUnavailable;
 use App\Support\ShareRecordCard;
 use App\Support\Text\Dtos\TextVersion;
 use Carbon\CarbonImmutable;
-use Domain\Documents\Data\CloseCard;
 use Domain\Documents\Data\DockSuggestion;
 use Domain\Documents\Data\DocumentView;
 use Domain\Documents\Data\PublicationCard;
@@ -169,18 +168,6 @@ final class Document extends JournalModel implements
     }
 
     /**
-     * How the document's drafts ended, newest first.
-     *
-     * @return list<CloseCard>
-     */
-    public function closes(): array
-    {
-        $closes = DocumentClose::query()->ofDocument($this->id)->lastClosedFirst()->get();
-
-        return array_values($closes->map(fn (DocumentClose $close) => $close->card)->all());
-    }
-
-    /**
      * The document as a search found it: its card with an excerpt of the newest revision the search loaded into the
      * relation it searched.
      */
@@ -193,14 +180,6 @@ final class Document extends JournalModel implements
             'excerpt' => $matchingRevision->excerptFor($words),
             'foundIn' => "revision {$matchingRevision->number}",
         ]);
-    }
-
-    /**
-     * The close already recorded for a draft token of this document, which a repeated close answers with.
-     */
-    public function closeOf(string $token): DocumentClose|null
-    {
-        return DocumentClose::query()->ofDocument($this->id)->withToken($token)->first();
     }
 
     /**

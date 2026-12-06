@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\FinishTask;
 
 use App\Bus\Contracts\CommandFacts;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Exceptions\TaskChangedSinceRead;
 use Domain\Tasks\Exceptions\TaskRunFinished;
 use Domain\Tasks\Exceptions\TaskRunOfAnotherActor;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resolvers\TaskRunResolver;
 
 final readonly class FinishTaskHandler extends TaskCommandHandler
 {
-    public function __construct(
-        private CommandFacts $facts,
-    ) {}
+    public function __construct(private CommandFacts $facts, #[Resolver] private TaskRunResolver $taskRunResolver) {}
 
     /**
      * Finishes the task, then its run.
@@ -32,12 +32,13 @@ final readonly class FinishTaskHandler extends TaskCommandHandler
             throw TaskChangedSinceRead::now($task->number, $task->status, $task->run_number);
         }
 
-        $this->facts->holdUntilReturn(function () use ($command, $task): void {
-            $task->finish($command->note);
-            $run = $task->currentRun();
+        $run = $this->taskRunResolver->currentOf($task)->resolve();
 
-            if ($run !== null) {
-                $run->finish($command->note);
+        $this->facts->holdUntilReturn(function () use ($command, $task, $run): void {
+            $task->finish($command->note);
+
+            if ($run->isDefined()) {
+                $run->get()->finish($command->note);
             }
         });
     }

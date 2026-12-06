@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Documents\Resolvers\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Domain\Documents\Models\DocumentClose;
+use Domain\Documents\Resolvers\DocumentCloseResolver;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of DocumentCloseResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type DocumentCloseRecordResult DocumentCloseResolver<DocumentClose>&RecordResolver<DocumentClose>
+ * @phpstan-type DocumentCloseOptionResult DocumentCloseResolver<Option<DocumentClose>>&OptionResolver<DocumentClose>
+ * @phpstan-type DocumentCloseCollectionResult DocumentCloseResolver<Collection<int, DocumentClose>>&CollectionResolver<DocumentClose>
+ * @phpstan-type DocumentClosePaginatorResult DocumentCloseResolver<LengthAwarePaginator<int, DocumentClose>>&PaginatorResolver<DocumentClose>
+ */
+trait DocumentCloseResolverMakers
+{
+    /**
+     * @use ResolvesRecords<DocumentClose, DocumentCloseRecordResult, DocumentCloseOptionResult, DocumentCloseCollectionResult, DocumentClosePaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return DocumentCloseResolver<DocumentClose> & RecordResolver<DocumentClose>
+     */
+    public static function oneById(string $id): DocumentCloseResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return DocumentCloseResolver<Option<DocumentClose>> & OptionResolver<DocumentClose>
+     */
+    public static function optionalById(string $id): DocumentCloseResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return DocumentCloseResolver<Collection<int, DocumentClose>> & CollectionResolver<DocumentClose>
+     */
+    public static function manyById(string ...$ids): DocumentCloseResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return DocumentCloseResolver<LengthAwarePaginator<int, DocumentClose>> & PaginatorResolver<DocumentClose>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): DocumentCloseResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<DocumentClose>): mixed) | RecordScope<DocumentClose>  $scope
+     * @return DocumentCloseResolver<DocumentClose> & RecordResolver<DocumentClose>
+     */
+    public static function oneInScope(callable|RecordScope $scope): DocumentCloseResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<DocumentClose>): mixed) | RecordScope<DocumentClose>  $scope
+     * @return DocumentCloseResolver<Option<DocumentClose>> & OptionResolver<DocumentClose>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): DocumentCloseResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<DocumentClose>): mixed) | RecordScope<DocumentClose>  $scope
+     * @return DocumentCloseResolver<Collection<int, DocumentClose>> & CollectionResolver<DocumentClose>
+     */
+    public static function manyInScope(callable|RecordScope $scope): DocumentCloseResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<DocumentClose>): mixed) | RecordScope<DocumentClose>  $scope
+     * @return DocumentCloseResolver<LengthAwarePaginator<int, DocumentClose>> & PaginatorResolver<DocumentClose>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): DocumentCloseResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the DocumentClose records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<DocumentClose>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<DocumentClose>
+     */
+    public static function modelClass(): string
+    {
+        return DocumentClose::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(DocumentClose::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(DocumentClose::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<DocumentClose>): DocumentClose  $read
+     * @return DocumentCloseResolver<DocumentClose>&RecordResolver<DocumentClose>
+     */
+    protected static function makeRecord(Closure $read): DocumentCloseResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends DocumentCloseResolver<DocumentClose>
+             *
+             * @implements RecordResolver<DocumentClose>
+             */
+            class($read) extends DocumentCloseResolver implements RecordResolver
+            {
+                final public function resolve(): DocumentClose
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<DocumentClose>): Option<DocumentClose>  $read
+     * @return DocumentCloseResolver<Option<DocumentClose>>&OptionResolver<DocumentClose>
+     */
+    protected static function makeOption(Closure $read): DocumentCloseResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends DocumentCloseResolver<Option<DocumentClose>>
+             *
+             * @implements OptionResolver<DocumentClose>
+             */
+            class($read) extends DocumentCloseResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<DocumentClose>): Collection<int, DocumentClose>  $read
+     * @return DocumentCloseResolver<Collection<int, DocumentClose>>&CollectionResolver<DocumentClose>
+     */
+    protected static function makeCollection(Closure $read): DocumentCloseResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends DocumentCloseResolver<Collection<int, DocumentClose>>
+             *
+             * @implements CollectionResolver<DocumentClose>
+             */
+            class($read) extends DocumentCloseResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<DocumentClose>): LengthAwarePaginator<int, DocumentClose>  $read
+     * @return DocumentCloseResolver<LengthAwarePaginator<int, DocumentClose>>&PaginatorResolver<DocumentClose>
+     */
+    protected static function makePaginator(Closure $read): DocumentCloseResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends DocumentCloseResolver<LengthAwarePaginator<int, DocumentClose>>
+             *
+             * @implements PaginatorResolver<DocumentClose>
+             */
+            class($read) extends DocumentCloseResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(DocumentClose::query());
+    }
+}

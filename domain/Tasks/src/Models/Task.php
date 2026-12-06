@@ -324,18 +324,6 @@ final class Task extends JournalModel implements
         ]);
     }
 
-    /**
-     * The task's latest run, when it was ever started.
-     */
-    public function currentRun(): TaskRun|null
-    {
-        if ($this->run_number === 0) {
-            return null;
-        }
-
-        return TaskRun::query()->ofRun($this->id, $this->run_number)->first();
-    }
-
     // ----------[ Accessors ]----------
 
     /**

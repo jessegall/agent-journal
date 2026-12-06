@@ -179,7 +179,7 @@ final class SettleDocumentTest extends TestCase
         );
 
         $document = Document::query()->sole();
-        $this->assertCount(1, $document->settlements());
+        $this->assertCount(1, DocumentRepository::settlementCardsOf($document::linkType(), $document->id));
     }
 
     private function documents(): DocumentRepository

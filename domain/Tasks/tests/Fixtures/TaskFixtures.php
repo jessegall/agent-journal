@@ -145,7 +145,9 @@ final class TaskFixtures
 
     public function currentRunOf(string $task): TaskRun
     {
-        return $this->taskCalled($task)->currentRun() ?? Assert::fail("{$task} was never started.");
+        $run = TaskRunResolver::currentOf($this->taskCalled($task))->resolve();
+
+        return $run->getOrCall(static fn () => Assert::fail("{$task} was never started."));
     }
 
     /**
