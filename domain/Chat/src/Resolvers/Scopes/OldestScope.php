@@ -17,7 +17,7 @@ final readonly class OldestScope implements Scope
 
     public function predicate(): string
     {
-        return 'oldest';
+        return 'oldestUpTo';
     }
 
     public function restrict(JournalBuilder $query, ResolverContext $context): void

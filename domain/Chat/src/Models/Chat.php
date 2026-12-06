@@ -211,7 +211,7 @@ final class Chat extends Inbox implements RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function oldest(Builder $query, int $limit): void
+    protected function oldestUpTo(Builder $query, int $limit): void
     {
         $query->oldestFirst()->limit($limit);
     }
