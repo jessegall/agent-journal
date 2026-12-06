@@ -41,7 +41,7 @@ final readonly class AgentsHomeSource implements HomeSource
     public function needs(): array
     {
         $failed = $this->session->failedRecentFirst(self::FAILED_SHOWN_LIMIT)->many()->resolve();
-        $agentIds = $failed->map(static fn (AgentSession $session) => $session->agent_id)->values()->all();
+        $agentIds = [...$failed->map(static fn (AgentSession $session) => $session->agent_id)->values()];
         $names = $this->agent->namesById($agentIds)->resolve();
         $needs = [];
 

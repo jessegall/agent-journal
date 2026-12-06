@@ -36,7 +36,7 @@ final readonly class ReadMessageHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind(Bind::ONE), Locked]
+        #[Bind, Locked]
         private MessageResolver $message,
 
         #[Resolver]

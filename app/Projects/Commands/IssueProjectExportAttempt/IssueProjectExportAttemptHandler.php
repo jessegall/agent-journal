@@ -11,6 +11,9 @@ use App\Support\Resolver\Attributes\Locked;
 
 final readonly class IssueProjectExportAttemptHandler implements CommandHandler
 {
+    /**
+     * @param  ProjectExportAttemptResolver<ProjectExportAttempt>  $attempt
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

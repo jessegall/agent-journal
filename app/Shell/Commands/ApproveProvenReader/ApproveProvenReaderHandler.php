@@ -9,6 +9,7 @@ use App\Resolvers\Processes\ReaderProofResolver;
 use App\Resolvers\Processes\ReaderRevisionResolver;
 use App\Resolvers\Shell\RuleProposalResolver;
 use App\Shell\Data\ApprovalReceipt;
+use App\Shell\Models\RuleProposal;
 use App\Shell\RuleProposalApprover;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
@@ -18,6 +19,9 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class ApproveProvenReaderHandler implements CommandHandler
 {
+    /**
+     * @param  RuleProposalResolver<RuleProposal>  $proposal
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

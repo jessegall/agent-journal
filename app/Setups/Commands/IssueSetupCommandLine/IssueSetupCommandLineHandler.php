@@ -24,7 +24,7 @@ final readonly class IssueSetupCommandLineHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('runId'), Locked]
+        #[Bind, Locked]
         private SetupRunResolver $run,
 
     ) {}

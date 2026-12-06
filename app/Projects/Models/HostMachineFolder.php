@@ -13,6 +13,7 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * A folder on another machine that its owner linked to the journal by running the folder line there: the project it
@@ -132,9 +133,17 @@ final class HostMachineFolder extends JournalModel
     #[Scope]
     protected function linkedByKeyOfAttempt(Builder $query, string $attemptId): void
     {
-        $reported = ProjectExportAttempt::query()->whereKey($attemptId)->whereNotNull('folder_key_digest');
+        $query->acrossActors()->linked()->whereRelation('reportingAttempts', 'id', $attemptId);
+    }
 
-        $query->acrossActors()->linked()->whereIn('key_digest', $reported->select('folder_key_digest'));
+    /**
+     * The export attempts that reported this folder's key.
+     *
+     * @return HasMany<ProjectExportAttempt, $this>
+     */
+    public function reportingAttempts(): HasMany
+    {
+        return $this->hasMany(ProjectExportAttempt::class, 'folder_key_digest', 'key_digest');
     }
 
     /**

@@ -8,11 +8,15 @@ use App\Support\Resolver\Attributes\Locked;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
+use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Resolvers\DockEntryResolver;
 use Domain\Chat\Support\DockRequestCheck;
 
 final readonly class UndockSourceHandler extends ChatCommandHandler
 {
+    /**
+     * @param  DockEntryResolver<DockEntry>  $entry
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

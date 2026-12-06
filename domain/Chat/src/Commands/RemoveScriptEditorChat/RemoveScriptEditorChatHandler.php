@@ -9,6 +9,7 @@ use App\Agents\Commands\RetireAgent\RetireAgentCommand;
 use App\Bus\Attributes\AtomicChildren;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Profiles\Models\Profile;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
@@ -21,6 +22,10 @@ use Generator;
 #[AtomicChildren('The old editor stops and closes as one action.')]
 final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
 {
+    /**
+     * @param  ProfileResolver<Profile>  $profile
+     * @param  ScriptEditorBindingResolver<ScriptEditorBinding>  $binding
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

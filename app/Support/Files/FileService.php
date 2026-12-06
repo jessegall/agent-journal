@@ -426,18 +426,6 @@ final class FileService implements FilesContract
     }
 
     /**
-     * @return int<0, max>|null
-     */
-    private function length(int|null $limit): int|null
-    {
-        if ($limit === null) {
-            return null;
-        }
-
-        return max(0, $limit);
-    }
-
-    /**
      * @return array<mixed>
      */
     private function readJsonFresh(FilePath $file): array

@@ -19,6 +19,7 @@ use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnOriginReceipt;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
 
@@ -42,7 +43,7 @@ final readonly class StartTurnHandler implements CommandHandler
         #[Resolver]
         private ScriptEditorBindingResolver $binding,
 
-        #[Bind('request.id', Bind::OPTIONAL)]
+        #[Resolve(Resolve::OPTIONAL), Bind('request.id')]
         private SessionTurnResolver $turn,
 
         #[Resolver]

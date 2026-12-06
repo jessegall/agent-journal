@@ -9,8 +9,6 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Contracts\Scope;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use App\Support\Resolver\Scopes\ScopeTargetValidator;
 use Illuminate\Database\Eloquent\Model;
 
@@ -20,8 +18,6 @@ use Illuminate\Database\Eloquent\Model;
  */
 final readonly class ClassScopeDeclaration
 {
-    private const array SINGLE_RECORD_DELEGATES = [ModelResolver::ONE, ModelResolver::OPTION];
-
     /**
      * @param  list<Scoped>  $declarations  the class's own, each naming its model
      */
@@ -36,34 +32,31 @@ final readonly class ClassScopeDeclaration
     {
         $locked = $parameter->attributes(Locked::class)->first();
         $options = $locked->map(self::lockedAs(...))->getOrElse(ModelResolverConfiguration::unlocked());
-        $scopes = new ScopeTargetValidator($target)->validate($this->scopesFor($parameter, $target));
+        $declared = $this->scopesFor($parameter, $target, $context->subject());
+        $scopes = new ScopeTargetValidator($target)->validate($declared);
 
         return $options->withScopes($scopes, $context);
     }
 
     /**
      * The parameter's own scopes when it declares them, else every scope the class declares for the target's model,
-     * and with them the id the parameter is bound to. With none of these, a parameter that resolves as one record or
-     * an option reads the record whose id the command carries under the model's own name.
+     * and with them the id its #[Bind] names. A parameter without a bind is bound to no id.
      *
      * @param  class-string<ModelResolver<mixed, Model>>  $target
+     * @param  string  $subject  the name of the entry value handed to the method, such as command
      * @return list<Scope | class-string<Scope>>
      */
-    public function scopesFor(ReflectedParameter $parameter, string $target): array
+    public function scopesFor(ReflectedParameter $parameter, string $target, string $subject): array
     {
         $parameterScopes = $parameter->attributes(Scoped::class)->first();
         $bound = $parameter->attributes(Bind::class)->first();
         $scopes = $parameterScopes->isDefined() ? $parameterScopes->get()->scopes() : $this->classScopesFor($target);
 
-        $boundId = $bound->flatMap(static fn (Bind $bind) => $bind->scope());
-
-        if ($boundId->isDefined()) {
-            return [...$scopes, $boundId->get()];
+        if ($bound->isEmpty()) {
+            return $scopes;
         }
 
-        $isUnscoped = $scopes === [] && $parameterScopes->isEmpty();
-
-        return $isUnscoped && self::resolvesAsSingleRecord($parameter) ? [self::targetScopeOf($target)] : $scopes;
+        return [...$scopes, $bound->get()->scopeFor($parameter->name(), $subject)];
     }
 
     /**
@@ -83,32 +76,6 @@ final readonly class ClassScopeDeclaration
         }
 
         return $scopes;
-    }
-
-    /**
-     * Whether the parameter resolves as a single record, one or an option, which with no scope of its own reads the
-     * command's target.
-     */
-    private static function resolvesAsSingleRecord(ReflectedParameter $parameter): bool
-    {
-        if (ResolverFactory::isLockedForMakers($parameter)) {
-            return false;
-        }
-
-        return in_array(ResolverFactory::delegateNamedBy($parameter), self::SINGLE_RECORD_DELEGATES, true);
-    }
-
-    /**
-     * The scope of the record the command targets: the id the command carries for the target's model, such as taskId
-     * for a task.
-     *
-     * @param  class-string<ModelResolver<mixed, Model>>  $target
-     */
-    private static function targetScopeOf(string $target): IdScope
-    {
-        $property = lcfirst(class_basename($target::modelClass())).'Id';
-
-        return new IdScope(new EntryValue("command.{$property}"));
     }
 
     private static function lockedAs(Locked $locked): ModelResolverConfiguration

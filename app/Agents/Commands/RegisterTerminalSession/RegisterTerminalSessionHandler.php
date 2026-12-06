@@ -27,7 +27,6 @@ use App\Resolvers\Projects\ProjectResolver;
 use App\Sessions\AgentSessionService;
 use App\Sessions\SessionTokenService;
 use App\Skills\SessionSkillService;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
@@ -51,7 +50,6 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('hostMachineFolderId')]
         private HostMachineFolderResolver $folder,
 
         #[Resolver]

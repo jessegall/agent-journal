@@ -25,6 +25,9 @@ use Illuminate\Container\Container;
  */
 final readonly class DockRequestCheck
 {
+    /**
+     * @param  InboxResolver<Inbox>  $inbox
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

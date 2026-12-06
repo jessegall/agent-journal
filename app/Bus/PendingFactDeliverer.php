@@ -27,6 +27,9 @@ final readonly class PendingFactDeliverer
      */
     public const string TRUSTED_ENTRY = 'fact delivery';
 
+    /**
+     * @param  PendingFactDeliveryResolver<PendingFactDelivery>  $delivery
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

@@ -152,7 +152,10 @@ final readonly class DeadCodeFileScan implements FileScan
         $names = [];
         $prefixes = [];
         $groups = [];
-        $calls = $finder->find($statements, fn (Node $node) => $node instanceof MethodCall || $node instanceof StaticCall);
+        $calls = [
+            ...$finder->findInstanceOf($statements, MethodCall::class),
+            ...$finder->findInstanceOf($statements, StaticCall::class),
+        ];
 
         foreach ($calls as $call) {
             if (! self::calls($call, 'group')) {

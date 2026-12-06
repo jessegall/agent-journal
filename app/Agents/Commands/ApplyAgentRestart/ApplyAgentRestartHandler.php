@@ -16,35 +16,21 @@ use App\Bus\Contracts\CommandHandler;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Project\ProjectService;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Agents\AgentRestartResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\AgentScope;
-use App\Support\Resolver\Scopes\EntryValue;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(AgentRestart::class, [
-    new AgentScope(new EntryValue('command.agentId')),
-])]
 
 final readonly class ApplyAgentRestartHandler implements CommandHandler
 {
     /**
      * @param  AgentResolver<Agent>  $agent
-     * @param  AgentRestartResolver<AgentRestart>  $restart
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Bind(Bind::ONE), Locked]
+        #[Bind, Locked]
         private AgentResolver $agent,
-
-        #[Bind('restartId'), Locked]
-        private AgentRestartResolver $restart,
 
         // ----------[ Dependencies ]----------
 
@@ -61,8 +47,8 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
      */
     public function handle(ApplyAgentRestartCommand $command): void
     {
-        $this->agent->resolve();
-        $restart = $this->restart->resolve();
+        $agent = $this->agent->resolve();
+        $restart = $agent->restarts()->locked()->findOrFail($command->restartId);
 
         if (! $restart->stage->isOpen()) {
             return;

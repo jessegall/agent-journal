@@ -19,7 +19,7 @@ final readonly class DismissSetupHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('runId'), Locked]
+        #[Bind, Locked]
         private SetupRunResolver $run,
 
     ) {}

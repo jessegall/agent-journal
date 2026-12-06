@@ -17,6 +17,7 @@ use App\Sessions\SessionDriverLock;
 use App\Skills\SessionSkillService;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
 
@@ -30,10 +31,10 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('turnId', Bind::OPTIONAL)]
+        #[Resolve(Resolve::OPTIONAL), Bind('turnId')]
         private SessionTurnResolver $found,
 
-        #[Bind('turnId', Bind::OPTIONAL), Locked]
+        #[Resolve(Resolve::OPTIONAL), Bind, Locked]
         private SessionTurnResolver $turn,
 
         #[Resolver]

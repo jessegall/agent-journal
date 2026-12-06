@@ -6,7 +6,7 @@ namespace Domain\Sequences\Commands\DefineSequence;
 
 use App\Resolvers\Scripts\ScriptTemplateResolver;
 use App\Scripts\Models\ScriptTemplate;
-use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
@@ -29,7 +29,7 @@ final readonly class DefineSequenceHandler extends SequenceCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind(Bind::COLLECTION)]
+        #[Resolve(Resolve::COLLECTION)]
         private ScriptTemplateResolver $templates,
 
         // ----------[ Dependencies ]----------

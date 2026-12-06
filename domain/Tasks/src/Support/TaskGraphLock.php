@@ -16,6 +16,9 @@ use Domain\Tasks\Resolvers\TaskResolver;
  */
 final readonly class TaskGraphLock
 {
+    /**
+     * @param  TaskResolver<Task>  $task
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

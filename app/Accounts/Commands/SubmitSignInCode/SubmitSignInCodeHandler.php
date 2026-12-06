@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace App\Accounts\Commands\SubmitSignInCode;
 
 use App\Accounts\AccountSignInService;
+use App\Accounts\Models\SignInAttempt;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Support\Resolver\Attributes\Locked;
 
 final readonly class SubmitSignInCodeHandler implements CommandHandler
 {
+    /**
+     * @param  SignInAttemptResolver<SignInAttempt>  $attempt
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\AddPhaseTasks;
 
+use App\Support\Resolver\Attributes\Bind;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Resolvers\PhaseResolver;
@@ -23,6 +24,7 @@ final readonly class AddPhaseTasksHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
+        #[Bind]
         private PhaseResolver $phase,
 
         // ----------[ Dependencies ]----------

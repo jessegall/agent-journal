@@ -24,6 +24,9 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class ProposeReaderHandler implements CommandHandler
 {
+    /**
+     * @param  ShellRequestResolver<ShellRequest>  $request
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

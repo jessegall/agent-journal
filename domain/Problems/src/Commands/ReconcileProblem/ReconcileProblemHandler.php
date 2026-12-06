@@ -19,6 +19,9 @@ use Domain\Problems\Support\InstallationProblemScanner;
  */
 final readonly class ReconcileProblemHandler extends ProblemCommandHandler
 {
+    /**
+     * @param  ProblemResolver<Problem>  $problem
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

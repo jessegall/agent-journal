@@ -7,6 +7,7 @@ namespace Domain\Plans\Commands\RecordPhaseCheck;
 use App\Bus\Contracts\ResultReceiptGate;
 use App\Processes\Dtos\PublishedResult;
 use App\Processes\Enums\ResultOutcome;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PhaseCheckRefused;
@@ -31,6 +32,7 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
+        #[Bind]
         private PhaseResolver $phase,
 
         #[Resolver]

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks\Pipes\Answer;
 
+use App\Agents\Models\AgentStackRecord;
 use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\HookCallStage;
 use App\Drivers\Hooks\CallStages\LockedCall;
@@ -15,6 +16,9 @@ use App\Support\Resolver\Attributes\Locked;
  */
 final readonly class LockStack implements Pipe
 {
+    /**
+     * @param  AgentStackRecordResolver<AgentStackRecord>  $record
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

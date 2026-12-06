@@ -20,7 +20,7 @@ final readonly class ClearTaskFocusHandler extends TaskCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind(Bind::ONE), Locked]
+        #[Bind, Locked]
         private TaskResolver $task,
 
         // ----------[ Dependencies ]----------

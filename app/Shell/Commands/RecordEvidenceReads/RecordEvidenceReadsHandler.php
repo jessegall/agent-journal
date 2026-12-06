@@ -8,6 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\Models\EvidenceRead;
+use App\Support\Resolver\Attributes\Bind;
 
 final readonly class RecordEvidenceReadsHandler implements CommandHandler
 {
@@ -18,6 +19,7 @@ final readonly class RecordEvidenceReadsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
+        #[Bind('processRunId')]
         private ProcessRunResolver $run,
 
     ) {}

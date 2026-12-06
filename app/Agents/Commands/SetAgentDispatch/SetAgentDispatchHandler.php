@@ -23,7 +23,7 @@ final readonly class SetAgentDispatchHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind(Bind::ONE), Locked]
+        #[Bind, Locked]
         private AgentResolver $agent,
 
         // ----------[ Dependencies ]----------

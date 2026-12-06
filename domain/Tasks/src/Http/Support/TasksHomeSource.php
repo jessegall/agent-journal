@@ -31,7 +31,7 @@ final readonly class TasksHomeSource implements HomeSource
 
     public function needs(): array
     {
-        $blocked = $this->task->blockedLongestFirst(self::BLOCKED_SHOWN_LIMIT)->many()->resolve()->all();
+        $blocked = $this->task->blockedLongestFirst(self::BLOCKED_SHOWN_LIMIT)->many()->resolve();
 
         return [...$blocked->map($this->needOf(...))];
     }

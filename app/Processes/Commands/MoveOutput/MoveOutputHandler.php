@@ -23,6 +23,9 @@ use PhpOption\Some;
  */
 final readonly class MoveOutputHandler implements CommandHandler
 {
+    /**
+     * @param  ProcessRunResolver<ProcessRun>  $run
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

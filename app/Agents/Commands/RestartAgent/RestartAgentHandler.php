@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\RestartAgent;
 
 use App\Agents\Commands\ApplyAgentRestart\ApplyAgentRestartCommand;
+use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\AtomicChildren;
@@ -23,6 +24,10 @@ use PhpOption\Some;
 #[AtomicChildren('A restart of an idle session is applied with it.')]
 final readonly class RestartAgentHandler implements CommandHandler
 {
+    /**
+     * @param  AgentRestartResolver<AgentRestart>  $restart
+     * @param  AgentResolver<Agent>  $agent
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

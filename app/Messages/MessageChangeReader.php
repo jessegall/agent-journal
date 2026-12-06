@@ -39,7 +39,7 @@ final readonly class MessageChangeReader implements ChangeSource
     public function changesBetween(CarbonImmutable $from, CarbonImmutable $until): array
     {
         $messages = $this->message->sentBetween($from, $until, self::CHANGE_LIMIT)->many()->resolve();
-        $senders = $messages->map(self::senderOf(...))->values()->all();
+        $senders = [...$messages->map(self::senderOf(...))->values()];
         $names = $this->labels->labelsFor($senders);
         $changes = [];
 

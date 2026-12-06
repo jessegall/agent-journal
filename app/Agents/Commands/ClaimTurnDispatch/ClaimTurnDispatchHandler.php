@@ -14,6 +14,9 @@ use PhpOption\Option;
 
 final readonly class ClaimTurnDispatchHandler implements CommandHandler
 {
+    /**
+     * @param  TurnDispatchResolver<TurnDispatch>  $dispatch
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

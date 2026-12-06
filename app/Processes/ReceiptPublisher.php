@@ -17,6 +17,9 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class ReceiptPublisher
 {
+    /**
+     * @param  ResultReceiptResolver<ResultReceipt>  $receipt
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

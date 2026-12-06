@@ -25,6 +25,9 @@ use Closure;
  */
 final readonly class InboxMembershipService
 {
+    /**
+     * @param  InboxResolver<Inbox>  $inbox
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

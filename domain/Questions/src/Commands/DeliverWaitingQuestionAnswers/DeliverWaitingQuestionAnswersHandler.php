@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\DeliverWaitingQuestionAnswers;
 
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\EntryValue;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
@@ -30,7 +30,7 @@ final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionComman
 
         // ----------[ Resolvers ]----------
 
-        #[Bind(Bind::COLLECTION), Locked]
+        #[Resolve(Resolve::COLLECTION), Locked]
         private QuestionAnswerNoticeResolver $answers,
 
         // ----------[ Dependencies ]----------

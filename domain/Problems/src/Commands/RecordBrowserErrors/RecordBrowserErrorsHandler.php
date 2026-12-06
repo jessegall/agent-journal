@@ -16,6 +16,9 @@ use Domain\Problems\Resolvers\ProblemResolver;
  */
 final readonly class RecordBrowserErrorsHandler extends ProblemCommandHandler
 {
+    /**
+     * @param  ProblemResolver<Problem>  $problem
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

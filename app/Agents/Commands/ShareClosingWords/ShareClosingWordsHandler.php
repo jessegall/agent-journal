@@ -28,6 +28,7 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
 {
     /**
      * @param  AgentResolver<Agent>  $agent
+     * @param  ScriptEditorBindingResolver<ScriptEditorBinding>  $binding
      */
     public function __construct(
 

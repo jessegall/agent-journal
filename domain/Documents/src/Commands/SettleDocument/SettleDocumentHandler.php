@@ -8,6 +8,7 @@ use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Exceptions\SettlementRefused;
+use Domain\Documents\Models\Document;
 use Domain\Documents\Resolvers\DocumentDraftResolver;
 use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Support\RecordChangeGuard;
@@ -15,6 +16,9 @@ use Domain\Documents\Support\RecordSettler;
 
 final readonly class SettleDocumentHandler extends DocumentCommandHandler
 {
+    /**
+     * @param  DocumentResolver<Document>  $document
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

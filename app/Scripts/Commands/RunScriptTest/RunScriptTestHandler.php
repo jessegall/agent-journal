@@ -8,6 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Drivers\ScriptTest\ScriptRecordingStore;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\ProfileDraftService;
 use App\Resolvers\Profiles\ProfileResolver;
@@ -22,6 +23,9 @@ use App\Support\Resolver\Attributes\Locked;
 
 final readonly class RunScriptTestHandler implements CommandHandler
 {
+    /**
+     * @param  ProfileResolver<Profile>  $profile
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

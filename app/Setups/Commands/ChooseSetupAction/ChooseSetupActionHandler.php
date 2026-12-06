@@ -20,7 +20,7 @@ final readonly class ChooseSetupActionHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('runId'), Locked]
+        #[Bind, Locked]
         private SetupRunResolver $run,
 
         // ----------[ Dependencies ]----------

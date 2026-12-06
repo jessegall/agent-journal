@@ -14,6 +14,7 @@ use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\GatewayOutcome;
 use App\Sharing\Enums\ShareAuditType;
+use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareAudit;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayOperation;
@@ -33,12 +34,14 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
 {
     /**
      * @param  ShareGatewayConfigurationResolver<ShareGatewayConfiguration>  $configuration
+     * @param  ShareGatewayOperationResolver<ShareGatewayOperation>  $operation
+     * @param  ShareResolver<Share>  $share
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('configurationId'), Locked]
+        #[Bind, Locked]
         private ShareGatewayConfigurationResolver $configuration,
 
         #[Locked]

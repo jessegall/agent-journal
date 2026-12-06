@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace App\Projects\Commands\SettleProjectFolder;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Support\Resolver\Attributes\Locked;
 
 final readonly class SettleProjectFolderHandler implements CommandHandler
 {
+    /**
+     * @param  ProjectFolderResolver<ProjectFolder>  $folder
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

@@ -6,6 +6,7 @@ namespace Domain\Questions\Commands\RecordQuestionAnswerNotice;
 
 use App\Actors\Enums\ActorAbility;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\EntryValue;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
@@ -38,9 +39,10 @@ final readonly class RecordQuestionAnswerNoticeHandler extends QuestionCommandHa
 
         // ----------[ Resolvers ]----------
 
+        #[Bind]
         private QuestionResolver $question,
 
-        #[Bind(Bind::OPTIONAL)]
+        #[Resolve(Resolve::OPTIONAL)]
         private QuestionAnswerNoticeResolver $notice,
 
     ) {}

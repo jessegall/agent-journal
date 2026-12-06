@@ -13,6 +13,7 @@ use App\Agents\Models\AgentProject;
 use App\Agents\Models\AgentSession;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Agents\AgentProjectResolver;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
@@ -27,6 +28,10 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class AgentProjectAssignment
 {
+    /**
+     * @param  AgentResolver<Agent>  $agent
+     * @param  ProjectFolderResolver<ProjectFolder>  $folder
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

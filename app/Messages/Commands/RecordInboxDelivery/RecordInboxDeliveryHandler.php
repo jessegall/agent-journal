@@ -6,12 +6,16 @@ namespace App\Messages\Commands\RecordInboxDelivery;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Message\MessageParticipantSource;
+use App\Messages\Models\Message;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Time\Contracts\ServerClock;
 
 final readonly class RecordInboxDeliveryHandler implements CommandHandler
 {
+    /**
+     * @param  MessageResolver<Message>  $message
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

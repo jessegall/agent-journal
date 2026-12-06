@@ -22,6 +22,9 @@ use Domain\Tasks\Resolvers\TaskStartWaitResolver;
  */
 final readonly class TaskStartWaitService
 {
+    /**
+     * @param  TaskStartWaitResolver<TaskStartWait>  $wait
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

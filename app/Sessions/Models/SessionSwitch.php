@@ -13,6 +13,7 @@ use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\JournalModel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $session_id
@@ -91,6 +92,16 @@ final class SessionSwitch extends JournalModel
     #[Scope]
     protected function ofAgent(Builder $query, string $agentId): void
     {
-        $query->whereIn('session_id', AgentSession::query()->ofAgent($agentId)->select('id'));
+        $query->whereRelation('session', 'agent_id', $agentId);
+    }
+
+    /**
+     * The session the switch waits on.
+     *
+     * @return BelongsTo<AgentSession, $this>
+     */
+    public function session(): BelongsTo
+    {
+        return $this->belongsTo(AgentSession::class, 'session_id');
     }
 }

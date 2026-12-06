@@ -32,6 +32,9 @@ final readonly class DraftCloser
 {
     use RefusesOtherDrafts;
 
+    /**
+     * @param  DocumentResolver<Document>  $document
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

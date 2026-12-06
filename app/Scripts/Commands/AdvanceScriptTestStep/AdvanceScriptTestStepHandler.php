@@ -27,7 +27,7 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('runId'), Locked]
+        #[Bind, Locked]
         private ScriptTestRunResolver $run,
 
         #[Resolver]

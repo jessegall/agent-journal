@@ -27,7 +27,7 @@ final readonly class FormattedBareHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind(Bind::ONE), Locked]
+        #[Bind, Locked]
         private NoteRecordResolver $record,
 
         // ----------[ Dependencies ]----------

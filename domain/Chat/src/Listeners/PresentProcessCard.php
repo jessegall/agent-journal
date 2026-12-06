@@ -24,6 +24,9 @@ final readonly class PresentProcessCard implements Listener
 {
     public const int QUICK_RUN_SECONDS_LIMIT = 10;
 
+    /**
+     * @param  ProcessCardResolver<ProcessCard>  $card
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

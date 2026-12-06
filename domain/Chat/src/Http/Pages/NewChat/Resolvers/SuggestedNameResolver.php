@@ -12,16 +12,9 @@ use Domain\Chat\Resolvers\NumberGroupResolver;
 use Domain\Chat\Resolvers\Scopes\NameScope;
 use Illuminate\Container\Attributes\Scoped as RequestScope;
 
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(NumberGroup::class, [
-    new NameScope(NumberedName::Chat->value),
-])]
-
-// ----------[ Class ]----------
-
-/** @extends PageDataResolver<string> */
-
+/**
+ * @extends PageDataResolver<string>
+ */
 #[RequestScope]
 final class SuggestedNameResolver extends PageDataResolver
 {
@@ -32,6 +25,7 @@ final class SuggestedNameResolver extends PageDataResolver
 
         // ----------[ Resolvers ]----------
 
+        #[Scoped([new NameScope(NumberedName::Chat->value)])]
         private readonly NumberGroupResolver $group,
 
     ) {}

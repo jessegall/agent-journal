@@ -22,6 +22,9 @@ use Domain\Tasks\Contracts\TaskProgressCounter;
  */
 final readonly class PlanStructureEditor
 {
+    /**
+     * @param  PlanResolver<Plan>  $plan
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

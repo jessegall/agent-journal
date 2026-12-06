@@ -26,6 +26,9 @@ use Domain\Documents\Support\RequestEditor;
  */
 final readonly class OpenDocumentHandler extends DocumentCommandHandler
 {
+    /**
+     * @param  DocumentResolver<Document>  $document
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

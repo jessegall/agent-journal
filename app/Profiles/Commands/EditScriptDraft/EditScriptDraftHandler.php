@@ -7,6 +7,7 @@ namespace App\Profiles\Commands\EditScriptDraft;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Readers\ProfileDraftReader;
 use App\Profiles\Data\ProfileDraftData;
+use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileDraftEdit;
 use App\Profiles\ProfileDraftService;
 use App\Profiles\Support\DraftHistory;
@@ -15,6 +16,9 @@ use App\Support\Resolver\Attributes\Locked;
 
 final readonly class EditScriptDraftHandler implements CommandHandler
 {
+    /**
+     * @param  ProfileResolver<Profile>  $profile
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

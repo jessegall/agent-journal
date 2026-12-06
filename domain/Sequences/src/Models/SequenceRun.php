@@ -96,8 +96,6 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered
         $run = new self();
         $run->name = $name;
         $run->steps = $steps;
-        $run->step_scripts = $sequence->step_scripts;
-        $run->saveAndAssert();
         $run->save();
 
         return $run;
@@ -112,6 +110,8 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered
         $run->sequence_id = $sequence->id;
         $run->name = $sequence->name;
         $run->steps = $steps;
+        $run->step_scripts = $sequence->step_scripts;
+        $run->saveAndAssert();
 
         return $run;
     }

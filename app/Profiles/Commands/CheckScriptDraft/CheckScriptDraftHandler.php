@@ -7,6 +7,7 @@ namespace App\Profiles\Commands\CheckScriptDraft;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Readers\ProfileDraftReader;
 use App\Profiles\Data\ProfileDraftData;
+use App\Profiles\Models\Profile;
 use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Support\Resolver\Attributes\Locked;
@@ -14,6 +15,9 @@ use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class CheckScriptDraftHandler implements CommandHandler
 {
+    /**
+     * @param  ProfileResolver<Profile>  $profile
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

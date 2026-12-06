@@ -6,6 +6,7 @@ namespace App\Sharing\Commands\ExpireShares;
 
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
+use App\Sharing\Models\Share;
 use App\Sharing\Support\ShareEnding;
 use App\Sharing\Support\ShareExpiry;
 use App\Support\Resolver\Attributes\Locked;
@@ -14,6 +15,9 @@ final readonly class ExpireSharesHandler extends SharingCommandHandler
 {
     private const int MOST_PER_RUN = 100;
 
+    /**
+     * @param  ShareResolver<Share>  $share
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
@@ -29,8 +33,8 @@ final readonly class ExpireSharesHandler extends SharingCommandHandler
 
     public function handle(ExpireSharesCommand $command): ShareExpiry
     {
-        $due = $this->share->pastDeadline(self::MOST_PER_RUN + 1)->many()->resolve()->values()->all();
-        $batch = array_slice($due, 0, self::MOST_PER_RUN);
+        $due = $this->share->pastDeadline(self::MOST_PER_RUN + 1)->many()->resolve()->values();
+        $batch = $due->take(self::MOST_PER_RUN);
 
         foreach ($batch as $share) {
             $this->endings->expire($share);

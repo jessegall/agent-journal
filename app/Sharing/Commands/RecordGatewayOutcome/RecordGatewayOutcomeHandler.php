@@ -35,6 +35,10 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
 {
     use RefusesStaleGatewayRuns;
 
+    /**
+     * @param  ShareGatewayEndpointResolver<ShareGatewayEndpoint>  $endpoint
+     * @param  ShareResolver<Share>  $lockedShareResolver
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

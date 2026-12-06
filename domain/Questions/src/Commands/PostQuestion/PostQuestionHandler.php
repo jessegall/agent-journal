@@ -10,7 +10,7 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Resolvers\Inboxes\InboxMemberResolver;
-use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\ActorScope;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
@@ -49,10 +49,10 @@ final readonly class PostQuestionHandler extends QuestionCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind(Bind::OPTIONAL)]
+        #[Resolve(Resolve::OPTIONAL)]
         private InboxMemberResolver $senderMembership,
 
-        #[Bind(Bind::OPTIONAL)]
+        #[Resolve(Resolve::OPTIONAL)]
         #[Scoped([new ActorScope(new EntryValue('command.target')), new InboxScope(new EntryValue('command.inboxId'))])]
         private InboxMemberResolver $targetMembership,
 

@@ -29,7 +29,7 @@ final readonly class GiveProjectToAgentHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind(Bind::ONE), Locked]
+        #[Bind, Locked]
         private AgentResolver $agent,
 
         // ----------[ Dependencies ]----------

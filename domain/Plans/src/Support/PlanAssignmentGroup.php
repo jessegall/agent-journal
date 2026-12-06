@@ -26,6 +26,9 @@ use Illuminate\Support\Collection;
  */
 final readonly class PlanAssignmentGroup
 {
+    /**
+     * @param  PlanResolver<Plan>  $plan
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

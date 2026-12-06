@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ResolverShapes;
 
+use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Attributes\Bind;
@@ -25,10 +26,10 @@ final readonly class RightlyShapedNoteHandler
      */
     public function __construct(
         #[Locked]
-        #[Bind(Bind::COLLECTION)]
+        #[Resolve(Resolve::COLLECTION)]
         private NoteRecordResolver $notes,
         #[Scoped]
-        #[Bind(Bind::COLLECTION)]
+        #[Resolve(Resolve::COLLECTION)]
         private NoteRecordResolver $everyNote,
     ) {}
 

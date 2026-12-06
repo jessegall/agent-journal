@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Resolvers\Shell\ShellReceiptResolver;
+use App\Shell\Models\ShellReceipt;
 use App\Support\Resolver\Attributes\Locked;
 use Carbon\CarbonImmutable;
 
@@ -18,6 +19,9 @@ final readonly class ReceiptExpiry
      */
     private const int BATCH_LIMIT = 200;
 
+    /**
+     * @param  ShellReceiptResolver<ShellReceipt>  $receipt
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

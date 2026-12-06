@@ -17,6 +17,7 @@ use App\Settings\Exceptions\DecimalInvalid;
 use App\Settings\Exceptions\SettingStorageInvalid;
 use App\Settings\Exceptions\SettingValueInvalid;
 use App\Settings\Storage\EncodedValue;
+use BackedEnum;
 use PhpOption\Option;
 
 /**

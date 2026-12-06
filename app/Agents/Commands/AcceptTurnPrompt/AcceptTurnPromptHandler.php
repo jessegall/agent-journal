@@ -19,6 +19,7 @@ use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Resolvers\Sessions\TurnOriginReceiptResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 use PhpOption\Option;
@@ -35,7 +36,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('turnId', Bind::OPTIONAL)]
+        #[Resolve(Resolve::OPTIONAL), Bind]
         private SessionTurnResolver $turn,
 
         #[Resolver]
@@ -95,7 +96,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         $reader = $this->agent->one($actor->id)->resolve();
         $messages = $this->message->unreadIn($binding->inbox_id, $reader, self::EDITOR_MESSAGE_LIMIT)->many()->resolve();
         $origins = $messages->mapWithKeys(fn (Message $message) => [AttentionOrigin::message($message->id)->keyFor($actor) => $message->id]);
-        $accepted = $this->receipt->matchingKeys($turn, $origins->keys()->values()->all())->resolve();
+        $accepted = $this->receipt->matchingKeys($turn, [...$origins->keys()->values()])->resolve();
 
         foreach ($accepted as $key) {
             yield new ReadMessageCommand($origins[$key]);

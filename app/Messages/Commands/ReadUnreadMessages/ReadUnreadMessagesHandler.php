@@ -28,6 +28,9 @@ use Illuminate\Database\Eloquent\Collection;
 #[AtomicChildren('Reading work belongs to the read.')]
 final readonly class ReadUnreadMessagesHandler implements CommandHandler
 {
+    /**
+     * @param  MessageResolver<Message>  $lockedMessageResolver
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

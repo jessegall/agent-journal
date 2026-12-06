@@ -277,7 +277,7 @@ function frameworkCalls(string $owner, string $method, array $users): bool
     $class = $type->get();
 
     if ($class->isTrait()) {
-        return traitMethodCalledByFramework($owner, $method, $users);
+        return traitMethodCalledByFramework($class->name(), $method, $users);
     }
 
     $parents = [...$class->interfaces()];
@@ -297,7 +297,10 @@ function frameworkCalls(string $owner, string $method, array $users): bool
     });
 }
 
-/** @param list<string> $users */
+/**
+ * @param  class-string  $trait
+ * @param  list<string>  $users
+ */
 function traitMethodCalledByFramework(string $trait, string $method, array $users): bool
 {
     $traitName = class_basename($trait);

@@ -25,7 +25,7 @@ final readonly class TakeProjectFromAgentHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind(Bind::ONE), Locked]
+        #[Bind, Locked]
         private AgentResolver $agent,
 
         // ----------[ Dependencies ]----------

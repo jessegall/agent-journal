@@ -17,6 +17,7 @@ use App\Sharing\Exceptions\ShareQuotaReached;
 use App\Sharing\Exceptions\ShareRefreshRefused;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareAudit;
+use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Models\ShareInstallation;
 use App\Sharing\Models\ShareMember;
@@ -32,6 +33,9 @@ use Carbon\CarbonImmutable;
  */
 final readonly class ShareGrantWriter
 {
+    /**
+     * @param  ShareGatewayConfigurationResolver<ShareGatewayConfiguration>  $configuration
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

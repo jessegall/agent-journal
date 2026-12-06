@@ -19,7 +19,7 @@ final readonly class RecordSkillReadHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('sessionId')]
+        #[Bind]
         private AgentSessionResolver $session,
 
     ) {}

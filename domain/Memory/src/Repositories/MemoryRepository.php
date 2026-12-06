@@ -36,7 +36,7 @@ final readonly class MemoryRepository implements MemoryResolverContract
         $owner = $this->actors->actor();
         $total = $this->memory->countOwned($owner)->resolve();
         $memories = $this->memory->ownedPage($owner, $page, self::PER_PAGE)->many()->resolve();
-        $cards = $memories->map(self::cardOf(...))->all();
+        $cards = [...$memories->map(self::cardOf(...))->values()];
 
         return new MemoryPage($cards, $page, self::PER_PAGE, $total);
     }

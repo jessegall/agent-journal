@@ -27,6 +27,9 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
      */
     private const int SECONDS_BEHIND_LIVE_TURN = 1;
 
+    /**
+     * @param  TurnDispatchResolver<TurnDispatch>  $dispatch
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

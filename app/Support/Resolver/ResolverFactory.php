@@ -8,8 +8,7 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Contracts\Resolver;
@@ -55,7 +54,7 @@ final class ResolverFactory
     }
 
     /**
-     * The reader of each model resolver constructor parameter of the class with its #[Bind] or #[Locked], by
+     * The reader of each model resolver constructor parameter of the class with what it is marked, by
      * parameter name, for the container to build the class with; each reads inside its scopes in the running entry.
      *
      * @param  class-string  $class
@@ -102,7 +101,8 @@ final class ResolverFactory
             $target = self::readerTargetOf($parameter);
 
             if ($target->isDefined()) {
-                $declared = $scopes->scopesFor($parameter, $target->get());
+                $subject = ResolverContext::subjectAmong(array_keys($entries));
+                $declared = $scopes->scopesFor($parameter, $target->get(), $subject);
                 $fitting = new ScopeTargetValidator($target->get())->validate($declared);
                 new ScopeSourceValidator($entries)->validate($fitting);
             }
@@ -141,8 +141,8 @@ final class ResolverFactory
     }
 
     /**
-     * The parameter's reader inside its scopes: the target reading through the delegate its #[Bind] names, one
-     * record when it names none, or for a target marked only #[Locked] the target whose makers carry the lock.
+     * The parameter's reader inside its scopes: the target reading through the delegate its #[Resolve] names, one
+     * record when it names none.
      *
      * @return Option<Resolver<mixed>>
      */
@@ -159,35 +159,21 @@ final class ResolverFactory
 
         $options = $scopes->optionsFor($parameter, $target->get(), $context);
 
-        if (self::isLockedForMakers($parameter)) {
-            return Some::create($target->get()::injected($options));
-        }
-
         $delegate = self::delegateWithin(self::delegateNamedBy($parameter), $options);
 
         return Some::create($target->get()::delegateTo($delegate)->carrying($options));
     }
 
     /**
-     * The delegate the parameter reads through: what its #[Bind] names, else one record.
+     * The delegate the parameter reads through: what its #[Resolve] names, else one record.
      *
      * @return class-string<ModelResolverDelegate<mixed>>
      */
     public static function delegateNamedBy(ReflectedParameter $parameter): string
     {
-        $bound = $parameter->attributes(Bind::class)->first();
+        $named = $parameter->attributes(Resolve::class)->first();
 
-        return $bound->map(static fn (Bind $bind) => $bind->delegate)->getOrElse(ModelResolver::ONE);
-    }
-
-    /**
-     * Whether the parameter is marked only #[Locked], with no #[Bind]: a target whose makers read under the lock.
-     */
-    public static function isLockedForMakers(ReflectedParameter $parameter): bool
-    {
-        $isLocked = $parameter->attributes(Locked::class)->first()->isDefined();
-
-        return $isLocked && $parameter->attributes(Bind::class)->first()->isEmpty();
+        return $named->map(static fn (Resolve $resolve) => $resolve->delegate)->getOrElse(ModelResolver::ONE);
     }
 
     /**

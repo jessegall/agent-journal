@@ -24,7 +24,7 @@ final readonly class ConfirmSetupFolderHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('runId'), Locked]
+        #[Bind, Locked]
         private SetupRunResolver $run,
 
         // ----------[ Dependencies ]----------

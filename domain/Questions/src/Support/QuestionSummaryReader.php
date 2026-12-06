@@ -30,7 +30,7 @@ final readonly class QuestionSummaryReader implements QuestionSummaryReaderContr
 
     public function unanswered(int $limit): array
     {
-        $questions = $this->question->unansweredNewestFirst($limit)->many()->resolve()->all();
+        $questions = $this->question->unansweredNewestFirst($limit)->many()->resolve();
 
         return [...$questions->map(fn (Question $question) => $question->summary)];
     }
@@ -46,6 +46,6 @@ final readonly class QuestionSummaryReader implements QuestionSummaryReaderContr
      */
     private function questionsOf(array $ids): array
     {
-        return $this->question->collection(...$ids)->resolve()->values()->all();
+        return [...$this->question->collection(...$ids)->resolve()->values()];
     }
 }

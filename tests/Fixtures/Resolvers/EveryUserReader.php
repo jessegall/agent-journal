@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Resolvers;
 
+use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\ModelResolver;
 use Illuminate\Support\Collection;
 use App\Support\Resolver\Delegates\CollectionResolver;
@@ -19,7 +20,7 @@ final readonly class EveryUserReader
     /**
      * @param  UserResolver<Collection<int, User>>  $users
      */
-    public function __construct(#[Bind(Bind::COLLECTION)] private UserResolver $users) {}
+    public function __construct(#[Resolve(Resolve::COLLECTION)] private UserResolver $users) {}
 
     /**
      * @return list<string>

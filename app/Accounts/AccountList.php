@@ -106,7 +106,7 @@ final readonly class AccountList
      */
     public function forStarts(): array
     {
-        $accounts = $this->account->listed()->many()->resolve()->values()->all();
+        $accounts = [...$this->account->listed()->many()->resolve()->values()];
 
         $drivers = $this->drivers->containerDrivers();
 

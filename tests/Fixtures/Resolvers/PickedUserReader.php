@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Resolvers;
 
+use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\ModelResolver;
 use Illuminate\Support\Collection;
 use App\Support\Resolver\Delegates\CollectionResolver;
@@ -25,10 +26,10 @@ final readonly class PickedUserReader
      * @param  UserResolver<Collection<int, User>>  $everyUser
      */
     public function __construct(
-        #[Bind(Bind::COLLECTION)]
+        #[Resolve(Resolve::COLLECTION)]
         private UserResolver $users,
         #[Scoped]
-        #[Bind(Bind::COLLECTION)]
+        #[Resolve(Resolve::COLLECTION)]
         private UserResolver $everyUser,
     ) {}
 

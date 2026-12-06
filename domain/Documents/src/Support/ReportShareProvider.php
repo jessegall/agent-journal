@@ -40,10 +40,6 @@ final readonly class ReportShareProvider implements ShareRecordProvider
         #[Resolver]
         private ReportResolver $report,
 
-        // ----------[ Dependencies ]----------
-
-        private PublicCommentRepository $comments,
-
     ) {}
 
     public function canDisclose(RecordIdentity $record): bool

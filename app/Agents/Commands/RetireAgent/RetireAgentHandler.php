@@ -26,8 +26,8 @@ use App\Sessions\Models\SessionSwitch;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\Lifecycle\AgentLockService;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\AgentScope;
 use App\Support\Resolver\Scopes\EntryValue;
@@ -65,10 +65,10 @@ final readonly class RetireAgentHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind(Bind::COLLECTION), Locked]
+        #[Resolve(Resolve::COLLECTION), Locked]
         private AgentSessionResolver $agents,
 
-        #[Bind(Bind::COLLECTION), Locked]
+        #[Resolve(Resolve::COLLECTION), Locked]
         private SessionSwitchResolver $switches,
 
         // ----------[ Dependencies ]----------

@@ -21,6 +21,8 @@ use PhpOption\Option;
  */
 final readonly class ResolverContext
 {
+    private const array SUBJECTS = ['command', 'event', 'route', 'page'];
+
     /**
      * @param  array<string, object>  $entries  the entry's values by name
      */
@@ -48,6 +50,24 @@ final readonly class ResolverContext
         }
 
         return new self($entries);
+    }
+
+    /**
+     * The name of the value handed to the running method: the command of a handler, the event of a state's method.
+     */
+    public function subject(): string
+    {
+        return self::subjectAmong(array_keys($this->entries));
+    }
+
+    /**
+     * The first of the names that is a value handed to a method; the command when none is.
+     *
+     * @param  list<string>  $names
+     */
+    public static function subjectAmong(array $names): string
+    {
+        return array_values(array_intersect(self::SUBJECTS, $names))[0] ?? self::SUBJECTS[0];
     }
 
     /**

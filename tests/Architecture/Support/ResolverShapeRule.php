@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Attributes\Scoped;
@@ -25,7 +24,7 @@ use Illuminate\Support\Str;
 final class ResolverShapeRule
 {
     /**
-     * For each delegate a #[Bind] may name, the result a resolver's doc type gives, with %s for the model.
+     * For each delegate a #[Resolve] may name, the result a resolver's doc type gives, with %s for the model.
      */
     private const array RESULT_TYPES = [
         OneResolver::class => '%s',
@@ -149,8 +148,7 @@ final class ResolverShapeRule
         $short = class_basename($resolver);
         $faults = [];
 
-        $isUnmigrated = in_array(ResolverAttribute::class, $attributes, true)
-            || (in_array(Locked::class, $attributes, true) && ! in_array(Bind::class, $attributes, true));
+        $isUnmigrated = in_array(ResolverAttribute::class, $attributes, true);
         $implied = $isUnmigrated || $fact['place'] !== 'promoted' ? '' : ModelResolver::ONE;
         $delegate = $fact['resolvesAs'] === '' ? $implied : $fact['resolvesAs'];
         $expected = self::documentedTypeOf($resolver, $delegate);
@@ -187,7 +185,7 @@ final class ResolverShapeRule
 
     /**
      * The doc type a model resolver has when it resolves as the delegate, such as AgentResolver<Option<Agent>>; nothing
-     * for no delegate or one a #[Bind] may not name.
+     * for no delegate or one a #[Resolve] may not name.
      */
     public static function documentedTypeOf(string $resolver, string $delegate): string
     {

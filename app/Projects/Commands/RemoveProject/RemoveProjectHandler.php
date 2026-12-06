@@ -20,6 +20,10 @@ use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class RemoveProjectHandler implements CommandHandler
 {
+    /**
+     * @param  ProjectFolderResolver<ProjectFolder>  $folder
+     * @param  HostMachineFolderResolver<HostMachineFolder>  $machine
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

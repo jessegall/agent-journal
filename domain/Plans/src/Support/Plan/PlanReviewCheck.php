@@ -20,6 +20,9 @@ use Domain\Plans\Resolvers\PlanReviewEditionResolver;
  */
 final readonly class PlanReviewCheck
 {
+    /**
+     * @param  PlanResolver<Plan>  $plan
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

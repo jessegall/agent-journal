@@ -19,7 +19,7 @@ final readonly class OpenSetupHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('runId'), Locked]
+        #[Bind, Locked]
         private SetupRunResolver $run,
 
     ) {}

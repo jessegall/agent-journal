@@ -6,10 +6,14 @@ namespace Domain\Integrations\Commands\CancelGithubClone;
 
 use App\Support\Resolver\Attributes\Locked;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
+use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\GithubImportResolver;
 
 final readonly class CancelGithubCloneHandler extends IntegrationCommandHandler
 {
+    /**
+     * @param  GithubImportResolver<GithubImport>  $import
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

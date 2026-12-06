@@ -28,7 +28,7 @@ final readonly class DisableUserHandler extends AccessCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind(Bind::ONE), Locked]
+        #[Bind, Locked]
         private UserResolver $user,
 
     ) {}

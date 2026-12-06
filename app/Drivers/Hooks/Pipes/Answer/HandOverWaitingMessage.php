@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks\Pipes\Answer;
 
+use App\Agents\Models\PendingAgentMessage;
 use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\WalkedCall;
 use App\Resolvers\Agents\PendingAgentMessageResolver;
@@ -16,6 +17,9 @@ use App\Support\Resolver\Attributes\Locked;
  */
 final readonly class HandOverWaitingMessage implements Pipe
 {
+    /**
+     * @param  PendingAgentMessageResolver<PendingAgentMessage>  $message
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
