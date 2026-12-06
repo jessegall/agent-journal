@@ -50,4 +50,21 @@ describe("DockedCard", () => {
         expect(view.find('[aria-label="Open Ask for review"]').exists()).toBe(false);
         expect(view.find("[data-docked-card-fold]").exists()).toBe(false);
     });
+    it("pops out from the dock and docks back from a window, whose header is then its handle", async () => {
+        const docked = mount(DockedCard, { props: { title: "Build", icon: "term" } });
+
+        await docked.get('[aria-label="Pop out Build"]').trigger("click");
+
+        expect(docked.emitted("popOut")).toHaveLength(1);
+        expect(docked.find('[aria-label="Dock Build back"]').exists()).toBe(false);
+        expect(docked.get("[data-header-bar]").attributes("data-window-handle")).toBeUndefined();
+
+        const floating = mount(DockedCard, { props: { title: "Build", icon: "term", isFloating: true } });
+
+        await floating.get('[aria-label="Dock Build back"]').trigger("click");
+
+        expect(floating.emitted("dockBack")).toHaveLength(1);
+        expect(floating.find('[aria-label="Pop out Build"]').exists()).toBe(false);
+        expect(floating.get("[data-header-bar]").attributes("data-window-handle")).toBe("");
+    });
 });

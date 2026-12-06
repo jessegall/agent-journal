@@ -12,9 +12,9 @@ import RecordCard from "./RecordCard.vue";
  * One docked card on the library's DockedCard: its owner's header and parts, with Open when its owner gives a page to
  * open and Undock. Any card can be dragged onto an agent to hand it over.
  */
-const props = defineProps<{ card: DockCardEnvelope }>();
+const props = withDefaults(defineProps<{ card: DockCardEnvelope; isFloating?: boolean }>(), { isFloating: false });
 
-const emit = defineEmits<{ undock: [] }>();
+const emit = defineEmits<{ undock: []; popOut: []; dockBack: [] }>();
 
 function hand(event: DragEvent): void {
     const source = props.card.source;
@@ -35,10 +35,13 @@ function open(): void {
         :value="card.header.value"
         :icon="card.header.icon"
         :can-open="card.open !== null"
-        draggable="true"
+        :is-floating="isFloating"
+        :draggable="isFloating ? undefined : 'true'"
         @dragstart="hand"
         @open="open"
         @undock="emit('undock')"
+        @pop-out="emit('popOut')"
+        @dock-back="emit('dockBack')"
     >
         <template v-if="card.header.details.length > 0" #details>
             <HeaderDetails :header="card.header" :path="`${card.entryId}/header`" />

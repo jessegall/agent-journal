@@ -8,11 +8,16 @@ import HeaderBar from "@components/layout/HeaderBar.vue";
 
 /**
  * A card docked beside a chat, focusable and labelled with its title: the header bar every docked card shares above
- * its content, which sits flush and folds away. Enter opens it; it rises in, still under reduced motion.
+ * its content, which sits flush and folds away. Enter opens it; it rises in, still under reduced motion. It pops out into
+ * a floating window and docks back; while floating, its header is the window's handle.
  */
-withDefaults(defineProps<{ title: string; value?: string; icon: IconName; canOpen?: boolean }>(), { canOpen: true, value: "" });
+withDefaults(defineProps<{ title: string; value?: string; icon: IconName; canOpen?: boolean; isFloating?: boolean }>(), {
+    canOpen: true,
+    value: "",
+    isFloating: false,
+});
 
-defineEmits<{ open: []; undock: [] }>();
+defineEmits<{ open: []; undock: []; popOut: []; dockBack: [] }>();
 
 const isFolded = ref(false);
 </script>
@@ -26,7 +31,7 @@ const isFolded = ref(false);
         data-docked-card
         @keydown.enter.self="canOpen && $emit('open')"
     >
-        <HeaderBar :title="title" density="card">
+        <HeaderBar :title="title" density="card" :data-window-handle="isFloating ? '' : undefined">
             <template v-if="value" #title-end>
                 <TitleValue :value="value" />
             </template>
@@ -51,6 +56,12 @@ const isFolded = ref(false);
                 </template>
                 <template v-if="canOpen">
                     <IconButton icon="arrow" :label="`Open ${title}`" size="sm" @click="$emit('open')" />
+                </template>
+                <template v-if="isFloating">
+                    <IconButton icon="dock" :label="`Dock ${title} back`" size="sm" @click="$emit('dockBack')" />
+                </template>
+                <template v-else>
+                    <IconButton icon="pop-out" :label="`Pop out ${title}`" size="sm" @click="$emit('popOut')" />
                 </template>
                 <IconButton icon="close" :label="`Undock ${title}`" size="sm" @click="$emit('undock')" />
             </template>
