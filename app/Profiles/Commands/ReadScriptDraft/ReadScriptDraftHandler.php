@@ -7,15 +7,20 @@ namespace App\Profiles\Commands\ReadScriptDraft;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Readers\ProfileDraftReader;
 use App\Profiles\Data\ProfileDraftData;
-use App\Profiles\Models\ScriptEditorBinding;
+use App\Resolvers\Profiles\ProfileResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class ReadScriptDraftHandler implements CommandHandler
 {
-    public function __construct(private ProfileDraftReader $drafts) {}
+    public function __construct(
+        private ProfileDraftReader $drafts,
+        #[Resolver]
+        private ProfileResolver $profileResolver,
+    ) {}
 
     public function handle(ReadScriptDraftCommand $command): ProfileDraftData
     {
-        ScriptEditorBinding::assertAccessTo($command->profile, $command->dispatchedBy());
+        $this->profileResolver->lockedForScriptWork($command->profile, $command->dispatchedBy())->resolve();
 
         return $this->drafts->draft($command->profile);
     }

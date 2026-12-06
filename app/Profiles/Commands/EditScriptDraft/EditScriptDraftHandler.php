@@ -9,9 +9,9 @@ use App\Processes\Readers\ProfileDraftReader;
 use App\Profiles\Data\ProfileDraftData;
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\Models\ProfileDraftEdit;
-use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\Support\DraftHistory;
 use App\Resolvers\Profiles\ProfileDraftResolver;
+use App\Resolvers\Profiles\ProfileResolver;
 use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class EditScriptDraftHandler implements CommandHandler
@@ -21,11 +21,13 @@ final readonly class EditScriptDraftHandler implements CommandHandler
         private ProfileDraftReader $drafts,
         #[Resolver]
         private ProfileDraftResolver $profileDraftResolver,
+        #[Resolver]
+        private ProfileResolver $profileResolver,
     ) {}
 
     public function handle(EditScriptDraftCommand $command): ProfileDraftData
     {
-        ScriptEditorBinding::assertAccessTo($command->profile, $command->dispatchedBy());
+        $this->profileResolver->lockedForScriptWork($command->profile, $command->dispatchedBy())->resolve();
         ProfileDraft::createMissing([$command->profile->key]);
         $draft = $this->profileDraftResolver->lockedFor($command->profile)->resolve();
         $change = $this->history->translate($draft, $command->change);

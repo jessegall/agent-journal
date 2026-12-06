@@ -533,6 +533,14 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     // ----------[ Accessors ]----------
 
     /**
+     * The newest attempt of the run's segment at this node.
+     */
+    public function latestAttemptAt(int $node): SegmentRun
+    {
+        return $this->segments()->atNode($node)->newestAttemptFirst()->firstOrFail();
+    }
+
+    /**
      * The seconds the run's readers still have to give their results after it ended; none before its end or once the
      * deadline passed.
      *

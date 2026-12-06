@@ -48,7 +48,7 @@ final readonly class EngineStacks
     {
         $this->transaction->assertOpen($target);
         $this->access->assertTargetGranted($target);
-        $record = AgentStackRecord::findLockedKeptFor(AgentStackRecord::query()->authorizedFor($target), $target);
+        $record = AgentStackRecordResolver::lockedKeptAuthorizedFor($target)->resolve();
 
         if (! $record->isActive()) {
             return;

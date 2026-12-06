@@ -11,7 +11,6 @@ use App\Agents\Events\AgentStackFramesSaved;
 use App\Agents\Events\AgentStackHeldForInvestigation;
 use App\Agents\Events\AgentStackStarted;
 use App\Agents\Exceptions\StackAlreadyClosed;
-use App\Agents\Exceptions\StackMissing;
 use App\Agents\Resources\AgentStackRecordResource;
 use App\Agents\Storage\Data\StoredFrames;
 use App\Agents\Storage\FrameRecordsCast;
@@ -186,17 +185,6 @@ final class AgentStackRecord extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The target's stack as the given query finds it, open or closed, locked for this transaction: a closed stack is
-     * history, kept as it is, while a missing one is refused.
-     *
-     * @param  JournalBuilder<self>  $query
-     */
-    public static function findLockedKeptFor(JournalBuilder $query, StackTarget $target): self
-    {
-        return $query->locked()->firstOr(StackMissing::throwing()->forTarget($target->description()));
-    }
 
     // ----------[ Scopes ]----------
 

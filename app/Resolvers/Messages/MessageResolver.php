@@ -19,6 +19,7 @@ use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -231,7 +232,7 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
     /**
      * The messages waiting for the reader.
      *
-     * @return MessageResolver<\Illuminate\Database\Eloquent\Collection<int, Message>>
+     * @return MessageResolver<EloquentCollection<int, Message>>
      */
     public static function awaitingFor(MessageParticipant $reader, string $turnId, int $limit): self
     {
@@ -240,11 +241,22 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
 
     /**
      * @param  JournalBuilder<Message>  $query
-     * @return \Illuminate\Database\Eloquent\Collection<int, Message>
+     * @return EloquentCollection<int, Message>
      */
-    private static function readAwaitingFor(JournalBuilder $query, MessageParticipant $reader, string $turnId, int $limit): \Illuminate\Database\Eloquent\Collection
+    private static function readAwaitingFor(JournalBuilder $query, MessageParticipant $reader, string $turnId, int $limit): EloquentCollection
     {
         return $query->locked()->unreadBy($reader)->awaitingDelivery()
             ->ofTurnOrigins($reader, $turnId)->limit($limit)->get();
+    }
+
+    /**
+     * Locks the messages in id order, so two readers of the same messages never wait on each other.
+     *
+     * @param  EloquentCollection<int, Message>  $messages
+     * @return MessageResolver<EloquentCollection<int, Message>>
+     */
+    public static function lockedInIdOrder(EloquentCollection $messages): self
+    {
+        return new self(static fn (JournalBuilder $query) => $query->locked()->whereKey($messages->modelKeys())->inIdOrder()->get(['id']));
     }
 }

@@ -14,6 +14,7 @@ use App\Messages\Models\MessageReadEntry;
 use App\Messages\ShownMessage;
 use App\Messages\ShownMessages;
 use App\Resolvers\Inboxes\InboxMemberResolver;
+use App\Resolvers\Messages\MessageResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
@@ -31,6 +32,8 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
         private MessageParticipants $participants,
         #[Resolver]
         private InboxMemberResolver $inboxMemberResolver,
+        #[Resolver]
+        private MessageResolver $messageResolver,
     ) {}
 
     /**
@@ -40,7 +43,7 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
     {
         $reader = $this->participants->reader($command->dispatchedBy());
         $unread = Message::query()->unreadBy($reader)->limit(ReadUnreadMessagesCommand::LIMIT)->get();
-        Message::lockInIdOrder($unread);
+        $this->messageResolver->lockedInIdOrder($unread)->resolve();
 
         $actor = ActorReference::of($reader);
         $readable = $this->inAttachedInboxes($unread, $actor);

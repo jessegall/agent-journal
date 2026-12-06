@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Profiles;
 
+use App\Actors\ActorReference;
+use App\Actors\Enums\ActorAbility;
+use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\Models\Profile;
 use App\Profiles\ProfileKey;
@@ -99,5 +102,33 @@ class ProfileResolver extends ModelResolver implements ResolvesRecordsContract
     private static function readHasCurrent(JournalBuilder $query, ProfileKey $key): bool
     {
         return $query->withKey($key)->unretired()->exists();
+    }
+
+    /**
+     * The profile, locked, for an actor about to work on its script; an actor that edits scripts only through a
+     * binding must be bound to it.
+     *
+     * @return ProfileResolver<Profile>
+     */
+    public static function lockedForScriptWork(ProfileKey $profile, ActorReference $actor): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLockedForScriptWork($query, $profile, $actor));
+    }
+
+    /**
+     * @param  JournalBuilder<Profile>  $query
+     *
+     * @throws ProfileMissing
+     * @throws ProfileDraftRefused when the actor edits through a binding and is not bound to the profile
+     */
+    private static function readLockedForScriptWork(JournalBuilder $query, ProfileKey $profile, ActorReference $actor): Profile
+    {
+        $record = $query->locked()->withKey($profile)->firstOr(ProfileMissing::throwing()->for($profile));
+
+        if (ActorAbility::EditsScriptsThroughBinding->isHeldBy($actor)) {
+            ScriptEditorBindingResolver::boundEditorOf($profile, $actor)->resolve();
+        }
+
+        return $record;
     }
 }

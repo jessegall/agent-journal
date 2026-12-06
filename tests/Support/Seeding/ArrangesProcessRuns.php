@@ -155,7 +155,7 @@ trait ArrangesProcessRuns
      */
     public function segmentOf(string $name, int $node): SegmentRun
     {
-        return SegmentRun::findLatestAttemptAt($this->processRunCalled($name), $node);
+        return $this->processRunCalled($name)->latestAttemptAt($node);
     }
 
     /**

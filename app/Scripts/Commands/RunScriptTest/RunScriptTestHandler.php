@@ -9,8 +9,8 @@ use App\Drivers\ScriptTest\ScriptRecordings;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ProfileDraft;
-use App\Profiles\Models\ScriptEditorBinding;
 use App\Resolvers\Profiles\ProfileDraftResolver;
+use App\Resolvers\Profiles\ProfileResolver;
 use App\Scripts\Contracts\ScriptChecker;
 use App\Scripts\Data\ScriptSource;
 use App\Scripts\Data\ScriptTestRunReceipt;
@@ -30,11 +30,13 @@ final readonly class RunScriptTestHandler implements CommandHandler
         private ScriptExampleLibrary $examples,
         #[Resolver]
         private ProfileDraftResolver $profileDraftResolver,
+        #[Resolver]
+        private ProfileResolver $profileResolver,
     ) {}
 
     public function handle(RunScriptTestCommand $command): ScriptTestRunReceipt
     {
-        ScriptEditorBinding::assertAccessTo($command->profile, $command->dispatchedBy());
+        $this->profileResolver->lockedForScriptWork($command->profile, $command->dispatchedBy())->resolve();
         ProfileDraft::createMissing([$command->profile->key]);
         $draft = $this->profileDraftResolver->lockedFor($command->profile)->resolve();
         $draft->assertWorkingVersion($command->workingVersion);

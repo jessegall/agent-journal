@@ -6,7 +6,6 @@ namespace App\Support\Eloquent;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
-use Closure;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -101,22 +100,5 @@ trait BelongsToOneActor
     protected static function ownerScope(): string
     {
         return ActorScope::class;
-    }
-
-    /**
-     * The row locked for a change that must happen once, among the actor's own rows or the rows no actor holds yet,
-     * such as a run nobody follows; the missing closure fails the read when the actor may not have it.
-     *
-     * @param  Closure(): never  $missing
-     */
-    public static function lockedForActorOrUnassigned(string $id, Closure $missing): static
-    {
-        return static::locked()->forActor()->whereKey($id)->firstOr(
-            fn () => static::locked()
-                ->withoutGlobalScope(static::ownerScope())
-                ->whereNull('actor_id')
-                ->whereKey($id)
-                ->firstOr($missing),
-        );
     }
 }

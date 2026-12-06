@@ -4,17 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Commands\CancelSequence;
 
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
-use Domain\Sequences\Models\SequenceRun;
+use Domain\Sequences\Resolvers\SequenceRunResolver;
 
 /**
  * Cancels the run under its row lock.
  */
 final readonly class CancelSequenceHandler extends SequenceCommandHandler
 {
+    public function __construct(#[Resolver] private SequenceRunResolver $sequenceRunResolver) {}
+
     public function handle(CancelSequenceCommand $command): void
     {
-        $sequenceRun = SequenceRun::findLockedById($command->sequenceRunId);
+        $sequenceRun = $this->sequenceRunResolver->lockedById($command->sequenceRunId)->resolve();
         $sequenceRun->cancel();
     }
 }

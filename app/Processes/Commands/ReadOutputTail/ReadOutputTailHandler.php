@@ -8,7 +8,6 @@ use App\Agents\Dtos\EvidenceRange;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Data\OutputTail;
 use App\Processes\Models\ProcessRun;
-use App\Processes\Models\SegmentRun;
 use App\Processes\StoredOutput;
 use App\Resolvers\Processes\RunOutcomeResolver;
 use App\Shell\Enums\EvidenceSource;
@@ -26,7 +25,7 @@ final readonly class ReadOutputTailHandler implements CommandHandler
     public function handle(ReadOutputTailCommand $command): OutputTail
     {
         $run = ProcessRun::query()->whereKey($command->processRunId)->sole();
-        $attempt = SegmentRun::findLatestAttemptAt($run, $command->segment);
+        $attempt = $run->latestAttemptAt($command->segment);
         $tail = $this->output->tail($attempt, $command->stream, $command->lines);
 
         $source = EvidenceSource::of($command->stream);

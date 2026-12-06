@@ -32,7 +32,6 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -400,16 +399,6 @@ final class SegmentRun extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The latest attempt of the segment at a syntax node of the run.
-     *
-     * @throws ModelNotFoundException
-     */
-    public static function findLatestAttemptAt(ProcessRun $run, int $node): self
-    {
-        return $run->segments()->atNode($node)->newestAttemptFirst()->firstOrFail();
-    }
 
     // ----------[ Scopes ]----------
 

@@ -6,9 +6,10 @@ namespace Domain\Sequences\Commands\StartSequence;
 
 use App\Agents\Models\AgentSession;
 use App\States\Exceptions\StackTargetRefused;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
 use Domain\Sequences\Events\SequenceWorkAccepted;
-use Domain\Sequences\Models\SequenceRun;
+use Domain\Sequences\Resolvers\SequenceRunResolver;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
@@ -17,7 +18,11 @@ use Illuminate\Contracts\Events\Dispatcher;
  */
 final readonly class StartSequenceHandler extends SequenceCommandHandler
 {
-    public function __construct(private Dispatcher $events) {}
+    public function __construct(
+        private Dispatcher $events,
+        #[Resolver]
+        private SequenceRunResolver $sequenceRunResolver,
+    ) {}
 
     /**
      * @throws StackTargetRefused
@@ -32,7 +37,7 @@ final readonly class StartSequenceHandler extends SequenceCommandHandler
 
         $target = $session->target;
 
-        $sequenceRun = SequenceRun::findLockedById($command->sequenceRunId);
+        $sequenceRun = $this->sequenceRunResolver->lockedById($command->sequenceRunId)->resolve();
         $sequenceRun->startFor($target->actorReference(), $target->sessionId);
         $this->events->dispatch(new SequenceWorkAccepted($target, $sequenceRun->id));
     }

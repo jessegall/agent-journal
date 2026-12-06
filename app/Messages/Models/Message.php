@@ -163,16 +163,6 @@ final class Message extends JournalModel implements AuthoredModel
         $this->raise(new MessageDeliveryChanged($this->id, $this->inbox_id));
     }
 
-    /**
-     * Locks the messages for update until the transaction ends, in ascending id order so two readers never deadlock.
-     *
-     * @param  Collection<int, self>  $messages
-     */
-    public static function lockInIdOrder(Collection $messages): void
-    {
-        self::findLockedInIdOrder($messages);
-    }
-
     // ----------[ Predicates ]----------
 
     /**
@@ -278,17 +268,6 @@ final class Message extends JournalModel implements AuthoredModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * These messages by their ids alone, each row locked for update in ascending id order.
-     *
-     * @param  Collection<int, self>  $messages
-     * @return Collection<int, self>
-     */
-    public static function findLockedInIdOrder(Collection $messages): Collection
-    {
-        return self::locked()->whereKey($messages->modelKeys())->inIdOrder()->get(['id']);
-    }
 
     // ----------[ Scopes ]----------
 

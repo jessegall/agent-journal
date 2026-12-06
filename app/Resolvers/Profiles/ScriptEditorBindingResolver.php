@@ -217,4 +217,26 @@ class ScriptEditorBindingResolver extends ModelResolver implements ResolvesRecor
 
         return TurnOriginReceiptResolver::matchingKeys($turn, [$origin])->resolve() !== [];
     }
+
+    /**
+     * The actor's current binding as the profile's script editor, locked; an actor not bound to it is refused.
+     *
+     * @return ScriptEditorBindingResolver<ScriptEditorBinding>
+     */
+    public static function boundEditorOf(ProfileKey $profile, ActorReference $actor): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readBoundEditorOf($query, $profile, $actor));
+    }
+
+    /**
+     * @param  JournalBuilder<ScriptEditorBinding>  $query
+     *
+     * @throws ProfileDraftRefused
+     */
+    private static function readBoundEditorOf(JournalBuilder $query, ProfileKey $profile, ActorReference $actor): ScriptEditorBinding
+    {
+        $unbound = ProfileDraftRefused::throwing()->scriptEditorNotBound();
+
+        return $query->locked()->current()->forProfile($profile)->ofAgent($actor->id)->firstOr($unbound);
+    }
 }

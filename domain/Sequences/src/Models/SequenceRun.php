@@ -19,7 +19,6 @@ use Domain\Sequences\Events\SequenceStarted;
 use Domain\Sequences\Events\SequenceStepEnded;
 use Domain\Sequences\Events\SequenceStepReached;
 use Domain\Sequences\Exceptions\SequenceRunInvalid;
-use Domain\Sequences\Exceptions\SequenceRunMissing;
 use Domain\Sequences\Resources\SequenceRunResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -257,15 +256,6 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered
         self::assertInstruction($instruction, $position);
 
         return $instruction;
-    }
-
-    /**
-     * The run read under its row lock, among those the actor may see, for a change that must happen once.
-     */
-    public static function findLockedById(string $id): self
-    {
-        // A run belongs to no actor until it is started, so its start may also take a run nobody follows yet.
-        return self::lockedForActorOrUnassigned($id, SequenceRunMissing::throwing()->forId($id));
     }
 
     // ----------[ Scopes ]----------

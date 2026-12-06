@@ -8,22 +8,27 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use App\Profiles\Models\ProfileDraft;
-use App\Profiles\Models\ScriptEditorBinding;
 use App\Resolvers\Profiles\ProfileDraftResolver;
+use App\Resolvers\Profiles\ProfileResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
 #[AtomicChildren('A numbered revision must match the locked working copy.')]
 final readonly class SaveScriptRevisionHandler implements CommandHandler
 {
-    public function __construct(#[Resolver] private ProfileDraftResolver $profileDraftResolver) {}
+    public function __construct(
+        #[Resolver]
+        private ProfileDraftResolver $profileDraftResolver,
+        #[Resolver]
+        private ProfileResolver $profileResolver,
+    ) {}
 
     /**
      * @return Generator<int, SaveProfileDraftCommand, int, int>
      */
     public function handle(SaveScriptRevisionCommand $command): Generator
     {
-        ScriptEditorBinding::assertAccessTo($command->profile, $command->dispatchedBy());
+        $this->profileResolver->lockedForScriptWork($command->profile, $command->dispatchedBy())->resolve();
         ProfileDraft::createMissing([$command->profile->key]);
         $draft = $this->profileDraftResolver->lockedFor($command->profile)->resolve();
         $draft->assertWorkingVersion($command->workingVersion);

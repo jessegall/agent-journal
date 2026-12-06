@@ -253,4 +253,48 @@ class AgentStackRecordResolver extends ModelResolver implements ResolvesRecordsC
 
         return None::create();
     }
+
+    /**
+     * The target's stack, whichever agent holds it, locked for an investigation hold.
+     *
+     * @return AgentStackRecordResolver<AgentStackRecord>
+     */
+    public static function lockedForHold(StackTarget $target): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLockedForHold($query, $target));
+    }
+
+    /**
+     * The stack of a target the caller was authorized for, locked, open or closed; a missing one is refused.
+     *
+     * @return AgentStackRecordResolver<AgentStackRecord>
+     */
+    public static function lockedKeptAuthorizedFor(StackTarget $target): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLockedKeptAuthorizedFor($query, $target));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentStackRecord>  $query
+     *
+     * @throws StackMissing
+     */
+    private static function readLockedForHold(JournalBuilder $query, StackTarget $target): AgentStackRecord
+    {
+        $missing = StackMissing::throwing()->forTarget($target->description());
+
+        return $query->acrossEveryAgent()->forTarget($target)->locked()->firstOr($missing);
+    }
+
+    /**
+     * @param  JournalBuilder<AgentStackRecord>  $query
+     *
+     * @throws StackMissing
+     */
+    private static function readLockedKeptAuthorizedFor(JournalBuilder $query, StackTarget $target): AgentStackRecord
+    {
+        $missing = StackMissing::throwing()->forTarget($target->description());
+
+        return $query->authorizedFor($target)->locked()->firstOr($missing);
+    }
 }

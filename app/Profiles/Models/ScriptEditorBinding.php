@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace App\Profiles\Models;
 
 use App\Actors\ActorReference;
-use App\Actors\Enums\ActorAbility;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Events\ScriptEditorBindingChanged;
 use App\Profiles\Exceptions\ProfileDraftRefused;
-use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ScriptEditorBindingResource;
 use App\Support\Eloquent\Casts\StringValueCast;
@@ -159,17 +157,6 @@ final class ScriptEditorBinding extends JournalModel
     }
 
     // ----------[ Asserts ]----------
-
-    public static function assertAccessTo(ProfileKey $profile, ActorReference $actor): void
-    {
-        Profile::locked()->withKey($profile)->firstOr(ProfileMissing::throwing()->for($profile));
-
-        if (ActorAbility::EditsScriptsThroughBinding->isHeldBy($actor)) {
-            self::locked()->current()->forProfile($profile)->ofAgent($actor->id)->firstOr(
-                ProfileDraftRefused::throwing()->scriptEditorNotBound(),
-            );
-        }
-    }
 
     private function assertSavePermission(int $workingVersion, bool $hasMessageReachedEditor): void
     {
