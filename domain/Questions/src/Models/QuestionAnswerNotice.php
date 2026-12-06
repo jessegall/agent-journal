@@ -136,15 +136,6 @@ final class QuestionAnswerNotice extends JournalModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofQuestion(Builder $query, string $questionId): void
-    {
-        $query->where('question_id', $questionId);
-    }
-
-    /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
     protected function undeliveredFor(Builder $query, ActorReference $recipient): void
     {
         $query->where(

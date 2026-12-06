@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @extends ModelResolverDelegate<Builder>
  */
-final class QuestionKeysResolver extends ModelResolverDelegate
+final class QuestionKeyQuery extends ModelResolverDelegate
 {
     protected function resolveValue(): Builder
     {

@@ -268,9 +268,6 @@
     "domain/Problems/src/Support/ProblemScan.php": {
         "Domain\\Problems\\Support\\ProblemScan::scan starts Problem::query": 1
     },
-    "domain/Questions/src/Commands/HideLeftInboxNotifications/HideLeftInboxNotificationsHandler.php": {
-        "Domain\\Questions\\Commands\\HideLeftInboxNotifications\\HideLeftInboxNotificationsHandler::handle starts Question::query": 1
-    },
     "domain/Reminders/src/Http/Support/ReminderReader.php": {
         "Domain\\Reminders\\Http\\Support\\ReminderReader::owned starts Reminder::query": 1
     },

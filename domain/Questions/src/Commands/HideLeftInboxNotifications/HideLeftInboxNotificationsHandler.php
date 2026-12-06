@@ -11,7 +11,7 @@ use App\Support\Resolver\Scopes\InboxScope;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Dtos\QuestionNotificationKey;
 use Domain\Questions\Models\Question;
-use Domain\Questions\Resolvers\QuestionKeysResolver;
+use Domain\Questions\Resolvers\QuestionKeyQuery;
 use Domain\Questions\Resolvers\QuestionResolver;
 use Domain\Questions\Resolvers\Scopes\QuestionRecipientScope;
 use Illuminate\Database\Eloquent\Builder;
@@ -28,7 +28,7 @@ final readonly class HideLeftInboxNotificationsHandler extends QuestionCommandHa
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(QuestionKeysResolver::class)]
+        #[Resolve(QuestionKeyQuery::class)]
         private QuestionResolver $questions,
 
         // ----------[ Dependencies ]----------
