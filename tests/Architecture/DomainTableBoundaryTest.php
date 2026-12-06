@@ -82,7 +82,7 @@ final class DomainTableBoundaryTest extends TestCase
     {
         $files = Finder::create()->files()->name('*.php')->in(base_path())
             ->ignoreDotFiles(false)->ignoreVCSIgnored(true)
-            ->exclude(['vendor', 'node_modules', '.journal', 'project-checkouts'])
+            ->exclude(['vendor', 'node_modules', '.journal', 'project-checkouts', 'storage', 'bootstrap/cache'])
             ->notPath('~(?:^|/)migrations/~i')
             ->notPath('~^'.preg_quote(self::RAW_FIXTURES, '~').'/~')
             ->notPath(self::BOUNDED_READS_FIXTURE)

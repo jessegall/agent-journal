@@ -6,9 +6,7 @@ namespace Domain\Tasks\Models;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
-use App\Assignments\CandidatesMembers;
 use App\Assignments\Contracts\Assignable;
-use App\Assignments\Enums\CandidatesMembersType;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
@@ -485,34 +483,6 @@ final class Task extends JournalModel implements
     public static function resolveNumberOf(string $id): int
     {
         return (int) self::query()->whereKey($id)->value('number');
-    }
-
-    /**
-     * At most limit open tasks of the candidates's members that nobody holds: every open task by id, or the listed ones in
-     * their listed order. The filtering happens in the query, before its limit.
-     *
-     * @throws CandidateLimitInvalid
-     */
-    public static function resolveCandidates(
-        CandidatesMembers $members,
-        QueryBuilder $assignedIds,
-        int $limit,
-    ): OrderedRecordIds {
-        self::assertCandidateLimit($limit);
-
-        if ($members->type === CandidatesMembersType::Ordered && $members->ids->ids === []) {
-            return new OrderedRecordIds([]);
-        }
-
-        $query = self::query()->open()->outsideSelectedIds($assignedIds)
-            ->outsideSelectedIds(TaskWait::query()->unmetDependentIds());
-
-        $ordered = match ($members->type) {
-            CandidatesMembersType::All => $query->oldestFirst(),
-            CandidatesMembersType::Ordered => $query->whereKey($members->ids->ids)->inListedOrder($members->ids),
-        };
-
-        return new OrderedRecordIds(array_values($ordered->limit($limit)->pluck('id')->all()));
     }
 
     // ----------[ Scopes ]----------

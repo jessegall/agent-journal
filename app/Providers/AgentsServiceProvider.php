@@ -21,7 +21,6 @@ use App\Actors\Contracts\ActorProviderRegistration;
 use App\Agents\Activity\Contracts\ActivityLog as ActivityLogContract;
 use App\Agents\ActivityLog;
 use App\Agents\ActivityRetention;
-use App\Agents\AgentActivity;
 use App\Agents\AgentActors;
 use App\Agents\AgentAssignees;
 use App\Agents\AgentCatalogue;
@@ -40,7 +39,6 @@ use App\Agents\Repositories\AgentRepository;
 use App\Agents\RequestSession;
 use App\Agents\RunningTools;
 use App\Agents\TurnStartService;
-use App\Assignments\ActivityDefinition;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Drivers\AgentContainerService;
@@ -77,8 +75,6 @@ use PhpOption\Some;
 final class AgentsServiceProvider extends ServiceProvider
 {
     use LoadsCoreRoutes;
-
-    private const string OWNER = 'Agents';
 
     public function register(): void
     {
@@ -233,9 +229,5 @@ final class AgentsServiceProvider extends ServiceProvider
     private function registerAgentAssignments(AssignmentRegistration $assignments): void
     {
         $assignments->registerAssignees(new AssigneeDefinition(Agent::storedType(), AgentAssignees::class));
-
-        $assignments->registerOwner(self::OWNER, []);
-
-        $assignments->registerActivity(new ActivityDefinition(Agent::storedType(), AgentActivity::class));
     }
 }

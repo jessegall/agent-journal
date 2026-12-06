@@ -6,7 +6,6 @@ namespace App\Domains\Concerns;
 
 use App\Assignments\Contracts\AssignableContributor;
 use App\Assignments\Contracts\AssigneeContributor;
-use App\Assignments\Contracts\AutoAssignmentProvider;
 use App\Domains\Bootstrap\Attributes\Rules\RequiresInterface;
 use App\Domains\Bootstrappers\AssignableRecordsBootstrapper;
 use App\Domains\Contracts\DomainBootstrapper;
@@ -18,7 +17,6 @@ use App\Domains\Contracts\DomainBootstrapper;
 #[RequiresInterface(
     AssignableContributor::class,
     AssigneeContributor::class,
-    AutoAssignmentProvider::class,
 )]
 trait HasAssignableRecords
 {

@@ -286,23 +286,7 @@ readonly reference: string,
 export type AssignmentOutcomeType = 'changed' | 'unchanged' | 'skipped_finished';
 export type AssignmentReason = 'assigned' | 'reassigned' | 'unassigned' | 'retired' | 'project_changed';
 export type AttributeMatch = 'exact' | 'implementing';
-export type AutoAssignmentOutcomeType = 'assigned' | 'unchanged' | 'full' | 'no_candidate' | 'unavailable' | 'off';
-export type AutoAssignmentResource = {
-readonly id: string,
-readonly actorType: string,
-readonly actorId: string,
-readonly assignableType: string,
-readonly isEnabled: boolean,
-readonly size: number,
-readonly configurationRevision: number,
-readonly lastServedAt: string | null,
-readonly createdAt: string | null,
-readonly updatedAt: string | null,
-};
-export type AutoAssignmentStatus = 'off' | 'inactive' | 'domain_unavailable' | 'pool_unavailable' | 'too_large' | 'full' | 'over_capacity' | 'ready' | 'invalid';
 export type BuiltinCommand = 'cd' | 'pwd' | 'true' | ':' | 'false' | 'export' | 'unset' | 'echo' | 'printf';
-export type CandidatesInputType = 'none' | 'target' | 'record_ids';
-export type CandidatesMembersType = 'all' | 'ordered';
 export type ChildPageTabData = {
 readonly key: string,
 readonly label: string,

@@ -7,8 +7,6 @@ namespace Domain\Plans\Models;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Assignments\Contracts\Assignable;
-use App\Assignments\Exceptions\AssignmentCandidatesTooLarge;
-use App\Assignments\Exceptions\AssignmentCandidatesUnavailable;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
@@ -26,7 +24,6 @@ use App\Support\Eloquent\Concerns\FindsChangedRecords;
 use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
-use App\Support\OrderedRecordIds;
 use App\Support\ShareRecordCard;
 use Carbon\CarbonImmutable;
 use Domain\Plans\Database\Factories\PlanFactory;
@@ -337,32 +334,6 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     }
 
     /**
-     * The tasks auto-assignment may give out from this plan, phase by phase, in order: only while it is started, and
-     * never a first part of a plan larger than one candidates may list.
-     *
-     * @return list<string>
-     *
-     * @throws AssignmentCandidatesUnavailable
-     * @throws AssignmentCandidatesTooLarge
-     */
-    public function candidatesTaskIds(): array
-    {
-        $this->assertStarted();
-
-        $taskIds = PhaseTask::query()
-            ->inPlanOrder($this->id)
-            ->limit(OrderedRecordIds::LARGEST + 1)
-            ->pluck('phase_tasks.task_id')
-            ->all();
-
-        $this->assertCandidatesFits($taskIds);
-
-        $ids = array_values($taskIds);
-
-        return array_map(strval(...), $ids);
-    }
-
-    /**
      * The card of this plan with its own tallies and its current phase's number, none for a plan without phases.
      *
      * @param  Option<AssignmentHolder>  $holder
@@ -512,32 +483,6 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     {
         if ($this->status !== PlanStatus::Reviewing) {
             throw PlanReviewRefused::notReviewing($this->number, $this->status->value);
-        }
-    }
-
-    /**
-     * Refuses the assignment candidates of a plan that has not started.
-     *
-     * @throws AssignmentCandidatesUnavailable
-     */
-    private function assertStarted(): void
-    {
-        if ($this->status !== PlanStatus::Started) {
-            throw AssignmentCandidatesUnavailable::inState("Plan {$this->number}", $this->status->value);
-        }
-    }
-
-    /**
-     * Refuses candidates larger than an ordered list of ids holds.
-     *
-     * @param  array<int, mixed>  $taskIds
-     *
-     * @throws AssignmentCandidatesTooLarge
-     */
-    private function assertCandidatesFits(array $taskIds): void
-    {
-        if (count($taskIds) > OrderedRecordIds::LARGEST) {
-            throw AssignmentCandidatesTooLarge::holding("Plan {$this->number}", OrderedRecordIds::LARGEST);
         }
     }
 

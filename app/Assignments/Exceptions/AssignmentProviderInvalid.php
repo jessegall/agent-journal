@@ -18,30 +18,6 @@ final class AssignmentProviderInvalid extends LogicException
         return new self("The provider {$class} of assignee type {$type} does not implement AssigneeProvider.");
     }
 
-    public static function forActivity(string $type, string $class): self
-    {
-        return new self(
-            "The activity {$class} of actor type {$type} does not implement AutoAssignmentActivity.",
-        );
-    }
-
-    public static function forAutoAssigner(string $type, string $class): self
-    {
-        return new self("The auto-assigner {$class} of record type {$type} does not implement AutoAssigner.");
-    }
-
-    public static function forAssignedWork(string $type, string $class): self
-    {
-        return new self(
-            "The work provider {$class} of record type {$type} does not implement AssignedWorkProvider.",
-        );
-    }
-
-    public static function forCandidatesFactory(string $key, string $class): self
-    {
-        return new self("The factory {$class} of pool {$key} does not implement AssignmentPoolFactory.");
-    }
-
     public static function forResolved(string $registeredClass, string $resolvedClass, string $contract): self
     {
         return new self(

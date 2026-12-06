@@ -7,10 +7,7 @@ namespace Domain\Tasks;
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
-use App\Assignments\AutoAssignerDefinition;
-use App\Assignments\CandidatesDefinition;
 use App\Assignments\Contracts\AssignableContributor;
-use App\Assignments\Contracts\AutoAssignmentProvider;
 use App\Bus\CommandScope;
 use App\Bus\Contracts\CommandMiddlewareProvider;
 use App\Bus\MiddlewareDeclaration;
@@ -90,10 +87,6 @@ use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\Policies\TaskStartWaitPolicy;
 use Domain\Tasks\Repositories\Support\TaskAssignmentProvider;
 use Domain\Tasks\Repositories\Support\TaskRecords;
-use Domain\Tasks\Support\Assignments\AssignedWorkProvider;
-use Domain\Tasks\Support\Assignments\AutoAssigner;
-use Domain\Tasks\Support\Assignments\NamedTaskCandidatesFactory;
-use Domain\Tasks\Support\Assignments\OpenTaskCandidatesFactory;
 use Domain\Tasks\Support\Mcp\HeldTasksOverview;
 use Domain\Tasks\Support\Skills\TasksSkill;
 use Domain\Tasks\Support\States\LogDueState;
@@ -110,7 +103,6 @@ use Domain\Tasks\Support\TaskType;
 
 final class TasksDomain extends Domain implements
     AssignableContributor,
-    AutoAssignmentProvider,
     BaseStateProvider,
     CommandMiddlewareProvider,
     DraftBuilderProvider,
@@ -264,29 +256,6 @@ final class TasksDomain extends Domain implements
     public function assignableRecords(): array
     {
         return [Task::linkType() => TaskAssignmentProvider::class];
-    }
-
-    public function autoAssigners(): array
-    {
-        return [new AutoAssignerDefinition(TaskType::linkType(), AutoAssigner::class, AssignedWorkProvider::class)];
-    }
-
-    public function assignmentCandidates(): array
-    {
-        return [
-            new CandidatesDefinition(
-                OpenTaskCandidatesFactory::KEY,
-                TaskType::linkType(),
-                OpenTaskCandidatesFactory::class,
-                'Open tasks',
-            ),
-            new CandidatesDefinition(
-                NamedTaskCandidatesFactory::KEY,
-                TaskType::linkType(),
-                NamedTaskCandidatesFactory::class,
-                'Named tasks',
-            ),
-        ];
     }
 
     public function linkRecords(): array

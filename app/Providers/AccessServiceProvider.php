@@ -20,7 +20,6 @@ use App\Access\Models\User;
 use App\Access\OwnerAuthorizerProvider;
 use App\Access\Policies\UserAccountPolicy;
 use App\Access\PresentUserCounter;
-use App\Access\UserActivity;
 use App\Access\UserActors;
 use App\Access\UserAssignees;
 use App\Access\UserLabels;
@@ -28,7 +27,6 @@ use App\Access\UserVisibility;
 use App\Actors\Contracts\ActiveActorCounterRegistry;
 use App\Actors\Contracts\ActorProviderRegistration;
 use App\Agents\Enums\AccessType;
-use App\Assignments\ActivityDefinition;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Http\Responses\SignOutResponse;
@@ -148,7 +146,6 @@ class AccessServiceProvider extends ServiceProvider
     ): void {
         $actors->register(User::class, UserActors::class);
         $assignments->registerAssignees(new AssigneeDefinition(User::storedType(), UserAssignees::class));
-        $assignments->registerActivity(new ActivityDefinition(User::storedType(), UserActivity::class));
         $policies->register('Core', new PolicyDefinition(UserAccountPolicy::class, [AccessType::Edit]));
         $authorizers->register(User::class, OwnerAuthorizerProvider::class);
         $actors->registerLabels(User::class, UserLabels::class);

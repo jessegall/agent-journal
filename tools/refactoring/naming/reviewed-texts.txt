@@ -145,7 +145,6 @@ Disconnect
 Disconnect project
 Dismiss
 Documents
-Domain off
 Done
 Drafted by {{ agent }}. Nothing is saved until you submit.
 Drafting
@@ -163,6 +162,7 @@ Every agent works in this project.
 Every profile reads it
 Every request the journal serves shows here as it arrives, newest first.
 Every skill is added
+Everything the journal holds is removed and it starts again as a new installation within a minute.
 Exact operation
 Examples
 Exceptional work
@@ -170,12 +170,12 @@ Exit codes not seen in a sample yet: {{ data.unsampledStatuses.join(", ") }}
 Exited (${exit})
 Expires at {{ expiryTime }}
 Expires before
+Factory reset
 Failed
 First
 Fixed public address
 Folder
 For older lines, run
-Full
 Gateway
 Gateway runtime
 General
@@ -193,7 +193,6 @@ Idle
 In the panel
 Interrupt
 Interrupting
-Invalid settings
 It has no email, so give it a name you'll recognise.
 It has started no subagents.
 It is
@@ -308,7 +307,6 @@ Outcome unknown: {{ unknown }}
 Outcomes
 Output removed
 Output {{ segment.capture }}, after {{ segment.elapsedSeconds }} seconds: {{ JSON.stringify(segment.bytes) }} bytes
-Over capacity
 Own worktree
 Package install
 Page {{ page }} of {{ lastPage }}
@@ -320,8 +318,6 @@ Path
 Path or route
 Payload
 Personal access token
-Pool empty
-Pool too large
 Preview saved; it can be confirmed until
 Previous
 Privilege change
@@ -361,7 +357,6 @@ Reading the questions
 Reading the request log
 Reading your repositories
 Reading, sorting and small chores.
-Ready
 Ready to add on this machine
 Ready to connect
 Reason
@@ -385,6 +380,7 @@ Repository added
 Request
 Request log
 Requests
+Reset the journal
 Response
 Restarting on the new effort
 Restarting on the new model
@@ -459,6 +455,7 @@ Slow only
 Slow: {{ milliseconds(slowBy) }} over the slow mark
 Sorting a command into kinds does not allow it to run, and a sample run only shows what the command does.
 Start again
+Start at first page
 Start it on the machine with
 Start refused
 Started by
@@ -530,7 +527,6 @@ Used when starting an agent with this account. Leave blank to use the provider's
 Users
 Version control
 Views
-Waiting
 Waiting for sign-in
 Waiting for the updater
 Waiting for you to finish on the {{ label }} sign-in page…

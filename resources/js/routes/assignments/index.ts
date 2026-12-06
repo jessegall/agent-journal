@@ -1,5 +1,4 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
-import auto from './auto'
 /**
 * @see \App\Http\Controllers\Assignments\ShowAssignmentController::__invoke
 * @see Http/Controllers/Assignments/ShowAssignmentController.php:17
@@ -254,7 +253,6 @@ const assignments = {
     assign: Object.assign(assign, assign),
     reassign: Object.assign(reassign, reassign),
     unassign: Object.assign(unassign, unassign),
-    auto: Object.assign(auto, auto),
 }
 
 export default assignments

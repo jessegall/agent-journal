@@ -8,7 +8,6 @@ App\Agents\Models\ProgramConversation begin create
 App\Agents\Models\SessionPolicy freeze create
 App\Agents\Models\TerminalView open create
 App\Assignments\Models\AssignmentRecord holding create
-App\Assignments\Models\AutoAssignment enableFirst create
 App\Bus\Models\CommandReceipt take create
 App\Communication\Models\InboxRecord openFor create
 App\Communication\Models\Message record create

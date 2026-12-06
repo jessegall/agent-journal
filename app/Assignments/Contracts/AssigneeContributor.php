@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Assignments\Contracts;
 
-use App\Assignments\ActivityDefinition;
 use App\Assignments\AssigneeDefinition;
 
 /**
@@ -16,9 +15,4 @@ interface AssigneeContributor
      * @return list<AssigneeDefinition>
      */
     public function assignees(): array;
-
-    /**
-     * @return list<ActivityDefinition>
-     */
-    public function activities(): array;
 }

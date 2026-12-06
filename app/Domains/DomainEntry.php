@@ -6,14 +6,10 @@ namespace App\Domains;
 
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Dtos\PolicyDefinition;
-use App\Assignments\ActivityDefinition;
 use App\Assignments\AssigneeDefinition;
-use App\Assignments\AutoAssignerDefinition;
-use App\Assignments\CandidatesDefinition;
 use App\Assignments\Contracts\AssignableContributor;
 use App\Assignments\Contracts\AssignableProvider;
 use App\Assignments\Contracts\AssigneeContributor;
-use App\Assignments\Contracts\AutoAssignmentProvider;
 use App\Bus\CommandOwner;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandMiddlewareProvider;
@@ -472,30 +468,6 @@ final readonly class DomainEntry
     }
 
     /**
-     * The auto-assigners this domain declares for its record types; none without AutoAssignmentProvider.
-     *
-     * @return list<AutoAssignerDefinition>
-     */
-    public function autoAssigners(): array
-    {
-        return $this->provided(AutoAssignmentProvider::class)
-            ->map(fn (AutoAssignmentProvider $domain) => $domain->autoAssigners())
-            ->getOrElse([]);
-    }
-
-    /**
-     * The candidate sets this domain declares for auto-assignment to draw from; none without AutoAssignmentProvider.
-     *
-     * @return list<CandidatesDefinition>
-     */
-    public function assignmentCandidates(): array
-    {
-        return $this->provided(AutoAssignmentProvider::class)
-            ->map(fn (AutoAssignmentProvider $domain) => $domain->assignmentCandidates())
-            ->getOrElse([]);
-    }
-
-    /**
      * The records this domain lets owners share, each with its provider; none without ShareRecordContributor.
      *
      * @return list<ShareRecordDefinition>
@@ -604,18 +576,6 @@ final readonly class DomainEntry
     {
         return $this->provided(AssigneeContributor::class)
             ->map(fn (AssigneeContributor $domain) => $domain->assignees())
-            ->getOrElse([]);
-    }
-
-    /**
-     * Whether this domain's actors may take automatically assigned work now; none without AssigneeContributor.
-     *
-     * @return list<ActivityDefinition>
-     */
-    public function activities(): array
-    {
-        return $this->provided(AssigneeContributor::class)
-            ->map(fn (AssigneeContributor $domain) => $domain->activities())
             ->getOrElse([]);
     }
 

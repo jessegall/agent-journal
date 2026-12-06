@@ -8,8 +8,6 @@ use App\Actors\ActorReference;
 use App\Agents\Exceptions\StackAlreadyClosed;
 use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStackRecord;
-use App\Assignments\CandidatesMembers;
-use App\Assignments\Contracts\AssignmentQuery;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\ListenerRegistry;
 use App\States\Contracts\StateBuilder;
@@ -33,7 +31,6 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Repositories\Support\TaskFinder;
 use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
-use Domain\Tasks\Support\TaskType;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\StartNamedTask;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
@@ -161,7 +158,7 @@ final class StartTaskTest extends TestCase
         );
     }
 
-    public function test_an_unmet_wait_keeps_the_task_out_of_starts_and_the_candidates_until_its_prerequisite_finishes(): void
+    public function test_an_unmet_wait_keeps_the_task_out_of_starts_until_its_prerequisite_finishes(): void
     {
         $this->prerequisite = $this->tasks()->createTask('Prepare records');
         $this->dependent = $this->tasks()->createTask('Publish records');
@@ -174,12 +171,9 @@ final class StartTaskTest extends TestCase
             TaskWaitsUnmet::class,
         );
 
-        $this->assertNotContains($this->dependent->id, $this->pooled());
-
         $this->runCommand(new StartTaskCommand($this->prerequisite->id));
         $this->runCommand(new FinishTaskCommand($this->prerequisite->id, 1, 'Done.'));
 
-        $this->assertContains($this->dependent->id, $this->pooled());
         $this->assertSame(1, $this->runCommand(new StartTaskCommand($this->dependent->id)));
     }
 
@@ -195,7 +189,6 @@ final class StartTaskTest extends TestCase
             new SkipTaskWaitCommand($this->dependent->id, $this->prerequisite->id, 'Done by hand.'),
         );
 
-        $this->assertContains($this->dependent->id, $this->pooled());
         $this->assertSame(1, $this->runCommand(new StartTaskCommand($this->dependent->id)));
     }
 
@@ -298,18 +291,6 @@ final class StartTaskTest extends TestCase
     private function runCommand(object $command): mixed
     {
         return $this->journal->run($command);
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function pooled(): array
-    {
-        return Task::resolveCandidates(
-            CandidatesMembers::all(),
-            $this->app->make(AssignmentQuery::class)->assignedIds(TaskType::linkType()),
-            50,
-        )->ids;
     }
 
     private function runAsOwner(object $command): void
