@@ -27,7 +27,7 @@ export class RequestBursts {
     constructor(private readonly report: (burst: RequestBurst) => void) {}
 
     /**
-     * Records a request about to start, and answers whether it makes a burst, so it is stopped before it is sent.
+     * Records a request about to start, and answers whether it makes a burst.
      */
     isBurst(request: string, at: number): boolean {
         this.starts = this.starts.filter((start) => at - start.at < BURST_WINDOW_MILLISECONDS);
@@ -42,8 +42,7 @@ export class RequestBursts {
 }
 
 /**
- * In development, stops each Inertia request that makes a burst before it is sent, and throws a RequestBurst in the
- * console naming each request of it.
+ * In development, throws a RequestBurst in the console naming each request of a burst; every request still goes on.
  */
 export function watchRequestBursts(): void {
     const bursts = new RequestBursts(throwInConsole);
@@ -55,7 +54,9 @@ export function watchRequestBursts(): void {
             return true;
         }
 
-        return !bursts.isBurst(describe(visit), performance.now());
+        bursts.isBurst(describe(visit), performance.now());
+
+        return true;
     });
 }
 

@@ -70,6 +70,20 @@ describe("ChatTabs", () => {
         store.forgetClosed();
     });
 
+    it("reads the open tabs once, and not again when the same agents arrive as a new list", async () => {
+        const { router } = await import("@inertiajs/vue3");
+        const reload = vi.mocked(router.reload);
+        reload.mockClear();
+        const view = tabsFor("agent-2");
+        await flushPromises();
+
+        await view.setProps({ agents: agents.map((agent) => ({ ...agent })) });
+        await flushPromises();
+
+        const tabReads = reload.mock.calls.filter(([options]) => options?.only?.includes("chatTabAgents"));
+        expect(tabReads).toHaveLength(1);
+    });
+
     it("shows each open chat as a tab by its agent's name, the chosen one selected, with its unread count", async () => {
         useOpenChats("user-tabs").open("agent-3");
         const tabs = tabsFor("agent-2");

@@ -52,9 +52,27 @@ function readTabs(): void {
     });
 }
 
-onMounted(readTabs);
-watch(() => [...openChats.chats.agentIds], readTabs);
-watch(() => props.agents, readTabs);
+const openAndListedIds = computed(() => [
+    ...openChats.chats.agentIds,
+    ...props.agents.map((agent) => agent.id),
+].join(","));
+
+let isTabReadPlanned = false;
+
+// The chat opening its own tab right after the bar mounts is one change with the mount, so the two share one read.
+function planTabRead(): void {
+    if (isTabReadPlanned) {
+        return;
+    }
+
+    isTabReadPlanned = true;
+    void nextTick(() => {
+        isTabReadPlanned = false;
+        readTabs();
+    });
+}
+
+watch(openAndListedIds, planTabRead, { immediate: true });
 const otherFolded = ref<AgentOptionData[]>([]);
 const foldedMissing = computed(() =>
     openChats.chats.foldedAgentIds.filter((id) => !props.agents.some((agent) => agent.id === id)),
