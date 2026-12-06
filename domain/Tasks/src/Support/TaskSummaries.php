@@ -15,9 +15,10 @@ use App\Records\Dtos\SummaryLine;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Assign\AssignmentHolder;
 use App\Support\AssignmentHolders;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 /**
  * Tasks as a short card shows them: the title, the state, and who holds each, read for one task by its id or for a
@@ -25,7 +26,12 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class TaskSummaries implements SummaryProvider
 {
-    public function __construct(private AssigneeRepository $assignees, private CurrentAuthorizer $authorizer) {}
+    public function __construct(
+        private AssigneeRepository $assignees,
+        private CurrentAuthorizer $authorizer,
+        #[Resolver]
+        private TaskResolver $taskResolver,
+    ) {}
 
     public function icon(): Icon
     {
@@ -34,24 +40,21 @@ final readonly class TaskSummaries implements SummaryProvider
 
     public function requireReadable(string $id): RecordSummary
     {
-        $task = TaskResolver::ofId($id)->refusing(RecordUnavailable::forModel(Task::class, $id))->one()->resolve();
+        $task = $this->taskResolver->ofId($id)->refusing(RecordUnavailable::forModel(Task::class, $id))->one()->resolve();
 
         return $this->summaries($task->newCollection([$task]))[0];
     }
 
     public function ownerOf(string $id): ProjectOwner
     {
-        $task = TaskResolver::ofId($id)->refusing(RecordUnavailable::forModel(Task::class, $id))->one()->resolve();
+        $task = $this->taskResolver->ofId($id)->refusing(RecordUnavailable::forModel(Task::class, $id))->one()->resolve();
 
         return $task->projectOwner();
     }
 
     public function visibleSummaries(array $ids): array
     {
-        $readable = Task::query()
-            ->whereKey($ids)
-            ->get()
-            ->filter(fn (Task $task) => $this->authorizer->isAuthorized($task, AccessType::Read));
+        $readable = $this->taskResolver->manyById(...$ids)->resolve()->filter($this->isReadable(...));
 
         return $this->summaries($readable);
     }
@@ -78,5 +81,10 @@ final readonly class TaskSummaries implements SummaryProvider
             ->getOrElse([]);
 
         return new RecordSummary($task->id, $task->title, $task->status->standing(), $holder);
+    }
+
+    private function isReadable(Task $task): bool
+    {
+        return $this->authorizer->isAuthorized($task, AccessType::Read);
     }
 }

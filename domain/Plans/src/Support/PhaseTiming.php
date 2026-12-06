@@ -12,9 +12,9 @@ use App\Support\IdListPage;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\VerificationTiming;
 use App\Support\Time\Dtos\TimingVerdict;
-use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PhaseTaskResolver;
+use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Tasks\Contracts\TaskProgressCounter;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Dtos\TaskSummary;
@@ -35,6 +35,8 @@ final readonly class PhaseTiming implements VerificationTiming
         private TaskProgressCounter $taskCounts,
         #[Resolver]
         private PhaseTaskResolver $phaseTaskResolver,
+        #[Resolver]
+        private PlanResolver $planResolver,
     ) {}
 
     public function forCaller(): TimingVerdict
@@ -54,8 +56,7 @@ final readonly class PhaseTiming implements VerificationTiming
                 new IdListPage($afterId, IdListPage::LARGEST_LIMIT),
             );
 
-            $started = Plan::query()->amongIds($page->ids)->inStates([PlanStatus::Started])
-                ->oldestFirst()->get();
+            $started = $this->planResolver->startedAmong($page->ids)->many()->resolve();
 
             foreach ($started as $plan) {
                 $verdict = $this->verdictOf($plan);

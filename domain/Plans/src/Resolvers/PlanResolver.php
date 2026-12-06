@@ -12,6 +12,7 @@ use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
+use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\Generated\PlanResolverMakers;
@@ -31,6 +32,7 @@ use PhpOption\Option;
  *
  * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> structure(string $planId)
  * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> numbered(int $number)
+ * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> startedAmong(list<string> $ids)
  */
 class PlanResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -101,5 +103,16 @@ class PlanResolver extends ModelResolver implements ResolvesRecordsContract
     private static function readExistsWithId(JournalBuilder $query, string $id): bool
     {
         return $query->whereKey($id)->exists();
+    }
+
+    /**
+     * The started plans among these, oldest first.
+     *
+     * @param  list<string>  $ids
+     * @return ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>>
+     */
+    protected static function scopeStartedAmong(array $ids): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->amongIds($ids)->inStates([PlanStatus::Started])->oldestFirst());
     }
 }
