@@ -4,26 +4,31 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\DeliverWaitingQuestionAnswers;
 
-use App\Actors\ActorReference;
-use App\Agents\Models\Agent;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Scopes\EntryValue;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
+use Domain\Questions\Models\QuestionAnswerNotice;
 use Domain\Questions\Resolvers\QuestionAnswerNoticeResolver;
+use Domain\Questions\Resolvers\Scopes\WaitingAnswerNoticeScope;
 use Domain\Questions\Support\AnswerNoticeSender;
 
 final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionCommandHandler
 {
+    /**
+     * @param  QuestionAnswerNoticeResolver<mixed> & CollectionResolver<QuestionAnswerNotice>  $waitingNotices
+     */
     public function __construct(
         private AnswerNoticeSender $notices,
         #[Locked]
-        private QuestionAnswerNoticeResolver $questionAnswerNoticeResolver,
+        #[Scoped([new WaitingAnswerNoticeScope(new EntryValue('command.recipient'))])]
+        private QuestionAnswerNoticeResolver&CollectionResolver $waitingNotices,
     ) {}
 
     public function handle(DeliverWaitingQuestionAnswersCommand $command): int
     {
-        $recipient = ActorReference::ofClass(Agent::class, $command->agentId);
-        $limit = DeliverWaitingQuestionAnswersCommand::BATCH;
-        $waiting = $this->questionAnswerNoticeResolver->undeliveredFor($recipient, $limit)->many()->resolve();
+        $waiting = $this->waitingNotices->resolve();
 
         foreach ($waiting as $notice) {
             $this->notices->deliver($notice);
