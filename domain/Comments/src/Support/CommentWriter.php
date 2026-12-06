@@ -12,11 +12,13 @@ use App\Records\Reads\Contracts\TextContent;
 use App\Support\Data\RecordIdentity;
 use App\Support\Exceptions\SubmissionKeyConflict;
 use App\Support\MarkdownText;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Text\Dtos\TextRange;
 use Domain\Comments\Enums\WholeRecord;
 use Domain\Comments\Exceptions\TargetNotCommentable;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Models\CommentAnchor;
+use Domain\Comments\Resolvers\CommentResolver;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -27,6 +29,8 @@ final readonly class CommentWriter
 {
     public function __construct(
         private RecordRepository $records,
+        #[Resolver]
+        private CommentResolver $commentResolver,
     ) {}
 
     public function post(
@@ -40,7 +44,8 @@ final readonly class CommentWriter
 
         $body = MarkdownText::comment($text);
         $digest = self::digestOf($targetIdentity, $subject, $body);
-        $earlier = Comment::query()->submittedAs($actor, $submissionKey)->first();
+        $found = $this->commentResolver->submittedAs($actor, $submissionKey)->optional()->resolve();
+        $earlier = $found->getOrElse(null);
 
         if ($earlier !== null) {
             if ($earlier->submission_hash === $digest) {

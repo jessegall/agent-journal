@@ -7,13 +7,15 @@ namespace App\Access;
 use App\Access\Models\User;
 use App\Actors\Contracts\ActorLabelProvider;
 use App\Actors\Contracts\CurrentActor;
+use App\Resolvers\Access\UserResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Users' display names; every signed-in actor may see them, as it may see assignees' names.
  */
 final readonly class UserActorLabelProvider implements ActorLabelProvider
 {
-    public function __construct(private CurrentActor $actors) {}
+    public function __construct(private CurrentActor $actors, #[Resolver] private UserResolver $userResolver) {}
 
     /**
      * @param  list<string>  $actorIds
@@ -25,7 +27,7 @@ final readonly class UserActorLabelProvider implements ActorLabelProvider
         $uniqueIds = array_unique($actorIds);
         $ids = array_values($uniqueIds);
 
-        return User::query()->whereKey($ids)->get()
+        return $this->userResolver->manyById(...$ids)->resolve()
             ->mapWithKeys(fn (User $user) => [$user->id => $user->name])
             ->all();
     }

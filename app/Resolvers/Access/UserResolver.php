@@ -31,6 +31,7 @@ use PhpOption\Option;
  * @implements ResolvesRecordsContract<User>
  *
  * @method static ScopedRecords<User, UserResolver<User> & RecordResolver<User>, UserResolver<Option<User>> & OptionResolver<User>, UserResolver<Collection<int, User>> & CollectionResolver<User>, UserResolver<LengthAwarePaginator<int, User>> & PaginatorResolver<User>> withEmail(string $email)
+ * @method static ScopedRecords<User, UserResolver<User> & RecordResolver<User>, UserResolver<Option<User>> & OptionResolver<User>, UserResolver<Collection<int, User>> & CollectionResolver<User>, UserResolver<LengthAwarePaginator<int, User>> & PaginatorResolver<User>> byIdAmong(list<string> $ids)
  */
 class UserResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -185,5 +186,16 @@ class UserResolver extends ModelResolver implements ResolvesRecordsContract
     private static function readIsEnabledUser(JournalBuilder $query, string $id): bool
     {
         return $query->whereKey($id)->enabled()->exists();
+    }
+
+    /**
+     * These users, in id order.
+     *
+     * @param  list<string>  $ids
+     * @return ScopedRecords<User, UserResolver<User> & RecordResolver<User>, UserResolver<Option<User>> & OptionResolver<User>, UserResolver<Collection<int, User>> & CollectionResolver<User>, UserResolver<LengthAwarePaginator<int, User>> & PaginatorResolver<User>>
+     */
+    protected static function scopeByIdAmong(array $ids): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->byId());
     }
 }

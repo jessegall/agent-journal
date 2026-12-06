@@ -7,6 +7,7 @@ namespace Domain\Problems\Support;
 use App\Installation\Dtos\InstallationFailure;
 use App\Installation\Dtos\InstallationService;
 use App\Installation\Enums\InstallationFaultCode;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Problems\Data\ProblemObservation;
 use Domain\Problems\Data\ProblemSubject;
 use Domain\Problems\Dtos\ProblemCheck;
@@ -14,6 +15,7 @@ use Domain\Problems\Enums\ProblemReason;
 use Domain\Problems\Enums\ProblemSeverity;
 use Domain\Problems\Enums\ProblemType;
 use Domain\Problems\Models\Problem;
+use Domain\Problems\Resolvers\ProblemResolver;
 
 /**
  * Turns the updater's snapshot into problems: a service the supervisor gave up on is an error with its log command
@@ -23,6 +25,8 @@ use Domain\Problems\Models\Problem;
 final readonly class InstallationProblemScanner
 {
     public const string RUNNING_AGAIN = 'The updater found it running again.';
+
+    public function __construct(#[Resolver] private ProblemResolver $problemResolver) {}
 
     /**
      * Where a problem with an installation service comes from, as the console shows it.
@@ -148,6 +152,6 @@ final readonly class InstallationProblemScanner
             return [];
         }
 
-        return Problem::query()->active()->ofActiveKeys($keys)->pluck('active_key')->all();
+        return $this->problemResolver->activeKeysAmong($keys)->resolve();
     }
 }

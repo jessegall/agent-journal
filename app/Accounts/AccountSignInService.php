@@ -11,7 +11,6 @@ use App\Accounts\Jobs\CleanSignIn;
 use App\Accounts\Jobs\WatchSignIn;
 use App\Accounts\Models\Account;
 use App\Accounts\Models\SignInAttempt;
-use App\Agents\Models\AgentSession;
 use App\Bus\AdvisoryLock;
 use App\Docker\Contracts\DockerService as Docker;
 use App\Docker\Dtos\ContainerStart;
@@ -23,6 +22,7 @@ use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Accounts\SignInAttemptResolver;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
@@ -65,6 +65,8 @@ final readonly class AccountSignInService
         private SignInAttemptResolver $signInAttemptResolver,
         #[Resolver]
         private AccountResolver $accountResolver,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
     ) {}
 
     /**
@@ -182,7 +184,7 @@ final readonly class AccountSignInService
         $accountId = $attempt->result_account_id;
 
         return $accountId !== null && ($this->accountResolver->isKept($accountId)->resolve()
-            || AgentSession::query()->ofAccounts([$accountId])->running()->exists());
+            || $this->agentSessionResolver->hasRunningOnAccount($accountId)->resolve());
     }
 
     /**
@@ -340,7 +342,7 @@ final readonly class AccountSignInService
     private function accountFor(SignInAttempt $attempt): Account
     {
         if ($attempt->account_id !== null) {
-            return AccountResolver::ofId($attempt->account_id)->locked()->one()->resolve();
+            return $this->accountResolver->ofId($attempt->account_id)->locked()->one()->resolve();
         }
 
         $label = $attempt->method->accountNameFor($this->drivers->containerDriver($attempt->driver)->label());

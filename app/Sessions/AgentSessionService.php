@@ -12,6 +12,7 @@ use App\Drivers\DriverKey;
 use App\Profiles\Models\Profile;
 use App\Profiles\StartProfilePin;
 use App\Resolvers\Agents\AgentProjectResolver;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\ProfileRevisionResolver;
 use App\Resolvers\Profiles\ProfileRevisionRetirementResolver;
@@ -43,6 +44,8 @@ final readonly class AgentSessionService
         private ProfileRevisionRetirementResolver $profileRevisionRetirementResolver,
         #[Resolver]
         private AgentProjectResolver $agentProjectResolver,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
     ) {}
 
     /**
@@ -78,7 +81,7 @@ final readonly class AgentSessionService
      */
     public function reserveStart(Agent $agent): void
     {
-        $isRunning = $this->lockForStart($agent, fn () => AgentSession::query()->runningFor($agent->id)->exists());
+        $isRunning = $this->lockForStart($agent, fn () => $this->agentSessionResolver->hasRunningOf($agent->id)->resolve());
 
         if ($isRunning) {
             throw AgentBusy::forAgent($agent->id);

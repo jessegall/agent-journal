@@ -31,6 +31,7 @@ use PhpOption\Option;
  * @implements ResolvesRecordsContract<ShellReceipt>
  *
  * @method static ScopedRecords<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>> pastRetention(CarbonImmutable $now, int $batch)
+ * @method static ScopedRecords<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>> withRequestKey(string $requestKey)
  */
 class ShellReceiptResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -137,5 +138,15 @@ class ShellReceiptResolver extends ModelResolver implements ResolvesRecordsContr
         $caller->limit($query);
 
         return $query->ofRequest($command, $requestKey)->locked()->first();
+    }
+
+    /**
+     * The receipt of the request with this key.
+     *
+     * @return ScopedRecords<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>>
+     */
+    protected static function scopeWithRequestKey(string $requestKey): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->withRequestKey($requestKey));
     }
 }

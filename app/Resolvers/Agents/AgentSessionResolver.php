@@ -511,4 +511,40 @@ class AgentSessionResolver extends ModelResolver implements ResolvesRecordsContr
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withSessionTokenAndAgent()->withSessionTokenDigest($digest));
     }
+
+    /**
+     * Whether the agent has a running session.
+     *
+     * @return AgentSessionResolver<bool>
+     */
+    public static function hasRunningOf(string $agentId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readHasRunningOf($query, $agentId));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentSession>  $query
+     */
+    private static function readHasRunningOf(JournalBuilder $query, string $agentId): bool
+    {
+        return $query->runningFor($agentId)->exists();
+    }
+
+    /**
+     * Whether a session runs on the account.
+     *
+     * @return AgentSessionResolver<bool>
+     */
+    public static function hasRunningOnAccount(string $accountId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readHasRunningOnAccount($query, $accountId));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentSession>  $query
+     */
+    private static function readHasRunningOnAccount(JournalBuilder $query, string $accountId): bool
+    {
+        return $query->ofAccounts([$accountId])->running()->exists();
+    }
 }

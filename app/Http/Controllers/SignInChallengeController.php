@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Accounts\Models\SignInAttempt;
+use App\Resolvers\Accounts\SignInAttemptResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -13,13 +15,17 @@ use Illuminate\Http\JsonResponse;
  */
 final readonly class SignInChallengeController
 {
+    public function __construct(#[Resolver] private SignInAttemptResolver $signInAttemptResolver) {}
+
     public function __invoke(string $attempt): JsonResponse
     {
-        $running = SignInAttempt::query()->whereKey($attempt)->first();
-        $isShown = $running !== null && $running->isLive();
+        $found = $this->signInAttemptResolver->optionalById($attempt)->resolve();
+        $live = $found->filter(static fn (SignInAttempt $running) => $running->isLive());
+        $address = $live->map(static fn (SignInAttempt $running) => $running->address)->getOrElse(null);
+        $code = $live->map(static fn (SignInAttempt $running) => $running->code)->getOrElse(null);
 
         return new JsonResponse(
-            ['address' => $isShown ? $running->address : null, 'code' => $isShown ? $running->code : null],
+            ['address' => $address, 'code' => $code],
             headers: ['Cache-Control' => 'no-store', 'Pragma' => 'no-cache'],
         );
     }

@@ -14,10 +14,10 @@ use App\Processes\Events\EvidenceFoundInvalid;
 use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ReaderPosition;
-use App\Processes\Models\ReaderRevision;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Processes\ReaderPositionResolver;
+use App\Resolvers\Processes\ReaderRevisionResolver;
 use App\Shell\ActiveRules;
 use App\Support\Resolver\Attributes\Resolver;
 
@@ -39,6 +39,8 @@ final readonly class SegmentAssessments
         private ProcessRunResolver $processRunResolver,
         #[Resolver]
         private ReaderPositionResolver $readerPositionResolver,
+        #[Resolver]
+        private ReaderRevisionResolver $readerRevisionResolver,
     ) {}
 
     /**
@@ -56,7 +58,8 @@ final readonly class SegmentAssessments
             return [];
         }
 
-        $reader = ReaderRevision::query()->findOrFail($approved[0]->reader_approvals->items()[0]->readerRevisionId);
+        $readerRevisionId = $approved[0]->reader_approvals->items()[0]->readerRevisionId;
+        $reader = $this->readerRevisionResolver->oneById($readerRevisionId)->resolve();
 
         return [new ApprovedPair($approved[0], $approved[0]->payload->contracts[0], $reader)];
     }

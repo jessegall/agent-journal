@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Processes\Models\ProcessRun;
+use App\Resolvers\Processes\ProcessRunResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Dtos\Support\ChatAgent;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 /**
  * The process runs the viewer may see in a chat: its own, and those of the agents it can see, whose chats show what
@@ -14,7 +16,11 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class VisibleRuns
 {
-    public function __construct(private ChatAgents $agents) {}
+    public function __construct(
+        private ChatAgents $agents,
+        #[Resolver]
+        private ProcessRunResolver $processRunResolver,
+    ) {}
 
     /**
      * The visible runs among these ids.
@@ -24,8 +30,8 @@ final readonly class VisibleRuns
      */
     public function among(array $ids): array
     {
-        $runs = ProcessRun::query()->acrossActors()->withAllSegments()->whereKey($ids)->limit(count($ids))->get();
-        $ownedRunIds = ProcessRun::query()->whereKey($ids)->limit(count($ids))->pluck('id')->all();
+        $runs = $this->processRunResolver->withAllSegmentsAmong($ids)->many()->resolve();
+        $ownedRunIds = $this->processRunResolver->ownIdsAmong($ids)->resolve();
         $agentIds = $this->agentIds($runs);
         $seenAgentIds = array_map(fn (ChatAgent $agent) => $agent->agentId, $this->agents->visibleAmong($agentIds));
         $visible = [];

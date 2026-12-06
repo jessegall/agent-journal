@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Commands\SettleSample;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Processes\Models\ProcessRun;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Data\ExitBranch;
 use App\Shell\Data\SampleOutcome;
@@ -18,7 +18,12 @@ use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class SettleSampleHandler implements CommandHandler
 {
-    public function __construct(#[Resolver(lock: true)] private ShellRequestResolver $shellRequestResolver) {}
+    public function __construct(
+        #[Resolver(lock: true)]
+        private ShellRequestResolver $shellRequestResolver,
+        #[Resolver]
+        private ProcessRunResolver $processRunResolver,
+    ) {}
 
     /**
      * @throws SampleRefused
@@ -37,7 +42,7 @@ final readonly class SettleSampleHandler implements CommandHandler
             ->newestConsumedFirst()
             ->firstOrFail();
 
-        $run = ProcessRun::query()->ownedBy($request->actor())->findOrFail($permit->process_run_id);
+        $run = $this->processRunResolver->ownedWithId($request->actor(), $permit->process_run_id)->one()->resolve();
 
         if (! $run->hasEnded()) {
             throw SampleRefused::stillRunning($run->id);
