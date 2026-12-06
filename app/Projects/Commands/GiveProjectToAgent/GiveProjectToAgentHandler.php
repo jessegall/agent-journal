@@ -13,25 +13,13 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use Generator;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(Agent::class, [
-    new IdScope(new EntryValue('command.agentId')),
-])]
-
-// ----------[ Class ]----------
 
 /**
  * Locks the agent, then it works in the project too, in the mode given, beside the projects it already has; a project
  * without a ready folder is refused.
  */
-
 #[AtomicChildren('The new project and the restart that takes it commit together.')]
 final readonly class GiveProjectToAgentHandler implements CommandHandler
 {

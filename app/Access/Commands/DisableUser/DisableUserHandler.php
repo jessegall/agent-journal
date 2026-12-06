@@ -12,25 +12,13 @@ use App\Inboxes\Commands\EndActorInboxParticipation\EndActorInboxParticipationCo
 use App\Resolvers\Access\UserResolver;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use Carbon\CarbonImmutable;
 use Generator;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(User::class, [
-    new IdScope(new EntryValue('command.userId')),
-])]
-
-// ----------[ Class ]----------
 
 /**
  * Locks the account, disables it, then the user leaves every inbox it departs in the same transaction.
  */
-
 #[AtomicChildren('Disabling the account includes leaving its inboxes.')]
 final readonly class DisableUserHandler extends AccessCommandHandler
 {

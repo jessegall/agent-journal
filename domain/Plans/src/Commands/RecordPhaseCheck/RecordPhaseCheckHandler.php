@@ -9,10 +9,7 @@ use App\Processes\Dtos\PublishedResult;
 use App\Processes\Enums\ResultOutcome;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PhaseCheckRefused;
 use Domain\Plans\Models\Phase;
@@ -22,14 +19,6 @@ use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Dtos\TaskSummary;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(Phase::class, [
-    new IdScope(new EntryValue('command.phaseId')),
-])]
-
-// ----------[ Class ]----------
 
 /**
  * Accepts a check result for a phase only through Core's one result gate: a current receipt (never an evidence run,

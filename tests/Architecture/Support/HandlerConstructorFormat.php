@@ -78,8 +78,12 @@ final class HandlerConstructorFormat
         $attributes = $class === null ? [] : self::attributesOf($class);
         $scoped = array_values(array_filter($attributes, self::isScoped(...)));
 
-        if ($class === null || $scoped === []) {
+        if ($class === null) {
             return $code;
+        }
+
+        if ($scoped === []) {
+            return self::withoutClassDividers($code);
         }
 
         $others = array_values(array_filter($attributes, fn (Attribute $attribute) => ! self::isScoped($attribute)));
@@ -127,6 +131,18 @@ final class HandlerConstructorFormat
         $isBelow = preg_match(self::COMMENTS_BEFORE_CLASS, $rest, $before) === 1;
 
         return $isBelow && preg_match('/\/\*\*.*?\*\//s', $before[0], $found) === 1 ? $found[0] : '';
+    }
+
+    /**
+     * The code of a handler with no scope list: no divider above its class, and its doc comment straight above its
+     * attributes.
+     */
+    private static function withoutClassDividers(string $code): string
+    {
+        $dividers = [self::SCOPES."\n\n", self::CLASS_DIVIDER."\n\n"];
+        $plain = str_replace($dividers, '', $code);
+
+        return $plain === $code ? $code : (string) preg_replace('/^( \*\/\n)\n(#\[)/m', '$1$2', $plain, 1);
     }
 
     private static function handlerIn(ParsedFile $file): Class_|null

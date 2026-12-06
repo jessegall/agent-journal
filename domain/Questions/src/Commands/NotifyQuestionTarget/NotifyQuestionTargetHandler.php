@@ -8,22 +8,11 @@ use App\Notifications\Contracts\NotificationDelivery;
 use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Dtos\QuestionNotificationKey;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Resolvers\QuestionResolver;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(Question::class, [
-    new IdScope(new EntryValue('command.questionId')),
-])]
-
-// ----------[ Class ]----------
 
 /**
  * The question becomes one notification for its target alone.

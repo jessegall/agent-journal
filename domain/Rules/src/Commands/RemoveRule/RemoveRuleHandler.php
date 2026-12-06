@@ -6,21 +6,10 @@ namespace Domain\Rules\Commands\RemoveRule;
 
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use Domain\Rules\Commands\Support\RuleCommandHandler;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Resolvers\RuleResolver;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(Rule::class, [
-    new IdScope(new EntryValue('command.ruleId')),
-])]
-
-// ----------[ Class ]----------
 
 /**
  * Removes the rule under its row lock and notifies listeners once that has committed.

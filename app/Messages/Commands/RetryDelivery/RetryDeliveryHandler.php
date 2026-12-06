@@ -11,18 +11,7 @@ use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(Message::class, [
-    new IdScope(new EntryValue('command.messageId')),
-])]
-
-// ----------[ Class ]----------
 
 /**
  * Only the message's own sender may queue it again; anyone else is refused as if the message were not there.

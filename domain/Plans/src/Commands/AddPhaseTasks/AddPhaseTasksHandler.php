@@ -5,23 +5,12 @@ declare(strict_types=1);
 namespace Domain\Plans\Commands\AddPhaseTasks;
 
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Plans\Support\Plan\PlanStructureEditor;
 use Domain\Tasks\Contracts\TaskVisibility;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(Phase::class, [
-    new IdScope(new EntryValue('command.phaseId')),
-])]
-
-// ----------[ Class ]----------
 
 /**
  * Adds the tasks once Tasks confirmed, in one read, that every one exists for the actor and is of the phase's project;

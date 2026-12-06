@@ -12,19 +12,8 @@ use App\Shell\Exceptions\ClassificationRuleRefused;
 use App\Shell\Models\ClassificationRule;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use Generator;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(ClassificationRule::class, [
-    new IdScope(new EntryValue('command.classificationRuleId')),
-])]
-
-// ----------[ Class ]----------
 
 final readonly class RetireShellRuleHandler implements CommandHandler
 {

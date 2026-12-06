@@ -10,10 +10,7 @@ use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Questions\Commands\RecordQuestionAnswerNotice\RecordQuestionAnswerNoticeCommand;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
@@ -22,19 +19,10 @@ use Domain\Questions\Models\Question;
 use Domain\Questions\Resolvers\QuestionResolver;
 use Generator;
 
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(Question::class, [
-    new IdScope(new EntryValue('command.questionId')),
-])]
-
-// ----------[ Class ]----------
-
 /**
  * Only the target, still attached to the inbox, answers, and only once; the question's row is locked while it does, and
  * the asking agent's notice and work are written in the same transaction.
  */
-
 #[AtomicChildren('The notice and work of the asker must agree with the answer.')]
 final readonly class AnswerQuestionHandler extends QuestionCommandHandler
 {

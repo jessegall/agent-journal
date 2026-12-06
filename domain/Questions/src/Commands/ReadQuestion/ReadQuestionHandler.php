@@ -8,7 +8,6 @@ use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use Carbon\CarbonImmutable;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Exceptions\QuestionRefused;
@@ -24,10 +23,6 @@ use PhpOption\Option;
 
 #[Scoped(QuestionAnswerNotice::class, [
     new QuestionScope(new EntryValue('command.questionId')),
-])]
-
-#[Scoped(Question::class, [
-    new IdScope(new EntryValue('command.questionId')),
 ])]
 
 // ----------[ Class ]----------
