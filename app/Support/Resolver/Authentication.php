@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support\Resolver;
+
+use App\Actors\ActorReference;
+
+/**
+ * Who the running entry is signed in as, the entry value behind authentication.actor.
+ */
+final readonly class Authentication
+{
+    public function __construct(public ActorReference $actor) {}
+}

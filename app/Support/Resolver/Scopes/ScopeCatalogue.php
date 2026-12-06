@@ -75,15 +75,15 @@ final class ScopeCatalogue
     {
         $contract = $scope->subjectContract();
 
-        if (! is_a($subject, $contract, true)) {
+        if (! Reflector::matchesType($subject, $contract)) {
             throw ScopeRefused::unsupported($subject, $scope::class, $contract);
         }
 
-        if ($scope instanceof StatusScope && is_subclass_of($subject, StatusSubject::class)) {
+        if ($scope instanceof StatusScope && Reflector::extendsType($subject, StatusSubject::class)) {
             self::assertSubjectValue($subject, $scope->status, $subject::statusType());
         }
 
-        if ($scope instanceof TypeScope && is_subclass_of($subject, TypedSubject::class)) {
+        if ($scope instanceof TypeScope && Reflector::extendsType($subject, TypedSubject::class)) {
             self::assertSubjectValue($subject, $scope->type, $subject::recordType());
         }
     }
@@ -96,7 +96,7 @@ final class ScopeCatalogue
      */
     private static function assertSubjectValue(string $subject, BackedEnum $value, string $expected): void
     {
-        if (! $value instanceof $expected) {
+        if (! Reflector::matchesType($value::class, $expected)) {
             throw ScopeRefused::foreignValue($subject, $value::class, $expected);
         }
     }

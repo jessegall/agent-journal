@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Projects;
 
-use App\Projects\Contracts\ProjectCommand;
+use App\Projects\ProjectTarget;
 use App\Bus\Command;
 use App\Projects\Dtos\ProjectOwner;
 
@@ -13,7 +13,7 @@ use App\Projects\Dtos\ProjectOwner;
  *
  * @extends Command<null>
  */
-final readonly class OwnedWrite extends Command implements ProjectCommand
+final readonly class OwnedWrite extends Command implements ProjectTarget
 {
     public function __construct(private ProjectOwner $writtenOwner) {}
 

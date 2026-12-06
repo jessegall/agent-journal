@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support\Resolver\Exceptions;
+
+use LogicException;
+
+/**
+ * A scope asked the running entry for a value it does not hold, or a declaration names a path no entry can hold.
+ */
+final class EntryValueRefused extends LogicException
+{
+    public static function missing(string $path, string $word): self
+    {
+        return new self("The entry holds no {$word} of {$path}.");
+    }
+
+    public static function unknownWord(string $path, string $word): self
+    {
+        return new self("The path {$path} names {$word}, which its entry does not declare.");
+    }
+
+    public static function noProject(): self
+    {
+        return new self('The entry works in no project.');
+    }
+
+    public static function noPage(): self
+    {
+        return new self('The entry asks for no page of records.');
+    }
+
+    public static function sourceOfOtherSubject(string $scope, string $subject): self
+    {
+        return new self(class_basename($scope).' cannot take its value from '.class_basename($subject).'.');
+    }
+}

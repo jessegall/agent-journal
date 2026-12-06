@@ -2,22 +2,31 @@
 
 This guideline holds only what is built: each rule joins it in the change that makes it work.
 
-## Commands belong to a group
+## Entities, groups and targets
 
-- Every command implements its subject's command group, always named in the singular: `<Subject>\Contracts\<Singular>Command`, such as `Domain\Tasks\Contracts\TaskCommand` and `App\Projects\Contracts\ProjectCommand`. A group name is never plural.
-- A command that acts inside one project carries its `projectId` and implements `App\Projects\Contracts\ProjectCommand`, whatever its subject.
-- `tests/Architecture/CommandGroupTest.php` fails on a command that breaks either rule. Commands written before the rule are in its baseline, which only shrinks: give a new command its interfaces when you write it, and take a command out of the baseline when you give it them.
+- Every subject has an entity interface in its root: `Domain\Tasks\TaskEntity`, `App\Projects\ProjectEntity`. It says only that a class belongs to that subject, and only classes inside the subject implement it.
+- The groups of each kind extend the entity: `TaskCommand` and `TaskEvent` extend `TaskEntity`. Every command implements its subject's command group, `<Subject>\Contracts\<Singular>Command`. A group name is always singular, and `ProjectCommand` is only the Projects subject's group.
+- A target interface sits in its subject's root beside the entity and carries the id of the record a command acts on: `TaskTarget` carries `taskId`, `ProjectTarget` carries `projectId`. Targets are shared, so a command implements the targets of every record it acts on, whatever its subject: `DeleteTaskCommand implements TaskCommand, TaskTarget`, `CreateTaskCommand implements TaskCommand, ProjectTarget`.
+- The project guard checks every `ProjectTarget` command, and `ProjectTargetScope` keeps a handler's reads to the targeted project.
+- `tests/Architecture/CommandGroupTest.php` fails on a command outside its group and on a command that carries a `projectId` without `ProjectTarget`. Commands written before the rule are in its baseline, which only shrinks: give a new command its interfaces when you write it, and take a command out of the baseline when you give it them.
 
 ## The scope catalogue
 
 - A read is restricted by scopes from `app/Support/Resolver/Scopes`, never by a scope class written for one read. Pick from the catalogue:
   - the four dimensions, each taking where its value comes from: `ActorScope`, `ProjectScope`, `AgentScope`, `SessionScope`;
-  - the named combinations for what recurs: `AuthenticatedActor`, `AuthenticatedUser`, `AuthenticatedAgent` and `CommandTarget`;
+  - the named combinations for what recurs: `AuthenticatedActor`, `AuthenticatedUser`, `AuthenticatedAgent` and `ProjectTargetScope`;
   - the value scopes: `IdScope`, `VersionScope`, `PageScope`, `NameScope`, `StatusScope`, `TypeScope`, `DeletedScope`.
 - A value of the running command, event, route or page is an `EntryValue` with its path, such as `new IdScope(new EntryValue('command.phaseId'))`. A one-off source is built in place; only a source many classes use gets a class.
 - A subject resolver supports a scope by implementing the contract the scope names in `Scopes/Subjects` (`ProjectSubject`, `StatusSubject` and the rest). Its method applies the model's own named predicate, the same one its makers use, so one meaning has one query.
 - `ScopeCatalogue::checked($subject, $scopes)` refuses with `ScopeRefused` a scope the subject does not support, a scope given by class name that takes arguments, and a status or type that is not the subject's own.
 - A new scope needs a meaning no catalogue scope can express. Add it to the catalogue, not beside it.
+- A scope with a source (`ActorScope`, `ProjectScope`, `AgentScope`, `SessionScope`, `IdScope`, `VersionScope`, `PageScope`) implements `SourcedScope`, and says with `acceptsSourceOf()` which model a resolver source may read: an actor scope takes a resolver of an actor, such as `new ActorScope(new UserResolver(scopes: [...]))`; an id scope takes only entry values.
+- `ScopeSources::check($scopes, $entries)` checks the sources before anything reads: each entry value path must name public typed properties of the entry's classes (`command.version.revision`), and each resolver source must read a model its scope accepts. It refuses with `EntryValueRefused`, naming the first word that does not fit.
+
+## The resolver context
+
+- `ResolverContext` is what the running entry knows: its values by name (`command`, `event`, `route`, `page`, and `authentication` as an `Authentication` holding the signed-in `ActorReference`), the project it works in, and the page of records it asks for. `value(new EntryValue('command.projectId'))` reads a path, and a missing word is refused, never guessed.
+- `AuthenticatedActor`, `AuthenticatedUser` and `AuthenticatedAgent` resolve the signed-in actor from the context with their own return type, so no caller casts. A signed-in agent where a user is needed is refused with `ScopeSubjectRefused`, and an entry signed in as no one with `ActorContextMissing`.
 
 ## Subject resolvers and their readers
 

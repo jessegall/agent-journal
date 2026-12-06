@@ -10,12 +10,12 @@ use App\Bus\CommandCall;
 use App\Bus\Contracts\CommandMiddleware;
 use App\Bus\Exceptions\CrossProjectWrite;
 use App\Projects\Contracts\CurrentProject;
-use App\Projects\Contracts\ProjectCommand;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Dtos\ProjectSelection;
 use App\Projects\Enums\ProjectSelectionType;
 use App\Projects\Exceptions\ModelMissing;
 use App\Projects\Models\Project;
+use App\Projects\ProjectTarget;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Closure;
@@ -38,7 +38,7 @@ final readonly class GuardCommandProject implements CommandMiddleware
     {
         $command = $call->original();
 
-        if ($command instanceof ProjectCommand) {
+        if ($command instanceof ProjectTarget) {
             $this->assertWritable($this->projects->selection(), $command->owner());
         }
 

@@ -7,8 +7,8 @@ namespace Domain\Sequences\Commands\DefineSequence;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
-use App\Projects\Contracts\ProjectCommand;
 use App\Projects\Dtos\ProjectOwner;
+use App\Projects\ProjectTarget;
 use Domain\Sequences\Dtos\SequenceStep;
 use Domain\Sequences\Policies\SequencePolicy;
 
@@ -18,7 +18,7 @@ use Domain\Sequences\Policies\SequencePolicy;
  * @extends Command<string>
  */
 #[Authorize(SequencePolicy::class, AccessType::Create)]
-final readonly class DefineSequenceCommand extends Command implements ProjectCommand
+final readonly class DefineSequenceCommand extends Command implements ProjectTarget
 {
     /**
      * @param  list<SequenceStep>  $steps

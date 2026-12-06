@@ -7,7 +7,7 @@ namespace Tests\Architecture\Support;
 use JsonException;
 
 /**
- * The commands that do not yet implement their subject's command group or, carrying a projectId, ProjectCommand: a
+ * The commands that do not yet implement their subject's command group or, carrying a projectId, ProjectTarget: a
  * list that only shrinks as each command takes its interface, until it is empty.
  */
 final class CommandGroupBaseline

@@ -12,8 +12,8 @@ use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\NodeFinder;
-use PhpParser\ParserFactory;
 use PhpParser\PrettyPrinter\Standard;
+use Tests\Support\ScanCache\ParsedFile;
 
 require __DIR__.'/../../vendor/autoload.php';
 
@@ -40,9 +40,11 @@ main($argv[1] ?? 'storage/framework/resolver-methods.md');
 
 function main(string $output): void
 {
-    $files = [...glob('app/Resolvers/*/*Resolver.php'), ...glob('domain/*/src/Resolvers/*Resolver.php')];
+    $coreResolvers = glob('app/Resolvers/*/*Resolver.php') ?: [];
+    $domainResolvers = glob('domain/*/src/Resolvers/*Resolver.php') ?: [];
+    $files = [...$coreResolvers, ...$domainResolvers];
     $resolvers = array_filter(array_merge(...array_map(methodsOf(...), $files)));
-    file_put_contents($output, report($resolvers));
+    file_put_contents($output, resolver_method_list($resolvers));
     $count = array_sum(array_map('count', $resolvers));
     echo "{$count} methods in ".count($resolvers)." resolvers written to {$output}\n";
 }
@@ -58,7 +60,8 @@ function methodsOf(string $file): array
         return [];
     }
 
-    $methods = new NodeFinder()->findInstanceOf(new ParserFactory()->createForNewestSupportedVersion()->parse($source) ?? [], ClassMethod::class);
+    $statements = ParsedFile::fromPath($file)->statements;
+    $methods = new NodeFinder()->findInstanceOf($statements, ClassMethod::class);
     $byName = [];
 
     foreach ($methods as $method) {
@@ -148,7 +151,7 @@ function contextOfParameter(string $name): string|null
 /**
  * @param  array<string, list<array{method: string, narrows: array<string, list<string>>}>>  $resolvers
  */
-function report(array $resolvers): string
+function resolver_method_list(array $resolvers): string
 {
     $contextOnly = [];
     $lines = [];

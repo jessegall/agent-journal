@@ -8,8 +8,8 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use App\Data\Attributes\Rules\OneLine;
-use App\Projects\Contracts\ProjectCommand;
 use App\Projects\Dtos\ProjectOwner;
+use App\Projects\ProjectTarget;
 use App\Scripts\Contracts\ScriptAvailable;
 use App\Support\Data\RecordIdentity;
 use Domain\Documents\Data\CreatedRecord;
@@ -26,7 +26,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  * @extends Command<CreatedRecord>
  */
 #[Authorize(DocumentPolicy::class, AccessType::Create)]
-final readonly class CreateDocumentCommand extends Command implements ProjectCommand, ScriptAvailable
+final readonly class CreateDocumentCommand extends Command implements ProjectTarget, ScriptAvailable
 {
     public const int MOST_LINKS = 50;
 

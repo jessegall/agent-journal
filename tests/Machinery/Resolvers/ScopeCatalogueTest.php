@@ -6,9 +6,9 @@ namespace Tests\Machinery\Resolvers;
 
 use App\Support\Resolver\Exceptions\ScopeRefused;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
-use App\Support\Resolver\Scopes\CommandTarget;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\ProjectScope;
+use App\Support\Resolver\Scopes\ProjectTargetScope;
 use App\Support\Resolver\Scopes\ScopeCatalogue;
 use App\Support\Resolver\Scopes\StatusScope;
 use Tests\Fixtures\ScopeCatalogue\FolderStatus;
@@ -25,9 +25,9 @@ final class ScopeCatalogueTest extends TestCase
         $inline = new ProjectScope(new EntryValue('page.project'));
         $status = new StatusScope(FolderStatus::Removed);
 
-        $checked = ScopeCatalogue::checked(FolderSubject::class, [CommandTarget::class, $inline, $status]);
+        $checked = ScopeCatalogue::checked(FolderSubject::class, [ProjectTargetScope::class, $inline, $status]);
 
-        $this->assertInstanceOf(CommandTarget::class, $checked[0]);
+        $this->assertInstanceOf(ProjectTargetScope::class, $checked[0]);
         $this->assertSame([$inline, $status], [$checked[1], $checked[2]]);
     }
 

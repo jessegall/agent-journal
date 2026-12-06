@@ -11,8 +11,8 @@ use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command;
 use App\Messages\Policies\MessagePolicy;
-use App\Projects\Contracts\ProjectCommand;
 use App\Projects\Dtos\ProjectOwner;
+use App\Projects\ProjectTarget;
 use Domain\Questions\Enums\QuestionType;
 use Spatie\LaravelData\Attributes\Validation\Required;
 
@@ -25,7 +25,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
 #[Authorize(MessagePolicy::class, AccessType::Create)]
-final readonly class PostQuestionCommand extends Command implements ProjectCommand
+final readonly class PostQuestionCommand extends Command implements ProjectTarget
 {
     /**
      * @param  list<string>  $options

@@ -8,7 +8,7 @@ use App\Bus\Command;
 use Tests\Fixtures\CommandGroups\Notes\Contracts\NoteCommand;
 
 /**
- * Moves a note into a project: it carries a project id but does not implement ProjectCommand.
+ * Moves a note into a project: it carries a project id but does not implement ProjectTarget.
  *
  * @extends Command<null>
  */

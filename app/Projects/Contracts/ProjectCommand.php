@@ -4,15 +4,9 @@ declare(strict_types=1);
 
 namespace App\Projects\Contracts;
 
-use App\Projects\Dtos\ProjectOwner;
+use App\Projects\ProjectEntity;
 
 /**
- * A command that writes a record a project owns, so the bus can check the sender may write there.
+ * A command of the Projects subject: connecting, exporting, removing and handing out projects and their folders.
  */
-interface ProjectCommand
-{
-    /**
-     * The project, or Global, the written record will belong to.
-     */
-    public function owner(): ProjectOwner;
-}
+interface ProjectCommand extends ProjectEntity {}

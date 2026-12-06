@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Projects\Contracts\ProjectCommand;
+use App\Projects\ProjectTarget;
 use App\Support\Reflection\Reflector;
 use Illuminate\Support\Str;
 use Symfony\Component\Process\Process;
@@ -12,28 +12,32 @@ use Tests\Architecture\Support\CommandDeclarationScan;
 use Tests\Architecture\Support\CommandGroupBaseline;
 use Tests\Fixtures\CommandGroups\Notes\Commands\DropNote\DropNoteCommand;
 use Tests\Fixtures\CommandGroups\Notes\Commands\MoveNote\MoveNoteCommand;
+use Tests\Fixtures\CommandGroups\Notes\Commands\TagNote\TagNoteCommand;
 use Tests\Fixtures\CommandGroups\Notes\Contracts\NoteCommand;
+use Tests\Fixtures\CommandGroups\Pins\Contracts\PinCommand;
+use Tests\Fixtures\CommandGroups\Tags\TagEntity;
 use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * Every command implements its subject's command group, <Subject>\Contracts\<Singular subject>Command, as events
- * implement their subject's base event; and every command that carries a projectId implements ProjectCommand. The
- * commands not yet there are listed in a baseline that only shrinks.
+ * Every command implements its domain's group, which extends the domain's entity, and no other domain's entity; a
+ * command that carries a projectId implements ProjectTarget. Commands not yet there sit in a baseline that only shrinks.
  */
 #[TimeLimit(seconds: 30, reason: 'It parses every PHP file of the app and the domains.')]
 final class CommandGroupTest extends TestCase
 {
     private const string FIXTURES = 'tests/Fixtures/CommandGroups';
 
-    public function test_a_command_outside_its_group_or_its_project_is_found(): void
+    public function test_a_command_outside_its_group_entity_or_project_and_a_group_outside_its_entity_are_found(): void
     {
         $faults = self::faultsIn([base_path(self::FIXTURES)]);
 
         $this->assertSame([
             self::groupFault(DropNoteCommand::class, NoteCommand::class),
             self::projectFault(MoveNoteCommand::class),
+            self::foreignEntityFault(TagNoteCommand::class, TagEntity::class),
+            self::entityFault(PinCommand::class, 'Tests\\Fixtures\\CommandGroups\\Pins\\PinEntity'),
         ], $faults);
     }
 
@@ -60,8 +64,8 @@ final class CommandGroupTest extends TestCase
     }
 
     /**
-     * Each command of the folders that implements no group of its subject, or carries a projectId without
-     * ProjectCommand, in name order.
+     * Each command of the folders that implements no group of its subject, implements another subject's entity, or
+     * carries a projectId without ProjectTarget, and each group that extends no entity of its subject, in name order.
      *
      * @param  list<string>  $folders
      * @return list<string>
@@ -76,6 +80,7 @@ final class CommandGroupTest extends TestCase
             }
         }
 
+        $faults = array_values(array_unique($faults));
         sort($faults);
 
         return $faults;
@@ -89,11 +94,22 @@ final class CommandGroupTest extends TestCase
         $faults = [];
         $group = self::groupOf($command);
 
+        $subject = Str::before($command, '\\Commands\\');
+        $entity = self::entityOf($subject);
+
         if (! self::implements($command, $group)) {
             $faults[] = self::groupFault($command, $group);
         }
 
-        if ($hasProjectId && ! self::implements($command, ProjectCommand::class)) {
+        if (self::implements($command, $group) && ! self::implements($group, $entity)) {
+            $faults[] = self::entityFault($group, $entity);
+        }
+
+        foreach (self::foreignEntitiesOf($command, $subject) as $foreign) {
+            $faults[] = self::foreignEntityFault($command, $foreign);
+        }
+
+        if ($hasProjectId && ! self::implements($command, ProjectTarget::class)) {
             $faults[] = self::projectFault($command);
         }
 
@@ -105,9 +121,61 @@ final class CommandGroupTest extends TestCase
         return "{$command} implements no {$group}";
     }
 
+    private static function entityFault(string $group, string $entity): string
+    {
+        return "{$group} extends no {$entity}";
+    }
+
+    private static function foreignEntityFault(string $command, string $entity): string
+    {
+        return "{$command} implements {$entity} of another subject";
+    }
+
+    /**
+     * The entity interface of a subject: its root, then the subject's last word in the singular and Entity, such as
+     * App\\Projects\\ProjectEntity.
+     */
+    private static function entityOf(string $subject): string
+    {
+        $singular = Str::singular(class_basename($subject));
+
+        return "{$subject}\\{$singular}Entity";
+    }
+
+    /**
+     * The entity interfaces the command implements that belong to another subject.
+     *
+     * @return list<string>
+     */
+    private static function foreignEntitiesOf(string $command, string $subject): array
+    {
+        $foreign = [];
+        $interfaces = Reflector::find($command)->map(self::interfacesOf(...))->getOrElse([]);
+
+        foreach ($interfaces as $interface) {
+            $name = $interface->name();
+            $isEntity = str_ends_with($name, 'Entity') && ! str_starts_with($name, $subject.'\\');
+
+            if ($isEntity) {
+                $foreign[] = $name;
+            }
+        }
+
+        return $foreign;
+    }
+
+    /**
+     * @param  Reflector<object>  $declaration
+     * @return list<Reflector<object>>
+     */
+    private static function interfacesOf(Reflector $declaration): array
+    {
+        return $declaration->interfaces();
+    }
+
     private static function projectFault(string $command): string
     {
-        return "{$command} carries a projectId and implements no ".ProjectCommand::class;
+        return "{$command} carries a projectId and implements no ".ProjectTarget::class;
     }
 
     /**
@@ -124,6 +192,8 @@ final class CommandGroupTest extends TestCase
 
     private static function implements(string $command, string $interface): bool
     {
-        return interface_exists($interface) && Reflector::extendsType($command, $interface);
+        $isInterface = Reflector::exists($interface) && Reflector::of($interface)->isInterface();
+
+        return $isInterface && Reflector::extendsType($command, $interface);
     }
 }

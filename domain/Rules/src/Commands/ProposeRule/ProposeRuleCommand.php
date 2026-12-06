@@ -7,8 +7,8 @@ namespace Domain\Rules\Commands\ProposeRule;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
-use App\Projects\Contracts\ProjectCommand;
 use App\Projects\Dtos\ProjectOwner;
+use App\Projects\ProjectTarget;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Policies\RulePolicy;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -20,7 +20,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  * @extends Command<string>
  */
 #[Authorize(RulePolicy::class, AccessType::Create)]
-final readonly class ProposeRuleCommand extends Command implements ProjectCommand
+final readonly class ProposeRuleCommand extends Command implements ProjectTarget
 {
     public function __construct(
         #[Required, Max(Rule::TEXT_CHARACTER_LIMIT)]

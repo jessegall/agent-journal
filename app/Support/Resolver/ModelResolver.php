@@ -14,6 +14,7 @@ use App\Support\Resolver\Contracts\RecordsResolver;
 use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\Exceptions\RecordSelectionRefused;
 use App\Support\Resolver\Scopes\Contracts\Scope;
+use App\Support\Resolver\Scopes\Contracts\ScopeSource;
 use Closure;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
@@ -31,7 +32,7 @@ use PhpOption\Option;
  *
  * @implements RecordsResolver<T>
  */
-abstract class ModelResolver extends DelegatingResolver implements RecordsResolver
+abstract class ModelResolver extends DelegatingResolver implements RecordsResolver, ScopeSource
 {
     private ResolverOptions $options;
 
