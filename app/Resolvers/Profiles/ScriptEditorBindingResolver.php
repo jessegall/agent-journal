@@ -18,6 +18,7 @@ use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -141,5 +142,43 @@ class ScriptEditorBindingResolver extends ModelResolver implements ResolvesRecor
         $due = $query->current()->running()->dueAt($now)->oldestDueFirst()->limit(self::DUE_LIMIT)->get();
 
         return array_values($due->all());
+    }
+
+    /**
+     * The ScriptEditorBinding answer named inboxIds.
+     *
+     * @return ScriptEditorBindingResolver<Builder<ScriptEditorBinding>>
+     */
+    public static function inboxIds(): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readInboxIds($query));
+    }
+
+    /**
+     * @param  JournalBuilder<ScriptEditorBinding>  $query
+     * @return Builder<ScriptEditorBinding>
+     */
+    private static function readInboxIds(JournalBuilder $query): Builder
+    {
+        return $query->select('inbox_id');
+    }
+
+    /**
+     * The ScriptEditorBinding answer named agentIds.
+     *
+     * @return ScriptEditorBindingResolver<Builder<ScriptEditorBinding>>
+     */
+    public static function agentIds(): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readAgentIds($query));
+    }
+
+    /**
+     * @param  JournalBuilder<ScriptEditorBinding>  $query
+     * @return Builder<ScriptEditorBinding>
+     */
+    private static function readAgentIds(JournalBuilder $query): Builder
+    {
+        return $query->select('agent_id');
     }
 }

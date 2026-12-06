@@ -204,22 +204,6 @@ final class ScriptEditorBinding extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * @return Builder<self>
-     */
-    public static function findInboxIds(): Builder
-    {
-        return self::query()->select('inbox_id');
-    }
-
-    /**
-     * @return Builder<self>
-     */
-    public static function findAgentIds(): Builder
-    {
-        return self::query()->select('agent_id');
-    }
-
     // ----------[ Scopes ]----------
 
     /**

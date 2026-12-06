@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Data;
 
+use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Support\ShareGatewayRegistry;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -66,7 +67,7 @@ final class GatewayRevisionData extends Data
             'isDisabled' => $configuration->isDisabled(),
             'setupProblems' => $gateways->setupProblemsOf($configuration),
             'isHealthy' => $configuration->endpointHealth(),
-            'dependentShares' => $configuration->openShares(),
+            'dependentShares' => ShareResolver::openOf($configuration->id)->resolve(),
         ]);
     }
 }

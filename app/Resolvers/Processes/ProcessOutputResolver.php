@@ -68,4 +68,22 @@ class ProcessOutputResolver extends ModelResolver implements ResolvesRecordsCont
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->numbered($number));
     }
+
+    /**
+     * Whether the run went on in the background under its number.
+     *
+     * @return ProcessOutputResolver<bool>
+     */
+    public static function hasMovedOnFor(string $runId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readHasMovedOnFor($query, $runId));
+    }
+
+    /**
+     * @param  JournalBuilder<ProcessOutput>  $query
+     */
+    private static function readHasMovedOnFor(JournalBuilder $query, string $runId): bool
+    {
+        return $query->ofRun($runId)->movedOn()->exists();
+    }
 }

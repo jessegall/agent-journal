@@ -277,17 +277,6 @@ final class ProjectFolder extends JournalModel
         return new ProjectWorkspace($this->project_id, $this->id, $mode);
     }
 
-    /**
-     * The ready folders of these projects, by project id; a project with none ready is missing from the answer.
-     *
-     * @param  list<string>  $ids
-     * @return array<string, self>
-     */
-    public static function findReadyOfProjects(array $ids): array
-    {
-        return self::query()->ofProjects($ids)->ready()->limit(count($ids))->get()->keyBy('project_id')->all();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

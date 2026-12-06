@@ -31,11 +31,8 @@ use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\ProfileKey;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectSelection;
-use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Enums\WorkspaceMode;
-use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\Project;
-use App\Projects\Models\ProjectFolder;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\OrdersByCreation;
 use App\Support\Concerns\OrdersById;
@@ -296,24 +293,6 @@ final class Agent extends JournalModel implements
     }
 
     /**
-     * The workspaces the agent's next session works in, the main project's first: every project it was given, each
-     * checked ready in its mode in one read; one that is not ready refuses the start by its name. None is scratch.
-     *
-     * @return list<ProjectWorkspace>
-     *
-     * @throws ProjectFolderRefused naming the first project whose folder is not ready
-     */
-    public function desiredWorkspaces(): array
-    {
-        $records = array_values(AgentProject::query()->ofAgent($this->id)->mainFirst()->get()->all());
-        $projectIds = array_map(fn (AgentProject $record) => $record->project_id, $records);
-        $folders = ProjectFolder::findReadyOfProjects($projectIds);
-        self::assertFoldersReady($projectIds, $folders);
-
-        return array_map(fn (AgentProject $project) => $folders[$project->project_id]->resolveWorkspace($project->mode), $records);
-    }
-
-    /**
      * The mode the agent works in this project in, from its loaded project rows; none when it does not work there.
      */
     public function modeIn(string $projectId): WorkspaceMode|null
@@ -372,21 +351,6 @@ final class Agent extends JournalModel implements
     {
         if ($isEnabled && ! $this->canDispatch($profile)) {
             throw DispatchSettingRefused::journalRequired();
-        }
-    }
-
-    /**
-     * @param  list<string>  $projectIds
-     * @param  array<string, ProjectFolder>  $folders
-     *
-     * @throws ProjectFolderRefused naming the first project whose folder is not ready
-     */
-    private static function assertFoldersReady(array $projectIds, array $folders): void
-    {
-        foreach ($projectIds as $projectId) {
-            if (! isset($folders[$projectId])) {
-                throw ProjectFolderRefused::notReady($projectId);
-            }
         }
     }
 

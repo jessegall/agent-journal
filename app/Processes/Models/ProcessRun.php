@@ -346,14 +346,6 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     /**
-     * Whether it went on past its agent's wait under an output number, so its own reply reaches no one.
-     */
-    public function hasMovedOn(): bool
-    {
-        return ProcessOutput::hasMovedOnFor($this->id);
-    }
-
-    /**
      * Whether it was admitted to go on past its agent's foreground wait, as a one-shot check or build is.
      */
     public function isTimed(): bool
@@ -682,16 +674,6 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     protected static function showsGlobalRecords(): bool
     {
         return true;
-    }
-
-    /**
-     * The ids of every run of the actor, in any project, as a subquery.
-     *
-     * @return Builder<self>
-     */
-    public static function findIdsOfActor(string $actorId): Builder
-    {
-        return self::query()->acrossActors()->ofActorId($actorId)->select('id');
     }
 
     // ----------[ Scopes ]----------

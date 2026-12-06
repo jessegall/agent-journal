@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace App\Resolvers\Agents;
 
 use App\Agents\Models\AgentProject;
+use App\Projects\Dtos\ProjectWorkspace;
+use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Agents\Generated\AgentProjectResolverMakers;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CollectionResolver;
 use App\Support\Resolver\ModelResolver;
@@ -45,5 +49,47 @@ class AgentProjectResolver extends ModelResolver implements ResolvesRecordsContr
     protected static function scopeOfAgent(string $agentId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofAgent($agentId)->mainFirst());
+    }
+
+    /**
+     * The workspaces the agent's next session works in, the main project's first: every project it was given, each
+     * checked ready in its mode in one read; one that is not ready refuses the start by its name. None is scratch.
+     *
+     * @return AgentProjectResolver<list<ProjectWorkspace>>
+     */
+    public static function desiredWorkspacesOf(string $agentId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readDesiredWorkspacesOf($query, $agentId));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentProject>  $query
+     * @return list<ProjectWorkspace>
+     *
+     * @throws ProjectFolderRefused naming the first project whose folder is not ready
+     */
+    private static function readDesiredWorkspacesOf(JournalBuilder $query, string $agentId): array
+    {
+        $records = array_values($query->ofAgent($agentId)->mainFirst()->get()->all());
+        $projectIds = array_map(static fn (AgentProject $record) => $record->project_id, $records);
+        $folders = ProjectFolderResolver::readyOfProjects($projectIds)->resolve();
+        self::assertFoldersReady($projectIds, $folders);
+
+        return array_map(static fn (AgentProject $project) => $folders[$project->project_id]->resolveWorkspace($project->mode), $records);
+    }
+
+    /**
+     * @param  list<string>  $projectIds
+     * @param  array<string, ProjectFolder>  $folders
+     *
+     * @throws ProjectFolderRefused naming the first project whose folder is not ready
+     */
+    private static function assertFoldersReady(array $projectIds, array $folders): void
+    {
+        foreach ($projectIds as $projectId) {
+            if (! isset($folders[$projectId])) {
+                throw ProjectFolderRefused::notReady($projectId);
+            }
+        }
     }
 }

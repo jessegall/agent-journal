@@ -500,19 +500,6 @@ final class Share extends JournalModel implements Numbered, ProjectOwned
 
     // ----------[ Queries ]----------
 
-    /**
-     * Every share the configuration's gateway serves that has not ended, whatever its deadline, by id: what disabling
-     * the gateway would revoke.
-     *
-     * @return list<self>
-     */
-    public static function findOpenOf(string $configurationId): array
-    {
-        $shares = self::query()->servedBy($configurationId)->stillOpen()->oldestFirst()->limit(self::LIVE_LIMIT)->get();
-
-        return array_values($shares->all());
-    }
-
     // ----------[ Scopes ]----------
 
     /**

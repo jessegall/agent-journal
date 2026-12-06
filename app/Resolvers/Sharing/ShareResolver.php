@@ -367,4 +367,26 @@ class ShareResolver extends ModelResolver implements ResolvesRecordsContract
             fn (mixed $version) => (int) $version,
         )->all();
     }
+
+    /**
+     * Every share the configuration's gateway serves that has not ended, whatever its deadline, by id: what disabling
+     * the gateway would revoke.
+     *
+     * @return ShareResolver<list<Share>>
+     */
+    public static function openOf(string $configurationId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readOpenOf($query, $configurationId));
+    }
+
+    /**
+     * @param  JournalBuilder<Share>  $query
+     * @return list<Share>
+     */
+    private static function readOpenOf(JournalBuilder $query, string $configurationId): array
+    {
+        $shares = $query->servedBy($configurationId)->stillOpen()->oldestFirst()->limit(Share::LIVE_LIMIT)->get();
+
+        return array_values($shares->all());
+    }
 }

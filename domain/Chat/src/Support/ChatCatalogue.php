@@ -15,7 +15,6 @@ use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Enums\InboxPermission;
 use App\Messages\Exceptions\InboxUnavailable;
-use App\Profiles\Models\ScriptEditorBinding;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\Eloquent\JournalBuilder;
@@ -166,7 +165,7 @@ final readonly class ChatCatalogue
         $agentInboxes = Agent::query()->defaultInboxIds();
         $userInboxes = User::query()->defaultInboxIds();
 
-        return Inbox::query()->notRemoving()->unnamed()->withoutIds(ScriptEditorBinding::findInboxIds())
+        return Inbox::query()->notRemoving()->unnamed()->withoutIds(ScriptEditorBindingResolver::inboxIds()->resolve())
             ->withoutIds($agentInboxes)->withoutIds($userInboxes);
     }
 

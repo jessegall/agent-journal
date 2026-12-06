@@ -133,16 +133,6 @@ final class ShareGatewayConfiguration extends JournalModel
         return $endpoint?->isHealthy();
     }
 
-    /**
-     * The shares this revision's gateway serves that have not ended, which disabling it would revoke.
-     *
-     * @return list<Share>
-     */
-    public function openShares(): array
-    {
-        return Share::findOpenOf($this->id);
-    }
-
     // ----------[ Answers ]----------
 
     /**

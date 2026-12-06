@@ -10,10 +10,10 @@ use App\Agents\Models\Agent;
 use App\Http\Projects\ProjectChoices;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Contracts\MessageParticipants;
-use App\Profiles\Models\ScriptEditorBinding;
 use App\Projects\ConnectionsOwnerAccess;
 use App\Resolvers\Agents\AgentRestartResolver;
 use App\Resolvers\Messages\MessageResolver;
+use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\AgentPageCursorData;
@@ -108,7 +108,7 @@ final readonly class AgentList
     public function suggestedName(): string
     {
         $count = $this->agents->visibleQuery()->notDeleted()
-            ->whereNotIn('agents.id', ScriptEditorBinding::findAgentIds())
+            ->whereNotIn('agents.id', ScriptEditorBindingResolver::agentIds()->resolve())
             ->count();
 
         return 'Agent '.($count + 1);
@@ -248,7 +248,7 @@ final readonly class AgentList
 
         return $this->agents->visibleQuery()
             ->notDeleted()
-            ->whereNotIn('agents.id', ScriptEditorBinding::findAgentIds())
+            ->whereNotIn('agents.id', ScriptEditorBindingResolver::agentIds()->resolve())
             ->leftJoinSub($members, 'members', 'members.actor_id', '=', 'agents.id')
             ->leftJoinSub($activity, 'activity', 'activity.inbox_id', '=', 'members.inbox_id')
             ->select(['agents.id', 'members.inbox_id', 'activity.last_active_at'])

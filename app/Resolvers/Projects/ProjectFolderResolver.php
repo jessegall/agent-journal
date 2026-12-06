@@ -151,4 +151,25 @@ class ProjectFolderResolver extends ModelResolver implements ResolvesRecordsCont
     {
         return $query->ofProject($projectId)->ready()->allowingWorktrees()->exists();
     }
+
+    /**
+     * The ready folders of these projects, by project id; a project with none ready is missing from the answer.
+     *
+     * @param  list<string>  $ids
+     * @return ProjectFolderResolver<array<string, ProjectFolder>>
+     */
+    public static function readyOfProjects(array $ids): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readReadyOfProjects($query, $ids));
+    }
+
+    /**
+     * @param  JournalBuilder<ProjectFolder>  $query
+     * @param  list<string>  $ids
+     * @return array<string, ProjectFolder>
+     */
+    private static function readReadyOfProjects(JournalBuilder $query, array $ids): array
+    {
+        return $query->ofProjects($ids)->ready()->limit(count($ids))->get()->keyBy('project_id')->all();
+    }
 }

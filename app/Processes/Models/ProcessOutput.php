@@ -120,24 +120,6 @@ final class ProcessOutput extends JournalModel implements ProjectOwned
         return true;
     }
 
-    /**
-     * Whether the run went on in the background under its number.
-     */
-    public static function hasMovedOnFor(string $runId): bool
-    {
-        return self::query()->ofRun($runId)->movedOn()->exists();
-    }
-
-    /**
-     * The ids of every run that took an output number, in any project, as a subquery.
-     *
-     * @return Builder<self>
-     */
-    public static function findNumberedRunIds(): Builder
-    {
-        return self::query()->acrossProjects()->select('process_run_id');
-    }
-
     // ----------[ Scopes ]----------
 
     /**

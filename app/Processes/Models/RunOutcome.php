@@ -130,7 +130,9 @@ final class RunOutcome extends JournalModel
     #[Scope]
     protected function ofNumberedRunsOfActor(Builder $query, string $actorId): void
     {
-        $query->whereIn('run_id', ProcessOutput::findNumberedRunIds())->whereIn('run_id', ProcessRun::findIdsOfActor($actorId));
+        $numberedRunIds = ProcessOutput::query()->acrossProjects()->select('process_run_id');
+        $actorRunIds = ProcessRun::query()->acrossActors()->ofActorId($actorId)->select('id');
+        $query->whereIn('run_id', $numberedRunIds)->whereIn('run_id', $actorRunIds);
     }
 
     /**

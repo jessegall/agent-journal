@@ -11,6 +11,7 @@ use App\Bus\AdvisoryLock;
 use App\Drivers\DriverKey;
 use App\Profiles\Models\Profile;
 use App\Profiles\StartProfilePin;
+use App\Resolvers\Agents\AgentProjectResolver;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\ProfileRevisionResolver;
 use App\Resolvers\Profiles\ProfileRevisionRetirementResolver;
@@ -142,7 +143,7 @@ final readonly class AgentSessionService
         $session = AgentSession::create($agent, $driver, $accountId, $model, $effort, $pin);
         SessionPolicy::create($session, $policy);
 
-        foreach ($agent->desiredWorkspaces() as $index => $workspace) {
+        foreach (AgentProjectResolver::desiredWorkspacesOf($agent->id)->resolve() as $index => $workspace) {
             SessionProject::create($session, $workspace, $index === 0);
         }
 

@@ -10,6 +10,7 @@ use App\Projects\Data\ProjectData;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Project\ProjectExportCatalogue;
 use App\Resolvers\Projects\HostMachineFolderResolver;
+use App\Resolvers\Projects\ProjectFolderResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -35,7 +36,7 @@ final class ProjectChoicesResolver extends PageDataResolver
         }
 
         $ids = array_map(fn (ProjectData $project) => $project->id, $projects);
-        $folders = ProjectFolder::findReadyOfProjects($ids);
+        $folders = ProjectFolderResolver::readyOfProjects($ids)->resolve();
         $paths = $this->folderPaths();
         $machinePaths = $this->machineFolderPaths();
 

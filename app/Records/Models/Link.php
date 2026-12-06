@@ -239,27 +239,6 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
 
     // ----------[ Queries ]----------
 
-    /**
-     * @param  list<RecordIdentity>  $linked
-     * @return Builder<self>
-     */
-    public static function findPairsFor(string $subjectType, array $linked): Builder
-    {
-        $groups = RecordIdentity::groupedByType($linked);
-
-        $targets = self::query()
-            ->fromSourceType($subjectType)
-            ->toTargets($groups)
-            ->selectRaw('source_id AS subject_id, target_type AS linked_type, target_id AS linked_id');
-
-        $sources = self::query()
-            ->toTargetType($subjectType)
-            ->fromSources($groups)
-            ->selectRaw('target_id AS subject_id, source_type AS linked_type, source_id AS linked_id');
-
-        return $targets->union($sources);
-    }
-
     // ----------[ Scopes ]----------
 
     /**

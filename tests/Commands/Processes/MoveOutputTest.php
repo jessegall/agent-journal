@@ -55,7 +55,7 @@ final class MoveOutputTest extends TestCase
             $bus->run(new MoveOutputCommand($run->id)),
             $bus->run(new MoveOutputCommand($run->id)),
         ]);
-        $this->assertTrue($run->hasMovedOn());
+        $this->assertTrue(ProcessOutputResolver::hasMovedOnFor($run->id)->resolve());
     }
 
     public function test_numbers_rise_and_are_never_given_twice(): void
