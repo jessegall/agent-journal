@@ -691,8 +691,7 @@ final class ResolverConstructorFormat
 
         $quoted = preg_quote($from, '/');
         $read = (string) preg_replace('/\$this->'.$quoted.'\b/', '$this->'.$to, $code);
-        $property = (string) preg_replace("/(EntryValue\\(')".$quoted.'\./', '$1'.$to.'.', $read);
 
-        return (string) preg_replace('/(Resolver|\*  ?[^\n]*?) \$'.$quoted.'\b/', '$1 $'.$to, $property);
+        return (string) preg_replace('/(Resolver|\*  ?[^\n]*?) \$'.$quoted.'\b/', '$1 $'.$to, $read);
     }
 }

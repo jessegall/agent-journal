@@ -15,14 +15,13 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\AgentScope;
-use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\PredicateScope;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(AgentSession::class, [
-    new AgentScope(new EntryValue('command.request.agentId')),
+    new AgentScope('request.agentId'),
     new PredicateScope('newestFirst'),
 ])]
 

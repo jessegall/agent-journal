@@ -31,7 +31,7 @@ Entity
   - the value scopes: `IdScope`, `VersionScope`, `PageScope`, `NameScope`, `StatusScope`, `TypeScope`, `DeletedScope`.
   - `InboxScope` for the records of an inbox, and `PredicateScope('active')` for a model's own predicate that takes nothing, which a resolver's narrowing uses when the state is no status or type (`active()` on `InboxMemberResolver`, the model's own word).
   - A domain's own relation gets a scope class beside its resolvers, such as `Domain\Questions\Resolvers\Scopes\QuestionScope`.
-- A value of the running command, event, route or page is an `EntryValue` with its path, such as `new IdScope(new EntryValue('command.phaseId'))`. A one-off source is built in place; only a source many classes use gets a class.
+- A value of what the method is handed (the command, event, route values or page) is named by its path, one word for one idea: `Bind`. A scope takes the path as a plain string, `new SessionScope('stoppedSessionId')`, or spelled out as `new SessionScope(new Bind('sessionId'))`, and alone it reads its conventional name: `new SessionScope` reads `sessionId`, `new AgentScope` `agentId`, `new ProjectScope` `owner`. A path never starts with `command.`; a value inside one is `request.sessionId`.
 - A scope applies the model's own named Eloquent predicate, the same one its makers use, so one meaning has one query: `ActorScope` calls `ownedBy`, `ProjectScope` `inProject`, `StatusScope` `withStatus`, `MessageScope` `ofMessageId`. A resolver holds no restricting method of its own.
 - Both scope validators implement `ScopeValidator`: `validate($scopes)` makes each scope given by its class name, refuses the first that is not valid and returns the scopes. `new ScopeTargetValidator($resolver)->validate($scopes)` refuses with `ScopeRefused` a scope whose predicate the resolver's model does not declare (a `#[Scope]` method or a `scope<Name>` method) and a scope given by class name that takes arguments. A status or type of another model fails on the predicate's own parameter type.
 - A new scope needs a meaning none of these scopes can express. Add it to the folder, not beside it.
@@ -40,7 +40,7 @@ Entity
 
 ## The resolver context
 
-- `ResolverContext` is what the running entry knows: its values by name (`command`, `event`, `route`, `page`, and `authentication` as an `Authentication` holding the signed-in `ActorReference`), the project it works in, and the page of records it asks for. `value(new EntryValue('command.projectId'))` reads a path, and a missing word is refused, never guessed.
+- `ResolverContext` is what the running entry knows: its values by name (`command`, `event`, `route`, `page`, and `authentication` as an `Authentication` holding the signed-in `ActorReference`), the project it works in, and the page of records it asks for. `value(new Bind('projectId'))` reads a path, and a missing word is refused, never guessed.
 - `AuthenticatedActor`, `AuthenticatedUser` and `AuthenticatedAgent` resolve the signed-in actor from the context with their own return type, so no caller casts. A signed-in agent where a user is needed is refused with `ScopeTargetRefused`, and an entry signed in as no one with `ActorContextMissing`.
 
 ## Model resolvers and their delegates
@@ -64,7 +64,7 @@ Entity
 
 ## Scopes declared on a class
 
-- A class declares the scopes its resolvers read inside with `#[Scoped(Model::class, [scopes])]`, once per model: `#[Scoped(ProjectFolder::class, [ProjectTargetScope::class])]`. Every resolver of that model the class is built with reads only those records, on every query it makes.
+- A class declares the scopes its resolvers read inside with `#[Scoped(...)]`: first what is scoped, one model, a list of models, or an interface for every model that implements it; then one scope or a list. `#[Scoped(ProjectFolder::class, ProjectTargetScope::class)]`, `#[Scoped(SessionRecord::class, new SessionScope)]`. Every resolver of such a model the class is built with reads only those records, on every query it makes. A model that belongs to a session implements `SessionRecord` and uses `BelongsToSession`.
 - `#[Load('projectRecords')]` on a resolver property loads those relationships in the same read as its records, each under the lock its record is read under, so a class that walks them loads none one by one. It names relationships only; a name the model does not declare is refused when the class compiles.
 - Nothing is bound by itself: a resolver reads by an id only where its property carries `#[Bind]`. A bound property still reads inside its class's scopes for that model. A class list never holds an `IdScope`.
 - A record that belongs to one the method already holds is read through that record's relationship, by id: `$agent->restarts()->findOrFail($command->restartId)`. Only `find`, `findOrFail` and the like stand on a relationship, never a `where` chain; a record read under a lock reads what belongs to it under that lock too, so the handler writes no lock: `$agent->restarts()->findOrFail($command->restartId)`. A record read by an id that is only a column of a held record is a static read by id: `AgentSessionResolver::one($restart->session_id)->resolve()`, and `AgentResolver::locking()->one($id)->resolve()` to lock. The static reads a class may make are `one`, `option`, `collection` and `paginator`; a resolver's own makers stay out of classes.

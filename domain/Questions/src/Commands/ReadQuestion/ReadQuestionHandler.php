@@ -7,7 +7,6 @@ namespace Domain\Questions\Commands\ReadQuestion;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\EntryValue;
 use Carbon\CarbonImmutable;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Exceptions\QuestionRefused;
@@ -22,7 +21,7 @@ use PhpOption\Option;
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(QuestionAnswerNotice::class, [
-    new QuestionScope(new EntryValue('command.questionId')),
+    new QuestionScope('questionId'),
 ])]
 
 // ----------[ Class ]----------

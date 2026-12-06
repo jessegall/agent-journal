@@ -11,6 +11,6 @@ final readonly class ProjectTargetScope extends ProjectScope
 {
     public function __construct()
     {
-        parent::__construct(new EntryValue('command.owner'));
+        parent::__construct('owner');
     }
 }

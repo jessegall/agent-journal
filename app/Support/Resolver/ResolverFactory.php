@@ -101,8 +101,7 @@ final class ResolverFactory
             $target = self::readerTargetOf($parameter);
 
             if ($target->isDefined()) {
-                $subject = ResolverContext::subjectAmong(array_keys($entries));
-                $declared = $scopes->scopesFor($parameter, $target->get(), $subject);
+                $declared = $scopes->scopesFor($parameter, $target->get());
                 $fitting = new ScopeTargetValidator($target->get())->validate($declared);
                 new ScopeSourceValidator($entries)->validate($fitting);
             }

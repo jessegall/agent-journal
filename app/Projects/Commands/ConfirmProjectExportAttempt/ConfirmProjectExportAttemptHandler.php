@@ -19,14 +19,13 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\EntryValue;
 use Generator;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(HostMachineFolder::class, [
-    new LinkedKeyDigestScope(new EntryValue('command.attemptId')),
+    new LinkedKeyDigestScope('attemptId'),
 ])]
 
 // ----------[ Class ]----------

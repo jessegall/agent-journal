@@ -7,6 +7,7 @@ namespace App\Support\Resolver\Scopes;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\ResolverContext;
 
 /**
@@ -16,7 +17,7 @@ readonly class AuthenticatedActor extends ActorScope
 {
     public function __construct()
     {
-        parent::__construct(new EntryValue('authentication.actor'));
+        parent::__construct(Bind::inEntry('authentication', 'actor'));
     }
 
     public function resolve(ResolverContext $context): Actor

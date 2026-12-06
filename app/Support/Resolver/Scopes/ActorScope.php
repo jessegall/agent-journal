@@ -8,7 +8,6 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Contracts\ScopeSource;
 use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;
@@ -19,8 +18,6 @@ use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;
 readonly class ActorScope implements SourcedScope
 {
     use RestrictsBySourceValue;
-
-    public function __construct(public ScopeSource $source) {}
 
     public function predicate(): string
     {

@@ -7,6 +7,8 @@ namespace App\Skills\Models;
 use App\Actors\ActorReference;
 use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
+use App\Sessions\Concerns\BelongsToSession;
+use App\Sessions\Contracts\SessionRecord;
 use App\Skills\Enums\ReadEvidence;
 use App\Skills\Events\SkillRead;
 use App\Skills\Events\SkillReadForgotten;
@@ -33,8 +35,9 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class SkillReadEntry extends JournalModel
+final class SkillReadEntry extends JournalModel implements SessionRecord
 {
+    use BelongsToSession;
     use Linkable;
     use OrdersById;
 
@@ -129,13 +132,4 @@ final class SkillReadEntry extends JournalModel
     }
 
     // ----------[ Scopes ]----------
-
-    /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function ofSession(Builder $query, string $sessionId): void
-    {
-        $query->where('session_id', $sessionId);
-    }
 }

@@ -11,7 +11,6 @@ use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\ActorScope;
-use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\InboxScope;
 use App\Support\Time\Contracts\ServerClock;
 use PhpOption\Option;
@@ -19,8 +18,8 @@ use PhpOption\Option;
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(InboxMember::class, [
-    new ActorScope(new EntryValue('command.actor')),
-    new InboxScope(new EntryValue('command.inboxId')),
+    new ActorScope('actor'),
+    new InboxScope(),
 ])]
 
 // ----------[ Class ]----------

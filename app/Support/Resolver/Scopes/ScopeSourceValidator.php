@@ -6,6 +6,7 @@ namespace App\Support\Resolver\Scopes;
 
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\Contracts\ScopeValidator;
 use App\Support\Resolver\Contracts\SourcedScope;
@@ -38,8 +39,8 @@ final readonly class ScopeSourceValidator implements ScopeValidator
 
         $source = $scope->source;
 
-        if ($source instanceof EntryValue) {
-            self::assertPathDeclared($source->path, $this->entries);
+        if ($source instanceof Bind) {
+            self::assertPathDeclared($source, $this->entries);
 
             return;
         }
@@ -55,10 +56,11 @@ final readonly class ScopeSourceValidator implements ScopeValidator
     /**
      * @param  array<string, class-string>  $entries
      */
-    private static function assertPathDeclared(string $path, array $entries): void
+    private static function assertPathDeclared(Bind $bind, array $entries): void
     {
+        $path = $bind->path;
         $words = explode('.', $path);
-        $entry = array_shift($words);
+        $entry = $bind->entry === '' ? ResolverContext::subjectAmong(array_keys($entries)) : $bind->entry;
 
         if (! array_key_exists($entry, $entries)) {
             throw EntryValueRefused::unknownWord($path, $entry);

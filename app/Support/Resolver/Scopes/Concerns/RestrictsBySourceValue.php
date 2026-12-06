@@ -6,12 +6,12 @@ namespace App\Support\Resolver\Scopes\Concerns;
 
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Contracts\ScopeSource;
 use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ResolverContext;
-use App\Support\Resolver\Scopes\EntryValue;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -23,6 +23,29 @@ use PhpOption\Some;
  */
 trait RestrictsBySourceValue
 {
+    public readonly ScopeSource $source;
+
+    /**
+     * @param  string | ScopeSource  $source  the path of a value of what the method is handed, or a source; with
+     *                                        nothing given, the value the scope reads by convention
+     */
+    public function __construct(string|ScopeSource $source = '')
+    {
+        $this->source = match (true) {
+            $source instanceof Bind => $source->orNamed(static::conventionalPath()),
+            $source instanceof ScopeSource => $source,
+            default => new Bind($source)->orNamed(static::conventionalPath()),
+        };
+    }
+
+    /**
+     * The path the scope reads when it is given none, such as sessionId; empty for a scope that has no such name.
+     */
+    protected static function conventionalPath(): string
+    {
+        return '';
+    }
+
     /**
      * Applies the scope's model predicate with the source's value, or keeps no record when the source gives none.
      *
@@ -85,7 +108,7 @@ trait RestrictsBySourceValue
 
     private static function entryValueOf(ScopeSource $source, ResolverContext $context): mixed
     {
-        if (! $source instanceof EntryValue) {
+        if (! $source instanceof Bind) {
             throw EntryValueRefused::unusableValue('an entry value or a resolver', $source::class);
         }
 

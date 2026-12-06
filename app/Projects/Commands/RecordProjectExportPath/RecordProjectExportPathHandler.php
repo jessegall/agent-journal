@@ -11,12 +11,11 @@ use App\Resolvers\Projects\ProjectExportAttemptResolver;
 use App\Resolvers\Projects\Scopes\WaitingCodeScope;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\EntryValue;
 
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(ProjectExportAttempt::class, [
-    new WaitingCodeScope(new EntryValue('command.codeDigest')),
+    new WaitingCodeScope('codeDigest'),
 ])]
 
 final readonly class RecordProjectExportPathHandler implements CommandHandler

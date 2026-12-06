@@ -12,6 +12,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionSwitchResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\AgentSessionService;
+use App\Sessions\Contracts\SessionRecord;
 use App\Sessions\Models\SessionSwitch;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionTokenService;
@@ -20,19 +21,12 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\SessionScope;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(SessionTurn::class, [
-    new SessionScope(new EntryValue('command.sessionId')),
-])]
-
-#[Scoped(SessionSwitch::class, [
-    new SessionScope(new EntryValue('command.sessionId')),
-])]
+#[Scoped(SessionRecord::class, new SessionScope())]
 
 final readonly class FinishSessionStopHandler implements CommandHandler
 {

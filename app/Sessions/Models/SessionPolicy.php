@@ -8,6 +8,8 @@ use App\Access\Data\AccessPolicy;
 use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\ProfileKey;
+use App\Sessions\Concerns\BelongsToSession;
+use App\Sessions\Contracts\SessionRecord;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Data\StopConditionList;
 use App\Sessions\Dtos\StartPolicy;
@@ -17,9 +19,7 @@ use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
 /**
@@ -40,8 +40,9 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @mixin \Eloquent
  */
 #[Table('session_policies')]
-final class SessionPolicy extends JournalModel
+final class SessionPolicy extends JournalModel implements SessionRecord
 {
+    use BelongsToSession;
     use Linkable;
 
     /**
@@ -130,15 +131,4 @@ final class SessionPolicy extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The rows of the given session.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function ofSession(Builder $query, string $sessionId): void
-    {
-        $query->where('session_id', $sessionId);
-    }
 }

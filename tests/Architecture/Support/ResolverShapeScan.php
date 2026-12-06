@@ -10,6 +10,7 @@ use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
@@ -102,16 +103,32 @@ final readonly class ResolverShapeScan implements FileScan
 
         foreach ($class->attrGroups as $group) {
             foreach ($group->attrs as $attribute) {
-                $first = $attribute->args[0]->value ?? null;
-                $isScoped = $attribute->name->toString() === Scoped::class;
-
-                if ($isScoped && $first instanceof ClassConstFetch && $first->class instanceof Name) {
-                    $models[] = $first->class->toString();
+                if ($attribute->name->toString() === Scoped::class) {
+                    array_push($models, ...self::classesNamedBy($attribute->args[0]->value ?? null));
                 }
             }
         }
 
         return $models;
+    }
+
+    /**
+     * The classes an attribute's first argument names: one, or each of a list.
+     *
+     * @return list<string>
+     */
+    private static function classesNamedBy(Expr|null $argument): array
+    {
+        $named = $argument instanceof Array_ ? array_column($argument->items, 'value') : [$argument];
+        $classes = [];
+
+        foreach ($named as $value) {
+            if ($value instanceof ClassConstFetch && $value->class instanceof Name) {
+                $classes[] = $value->class->toString();
+            }
+        }
+
+        return $classes;
     }
 
     /**

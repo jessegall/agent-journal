@@ -39,7 +39,7 @@ final class ResolverFactoryTest extends TestCase
     {
         $ada = $this->journal->createUser('Ada');
         $this->journal->createUser('Grace');
-        $entry = ResolverContext::of(['pick' => new UserPick(strtoupper($ada->id))]);
+        $entry = ResolverContext::of(['command' => new UserPick(strtoupper($ada->id))]);
 
         $reader = ResolverFactory::build(PickedUserReader::class, $entry);
 
@@ -50,7 +50,7 @@ final class ResolverFactoryTest extends TestCase
     {
         $ada = $this->journal->createUser('Ada');
         $this->journal->createUser('Grace');
-        $entry = ResolverContext::of(['pick' => new UserPick($ada->id)]);
+        $entry = ResolverContext::of(['command' => new UserPick($ada->id)]);
         $reader = ResolverFactory::build(PickedUserReader::class, $entry);
 
         $this->assertGreaterThan(1, $reader->everyUserCount());
@@ -105,7 +105,7 @@ final class ResolverFactoryTest extends TestCase
 
     public function test_the_scopes_a_class_declares_pass_when_its_entry_holds_every_value_they_take(): void
     {
-        ResolverFactory::checkScopes(PickedUserReader::class, ['pick' => UserPick::class]);
+        ResolverFactory::checkScopes(PickedUserReader::class, ['command' => UserPick::class]);
 
         $this->assertThrows(
             fn () => ResolverFactory::checkScopes(PickedUserReader::class, ['command' => UserPick::class]),
