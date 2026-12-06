@@ -153,7 +153,7 @@ readonly newest: TaskStreamPageData,
 export type TaskLogsPage = {
 logs: TaskLogsData,
 olderLogs: TaskStreamPageData,
-selectedLog: SelectedTaskLogData | null,
+foundLog: SelectedTaskLogData | null,
 target: TaskPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
