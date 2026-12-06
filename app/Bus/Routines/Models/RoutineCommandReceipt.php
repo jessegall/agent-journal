@@ -56,16 +56,24 @@ final class RoutineCommandReceipt extends Model implements Identifiable, Locking
     public static function record(ReceiptKey $key, OutcomeTag $tag, array|null $result, string|null $failure): self
     {
         $receipt = new self();
-        $receipt->entry_id = $key->identity->entryId;
-        $receipt->direction = $key->identity->direction;
-        $receipt->command_type = $key->command->name;
-        $receipt->command_version = $key->command->version;
-        $receipt->outcome_tag = $tag;
-        $receipt->result = $result;
-        $receipt->failure_code = $failure;
+        $receipt->fillOutcome($key, $tag, $result, $failure);
         $receipt->save();
 
         return $receipt;
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $result
+     */
+    private function fillOutcome(ReceiptKey $key, OutcomeTag $tag, array|null $result, string|null $failure): void
+    {
+        $this->entry_id = $key->identity->entryId;
+        $this->direction = $key->identity->direction;
+        $this->command_type = $key->command->name;
+        $this->command_version = $key->command->version;
+        $this->outcome_tag = $tag;
+        $this->result = $result;
+        $this->failure_code = $failure;
     }
 
     /**

@@ -203,7 +203,11 @@ final class Reflector implements ReflectorContract
         $function = new ReflectionFunction($closure);
         $parameters = self::functionParameters($function);
         $return = $function->getReturnType();
-        $type = $return === null ? None::create() : Some::create(new DeclaredType($return));
+        $type = None::create();
+
+        if ($return !== null) {
+            $type = Some::create(new DeclaredType($return));
+        }
 
         return new ReflectedClosure($parameters, $type);
     }

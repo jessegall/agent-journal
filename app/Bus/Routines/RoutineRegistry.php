@@ -9,6 +9,7 @@ use App\Bus\Routines\Exceptions\RoutineRunMissing;
 use App\Bus\Routines\Exceptions\RoutineSignatureInvalid;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\ReflectedMethod;
+use App\Support\Reflection\Reflector;
 use App\Support\Registry;
 use Generator;
 use Spatie\LaravelData\Data;
@@ -88,10 +89,9 @@ final class RoutineRegistry
             throw RoutineRunMissing::forClass($routine);
         }
 
-        $run = $class->method('run');
-        self::checkMethod($run, [$input], Generator::class);
+        $run = $this->checkedMethod($class, 'run', [$input], Generator::class);
 
-        if ($run->declaringClass()->name() !== $routine || ! $class->isInstantiable()) {
+        if ($run->declaringClass()->name() !== $routine) {
             throw RoutineSignatureInvalid::forMethod($routine, 'run');
         }
     }
@@ -124,12 +124,7 @@ final class RoutineRegistry
     {
         $class = $this->reflection->make($handler);
 
-        if (! $class->hasMethod('run') || ! $class->isInstantiable()) {
-            throw RoutineSignatureInvalid::forMethod($handler, 'run');
-        }
-
-        $run = $class->method('run');
-        self::checkMethod($run, [$input, ActionIdentity::class], ActionResult::class);
+        $this->checkedMethod($class, 'run', [$input, ActionIdentity::class], ActionResult::class);
     }
 
     private function publishAction(ActionDefinition $registration): void
@@ -162,12 +157,7 @@ final class RoutineRegistry
         $definition = $this->definition($routine);
         $class = $this->reflection->make($definition->routine);
 
-        if (! $class->hasMethod($update->name)) {
-            throw RoutineSignatureInvalid::forMethod($definition->routine, $update->name);
-        }
-
-        $method = $class->method($update->name);
-        self::checkMethod($method, [$input], Generator::class);
+        $method = $this->checkedMethod($class, $update->name, [$input], Generator::class);
 
         if ($method->attributes(Update::class)->first()->isEmpty()) {
             throw RoutineSignatureInvalid::forMethod($definition->routine, $update->name);
@@ -200,14 +190,9 @@ final class RoutineRegistry
     {
         $class = $this->reflection->make($pipe);
 
-        if (! $class->hasMethod('handle') || ! $class->isInstantiable()) {
-            throw RoutineSignatureInvalid::forMethod($pipe, 'handle');
-        }
-
         $inputTypes = RoutineTypeSet::from($input);
         $outputTypes = RoutineTypeSet::from($output);
-        $method = $class->method('handle');
-        self::checkMethod($method, [$inputTypes->names], Generator::class);
+        $this->checkedMethod($class, 'handle', [$inputTypes->names], Generator::class);
         $this->leaves->put($pipe, new LeafDefinition($inputTypes, $outputTypes));
     }
 
@@ -255,6 +240,22 @@ final class RoutineRegistry
     public function codec(RoutineType $type): string
     {
         return $this->codecs->get($type->key());
+    }
+
+    /**
+     * @param  Reflector<object>  $class
+     * @param  list<string|list<string>>  $inputs
+     */
+    private function checkedMethod(Reflector $class, string $name, array $inputs, string $output): ReflectedMethod
+    {
+        if (! $class->isInstantiable() || ! $class->hasMethod($name)) {
+            throw RoutineSignatureInvalid::forMethod($class->name(), $name);
+        }
+
+        $method = $class->method($name);
+        self::checkMethod($method, $inputs, $output);
+
+        return $method;
     }
 
     /**

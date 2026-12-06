@@ -53,15 +53,20 @@ final class RoutineAttempt extends Model implements Identifiable, LockingModel
     public static function ready(AttemptSelection $selection, string $resourceKey): self
     {
         $attempt = new self();
-        $attempt->entry_id = $selection->identity->entryId;
-        $attempt->direction = $selection->identity->direction;
-        $attempt->generation = $selection->generation;
-        $attempt->resource_key = $resourceKey;
-        $attempt->dispatch_state = AttemptStatus::Ready;
-        $attempt->send_state = SendStatus::Unsent;
+        $attempt->fillRequest($selection, $resourceKey);
         $attempt->save();
 
         return $attempt;
+    }
+
+    private function fillRequest(AttemptSelection $selection, string $resourceKey): void
+    {
+        $this->entry_id = $selection->identity->entryId;
+        $this->direction = $selection->identity->direction;
+        $this->generation = $selection->generation;
+        $this->resource_key = $resourceKey;
+        $this->dispatch_state = AttemptStatus::Ready;
+        $this->send_state = SendStatus::Unsent;
     }
 
     public function claim(): void
