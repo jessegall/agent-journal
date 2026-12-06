@@ -10,27 +10,16 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Commands\ReleaseSessionProjects\ReleaseSessionProjectsCommand;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\SessionSwitchResolver;
-use App\Resolvers\Sessions\SessionTurnResolver;
+use App\Sessions\Commands\CloseSessionStack\CloseSessionStackCommand;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
-use App\Sessions\Contracts\SessionRecord;
 use App\Sessions\Models\SessionSwitch;
-use App\Sessions\Models\SessionTurn;
-use App\Sessions\States\Support\SessionStateLifecycle;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\SessionScope;
 use Carbon\CarbonImmutable;
 use Generator;
+use PhpOption\None;
 use PhpOption\Option;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(SessionRecord::class, new SessionScope())]
-
-// ----------[ Class ]----------
+use PhpOption\Some;
 
 /**
  * Ends a session whose driver has stopped: its live turn exits, its projects are released, its states close and its
@@ -42,8 +31,6 @@ final readonly class EndAgentSessionHandler implements CommandHandler
 {
     /**
      * @param  AgentSessionResolver<AgentSession>  $session
-     * @param  SessionTurnResolver<Option<SessionTurn>>  $turn
-     * @param  SessionSwitchResolver<Option<SessionSwitch>>  $switch
      */
     public function __construct(
 
@@ -52,20 +39,10 @@ final readonly class EndAgentSessionHandler implements CommandHandler
         #[Bind, Lock]
         private AgentSessionResolver $session,
 
-        #[Resolve(Resolve::OPTIONAL)]
-        private SessionTurnResolver $turn,
-
-        #[Resolve(Resolve::OPTIONAL)]
-        private SessionSwitchResolver $switch,
-
-        // ----------[ Dependencies ]----------
-
-        private SessionStateLifecycle $states,
-
     ) {}
 
     /**
-     * @return Generator<int, ReleaseSessionProjectsCommand|OpenSessionCommand, mixed, void>
+     * @return Generator<int, ReleaseSessionProjectsCommand|CloseSessionStackCommand|OpenSessionCommand, mixed, void>
      */
     public function handle(EndAgentSessionCommand $command): Generator
     {
@@ -76,29 +53,28 @@ final readonly class EndAgentSessionHandler implements CommandHandler
             return;
         }
 
-        $this->exitLiveTurn();
+        $this->exitLiveTurn($session);
 
         yield new ReleaseSessionProjectsCommand($session->id);
+        yield new CloseSessionStackCommand($session->id);
 
         $this->end($session);
 
-        foreach ($this->takenSwitchOf($agent) as $switch) {
+        foreach ($this->takenSwitchOf($session, $agent) as $switch) {
             yield new OpenSessionCommand($agent->id, $switch->options());
         }
     }
 
-    private function exitLiveTurn(): void
+    private function exitLiveTurn(AgentSession $session): void
     {
-        $turn = $this->turn->live()->resolve();
-        $turn->forAll(static fn (SessionTurn $live) => $live->exit());
+        $session->liveTurn?->exit();
     }
 
     /**
-     * Closes the session's states, marks it ended now and revokes its token.
+     * Marks the session ended now and revokes its token.
      */
     private function end(AgentSession $session): void
     {
-        $this->states->close($session->target);
         $session->endAt(CarbonImmutable::now());
         $credential = $session->sessionToken;
 
@@ -112,11 +88,11 @@ final readonly class EndAgentSessionHandler implements CommandHandler
      *
      * @return Option<SessionSwitch>
      */
-    private function takenSwitchOf(Agent $agent): Option
+    private function takenSwitchOf(AgentSession $session, Agent $agent): Option
     {
-        $found = $this->switch->resolve();
-        $found->forAll(static fn (SessionSwitch $switch) => $switch->delete());
+        $switch = $session->switch;
+        $switch?->delete();
 
-        return $found->filterNot($agent->isRetired(...));
+        return $switch === null || $agent->isRetired() ? None::create() : Some::create($switch);
     }
 }

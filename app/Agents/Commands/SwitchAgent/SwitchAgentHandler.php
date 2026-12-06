@@ -18,7 +18,6 @@ use App\Drivers\DriverService;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\SessionSwitchResolver;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\Models\SessionSwitch;
@@ -48,9 +47,6 @@ final readonly class SwitchAgentHandler implements CommandHandler
 
         #[Lock]
         private AgentSessionResolver $lockedAgentSessionResolver,
-
-        #[Resolver]
-        private SessionSwitchResolver $switch,
 
         #[Bind, Lock]
         private AgentResolver $agent,
@@ -143,9 +139,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
     {
         $departing = $this->lockedAgentSessionResolver->one($session->id)->resolve();
 
-        $switch = $this->switch->for($departing)->optional()->resolve()->getOrCall(
-            static fn () => SessionSwitch::create($departing),
-        );
+        $switch = $departing->switch ?? SessionSwitch::create($departing);
 
         $switch->remember($options);
         $departing->requestDeparture(CarbonImmutable::now());
