@@ -58,7 +58,6 @@ Cancel sign-in
 Cancel start
 Cancelling the sign-in…
 Change the last answer
-Chats
 Check and switch
 Check output restored to the disk
 Check status
@@ -231,6 +230,7 @@ Mandatory
 Mark all read
 Mark read
 Menus and lists
+Messaging
 Method
 Model
 Module bundles waiting
@@ -442,6 +442,7 @@ Show problems
 Show the account
 Showing {{ count(page.matching) }} of {{ count(page.total) }}
 Shown in the account list and the agent bar.
+Sidebar
 Sign in
 Sign in again
 Sign out
@@ -464,6 +465,7 @@ Starting the clone…
 Starting the sign-in…
 State
 Status
+Status unavailable
 Status unknown
 Status: {{ segment.lifecycle }}, ended by {{ segment.end }}
 Step {{ progress.step }} of 3
@@ -560,7 +562,7 @@ characters
 classes
 depth
 docker compose --profile updater up -d updater
-docker compose logs {{ service.name }}
+docker compose logs {{ name }}
 effort
 executable segments
 exit %s: %s when %s
