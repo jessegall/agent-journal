@@ -9,7 +9,6 @@ use App\Sharing\Commands\RequestShare\RequestShareCommand;
 use App\Sharing\Commands\SaveSharePreview\SaveSharePreviewCommand;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Models\Share;
-use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Support\ShareSummary;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
@@ -38,7 +37,7 @@ final class ApproveShareRequestControllerApproveShareRequestPostTest extends Gua
     {
         $document = $journal->owner()->run(new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id));
         $root = Document::query()->findOrFail($document->id)->shareIdentity();
-        $configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $configuration = $journal->gatewayRevision(FakeShareGateway::settings());
         $start = $journal->signedStart('Writer');
 
         $journal->actAsAgentIds($start->agent->id, $start->session->id)

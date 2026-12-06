@@ -116,4 +116,22 @@ class ShareGatewayEndpointResolver extends ModelResolver implements ResolvesReco
     {
         return $query->ofConfiguration($configuration->id)->stillRunning()->exists();
     }
+
+    /**
+     * The number the configuration's next endpoint takes.
+     *
+     * @return ShareGatewayEndpointResolver<int>
+     */
+    public static function nextVersionOf(ShareGatewayConfiguration $configuration): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readNextVersionOf($query, $configuration));
+    }
+
+    /**
+     * @param  JournalBuilder<ShareGatewayEndpoint>  $query
+     */
+    private static function readNextVersionOf(JournalBuilder $query, ShareGatewayConfiguration $configuration): int
+    {
+        return (int) $query->ofConfiguration($configuration->id)->max('endpoint_version') + 1;
+    }
 }

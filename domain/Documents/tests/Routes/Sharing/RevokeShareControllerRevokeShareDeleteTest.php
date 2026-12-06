@@ -6,7 +6,6 @@ namespace Domain\Documents\Tests\Routes\Sharing;
 
 use App\Sharing\Commands\RevokeShare\RevokeShareCommand;
 use App\Sharing\Enums\ShareStatus;
-use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Support\ShareSummary;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
@@ -35,7 +34,7 @@ final class RevokeShareControllerRevokeShareDeleteTest extends GuardedRouteEntry
     {
         $document = $journal->owner()->run(new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id));
         $root = Document::query()->findOrFail($document->id)->shareIdentity();
-        $configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $configuration = $journal->gatewayRevision(FakeShareGateway::settings());
         $journal->shareForADay('Design', $root, $configuration);
         $share = $journal->shareCalled('Design');
 

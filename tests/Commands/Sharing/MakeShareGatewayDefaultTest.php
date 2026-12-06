@@ -10,7 +10,6 @@ use App\Sharing\Commands\MakeShareGatewayDefault\MakeShareGatewayDefaultCommand;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Exceptions\GatewayNotSetUp;
 use App\Sharing\Models\ShareAudit;
-use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Support\Gateways\Data\GatewaySettings;
 use App\Sharing\Support\ShareGatewayRegistry;
 use Illuminate\Support\Str;
@@ -40,8 +39,8 @@ final class MakeShareGatewayDefaultTest extends SharingTestCase
 
     public function test_the_revision_becomes_the_only_default_and_the_change_is_audited(): void
     {
-        $previous = ShareGatewayConfiguration::create(FakeShareGateway::settings());
-        $chosen = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $previous = $this->journal->gatewayRevision(FakeShareGateway::settings());
+        $chosen = $this->journal->gatewayRevision(FakeShareGateway::settings());
         $this->makeDefault($previous->id);
 
         $this->makeDefault($chosen->id);
@@ -53,11 +52,11 @@ final class MakeShareGatewayDefaultTest extends SharingTestCase
 
     public function test_a_gateway_that_is_not_ready_is_refused_and_the_previous_default_stays(): void
     {
-        $previous = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $previous = $this->journal->gatewayRevision(FakeShareGateway::settings());
         $this->makeDefault($previous->id);
         $origin = FakeShareGateway::PUBLIC_ORIGIN;
         $unready = new GatewaySettings(UnconfiguredShareGateway::KEY, '1.0.0', 'fake.test', $origin, 8100, []);
-        $chosen = ShareGatewayConfiguration::create($unready);
+        $chosen = $this->journal->gatewayRevision($unready);
 
         $this->assertThrows(fn () => $this->makeDefault($chosen->id), GatewayNotSetUp::class);
 

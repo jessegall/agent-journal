@@ -57,10 +57,10 @@ final class TaskLogEntry extends JournalModel
      * Writes the line against the run after the task's last line and tells it; the caller holds the task's row, so
      * two lines of one task never take the same place.
      */
-    public static function create(Task $task, TaskRun $run, ActorReference $actor, string $text): self
+    public static function create(Task $task, TaskRun $run, ActorReference $actor, string $text, int $sequence): self
     {
         $entry = new self();
-        $entry->setLog($task, $run, $actor, $text);
+        $entry->setLog($task, $run, $actor, $text, $sequence);
 
         $entry->saveAndAssert();
         $entry->raise(new TaskLogged($task->id, $entry->id));
@@ -107,7 +107,7 @@ final class TaskLogEntry extends JournalModel
         );
     }
 
-    private function setLog(Task $task, TaskRun $run, ActorReference $actor, string $text): void
+    private function setLog(Task $task, TaskRun $run, ActorReference $actor, string $text, int $sequence): void
     {
         $this->task_id = $task->id;
         $this->task_run_id = $run->id;
@@ -115,18 +115,10 @@ final class TaskLogEntry extends JournalModel
         $this->actor_type = $actor->type;
         $this->actor_id = $actor->id;
         $this->text = $text;
-        $this->sequence = self::resolveNextSequence($task);
+        $this->sequence = $sequence;
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The sequence the task's next log entry takes: one past its newest.
-     */
-    public static function resolveNextSequence(Task $task): int
-    {
-        return (int) self::query()->ofTask($task->id)->max('sequence') + 1;
-    }
 
     // ----------[ Scopes ]----------
 

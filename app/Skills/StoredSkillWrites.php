@@ -77,7 +77,8 @@ final readonly class StoredSkillWrites
         string|null $sourceKey = null,
         string|null $sourceDigest = null,
     ): SkillRevision {
-        $revision = SkillRevision::create($skill, $draft, $condition, $author, $sourceKey, $sourceDigest);
+        $number = SkillRevisionResolver::nextRevisionOf($skill)->resolve();
+        $revision = SkillRevision::create($skill, $draft, $condition, $author, $sourceKey, $sourceDigest, $number);
         $skill->makeCurrent($revision);
 
         return $revision;

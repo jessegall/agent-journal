@@ -58,7 +58,7 @@ final class SharedPageLinkedShareReadsTest extends TestCase
         $this->app->make(ShareRecordRegistry::class)->checkRelations();
         $this->app->instance(BinderPublications::class, new BinderPublications());
         $this->journal->owner();
-        $this->configuration = ShareGatewayConfiguration::create(
+        $this->configuration = $this->journal->gatewayRevision(
             new GatewaySettings('press', '1.0.0', 'example.test', 'https://share.example.test', 8100, []),
         );
         $this->root = TestActors::record('binders.binder', 1);

@@ -83,9 +83,10 @@ final class SkillRevision extends JournalModel
         ActorReference $author,
         string|null $sourceKey,
         string|null $sourceDigest,
+        int $revision,
     ): self {
         $skillRevision = new self();
-        $skillRevision->prepare($skill, $draft, $condition, $author, $sourceKey, $sourceDigest);
+        $skillRevision->prepare($skill, $draft, $condition, $author, $sourceKey, $sourceDigest, $revision);
         $skillRevision->save();
 
         return $skillRevision;
@@ -152,9 +153,10 @@ final class SkillRevision extends JournalModel
         ActorReference $author,
         string|null $sourceKey,
         string|null $sourceDigest,
+        int $revision,
     ): void {
         $this->skill_id = $skill->id;
-        $this->revision = self::resolveNextRevision($skill);
+        $this->revision = $revision;
         $this->name = $draft->name;
         $this->description = $draft->description;
         $sections = array_map(fn (SectionDraft $section) => $section->toSection(), $draft->sections);
@@ -173,14 +175,6 @@ final class SkillRevision extends JournalModel
     public static function findCurrentOf(Skill $skill): self
     {
         return self::query()->ofSkill($skill)->whereKey($skill->current_revision_id)->firstOrFail();
-    }
-
-    /**
-     * The revision the skill's next draft takes: one past its newest.
-     */
-    public static function resolveNextRevision(Skill $skill): int
-    {
-        return (int) self::query()->ofSkill($skill)->max('revision') + 1;
     }
 
     // ----------[ Scopes ]----------

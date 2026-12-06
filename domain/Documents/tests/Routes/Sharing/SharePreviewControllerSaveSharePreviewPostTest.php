@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Routes\Sharing;
 
 use App\Sharing\Commands\SaveSharePreview\SaveSharePreviewCommand;
-use App\Sharing\Models\ShareGatewayConfiguration;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Models\Document;
@@ -33,7 +32,7 @@ final class SharePreviewControllerSaveSharePreviewPostTest extends GuardedRouteE
     {
         $document = $journal->owner()->run(new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id));
         $root = Document::query()->findOrFail($document->id)->shareIdentity();
-        $configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $configuration = $journal->gatewayRevision(FakeShareGateway::settings());
         $preview = $journal->run(new SaveSharePreviewCommand($root, [], $configuration->id));
 
         return RouteCall::as(Caller::User)

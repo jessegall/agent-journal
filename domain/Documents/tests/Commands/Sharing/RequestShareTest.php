@@ -109,7 +109,7 @@ final class RequestShareTest extends SharingTestCase
         TEXT, TestProjects::local()->id));
 
         $this->root = Document::query()->where('number', 1)->sole()->shareIdentity();
-        $this->configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $this->configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
         $this->start = $this->journal->signedStart('Test agent');
     }
 

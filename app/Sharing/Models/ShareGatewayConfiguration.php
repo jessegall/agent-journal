@@ -59,11 +59,11 @@ final class ShareGatewayConfiguration extends JournalModel
      * revisions stay for the shares that pin them. A command calls it under the installation lock, so two revisions
      * never take one number.
      */
-    public static function create(GatewaySettings $settings): self
+    public static function create(GatewaySettings $settings, int $version): self
     {
         $configuration = new self();
         $configuration->gateway_key = $settings->gatewayKey;
-        $configuration->configuration_version = self::resolveNextVersion($settings->gatewayKey);
+        $configuration->configuration_version = $version;
         $configuration->settings = $settings;
         $configuration->is_default = false;
         $configuration->saveAndAssert();
@@ -177,14 +177,6 @@ final class ShareGatewayConfiguration extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The version the gateway's next configuration takes: one past its newest.
-     */
-    public static function resolveNextVersion(string $gatewayKey): int
-    {
-        return (int) self::query()->forGateway($gatewayKey)->max('configuration_version') + 1;
-    }
 
     // ----------[ Scopes ]----------
 

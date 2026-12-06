@@ -126,7 +126,7 @@ final class CreateShareTest extends SharingTestCase
         $this->app->make(ShareRecordRegistry::class)->checkRelations();
         $this->journal->owner();
         $this->app->instance(BinderPublications::class, new BinderPublications());
-        $this->configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $this->configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
         $this->root = TestActors::record('binders.binder', 1);
 
         foreach ([
@@ -415,8 +415,8 @@ final class CreateShareTest extends SharingTestCase
 
     public function test_two_creations_for_the_last_slot_on_two_configurations_admit_one(): void
     {
-        $first = ShareGatewayConfiguration::create(FakeShareGateway::settings());
-        $second = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $first = $this->journal->gatewayRevision(FakeShareGateway::settings());
+        $second = $this->journal->gatewayRevision(FakeShareGateway::settings());
 
         for ($index = 1; $index < Share::LIVE_LIMIT; $index++) {
             $this->grantForADay(TestActors::record('binders.binder', 1000 + $index), $first);

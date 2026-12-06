@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Routes\Sharing;
 
 use App\Http\Layouts\Share\SharePageLayout;
-use App\Sharing\Models\ShareGatewayConfiguration;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Models\Document;
@@ -53,7 +52,7 @@ final class SharingPagesControllerShareGetTest extends GuardedRouteEntryTestCase
     {
         $document = $journal->owner()->installProfiles()->run(new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id));
         $root = Document::query()->findOrFail($document->id)->shareIdentity();
-        $configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
         $journal->shareForADay('Design', $root, $configuration);
         $share = $journal->shareCalled('Design');
 

@@ -62,7 +62,7 @@ final class SaveSharePreviewTest extends SharingTestCase
         $this->publications = new BinderPublications();
         $this->app->instance(BinderPublications::class, $this->publications);
 
-        $this->configuration = ShareGatewayConfiguration::create(
+        $this->configuration = $this->journal->gatewayRevision(
             new GatewaySettings('press', '1.0.0', 'example.test', 'https://share.example.test', 8100, []),
         );
 

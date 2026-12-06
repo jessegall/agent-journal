@@ -36,7 +36,7 @@ final class ExpireSharesTest extends SharingTestCase
 
     public function test_a_share_past_its_deadline_expires_and_one_within_it_stays(): void
     {
-        $configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
         $due = $this->grantForADay(TestActors::record('binders.binder', 1), $configuration);
         $this->travel(2)->days();
         $current = $this->grantForADay(TestActors::record('binders.binder', 2), $configuration);

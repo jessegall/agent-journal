@@ -83,6 +83,7 @@ final class RuleRevision extends JournalModel implements ProjectOwned
      *
      * @param  list<ReaderApproval>  $readers  one for a rule with a verification contract, none otherwise
      * @param  list<ScriptBinding>  $scripts
+     * @param  int  $revision  the number the rule's next revision in its scope takes
      *
      * @throws RuleRevisionInvalid when the readers do not match the rule's purpose
      */
@@ -92,11 +93,12 @@ final class RuleRevision extends JournalModel implements ProjectOwned
         ActorReference $approver,
         array $readers,
         array $scripts,
+        int $revision,
     ): self {
         $rule = $proposed->payload;
         self::assertReadersFit($rule, $readers);
 
-        $approved = $rule->ownedBy($rule->scope, self::resolveNextRevision($project, $rule));
+        $approved = $rule->ownedBy($rule->scope, $revision);
 
         $ruleRevision = new self();
         $ruleRevision->setApproval($proposed, $project, $approver, $approved, $readers, $scripts);
@@ -187,14 +189,6 @@ final class RuleRevision extends JournalModel implements ProjectOwned
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The revision the rule's next approval in the project takes: one past its newest.
-     */
-    public static function resolveNextRevision(Project $project, ShellRule $rule): int
-    {
-        return (int) self::query()->inProject($project->id)->ofRule($rule->scope, $rule->id)->max('revision') + 1;
-    }
 
     // ----------[ Scopes ]----------
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Routes\Sharing;
 
-use App\Sharing\Models\ShareGatewayConfiguration;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Models\Document;
@@ -32,7 +31,7 @@ final class RevealShareLinkControllerRevealShareLinkPostTest extends GuardedRout
     {
         $document = $journal->owner()->run(new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id));
         $root = Document::query()->findOrFail($document->id)->shareIdentity();
-        $configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $configuration = $journal->gatewayRevision(FakeShareGateway::settings());
 
         $journal->shareForADay('Design', $root, $configuration)
             ->activateShare('Design');

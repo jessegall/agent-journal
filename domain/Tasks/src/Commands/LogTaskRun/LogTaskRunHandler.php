@@ -10,11 +10,17 @@ use Domain\Tasks\Exceptions\TaskRunMissing;
 use Domain\Tasks\Exceptions\TaskRunOfAnotherActor;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLogEntry;
+use Domain\Tasks\Resolvers\TaskLogEntryResolver;
 use Domain\Tasks\Resolvers\TaskRunResolver;
 
 final readonly class LogTaskRunHandler extends TaskCommandHandler
 {
-    public function __construct(#[Resolver] private TaskRunResolver $taskRunResolver) {}
+    public function __construct(
+        #[Resolver]
+        private TaskRunResolver $taskRunResolver,
+        #[Resolver]
+        private TaskLogEntryResolver $taskLogEntryResolver,
+    ) {}
 
     /**
      * The new entry's id; a run that is not the task's current one is refused.
@@ -27,6 +33,8 @@ final readonly class LogTaskRunHandler extends TaskCommandHandler
         $this->assertCurrentTaskRun($task, $command->runNumber);
         $run = $this->taskRunResolver->numberedOf($task, $command->runNumber)->one()->resolve();
 
-        return TaskLogEntry::create($task, $run, $command->dispatchedBy(), $command->text)->getKey();
+        $sequence = $this->taskLogEntryResolver->nextSequenceOf($task)->resolve();
+
+        return TaskLogEntry::create($task, $run, $command->dispatchedBy(), $command->text, $sequence)->getKey();
     }
 }

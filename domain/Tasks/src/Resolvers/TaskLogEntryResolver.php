@@ -12,6 +12,7 @@ use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
+use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLogEntry;
 use Domain\Tasks\Resolvers\Generated\TaskLogEntryResolverMakers;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -60,5 +61,23 @@ class TaskLogEntryResolver extends ModelResolver implements ResolvesRecordsContr
             ->newestSequenceFirst()
             ->newestFirst()
             ->limit($limit));
+    }
+
+    /**
+     * The place the task's next log line takes.
+     *
+     * @return TaskLogEntryResolver<int>
+     */
+    public static function nextSequenceOf(Task $task): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readNextSequenceOf($query, $task));
+    }
+
+    /**
+     * @param  JournalBuilder<TaskLogEntry>  $query
+     */
+    private static function readNextSequenceOf(JournalBuilder $query, Task $task): int
+    {
+        return (int) $query->ofTask($task->id)->max('sequence') + 1;
     }
 }

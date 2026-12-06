@@ -18,6 +18,7 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\RunOutcomes;
 use App\Processes\Support\Reads\Contracts\OutputRecorder;
+use App\Resolvers\Processes\ProcessEventResolver;
 use Carbon\CarbonImmutable;
 use PhpOption\Option;
 
@@ -201,10 +202,26 @@ final class RunEvents implements RunEventsContract
         $this->run->recordSpawn();
     }
 
+    /**
+     * Records the event at its place and says whether it is new there; a different event already at that place is
+     * kept, and the new one is recorded as a conflict after the run's last event.
+     */
     private function note(ProcessEventFacts $facts): bool
     {
-        $event = ProcessEvent::create($this->run, ++$this->sequence, $facts);
+        $sequence = ++$this->sequence;
+        $existing = ProcessEventResolver::atSequenceOf($this->run, $sequence)->resolve();
 
-        return $event->wasRecentlyCreated && $event->sequence === $this->sequence;
+        if ($existing->isEmpty()) {
+            ProcessEvent::create($this->run, $sequence, $facts);
+
+            return true;
+        }
+
+        if ($existing->get()->payload->toArray() !== $facts->toArray()) {
+            $next = ProcessEventResolver::nextSequenceOf($this->run)->resolve();
+            ProcessEvent::create($this->run, $next, ProcessEventFacts::conflict($sequence, $facts));
+        }
+
+        return false;
     }
 }

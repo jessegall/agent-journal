@@ -38,7 +38,7 @@ final class PruneShareAuditTest extends SharingTestCase
 
     public function test_records_past_retention_go_counted_on_their_share_and_a_second_run_writes_nothing(): void
     {
-        $configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
         $live = $this->grantForADay(TestActors::record('binders.binder', 1), $configuration);
         $ended = $this->grantForADay(TestActors::record('binders.binder', 2), $configuration);
 

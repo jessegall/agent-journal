@@ -71,7 +71,7 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
         }
 
         $endpoint = $running->getOrCall(
-            fn () => ShareGatewayEndpoint::createForConfiguration($configuration, $runId),
+            fn () => $this->newEndpointOf($configuration, $runId),
         );
 
         if ($operation->type === GatewayOperationType::Close) {
@@ -84,5 +84,15 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
             $operation->type,
             $claim,
         );
+    }
+
+    /**
+     * A new endpoint version of the configuration for the run, after every version it had.
+     */
+    private function newEndpointOf(ShareGatewayConfiguration $configuration, string $runId): ShareGatewayEndpoint
+    {
+        $version = $this->shareGatewayEndpointResolver->nextVersionOf($configuration)->resolve();
+
+        return ShareGatewayEndpoint::create($configuration, $version, $runId);
     }
 }

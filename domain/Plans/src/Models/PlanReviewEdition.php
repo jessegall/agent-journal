@@ -59,10 +59,10 @@ final class PlanReviewEdition extends JournalModel
     /**
      * The plan's next review, asked for by the actor, at the plan's revision as it is now.
      */
-    public static function create(Plan $plan, ActorReference $actor): self
+    public static function create(Plan $plan, ActorReference $actor, int $number): self
     {
         $planReviewEdition = new self();
-        $planReviewEdition->setRequest($plan, $actor);
+        $planReviewEdition->setRequest($plan, $actor, $number);
         $planReviewEdition->saveAndAssert();
 
         return $planReviewEdition;
@@ -138,10 +138,10 @@ final class PlanReviewEdition extends JournalModel
         $this->save();
     }
 
-    private function setRequest(Plan $plan, ActorReference $actor): void
+    private function setRequest(Plan $plan, ActorReference $actor, int $number): void
     {
         $this->plan_id = $plan->id;
-        $this->number = self::resolveNextNumber($plan);
+        $this->number = $number;
         $this->requested_by_type = $actor->type;
         $this->requested_by_id = $actor->id;
         $this->plan_revision = $plan->revision;
@@ -149,14 +149,6 @@ final class PlanReviewEdition extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The number the plan's next review edition takes: one past its newest.
-     */
-    public static function resolveNextNumber(Plan $plan): int
-    {
-        return (int) self::query()->ofPlan($plan->id)->max('number') + 1;
-    }
 
     // ----------[ Scopes ]----------
 

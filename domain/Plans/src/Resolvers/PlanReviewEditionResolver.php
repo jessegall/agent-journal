@@ -13,6 +13,7 @@ use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Plans\Enums\PlanReviewStatus;
+use Domain\Plans\Models\Plan;
 use Domain\Plans\Models\PlanReviewEdition;
 use Domain\Plans\Resolvers\Generated\PlanReviewEditionResolverMakers;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -91,5 +92,23 @@ class PlanReviewEditionResolver extends ModelResolver implements ResolvesRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofPlan($planId)->inState(PlanReviewStatus::Approved)->current()
             ->newestNumberFirst());
+    }
+
+    /**
+     * The number the plan's next review edition takes.
+     *
+     * @return PlanReviewEditionResolver<int>
+     */
+    public static function nextNumberOf(Plan $plan): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readNextNumberOf($query, $plan));
+    }
+
+    /**
+     * @param  JournalBuilder<PlanReviewEdition>  $query
+     */
+    private static function readNextNumberOf(JournalBuilder $query, Plan $plan): int
+    {
+        return (int) $query->ofPlan($plan->id)->max('number') + 1;
     }
 }

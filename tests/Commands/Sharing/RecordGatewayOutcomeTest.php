@@ -73,7 +73,7 @@ final class RecordGatewayOutcomeTest extends SharingTestCase
 
         $this->journal->owner();
 
-        $this->configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $this->configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
         $this->share = $this->grantForADay(TestActors::record('binders.binder', 1), $this->configuration);
         ShareGatewayOperation::create($this->configuration, GatewayOperationType::Open);
     }

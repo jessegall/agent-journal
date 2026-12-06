@@ -8,7 +8,6 @@ use App\Actors\ActorReference;
 use App\Http\Pages\Share\ShareAuditPage;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Models\ShareAudit;
-use App\Sharing\Models\ShareGatewayConfiguration;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -41,7 +40,7 @@ final class SharingPagesControllerShareAuditGetTest extends GuardedRouteEntryTes
     public function test_the_audit_reads_older_entries_without_loading_the_share_again(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
         $share = $journal->shareForADay('Binder', TestActors::record('binders.binder', 1), $configuration)
             ->shareCalled('Binder');
         $older = ShareAudit::create($share, ShareAuditType::ReadAllowed, ActorReference::system(), null);
@@ -68,7 +67,7 @@ final class SharingPagesControllerShareAuditGetTest extends GuardedRouteEntryTes
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner()->installProfiles();
-        $configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
         $share = $journal->shareForADay('Binder', TestActors::record('binders.binder', 1), $configuration)
             ->shareCalled('Binder');
 

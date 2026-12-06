@@ -61,7 +61,7 @@ final class RetryShareTest extends SharingTestCase
         $this->app->make(ShareRecordRegistry::class)->checkRelations();
         $this->journal->owner();
         $this->app->instance(BinderPublications::class, new BinderPublications());
-        $this->configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $this->configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
         $this->root = TestActors::record('binders.binder', 1);
 
         foreach ([

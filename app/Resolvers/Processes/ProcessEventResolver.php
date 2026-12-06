@@ -47,4 +47,41 @@ class ProcessEventResolver extends ModelResolver implements ResolvesRecordsContr
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofRun($run)->atSequence($sequence));
     }
+
+    /**
+     * The place the run's next event takes.
+     *
+     * @return ProcessEventResolver<int>
+     */
+    public static function nextSequenceOf(ProcessRun $run): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readNextSequenceOf($query, $run));
+    }
+
+    /**
+     * @param  JournalBuilder<ProcessEvent>  $query
+     */
+    private static function readNextSequenceOf(JournalBuilder $query, ProcessRun $run): int
+    {
+        return (int) $query->ofRun($run)->max('sequence') + 1;
+    }
+
+    /**
+     * The run's event at this place, if one is recorded there.
+     *
+     * @return ProcessEventResolver<Option<ProcessEvent>>
+     */
+    public static function atSequenceOf(ProcessRun $run, int $sequence): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readAtSequenceOf($query, $run, $sequence));
+    }
+
+    /**
+     * @param  JournalBuilder<ProcessEvent>  $query
+     * @return Option<ProcessEvent>
+     */
+    private static function readAtSequenceOf(JournalBuilder $query, ProcessRun $run, int $sequence): Option
+    {
+        return $query->ofRun($run)->atSequence($sequence)->option();
+    }
 }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Routes\Sharing;
 
 use App\Http\Pages\Shares\SharesPage;
-use App\Sharing\Models\ShareGatewayConfiguration;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -36,7 +35,7 @@ final class SharingPagesControllerSharesGetTest extends GuardedRouteEntryTestCas
     public function test_the_next_share_page_reads_only_the_list(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
         $journal->shareForADay('First', TestActors::record('binders.binder', 1), $configuration)
             ->shareForADay('Second', TestActors::record('binders.binder', 2), $configuration);
         $first = $journal->shareCalled('First');

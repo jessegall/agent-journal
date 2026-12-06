@@ -106,4 +106,22 @@ class ProfileRevisionResolver extends ModelResolver implements ResolvesRecordsCo
             ...$found,
         ];
     }
+
+    /**
+     * The number the profile's next revision takes.
+     *
+     * @return ProfileRevisionResolver<int>
+     */
+    public static function nextRevisionOf(Profile $profile): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readNextRevisionOf($query, $profile));
+    }
+
+    /**
+     * @param  JournalBuilder<ProfileRevision>  $query
+     */
+    private static function readNextRevisionOf(JournalBuilder $query, Profile $profile): int
+    {
+        return (int) $query->ofProfile($profile)->max('revision') + 1;
+    }
 }

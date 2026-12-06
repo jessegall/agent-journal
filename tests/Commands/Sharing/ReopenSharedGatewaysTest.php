@@ -37,7 +37,7 @@ final class ReopenSharedGatewaysTest extends SharingTestCase
 
     public function test_a_gateway_with_live_shares_is_opened_once(): void
     {
-        $configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
         $this->grantForADay(TestActors::record('binders.binder', 1), $configuration);
         $this->grantForADay(TestActors::record('binders.binder', 2), $configuration);
         $this->assertSame(0, ShareGatewayOperation::query()->count());

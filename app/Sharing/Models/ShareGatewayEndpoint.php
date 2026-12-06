@@ -72,15 +72,6 @@ final class ShareGatewayEndpoint extends JournalModel
         return $endpoint;
     }
 
-    /**
-     * A new endpoint version of the configuration for the run, after every version it had; a closing version is never
-     * opened again.
-     */
-    public static function createForConfiguration(ShareGatewayConfiguration $configuration, string $runId): self
-    {
-        return self::create($configuration, self::resolveNextVersion($configuration), $runId);
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -162,14 +153,6 @@ final class ShareGatewayEndpoint extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The version the configuration's next endpoint takes: one past its newest.
-     */
-    public static function resolveNextVersion(ShareGatewayConfiguration $configuration): int
-    {
-        return (int) self::query()->ofConfiguration($configuration->id)->max('endpoint_version') + 1;
-    }
 
     // ----------[ Scopes ]----------
 

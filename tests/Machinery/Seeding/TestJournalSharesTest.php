@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Seeding;
 
-use App\Sharing\Models\ShareGatewayConfiguration;
 use Carbon\CarbonImmutable;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -25,7 +24,7 @@ final class TestJournalSharesTest extends TestCase
     public function test_a_grant_follows_its_root_owner_configuration_and_end(): void
     {
         $this->journal->owner()->travelTo(CarbonImmutable::parse('2026-11-25 12:00:00'));
-        $configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
         $root = TestActors::record('binders.binder', 1);
 
         $this->journal->shareForADay('Binder', $root, $configuration)->assertShare(
@@ -40,7 +39,7 @@ final class TestJournalSharesTest extends TestCase
     public function test_an_activated_grant_is_readable_now(): void
     {
         $this->journal->owner();
-        $configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
 
         $this->journal
             ->shareForADay('Binder', TestActors::record('binders.binder', 1), $configuration)
@@ -52,7 +51,7 @@ final class TestJournalSharesTest extends TestCase
     public function test_every_grant_has_a_token_alone(): void
     {
         $this->journal->owner();
-        $configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
 
         $this->journal
             ->shareForADay('First', TestActors::record('binders.binder', 1), $configuration)
@@ -67,7 +66,7 @@ final class TestJournalSharesTest extends TestCase
     public function test_a_grant_until_a_time_ends_at_that_time(): void
     {
         $this->journal->owner();
-        $configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
         $root = TestActors::record('binders.binder', 1);
         $end = CarbonImmutable::parse('2026-12-01 09:30:00');
 

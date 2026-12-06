@@ -42,21 +42,19 @@ final class ProcessEvent extends JournalModel
 
     // ----------[ Constructors ]----------
 
+    /**
+     * The run's event at this place in its sequence.
+     */
     public static function create(ProcessRun $run, int $sequence, ProcessEventFacts $facts): self
     {
-        $existing = self::query()->ofRun($run)->atSequence($sequence)->first();
+        $processEvent = new self();
+        $processEvent->process_run_id = $run->id;
+        $processEvent->sequence = $sequence;
+        $processEvent->type = $facts->type;
+        $processEvent->payload = $facts;
+        $processEvent->save();
 
-        if ($existing === null) {
-            return self::createAt($run, $sequence, $facts);
-        }
-
-        if ($existing->payload->toArray() === $facts->toArray()) {
-            return $existing;
-        }
-
-        $next = self::resolveNextSequence($run);
-
-        return self::createAt($run, $next, ProcessEventFacts::conflict($sequence, $facts));
+        return $processEvent;
     }
 
     // ----------[ Transformers ]----------
@@ -69,29 +67,7 @@ final class ProcessEvent extends JournalModel
         return ProcessEventResource::from($this);
     }
 
-    // ----------[ Internals ]----------
-
-    private static function createAt(ProcessRun $run, int $sequence, ProcessEventFacts $facts): self
-    {
-        $processEvent = new self();
-        $processEvent->process_run_id = $run->id;
-        $processEvent->sequence = $sequence;
-        $processEvent->type = $facts->type;
-        $processEvent->payload = $facts;
-        $processEvent->save();
-
-        return $processEvent;
-    }
-
     // ----------[ Queries ]----------
-
-    /**
-     * The sequence the run's next event takes: one past its newest.
-     */
-    public static function resolveNextSequence(ProcessRun $run): int
-    {
-        return (int) self::query()->ofRun($run)->max('sequence') + 1;
-    }
 
     // ----------[ Scopes ]----------
 

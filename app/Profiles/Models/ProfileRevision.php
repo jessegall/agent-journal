@@ -88,9 +88,10 @@ final class ProfileRevision extends JournalModel
         ActorReference $author,
         ScriptSource $source,
         CompiledScript|null $compiled,
+        int $revision,
     ): self {
         $profileRevision = new self();
-        $profileRevision->setRevision($profile, $definition, $author, $source, $compiled);
+        $profileRevision->setRevision($profile, $definition, $author, $source, $compiled, $revision);
         $profileRevision->save();
 
         return $profileRevision;
@@ -146,9 +147,10 @@ final class ProfileRevision extends JournalModel
         ActorReference $author,
         ScriptSource $source,
         CompiledScript|null $compiled,
+        int $revision,
     ): void {
         $this->profile_id = $profile->id;
-        $this->revision = self::resolveNextRevision($profile);
+        $this->revision = $revision;
         $this->base = $definition->base;
         $this->driver_defaults = $definition->driverDefaults;
         $this->label = $definition->label;
@@ -164,14 +166,6 @@ final class ProfileRevision extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The revision the profile's next definition takes: one past its newest.
-     */
-    public static function resolveNextRevision(Profile $profile): int
-    {
-        return (int) self::query()->ofProfile($profile)->max('revision') + 1;
-    }
 
     // ----------[ Scopes ]----------
 

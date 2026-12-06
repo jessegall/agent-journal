@@ -93,4 +93,22 @@ class SkillRevisionResolver extends ModelResolver implements ResolvesRecordsCont
     {
         return $query->ofSkill($skill)->atRevision($revision)->firstOrFail();
     }
+
+    /**
+     * The number the skill's next revision takes.
+     *
+     * @return SkillRevisionResolver<int>
+     */
+    public static function nextRevisionOf(Skill $skill): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readNextRevisionOf($query, $skill));
+    }
+
+    /**
+     * @param  JournalBuilder<SkillRevision>  $query
+     */
+    private static function readNextRevisionOf(JournalBuilder $query, Skill $skill): int
+    {
+        return (int) $query->ofSkill($skill)->max('revision') + 1;
+    }
 }

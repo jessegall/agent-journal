@@ -9,6 +9,7 @@ use App\Actors\Contracts\AgentTextRenderer;
 use App\Bus\Results\ResultFrames;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Models\ReaderProof;
+use App\Resolvers\Shell\RuleRevisionResolver;
 use App\Shell\Data\ApprovalReceipt;
 use App\Shell\Data\ExitBranch;
 use App\Shell\Data\ReaderApproval;
@@ -52,7 +53,8 @@ final readonly class RuleProposalApprover
         $classification = $this->classificationFor($proposal, $declaration, $approval);
         $request = $proposal->shellRequest()->locked()->first();
 
-        $approved = RuleRevision::create($declaration, $proposal->project, $approver, $approval->readers, []);
+        $number = RuleRevisionResolver::nextRevisionOf($proposal->project, $declaration->payload)->resolve();
+        $approved = RuleRevision::create($declaration, $proposal->project, $approver, $approval->readers, [], $number);
         $this->activateProposal($proposal, $classification, $approved, $approval);
         $this->approveRequest($request, $declaration->payload);
 

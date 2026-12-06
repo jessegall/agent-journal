@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Routes\Sharing;
 
 use App\Sharing\Commands\ConfigureShareGateway\ConfigureShareGatewayCommand;
-use App\Sharing\Models\ShareGatewayConfiguration;
 use Domain\Documents\DocumentsDomain;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -29,7 +28,7 @@ final class ConfigureShareGatewayControllerConfigureShareGatewayPostTest extends
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner();
-        $configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $configuration = $journal->gatewayRevision(FakeShareGateway::settings());
 
         return RouteCall::as(Caller::User)
             ->headers(['Idempotency-Key' => 'gateway-1'])

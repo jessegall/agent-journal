@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
+use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareGatewayConfiguration;
+use App\Sharing\Support\Gateways\Data\GatewaySettings;
 use App\Sharing\Support\Share\ShareGrant;
 use App\Sharing\Support\Share\ShareToken;
 use App\Support\Data\RecordIdentity;
@@ -26,6 +28,16 @@ trait ArrangesShares
      * @var array<string, string> each share's id by its name
      */
     private array $shareIds = [];
+
+    /**
+     * A new revision of the gateway's settings, numbered after its earlier ones.
+     */
+    public function gatewayRevision(GatewaySettings $settings): ShareGatewayConfiguration
+    {
+        $version = ShareGatewayConfigurationResolver::nextVersionOf($settings->gatewayKey)->resolve();
+
+        return $this->journal->gatewayRevision($settings, $version);
+    }
 
     public function shareUntil(
         string $name,

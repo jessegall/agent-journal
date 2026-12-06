@@ -7,6 +7,7 @@ namespace App\Sharing\Commands\ConfigureShareGateway;
 use App\Access\Contracts\SharePolicy;
 use App\Actors\ActorReference;
 use App\Bus\Attributes\AtomicChildren;
+use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Commands\RecordShareAudit\RecordShareAuditCommand;
 use App\Sharing\Commands\SetDefaultShareGateway\SetDefaultShareGatewayCommand;
 use App\Sharing\Commands\Support\SharingCommandHandler;
@@ -19,6 +20,7 @@ use App\Sharing\Support\Gateways\Data\GatewaySettings;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewaySecretStore;
 use App\Sharing\Support\ShareGatewayRegistry;
+use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
 /**
@@ -33,6 +35,8 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
         private SharePolicy $policy,
         private ShareGatewayRegistry $gateways,
         private GatewaySecretStore $secrets,
+        #[Resolver]
+        private ShareGatewayConfigurationResolver $shareGatewayConfigurationResolver,
     ) {}
 
     /**
@@ -53,7 +57,8 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
         );
 
         ShareInstallation::create();
-        $configuration = ShareGatewayConfiguration::create($settings);
+        $version = $this->shareGatewayConfigurationResolver->nextVersionOf($settings->gatewayKey)->resolve();
+        $configuration = ShareGatewayConfiguration::create($settings, $version);
 
         if ($command->makesDefault) {
             yield new SetDefaultShareGatewayCommand($configuration->id);
