@@ -14,19 +14,24 @@ use App\Projects\Models\ProjectExportAttempt;
 use App\Projects\Project\ProjectExportCatalogue;
 use App\Resolvers\Projects\HostMachineFolderResolver;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
+use App\Resolvers\Projects\Scopes\LinkedKeyDigestScope;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Generator;
+use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(ProjectExportAttempt::class, [
     new IdScope(new EntryValue('command.attemptId')),
+])]
+
+#[Scoped(HostMachineFolder::class, [
+    new LinkedKeyDigestScope(new EntryValue('attempt.folder_key_digest')),
 ])]
 
 // ----------[ Class ]----------
@@ -36,6 +41,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
 {
     /**
      * @param  ProjectExportAttemptResolver<ProjectExportAttempt>  $attempt
+     * @param  HostMachineFolderResolver<Option<HostMachineFolder>>  $folder
      */
     public function __construct(
 
@@ -44,7 +50,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
         #[ResolvesAs(ModelResolver::ONE), Locked]
         private ProjectExportAttemptResolver $attempt,
 
-        #[Resolver]
+        #[ResolvesAs(ModelResolver::OPTION)]
         private HostMachineFolderResolver $folder,
 
         // ----------[ Dependencies ]----------
@@ -87,15 +93,13 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
         $attempt->confirmLink();
         $path = (string) $attempt->reported_path;
 
-        if ($attempt->folder_key_digest !== null) {
-            $found = $this->folder->linkedByKeyDigest($attempt->folder_key_digest)->optional()->resolve();
+        $found = $this->folder->resolve();
 
-            if ($found->isDefined()) {
-                $folder = $found->get();
-                $this->assertMatchesLink($attempt, $folder);
+        if ($found->isDefined()) {
+            $folder = $found->get();
+            $this->assertMatchesLink($attempt, $folder);
 
-                return $folder->project_id;
-            }
+            return $folder->project_id;
         }
 
         $project = Project::create("host-machine-folder:{$attempt->id}", basename($path));
