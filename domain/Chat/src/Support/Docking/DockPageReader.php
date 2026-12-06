@@ -7,7 +7,6 @@ namespace Domain\Chat\Support\Docking;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Inboxes\Models\Inbox;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\CardEncoder;
 use Domain\Chat\Contracts\Docking\DestinationGate;
@@ -18,8 +17,8 @@ use Domain\Chat\Data\DockListData;
 use Domain\Chat\Data\DockPageData;
 use Domain\Chat\Data\OversizedDockCardData;
 use Domain\Chat\Enums\DockedStatus;
+use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\DockEntry;
-use Domain\Chat\Resolvers\DockEntryResolver;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Wire\EncodedCard;
 use Illuminate\Container\Container;
@@ -46,13 +45,6 @@ final readonly class DockPageReader
     private const string UNOPENED_CHAT = 'unopened';
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private DockEntryResolver $entry,
-
-        // ----------[ Dependencies ]----------
 
         private CurrentActor $actors,
         private DockRegistry $registry,
@@ -123,7 +115,7 @@ final readonly class DockPageReader
             }
         }
 
-        $entries = $this->entry->inInboxByAssignedAt($inbox, $limit + 1)->many()->resolve();
+        $entries = Chat::of($inbox)->dockEntriesByAssignedAt($limit + 1);
 
         $listed = $entries->take($limit)->map(
             fn (DockEntry $entry) => self::listed($entry, $shown[$entry->id] ?? null),
@@ -142,9 +134,8 @@ final readonly class DockPageReader
     private function batchAfter(Inbox $inbox, DockCursor $location): Collection
     {
         $assignedAt = $location->assignedAt;
-        $older = $this->entry->inInboxOlderThan($inbox, $assignedAt, $location->entryId, self::BATCH_LIMIT);
 
-        return $older->many()->resolve();
+        return Chat::of($inbox)->dockEntriesOlderThan($assignedAt, $location->entryId, self::BATCH_LIMIT);
     }
 
     /**

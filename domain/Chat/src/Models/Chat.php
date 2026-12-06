@@ -52,6 +52,26 @@ final class Chat extends Inbox
     }
 
     /**
+     * The first entries of the chat's dock in the order they were docked.
+     *
+     * @return Collection<int, DockEntry>
+     */
+    public function dockEntriesByAssignedAt(int $limit): Collection
+    {
+        return $this->dockEntries()->byAssignedAt()->limit($limit)->get();
+    }
+
+    /**
+     * The entries docked before the given one, newest first; the newest of all when none is given.
+     *
+     * @return Collection<int, DockEntry>
+     */
+    public function dockEntriesOlderThan(string|null $assignedAt, string|null $entryId, int $limit): Collection
+    {
+        return $this->dockEntries()->olderThan($assignedAt, $entryId)->newestAssignedFirst()->limit($limit)->get();
+    }
+
+    /**
      * The mark that stands for the source in this chat, none when the source was never shown here.
      *
      * @return Option<ActivityMark>
@@ -101,6 +121,16 @@ final class Chat extends Inbox
         if ($this->scriptEditor !== null || ! $this->hasActiveMember($actor)) {
             throw ChatUnavailable::notAttached($this->id);
         }
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * The inbox seen as a chat: the same record, read from what the inbox already holds, with no query.
+     */
+    public static function of(Inbox $inbox): self
+    {
+        return new self()->newFromBuilder($inbox->getRawOriginal());
     }
 
     // ----------[ Scopes ]----------
