@@ -10,6 +10,7 @@ use App\Projects\Exceptions\CrossProjectEdge;
 use Domain\Plans\Commands\AddPhaseTasks\AddPhaseTasksCommand;
 use Domain\Plans\Dtos\PlanProgress;
 use Domain\Plans\Exceptions\TaskAlreadyInAPhase;
+use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Plans\Support\Plan\PlanStructureEditor;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;
 use Domain\Plans\Tests\Fixtures\TestPhase;
@@ -92,7 +93,7 @@ final class AddPhaseTasksTest extends TestCase
             fn () => $this->journal->run(new AddPhaseTasksCommand($this->phaseId(), 1, [$real, TestIds::of(999999)])),
         );
 
-        $this->assertSame([], $this->plans->phaseCalled('Read')->taskIds());
+        $this->assertSame([], PhaseTaskResolver::taskIdsOfPhase($this->plans->phaseCalled('Read')->id)->resolve());
     }
 
     public function test_a_task_of_another_project_is_refused_and_both_stay_as_they_were(): void
@@ -111,7 +112,7 @@ final class AddPhaseTasksTest extends TestCase
             fn () => $this->journal->run(new AddPhaseTasksCommand($this->phaseId(), 1, [$elsewhere->id])),
         );
 
-        $this->assertSame([], $this->plans->phaseCalled('Read')->taskIds());
+        $this->assertSame([], PhaseTaskResolver::taskIdsOfPhase($this->plans->phaseCalled('Read')->id)->resolve());
         $this->journal->run(new AddPhaseTasksCommand($this->phaseId(), 1, [$this->tasks->taskCalled('First')->id]));
     }
 
@@ -125,7 +126,7 @@ final class AddPhaseTasksTest extends TestCase
             fn (TaskAlreadyInAPhase $refusal) => $this->assertEquals(TaskAlreadyInAPhase::forTask($task), $refusal),
         );
 
-        $this->assertSame([], $this->plans->phaseCalled('Read')->taskIds());
+        $this->assertSame([], PhaseTaskResolver::taskIdsOfPhase($this->plans->phaseCalled('Read')->id)->resolve());
     }
 
     public function test_placing_starting_finishing_and_cancelling_moves_the_phase_and_plan_tallies(): void

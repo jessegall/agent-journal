@@ -10,6 +10,7 @@ use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Dtos\PlanGraphUndo;
 use Domain\Plans\Exceptions\PlanGraphChangeMissing;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Support\Plan\PlanGraphCache;
 use Domain\Plans\Support\Plan\PlanGraphEditor;
@@ -31,6 +32,8 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
         private PlanGraphEditor $editor,
         #[Resolver(lock: true)]
         private PlanResolver $planResolver,
+        #[Resolver]
+        private PhaseTaskResolver $phaseTaskResolver,
     ) {}
 
     /**
@@ -49,7 +52,7 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
 
     private function applySuggestion(Plan $plan, string $actorId, TaskGraphSuggestion $suggestion): Generator
     {
-        $ids = $plan->taskIds();
+        $ids = $this->phaseTaskResolver->taskIdsOfPlan($plan->id)->resolve();
         $now = $this->graphs->graphOf($plan->id, $ids, '', '')->edges;
         $added = $this->editor->pairsOnlyIn($suggestion->edges, $now);
         $removed = $this->editor->pairsOnlyIn($now, $suggestion->edges);

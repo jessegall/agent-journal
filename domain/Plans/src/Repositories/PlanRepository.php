@@ -142,7 +142,9 @@ final readonly class PlanRepository implements PlanResolverContract
         $missing = PhaseMissing::withId($phaseId);
         $phase = $this->phaseResolver->ofId($phaseId)->refusing($missing)->one()->resolve();
 
-        return $phase->details();
+        $taskIds = $this->phaseTaskResolver->taskIdsOfPhase($phase->id)->resolve();
+
+        return $phase->details($taskIds);
     }
 
     /**

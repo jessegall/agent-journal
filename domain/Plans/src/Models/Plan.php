@@ -315,23 +315,6 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     }
 
     /**
-     * Every task of the plan, phase by phase, in order.
-     *
-     * @return list<string>
-     */
-    public function taskIds(): array
-    {
-        $taskIds = PhaseTask::query()
-            ->inPlanOrder($this->id)
-            ->pluck('phase_tasks.task_id')
-            ->all();
-
-        $ids = array_values($taskIds);
-
-        return array_map(strval(...), $ids);
-    }
-
-    /**
      * The card of this plan with its own tallies and its current phase's number, none for a plan without phases.
      *
      * @param  Option<AssignmentHolder>  $holder

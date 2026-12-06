@@ -135,18 +135,6 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
         return PhaseResource::from($this);
     }
 
-    /**
-     * @return list<string>
-     */
-    public function taskIds(): array
-    {
-        $taskIds = PhaseTask::query()->ofPhase($this->id)->inPositionOrder()->pluck('task_id')->all();
-
-        $ids = array_values($taskIds);
-
-        return array_map(strval(...), $ids);
-    }
-
     public function assignmentIdentity(): RecordIdentity
     {
         return new RecordIdentity(self::linkType(), $this->id);
@@ -176,8 +164,10 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
 
     /**
      * The phase as a read shows it, with every task in its order.
+     *
+     * @param  list<string>  $taskIds  the phase's tasks in their order
      */
-    public function details(): PhaseDetails
+    public function details(array $taskIds): PhaseDetails
     {
         return new PhaseDetails(
             $this->id,
@@ -185,7 +175,7 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
             $this->number,
             $this->title,
             $this->revision,
-            $this->taskIds(),
+            $taskIds,
         );
     }
 

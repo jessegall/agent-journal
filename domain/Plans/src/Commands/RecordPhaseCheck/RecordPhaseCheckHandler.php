@@ -12,6 +12,7 @@ use Domain\Plans\Exceptions\PhaseCheckRefused;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseCheck;
 use Domain\Plans\Resolvers\PhaseResolver;
+use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Dtos\TaskSummary;
 
@@ -26,6 +27,8 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
         private TaskVisibility $tasks,
         #[Resolver]
         private PhaseResolver $phaseResolver,
+        #[Resolver]
+        private PhaseTaskResolver $phaseTaskResolver,
     ) {}
 
     /**
@@ -41,7 +44,8 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
             throw PhaseCheckRefused::noReceipt($receipt->receiptId);
         }
 
-        $changes = array_map(fn (TaskSummary $task) => $task->changedAt, $this->tasks->summaries($phase->taskIds()));
+        $taskIds = $this->phaseTaskResolver->taskIdsOfPhase($phase->id)->resolve();
+        $changes = array_map(fn (TaskSummary $task) => $task->changedAt, $this->tasks->summaries($taskIds));
 
         if ($changes !== [] && $receipt->publishedAt->lessThan(max($changes))) {
             throw PhaseCheckRefused::stale($receipt->receiptId, $receipt->runId);

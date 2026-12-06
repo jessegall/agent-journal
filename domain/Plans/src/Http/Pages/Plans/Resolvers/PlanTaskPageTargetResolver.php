@@ -9,6 +9,7 @@ use App\Shell\Enums\ReadView;
 use Domain\Plans\Http\Pages\Plans\Data\PlanTaskPageTargetData;
 use Domain\Plans\Http\Requests\PlanTaskRequest;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Tasks\Contracts\TaskRepository;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Data\TaskText;
@@ -33,7 +34,7 @@ final class PlanTaskPageTargetResolver extends PageDataResolver
     protected function resolveValue(): PlanTaskPageTargetData
     {
         $plan = Plan::query()->findOrFail($this->request->planId());
-        $ids = $plan->taskIds();
+        $ids = PhaseTaskResolver::taskIdsOfPlan($plan->id)->resolve();
 
         $summaries = $this->visible->summaries($ids);
 

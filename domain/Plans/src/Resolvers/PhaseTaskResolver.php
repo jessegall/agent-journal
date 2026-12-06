@@ -164,4 +164,46 @@ class PhaseTaskResolver extends ModelResolver implements ResolvesRecordsContract
 
         return array_map(strval(...), array_values($taskIds));
     }
+
+    /**
+     * Every task of the plan, phase by phase, in order.
+     *
+     * @return PhaseTaskResolver<list<string>>
+     */
+    public static function taskIdsOfPlan(string $planId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readTaskIdsOfPlan($query, $planId));
+    }
+
+    /**
+     * @param  JournalBuilder<PhaseTask>  $query
+     * @return list<string>
+     */
+    private static function readTaskIdsOfPlan(JournalBuilder $query, string $planId): array
+    {
+        $taskIds = $query->inPlanOrder($planId)->pluck('phase_tasks.task_id')->all();
+
+        return array_values(array_map(strval(...), $taskIds));
+    }
+
+    /**
+     * Every task of the phase, in its order.
+     *
+     * @return PhaseTaskResolver<list<string>>
+     */
+    public static function taskIdsOfPhase(string $phaseId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readTaskIdsOfPhase($query, $phaseId));
+    }
+
+    /**
+     * @param  JournalBuilder<PhaseTask>  $query
+     * @return list<string>
+     */
+    private static function readTaskIdsOfPhase(JournalBuilder $query, string $phaseId): array
+    {
+        $taskIds = $query->ofPhase($phaseId)->inPositionOrder()->pluck('task_id')->all();
+
+        return array_values(array_map(strval(...), $taskIds));
+    }
 }
