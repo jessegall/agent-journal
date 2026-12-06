@@ -6,7 +6,6 @@ namespace Domain\Chat\Commands\ProjectChatMark;
 
 use App\Bus\Attributes\Atomic;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
@@ -21,6 +20,7 @@ use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Resolvers\ChatMessageResolver;
 use Domain\Chat\Resolvers\ChatResolver;
+use Domain\Chat\Resolvers\Scopes\MemberScope;
 use Domain\Chat\Resolvers\Scopes\SourceEntryScope;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Generator;
@@ -31,6 +31,8 @@ use PhpOption\Some;
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(ChatMessage::class, SourceEntryScope::class)]
+
+#[Scoped(Chat::class, new MemberScope('change.address.recipient'))]
 
 /**
  * Keeps the newer view of a mark in the chat its fact named and shows it there: a new line of its own, or the record
@@ -49,7 +51,7 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler implement
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock, Load('activeMembers')]
+        #[Optional, Lock]
         private ChatResolver $chat,
 
         #[Optional]
@@ -65,7 +67,7 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler implement
         $change = $command->change;
         $chat = $this->chat->resolve();
 
-        if ($chat->isEmpty() || ! $chat->get()->hasActiveMember($change->address->recipient)) {
+        if ($chat->isEmpty()) {
             return None::create();
         }
 
