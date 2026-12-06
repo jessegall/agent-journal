@@ -146,10 +146,10 @@ final readonly class AgentContainerService
     public function stop(AgentSession $session): void
     {
         $live = $this->sessionTurnResolver->liveOf($session->id)->optional()->resolve();
-        $launching = $live->filter(self::isLaunchingWithoutContainer(...));
+        $starting = $live->filter(self::isStartingWithoutContainer(...));
 
-        if ($launching->isDefined()) {
-            $turn = $launching->get();
+        if ($starting->isDefined()) {
+            $turn = $starting->get();
             $found = $this->docker->inspectNamed($turn->container_name);
 
             if ($found !== null && $found->hasLabel(self::TURN_LABEL, $turn->id)) {
@@ -561,7 +561,7 @@ final readonly class AgentContainerService
     /**
      * Whether the turn claimed its launch but has no container recorded yet.
      */
-    private static function isLaunchingWithoutContainer(SessionTurn $turn): bool
+    private static function isStartingWithoutContainer(SessionTurn $turn): bool
     {
         return $turn->launch_claimed_at !== null && $turn->container_id === null;
     }

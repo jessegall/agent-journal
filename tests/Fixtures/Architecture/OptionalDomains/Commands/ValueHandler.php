@@ -8,7 +8,7 @@ use App\Domains\Attributes\DependsOn;
 use Tests\Fixtures\Architecture\OptionalDomains\Notifications\NotificationsDomain;
 
 #[DependsOn(NotificationsDomain::class)]
-final class AnsweringHandler
+final class ValueHandler
 {
     public function handle(): int
     {

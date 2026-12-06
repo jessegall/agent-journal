@@ -60,8 +60,8 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
 
         $binding = $this->scriptEditorBindingResolver->currentForAgent($author->id)->optional()->resolve();
         $profileKey = $run->profile_key;
-        $boundToRun = $binding->filter(static fn (ScriptEditorBinding $current) => $current->profile_key === $profileKey);
+        $runBinding = $binding->filter(static fn (ScriptEditorBinding $current) => $current->profile_key === $profileKey);
 
-        return $boundToRun->isEmpty();
+        return $runBinding->isEmpty();
     }
 }

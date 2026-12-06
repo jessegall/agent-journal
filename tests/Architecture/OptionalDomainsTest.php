@@ -58,20 +58,20 @@ final class OptionalDomainsTest extends TestCase
     public function test_a_marked_handler_that_returns_a_value_is_found(): void
     {
         $folder = dirname(__DIR__).'/'.self::FIXTURES.'/Commands';
-        $files = ["{$folder}/AnsweringHandler.php", "{$folder}/QuietHandler.php"];
+        $files = ["{$folder}/ValueHandler.php", "{$folder}/QuietHandler.php"];
         $findings = ScanCache::findings(new DependsOnResultScan(), $files);
 
-        $this->assertSame(["{$folder}/AnsweringHandler.php:13"], self::locationsOf($findings));
+        $this->assertSame(["{$folder}/ValueHandler.php:13"], self::locationsOf($findings));
     }
 
-    public function test_no_domain_code_asks_whether_a_domain_is_on(): void
+    public function test_no_domain_code_reads_whether_a_domain_is_on(): void
     {
         $findings = ScanCache::findings(new DomainSwitchCheckScan(), DomainFiles::in(DomainFiles::domainCode()));
 
         $this->assertNoResults($findings, implode("\n", $findings));
     }
 
-    public function test_code_that_asks_whether_a_domain_is_on_is_found(): void
+    public function test_code_that_reads_whether_a_domain_is_on_is_found(): void
     {
         $fixture = dirname(__DIR__).'/'.self::FIXTURES.'/Reports/SwitchCheck.php';
         $findings = ScanCache::findings(new DomainSwitchCheckScan(), [$fixture]);

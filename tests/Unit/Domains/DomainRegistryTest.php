@@ -164,7 +164,7 @@ final class DomainRegistryTest extends TestCase
     {
         $registry = DomainRegistry::from([ShopDomain::class, MailDomain::class]);
 
-        $this->assertTrue($registry->get('Shop')->optionallyRequiresDomain($registry->get('Mail')));
+        $this->assertTrue($registry->get('Shop')->isOptionalRequirement($registry->get('Mail')));
     }
 
     public function test_a_domain_both_required_and_optionally_required_is_refused(): void

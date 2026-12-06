@@ -31,7 +31,7 @@ final readonly class VisibleRuns
     public function among(array $ids): array
     {
         $runs = $this->processRunResolver->withAllSegmentsAmong($ids)->many()->resolve();
-        $ownedRunIds = $this->processRunResolver->ownIdsAmong($ids)->resolve();
+        $ownedRunIds = $this->processRunResolver->callerIdsAmong($ids)->resolve();
         $agentIds = $this->agentIds($runs);
         $seenAgentIds = array_map(fn (ChatAgent $agent) => $agent->agentId, $this->agents->visibleAmong($agentIds));
         $visible = [];

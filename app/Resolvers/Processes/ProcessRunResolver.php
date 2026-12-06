@@ -187,9 +187,9 @@ class ProcessRunResolver extends ModelResolver implements ResolvesRecordsContrac
      * @param  list<string>  $ids
      * @return ProcessRunResolver<list<string>>
      */
-    public static function ownIdsAmong(array $ids): self
+    public static function callerIdsAmong(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readOwnIdsAmong($query, $ids));
+        return new self(static fn (JournalBuilder $query) => self::readCallerIdsAmong($query, $ids));
     }
 
     /**
@@ -197,7 +197,7 @@ class ProcessRunResolver extends ModelResolver implements ResolvesRecordsContrac
      * @param  list<string>  $ids
      * @return list<string>
      */
-    private static function readOwnIdsAmong(JournalBuilder $query, array $ids): array
+    private static function readCallerIdsAmong(JournalBuilder $query, array $ids): array
     {
         $runIds = $query->whereKey($ids)->limit(count($ids))->pluck('id')->all();
 

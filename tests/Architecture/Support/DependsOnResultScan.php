@@ -72,12 +72,12 @@ final readonly class DependsOnResultScan implements FileScan
             return false;
         }
 
-        $returns = new NodeFinder()->find($method->stmts ?? [], self::isOwnValueReturn(...));
+        $returns = new NodeFinder()->find($method->stmts ?? [], self::isValueReturnOfMethod(...));
 
         return $returns !== [];
     }
 
-    private static function isOwnValueReturn(Node $node): bool
+    private static function isValueReturnOfMethod(Node $node): bool
     {
         if (! $node instanceof Return_ || $node->expr === null) {
             return false;
