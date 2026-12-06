@@ -75,6 +75,11 @@ Then the class calls only three things on the property:
   inbox's members. A command may carry a child's id, such as `restartId`; the child is still read through its root,
   which the class already holds: `$session->switch`, `$session->liveTurn`,
   `$agent->restarts()->findOrFail($command->restartId)`.
+- A domain's records that belong to a core root hang on a root of that domain over the same table, because core may
+  not name a domain. `Domain\Chat\Models\Chat` extends `Inbox` and is the same record: it holds the chat's marks and
+  dock entries as relationships (`$chat->markOf($source)`, `$chat->dockEntryOf($source)`). Such a model uses the trait
+  `App\Support\Eloquent\Concerns\IsReadOnly`, which refuses a save or a delete, so the record changes only through
+  the model that owns the table.
 - Why a child has no resolver:
   - A child is never looked for on its own. Whoever needs it already holds its root, so a second way to read it
     only adds a second place to get the bounds wrong.
@@ -122,6 +127,12 @@ A scope limits the records a resolver reads. A class names its scopes above the 
 - A scope may be given by its class name when it needs no value: `AuthenticatedActor::class`.
 - Scopes stand on the class. Only a property that needs other scopes than its class states a list of its own, which
   replaces the class's for that property: `#[Scoped([AuthenticatedActor::class])]`, or `#[Scoped]` for none.
+- A scope is inherited. A scope on a base class or on an interface holds for every class under it, so a rule that
+  every class of a group needs is written once. `ChatCommandHandler` carries `#[Scoped(Chat::class, new InboxScope())]`,
+  so every chat handler reads the chat of the inbox its command names, and a chat command names that inbox `inboxId`.
+  The interface `RequiresActiveChat` carries the `NotRemovingScope`; a handler implements it when it works only in a
+  chat that is not being removed. Such a handler writes no scope and no `#[Bind]` for the chat: its property is only
+  `#[Lock, Load('activeMembers')] private ChatResolver $chat`.
 
 The scopes to pick from are in `app/Support/Resolver/Scopes`:
 
@@ -130,6 +141,7 @@ The scopes to pick from are in `app/Support/Resolver/Scopes`:
   the project a command targets;
 - by a value: `IdScope`, `VersionScope`, `PageScope`, `NameScope`, `StatusScope`, `TypeScope`, `DeletedScope`;
 - `PredicateScope('active')` for a condition of the model that takes no value.
+- `NotRemovingScope` for records that are not being removed.
 
 A scope applies a named condition that the model itself declares (a `#[Scope]` method), such as `ownedBy` for
 `ActorScope` and `inProject` for `ProjectScope`. A scope on a model that does not declare its condition is refused.
@@ -170,6 +182,8 @@ domain's resolvers, such as `Domain\Questions\Resolvers\Scopes\QuestionScope` an
 - A state's method that receives an event may take resolvers after the event:
   `onSessionProjectAdmitted(SessionProjectAdmitted $event, #[Bind('sessionProjectId')] SessionProjectResolver $admission)`.
   They read from that event.
+- A listener that runs inside the command's transaction is built with its event, so its scopes read the event the
+  way a handler's scopes read its command.
 
 ## How such a class is laid out
 
