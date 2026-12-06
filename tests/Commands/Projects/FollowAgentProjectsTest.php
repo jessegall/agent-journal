@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Projects;
+
+use App\Projects\Commands\FollowAgentProjects\FollowAgentProjectsCommand;
+use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
+use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Sessions\SessionProjectResolver;
+use Illuminate\Support\Str;
+use Tests\Fixtures\Projects\SessionProjectFixture;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+#[TestsCommand(FollowAgentProjectsCommand::class)]
+final class FollowAgentProjectsTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    public function test_it_adds_the_agents_new_project_to_the_session(): void
+    {
+        $original = SessionProjectFixture::open($this->journal);
+        $agent = $this->journal->agentCalled('Writer');
+        $new = $this->journal->readyFolder('books', 'Books');
+        $this->journal->asOwner(new GiveProjectToAgentCommand($new->project_id, $agent->id, WorkspaceMode::Direct));
+
+        $this->journal->asSystem(new FollowAgentProjectsCommand($original->session_id));
+
+        $projects = SessionProjectResolver::forSession($original->session_id)->many()->resolve();
+        $this->assertSame([$original->project_id, $new->project_id], $projects->pluck('project_id')->values()->all());
+        $this->assertSame($original->id, $projects->first()->id);
+    }
+
+    public function test_it_refuses_a_missing_session(): void
+    {
+        $this->expectException(ModelMissing::class);
+
+        $this->journal->asSystem(new FollowAgentProjectsCommand(strtolower((string) Str::ulid())));
+    }
+}

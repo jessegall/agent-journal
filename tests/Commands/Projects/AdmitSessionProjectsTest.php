@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Projects;
+
+use App\Projects\Commands\AdmitSessionProjects\AdmitSessionProjectsCommand;
+use Tests\Fixtures\Projects\SessionProjectFixture;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+#[TestsCommand(AdmitSessionProjectsCommand::class)]
+final class AdmitSessionProjectsTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    public function test_it_admits_the_sessions_project_once(): void
+    {
+        $project = SessionProjectFixture::open($this->journal);
+        $command = new AdmitSessionProjectsCommand($project->session_id);
+        $this->assertFalse($project->isHolding());
+
+        $this->journal->asSystem($command);
+        $this->assertTrue($project->refresh()->isHolding());
+        $revision = $project->revision;
+
+        $this->journal->asSystem($command);
+
+        $this->assertSame($revision, $project->refresh()->revision);
+    }
+}
