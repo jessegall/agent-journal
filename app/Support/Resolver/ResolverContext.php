@@ -80,7 +80,8 @@ final readonly class ResolverContext
 
     /**
      * The value at the path: the entry its first word names, resolved first when it is a resolver, then each next word
-     * a public property of the value before it, a getter of it that takes nothing, or a model's column.
+     * a public property of the value before it, a getter of it that takes nothing, or a model's column. An option on
+     * the way is read through, and an empty one is the answer.
      *
      * @throws EntryValueRefused at the first word the entry does not hold
      */
@@ -92,7 +93,12 @@ final readonly class ResolverContext
         $found = $held instanceof Resolver ? $held->resolve() : $held;
 
         foreach ($words as $word) {
-            $found = self::valueAt($found, $word, $value->path);
+            if ($found instanceof Option && $found->isEmpty()) {
+                return $found;
+            }
+
+            $holder = $found instanceof Option ? $found->get() : $found;
+            $found = self::valueAt($holder, $word, $value->path);
         }
 
         return $found;

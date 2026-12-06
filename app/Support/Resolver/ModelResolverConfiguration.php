@@ -58,6 +58,14 @@ final readonly class ModelResolverConfiguration
     }
 
     /**
+     * Whether one of the scopes is an id scope, so the records are selected by an id.
+     */
+    public function selectsById(): bool
+    {
+        return array_any($this->scopes, static fn (Scope $scope): bool => $scope instanceof IdScope);
+    }
+
+    /**
      * The id the scopes select one record by in the running entry, when one of them is an id scope.
      *
      * @return Option<string>

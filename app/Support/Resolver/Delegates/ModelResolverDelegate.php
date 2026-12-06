@@ -49,17 +49,28 @@ abstract class ModelResolverDelegate extends AbstractResolver
     private Closure $missingInScope;
 
     /**
-     * @param  list<string>  $ids  the ids of the records selected, as given
+     * @param  Closure(): list<string>  $ids  the ids of the records selected, as given, read when the records are
      * @param  Option<Closure | RecordScope<covariant Model>>  $scope  the scope that selects the records, when no id does
      */
-    final private function __construct(private readonly array $ids, private readonly Option $scope) {}
+    final private function __construct(private readonly Closure $ids, private readonly Option $scope) {}
 
     /**
      * The records of these ids.
      */
     final public static function byId(string ...$ids): static
     {
-        return new static(array_values($ids), None::create());
+        return new static(static fn (): array => array_values($ids), None::create());
+    }
+
+    /**
+     * The record of the id the closure gives when the records are read, or no record when it gives none: for an id
+     * that another record holds, which is not read before this one is.
+     *
+     * @param  Closure(): Option<string>  $id
+     */
+    final public static function byIdFrom(Closure $id): static
+    {
+        return new static(static fn (): array => $id()->map(static fn (string $given): array => [$given])->getOrElse([]), None::create());
     }
 
     /**
@@ -74,7 +85,7 @@ abstract class ModelResolverDelegate extends AbstractResolver
          */
         $kept = $scope instanceof RecordScope ? $scope : $scope(...);
 
-        return new static([], Some::create($kept));
+        return new static(static fn (): array => [], Some::create($kept));
     }
 
     /**
@@ -145,8 +156,14 @@ abstract class ModelResolverDelegate extends AbstractResolver
      */
     final protected function missing(): Exception
     {
+        $ids = ($this->ids)();
+
+        if ($this->scope->isEmpty() && $ids !== []) {
+            return ($this->missing)($ids[0]);
+        }
+
         if ($this->scope->isEmpty()) {
-            return ($this->missing)($this->ids[0]);
+            return ($this->missingInScope)();
         }
 
         $scope = $this->scope->get();
@@ -180,7 +197,7 @@ abstract class ModelResolverDelegate extends AbstractResolver
      */
     private function keys(): array
     {
-        return array_map(strtolower(...), $this->ids);
+        return array_map(strtolower(...), ($this->ids)());
     }
 
     private static function keyOf(Model $record): string

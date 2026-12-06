@@ -243,21 +243,19 @@ final class ResolverFactory
     }
 
     /**
-     * The delegate selecting what the scopes keep: the record of the id an id scope names, so a missing one is
-     * refused by that id, or else every record inside the scopes.
+     * The delegate selecting what the scopes keep: the record of the id an id scope names, read when the record is,
+     * so a missing one is refused by that id, or else every record inside the scopes.
      *
      * @param  class-string<ModelResolverDelegate<mixed>>  $delegate
      * @return ModelResolverDelegate<mixed>
      */
     private static function delegateWithin(string $delegate, ModelResolverConfiguration $options): ModelResolverDelegate
     {
-        if (! in_array($delegate, self::DELEGATES_BY_ID, true)) {
+        if (! in_array($delegate, self::DELEGATES_BY_ID, true) || ! $options->selectsById()) {
             return $delegate::inScope(self::everyRecord(...));
         }
 
-        $id = $options->selectedId();
-
-        return $id->isDefined() ? $delegate::byId($id->get()) : $delegate::inScope(self::everyRecord(...));
+        return $delegate::byIdFrom($options->selectedId(...));
     }
 
     /**
