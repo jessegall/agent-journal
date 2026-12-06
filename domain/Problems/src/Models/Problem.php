@@ -23,7 +23,9 @@ use Domain\Problems\Exceptions\ProblemRefused;
 use Domain\Problems\Resources\ProblemResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use PhpOption\Option;
 
 /**
  * One occurrence of a problem: open while its subject's active key is set, then fixed by the journal or cleared by
@@ -42,6 +44,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $recipient_id
  * @property string|null $inbox_id
  * @property-read string|null $handoff_message
+ * @property-read Collection<int, ProblemIgnore> $ignores
  * @property string|null $handoff_request_id
  * @property int|null $handoff_version
  * @property CarbonImmutable|null $created_at
@@ -173,6 +176,14 @@ final class Problem extends JournalModel implements RootModel
         }
 
         return null;
+    }
+
+    /**
+     * @return Option<ProblemIgnore>
+     */
+    public function ignoreOf(ActorReference $owner): Option
+    {
+        return $this->ignores()->byActor($owner)->option();
     }
 
     // ----------[ Relations ]----------
@@ -325,6 +336,17 @@ final class Problem extends JournalModel implements RootModel
     protected function hiddenFrom(Builder $query, ActorReference $owner): void
     {
         $query->whereHas('ignores', fn (Builder $ignore) => $ignore->madeBy($owner)->onTheProblemsDigest());
+    }
+
+    /**
+     * Matches and loads the actor's ignores, including those on older fingerprints.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withIgnoresBy(Builder $query, ActorReference $owner): void
+    {
+        $query->withWhereHas('ignores', static fn (Builder|HasMany $ignore) => $ignore->byActor($owner));
     }
 
     /**

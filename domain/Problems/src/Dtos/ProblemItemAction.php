@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Dtos;
 
-use App\Actors\ActorReference;
 use Domain\Problems\Contracts\ProblemChange;
 use Domain\Problems\Enums\ProblemItemActionType;
-use Domain\Problems\Support\ProblemPreferenceSet;
+use PhpOption\Option;
+use PhpOption\Some;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -20,11 +20,11 @@ final class ProblemItemAction extends Dto implements ProblemChange
         public readonly ProblemVersion $version,
     ) {}
 
-    public function apply(ProblemPreferenceSet $preferences, ActorReference $owner): void
+    /**
+     * @return Option<string>
+     */
+    public function problemId(): Option
     {
-        match ($this->action) {
-            ProblemItemActionType::Ignore => $preferences->ignore($owner, $this->version),
-            ProblemItemActionType::Show => $preferences->show($owner, $this->version),
-        };
+        return Some::create($this->version->id);
     }
 }

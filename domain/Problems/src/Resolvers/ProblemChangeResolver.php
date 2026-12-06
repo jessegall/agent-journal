@@ -24,7 +24,6 @@ use PhpOption\Option;
  * @method ProblemChangeResolver option(string $id)
  * @method ProblemChangeResolver collection(string ...$ids)
  * @method ProblemChangeResolver paginator(RecordPage $page, string ...$ids)
- * @method ProblemChangeResolver nextSequence()
  * @method ProblemChangeResolver latestSequence()
  * @method ScopedRecordSelection afterSequence(int $sequence, int $limit)
  * @method ProblemChangeResolver oldestSequence()
@@ -37,25 +36,6 @@ class ProblemChangeResolver extends ModelResolver
     public static function modelClass(): string
     {
         return ProblemChange::class;
-    }
-
-    /**
-     * The number the next change takes; the caller holds the installation's revision lock until it commits, so no
-     * reader sees a later number before an earlier one.
-     *
-     * @return ProblemChangeResolver<int>
-     */
-    protected static function scopeNextSequence(): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readNextSequence($query));
-    }
-
-    /**
-     * @param  JournalBuilder<ProblemChange>  $query
-     */
-    private static function readNextSequence(JournalBuilder $query): int
-    {
-        return (int) $query->max('sequence') + 1;
     }
 
     /**
