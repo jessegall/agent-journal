@@ -84,7 +84,7 @@ final class MessagePin extends JournalModel
 
     private function setMessage(ActorReference $owner, string $inboxId, string $messageId): void
     {
-        $this->belongToChat($inboxId);
+        $this->assignToChat($inboxId);
         $this->message_id = $messageId;
         $this->pinned_at = CarbonImmutable::now();
 

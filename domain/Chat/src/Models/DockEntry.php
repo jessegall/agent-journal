@@ -130,7 +130,7 @@ final class DockEntry extends JournalModel implements ProjectOwned
         ActorReference $assignedBy,
     ): void {
         $this->assignOwner($sourceOwner);
-        $this->belongToChat($inbox->id);
+        $this->assignToChat($inbox->id);
         $this->dockable_type = $source->type;
         $this->dockable_id = $source->id;
         $this->presentation = $presentation;

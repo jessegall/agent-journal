@@ -32,8 +32,6 @@ final readonly class ChatCatalogue
     /**
      * The most chats one agent's activity is shown in.
      */
-    private const int AGENT_CHAT_LIMIT = 20;
-
     public function __construct(
         private CurrentActor $actors,
         private InboxEligibility $eligibility,
@@ -51,18 +49,6 @@ final readonly class ChatCatalogue
         $inbox = InboxResolver::addressedTo(InboxMemberGroup::of($members))->optional()->resolve();
 
         return $inbox->filter(self::isChat(...));
-    }
-
-    /**
-     * The chats an agent takes part in, where what it does beside talking is shown; its own mail inbox is none.
-     *
-     * @return list<string>
-     */
-    public function chatIdsOf(ActorReference $agent): array
-    {
-        $chats = self::conversations()->attachedTo($agent)->oldestFirst()->limit(self::AGENT_CHAT_LIMIT);
-
-        return array_values($chats->pluck('id')->all());
     }
 
     /**

@@ -39,7 +39,7 @@ trait BelongsToChat
         $query->where($query->qualifyColumn('chat_id'), $chatId);
     }
 
-    protected function belongToChat(string $chatId): void
+    protected function assignToChat(string $chatId): void
     {
         $this->chat_id = $chatId;
     }

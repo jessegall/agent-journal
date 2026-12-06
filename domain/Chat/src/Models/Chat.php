@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Models;
 
+use App\Access\Models\User;
 use App\Actors\ActorReference;
+use App\Agents\Models\Agent;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Models\Message;
 use App\Profiles\Models\ScriptEditorBinding;
@@ -185,6 +187,33 @@ final class Chat extends Inbox implements RootModel
     protected function docking(Builder $query, DockIdentity $source): void
     {
         $query->whereHas('dockEntries', static fn (Builder $entries) => $entries->ofSource($source));
+    }
+
+    /**
+     * The chats the conversation list shows: not being removed, unnamed, no script editor's inbox and no actor's own
+     * mail inbox.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function conversations(Builder $query): void
+    {
+        $query->notRemoving()
+            ->unnamed()
+            ->whereDoesntHave('scriptEditor')
+            ->withoutIds(Agent::query()->defaultInboxIds())
+            ->withoutIds(User::query()->defaultInboxIds());
+    }
+
+    /**
+     * The oldest chats, at most the number given, oldest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oldest(Builder $query, int $limit): void
+    {
+        $query->oldestFirst()->limit($limit);
     }
 
     /**

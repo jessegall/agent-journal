@@ -89,7 +89,7 @@ final class ActivityMark extends JournalModel implements AuthoredModel
     public static function createForChange(MarkChange $change): self
     {
         $mark = new self();
-        $mark->belongToChat($change->chatId());
+        $mark->assignToChat($change->chatId());
         $mark->source_type = $change->source->type;
         $mark->source_id = $change->source->id;
         $mark->actor_type = $change->origin->actor->actorType();

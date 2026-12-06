@@ -11,6 +11,9 @@ use App\Processes\Enums\Tone;
 use App\States\Data\ChangeOrigin;
 use App\States\Data\FactAddress;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Commands\ProjectChatMark\ProjectChatMarkCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
@@ -18,14 +21,38 @@ use Domain\Chat\Data\MarkSnapshot;
 use Domain\Chat\Dtos\MarkChange;
 use Domain\Chat\Enums\CardWidth;
 use Domain\Chat\Enums\StateMark;
-use Domain\Chat\Support\ChatCatalogue;
+use Domain\Chat\Models\Chat;
+use Domain\Chat\Resolvers\ChatResolver;
+use Domain\Chat\Resolvers\Scopes\MemberScope;
+use Domain\Chat\Resolvers\Scopes\OldestScope;
 use Generator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 
 #[Atomic]
 final readonly class MarkContextStartHandler extends ChatCommandHandler
 {
-    public function __construct(private ChatCatalogue $chats) {}
+    /**
+     * The most chats of an agent one mark is shown in.
+     */
+    private const int CHAT_LIMIT = 20;
+
+    /**
+     * @param  ChatResolver<Collection<int, Chat>>  $chats
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolve(Resolve::COLLECTION)]
+        #[Scoped([
+            new MemberScope('agent'),
+            new PredicateScope('conversations'),
+            new OldestScope(self::CHAT_LIMIT),
+        ])]
+        private ChatResolver $chats,
+
+    ) {}
 
     /**
      * Shows the start as one mark in each chat the agent takes part in: a session start or resume as a check line, a
@@ -38,9 +65,9 @@ final readonly class MarkContextStartHandler extends ChatCommandHandler
         $snapshot = $this->snapshotOf($command->type);
         $now = CarbonImmutable::now();
 
-        foreach ($this->chats->chatIdsOf($command->agent) as $chatId) {
+        foreach ($this->chats->resolve() as $chat) {
             $occurrence = new RecordIdentity(MarkChange::OCCURRENCE_TYPE, (string) Str::ulid());
-            $address = FactAddress::agentIn($command->agent->actorId(), $chatId);
+            $address = FactAddress::agentIn($command->agent->actorId(), $chat->id);
             $origin = ChangeOrigin::of($occurrence->id, $occurrence, $now, $command->agent, $address);
 
             yield new ProjectChatMarkCommand(MarkChange::occurrence($origin, $address, $snapshot));
