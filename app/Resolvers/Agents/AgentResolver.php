@@ -33,6 +33,8 @@ use PhpOption\Option;
  *
  * @method static ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> forSettings(string $id)
  * @method static ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> forFolderChange(string $id)
+ * @method static ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> unretired(string $id)
+ * @method static ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> oldestFirstAmong(list<string> $ids)
  */
 class AgentResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -281,5 +283,26 @@ class AgentResolver extends ModelResolver implements ResolvesRecordsContract
         }
 
         return "{$agent->name} ({$id})";
+    }
+
+    /**
+     * The agent when it is not retired.
+     *
+     * @return ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>>
+     */
+    protected static function scopeUnretired(string $id): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id)->unretired());
+    }
+
+    /**
+     * These agents, oldest first.
+     *
+     * @param  list<string>  $ids
+     * @return ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>>
+     */
+    protected static function scopeOldestFirstAmong(array $ids): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->oldestFirst());
     }
 }

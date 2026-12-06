@@ -10,11 +10,13 @@ use App\Assignments\Contracts\Assignee;
 use App\Assignments\Contracts\AssigneeProvider;
 use App\Assignments\CursorPage;
 use App\Assignments\Exceptions\AssigneeUnavailable;
+use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Exceptions\AgentNotAvailable;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssigneeName;
 use App\Support\IdListPage;
 use App\Support\Lifecycle\AgentLockService;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Agents as holders of work: any agent that is not retired may receive work, whether or not it runs now, and every
@@ -25,6 +27,8 @@ final readonly class AgentAssigneeProvider implements AssigneeProvider
     public function __construct(
         private CurrentActor $actors,
         private AgentLockService $lifecycle,
+        #[Resolver]
+        private AgentResolver $agentResolver,
     ) {}
 
     /**
@@ -66,7 +70,7 @@ final readonly class AgentAssigneeProvider implements AssigneeProvider
         $unique = array_unique($actorIds);
         $ids = array_values($unique);
 
-        $agents = Agent::query()->whereKey($ids)->oldestFirst()->get();
+        $agents = $this->agentResolver->oldestFirstAmong($ids)->many()->resolve();
 
         return array_values($agents->map(fn (Agent $agent) => self::nameOf($agent))->all());
     }

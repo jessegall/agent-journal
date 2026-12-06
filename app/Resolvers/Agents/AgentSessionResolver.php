@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Agents;
 
+use App\Actors\PresenceWindow;
 use App\Agents\Models\AgentSession;
 use App\Agents\Resources\AgentSessionResource;
 use App\Profiles\ProfileKey;
@@ -17,6 +18,7 @@ use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
+use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -36,6 +38,7 @@ use PhpOption\Option;
  * @method static ScopedRecords<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>> forUpdate(string $sessionId)
  * @method static ScopedRecords<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>> liveOf(string $agentId)
  * @method static ScopedRecords<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>> latestOf(string $agentId)
+ * @method static ScopedRecords<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>> withTokensOf(string $agentId)
  */
 class AgentSessionResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -425,5 +428,33 @@ class AgentSessionResolver extends ModelResolver implements ResolvesRecordsContr
         $running = $query->locked()->runningFor($target->agentId)->whereKey($target->sessionId)->first();
 
         return $running !== null;
+    }
+
+    /**
+     * The agent's sessions with their session tokens.
+     *
+     * @return ScopedRecords<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>>
+     */
+    protected static function scopeWithTokensOf(string $agentId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofAgent($agentId)->withSessionToken());
+    }
+
+    /**
+     * How many sessions are present at the moment within the window.
+     *
+     * @return AgentSessionResolver<int>
+     */
+    public static function presentCount(CarbonImmutable $observedAt, PresenceWindow $window): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readPresentCount($query, $observedAt, $window));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentSession>  $query
+     */
+    private static function readPresentCount(JournalBuilder $query, CarbonImmutable $observedAt, PresenceWindow $window): int
+    {
+        return $query->present($observedAt, $window)->count();
     }
 }

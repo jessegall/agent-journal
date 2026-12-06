@@ -7,7 +7,8 @@ namespace App\Agents;
 use App\Actors\Contracts\ActiveActorCounter;
 use App\Actors\PresenceWindow;
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentSession;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 
 /**
@@ -15,7 +16,11 @@ use Carbon\CarbonImmutable;
  */
 final readonly class AgentSessionCounter implements ActiveActorCounter
 {
-    public function __construct(private PresenceWindow $window) {}
+    public function __construct(
+        private PresenceWindow $window,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
+    ) {}
 
     public static function type(): string
     {
@@ -24,6 +29,6 @@ final readonly class AgentSessionCounter implements ActiveActorCounter
 
     public function count(CarbonImmutable $observedAt): int
     {
-        return AgentSession::query()->present($observedAt, $this->window)->count();
+        return $this->agentSessionResolver->presentCount($observedAt, $this->window)->resolve();
     }
 }

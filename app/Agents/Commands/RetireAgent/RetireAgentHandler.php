@@ -87,10 +87,7 @@ final readonly class RetireAgentHandler implements CommandHandler
 
     private function endSessionsOf(Agent $target): void
     {
-        $sessions = AgentSession::query()
-            ->ofAgent($target->id)
-            ->withSessionToken()
-            ->get();
+        $sessions = $this->agentSessionResolver->withTokensOf($target->id)->many()->resolve();
 
         // Each session leaves as a stopped one does: its departure first, its container and live turn, then its row.
         foreach ($sessions->filter(fn (AgentSession $session) => $session->isActive()) as $session) {

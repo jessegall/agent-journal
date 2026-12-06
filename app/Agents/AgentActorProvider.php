@@ -9,16 +9,20 @@ use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorProvider;
 use App\Actors\Exceptions\ActorUnavailable;
 use App\Agents\Models\Agent;
+use App\Resolvers\Agents\AgentResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Agents as actors: an agent that exists and is not retired.
  */
 final readonly class AgentActorProvider implements ActorProvider
 {
+    public function __construct(#[Resolver] private AgentResolver $agentResolver) {}
+
     public function actor(ActorReference $identity): Actor
     {
-        return Agent::query()->whereKey(
-            $identity->id,
-        )->unretired()->firstOr(ActorUnavailable::throwing()->forIdentity($identity));
+        $unavailable = ActorUnavailable::forIdentity($identity);
+
+        return $this->agentResolver->unretired($identity->id)->refusing($unavailable)->one()->resolve();
     }
 }
