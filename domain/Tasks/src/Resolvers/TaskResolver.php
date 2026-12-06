@@ -13,7 +13,6 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ReadLock;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Carbon\CarbonImmutable;
@@ -53,7 +52,6 @@ use PhpOption\Option;
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> listedAmong(QueryBuilder $ids, string|null $search, list<TaskStatus> $states)
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> listedOutside(QueryBuilder $ids, string|null $search, list<TaskStatus> $states)
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> listedHeld(list<string> $ids, string|null $search, list<TaskStatus> $states)
- * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> keyShared(string $id)
  * @method static TaskResolver<array<string, TaskStatus>> statusesById(list<string> $ids)
  * @method static TaskResolver<list<string>> existingIdsAmong(list<string> $ids)
  */
@@ -281,16 +279,6 @@ class TaskResolver extends ModelResolver implements SubjectResolver
             ->matching($search)
             ->inStates($states)
             ->orderBy('id'));
-    }
-
-    /**
-     * The task read under a key share lock, so it cannot be deleted while it is assigned.
-     *
-     * @return ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
-     */
-    protected static function scopeKeyShared(string $id): ScopedRecords
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id)->locked(ReadLock::KeyShare));
     }
 
     /**

@@ -13,7 +13,6 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ReadLock;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Plans\Models\Phase;
@@ -42,7 +41,6 @@ use PhpOption\Option;
  * @method static PhaseResolver<EloquentCollection<int, Phase>> headingsIn(string $planId, int $after, int $limit)
  * @method static ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>> holdingTask(string $taskId)
  * @method static ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>> forPlanByNumber(string $planId)
- * @method static ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>> keyShared(string $id)
  * @method static PhaseResolver<list<string>> existingIdsAmong(list<string> $ids)
  * @method static ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>> forPlans(list<string> $ids)
  */
@@ -136,16 +134,6 @@ class PhaseResolver extends ModelResolver implements SubjectResolver
     protected static function scopeForPlanByNumber(string $planId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofPlan($planId)->byNumber());
-    }
-
-    /**
-     * The phase read under a key share lock, so it cannot be deleted while it is assigned.
-     *
-     * @return ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>>
-     */
-    protected static function scopeKeyShared(string $id): ScopedRecords
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id)->locked(ReadLock::KeyShare));
     }
 
     /**

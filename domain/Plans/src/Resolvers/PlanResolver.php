@@ -11,7 +11,6 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ReadLock;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Plans\Enums\PlanStatus;
@@ -45,7 +44,6 @@ use PhpOption\Option;
  * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> heldPage(list<string> $ids, string|null $search, list<PlanStatus> $states, Option<string> $focused, int $page, int $size)
  * @method static PlanResolver<int> countHeld(list<string> $ids, string|null $search, list<PlanStatus> $states)
  * @method static PlanResolver<bool> isListed(string $id, string|null $search)
- * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> keyShared(string $id)
  * @method static PlanResolver<list<string>> existingIdsAmong(list<string> $ids)
  * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> amongWithColumns(list<string> $ids, list<string> $columns)
  */
@@ -227,16 +225,6 @@ class PlanResolver extends ModelResolver implements SubjectResolver
     private static function readIsListed(JournalBuilder $query, string $id, string|null $search): bool
     {
         return $query->matching($search)->whereKey($id)->exists();
-    }
-
-    /**
-     * The plan read under a key share lock, so it cannot be deleted while it is assigned.
-     *
-     * @return ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>>
-     */
-    protected static function scopeKeyShared(string $id): ScopedRecords
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id)->locked(ReadLock::KeyShare));
     }
 
     /**

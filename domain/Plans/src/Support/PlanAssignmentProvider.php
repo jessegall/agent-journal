@@ -9,7 +9,9 @@ use App\Assignments\Contracts\Assignable;
 use App\Assignments\Contracts\AssignableProvider;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\ReadLock;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
 use Illuminate\Container\Attributes\Scoped;
@@ -21,8 +23,13 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final readonly class PlanAssignmentProvider implements AssignableProvider
 {
-    public function __construct(private CurrentActor $actors, #[Resolver]
-        private PlanResolver $planResolver) {}
+    public function __construct(
+        private CurrentActor $actors,
+        #[Resolver]
+        private PlanResolver $planResolver,
+        #[Locked(ReadLock::KeyShare)]
+        private PlanResolver $assignablePlans,
+    ) {}
 
     public function requireAssignable(RecordIdentity $record): Assignable
     {
@@ -30,7 +37,7 @@ final readonly class PlanAssignmentProvider implements AssignableProvider
 
         $unavailable = RecordUnavailable::for($record);
 
-        return $this->planResolver->keyShared($record->id)->refusing($unavailable)->one()->resolve();
+        return $this->assignablePlans->optionalById($record->id)->resolve()->getOrThrow($unavailable);
     }
 
     /**

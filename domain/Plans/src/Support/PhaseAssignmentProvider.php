@@ -9,7 +9,9 @@ use App\Assignments\Contracts\Assignable;
 use App\Assignments\Contracts\AssignableProvider;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\ReadLock;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Plans\Resolvers\PhaseTaskResolver;
@@ -28,6 +30,8 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
         private TaskAssignmentRepository $tasks,
         #[Resolver]
         private PhaseResolver $phaseResolver,
+        #[Locked(ReadLock::KeyShare)]
+        private PhaseResolver $assignablePhases,
         #[Resolver]
         private PhaseTaskResolver $phaseTaskResolver,
     ) {}
@@ -38,7 +42,7 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
 
         $unavailable = RecordUnavailable::for($record);
 
-        return $this->phaseResolver->keyShared($record->id)->refusing($unavailable)->one()->resolve();
+        return $this->assignablePhases->optionalById($record->id)->resolve()->getOrThrow($unavailable);
     }
 
     /**

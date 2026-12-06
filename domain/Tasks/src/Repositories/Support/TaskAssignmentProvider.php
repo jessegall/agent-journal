@@ -9,7 +9,9 @@ use App\Assignments\Contracts\Assignable;
 use App\Assignments\Contracts\AssignableProvider;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\ReadLock;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Container\Attributes\Scoped;
@@ -25,6 +27,8 @@ final readonly class TaskAssignmentProvider implements AssignableProvider
         private CurrentActor $actors,
         #[Resolver]
         private TaskResolver $taskResolver,
+        #[Locked(ReadLock::KeyShare)]
+        private TaskResolver $assignableTasks,
     ) {}
 
     public function requireAssignable(RecordIdentity $record): Assignable
@@ -33,7 +37,7 @@ final readonly class TaskAssignmentProvider implements AssignableProvider
 
         $unavailable = RecordUnavailable::for($record);
 
-        return $this->taskResolver->keyShared($record->id)->refusing($unavailable)->one()->resolve();
+        return $this->assignableTasks->optionalById($record->id)->resolve()->getOrThrow($unavailable);
     }
 
     /**
