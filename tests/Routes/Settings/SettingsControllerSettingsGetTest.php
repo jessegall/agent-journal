@@ -20,6 +20,11 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'settings.settings')]
 final class SettingsControllerSettingsGetTest extends GuardedRouteEntryTestCase
 {
+    protected static function bootedDomains(): array
+    {
+        return DomainRegistry::installedClasses(dirname(__DIR__, 3));
+    }
+
     public function test_settings_sends_every_group_in_order_with_no_section_chosen(): void
     {
         $journal = $this->journal->owner()->installProfiles();
