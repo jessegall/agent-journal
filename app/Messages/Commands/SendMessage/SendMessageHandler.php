@@ -19,6 +19,7 @@ use App\Messages\Models\Message;
 use App\Projects\Contracts\ProjectJoinValidator as ProjectJoinValidatorContract;
 use App\Projects\Exceptions\CrossProjectEdge;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
 /**
@@ -30,6 +31,8 @@ final readonly class SendMessageHandler implements CommandHandler
     public function __construct(
         private MessageParticipants $participants,
         private ProjectJoinValidatorContract $edges,
+        #[Resolver(lock: true)]
+        private InboxResolver $inboxResolver,
     ) {}
 
     /**
@@ -66,7 +69,7 @@ final readonly class SendMessageHandler implements CommandHandler
             throw InboxUnavailable::forActor($inboxId);
         }
 
-        $inbox = InboxResolver::byId($inboxId)->locked()->one()->resolve();
+        $inbox = $this->inboxResolver->byId($inboxId)->one()->resolve();
 
         if (! $isJournal) {
             $this->assertSameProjectAsHolder($this->participants->sender($actor), $inbox);

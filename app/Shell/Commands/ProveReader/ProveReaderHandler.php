@@ -22,6 +22,7 @@ use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
+use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
 /**
@@ -35,6 +36,8 @@ final readonly class ProveReaderHandler implements CommandHandler
     public function __construct(
         private ReaderProofCheck $check,
         private ActiveRules $rules,
+        #[Resolver(lock: true)]
+        private ShellRequestResolver $shellRequestResolver,
     ) {}
 
     /**
@@ -46,7 +49,7 @@ final readonly class ProveReaderHandler implements CommandHandler
      */
     public function handle(ProveReaderCommand $command): Generator
     {
-        $request = ShellRequestResolver::forChange($command->shellRequestId)->locked()->one()->resolve();
+        $request = $this->shellRequestResolver->forChange($command->shellRequestId)->one()->resolve();
 
         $reader = $this->readerForProof($request, $command->readerRevisionId);
 

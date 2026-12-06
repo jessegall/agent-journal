@@ -15,6 +15,7 @@ use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnAdmission;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnOriginReceipt;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Admits the request on its own session only: a session that ended or is to leave closes it, another live turn makes
@@ -22,14 +23,22 @@ use App\Sessions\Models\TurnOriginReceipt;
  */
 final readonly class StartTurnHandler implements CommandHandler
 {
-    public function __construct(private ProjectService $projects) {}
+    public function __construct(
+        private ProjectService $projects,
+        #[Resolver(lock: true)]
+        private AgentSessionResolver $agentSessionResolver,
+        #[Resolver]
+        private ScriptEditorBindingResolver $scriptEditorBindingResolver,
+        #[Resolver]
+        private SessionTurnResolver $sessionTurnResolver,
+    ) {}
 
     public function handle(StartTurnCommand $command): TurnAdmission
     {
         $request = $command->request;
-        $session = AgentSessionResolver::forUpdate($request->sessionId)->locked()->one()->resolve();
+        $session = $this->agentSessionResolver->forUpdate($request->sessionId)->one()->resolve();
 
-        if ($session->isDeparting() && ScriptEditorBindingResolver::currentForAgent($session->agent_id)->optional()->resolve()->getOrElse(null) !== null) {
+        if ($session->isDeparting() && $this->scriptEditorBindingResolver->currentForAgent($session->agent_id)->optional()->resolve()->getOrElse(null) !== null) {
             return TurnAdmission::Busy;
         }
 
@@ -42,7 +51,7 @@ final readonly class StartTurnHandler implements CommandHandler
 
     private function reserveTurn(TurnRequest $request, AgentSession $session): TurnAdmission
     {
-        $earlier = SessionTurnResolver::ofRequest($request->id)->optional()->resolve()->getOrElse(null);
+        $earlier = $this->sessionTurnResolver->ofRequest($request->id)->optional()->resolve()->getOrElse(null);
         $turn = $earlier ?? SessionTurn::create($request);
 
         if ($turn === null) {

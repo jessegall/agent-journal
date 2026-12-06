@@ -19,6 +19,7 @@ use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Models\ShareInstallation;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\ShareEnding;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Locks the installation, the configuration and its unended shares by id; revokes every one of them, then cancels the
@@ -30,6 +31,8 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
     public function __construct(
         private SharePolicy $policy,
         private ShareEnding $endings,
+        #[Resolver(lock: true)]
+        private ShareGatewayOperationResolver $shareGatewayOperationResolver,
     ) {}
 
     public function handle(DisableShareGatewayCommand $command): GatewayConfiguration
@@ -52,7 +55,7 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
      */
     private function cancelOpensOf(ShareGatewayConfiguration $configuration): void
     {
-        foreach (ShareGatewayOperationResolver::unfinishedOpensOf($configuration->id)->locked()->many()->resolve() as $open) {
+        foreach ($this->shareGatewayOperationResolver->unfinishedOpensOf($configuration->id)->many()->resolve() as $open) {
             $open->finish(GatewayOutcome::Failed);
         }
     }

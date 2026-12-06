@@ -7,15 +7,18 @@ namespace App\Agents\Commands\OfferTurnWork;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\TurnOriginReceipt;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class OfferTurnWorkHandler implements CommandHandler
 {
+    public function __construct(#[Resolver] private SessionTurnResolver $sessionTurnResolver) {}
+
     /**
      * The running turn takes the offered work's origins, so the same work is offered once.
      */
     public function handle(OfferTurnWorkCommand $command): void
     {
-        $turn = SessionTurnResolver::ofRequestIn($command->turnId, $command->sessionId)->optional()->resolve()->getOrElse(null);
+        $turn = $this->sessionTurnResolver->ofRequestIn($command->turnId, $command->sessionId)->optional()->resolve()->getOrElse(null);
 
         if ($turn === null) {
             return;

@@ -17,6 +17,7 @@ use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnOriginReceipt;
+use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
 #[AtomicChildren('A confirmed editor prompt acknowledges only the messages it carried.')]
@@ -24,12 +25,21 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
 {
     private const int EDITOR_MESSAGE_LIMIT = 20;
 
+    public function __construct(
+        #[Resolver]
+        private SessionTurnResolver $sessionTurnResolver,
+        #[Resolver]
+        private ScriptEditorBindingResolver $scriptEditorBindingResolver,
+        #[Resolver]
+        private MessageResolver $messageResolver,
+    ) {}
+
     /**
      * @return Generator<int, ReadMessageCommand, ShownMessage, null>
      */
     public function handle(AcceptTurnPromptCommand $command): Generator
     {
-        $turn = SessionTurnResolver::ofRequest($command->turnId)->optional()->resolve()->getOrElse(null);
+        $turn = $this->sessionTurnResolver->ofRequest($command->turnId)->optional()->resolve()->getOrElse(null);
 
         if ($turn === null || $turn->session_id !== $command->sessionId || $turn->prompt_accepted_at !== null) {
             return null;
@@ -50,14 +60,14 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
      */
     private function acknowledgeEditorMessages(SessionTurn $turn, ActorReference $actor): Generator
     {
-        $binding = ScriptEditorBindingResolver::currentForAgent($actor->id)->optional()->resolve()->getOrElse(null);
+        $binding = $this->scriptEditorBindingResolver->currentForAgent($actor->id)->optional()->resolve()->getOrElse(null);
 
         if ($binding === null) {
             return;
         }
 
         $reader = Agent::findExisting($actor->id);
-        $messages = MessageResolver::unreadIn($binding->inbox_id, $reader, self::EDITOR_MESSAGE_LIMIT)->many()->resolve();
+        $messages = $this->messageResolver->unreadIn($binding->inbox_id, $reader, self::EDITOR_MESSAGE_LIMIT)->many()->resolve();
         $origins = $messages->mapWithKeys(fn (Message $message) => [AttentionOrigin::message($message->id)->keyFor($actor) => $message->id]);
         $accepted = TurnOriginReceipt::resolveMatchingKeys($turn, array_values($origins->keys()->all()));
 

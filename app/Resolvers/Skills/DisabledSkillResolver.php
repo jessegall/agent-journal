@@ -22,7 +22,7 @@ use PhpOption\Option;
 /**
  * The DisabledSkill records a caller may read: every method reads within them.
  *
- * @template T
+ * @template T = mixed
  *
  * @extends ModelResolver<T>
  *

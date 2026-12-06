@@ -23,6 +23,7 @@ use App\Profiles\ProfileKey;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\AgentSessionService;
 use App\Sessions\Contracts\ProfileRepository;
+use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 use PhpOption\None;
 use PhpOption\Option;
@@ -38,6 +39,8 @@ final readonly class StartAgentHandler implements CommandHandler
         private AgentProfiles $agentProfiles,
         private AgentProjectAssignment $projects,
         private CurrentActor $actors,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
     ) {}
 
     /**
@@ -71,7 +74,7 @@ final readonly class StartAgentHandler implements CommandHandler
         }
 
         $starter = $this->actors->actor();
-        $session = AgentSessionResolver::liveOf($starter->id)->optional()->resolve()->getOrElse(null) ?? throw StartRefused::notRunning($starter->id);
+        $session = $this->agentSessionResolver->liveOf($starter->id)->optional()->resolve()->getOrElse(null) ?? throw StartRefused::notRunning($starter->id);
 
         if ($session->account_id !== $start->accountId || ! $session->driver_key->equals($driver->key())) {
             throw StartRefused::accountOfAnotherOwner($start->accountId);

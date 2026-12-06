@@ -13,6 +13,7 @@ use App\Sharing\Support\SavedSharePreview;
 use App\Sharing\Support\Share\ShareBudget;
 use App\Sharing\Support\Share\ShareScopeFinder;
 use App\Support\Reads\Contracts\ReadMeter;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class SaveSharePreviewHandler extends SharingCommandHandler
 {
@@ -20,6 +21,8 @@ final readonly class SaveSharePreviewHandler extends SharingCommandHandler
         private SharePolicy $policy,
         private ShareScopeFinder $scope,
         private ReadMeter $meter,
+        #[Resolver]
+        private ShareGatewayConfigurationResolver $shareGatewayConfigurationResolver,
     ) {}
 
     public function handle(SaveSharePreviewCommand $command): SavedSharePreview
@@ -40,9 +43,9 @@ final readonly class SaveSharePreviewHandler extends SharingCommandHandler
     private function configuration(SaveSharePreviewCommand $command): ShareGatewayConfiguration
     {
         if ($command->gatewayConfigurationId === null) {
-            return ShareGatewayConfigurationResolver::usableDefault()->one()->resolve();
+            return $this->shareGatewayConfigurationResolver->usableDefault()->one()->resolve();
         }
 
-        return ShareGatewayConfigurationResolver::usable($command->gatewayConfigurationId)->one()->resolve();
+        return $this->shareGatewayConfigurationResolver->usable($command->gatewayConfigurationId)->one()->resolve();
     }
 }

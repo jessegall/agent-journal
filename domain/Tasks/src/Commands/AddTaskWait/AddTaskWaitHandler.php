@@ -6,6 +6,7 @@ namespace Domain\Tasks\Commands\AddTaskWait;
 
 use App\Actors\ActorReference;
 use App\Projects\Exceptions\CrossProjectEdge;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Enums\TaskWaitChange;
@@ -24,6 +25,8 @@ final readonly class AddTaskWaitHandler extends TaskCommandHandler
         private TaskVisibility $tasks,
         private TaskGraphLock $lock,
         private TaskWaitGuard $rules,
+        #[Resolver]
+        private TaskResolver $taskResolver,
     ) {}
 
     /**
@@ -37,7 +40,7 @@ final readonly class AddTaskWaitHandler extends TaskCommandHandler
     public function handle(AddTaskWaitCommand $command): string
     {
         if ($command->dependentTaskId === $command->prerequisiteTaskId) {
-            throw TaskWaitRefused::onItself(TaskResolver::forId($command->dependentTaskId)->one()->resolve()->number);
+            throw TaskWaitRefused::onItself($this->taskResolver->forId($command->dependentTaskId)->one()->resolve()->number);
         }
 
         $this->tasks->requireVisible($command->prerequisiteTaskId);

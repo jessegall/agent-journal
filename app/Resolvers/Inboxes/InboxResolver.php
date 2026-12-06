@@ -26,7 +26,7 @@ use PhpOption\Option;
  * The Inbox records a caller may read: every method reads within them. Its own makers go here; the standard
  * ones are in InboxResolverMakers, which make:resolver rewrites.
  *
- * @template T
+ * @template T = mixed
  *
  * @extends ModelResolver<T>
  *

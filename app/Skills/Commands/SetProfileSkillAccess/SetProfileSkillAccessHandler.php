@@ -16,18 +16,26 @@ use App\Skills\Enums\SkillAccess;
 use App\Skills\Models\ProfileSkill;
 use App\Skills\SwitchableSkillCheck;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class SetProfileSkillAccessHandler implements CommandHandler
 {
-    public function __construct(private SkillRepository $skills, private CurrentActor $actors) {}
+    public function __construct(
+        private SkillRepository $skills,
+        private CurrentActor $actors,
+        #[Resolver]
+        private ProfileResolver $profileResolver,
+        #[Resolver]
+        private ProfileSkillResolver $profileSkillResolver,
+    ) {}
 
     public function handle(SetProfileSkillAccessCommand $command): void
     {
         $key = SwitchableSkillCheck::switchable($this->skills, SkillKey::fromString($command->skill));
-        $profile = ProfileResolver::withScope(new ProfileKeyScope($command->profile))->locked()->one()->resolve();
+        $profile = $this->profileResolver->withScope(new ProfileKeyScope($command->profile))->locked()->one()->resolve();
         $actor = $this->actors->actor();
 
-        $known = ProfileSkillResolver::withScope(fn (JournalBuilder $query) => $this->accessOf($query, $profile, $key))
+        $known = $this->profileSkillResolver->withScope(fn (JournalBuilder $query) => $this->accessOf($query, $profile, $key))
             ->optional()
             ->resolve();
 

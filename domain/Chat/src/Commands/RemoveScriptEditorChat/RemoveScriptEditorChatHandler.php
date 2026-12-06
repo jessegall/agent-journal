@@ -12,6 +12,7 @@ use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\AssignmentResult;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Generator;
@@ -19,16 +20,22 @@ use Generator;
 #[AtomicChildren('The old editor stops and closes as one action.')]
 final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
 {
-    public function __construct(private ServerClock $clock) {}
+    public function __construct(
+        private ServerClock $clock,
+        #[Resolver(lock: true)]
+        private ProfileResolver $profileResolver,
+        #[Resolver(lock: true)]
+        private ScriptEditorBindingResolver $scriptEditorBindingResolver,
+    ) {}
 
     /**
      * @return Generator<int, RetireAgentCommand|LeaveInboxCommand, AssignmentResult|null, null>
      */
     public function handle(RemoveScriptEditorChatCommand $command): Generator
     {
-        ProfileResolver::byKey($command->profile)->locked()->one()->resolve();
+        $this->profileResolver->byKey($command->profile)->one()->resolve();
         $owner = $command->dispatchedBy();
-        $binding = ScriptEditorBindingResolver::currentFor($command->profile, $owner->id)->locked()->optional()->resolve()->getOrElse(null);
+        $binding = $this->scriptEditorBindingResolver->currentFor($command->profile, $owner->id)->optional()->resolve()->getOrElse(null);
 
         if ($binding === null || $binding->id !== $command->position) {
             throw ProfileDraftRefused::scriptEditorNotBound();

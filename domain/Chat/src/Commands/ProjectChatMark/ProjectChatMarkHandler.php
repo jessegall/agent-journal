@@ -8,6 +8,7 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Commands\DockProjectedSource\DockProjectedSourceCommand;
 use Domain\Chat\Commands\ShowProjectedTranscriptSource\ShowProjectedTranscriptSourceCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
@@ -22,6 +23,13 @@ use Generator;
 #[AtomicChildren('A mark and the chat line that shows it commit together.')]
 final readonly class ProjectChatMarkHandler extends ChatCommandHandler
 {
+    public function __construct(
+        #[Resolver(lock: true)]
+        private ActivityMarkResolver $activityMarkResolver,
+        #[Resolver]
+        private ChatMessageResolver $chatMessageResolver,
+    ) {}
+
     /**
      * Keeps the newer view of the mark in the chat its fact named and shows it there: a new line of its own, or the
      * record it stands for docked once and its one row refreshed after; a chat that is gone, a recipient no longer in
@@ -37,7 +45,7 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
             return null;
         }
 
-        $mark = ActivityMarkResolver::forChange($change)->locked()->optional()->resolve()->getOrElse(null) ?? ActivityMark::createForChange($change);
+        $mark = $this->activityMarkResolver->forChange($change)->optional()->resolve()->getOrElse(null) ?? ActivityMark::createForChange($change);
 
         if (! $mark->show($change)) {
             return null;
@@ -63,7 +71,7 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
     private function locationCard(MarkChange $change): Generator
     {
         $chatId = $change->chatId();
-        $entry = ChatMessageResolver::forSourceKey($change->source->type, $change->source->id)->optional()->resolve()->getOrElse(null);
+        $entry = $this->chatMessageResolver->forSourceKey($change->source->type, $change->source->id)->optional()->resolve()->getOrElse(null);
 
         if ($entry === null) {
             $source = DockIdentity::of($change->source);

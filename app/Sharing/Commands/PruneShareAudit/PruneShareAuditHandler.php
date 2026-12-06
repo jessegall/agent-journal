@@ -11,6 +11,7 @@ use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareAudit;
 use App\Sharing\Support\AuditPruning;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 
 /**
@@ -22,10 +23,12 @@ final readonly class PruneShareAuditHandler extends SharingCommandHandler
 {
     private const int MOST_PER_RUN = 100;
 
+    public function __construct(#[Resolver(lock: true)] private ShareAuditResolver $shareAuditResolver) {}
+
     public function handle(PruneShareAuditCommand $command): AuditPruning
     {
         $now = CarbonImmutable::now();
-        $due = array_values(ShareAuditResolver::pastRetention($now, self::MOST_PER_RUN + 1)->locked()->many()->resolve()->all());
+        $due = array_values($this->shareAuditResolver->pastRetention($now, self::MOST_PER_RUN + 1)->many()->resolve()->all());
         $batch = array_slice($due, 0, self::MOST_PER_RUN);
 
         if ($batch === []) {

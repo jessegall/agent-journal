@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\ReadQuestion;
 
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Exceptions\QuestionRefused;
@@ -16,6 +17,8 @@ use Domain\Questions\Support\ShownQuestion;
  */
 final readonly class ReadQuestionHandler extends QuestionCommandHandler
 {
+    public function __construct(#[Resolver] private QuestionAnswerNoticeResolver $questionAnswerNoticeResolver) {}
+
     /**
      * @throws QuestionRefused
      */
@@ -29,7 +32,7 @@ final readonly class ReadQuestionHandler extends QuestionCommandHandler
         }
 
         // Only the asker's own read of the answered question counts as the answer reaching it.
-        $notice = QuestionAnswerNoticeResolver::ofQuestion($question)->optional()->resolve()->getOrElse(null);
+        $notice = $this->questionAnswerNoticeResolver->ofQuestion($question)->optional()->resolve()->getOrElse(null);
 
         if ($notice !== null && $question->sender->isSameAs($reader) && $question->answered_at !== null) {
             $notice->markRead(CarbonImmutable::now());

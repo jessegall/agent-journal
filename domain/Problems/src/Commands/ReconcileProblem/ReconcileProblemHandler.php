@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Commands\ReconcileProblem;
 
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
 use Domain\Problems\Enums\ProblemCheckType;
 use Domain\Problems\Enums\ProblemStatus;
@@ -18,12 +19,16 @@ use Domain\Problems\Support\InstallationProblemScanner;
  */
 final readonly class ReconcileProblemHandler extends ProblemCommandHandler
 {
-    public function __construct(private InstallationProblemScanner $installation) {}
+    public function __construct(
+        private InstallationProblemScanner $installation,
+        #[Resolver(lock: true)]
+        private ProblemResolver $problemResolver,
+    ) {}
 
     public function handle(ReconcileProblemCommand $command): void
     {
         $check = $this->installation->lockSubject($command->subject, $command->scan);
-        $problem = ProblemResolver::active($command->subject)->locked()->optional()->resolve()->getOrElse(null);
+        $problem = $this->problemResolver->active($command->subject)->optional()->resolve()->getOrElse(null);
 
         if ($check->type === ProblemCheckType::Unavailable) {
             return;

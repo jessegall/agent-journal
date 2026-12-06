@@ -13,6 +13,7 @@ use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Jobs\StopIdleScriptEditor;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Generator;
@@ -24,7 +25,12 @@ use Illuminate\Contracts\Bus\Dispatcher;
 #[AtomicChildren('A message and the files sent with it are kept together or not at all.')]
 final readonly class PostChatMessageHandler extends ChatCommandHandler
 {
-    public function __construct(private ServerClock $clock, private Dispatcher $jobs) {}
+    public function __construct(
+        private ServerClock $clock,
+        private Dispatcher $jobs,
+        #[Resolver(lock: true)]
+        private ScriptEditorBindingResolver $scriptEditorBindingResolver,
+    ) {}
 
     /**
      * @return Generator<int, StoreUploadCommand|SendMessageCommand|AttachUploadsCommand, string, string>
@@ -60,7 +66,7 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
 
     private function editorBindingOf(PostChatMessageCommand $command): ScriptEditorBinding|null
     {
-        $binding = ScriptEditorBindingResolver::forInbox($command->inboxId)->locked()->optional()->resolve()->getOrElse(null);
+        $binding = $this->scriptEditorBindingResolver->forInbox($command->inboxId)->optional()->resolve()->getOrElse(null);
 
         if ($binding === null) {
             return null;

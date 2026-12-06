@@ -9,10 +9,17 @@ use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
 use App\Resolvers\Agents\AgentRestartResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class KillAgentRunHandler implements CommandHandler
 {
-    public function __construct(private DriverService $drivers) {}
+    public function __construct(
+        private DriverService $drivers,
+        #[Resolver(lock: true)]
+        private AgentRestartResolver $agentRestartResolver,
+        #[Resolver]
+        private SessionTurnResolver $sessionTurnResolver,
+    ) {}
 
     /**
      * Ends the run of the restart's turn through its session's driver; a restart no longer open, or a turn that ended
@@ -20,8 +27,8 @@ final readonly class KillAgentRunHandler implements CommandHandler
      */
     public function handle(KillAgentRunCommand $command): void
     {
-        $restart = AgentRestartResolver::all($command->restartId)->locked()->one()->resolve();
-        $turn = SessionTurnResolver::ofRequest((string) $restart->turn_id)->optional()->resolve()->getOrElse(null);
+        $restart = $this->agentRestartResolver->all($command->restartId)->one()->resolve();
+        $turn = $this->sessionTurnResolver->ofRequest((string) $restart->turn_id)->optional()->resolve()->getOrElse(null);
 
         if (! $restart->stage->isOpen() || $turn === null || ! $turn->status->isLive()) {
             return;

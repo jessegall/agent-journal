@@ -12,6 +12,7 @@ use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
 use App\Profiles\Jobs\StopIdleScriptEditor;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -19,7 +20,12 @@ use Illuminate\Contracts\Bus\Dispatcher;
 #[AtomicChildren('The closing words are sent in the stop hook\'s own unit, so a refused send fails the share with it.')]
 final readonly class ShareClosingWordsHandler implements CommandHandler
 {
-    public function __construct(private ServerClock $clock, private Dispatcher $jobs) {}
+    public function __construct(
+        private ServerClock $clock,
+        private Dispatcher $jobs,
+        #[Resolver(lock: true)]
+        private ScriptEditorBindingResolver $scriptEditorBindingResolver,
+    ) {}
 
     /**
      * @return Generator<int, SendMessageCommand>
@@ -50,7 +56,7 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
      */
     private function replyWith(TaggedReply $reply, Agent $agent): Generator
     {
-        $binding = ScriptEditorBindingResolver::forInbox($reply->inboxId)->locked()->optional()->resolve()->getOrElse(null);
+        $binding = $this->scriptEditorBindingResolver->forInbox($reply->inboxId)->optional()->resolve()->getOrElse(null);
 
         if ($binding !== null && ($binding->agent_id !== $agent->id || $binding->removed_at !== null)) {
             return;

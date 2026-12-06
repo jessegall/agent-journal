@@ -11,6 +11,7 @@ use App\Drivers\DriverService;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Settles this very turn when its container exits, never another: a later turn of the session is its own. A run killed
@@ -18,11 +19,15 @@ use App\Sessions\Models\SessionTurn;
  */
 final readonly class WatchTurnHandler implements CommandHandler
 {
-    public function __construct(private DriverService $drivers) {}
+    public function __construct(
+        private DriverService $drivers,
+        #[Resolver]
+        private SessionTurnResolver $sessionTurnResolver,
+    ) {}
 
     public function handle(WatchTurnCommand $command): bool
     {
-        $turn = SessionTurnResolver::ofRequest($command->turnId)->optional()->resolve()->getOrElse(null);
+        $turn = $this->sessionTurnResolver->ofRequest($command->turnId)->optional()->resolve()->getOrElse(null);
 
         if ($turn === null || $turn->status !== SessionTurnStatus::Running || $turn->container_id === null) {
             return false;

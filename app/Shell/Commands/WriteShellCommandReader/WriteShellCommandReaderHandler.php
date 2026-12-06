@@ -7,9 +7,15 @@ namespace App\Shell\Commands\WriteShellCommandReader;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Shell\ShellCommandClassificationResolver;
 use App\Shell\Exceptions\ShellCommandUnclassified;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class WriteShellCommandReaderHandler implements CommandHandler
 {
+    public function __construct(
+        #[Resolver]
+        private ShellCommandClassificationResolver $shellCommandClassificationResolver,
+    ) {}
+
     /**
      * Gives the program's classification its reader and answers the classification's id.
      *
@@ -17,7 +23,7 @@ final readonly class WriteShellCommandReaderHandler implements CommandHandler
      */
     public function handle(WriteShellCommandReaderCommand $command): string
     {
-        $classification = ShellCommandClassificationResolver::ofProgram($command->program)->optional()->resolve()->getOrElse(null)
+        $classification = $this->shellCommandClassificationResolver->ofProgram($command->program)->optional()->resolve()->getOrElse(null)
             ?? throw ShellCommandUnclassified::program($command->program);
 
         $classification->writeReader($command->reader, $command->dispatchedBy());

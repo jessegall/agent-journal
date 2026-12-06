@@ -8,6 +8,7 @@ use App\Resolvers\Sharing\ShareGatewayEndpointResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Concerns\RefusesStaleGatewayRuns;
 use App\Sharing\Models\ShareInstallation;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Renews the run's hold on the gateways and notes a healthy endpoint version it holds; an unhealthy report leaves the
@@ -17,17 +18,22 @@ final readonly class RecordGatewayHealthHandler extends SharingCommandHandler
 {
     use RefusesStaleGatewayRuns;
 
+    public function __construct(
+        #[Resolver(lock: true)]
+        private ShareGatewayEndpointResolver $shareGatewayEndpointResolver,
+    ) {}
+
     public function handle(RecordGatewayHealthCommand $command): void
     {
         $installation = ShareInstallation::create();
         $this->assertCurrentGatewayRun($installation, $command->runId);
         $installation->pauseFor($command->runId);
 
-        $endpoint = ShareGatewayEndpointResolver::heldBy(
+        $endpoint = $this->shareGatewayEndpointResolver->heldBy(
             $command->configurationId,
             $command->endpointVersion,
             $command->runId,
-        )->locked()->one()->resolve();
+        )->one()->resolve();
 
         if ($command->isHealthy) {
             $endpoint->recordHealthy();

@@ -15,6 +15,7 @@ use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionTokenService;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class ReserveContainerStartHandler implements CommandHandler
 {
@@ -22,14 +23,18 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
         private DriverService $drivers,
         private AgentContainerService $containers,
         private SessionTokenService $tokens,
+        #[Resolver]
+        private SessionTurnResolver $sessionTurnResolver,
+        #[Resolver(lock: true)]
+        private AgentSessionResolver $agentSessionResolver,
     ) {}
 
     public function handle(ReserveContainerStartCommand $command): void
     {
-        $turn = SessionTurnResolver::ofRequest($command->turnId)->optional()->resolve()->getOrElse(null)
+        $turn = $this->sessionTurnResolver->ofRequest($command->turnId)->optional()->resolve()->getOrElse(null)
             ?? throw ModelMissing::for(SessionTurn::class, $command->turnId);
 
-        $session = AgentSessionResolver::forUpdate($turn->session_id)->locked()->one()->resolve();
+        $session = $this->agentSessionResolver->forUpdate($turn->session_id)->one()->resolve();
         $turn = SessionTurn::locked()->findOrFail($turn->id);
 
         if (! $this->canReserve($turn, $session)) {

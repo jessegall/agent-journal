@@ -17,12 +17,17 @@ use App\Profiles\ProfileSettingsService;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\Scopes\ProfileKeyScope;
 use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
+use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
 #[AtomicChildren('The profile revision and its skills change together.')]
 final readonly class ApplyProfileSettingsHandler implements CommandHandler
 {
-    public function __construct(private ProfileSettingsService $settings) {}
+    public function __construct(
+        private ProfileSettingsService $settings,
+        #[Resolver]
+        private ProfileResolver $profileResolver,
+    ) {}
 
     /**
      * @return Generator<int, ActivateProfilesCommand|SetProfileSkillAccessCommand, ProfileActivation|null, int>
@@ -31,7 +36,7 @@ final readonly class ApplyProfileSettingsHandler implements CommandHandler
     {
         $draft = ProfileDraft::createForEditing($command->profile);
         $settings = $draft->settingsAt($command->settingsVersion, $command->activeRevision);
-        $profile = ProfileResolver::withScope(new ProfileKeyScope($command->profile))->locked()->one()->resolve();
+        $profile = $this->profileResolver->withScope(new ProfileKeyScope($command->profile))->locked()->one()->resolve();
         $this->settings->assertCanSave($profile, $command->activeRevision, $settings);
 
         $proposal = ProfileProposal::amendSettings(new ProfileSettingsAmendment(

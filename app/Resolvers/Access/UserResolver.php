@@ -24,7 +24,7 @@ use PhpOption\Option;
  * The user records the signed-in user may read, which is only their own: every method reads within that.
  * AuthenticatedUserResolver extends it for the signed-in user.
  *
- * @template T
+ * @template T = mixed
  *
  * @extends ModelResolver<T>
  *

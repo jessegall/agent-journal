@@ -14,16 +14,19 @@ use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\SampleRefused;
 use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\ShellRequest;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class SettleSampleHandler implements CommandHandler
 {
+    public function __construct(#[Resolver(lock: true)] private ShellRequestResolver $shellRequestResolver) {}
+
     /**
      * @throws SampleRefused
      * @throws RequestTransitionRefused
      */
     public function handle(SettleSampleCommand $command): SampleOutcome
     {
-        $request = ShellRequestResolver::forChange($command->shellRequestId)->locked()->one()->resolve();
+        $request = $this->shellRequestResolver->forChange($command->shellRequestId)->one()->resolve();
 
         if ($request->status !== RequestStatus::CapturingSample) {
             throw SampleRefused::notReady($request->nextStep->command);

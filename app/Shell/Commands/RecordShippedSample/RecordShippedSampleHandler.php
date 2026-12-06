@@ -20,6 +20,7 @@ use App\Shell\Commands\SettleSample\SettleSampleCommand;
 use App\Shell\Commands\StartSample\StartSampleCommand;
 use App\Shell\Enums\EvidenceSource;
 use App\Shell\Models\ShellRequest;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Generator;
 
@@ -30,7 +31,11 @@ use Generator;
 #[AtomicChildren('A shipped sample is recorded, read and settled together.')]
 final readonly class RecordShippedSampleHandler implements CommandHandler
 {
-    public function __construct(private OutputRecorder $recorder) {}
+    public function __construct(
+        private OutputRecorder $recorder,
+        #[Resolver]
+        private ProcessRunResolver $processRunResolver,
+    ) {}
 
     /**
      * @return Generator<int, ApproveSampleCommand|StartSampleCommand|RecordEvidenceReadsCommand|SettleSampleCommand, mixed, string>
@@ -54,7 +59,7 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
     {
         $reader = $command->reader;
         $sample = $command->sample;
-        $run = ProcessRunResolver::forAnyActor($runId)->one()->resolve();
+        $run = $this->processRunResolver->forAnyActor($runId)->one()->resolve();
         $bytes = $reader->outputOf($sample);
         $segment = SegmentRun::create($run, new SegmentKey(1, 1, $reader->invocation));
         $segment->start('shipped');

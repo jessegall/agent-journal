@@ -24,6 +24,7 @@ use App\Resolvers\Projects\HostMachineFolderResolver;
 use App\Sessions\AgentSessionService;
 use App\Sessions\SessionTokenService;
 use App\Skills\SessionSkillService;
+use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
 #[AtomicChildren('A terminal agent, its inbox and its inbox shared with the owner are made in its folder together.')]
@@ -34,6 +35,8 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         private AgentSessionService $sessions,
         private SessionTokenService $tokens,
         private SessionSkillService $skills,
+        #[Resolver]
+        private HostMachineFolderResolver $hostMachineFolderResolver,
     ) {}
 
     /**
@@ -80,7 +83,7 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
 
     private function linkedFolder(string $id): HostMachineFolder
     {
-        $linked = HostMachineFolderResolver::linkedWithId($id)->optional()->resolve();
+        $linked = $this->hostMachineFolderResolver->linkedWithId($id)->optional()->resolve();
 
         return $linked->getOrThrow(ProjectFolderRefused::folderUnlinked());
     }

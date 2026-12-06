@@ -9,15 +9,20 @@ use App\Profiles\Models\ProfileDraft;
 use App\Profiles\ProfileSettingsService;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\Scopes\ProfileKeyScope;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class SaveProfileSettingsDraftHandler implements CommandHandler
 {
-    public function __construct(private ProfileSettingsService $settings) {}
+    public function __construct(
+        private ProfileSettingsService $settings,
+        #[Resolver]
+        private ProfileResolver $profileResolver,
+    ) {}
 
     public function handle(SaveProfileSettingsDraftCommand $command): int
     {
         $draft = ProfileDraft::createForEditing($command->profile);
-        $profile = ProfileResolver::withScope(new ProfileKeyScope($command->profile))->locked()->one()->resolve();
+        $profile = $this->profileResolver->withScope(new ProfileKeyScope($command->profile))->locked()->one()->resolve();
         $this->settings->assertCanSave($profile, $command->activeRevision, $command->settings);
 
         return $draft->stageSettings($command->settings, $command->settingsVersion, $command->activeRevision);

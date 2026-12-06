@@ -21,7 +21,7 @@ use PhpOption\Option;
 /**
  * The Agent records a caller may read: every method reads within them.
  *
- * @template T
+ * @template T = mixed
  *
  * @extends ModelResolver<T>
  *

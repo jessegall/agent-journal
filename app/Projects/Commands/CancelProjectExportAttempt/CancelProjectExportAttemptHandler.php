@@ -6,12 +6,18 @@ namespace App\Projects\Commands\CancelProjectExportAttempt;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class CancelProjectExportAttemptHandler implements CommandHandler
 {
+    public function __construct(
+        #[Resolver(lock: true)]
+        private ProjectExportAttemptResolver $projectExportAttemptResolver,
+    ) {}
+
     public function handle(CancelProjectExportAttemptCommand $command): void
     {
-        $attempt = ProjectExportAttemptResolver::ofActor($command->attemptId)->locked()->optional()->resolve()->getOrElse(null);
+        $attempt = $this->projectExportAttemptResolver->ofActor($command->attemptId)->optional()->resolve()->getOrElse(null);
 
         if ($attempt !== null) {
             $attempt->cancel();

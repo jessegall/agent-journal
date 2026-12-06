@@ -8,22 +8,29 @@ use App\Agents\Jobs\WatchTurn;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 final readonly class ConfirmTurnStartHandler implements CommandHandler
 {
-    public function __construct(private Dispatcher $jobs) {}
+    public function __construct(
+        private Dispatcher $jobs,
+        #[Resolver]
+        private SessionTurnResolver $sessionTurnResolver,
+        #[Resolver(lock: true)]
+        private AgentSessionResolver $agentSessionResolver,
+    ) {}
 
     public function handle(ConfirmTurnStartCommand $command): void
     {
-        $reserved = SessionTurnResolver::ofRequest($command->turnId)->optional()->resolve()->getOrElse(null);
+        $reserved = $this->sessionTurnResolver->ofRequest($command->turnId)->optional()->resolve()->getOrElse(null);
 
         if ($reserved === null) {
             return;
         }
 
-        $session = AgentSessionResolver::forUpdate($reserved->session_id)->locked()->one()->resolve();
-        $turn = SessionTurnResolver::reservation($reserved->id)->locked()->optional()->resolve()->getOrElse(null);
+        $session = $this->agentSessionResolver->forUpdate($reserved->session_id)->one()->resolve();
+        $turn = $this->sessionTurnResolver->reservation($reserved->id)->locked()->optional()->resolve()->getOrElse(null);
 
         if ($turn === null || ! $session->isTakingTurns()) {
             return;

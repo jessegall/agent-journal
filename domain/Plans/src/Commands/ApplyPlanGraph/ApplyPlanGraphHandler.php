@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Commands\ApplyPlanGraph;
 
 use App\Bus\Attributes\AtomicChildren;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Dtos\PlanGraphUndo;
 use Domain\Plans\Exceptions\PlanGraphChangeMissing;
@@ -28,6 +29,8 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
         private PlanGraphCache $changes,
         private TaskGraphQuery $graphs,
         private PlanGraphEditor $editor,
+        #[Resolver(lock: true)]
+        private PlanResolver $planResolver,
     ) {}
 
     /**
@@ -37,7 +40,7 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
      */
     public function handle(ApplyPlanGraphCommand $command): Generator
     {
-        $plan = PlanResolver::structure($command->planId)->locked()->one()->resolve();
+        $plan = $this->planResolver->structure($command->planId)->one()->resolve();
         $actorId = $command->dispatchedBy()->id;
         $suggestion = $this->changes->suggestion($plan->id, $actorId)->getOrThrow(PlanGraphChangeMissing::suggestion());
 

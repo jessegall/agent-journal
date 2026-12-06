@@ -8,6 +8,7 @@ use App\Agents\AgentStopService;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class StopRevokedSessionsHandler implements CommandHandler
 {
@@ -16,7 +17,11 @@ final readonly class StopRevokedSessionsHandler implements CommandHandler
      */
     private const int SESSION_LIMIT = 100;
 
-    public function __construct(private AgentStopService $stops) {}
+    public function __construct(
+        private AgentStopService $stops,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
+    ) {}
 
     public function handle(StopRevokedSessionsCommand $command): int
     {
@@ -24,7 +29,7 @@ final readonly class StopRevokedSessionsHandler implements CommandHandler
             return 0;
         }
 
-        $sessions = array_values(AgentSessionResolver::runningFromRevision(
+        $sessions = array_values($this->agentSessionResolver->runningFromRevision(
             $command->profileKey,
             $command->revision,
             self::SESSION_LIMIT,

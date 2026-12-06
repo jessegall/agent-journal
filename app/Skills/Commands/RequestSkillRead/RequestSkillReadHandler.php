@@ -9,11 +9,14 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Skills\Data\RequestedSkillReads;
 use App\Skills\Exceptions\SkillReadRefused;
 use App\Skills\SkillReadRequester;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class RequestSkillReadHandler implements CommandHandler
 {
     public function __construct(
         private SkillReadRequester $requests,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
     ) {}
 
     /**
@@ -21,7 +24,7 @@ final readonly class RequestSkillReadHandler implements CommandHandler
      */
     public function handle(RequestSkillReadCommand $command): RequestedSkillReads
     {
-        $session = AgentSessionResolver::oneById($command->sessionId)->resolve();
+        $session = $this->agentSessionResolver->oneById($command->sessionId)->resolve();
 
         if (! $session->isActive()) {
             throw SkillReadRefused::sessionEnded($session->id);

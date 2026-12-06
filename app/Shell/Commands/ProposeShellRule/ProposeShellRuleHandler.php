@@ -12,6 +12,7 @@ use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\ProposalChecks;
 use App\Shell\ShellRuleProposalService;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Opens the proposal and its first revision in the request's project, and moves the request on once the proposal is
@@ -24,6 +25,8 @@ final readonly class ProposeShellRuleHandler implements CommandHandler
         private ProcessAdministration $administration,
         private ProposalChecks $checks,
         private ShellRuleProposalService $proposals,
+        #[Resolver(lock: true)]
+        private ShellRequestResolver $shellRequestResolver,
     ) {}
 
     /**
@@ -33,7 +36,7 @@ final readonly class ProposeShellRuleHandler implements CommandHandler
     public function handle(ProposeShellRuleCommand $command): ProposalReceipt
     {
         $actor = $command->dispatchedBy();
-        $request = ShellRequestResolver::forChange($command->shellRequestId)->locked()->one()->resolve();
+        $request = $this->shellRequestResolver->forChange($command->shellRequestId)->one()->resolve();
 
         if (! $request->acceptsProposalFrom($actor, $this->administration->isGrantedToCaller())) {
             throw RuleProposalRefused::notTheRequester($request->id);

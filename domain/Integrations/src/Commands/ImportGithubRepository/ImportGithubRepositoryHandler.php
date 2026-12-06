@@ -6,6 +6,7 @@ namespace Domain\Integrations\Commands\ImportGithubRepository;
 
 use App\Bus\Attributes\AtomicChildren;
 use App\Projects\Commands\RequestManagedProjectExport\RequestManagedProjectExportCommand;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Enums\GithubImportStatus;
 use Domain\Integrations\Exceptions\IntegrationNotConnected;
@@ -19,7 +20,12 @@ use Illuminate\Contracts\Bus\Dispatcher;
 #[AtomicChildren('the clone is asked for only with the managed folder it is cloned into')]
 final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHandler
 {
-    public function __construct(private Dispatcher $jobs, private GithubRepositories $repositories) {}
+    public function __construct(
+        private Dispatcher $jobs,
+        private GithubRepositories $repositories,
+        #[Resolver]
+        private GithubImportResolver $githubImportResolver,
+    ) {}
 
     /**
      * @return Generator<int, RequestManagedProjectExportCommand, string, string>
@@ -30,7 +36,7 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
     {
         $owner = $command->dispatchedBy();
         $this->repositories->connectedAccountOf($owner);
-        $previous = GithubImportResolver::latestForRepository($owner, $command->repositoryId)->optional()->resolve()->getOrElse(null);
+        $previous = $this->githubImportResolver->latestForRepository($owner, $command->repositoryId)->optional()->resolve()->getOrElse(null);
 
         if ($previous?->status === GithubImportStatus::Failed && $previous->failure === 'github_refused') {
             $exportId = $previous->export_id;

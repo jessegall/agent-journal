@@ -20,6 +20,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\AgentSessionService;
 use App\Sessions\Models\SessionSwitch;
 use App\Support\Lifecycle\AgentLockService;
+use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
 #[AtomicChildren('The switch and its model change commit together.')]
@@ -30,6 +31,8 @@ final readonly class SwitchAgentHandler implements CommandHandler
         private AgentSessionService $sessions,
         private AgentStopService $stops,
         private AgentLockService $lifecycle,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
     ) {}
 
     /**
@@ -100,7 +103,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
         $effort = $session->effort ?? $driver->defaultEffort();
 
         if ($session !== null) {
-            $departing = AgentSessionResolver::forUpdate($session->id)->locked()->one()->resolve();
+            $departing = $this->agentSessionResolver->forUpdate($session->id)->locked()->one()->resolve();
             SessionSwitch::remember($departing, $driver->key(), $account->id, $command->model, $effort);
             $this->stops->stop($departing);
 
@@ -112,7 +115,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
 
     private function changeableSession(Agent $agent): AgentSession|null
     {
-        $session = AgentSessionResolver::liveOf($agent->id)->optional()->resolve()->getOrElse(null);
+        $session = $this->agentSessionResolver->liveOf($agent->id)->optional()->resolve()->getOrElse(null);
         $this->assertChangeable($session);
 
         return $session;

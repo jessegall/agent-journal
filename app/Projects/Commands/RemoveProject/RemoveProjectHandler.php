@@ -13,15 +13,23 @@ use App\Projects\Models\ProjectWorktree;
 use App\Projects\Project\ProjectService;
 use App\Resolvers\Projects\HostMachineFolderResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class RemoveProjectHandler implements CommandHandler
 {
-    public function __construct(private ProjectService $projects, private AgentProjectAssignment $assignment) {}
+    public function __construct(
+        private ProjectService $projects,
+        private AgentProjectAssignment $assignment,
+        #[Resolver(lock: true)]
+        private ProjectFolderResolver $projectFolderResolver,
+        #[Resolver(lock: true)]
+        private HostMachineFolderResolver $hostMachineFolderResolver,
+    ) {}
 
     public function handle(RemoveProjectCommand $command): void
     {
-        $folder = ProjectFolderResolver::destination($command->projectId)->locked()->optional()->resolve()->getOrElse(null);
-        $linked = HostMachineFolderResolver::linkedOfProject($command->projectId)->locked()->optional()->resolve()->getOrElse(null);
+        $folder = $this->projectFolderResolver->destination($command->projectId)->optional()->resolve()->getOrElse(null);
+        $linked = $this->hostMachineFolderResolver->linkedOfProject($command->projectId)->optional()->resolve()->getOrElse(null);
 
         if ($folder === null && $linked === null) {
             throw ProjectFolderRefused::nothingToRemove($command->projectId);

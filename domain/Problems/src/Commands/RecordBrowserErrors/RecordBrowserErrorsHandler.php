@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Commands\RecordBrowserErrors;
 
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
 use Domain\Problems\Data\ProblemObservation;
@@ -15,6 +16,8 @@ use Domain\Problems\Resolvers\ProblemResolver;
  */
 final readonly class RecordBrowserErrorsHandler extends ProblemCommandHandler
 {
+    public function __construct(#[Resolver(lock: true)] private ProblemResolver $problemResolver) {}
+
     public function handle(RecordBrowserErrorsCommand $command): void
     {
         $now = CarbonImmutable::now();
@@ -26,7 +29,7 @@ final readonly class RecordBrowserErrorsHandler extends ProblemCommandHandler
 
     private function record(ProblemObservation $observation): void
     {
-        $problem = ProblemResolver::active($observation->subject)->locked()->optional()->resolve()->getOrElse(null) ?? Problem::create($observation);
+        $problem = $this->problemResolver->active($observation->subject)->optional()->resolve()->getOrElse(null) ?? Problem::create($observation);
 
         $problem->recordObservation($observation);
     }

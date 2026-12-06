@@ -13,6 +13,7 @@ use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareAudit;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Support\ShareSummary;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Locks the share, puts a pending or failed share back to pending, and requests a fresh open of its gateway with an
@@ -22,6 +23,8 @@ final readonly class RetryShareHandler extends SharingCommandHandler
 {
     public function __construct(
         private SharePolicy $policy,
+        #[Resolver]
+        private ShareGatewayConfigurationResolver $shareGatewayConfigurationResolver,
     ) {}
 
     public function handle(RetryShareCommand $command): ShareSummary
@@ -40,7 +43,7 @@ final readonly class RetryShareHandler extends SharingCommandHandler
     private function queueOpen(Share $share): void
     {
         $configurationId = $share->gatewayConfigurationId();
-        $configuration = ShareGatewayConfigurationResolver::usable($configurationId)->one()->resolve();
+        $configuration = $this->shareGatewayConfigurationResolver->usable($configurationId)->one()->resolve();
 
         ShareGatewayOperation::create($configuration, GatewayOperationType::Open);
     }

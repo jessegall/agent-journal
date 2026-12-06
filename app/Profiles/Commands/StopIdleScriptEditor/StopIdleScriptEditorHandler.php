@@ -11,13 +11,20 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Agents\Scopes\LiveSessionScope;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
 
 #[AtomicChildren('Stopping the agent and closing the idle deadline commit together.')]
 final readonly class StopIdleScriptEditorHandler implements CommandHandler
 {
-    public function __construct(private ServerClock $clock) {}
+    public function __construct(
+        private ServerClock $clock,
+        #[Resolver]
+        private ScriptEditorBindingResolver $scriptEditorBindingResolver,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
+    ) {}
 
     /**
      * @return Generator<int, StopAgentCommand, null, null>
@@ -26,7 +33,7 @@ final readonly class StopIdleScriptEditorHandler implements CommandHandler
     {
         $bindingId = $command->bindingId;
 
-        $binding = ScriptEditorBindingResolver::withScope(fn (JournalBuilder $query) => $query->whereKey($bindingId))
+        $binding = $this->scriptEditorBindingResolver->withScope(fn (JournalBuilder $query) => $query->whereKey($bindingId))
             ->locked()
             ->one()
             ->resolve();
@@ -37,7 +44,7 @@ final readonly class StopIdleScriptEditorHandler implements CommandHandler
             return null;
         }
 
-        $live = AgentSessionResolver::withScope(new LiveSessionScope($binding->agent_id))->optional()->resolve();
+        $live = $this->agentSessionResolver->withScope(new LiveSessionScope($binding->agent_id))->optional()->resolve();
 
         if ($live->isDefined()) {
             yield new StopAgentCommand($binding->agent_id);

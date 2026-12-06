@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\DockSource;
 
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
@@ -13,7 +14,11 @@ use Domain\Chat\Support\DockRequests;
 
 final readonly class DockSourceHandler extends ChatCommandHandler
 {
-    public function __construct(private DockRequests $requests) {}
+    public function __construct(
+        private DockRequests $requests,
+        #[Resolver(lock: true)]
+        private DockEntryResolver $dockEntryResolver,
+    ) {}
 
     /**
      * Docks the source, or answers the entry it has there already; the locked chat keeps two docks of
@@ -24,7 +29,7 @@ final readonly class DockSourceHandler extends ChatCommandHandler
         $inbox = $this->requests->lockedInbox($command->chat);
         $source = $command->source;
         $this->requests->assertReadable($source, $command->presentation);
-        $existing = DockEntryResolver::docked($inbox, $source)->locked()->optional()->resolve()->getOrElse(null);
+        $existing = $this->dockEntryResolver->docked($inbox, $source)->optional()->resolve()->getOrElse(null);
 
         if ($existing !== null) {
             return DockResult::of(DockOutcome::Present, $existing->id);

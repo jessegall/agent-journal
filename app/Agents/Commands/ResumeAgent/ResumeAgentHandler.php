@@ -9,6 +9,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\AgentSessionService;
 use App\Sessions\Data\TurnRequest;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Keeps the request on the agent's running session, or starts the agent's next session like its last one when none
@@ -16,18 +17,22 @@ use App\Sessions\Data\TurnRequest;
  */
 final readonly class ResumeAgentHandler implements CommandHandler
 {
-    public function __construct(private AgentSessionService $sessions) {}
+    public function __construct(
+        private AgentSessionService $sessions,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
+    ) {}
 
     public function handle(ResumeAgentCommand $command): TurnRequest
     {
         $request = $command->request;
-        $live = AgentSessionResolver::liveOf($request->agentId)->optional()->resolve()->getOrElse(null);
+        $live = $this->agentSessionResolver->liveOf($request->agentId)->optional()->resolve()->getOrElse(null);
 
         if ($live !== null) {
             return $request->inSession($live);
         }
 
-        $latest = AgentSessionResolver::latestOf($request->agentId)->optional()->resolve()->getOrElse(null);
+        $latest = $this->agentSessionResolver->latestOf($request->agentId)->optional()->resolve()->getOrElse(null);
         $agent = Agent::findRequired($request->agentId);
 
         if ($latest === null || $agent->isRetired()) {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\CancelPlanReview;
 
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Exceptions\PlanReviewRefused;
@@ -13,6 +14,13 @@ use Domain\Plans\Resolvers\PlanReviewEditionResolver;
 
 final readonly class CancelPlanReviewHandler extends PlanCommandHandler
 {
+    public function __construct(
+        #[Resolver(lock: true)]
+        private PlanResolver $planResolver,
+        #[Resolver]
+        private PlanReviewEditionResolver $planReviewEditionResolver,
+    ) {}
+
     /**
      * Records the withdrawal on the edition asked for and takes the plan back to Planned.
      *
@@ -20,8 +28,8 @@ final readonly class CancelPlanReviewHandler extends PlanCommandHandler
      */
     public function handle(CancelPlanReviewCommand $command): void
     {
-        $plan = PlanResolver::structure($command->planId)->locked()->one()->resolve();
-        $edition = PlanReviewEditionResolver::requestedOf($plan->id)->optional()->resolve()->getOrElse(null);
+        $plan = $this->planResolver->structure($command->planId)->one()->resolve();
+        $edition = $this->planReviewEditionResolver->requestedOf($plan->id)->optional()->resolve()->getOrElse(null);
 
         if ($plan->status !== PlanStatus::Reviewing || $edition === null) {
             throw PlanReviewRefused::notReviewing($plan->number, $plan->status->value);

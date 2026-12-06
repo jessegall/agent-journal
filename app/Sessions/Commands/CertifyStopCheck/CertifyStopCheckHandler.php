@@ -6,12 +6,15 @@ namespace App\Sessions\Commands\CertifyStopCheck;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Sessions\StopCheckResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class CertifyStopCheckHandler implements CommandHandler
 {
+    public function __construct(#[Resolver] private StopCheckResolver $stopCheckResolver) {}
+
     public function handle(CertifyStopCheckCommand $command): void
     {
-        $stopCheck = StopCheckResolver::ofStop($command->stop())->one()->resolve();
+        $stopCheck = $this->stopCheckResolver->ofStop($command->stop())->one()->resolve();
         $stopCheck->certify();
     }
 }

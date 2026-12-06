@@ -12,10 +12,15 @@ use App\Profiles\Models\ProfileDraftRevision;
 use App\Resolvers\Profiles\Scopes\AgentScriptEditorScope;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Scripts\Contracts\ScriptCompilation;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class SaveProfileDraftHandler implements CommandHandler
 {
-    public function __construct(private ScriptCompilation $scripts) {}
+    public function __construct(
+        private ScriptCompilation $scripts,
+        #[Resolver]
+        private ScriptEditorBindingResolver $scriptEditorBindingResolver,
+    ) {}
 
     public function handle(SaveProfileDraftCommand $command): int
     {
@@ -27,7 +32,7 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
         if (ActorAbility::EditsScriptsThroughBinding->isHeldBy($author)) {
             $version = $command->expectedWorkingVersion ?? throw ProfileDraftRefused::savePermissionExpired();
             $bound = new AgentScriptEditorScope($command->profile, $author);
-            $binding = ScriptEditorBindingResolver::withScope($bound)->locked()->one()->resolve();
+            $binding = $this->scriptEditorBindingResolver->withScope($bound)->locked()->one()->resolve();
             $binding->consumeSave($version);
         }
 

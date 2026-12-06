@@ -6,6 +6,7 @@ namespace Domain\Integrations\Commands\FinishGithubClone;
 
 use App\Bus\Attributes\AtomicChildren;
 use App\Projects\Commands\ConnectProjectFolder\ConnectProjectFolderCommand;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Exceptions\GithubImportRefused;
 use Domain\Integrations\Resolvers\GithubImportResolver;
@@ -14,6 +15,8 @@ use Generator;
 #[AtomicChildren('the clone ends only with its folder connected as a project')]
 final readonly class FinishGithubCloneHandler extends IntegrationCommandHandler
 {
+    public function __construct(#[Resolver] private GithubImportResolver $githubImportResolver) {}
+
     /**
      * @return Generator<int, ConnectProjectFolderCommand, null, void>
      *
@@ -21,7 +24,7 @@ final readonly class FinishGithubCloneHandler extends IntegrationCommandHandler
      */
     public function handle(FinishGithubCloneCommand $command): Generator
     {
-        $import = GithubImportResolver::ofAnyone($command->importId)->optional()->resolve()->getOrElse(null)
+        $import = $this->githubImportResolver->ofAnyone($command->importId)->optional()->resolve()->getOrElse(null)
             ?? throw GithubImportRefused::ended($command->importId);
 
         $import->finish();

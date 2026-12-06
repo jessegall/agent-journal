@@ -10,6 +10,7 @@ use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessOutputResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 
 /**
@@ -18,18 +19,25 @@ use Carbon\CarbonImmutable;
  */
 final readonly class MoveOutputHandler implements CommandHandler
 {
+    public function __construct(
+        #[Resolver(lock: true)]
+        private ProcessRunResolver $processRunResolver,
+        #[Resolver]
+        private ProcessOutputResolver $processOutputResolver,
+    ) {}
+
     /**
      * @throws MoveRefused
      */
     public function handle(MoveOutputCommand $command): int|null
     {
-        $run = ProcessRunResolver::acrossActors($command->runId)->locked()->one()->resolve();
+        $run = $this->processRunResolver->acrossActors($command->runId)->one()->resolve();
 
         if (! $run->isByActor($command->dispatchedBy())) {
             throw MoveRefused::ofAnotherActor($run->id);
         }
 
-        $numbered = ProcessOutputResolver::ofRun($run->id)->optional()->resolve()->getOrElse(null);
+        $numbered = $this->processOutputResolver->ofRun($run->id)->optional()->resolve()->getOrElse(null);
 
         if ($numbered !== null && $numbered->hasMovedOn()) {
             return $numbered->number;

@@ -12,16 +12,22 @@ use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\DisabledSkill;
 use App\Skills\SwitchableSkillCheck;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class DisableSkillHandler implements CommandHandler
 {
-    public function __construct(private SkillRepository $skills, private CurrentActor $actors) {}
+    public function __construct(
+        private SkillRepository $skills,
+        private CurrentActor $actors,
+        #[Resolver]
+        private DisabledSkillResolver $disabledSkillResolver,
+    ) {}
 
     public function handle(DisableSkillCommand $command): void
     {
         $key = SwitchableSkillCheck::switchable($this->skills, SkillKey::fromString($command->skill));
 
-        $disabled = DisabledSkillResolver::withScope(fn (JournalBuilder $query) => $query->ofSkill($key->key))
+        $disabled = $this->disabledSkillResolver->withScope(fn (JournalBuilder $query) => $query->ofSkill($key->key))
             ->optional()
             ->resolve();
 

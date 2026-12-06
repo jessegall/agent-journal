@@ -12,6 +12,7 @@ use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnAdmission;
 use App\Sessions\Models\TurnDispatch;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Generator;
 
@@ -23,18 +24,25 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
      */
     private const int SECONDS_BEHIND_LIVE_TURN = 1;
 
+    public function __construct(
+        #[Resolver(lock: true)]
+        private TurnDispatchResolver $turnDispatchResolver,
+        #[Resolver]
+        private SessionTurnResolver $sessionTurnResolver,
+    ) {}
+
     /**
      * @return Generator<int, PrepareAgentTurnCommand, TurnAdmission, bool>
      */
     public function handle(AdmitTurnDispatchCommand $command): Generator
     {
-        $dispatch = TurnDispatchResolver::heldLocked($command->id, $command->claim)->locked()->optional()->resolve()->getOrElse(null);
+        $dispatch = $this->turnDispatchResolver->heldLocked($command->id, $command->claim)->optional()->resolve()->getOrElse(null);
 
         if ($dispatch === null) {
             return false;
         }
 
-        $turn = SessionTurnResolver::ofRequest($dispatch->id)->optional()->resolve()->getOrElse(null);
+        $turn = $this->sessionTurnResolver->ofRequest($dispatch->id)->optional()->resolve()->getOrElse(null);
 
         if ($turn?->status === SessionTurnStatus::Reserved) {
             return true;

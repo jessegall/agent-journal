@@ -7,12 +7,18 @@ namespace App\Projects\Commands\IssueProjectExportAttempt;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class IssueProjectExportAttemptHandler implements CommandHandler
 {
+    public function __construct(
+        #[Resolver(lock: true)]
+        private ProjectExportAttemptResolver $projectExportAttemptResolver,
+    ) {}
+
     public function handle(IssueProjectExportAttemptCommand $command): string
     {
-        foreach (array_values(ProjectExportAttemptResolver::openOfActor()->locked()->many()->resolve()->all()) as $earlier) {
+        foreach (array_values($this->projectExportAttemptResolver->openOfActor()->many()->resolve()->all()) as $earlier) {
             $earlier->cancel();
         }
 

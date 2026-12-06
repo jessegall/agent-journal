@@ -25,6 +25,7 @@ use App\Sessions\AgentSessionService;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\Lifecycle\AgentLockService;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Generator;
 
@@ -41,6 +42,10 @@ final readonly class RetireAgentHandler implements CommandHandler
         private AgentStopService $stops,
         private AgentSessionService $sessions,
         private AssignmentStorage $store,
+        #[Resolver]
+        private SessionSwitchResolver $sessionSwitchResolver,
+        #[Resolver(lock: true)]
+        private AgentSessionResolver $agentSessionResolver,
     ) {}
 
     /**
@@ -89,9 +94,9 @@ final readonly class RetireAgentHandler implements CommandHandler
 
         // Each session leaves as a stopped one does: its departure first, its container and live turn, then its row.
         foreach ($sessions->filter(fn (AgentSession $session) => $session->isActive()) as $session) {
-            $switch = SessionSwitchResolver::for($session)->optional()->resolve()->getOrElse(null);
+            $switch = $this->sessionSwitchResolver->for($session)->optional()->resolve()->getOrElse(null);
             $switch?->delete();
-            $locked = AgentSessionResolver::forUpdate($session->id)->locked()->one()->resolve();
+            $locked = $this->agentSessionResolver->forUpdate($session->id)->one()->resolve();
             $this->stops->stop($locked);
         }
     }

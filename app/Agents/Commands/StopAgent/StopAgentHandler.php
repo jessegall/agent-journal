@@ -10,6 +10,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\AgentSessionService;
 use App\Support\Lifecycle\AgentLockService;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class StopAgentHandler implements CommandHandler
 {
@@ -17,6 +18,8 @@ final readonly class StopAgentHandler implements CommandHandler
         private AgentStopService $stops,
         private AgentLockService $lifecycle,
         private AgentSessionService $sessions,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
     ) {}
 
     /**
@@ -26,7 +29,7 @@ final readonly class StopAgentHandler implements CommandHandler
     {
         $agent = $this->lifecycle->lockExclusive($command->agentId);
         $this->sessions->holdChangeLock($agent->id);
-        $session = AgentSessionResolver::liveOf($agent->id)->optional()->resolve()->getOrElse(null) ?? throw StartRefused::notRunning($agent->name);
-        $this->stops->stop(AgentSessionResolver::forUpdate($session->id)->locked()->one()->resolve());
+        $session = $this->agentSessionResolver->liveOf($agent->id)->optional()->resolve()->getOrElse(null) ?? throw StartRefused::notRunning($agent->name);
+        $this->stops->stop($this->agentSessionResolver->forUpdate($session->id)->locked()->one()->resolve());
     }
 }

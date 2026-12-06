@@ -11,10 +11,16 @@ use App\Agents\Models\Agent;
 use App\Agents\Support\AgentProfiles;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class SetAgentDispatchHandler implements CommandHandler
 {
-    public function __construct(private AgentProfiles $profiles, private JournalAdmission $owners) {}
+    public function __construct(
+        private AgentProfiles $profiles,
+        private JournalAdmission $owners,
+        #[Resolver(lock: true)]
+        private AgentResolver $agentResolver,
+    ) {}
 
     /**
      * The owner's setting, weighed against the profile the agent runs on now, or would start on while idle.
@@ -28,7 +34,7 @@ final readonly class SetAgentDispatchHandler implements CommandHandler
             throw ActorNotAllowed::asNonOwner();
         }
 
-        $agent = AgentResolver::forSettings($command->agentId)->locked()->one()->resolve();
+        $agent = $this->agentResolver->forSettings($command->agentId)->one()->resolve();
         $agent->setDispatch($command->setting, $command->isEnabled, $this->profiles->profileAuthorizationOf($agent));
     }
 }

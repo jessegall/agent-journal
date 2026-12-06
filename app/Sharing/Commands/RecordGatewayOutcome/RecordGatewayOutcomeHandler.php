@@ -21,6 +21,7 @@ use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayEndpoint;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Models\ShareInstallation;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Records a gateway outcome under the locks of the installation, configuration, endpoint, shares and operation, once
@@ -31,17 +32,24 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
 {
     use RefusesStaleGatewayRuns;
 
+    public function __construct(
+        #[Resolver]
+        private ShareGatewayOperationResolver $shareGatewayOperationResolver,
+        #[Resolver(lock: true)]
+        private ShareGatewayEndpointResolver $shareGatewayEndpointResolver,
+    ) {}
+
     public function handle(RecordGatewayOutcomeCommand $command): void
     {
         $this->assertCurrentGatewayRun(ShareInstallation::create(), $command->runId);
-        $claimed = ShareGatewayOperationResolver::of($command->operationId)->one()->resolve();
+        $claimed = $this->shareGatewayOperationResolver->of($command->operationId)->one()->resolve();
         $configuration = ShareGatewayConfiguration::locked()->findOrFail($claimed->share_gateway_configuration_id);
 
-        $endpoint = ShareGatewayEndpointResolver::heldBy(
+        $endpoint = $this->shareGatewayEndpointResolver->heldBy(
             $configuration->id,
             $command->endpointVersion,
             $command->runId,
-        )->locked()->one()->resolve();
+        )->one()->resolve();
 
         $opens = $claimed->type === GatewayOperationType::Open;
         $shares = $this->shares($opens, $configuration);

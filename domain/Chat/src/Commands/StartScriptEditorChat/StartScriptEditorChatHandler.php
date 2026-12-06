@@ -17,6 +17,7 @@ use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
@@ -31,6 +32,10 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
         private DriverService $drivers,
         private ServerClock $clock,
         private Dispatcher $jobs,
+        #[Resolver(lock: true)]
+        private ScriptEditorBindingResolver $scriptEditorBindingResolver,
+        #[Resolver(lock: true)]
+        private ProfileResolver $profileResolver,
     ) {}
 
     /**
@@ -41,7 +46,7 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
         $this->assertProfileActive($command->profile);
 
         $owner = $command->dispatchedBy();
-        $current = ScriptEditorBindingResolver::currentFor($command->profile, $owner->id)->locked()->optional()->resolve()->getOrElse(null);
+        $current = $this->scriptEditorBindingResolver->currentFor($command->profile, $owner->id)->optional()->resolve()->getOrElse(null);
 
         if ($current !== null) {
             return $current->id;
@@ -81,7 +86,7 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
 
     private function assertProfileActive(ProfileKey $key): void
     {
-        $profile = ProfileResolver::byKey($key)->locked()->one()->resolve();
+        $profile = $this->profileResolver->byKey($key)->one()->resolve();
 
         if ($profile->isRetired()) {
             throw ProfileDraftRefused::scriptEditorNotBound();

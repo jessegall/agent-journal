@@ -14,22 +14,30 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Skills\SessionSkillService;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class ClaimTurnStartHandler implements CommandHandler
 {
-    public function __construct(private SessionSkillService $skills, private DriverService $drivers) {}
+    public function __construct(
+        private SessionSkillService $skills,
+        private DriverService $drivers,
+        #[Resolver]
+        private SessionTurnResolver $sessionTurnResolver,
+        #[Resolver(lock: true)]
+        private AgentSessionResolver $agentSessionResolver,
+    ) {}
 
     public function handle(ClaimTurnStartCommand $command): bool
     {
-        $turn = SessionTurnResolver::ofRequest($command->turnId)->optional()->resolve()->getOrElse(null);
+        $turn = $this->sessionTurnResolver->ofRequest($command->turnId)->optional()->resolve()->getOrElse(null);
 
         if ($turn === null) {
             return false;
         }
 
-        $session = AgentSessionResolver::forUpdate($turn->session_id)->locked()->one()->resolve();
+        $session = $this->agentSessionResolver->forUpdate($turn->session_id)->one()->resolve();
 
-        $locked = SessionTurnResolver::reservation($turn->id)->locked()->optional()->resolve()->getOrElse(null);
+        $locked = $this->sessionTurnResolver->reservation($turn->id)->locked()->optional()->resolve()->getOrElse(null);
 
         if ($locked === null || ! $session->isTakingTurns()) {
             return false;

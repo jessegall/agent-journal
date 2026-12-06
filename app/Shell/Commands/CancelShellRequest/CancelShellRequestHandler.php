@@ -8,10 +8,15 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\ProcessAdministration;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Exceptions\RequestTransitionRefused;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class CancelShellRequestHandler implements CommandHandler
 {
-    public function __construct(private ProcessAdministration $administration) {}
+    public function __construct(
+        private ProcessAdministration $administration,
+        #[Resolver(lock: true)]
+        private ShellRequestResolver $shellRequestResolver,
+    ) {}
 
     /**
      * @throws RequestTransitionRefused
@@ -19,7 +24,7 @@ final readonly class CancelShellRequestHandler implements CommandHandler
     public function handle(CancelShellRequestCommand $command): string
     {
         $actor = $command->dispatchedBy();
-        $request = ShellRequestResolver::forChange($command->requestId)->locked()->one()->resolve();
+        $request = $this->shellRequestResolver->forChange($command->requestId)->one()->resolve();
 
         if (! $this->administration->isGrantedToCaller() && ! $request->isByActor($actor)) {
             throw RequestTransitionRefused::notTheRequester();

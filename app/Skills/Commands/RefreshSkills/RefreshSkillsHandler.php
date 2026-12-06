@@ -40,6 +40,10 @@ final readonly class RefreshSkillsHandler implements CommandHandler
         #[Resolver]
         private StoredSkillsResolver $stored,
         private AdvisoryLock $lock,
+        #[Resolver]
+        private SkillRefreshRequestResolver $skillRefreshRequestResolver,
+        #[Resolver]
+        private SkillGenerationResolver $skillGenerationResolver,
     ) {}
 
     public function handle(RefreshSkillsCommand $command): RefreshResult
@@ -49,7 +53,7 @@ final readonly class RefreshSkillsHandler implements CommandHandler
 
     private function refresh(): RefreshResult
     {
-        $requests = SkillRefreshRequestResolver::withScope($this->pending(...))->many()->resolve();
+        $requests = $this->skillRefreshRequestResolver->withScope($this->pending(...))->many()->resolve();
         $registrationDigest = $this->registry->digest();
 
         try {
@@ -144,7 +148,7 @@ final readonly class RefreshSkillsHandler implements CommandHandler
      */
     private function reusableGeneration(string $catalogueDigest): Option
     {
-        $latest = SkillGenerationResolver::withScope(new ReadyGenerationScope())->optional()->resolve();
+        $latest = $this->skillGenerationResolver->withScope(new ReadyGenerationScope())->optional()->resolve();
 
         return $latest->filter(fn (SkillGeneration $ready) => $ready->catalogue_digest === $catalogueDigest);
     }

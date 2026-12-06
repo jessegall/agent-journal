@@ -22,6 +22,7 @@ use App\Resolvers\Processes\ProcessRunResolver;
 use App\Sessions\Contracts\CurrentSession;
 use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
 use App\Shell\Commands\WriteShellCommandReader\WriteShellCommandReaderCommand;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Syntax\TreeParser;
 use Carbon\CarbonImmutable;
 use Generator;
@@ -39,6 +40,8 @@ final readonly class StartProcessHandler implements CommandHandler
         private ShellCommandParser $parser,
         private TreeParser $syntax,
         private AgentTextRenderer $texts,
+        #[Resolver]
+        private ProcessRunResolver $processRunResolver,
     ) {}
 
     /**
@@ -118,7 +121,7 @@ final readonly class StartProcessHandler implements CommandHandler
             return $outcome;
         }
 
-        $run = ProcessRunResolver::forAnyActor($outcome->runId)->one()->resolve();
+        $run = $this->processRunResolver->forAnyActor($outcome->runId)->one()->resolve();
         $run->watchIn($session->id, CarbonImmutable::now(), $command->name);
         $output = ProcessOutput::create($run);
         $output->moveOn(0);

@@ -12,7 +12,7 @@ use App\Support\Resolver\ModelResolver;
 /**
  * The SkillReadEntry records a caller may read: every method reads within them.
  *
- * @template T
+ * @template T = mixed
  *
  * @extends ModelResolver<T>
  *

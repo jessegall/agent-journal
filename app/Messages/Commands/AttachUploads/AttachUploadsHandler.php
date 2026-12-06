@@ -8,18 +8,21 @@ use App\Bus\Contracts\CommandHandler;
 use App\Messages\Exceptions\UploadUnavailable;
 use App\Messages\Models\Upload;
 use App\Resolvers\Messages\UploadResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Gives each upload to the message; an upload of another actor, or one a message carries already, is refused.
  */
 final readonly class AttachUploadsHandler implements CommandHandler
 {
+    public function __construct(#[Resolver(lock: true)] private UploadResolver $uploadResolver) {}
+
     /**
      * @throws UploadUnavailable
      */
     public function handle(AttachUploadsCommand $command): void
     {
-        $uploads = array_values(UploadResolver::unsentOfActor($command->uploadIds)->locked()->many()->resolve()->all());
+        $uploads = array_values($this->uploadResolver->unsentOfActor($command->uploadIds)->many()->resolve()->all());
         $found = array_map(fn (Upload $upload) => $upload->id, $uploads);
 
         foreach (array_diff($command->uploadIds, $found) as $missing) {

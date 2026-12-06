@@ -7,12 +7,15 @@ namespace App\Agents\Commands\ClaimTurnDispatch;
 use App\Agents\Data\TurnDispatchClaim;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Sessions\TurnDispatchResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class ClaimTurnDispatchHandler implements CommandHandler
 {
+    public function __construct(#[Resolver] private TurnDispatchResolver $turnDispatchResolver) {}
+
     public function handle(ClaimTurnDispatchCommand $command): TurnDispatchClaim|null
     {
-        $dispatch = TurnDispatchResolver::nextDueLocked()->optional()->resolve()->getOrElse(null);
+        $dispatch = $this->turnDispatchResolver->nextDueLocked()->optional()->resolve()->getOrElse(null);
 
         if ($dispatch === null) {
             return null;

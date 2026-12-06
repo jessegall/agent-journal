@@ -24,7 +24,7 @@ use PhpOption\Option;
  * The DockEntry records a caller may read: every method reads within them. Its own makers go here; the standard
  * ones are in DockEntryResolverMakers, which make:resolver rewrites.
  *
- * @template T
+ * @template T = mixed
  *
  * @extends ModelResolver<T>
  *

@@ -11,6 +11,7 @@ use App\Agents\Models\Agent;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
 /**
@@ -20,7 +21,11 @@ use Generator;
 #[AtomicChildren('The new project and the restart that takes it commit together.')]
 final readonly class GiveProjectToAgentHandler implements CommandHandler
 {
-    public function __construct(private AgentProjectAssignment $assignment) {}
+    public function __construct(
+        private AgentProjectAssignment $assignment,
+        #[Resolver(lock: true)]
+        private AgentResolver $agentResolver,
+    ) {}
 
     /**
      * The agent works in the project too; a running agent restarts to take it.
@@ -29,7 +34,7 @@ final readonly class GiveProjectToAgentHandler implements CommandHandler
      */
     public function handle(GiveProjectToAgentCommand $command): Generator
     {
-        $agent = AgentResolver::forFolderChange($command->agentId)->locked()->one()->resolve();
+        $agent = $this->agentResolver->forFolderChange($command->agentId)->one()->resolve();
 
         if ($this->assignment->give($agent, $command->projectId, $command->mode)) {
             yield new RestartAgentCommand($agent->id, [RestartSetting::Projects]);

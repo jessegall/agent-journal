@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Commands\UndoPlanGraph;
 
 use App\Bus\Attributes\AtomicChildren;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PlanGraphChangeMissing;
 use Domain\Plans\Resolvers\PlanResolver;
@@ -19,7 +20,11 @@ use Generator;
 #[AtomicChildren('The change of the waits is the undo.')]
 final readonly class UndoPlanGraphHandler extends PlanCommandHandler
 {
-    public function __construct(private PlanGraphCache $changes) {}
+    public function __construct(
+        private PlanGraphCache $changes,
+        #[Resolver(lock: true)]
+        private PlanResolver $planResolver,
+    ) {}
 
     /**
      * @return Generator<int, ApplyTaskWaitsCommand, int, null>
@@ -28,7 +33,7 @@ final readonly class UndoPlanGraphHandler extends PlanCommandHandler
      */
     public function handle(UndoPlanGraphCommand $command): Generator
     {
-        $plan = PlanResolver::structure($command->planId)->locked()->one()->resolve();
+        $plan = $this->planResolver->structure($command->planId)->one()->resolve();
         $actorId = $command->dispatchedBy()->id;
         $undo = $this->changes->undo($plan->id, $actorId)->getOrThrow(PlanGraphChangeMissing::undo());
 

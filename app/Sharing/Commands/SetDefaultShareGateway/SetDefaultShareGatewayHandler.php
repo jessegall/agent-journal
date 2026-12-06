@@ -10,6 +10,7 @@ use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Exceptions\GatewayNotSetUp;
 use App\Sharing\Models\ShareInstallation;
 use App\Sharing\Support\ShareGatewayRegistry;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Under the installation lock, asks the gateway whether it is ready, a read only, then moves the default to the
@@ -17,13 +18,18 @@ use App\Sharing\Support\ShareGatewayRegistry;
  */
 final readonly class SetDefaultShareGatewayHandler extends SharingCommandHandler
 {
-    public function __construct(private SharePolicy $policy, private ShareGatewayRegistry $gateways) {}
+    public function __construct(
+        private SharePolicy $policy,
+        private ShareGatewayRegistry $gateways,
+        #[Resolver(lock: true)]
+        private ShareGatewayConfigurationResolver $shareGatewayConfigurationResolver,
+    ) {}
 
     public function handle(SetDefaultShareGatewayCommand $command): void
     {
         $this->policy->assertEditor($command->dispatchedBy());
         ShareInstallation::create();
-        $configuration = ShareGatewayConfigurationResolver::usable($command->configurationId)->locked()->one()->resolve();
+        $configuration = $this->shareGatewayConfigurationResolver->usable($command->configurationId)->one()->resolve();
         $setupCheck = $this->gateways->setupCheckOf($configuration);
 
         if (! $setupCheck->isComplete()) {
@@ -34,7 +40,7 @@ final readonly class SetDefaultShareGatewayHandler extends SharingCommandHandler
             return;
         }
 
-        foreach (array_values(ShareGatewayConfigurationResolver::defaultsOtherThan($configuration->id)->locked()->many()->resolve()->all()) as $previousDefault) {
+        foreach (array_values($this->shareGatewayConfigurationResolver->defaultsOtherThan($configuration->id)->many()->resolve()->all()) as $previousDefault) {
             $previousDefault->loseDefault();
         }
 

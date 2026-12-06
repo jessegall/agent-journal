@@ -14,6 +14,7 @@ use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\AgentSessionService;
 use App\Sessions\SessionTokenService;
 use App\Support\Lifecycle\AgentLockService;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class FinishSessionStopHandler implements CommandHandler
 {
@@ -22,6 +23,12 @@ final readonly class FinishSessionStopHandler implements CommandHandler
         private AgentSessionService $sessions,
         private ProjectService $projects,
         private SessionTokenService $tokens,
+        #[Resolver(lock: true)]
+        private AgentSessionResolver $agentSessionResolver,
+        #[Resolver]
+        private SessionTurnResolver $sessionTurnResolver,
+        #[Resolver]
+        private SessionSwitchResolver $sessionSwitchResolver,
     ) {}
 
     public function handle(FinishSessionStopCommand $command): void
@@ -29,7 +36,7 @@ final readonly class FinishSessionStopHandler implements CommandHandler
         $subject = AgentSession::findById($command->sessionId);
         $agent = $this->lifecycle->lockExclusive($subject->agent_id);
         $this->sessions->holdChangeLock($agent->id);
-        $session = AgentSessionResolver::forUpdate($subject->id)->locked()->one()->resolve();
+        $session = $this->agentSessionResolver->forUpdate($subject->id)->one()->resolve();
 
         if (! $session->isDeparting()) {
             return;
@@ -42,7 +49,7 @@ final readonly class FinishSessionStopHandler implements CommandHandler
 
     private function finishDeparture(AgentSession $session): void
     {
-        $turn = SessionTurnResolver::liveOf($session->id)->optional()->resolve()->getOrElse(null);
+        $turn = $this->sessionTurnResolver->liveOf($session->id)->optional()->resolve()->getOrElse(null);
         $turn?->exit();
         $this->projects->release($session);
         $this->sessions->end($session);
@@ -54,7 +61,7 @@ final readonly class FinishSessionStopHandler implements CommandHandler
 
     private function startReplacement(Agent $agent, AgentSession $session): void
     {
-        $switch = SessionSwitchResolver::for($session)->optional()->resolve()->getOrElse(null);
+        $switch = $this->sessionSwitchResolver->for($session)->optional()->resolve()->getOrElse(null);
 
         if ($switch === null) {
             return;

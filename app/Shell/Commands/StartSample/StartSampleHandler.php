@@ -12,6 +12,7 @@ use App\Shell\Exceptions\EvidencePermitRefused;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\SampleRefused;
 use App\Shell\Models\EvidencePermit;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Starts the request's approved sample as an evidence-only run and records that the request is capturing it. Before
@@ -19,7 +20,11 @@ use App\Shell\Models\EvidencePermit;
  */
 final readonly class StartSampleHandler implements CommandHandler
 {
-    public function __construct(private EvidenceRuns $evidence) {}
+    public function __construct(
+        private EvidenceRuns $evidence,
+        #[Resolver(lock: true)]
+        private ShellRequestResolver $shellRequestResolver,
+    ) {}
 
     /**
      * @throws SampleRefused
@@ -28,7 +33,7 @@ final readonly class StartSampleHandler implements CommandHandler
      */
     public function handle(StartSampleCommand $command): string
     {
-        $request = ShellRequestResolver::forChange($command->shellRequestId)->locked()->one()->resolve();
+        $request = $this->shellRequestResolver->forChange($command->shellRequestId)->one()->resolve();
 
         $permit = EvidencePermit::locked()
             ->whereKey($command->permitId)

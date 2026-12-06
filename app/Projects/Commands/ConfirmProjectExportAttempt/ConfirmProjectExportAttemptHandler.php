@@ -14,12 +14,19 @@ use App\Projects\Models\ProjectExportAttempt;
 use App\Projects\Project\ProjectExportCatalogue;
 use App\Resolvers\Projects\HostMachineFolderResolver;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
 #[AtomicChildren('The folder is asked for in the transaction that confirms its request.')]
 final readonly class ConfirmProjectExportAttemptHandler implements CommandHandler
 {
-    public function __construct(private ProjectExportCatalogue $exports) {}
+    public function __construct(
+        private ProjectExportCatalogue $exports,
+        #[Resolver(lock: true)]
+        private ProjectExportAttemptResolver $projectExportAttemptResolver,
+        #[Resolver]
+        private HostMachineFolderResolver $hostMachineFolderResolver,
+    ) {}
 
     /**
      * @return Generator<int, RequestProjectExportCommand, mixed, string>
@@ -28,7 +35,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
      */
     public function handle(ConfirmProjectExportAttemptCommand $command): Generator
     {
-        $attempt = ProjectExportAttemptResolver::ofActor($command->attemptId)->locked()->optional()->resolve()->getOrElse(null)
+        $attempt = $this->projectExportAttemptResolver->ofActor($command->attemptId)->optional()->resolve()->getOrElse(null)
             ?? throw ProjectFolderRefused::attemptEnded();
 
         if ($attempt->isFromHostMachine()) {
@@ -57,7 +64,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
         $path = (string) $attempt->reported_path;
 
         if ($attempt->folder_key_digest !== null) {
-            $folder = HostMachineFolderResolver::linkedByKeyDigest($attempt->folder_key_digest)->optional()->resolve()->getOrElse(null);
+            $folder = $this->hostMachineFolderResolver->linkedByKeyDigest($attempt->folder_key_digest)->optional()->resolve()->getOrElse(null);
 
             if ($folder !== null) {
                 $this->assertMatchesLink($attempt, $folder);

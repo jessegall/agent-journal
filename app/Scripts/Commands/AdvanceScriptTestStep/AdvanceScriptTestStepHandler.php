@@ -12,10 +12,15 @@ use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Scripts\Models\ScriptTestRun;
 use App\Scripts\Models\ScriptTestStep;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class AdvanceScriptTestStepHandler implements CommandHandler
 {
-    public function __construct(private ScriptTestDriver $driver) {}
+    public function __construct(
+        private ScriptTestDriver $driver,
+        #[Resolver]
+        private ScriptEditorBindingResolver $scriptEditorBindingResolver,
+    ) {}
 
     public function handle(AdvanceScriptTestStepCommand $command): bool
     {
@@ -47,7 +52,7 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
             return false;
         }
 
-        $binding = ScriptEditorBindingResolver::currentForAgent($author->id)->optional()->resolve()->getOrElse(null);
+        $binding = $this->scriptEditorBindingResolver->currentForAgent($author->id)->optional()->resolve()->getOrElse(null);
 
         return $binding === null || $binding->profile_key !== $run->profile_key;
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\UndockSource;
 
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
@@ -12,7 +13,11 @@ use Domain\Chat\Support\DockRequests;
 
 final readonly class UndockSourceHandler extends ChatCommandHandler
 {
-    public function __construct(private DockRequests $requests) {}
+    public function __construct(
+        private DockRequests $requests,
+        #[Resolver(lock: true)]
+        private DockEntryResolver $dockEntryResolver,
+    ) {}
 
     /**
      * Removes the entry when it docks that source in this chat; any other id is answered as nothing to
@@ -23,7 +28,7 @@ final readonly class UndockSourceHandler extends ChatCommandHandler
         $inbox = $this->requests->lockedInbox($command->chat);
         $source = $command->source;
         $this->requests->assertReadable($source);
-        $entry = DockEntryResolver::matching($inbox, $command->entryId, $source)->locked()->optional()->resolve()->getOrElse(null);
+        $entry = $this->dockEntryResolver->matching($inbox, $command->entryId, $source)->optional()->resolve()->getOrElse(null);
 
         if ($entry === null) {
             return DockResult::unavailable();

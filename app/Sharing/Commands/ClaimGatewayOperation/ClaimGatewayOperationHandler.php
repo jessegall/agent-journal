@@ -15,6 +15,7 @@ use App\Sharing\Models\ShareGatewayEndpoint;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Support\ClaimedGatewayOperation;
 use App\Sharing\Support\GatewayRuns;
+use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
 
 /**
@@ -24,7 +25,13 @@ use PhpOption\Option;
  */
 final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
 {
-    public function __construct(private GatewayRuns $runs) {}
+    public function __construct(
+        private GatewayRuns $runs,
+        #[Resolver]
+        private ShareGatewayOperationResolver $shareGatewayOperationResolver,
+        #[Resolver(lock: true)]
+        private ShareGatewayEndpointResolver $shareGatewayEndpointResolver,
+    ) {}
 
     public function handle(ClaimGatewayOperationCommand $command): ClaimedGatewayOperation|null
     {
@@ -37,10 +44,10 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
         }
 
         $configuration = ShareGatewayConfiguration::locked()->findOrFail(
-            ShareGatewayOperationResolver::of($operationId)->one()->resolve()->share_gateway_configuration_id,
+            $this->shareGatewayOperationResolver->of($operationId)->one()->resolve()->share_gateway_configuration_id,
         );
 
-        $running = ShareGatewayEndpointResolver::runningOf($configuration, $command->runId)->locked()->optional()->resolve();
+        $running = $this->shareGatewayEndpointResolver->runningOf($configuration, $command->runId)->optional()->resolve();
         $operation = ShareGatewayOperation::locked()->findOrFail($operationId);
 
         return $this->claim($operation, $running, $configuration, $command->runId);

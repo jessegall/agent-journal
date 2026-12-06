@@ -23,7 +23,7 @@ use PhpOption\Option;
 /**
  * The Profile records a caller may read: every method reads within them.
  *
- * @template T
+ * @template T = mixed
  *
  * @extends ModelResolver<T>
  *

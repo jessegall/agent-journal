@@ -10,10 +10,16 @@ use App\Projects\Models\Project;
 use App\Projects\SelectedProject;
 use App\Resolvers\Shell\ShellCommandClassificationResolver;
 use App\Shell\Models\ShellCommandClassification;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class ClassifyShellCommandHandler implements CommandHandler
 {
-    public function __construct(private SelectedProject $project, private CurrentProject $projects) {}
+    public function __construct(
+        private SelectedProject $project,
+        private CurrentProject $projects,
+        #[Resolver]
+        private ShellCommandClassificationResolver $shellCommandClassificationResolver,
+    ) {}
 
     /**
      * Classifies the program in the agent's project, or in none for an agent working in scratch, and answers the
@@ -22,7 +28,7 @@ final readonly class ClassifyShellCommandHandler implements CommandHandler
     public function handle(ClassifyShellCommandCommand $command): string
     {
         $dispatcher = $command->dispatchedBy();
-        $earlier = ShellCommandClassificationResolver::ofProgram($command->program)->optional()->resolve()->getOrElse(null);
+        $earlier = $this->shellCommandClassificationResolver->ofProgram($command->program)->optional()->resolve()->getOrElse(null);
 
         if ($earlier !== null) {
             $earlier->moveTo($command->group, $dispatcher);

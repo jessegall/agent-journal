@@ -13,6 +13,7 @@ use App\Shell\Exceptions\SampleRefused;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Issues the one-use permit for the request's exact line, classified with the declaration revision the owner reviewed;
@@ -20,7 +21,11 @@ use App\Shell\Models\ShellRequest;
  */
 final readonly class ApproveSampleHandler implements CommandHandler
 {
-    public function __construct(private EvidenceRuns $evidence) {}
+    public function __construct(
+        private EvidenceRuns $evidence,
+        #[Resolver(lock: true)]
+        private ShellRequestResolver $shellRequestResolver,
+    ) {}
 
     /**
      * @throws SampleRefused
@@ -29,7 +34,7 @@ final readonly class ApproveSampleHandler implements CommandHandler
      */
     public function handle(ApproveSampleCommand $command): string
     {
-        $request = ShellRequestResolver::forChange($command->shellRequestId)->locked()->one()->resolve();
+        $request = $this->shellRequestResolver->forChange($command->shellRequestId)->one()->resolve();
 
         if ($command->commandDigest !== $request->source_digest) {
             throw SampleRefused::otherCommand($request->id);

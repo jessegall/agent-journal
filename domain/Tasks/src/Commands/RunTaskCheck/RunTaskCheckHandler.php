@@ -7,6 +7,7 @@ namespace Domain\Tasks\Commands\RunTaskCheck;
 use App\Actors\ActorReference;
 use App\Processes\Contracts\ProcessRunRepository;
 use App\Support\Exceptions\ProcessRunOfAnotherActor;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Exceptions\TaskCheckRefused;
 use Domain\Tasks\Exceptions\TaskRunMissing;
@@ -18,7 +19,13 @@ use Domain\Tasks\Resolvers\TaskRunResolver;
 
 final readonly class RunTaskCheckHandler extends TaskCommandHandler
 {
-    public function __construct(private ProcessRunRepository $processRuns) {}
+    public function __construct(
+        private ProcessRunRepository $processRuns,
+        #[Resolver]
+        private TaskRunResolver $taskRunResolver,
+        #[Resolver]
+        private TaskCheckResolver $taskCheckResolver,
+    ) {}
 
     /**
      * The new check's id; a run that is not the task's current one, a process run another caller opened, and a process
@@ -32,14 +39,14 @@ final readonly class RunTaskCheckHandler extends TaskCommandHandler
     public function handle(RunTaskCheckCommand $command, Task $task): string
     {
         $this->assertCurrentTaskRun($task, $command->runNumber);
-        $run = TaskRunResolver::numberedOf($task, $command->runNumber)->one()->resolve();
+        $run = $this->taskRunResolver->numberedOf($task, $command->runNumber)->one()->resolve();
         $caller = $command->dispatchedBy();
 
         $this->processRuns->actorOf($command->processRunId)
             ->filter(fn (ActorReference $opener) => $opener->isSameAs($caller))
             ->getOrThrow(ProcessRunOfAnotherActor::forRun($command->processRunId));
 
-        if (TaskCheckResolver::forProcessRun($command->processRunId)->optional()->resolve()->getOrElse(null) !== null) {
+        if ($this->taskCheckResolver->forProcessRun($command->processRunId)->optional()->resolve()->getOrElse(null) !== null) {
             throw TaskCheckRefused::alreadyRegistered($command->processRunId);
         }
 

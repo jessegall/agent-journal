@@ -11,6 +11,7 @@ use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Support\GatewayRuns;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Holds the gateways for the new run, then, under each configuration's lock, requests an open of every configuration
@@ -18,12 +19,16 @@ use App\Sharing\Support\GatewayRuns;
  */
 final readonly class ReopenSharedGatewaysHandler extends SharingCommandHandler
 {
-    public function __construct(private GatewayRuns $runs) {}
+    public function __construct(
+        private GatewayRuns $runs,
+        #[Resolver(lock: true)]
+        private ShareGatewayConfigurationResolver $shareGatewayConfigurationResolver,
+    ) {}
 
     public function handle(ReopenSharedGatewaysCommand $command): int
     {
         $this->runs->hold($command->runId);
-        $configurations = array_values(ShareGatewayConfigurationResolver::allById(Share::resolveReopenableConfigurations())->locked()->many()->resolve()->all());
+        $configurations = array_values($this->shareGatewayConfigurationResolver->allById(Share::resolveReopenableConfigurations())->many()->resolve()->all());
 
         $ids = array_map(
             fn (ShareGatewayConfiguration $configuration) => $configuration->id,

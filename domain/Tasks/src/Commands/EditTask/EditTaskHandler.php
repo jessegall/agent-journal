@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\EditTask;
 
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Exceptions\TaskRevisionChanged;
@@ -11,13 +12,15 @@ use Domain\Tasks\Resolvers\TaskResolver;
 
 final readonly class EditTaskHandler extends TaskCommandHandler
 {
+    public function __construct(#[Resolver(lock: true)] private TaskResolver $taskResolver) {}
+
     /**
      * @throws TaskMissing
      * @throws TaskRevisionChanged
      */
     public function handle(EditTaskCommand $command): int
     {
-        $task = TaskResolver::byId($command->taskId)->locked()->one()->resolve();
+        $task = $this->taskResolver->byId($command->taskId)->one()->resolve();
 
         if ($task->revision !== $command->expectedRevision) {
             throw TaskRevisionChanged::for($task->number, $command->expectedRevision, $task->revision);

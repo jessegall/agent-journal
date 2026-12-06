@@ -8,11 +8,16 @@ use App\Bus\Contracts\CommandHandler;
 use App\Notifications\Exceptions\NotificationUnavailable;
 use App\Notifications\NotificationReceiptService;
 use App\Resolvers\Notifications\NotificationReceiptResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 
 final readonly class MarkNotificationReadHandler implements CommandHandler
 {
-    public function __construct(private NotificationReceiptService $receipts) {}
+    public function __construct(
+        private NotificationReceiptService $receipts,
+        #[Resolver]
+        private NotificationReceiptResolver $notificationReceiptResolver,
+    ) {}
 
     /**
      * @throws NotificationUnavailable
@@ -21,7 +26,7 @@ final readonly class MarkNotificationReadHandler implements CommandHandler
     {
         $receipt = $this->receipts->ownedBy(
             $command->dispatchedBy(),
-            fn (string $scopeId) => NotificationReceiptResolver::inScope($scopeId, $command->receiptId)->optional()->resolve(),
+            fn (string $scopeId) => $this->notificationReceiptResolver->inScope($scopeId, $command->receiptId)->optional()->resolve(),
         );
 
         $this->receipts->markRead($receipt, CarbonImmutable::now());

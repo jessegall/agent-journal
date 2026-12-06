@@ -13,11 +13,23 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentRestartResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
 #[AtomicChildren('A restart of an idle session is applied with it.')]
 final readonly class RestartAgentHandler implements CommandHandler
 {
+    public function __construct(
+        #[Resolver(lock: true)]
+        private AgentRestartResolver $agentRestartResolver,
+        #[Resolver]
+        private SessionTurnResolver $sessionTurnResolver,
+        #[Resolver(lock: true)]
+        private AgentResolver $agentResolver,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
+    ) {}
+
     /**
      * @return Generator<int, ApplyAgentRestartCommand, mixed, string|null>
      */
@@ -29,7 +41,7 @@ final readonly class RestartAgentHandler implements CommandHandler
             return null;
         }
 
-        $open = AgentRestartResolver::openOfAgent($command->agentId)->locked()->optional()->resolve()->getOrElse(null);
+        $open = $this->agentRestartResolver->openOfAgent($command->agentId)->optional()->resolve()->getOrElse(null);
 
         if ($open !== null) {
             $open->widen($command->projectChange, ...$command->settings);
@@ -37,7 +49,7 @@ final readonly class RestartAgentHandler implements CommandHandler
             return $open->id;
         }
 
-        $turn = SessionTurnResolver::liveOf($session->id)->optional()->resolve()->getOrElse(null);
+        $turn = $this->sessionTurnResolver->liveOf($session->id)->optional()->resolve()->getOrElse(null);
         $restart = AgentRestart::create($session, $turn, $command->projectChange, ...$command->settings);
 
         if ($turn === null) {
@@ -49,8 +61,8 @@ final readonly class RestartAgentHandler implements CommandHandler
 
     private function lockedLiveSession(string $agentId): AgentSession|null
     {
-        AgentResolver::forFolderChange($agentId)->locked()->one()->resolve();
+        $this->agentResolver->forFolderChange($agentId)->one()->resolve();
 
-        return AgentSessionResolver::liveOf($agentId)->optional()->resolve()->getOrElse(null);
+        return $this->agentSessionResolver->liveOf($agentId)->optional()->resolve()->getOrElse(null);
     }
 }

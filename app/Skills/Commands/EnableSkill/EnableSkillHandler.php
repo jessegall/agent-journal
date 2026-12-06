@@ -9,17 +9,22 @@ use App\Resolvers\Skills\DisabledSkillResolver;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillKey;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class EnableSkillHandler implements CommandHandler
 {
-    public function __construct(private SkillRepository $skills) {}
+    public function __construct(
+        private SkillRepository $skills,
+        #[Resolver]
+        private DisabledSkillResolver $disabledSkillResolver,
+    ) {}
 
     public function handle(EnableSkillCommand $command): void
     {
         $key = SkillKey::fromString($command->skill);
         $this->skills->find($key);
 
-        $disabled = DisabledSkillResolver::withScope(fn (JournalBuilder $query) => $query->ofSkill($key->key))
+        $disabled = $this->disabledSkillResolver->withScope(fn (JournalBuilder $query) => $query->ofSkill($key->key))
             ->optional()
             ->resolve();
 

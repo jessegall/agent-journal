@@ -16,6 +16,7 @@ use App\Processes\SegmentAssessments;
 use App\Resolvers\Processes\OutputAssessmentResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\Models\RuleRevision;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Replays only a finished normal segment whose operation's contract is still the one it ran under, so a repaired reader
@@ -26,6 +27,10 @@ final readonly class ReplayResultHandler implements CommandHandler
     public function __construct(
         private ProcessAdministration $administration,
         private SegmentAssessments $assessments,
+        #[Resolver]
+        private ProcessRunResolver $processRunResolver,
+        #[Resolver]
+        private OutputAssessmentResolver $outputAssessmentResolver,
     ) {}
 
     /**
@@ -34,7 +39,7 @@ final readonly class ReplayResultHandler implements CommandHandler
     public function handle(ReplayResultCommand $command): string
     {
         $segment = SegmentRun::ownedForUpdate($command->segmentRunId);
-        $run = ProcessRunResolver::forAnyActor($segment->process_run_id)->one()->resolve();
+        $run = $this->processRunResolver->forAnyActor($segment->process_run_id)->one()->resolve();
         $this->assertReplayable($command, $segment, $run);
 
         $pairs = $this->assessments->pairOf($segment);
@@ -53,7 +58,7 @@ final readonly class ReplayResultHandler implements CommandHandler
      */
     private function assertSameContract(SegmentRun $segment, ApprovedPair $pair): void
     {
-        $previous = OutputAssessmentResolver::latestOf($segment)->optional()->resolve()->getOrElse(null);
+        $previous = $this->outputAssessmentResolver->latestOf($segment)->optional()->resolve()->getOrElse(null);
 
         if ($previous === null) {
             return;

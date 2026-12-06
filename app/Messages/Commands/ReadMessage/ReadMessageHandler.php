@@ -15,6 +15,7 @@ use App\Messages\Models\Message;
 use App\Messages\Models\MessageReadEntry;
 use App\Messages\ShownMessage;
 use App\Resolvers\Messages\MessageReadEntryResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
 
@@ -25,7 +26,12 @@ use Generator;
 #[AtomicChildren('Reading work belongs to the read.')]
 final readonly class ReadMessageHandler implements CommandHandler
 {
-    public function __construct(private ServerClock $clock, private MessageParticipants $participants) {}
+    public function __construct(
+        private ServerClock $clock,
+        private MessageParticipants $participants,
+        #[Resolver]
+        private MessageReadEntryResolver $messageReadEntryResolver,
+    ) {}
 
     /**
      * @return Generator<int, AssignFirstReadWorkCommand, null, ShownMessage>
@@ -41,7 +47,7 @@ final readonly class ReadMessageHandler implements CommandHandler
             throw InboxUnavailable::forActor($message->inbox_id);
         }
 
-        $entry = MessageReadEntryResolver::ofReader($message, $reader)->optional()->resolve()->getOrElse(null);
+        $entry = $this->messageReadEntryResolver->ofReader($message, $reader)->optional()->resolve()->getOrElse(null);
         $at = $this->clock->now();
 
         if ($entry !== null) {

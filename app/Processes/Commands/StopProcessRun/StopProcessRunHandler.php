@@ -11,6 +11,7 @@ use App\Processes\Exceptions\StopRefused;
 use App\Processes\ProcessAdministration;
 use App\Processes\RunOutcomes;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Asks a claimed run to stop: it is stale for its supervisor, which starts no further segment, stops its process group
@@ -18,14 +19,19 @@ use App\Resolvers\Processes\ProcessRunResolver;
  */
 final readonly class StopProcessRunHandler implements CommandHandler
 {
-    public function __construct(private ProcessAdministration $administration, private RunOutcomes $outcomes) {}
+    public function __construct(
+        private ProcessAdministration $administration,
+        private RunOutcomes $outcomes,
+        #[Resolver(lock: true)]
+        private ProcessRunResolver $processRunResolver,
+    ) {}
 
     /**
      * @throws StopRefused
      */
     public function handle(StopProcessRunCommand $command): string
     {
-        $run = ProcessRunResolver::acrossActors($command->runId)->locked()->one()->resolve();
+        $run = $this->processRunResolver->acrossActors($command->runId)->one()->resolve();
         $actor = $command->dispatchedBy();
 
         if (! $this->administration->isGrantedToCaller() && ! $run->isByActor($actor)) {

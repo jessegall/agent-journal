@@ -7,9 +7,12 @@ namespace App\Accounts\Commands\SetStartDefaults;
 use App\Accounts\Models\Account;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Accounts\AccountResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class SetStartDefaultsHandler implements CommandHandler
 {
+    public function __construct(#[Resolver] private AccountResolver $accountResolver) {}
+
     /**
      * A new default account of a driver takes the place of the one before it.
      */
@@ -18,7 +21,7 @@ final readonly class SetStartDefaultsHandler implements CommandHandler
         $account = Account::query()->findOrFail($command->accountId);
 
         if ($command->isDefault) {
-            foreach (array_values(AccountResolver::defaultsOf($account->driver)->many()->resolve()->all()) as $default) {
+            foreach (array_values($this->accountResolver->defaultsOf($account->driver)->many()->resolve()->all()) as $default) {
                 if ($default->id !== $account->id) {
                     $default->setStartDefaults($default->start_model, $default->start_effort, false);
                 }

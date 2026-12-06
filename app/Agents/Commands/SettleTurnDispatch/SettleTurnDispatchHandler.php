@@ -8,6 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Enums\SessionTurnStatus;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 
 final readonly class SettleTurnDispatchHandler implements CommandHandler
@@ -17,15 +18,22 @@ final readonly class SettleTurnDispatchHandler implements CommandHandler
      */
     private const int SECONDS_BEFORE_RETRY = 10;
 
+    public function __construct(
+        #[Resolver(lock: true)]
+        private TurnDispatchResolver $turnDispatchResolver,
+        #[Resolver]
+        private SessionTurnResolver $sessionTurnResolver,
+    ) {}
+
     public function handle(SettleTurnDispatchCommand $command): void
     {
-        $dispatch = TurnDispatchResolver::heldLocked($command->id, $command->claim)->locked()->optional()->resolve()->getOrElse(null);
+        $dispatch = $this->turnDispatchResolver->heldLocked($command->id, $command->claim)->optional()->resolve()->getOrElse(null);
 
         if ($dispatch === null) {
             return;
         }
 
-        $turn = SessionTurnResolver::ofRequest($dispatch->id)->optional()->resolve()->getOrElse(null);
+        $turn = $this->sessionTurnResolver->ofRequest($dispatch->id)->optional()->resolve()->getOrElse(null);
 
         if ($turn?->status === SessionTurnStatus::Reserved) {
             $dispatch->waitUntil(CarbonImmutable::now()->addSeconds(self::SECONDS_BEFORE_RETRY));

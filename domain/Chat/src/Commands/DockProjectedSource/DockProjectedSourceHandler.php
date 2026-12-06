@@ -7,6 +7,7 @@ namespace Domain\Chat\Commands\DockProjectedSource;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
@@ -17,13 +18,20 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 
 final readonly class DockProjectedSourceHandler extends ChatCommandHandler
 {
+    public function __construct(
+        #[Resolver(lock: true)]
+        private InboxResolver $inboxResolver,
+        #[Resolver(lock: true)]
+        private DockEntryResolver $dockEntryResolver,
+    ) {}
+
     /**
      * Docks the source in the locked chat, or answers the entry it has there already, kept as it was.
      */
     public function handle(DockProjectedSourceCommand $command): string
     {
-        $inbox = InboxResolver::byId($command->chatId)->locked()->one()->resolve();
-        $existing = DockEntryResolver::docked($inbox, $command->source)->locked()->optional()->resolve()->getOrElse(null);
+        $inbox = $this->inboxResolver->byId($command->chatId)->one()->resolve();
+        $existing = $this->dockEntryResolver->docked($inbox, $command->source)->optional()->resolve()->getOrElse(null);
 
         if ($existing !== null) {
             return $existing->id;
