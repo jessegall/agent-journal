@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Tests\Fixtures;
 
-use Domain\Comments\Enums\TextAnchorType;
 use App\Support\Data\RecordIdentity;
 use Domain\Comments\CommentsDomain;
+use Domain\Comments\Enums\TextAnchorType;
 use Domain\Comments\Support\Text\Dtos\TextRange;
 use Domain\Comments\Tests\TestCase;
 use Tests\Fixtures\Modules\Notes\Models\NotePage;

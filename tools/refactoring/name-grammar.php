@@ -163,10 +163,7 @@ function verbsOf(array $names, bool $shouldIncludeActionClasses): array
 
     unset($verbs['']);
 
-    return [
-        ...$verbs,
-        ...inflectedVerbsOf($names),
-    ];
+    return $verbs;
 }
 
 /**
@@ -223,10 +220,11 @@ final readonly class NameVocabulary
     public static function of(array $names): self
     {
         $types = array_filter($names, fn (DeclaredName $declared) => $declared->declarationType === 'class');
+        $inflected = inflectedVerbsOf($names);
 
         return new self(
-            verbsOf($names, shouldIncludeActionClasses: true),
-            verbsOf($names, shouldIncludeActionClasses: false),
+            [...verbsOf($names, shouldIncludeActionClasses: true), ...$inflected],
+            [...verbsOf($names, shouldIncludeActionClasses: false), ...$inflected],
             nounsOf($names),
             sharedActionWordsOf($names),
             happeningsOf($names),

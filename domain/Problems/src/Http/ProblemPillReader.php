@@ -71,11 +71,7 @@ final readonly class ProblemPillReader implements ShellDataProvider
 
     private function scrollMetadata(ProblemConsoleData $page, string $pageName): ScrollMetadata
     {
-        $current = $this->request->whenFilled(
-            $pageName,
-            fn () => $this->request->string($pageName)->toString(),
-            fn () => 1,
-        );
+        $current = $this->request->filled($pageName) ? $this->request->string($pageName)->toString() : 1;
 
         return new ScrollMetadata($pageName, $page->previous, $page->next, $current);
     }

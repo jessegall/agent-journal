@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Comments\Http\Requests;
 
 use App\Http\Requests\RecordTargetRequest;
-use Domain\Comments\Enums\TextAnchorType;
 use App\Support\Data\RecordIdentity;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\Commands\PostTextComment\PostTextCommentCommand;
+use Domain\Comments\Enums\TextAnchorType;
 use Domain\Comments\Support\Text\Dtos\TextRange;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Validation\Validator;

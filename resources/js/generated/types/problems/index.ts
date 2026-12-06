@@ -23,11 +23,11 @@ readonly previous: string | null,
 export type ProblemIgnoreResource = {
 readonly id: string,
 readonly problemId: string,
-readonly actorType: string,
-readonly actorId: string,
 readonly fingerprint: string,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+actorType: string,
+actorId: string,
 };
 export type ProblemItemActionType = 'ignore' | 'show';
 export type ProblemListItemData = {

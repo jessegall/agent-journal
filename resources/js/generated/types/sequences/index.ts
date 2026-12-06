@@ -33,8 +33,6 @@ readonly steps: string[],
 };
 export type SequenceRunResource = {
 readonly id: string,
-readonly numberGroupId: string,
-readonly number: number,
 readonly sequenceId: string | null,
 readonly name: string,
 readonly currentStep: number,
@@ -43,6 +41,8 @@ readonly actorType: string | null,
 readonly actorId: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+numberGroupId: string,
+number: number,
 };
 export type SequenceRunStatus = 'running' | 'finished' | 'cancelled';
 export type SequenceRunsPage = {

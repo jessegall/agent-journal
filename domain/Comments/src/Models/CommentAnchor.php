@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Comments\Models;
 
 use App\Mcp\Concerns\Linkable;
-use Domain\Comments\Enums\TextAnchorType;
 use App\Support\Eloquent\JournalModel;
 use Domain\Comments\Data\TextAnchor;
+use Domain\Comments\Enums\TextAnchorType;
 use Domain\Comments\Exceptions\CommentAnchorCorrupt;
 use Domain\Comments\Resources\CommentAnchorResource;
 use Domain\Comments\Support\Exceptions\IncompleteTextAnchor;

@@ -208,8 +208,6 @@ title?: string | null,
 };
 export type TaskResource = {
 readonly id: string,
-readonly numberGroupId: string,
-readonly number: number,
 readonly title: string,
 readonly brief: string,
 readonly creatorType: string,
@@ -223,6 +221,8 @@ readonly cancelReason: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 readonly projectId: string,
+numberGroupId: string,
+number: number,
 };
 export type TaskRunResource = {
 readonly id: string,

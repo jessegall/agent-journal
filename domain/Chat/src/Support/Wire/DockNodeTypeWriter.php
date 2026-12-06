@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Support\Wire;
 
 use App\Http\Navigation\Enums\Icon;
-use Domain\Chat\Enums\CardWidth;
 use App\Support\Types\OwnedTypeReference;
 use Spatie\TypeScriptTransformer\Transformed\Transformed;
 use Spatie\TypeScriptTransformer\TransformedProviders\TransformedProvider;
@@ -38,7 +37,6 @@ final readonly class DockNodeTypeWriter implements TransformedProvider
             $this->alias('DockNode', $union),
             $this->alias('DockLink', '{page: string; href: string}'),
             $this->alias('DockIcon', $this->iconUnion()),
-            $this->alias('CardWidth', $this->widthUnion()),
             $this->alias(
                 'DockHeader',
                 '{title: string; value: string; icon: DockIcon; state: StateLabelNode | null; details: DockNode[]; width: CardWidth}',
@@ -58,16 +56,6 @@ final readonly class DockNodeTypeWriter implements TransformedProvider
     private function iconUnion(): string
     {
         $values = array_map(fn (Icon $icon) => "'{$icon->value}'", Icon::cases());
-
-        return implode(' | ', $values);
-    }
-
-    /**
-     * Every width a card's line may run, as the literal values of its cases.
-     */
-    private function widthUnion(): string
-    {
-        $values = array_map(fn (CardWidth $width) => "'{$width->value}'", CardWidth::cases());
 
         return implode(' | ', $values);
     }

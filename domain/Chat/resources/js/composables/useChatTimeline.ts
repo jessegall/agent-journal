@@ -1,3 +1,4 @@
+import { useChatReload } from "./useChatReload";
 import { router, usePage } from "@inertiajs/vue3";
 import type { InfiniteScrollRef, ReloadOptions } from "@inertiajs/core";
 import type { ChatItemsPageData, ConversationData } from "@generated/types/chat";
@@ -18,6 +19,7 @@ export function useChatTimeline(
     onArrivals: (entries: ChatItemsPageData["entries"]) => void,
     onReceipts: (entries: ChatItemsPageData["entries"]) => void,
 ) {
+    const reload = useChatReload();
     const page = usePage();
     const accessEnded = ref(false);
     const inbox = computed(() => accessEnded.value ? undefined : conversation.value?.inboxId);
@@ -86,12 +88,12 @@ export function useChatTimeline(
 
         if (scope === undefined || reading.value) return;
 
-        router.reload({
+        reload({
             ...parameters.value,
             only: [scope.history],
             reset: [scope.history],
-            preserveUrl: true,
-            preserveErrors: true,
+
+
             data: { occurrence: scope.token, chatAnchor: at?.entryId },
             onSuccess: () => {
                 if (!ready.value) return;
@@ -171,10 +173,10 @@ export function useChatTimeline(
 
         if (scope === undefined || shown === undefined || !("entries" in shown)) return;
 
-        router.reload({
+        reload({
             ...parameters.value,
             only: [scope.review],
-            preserveUrl: true,
+
             data: { occurrence: scope.token, entryIds: ids, messageIds: receiptIds.value.slice(0, 20) },
             onSuccess: (response) => {
                 if (accessEnded.value || registration.scope.value?.history !== scope.history) return;

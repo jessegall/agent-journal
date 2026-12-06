@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Tests\Fixtures;
 
-use Domain\Comments\Enums\TextAnchorType;
 use App\Support\Data\RecordIdentity;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\Commands\PostTextComment\PostTextCommentCommand;
+use Domain\Comments\Enums\TextAnchorType;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Support\Text\Dtos\TextRange;
 use Illuminate\Support\Str;

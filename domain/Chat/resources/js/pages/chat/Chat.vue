@@ -12,6 +12,7 @@ import BesidePanel from "./partials/BesidePanel.vue";
 import { provideHostKey } from "@shared/hostKey";
 import { offerBeside, provideSidePanel } from "@shared/sidePanels";
 import { useChatSplit } from "../../composables/useChatSplit";
+import { provideChatReload } from "../../composables/useChatReload";
 import { provideChatScrollScopes } from "../../composables/useChatScrollScopes";
 import ChatSection from "./ChatSection.vue";
 import ChosenAgent from "./ChosenAgent.vue";
@@ -28,6 +29,7 @@ const isSplit = computed(() => panelView.value !== null || split.shown.value !==
 
 // The chat reads and reloads its own prop of this page, and shows once that prop was read for the viewer.
 provideHostKey("chat");
+provideChatReload();
 provideChatScrollScopes();
 
 const split = useChatSplit();

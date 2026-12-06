@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Support\Text\Dtos;
 
-use Domain\Comments\Enums\TextAnchorType;
-use Domain\Comments\Data\TextAnchor;
 use App\Support\Text\Dtos\TextVersion;
+use Domain\Comments\Data\TextAnchor;
+use Domain\Comments\Enums\TextAnchorType;
 use Domain\Comments\Exceptions\AnchorMismatch;
 use Domain\Comments\Exceptions\InvalidTextRange;
 use Spatie\LaravelData\Dto;

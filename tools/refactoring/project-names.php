@@ -117,12 +117,37 @@ function isFrontendNameSource(string $file, array $roots): bool
  */
 function projectFiles(array $paths): array
 {
-    $listed = commandLines(['git', 'ls-files', '-co', '--exclude-standard', '--', ...$paths]);
+    $listed = commandLines([...projectGit(), 'ls-files', '-co', '--exclude-standard', '--', ...$paths]);
     $named = array_filter($paths, fn (string $path) => preg_match(NOT_PROJECT_NAMES, rtrim($path, '/').'/') === 1);
 
     return array_values(array_filter($listed, fn (string $file) => is_file($file)
         && (preg_match(NOT_PROJECT_NAMES, $file) !== 1
             || array_any($named, fn (string $path) => $file === $path || str_starts_with($file, rtrim($path, '/').'/')))));
+}
+
+/** @return list<string> */
+function projectGit(): array
+{
+    $root = dirname(__DIR__, 2);
+    $pointer = $root.'/.git';
+
+    if (! is_file($pointer) || ! str_contains($root, '/.journal/worktrees/')) {
+        return ['git'];
+    }
+
+    $metadata = trim(substr((string) file_get_contents($pointer), strlen('gitdir: ')));
+
+    if (is_dir($metadata)) {
+        return ['git'];
+    }
+
+    $gitDir = dirname($root, 4).'/.git/worktrees/'.basename($metadata);
+
+    if (! is_dir($gitDir)) {
+        return ['git'];
+    }
+
+    return ['git', '--git-dir='.$gitDir, '--work-tree='.$root];
 }
 
 /**

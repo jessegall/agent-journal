@@ -28,6 +28,6 @@ final class ReportLinksResolver extends PageDataResolver
         $number = $this->request->targetNumber();
         $links = $this->reports->links($number);
 
-        return new RecordLinksSectionData("report {$number}", $links);
+        return RecordLinksSectionData::from(['source' => "report {$number}", 'links' => $links]);
     }
 }

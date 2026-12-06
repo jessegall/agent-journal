@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useChatReload } from "../../../composables/useChatReload";
 import TextLink from "@components/Text/TextLink.vue";
 import { InfiniteScroll, router, usePage, useProp, useRemember } from "@inertiajs/vue3";
 import { computed, onMounted, onScopeDispose, ref, toRef, unref, watch } from "vue";
@@ -27,6 +28,7 @@ const { value: dock } = useProp<DockPageData | ScrollReadFailureData>(props.scop
 
 const WINDOWS = "chat-dock-windows";
 const FIRST_FRAME: WindowFrame = { left: 120, top: 120, width: 420, height: 320 };
+const reload = useChatReload();
 const STACK = `stack:${props.scope.inboxId}`;
 
 const remembered = useRemember<Record<string, boolean>>(
@@ -77,12 +79,12 @@ function refresh(): void {
     if (reading) return;
 
     dirty = false;
-    router.reload({
+    reload({
         ...parameters,
         only: [props.scope.dock],
         reset: [props.scope.dock],
-        preserveUrl: true,
-        preserveErrors: true,
+
+
     });
 }
 

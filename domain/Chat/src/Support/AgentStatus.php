@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Sessions\Enums\SessionActivityStatus;
-use Domain\Chat\Support\StatusFollowedOperation;
 
 /**
  * One agent's status as every screen shows it, decided from its evidence in order: retirement, an accepted stop or

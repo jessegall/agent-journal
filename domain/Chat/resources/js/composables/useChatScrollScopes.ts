@@ -1,3 +1,4 @@
+import { useChatReload } from "./useChatReload";
 import { router, usePage } from "@inertiajs/vue3";
 import { computed, inject, onMounted, onScopeDispose, provide, shallowRef, watch } from "vue";
 import type { Ref } from "vue";
@@ -9,6 +10,7 @@ const chatScrollHost = Symbol("chat scroll host");
 let activeHost: ReturnType<typeof makeChatScrollHost> | undefined;
 
 function makeChatScrollHost() {
+    const reload = useChatReload();
     const page = usePage<{ chatScrollScopes?: ChatScrollScopesData }>();
     const slots = new Map<string, { inboxId: string; binding?: string; record?: string }>();
     const scopes = shallowRef<ChatScrollScopeData[]>([]);
@@ -43,10 +45,10 @@ function makeChatScrollHost() {
 
         active = true;
         needsRegistration = false;
-        router.reload({
+        reload({
             only: ["chatScrollScopes"],
-            preserveUrl: true,
-            preserveErrors: true,
+
+
             data: { registration: requested, slots: [...positions, ...outputPlacements] },
             onCancelToken: (token) => (cancel = token.cancel),
             onSuccess: () => {

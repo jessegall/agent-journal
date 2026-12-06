@@ -9,8 +9,6 @@ readonly isSelectionMissing: boolean,
 };
 export type RuleResource = {
 readonly id: string,
-readonly numberGroupId: string,
-readonly number: number,
 readonly projectId: string | null,
 readonly text: string,
 readonly status: RuleStatus,
@@ -19,6 +17,8 @@ readonly proposerType: string | null,
 readonly proposerId: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+numberGroupId: string,
+number: number,
 };
 export type RuleShowPage = {
 target?: RuleView,

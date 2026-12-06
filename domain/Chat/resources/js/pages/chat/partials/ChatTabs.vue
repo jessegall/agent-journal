@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useChatReload } from "../../../composables/useChatReload";
 import TabCount from "@components/tabs/TabCount.vue";
 import Button from "@components/button/Button.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
@@ -33,6 +34,7 @@ const props = defineProps<{
     // The chats that have a column side by side, which their tabs underline.
 }>();
 
+const reload = useChatReload();
 const { viewer } = useAppContext();
 const viewerId = viewer.value.id ?? "guest";
 const openChats = useOpenChats(viewerId);
@@ -45,11 +47,11 @@ const tabs = computed(() => openChats.chats.agentIds.flatMap((id) => {
 }));
 
 function readTabs(): void {
-    router.reload({
+    reload({
         only: ["chatTabAgents"],
         data: { tabAgents: openChats.chats.agentIds.slice(0, 20) },
-        preserveUrl: true,
-        preserveErrors: true,
+
+
     });
 }
 

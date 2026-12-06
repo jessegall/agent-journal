@@ -13,14 +13,14 @@ require_once __DIR__.'/php-parse.php';
 require_once __DIR__.'/DeadCodeFileScan.php';
 require_once __DIR__.'/DeadCodeTextScan.php';
 
+use App\States\AgentState;
+use App\Support\Reflection\Reflector;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use PhpParser\Node;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Namespace_;
 use PhpParser\Node\Stmt\Use_;
 use PhpParser\NodeFinder;
-use App\States\AgentState;
-use App\Support\Reflection\Reflector;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Tests\Architecture\Support\FrontendLayout;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;

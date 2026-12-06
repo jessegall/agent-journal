@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Agents\Enums\AgentPresence;
-use Domain\Chat\Enums\StatusActionType;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStartChoice;
@@ -20,9 +19,9 @@ use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Enums\SessionActivityStatus;
 use App\States\Exceptions\StackTargetRefused;
 use App\Support\Resolver\Attributes\Resolver;
-use Domain\Chat\Support\StatusAction;
 use Domain\Chat\Dtos\Support\ChatAgent;
 use Domain\Chat\Enums\AgentAction;
+use Domain\Chat\Enums\StatusActionType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 

@@ -116,10 +116,10 @@ final readonly class DomainTypeWriter implements Writer
             $reference = $type->getReference();
 
             if ($reference instanceof OwnedTypeReference) {
-            return $this->owners->ownerOf($reference->source);
-        }
+                return $this->owners->ownerOf($reference->source);
+            }
 
-        if (! $reference instanceof ClassStringReference) {
+            if (! $reference instanceof ClassStringReference) {
                 continue;
             }
 

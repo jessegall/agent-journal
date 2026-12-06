@@ -11,12 +11,12 @@ readonly source: string,
 };
 export type GithubHandoverResource = {
 readonly id: string,
-readonly actorType: string,
-readonly actorId: string,
 readonly status: GithubHandoverStatus,
 readonly expiresAt: string,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+actorType: string,
+actorId: string,
 };
 export type GithubHandoverStatus = 'waiting' | 'handed-over';
 export type GithubImportResource = {
@@ -35,8 +35,6 @@ readonly failureOutput: undefined | null,
 export type GithubImportStatus = 'waiting' | 'cloning' | 'cloned' | 'failed' | 'cancelled';
 export type IntegrationAccountResource = {
 readonly id: string,
-readonly actorType: string,
-readonly actorId: string,
 readonly provider: IntegrationProvider,
 readonly remoteId: string,
 readonly login: string,
@@ -44,6 +42,8 @@ readonly source: CredentialSource,
 readonly authorizationEpoch: number,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+actorType: string,
+actorId: string,
 };
 export type IntegrationProvider = 'github';
 export type IntegrationsPage = {

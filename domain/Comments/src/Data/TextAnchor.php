@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Comments\Data;
 
 use App\Data\Attributes\Rules\ExternalId;
-use Domain\Comments\Enums\TextAnchorType;
+use App\Support\Text\Data\Section;
 use App\Support\Text\Dtos\TextVersion;
+use Domain\Comments\Enums\TextAnchorType;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use App\Support\Text\Data\Section;
 
 /**
  * A checked, saved place in one version of a text, every field its type needs present: a section with its lines, a

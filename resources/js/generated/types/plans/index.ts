@@ -28,8 +28,6 @@ export type PhaseResource = {
 readonly id: string,
 readonly planId: string,
 readonly projectId: string,
-readonly numberGroupId: string,
-readonly number: number,
 readonly title: string,
 readonly revision: number,
 readonly totalTasks: number,
@@ -39,6 +37,8 @@ readonly blockedTasks: number,
 readonly startedTasks: number,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+numberGroupId: string,
+number: number,
 };
 export type PhaseTaskData = {
 readonly number: string,
@@ -114,8 +114,6 @@ readonly checkReceipt?: PhaseCheckData,
 };
 export type PlanResource = {
 readonly id: string,
-readonly numberGroupId: string,
-readonly number: number,
 readonly projectId: string,
 readonly title: string,
 readonly brief: string,
@@ -133,6 +131,8 @@ readonly blockedTasks: number,
 readonly startedTasks: number,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+numberGroupId: string,
+number: number,
 };
 export type PlanReviewData = {
 readonly canRequest: boolean,

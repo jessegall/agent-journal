@@ -77,8 +77,6 @@ title?: string | null,
 export type ActionMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 export type ActivityEntryResource = {
 readonly id: string,
-readonly actorType: string,
-readonly actorId: string,
 readonly projectId: string | null,
 readonly level: ActivityLevel,
 readonly type: ActivityType,
@@ -86,6 +84,8 @@ readonly subject: string,
 readonly occurredAt: string,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+actorType: string,
+actorId: string,
 };
 export type ActivityLevel = 1 | 2 | 3;
 export type ActivityType = 'read' | 'ran' | 'edited' | 'posted' | 'narrated';
@@ -257,8 +257,6 @@ title?: string | null,
 };
 export type AgentToolCallResource = {
 readonly id: string,
-readonly actorType: string,
-readonly actorId: string,
 readonly tool: string,
 readonly arguments: string,
 readonly result: string,
@@ -266,6 +264,8 @@ readonly outcome: string,
 readonly milliseconds: number,
 readonly createdAt: string,
 readonly updatedAt: string,
+actorType: string,
+actorId: string,
 };
 export type AgentsIndexPage = {
 layout: ListPageLayoutData,
@@ -329,10 +329,10 @@ readonly label: string,
 export type DisabledSkillResource = {
 readonly id: string,
 readonly skillKey: string,
-readonly actorType: string,
-readonly actorId: string,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+actorType: string,
+actorId: string,
 };
 export type DiscoveryProfile = 'agent' | 'writing-subagent' | 'read-only-subagent' | 'script-editor';
 export type DispatchSetting = 'journal' | 'native';
@@ -788,13 +788,13 @@ readonly icon: Icon,
 };
 export type PendingAgentMessageResource = {
 readonly id: string,
-readonly actorType: string,
-readonly actorId: string,
 readonly originType: string,
 readonly originId: string,
 readonly requestsAttention: boolean,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+actorType: string,
+actorId: string,
 };
 export type Permission = 'shared' | 'owner-only' | 'open' | 'pass-through';
 export type PermissionRevocationResource = {
@@ -954,8 +954,6 @@ readonly isRead: boolean,
 };
 export type ProfileRunResource = {
 readonly id: string,
-readonly actorType: string,
-readonly actorId: string,
 readonly work: string,
 readonly profileKey: string,
 readonly profileRevision: number,
@@ -968,6 +966,8 @@ readonly message: string | null,
 readonly sequence: number,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+actorType: string,
+actorId: string,
 };
 export type ProfileScriptPage = {
 checkForm: FormData,
@@ -1030,10 +1030,10 @@ readonly id: string,
 readonly profileId: string,
 readonly skillKey: string,
 readonly access: SkillAccess,
-readonly actorType: string,
-readonly actorId: string,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+actorType: string,
+actorId: string,
 };
 export type ProfileStepData = {
 readonly step: string,
@@ -1093,8 +1093,6 @@ readonly expiresAt: string,
 };
 export type ProjectExportAttemptResource = {
 readonly id: string,
-readonly actorType: string,
-readonly actorId: string,
 readonly status: ProjectExportAttemptStatus,
 readonly folderName: string | null,
 readonly reportedPath: string | null,
@@ -1102,6 +1100,8 @@ readonly hostMachineName: string | null,
 readonly expiresAt: string,
 readonly createdAt: string,
 readonly updatedAt: string,
+actorType: string,
+actorId: string,
 };
 export type ProjectExportAttemptStatus = 'waiting' | 'reported' | 'confirmed' | 'cancelled';
 export type ProjectExportListItemData = {
@@ -1776,8 +1776,6 @@ readonly updatedAt: string | null,
 export type ShareResource = {
 readonly id: string,
 readonly projectId: string | null,
-readonly numberGroupId: string,
-readonly number: number,
 readonly status: ShareStatus,
 readonly rootType: string,
 readonly rootId: string,
@@ -1794,6 +1792,8 @@ readonly prunedLifecycleRecords: number,
 readonly lastPrunedAt: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+numberGroupId: string,
+number: number,
 };
 export type SharesPage = {
 readonly filters: ShareFiltersData,
@@ -1805,11 +1805,11 @@ readonly id: string,
 readonly projectId: string,
 readonly program: string,
 readonly group: ShellCommandGroup,
-readonly actorType: string,
-readonly actorId: string,
 readonly reader: undefined | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+actorType: string,
+actorId: string,
 };
 export type ShellCommandGroup = 'tool' | 'script' | 'test' | 'check' | 'build';
 export type ShellReceiptResource = {
@@ -1837,8 +1837,6 @@ title?: string | null,
 export type ShellRequestResource = {
 readonly id: string,
 readonly projectId: string,
-readonly actorType: string,
-readonly actorId: string,
 readonly operation: string,
 readonly sourceExcerpt: string,
 readonly sourceLine: string,
@@ -1847,6 +1845,8 @@ readonly pauseReason: RequestPauseReason,
 readonly status: RequestStatus,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+actorType: string,
+actorId: string,
 };
 export type ShellRequestsPage = {
 readonly search: string | null,
@@ -1910,17 +1910,15 @@ readonly readAt: string,
 };
 export type SkillRequestResource = {
 readonly id: string,
-readonly actorType: string,
-readonly actorId: string,
 readonly skillId: string,
 readonly skillRevisionId: string,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+actorType: string,
+actorId: string,
 };
 export type SkillResource = {
 readonly id: string,
-readonly numberGroupId: string,
-readonly number: number,
 readonly key: string,
 readonly ownerType: string,
 readonly ownerId: string,
@@ -1928,6 +1926,8 @@ readonly environment: string | null,
 readonly retiredAt: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+numberGroupId: string,
+number: number,
 };
 export type SkillRevisionResource = {
 readonly id: string,
@@ -1962,7 +1962,6 @@ export type StartRefusalType = 'model-required' | 'default-unavailable' | 'drive
 export type StartRemedyType = 'choose-model' | 'choose-driver' | 'choose-account' | 'review-configuration' | 'retry-start' | 'connect-host' | 'start-new-session' | 'choose-session' | 'operator-instruction';
 export type StartUnavailableReason = 'no-account' | 'needs-sign-in' | 'maintenance' | 'chosen-account-missing' | 'chosen-account-changed';
 export type StateEventStage = 'collection' | 'effects';
-export type StatusActionType = 'retry' | 'switch' | 'check-status' | 'sign-in' | 'dismiss' | 'cancel-start' | 'recheck-switch' | 'stop' | 'interrupt';
 export type StopCheckResource = {
 readonly id: string,
 readonly agentId: string,
@@ -1991,18 +1990,6 @@ readonly updatedAt: string | null,
 export type StopConditionResultType = 'passed' | 'failed' | 'timed_out' | 'failed_to_start' | 'cancelled' | 'unknown' | 'not_run';
 export type StopPreparationStatus = 'preparing' | 'final_checks' | 'return_to_actor' | 'held';
 export type TemplateInsertion = 'replace' | 'append';
-export type TextAnchor = {
-readonly versionId: string,
-readonly versionLabel: string,
-readonly type: TextAnchorType,
-readonly sectionNumber: number | null,
-readonly firstLine: number,
-readonly lastLine: number,
-readonly quote: string | null,
-readonly startOffset: number | null,
-readonly endOffset: number | null,
-};
-export type TextAnchorType = 'section' | 'lines' | 'quote';
 export type TextExcerpt = {
 readonly text: string,
 readonly firstLine: number,
@@ -2042,14 +2029,14 @@ export type TurnStatus = 'idle' | 'starting' | 'working' | 'failed';
 export type TypeShape = 'named' | 'union' | 'intersection';
 export type UploadResource = {
 readonly id: string,
-readonly actorType: string,
-readonly actorId: string,
 readonly messageId: string | null,
 readonly name: string,
 readonly mimeType: string,
 readonly size: number,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+actorType: string,
+actorId: string,
 };
 export type UserPresenceResource = {
 readonly id: string,
