@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sessions;
 
-use App\Projects\Exceptions\ModelMissing;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\ReplaceSessionToken\ReplaceSessionTokenCommand;
 use App\Sessions\Commands\ReserveSession\ReserveSessionCommand;
@@ -47,7 +47,7 @@ final class ReplaceSessionTokenTest extends TestCase
 
     public function test_it_refuses_a_missing_session(): void
     {
-        $this->expectException(ModelMissing::class);
+        $this->expectException(RecordUnavailable::class);
 
         $this->journal->asSystem(new ReplaceSessionTokenCommand(strtolower((string) Str::ulid()), SessionToken::digestOf('token')));
     }

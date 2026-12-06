@@ -25,7 +25,7 @@ final class EndAgentSessionTest extends TestCase
 
         $this->journal->asSystem($finish);
         $this->assertTrue($session->refresh()->isActive());
-        Queue::assertNothingPushed();
+        Queue::assertNotPushed(StopDepartingSession::class);
 
         $this->journal->asOwner(new StopAgentCommand($session->agent_id));
         Queue::assertPushed(

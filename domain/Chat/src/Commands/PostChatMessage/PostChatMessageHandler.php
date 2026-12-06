@@ -7,6 +7,7 @@ namespace Domain\Chat\Commands\PostChatMessage;
 use App\Actors\ActorReference;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Child;
+use App\Bus\Results\AfterCommit;
 use App\Messages\Commands\AttachUploads\AttachUploadsCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Commands\StoreUpload\StoreUploadCommand;
@@ -18,7 +19,6 @@ use App\Support\Resolver\Attributes\Lock;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Generator;
-use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
  * Keeps each attached file as the sender's upload, sends the message, and gives it the uploads, in one transaction.
@@ -39,12 +39,11 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
         // ----------[ Dependencies ]----------
 
         private ServerClock $clock,
-        private Dispatcher $jobs,
 
     ) {}
 
     /**
-     * @return Generator<int, StoreUploadCommand|SendMessageCommand|AttachUploadsCommand, string, string>
+     * @return Generator<int, StoreUploadCommand|SendMessageCommand|AttachUploadsCommand|AfterCommit, string, string>
      */
     public function handle(PostChatMessageCommand $command): Generator
     {
@@ -69,7 +68,7 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
                 $binding->allowSave($command->editorSaveVersion, $messageId);
             }
 
-            $this->jobs->dispatch(new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at));
+            yield AfterCommit::job(new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at));
         }
 
         return $messageId;

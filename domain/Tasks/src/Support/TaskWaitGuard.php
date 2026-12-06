@@ -127,7 +127,7 @@ final readonly class TaskWaitGuard
      */
     private function notSeenYet(array $prerequisiteIds, array $seen): array
     {
-        $unseen = array_filter($prerequisiteIds, fn (string $id) => ! isset($seen[$id]));
+        $unseen = collect($prerequisiteIds)->reject(fn (string $id) => isset($seen[$id]))->all();
 
         return array_values($unseen);
     }

@@ -43,7 +43,7 @@ final readonly class AddressRouteMatcher implements AddressRoutesContract
     {
         $routes = $this->router->getRoutes()->get(Request::METHOD_GET);
         $fallbacks = array_filter($routes, fn (Route $route) => $route->isFallback);
-        $others = array_filter($routes, fn (Route $route) => ! $route->isFallback);
+        $others = collect($routes)->reject(fn (Route $route) => $route->isFallback)->all();
 
         return [
             ...array_values($others),

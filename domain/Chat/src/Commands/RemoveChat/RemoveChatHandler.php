@@ -9,6 +9,7 @@ use App\Actors\ActorReference;
 use App\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Results\AfterCommit;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Agents\AgentResolver;
@@ -19,7 +20,6 @@ use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Jobs\FinishChatRemoval;
 use Domain\Chat\Support\ChatCatalogue;
 use Generator;
-use Illuminate\Contracts\Bus\Dispatcher;
 
 #[AtomicChildren('Deleting the chat agents and requesting removal belong together.')]
 final readonly class RemoveChatHandler extends ChatCommandHandler
@@ -40,12 +40,11 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
         // ----------[ Dependencies ]----------
 
         private ChatCatalogue $chats,
-        private Dispatcher $jobs,
 
     ) {}
 
     /**
-     * @return Generator<int, DeleteAgentCommand|LeaveInboxCommand, mixed, null>
+     * @return Generator<int, DeleteAgentCommand|LeaveInboxCommand|AfterCommit, mixed, null>
      */
     public function handle(RemoveChatCommand $command): Generator
     {
@@ -62,7 +61,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
 
         yield new LeaveInboxCommand($inbox->id, $viewers);
 
-        $this->scheduleRemoval($inboxes, $agents);
+        yield AfterCommit::job($this->removalJob($inboxes, $agents));
 
         return null;
     }
@@ -136,12 +135,12 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
      * @param  list<string>  $inboxes
      * @param  array<string, Agent>  $agents
      */
-    private function scheduleRemoval(array $inboxes, array $agents): void
+    private function removalJob(array $inboxes, array $agents): FinishChatRemoval
     {
         $unique = array_unique($inboxes);
         $inboxIds = array_values($unique);
         $agentIds = array_keys($agents);
 
-        $this->jobs->dispatch(new FinishChatRemoval($inboxIds, $agentIds));
+        return new FinishChatRemoval($inboxIds, $agentIds);
     }
 }

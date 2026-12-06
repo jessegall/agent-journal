@@ -14,6 +14,7 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Ternary;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
+use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\If_;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\NodeFinder;
@@ -57,10 +58,10 @@ final readonly class NullableOptionScan implements FileScan
     private static function makesOption(Expr $condition, Expr|null $chosen, Expr|null $other): bool
     {
         if (self::isNone($chosen)) {
-            return self::someMatches($condition, $other, true);
+            return self::hasCheckedValue($condition, $other, true);
         }
 
-        return self::isNone($other) && self::someMatches($condition, $chosen, false);
+        return self::isNone($other) && self::hasCheckedValue($condition, $chosen, false);
     }
 
     private static function isNone(Expr|null $expression): bool
@@ -68,7 +69,7 @@ final readonly class NullableOptionScan implements FileScan
         return $expression instanceof StaticCall && self::callsFactory($expression, None::class);
     }
 
-    private static function someMatches(Expr $condition, Expr|null $expression, bool $isNull): bool
+    private static function hasCheckedValue(Expr $condition, Expr|null $expression, bool $isNull): bool
     {
         if (! self::isSome($expression)) {
             return false;
@@ -120,10 +121,12 @@ final readonly class NullableOptionScan implements FileScan
         return $expression instanceof ConstFetch && $expression->name->toLowerString() === 'null';
     }
 
-    /** @param list<\PhpParser\Node\Stmt> $statements */
+    /** @param array<Stmt> $statements */
     private static function returned(array $statements): Expr|null
     {
-        return count($statements) === 1 && $statements[0] instanceof Return_ ? $statements[0]->expr : null;
+        $statement = reset($statements);
+
+        return count($statements) === 1 && $statement instanceof Return_ ? $statement->expr : null;
     }
 
     private static function otherwise(If_ $choice): Expr|null
@@ -137,7 +140,7 @@ final readonly class NullableOptionScan implements FileScan
         }
 
         $parent = $choice->getAttribute('parent');
-        $statements = $parent->stmts ?? [];
+        $statements = array_values($parent->stmts ?? []);
         $position = array_search($choice, $statements, true);
         $next = $position === false ? null : ($statements[$position + 1] ?? null);
 

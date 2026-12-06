@@ -162,7 +162,7 @@ final class MakeResolverCommand extends Command
      */
     private static function withImports(string $resolver, array $classes): string
     {
-        $missing = array_filter($classes, fn (string $class) => ! str_contains($resolver, "\nuse {$class};\n"));
+        $missing = collect($classes)->reject(fn (string $class) => str_contains($resolver, "\nuse {$class};\n"))->all();
         $lines = array_map(fn (string $class) => "use {$class};\n", $missing);
 
         return Str::replaceFirst("\nuse ", "\n".implode('', $lines).'use ', $resolver);

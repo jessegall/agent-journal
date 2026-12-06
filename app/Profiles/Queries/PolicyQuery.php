@@ -99,11 +99,11 @@ final readonly class PolicyQuery
             $rules = $override->appliedTo($rules);
 
             $grants = [
-                ...array_filter($grants, fn (OperationGrant $grant) => ! in_array(
+                ...collect($grants)->reject(fn (OperationGrant $grant) => in_array(
                     $grant->operation,
                     $override->removeOperations,
                     true,
-                )),
+                ))->all(),
                 ...array_map(fn (OperationRule $rule) => $rule->grant(), $override->allowOperations),
             ];
 
@@ -123,7 +123,7 @@ final readonly class PolicyQuery
             $paths,
             $defaults->destinations,
             $defaults->processes,
-            $grants,
+            array_values($grants),
             $uniqueDenials,
         );
     }

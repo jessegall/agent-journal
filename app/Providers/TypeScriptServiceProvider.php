@@ -65,10 +65,7 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
     {
         $folders = array_map(fn (DomainEntry $entry) => $entry->folder, $registry->all());
 
-        $outside = array_filter(
-            $folders,
-            fn (string $folder) => ! str_starts_with($folder, app_path()),
-        );
+        $outside = collect($folders)->reject(fn (string $folder) => str_starts_with($folder, app_path()))->all();
 
         return array_values(array_unique([app_path(), ...$outside]));
     }

@@ -74,10 +74,7 @@ final readonly class PlanShareProvider implements ShareRecordProvider
             $budget->chargeMetadata($card->title);
         }
 
-        $targets = array_filter(
-            $read->targets,
-            fn (RecordIdentity $target) => ! in_array($target->id, $publishedPlanIds, true),
-        );
+        $targets = collect($read->targets)->reject(fn (RecordIdentity $target) => in_array($target->id, $publishedPlanIds, true))->all();
 
         $ineligible = array_values(
             $targets,

@@ -7,7 +7,7 @@ namespace Tests\Commands\Projects;
 use App\Projects\Commands\FollowAgentProjects\FollowAgentProjectsCommand;
 use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
 use App\Projects\Enums\WorkspaceMode;
-use App\Projects\Exceptions\ModelMissing;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Resolvers\Sessions\SessionProjectResolver;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Projects\SessionProjectFixture;
@@ -31,12 +31,12 @@ final class FollowAgentProjectsTest extends TestCase
 
         $projects = SessionProjectResolver::forSession($original->session_id)->many()->resolve();
         $this->assertSame([$original->project_id, $new->project_id], $projects->pluck('project_id')->values()->all());
-        $this->assertSame($original->id, $projects->first()->id);
+        $this->assertSame($original->id, $projects->firstOrFail()->id);
     }
 
     public function test_it_refuses_a_missing_session(): void
     {
-        $this->expectException(ModelMissing::class);
+        $this->expectException(RecordUnavailable::class);
 
         $this->journal->asSystem(new FollowAgentProjectsCommand(strtolower((string) Str::ulid())));
     }

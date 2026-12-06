@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Bus;
 
+use App\Bus\Contracts\ChildOperation;
 use App\Bus\Effects\EffectStack;
 use App\Bus\Enums\ResultSlot;
 use App\Bus\EventUnit;
 use App\Bus\Exceptions\HandlerResultRefused;
+use App\Bus\Jobs\DeliverPendingFact;
 use App\Bus\Results\AfterCommit;
 use App\Bus\Results\HandlerResult;
 use App\Bus\Results\ResultFrame;
@@ -97,9 +99,24 @@ final class ReplyFrameTest extends TestCase
         $this->assertFalse($this->work->runNextCommand());
         $this->assertSame([], $this->origin->ran);
 
-        [$child] = $this->unit->takeDeferredCommands();
+        [$child] = $this->unit->takeDeferredWork();
+        $this->assertInstanceOf(ChildOperation::class, $child);
         $this->assertSame(self::REPLY, $child->execute());
-        $this->assertSame([], $this->unit->takeDeferredCommands());
+        $this->assertSame([], $this->unit->takeDeferredWork());
+    }
+
+    public function test_a_job_waits_for_publication_and_is_discarded_on_rollback(): void
+    {
+        $job = new DeliverPendingFact([]);
+        $effect = AfterCommit::job($job);
+        $this->drive($effect);
+        $this->assertFalse($this->work->runNextCommand());
+        $this->assertSame([$job], $this->unit->takeDeferredWork());
+
+        $this->drive($effect);
+        $this->unit->erase();
+
+        $this->assertSame([], $this->unit->takeDeferredWork());
     }
 
     public function test_a_rolled_back_unit_discards_its_after_commit_commands(): void
@@ -107,7 +124,7 @@ final class ReplyFrameTest extends TestCase
         $this->drive(new WriteNoteCommand('rolled-back')->afterCommit());
         $this->unit->erase();
 
-        $this->assertSame([], $this->unit->takeDeferredCommands());
+        $this->assertSame([], $this->unit->takeDeferredWork());
         $this->assertSame([], $this->origin->ran);
     }
 

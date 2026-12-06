@@ -6,6 +6,7 @@ parameters:
     stubFiles:
         - stubs/inertia/ScrollProp.stub
         - stubs/laravel-data/DataCollection.stub
+        - stubs/phpoption/Option.stub
     # The refactoring tools' functions the architecture tests call through ToolFileScan.
     scanDirectories:
         - tools/refactoring

@@ -7,6 +7,7 @@ namespace Domain\Integrations\Commands\ImportGithubRepository;
 use App\Actors\ActorReference;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Child;
+use App\Bus\Results\AfterCommit;
 use App\Projects\Commands\RequestManagedProjectExport\RequestManagedProjectExportCommand;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
@@ -16,7 +17,6 @@ use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\GithubImportResolver;
 use Domain\Integrations\Support\GithubRepositoryReader;
 use Generator;
-use Illuminate\Contracts\Bus\Dispatcher;
 
 #[AtomicChildren('the clone is asked for only with the managed folder it is cloned into')]
 final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHandler
@@ -30,13 +30,12 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
 
         // ----------[ Dependencies ]----------
 
-        private Dispatcher $jobs,
         private GithubRepositoryReader $repositories,
 
     ) {}
 
     /**
-     * @return Generator<int, RequestManagedProjectExportCommand, string, string>
+     * @return Generator<int, RequestManagedProjectExportCommand|AfterCommit, string, string>
      *
      * @throws IntegrationNotConnected when no GitHub account is connected
      */
@@ -48,7 +47,8 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
         $exportId = yield from $this->exportIdFor($owner, $command);
 
         $import = GithubImport::create($owner, $command->repositoryId, $command->fullName, $exportId);
-        $this->jobs->dispatch(new CloneGithubRepository($import->id));
+
+        yield AfterCommit::job(new CloneGithubRepository($import->id));
 
         return $import->id;
     }

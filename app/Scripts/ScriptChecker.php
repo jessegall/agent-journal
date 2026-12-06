@@ -59,7 +59,7 @@ final readonly class ScriptChecker implements ScriptCheckerContract
             $indexes,
         );
 
-        return array_values(array_filter($lines, fn (ScriptLine $line) => ! $line->isBlank()));
+        return array_values(collect($lines)->reject(fn (ScriptLine $line) => $line->isBlank())->all());
     }
 
     /**

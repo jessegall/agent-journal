@@ -68,10 +68,7 @@ final class ExitPolicy extends Data
      */
     public function branchesMissing(array $statuses): array
     {
-        $branches = array_filter(
-            $this->branches,
-            fn (ExitBranch $branch) => ! in_array($branch->status, $statuses, true),
-        );
+        $branches = collect($this->branches)->reject(fn (ExitBranch $branch) => in_array($branch->status, $statuses, true))->all();
 
         return array_values($branches);
     }

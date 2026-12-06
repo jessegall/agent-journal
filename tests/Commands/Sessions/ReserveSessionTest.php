@@ -32,7 +32,7 @@ final class ReserveSessionTest extends TestCase
         $this->assertSame($command->options->accountId, $session->account_id);
         $this->assertSame('agent', $policy->profileKey?->key);
         $this->assertNotNull($policy->profileRevision);
-        $this->assertTrue(AgentStackRecordResolver::activeFor($session->target)->resolve()->isEmpty());
+        $this->assertTrue(AgentStackRecordResolver::activeAuthorizedFor($session->target)->resolve()->isEmpty());
     }
 
     public function test_it_refuses_a_retired_profile_revision(): void

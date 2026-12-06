@@ -13,9 +13,9 @@ function nullableTernary(string|null $value): Option
     return $value === null ? None::create() : Some::create($value);
 }
 
-function nullableReturn(string|null $value, bool $allowed): Option
+function nullableReturn(string|null $value, bool $isAllowed): Option
 {
-    if ($value !== null && $allowed) {
+    if ($value !== null && $isAllowed) {
         return new Some($value);
     }
 

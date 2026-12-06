@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sessions;
 
-use App\Projects\Exceptions\ModelMissing;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\Sessions\Commands\OpenSessionStack\OpenSessionStackCommand;
 use Illuminate\Support\Str;
@@ -21,21 +21,21 @@ final class OpenSessionStackTest extends TestCase
     {
         $session = $this->journal->owner()->idleAgent('Writer')->openSession('Writer', 'First')->sessionCalled('First');
         $command = new OpenSessionStackCommand($session->id);
-        $this->assertTrue(AgentStackRecordResolver::activeFor($session->target)->resolve()->isEmpty());
+        $this->assertTrue(AgentStackRecordResolver::activeAuthorizedFor($session->target)->resolve()->isEmpty());
 
         $this->journal->asSystem($command);
-        $opened = AgentStackRecordResolver::activeFor($session->target)->resolve()->get();
+        $opened = AgentStackRecordResolver::activeAuthorizedFor($session->target)->resolve()->get();
         $opened->frames->assertBottom();
         $this->journal->asSystem($command);
 
-        $current = AgentStackRecordResolver::activeFor($session->target)->resolve()->get();
+        $current = AgentStackRecordResolver::activeAuthorizedFor($session->target)->resolve()->get();
         $this->assertSame($opened->id, $current->id);
         $this->assertEquals($opened->frames, $current->frames);
     }
 
     public function test_it_refuses_a_missing_session(): void
     {
-        $this->expectException(ModelMissing::class);
+        $this->expectException(RecordUnavailable::class);
 
         $this->journal->asSystem(new OpenSessionStackCommand(strtolower((string) Str::ulid())));
     }

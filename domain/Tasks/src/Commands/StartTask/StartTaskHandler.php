@@ -89,10 +89,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
     {
         $waitsFor = $this->waits->waitsOf($task->id)->waitsFor;
 
-        $waits = array_filter(
-            $waitsFor,
-            fn (TaskWaitLink $link) => ! $link->isSatisfied,
-        );
+        $waits = collect($waitsFor)->reject(fn (TaskWaitLink $link) => $link->isSatisfied)->all();
 
         $unmet = array_values($waits);
 

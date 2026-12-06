@@ -1,0 +1,15 @@
+<?php
+
+namespace PhpOption;
+
+/** @template T */
+abstract class Option
+{
+    /**
+     * @template S
+     * @param S $value
+     * @param mixed $noneValue
+     * @return ($noneValue is null ? Option<(S is null ? never : S)> : Option<S>)
+     */
+    public static function fromValue($value, $noneValue = null) {}
+}
