@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Resolver\Scopes;
 
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Contracts\ScopeSource;
 use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\ResolverContext;
@@ -15,7 +16,15 @@ use App\Support\Resolver\ResolverContext;
  */
 final readonly class PageScope implements SourcedScope
 {
-    public function __construct(public ScopeSource $source) {}
+    public readonly ScopeSource $source;
+
+    /**
+     * @param  string | ScopeSource  $source  the path of the page among what the method is handed, or a source
+     */
+    public function __construct(string|ScopeSource $source)
+    {
+        $this->source = is_string($source) ? new Bind($source) : $source;
+    }
 
     public function predicate(): string
     {

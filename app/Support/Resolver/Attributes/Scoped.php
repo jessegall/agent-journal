@@ -4,42 +4,60 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver\Attributes;
 
+use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Contracts\Scope;
 use Attribute;
 use Illuminate\Database\Eloquent\Model;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
- * The scopes a class's resolvers read inside: on the class, a model and its scopes for every resolver of that model,
- * #[Scoped(ProjectFolder::class, [ProjectTargetScope::class])]; on one parameter, the scopes that replace the class's,
- * #[Scoped([AuthenticatedActor::class])], or #[Scoped] for none.
+ * The scopes a class's resolvers read inside. On the class it names what is scoped, then the scopes: one model, a list
+ * of models, or an interface for every model that implements it, #[Scoped(SessionRecord::class, new SessionScope)].
+ * On one parameter it names only the scopes that replace the class's, #[Scoped([AuthenticatedActor::class])], or
+ * #[Scoped] for none.
  */
 #[Attribute(Attribute::TARGET_CLASS | Attribute::TARGET_PARAMETER | Attribute::IS_REPEATABLE)]
 final readonly class Scoped
 {
     /**
-     * @param  class-string<Model> | list<Scope | class-string<Scope>>  $modelOrScopes
-     * @param  list<Scope | class-string<Scope>>  $scopes  the model's scopes, when the first argument names the model
+     * @var list<class-string>
      */
-    public function __construct(
-        private string|array $modelOrScopes = [],
-        private array $scopes = [],
-    ) {}
+    private array $models;
 
     /**
-     * The model the declaration scopes; none for a parameter's own declaration.
-     *
-     * @return Option<class-string<Model>>
+     * @var list<Scope | class-string<Scope>>
      */
-    public function model(): Option
+    private array $scopes;
+
+    /**
+     * @param  class-string | list<class-string> | list<Scope | class-string<Scope>>  $modelsOrScopes  what is scoped
+     *                                                                                                 when scopes follow, else the scopes
+     * @param  Scope | class-string<Scope> | list<Scope | class-string<Scope>>  $scopes
+     */
+    public function __construct(string|array $modelsOrScopes = [], Scope|string|array $scopes = [])
     {
-        if (is_array($this->modelOrScopes)) {
-            return None::create();
+        $given = is_array($scopes) ? $scopes : [$scopes];
+
+        if (is_array($modelsOrScopes) && $given === []) {
+            /** @var list<Scope | class-string<Scope>> $modelsOrScopes */
+            $this->models = [];
+            $this->scopes = $modelsOrScopes;
+
+            return;
         }
 
-        return Some::create($this->modelOrScopes);
+        /** @var class-string | list<class-string> $modelsOrScopes */
+        $this->models = is_array($modelsOrScopes) ? $modelsOrScopes : [$modelsOrScopes];
+        $this->scopes = $given;
+    }
+
+    /**
+     * Whether the declaration scopes resolvers of the model: it names the model, or an interface or parent of it.
+     *
+     * @param  class-string<Model>  $model
+     */
+    public function appliesTo(string $model): bool
+    {
+        return array_any($this->models, static fn (string $named) => Reflector::matchesType($model, $named));
     }
 
     /**
@@ -47,10 +65,6 @@ final readonly class Scoped
      */
     public function scopes(): array
     {
-        if (is_array($this->modelOrScopes)) {
-            return $this->modelOrScopes;
-        }
-
         return $this->scopes;
     }
 }

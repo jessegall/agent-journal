@@ -6,7 +6,6 @@ namespace Tests\Machinery\Resolvers;
 
 use App\Support\Resolver\Exceptions\ScopeRefused;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
-use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\ProjectScope;
 use App\Support\Resolver\Scopes\ProjectTargetScope;
 use App\Support\Resolver\Scopes\ScopeTargetValidator;
@@ -21,7 +20,7 @@ final class ScopeTargetValidatorTest extends TestCase
 {
     public function test_a_named_scope_by_class_name_and_a_scope_object_the_target_supports_are_made_and_kept(): void
     {
-        $inline = new ProjectScope(new EntryValue('page.project'));
+        $inline = new ProjectScope('project');
         $status = new StatusScope(FolderStatus::Removed);
 
         $checked = new ScopeTargetValidator(FolderRecordReader::class)->validate([ProjectTargetScope::class, $inline, $status]);

@@ -7,13 +7,14 @@ namespace App\Sessions\Models;
 use App\Agents\Models\AgentSession;
 use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
+use App\Sessions\Concerns\BelongsToSession;
+use App\Sessions\Contracts\SessionRecord;
 use App\Sessions\Events\SessionSwitchRemembered;
 use App\Sessions\Resources\SessionSwitchResource;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\JournalModel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $session_id
@@ -24,8 +25,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-final class SessionSwitch extends JournalModel
+final class SessionSwitch extends JournalModel implements SessionRecord
 {
+    use BelongsToSession;
     use Linkable;
 
     /**
@@ -76,15 +78,6 @@ final class SessionSwitch extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function ofSession(Builder $query, string $sessionId): void
-    {
-        $query->where('session_id', $sessionId);
-    }
-
-    /**
      * The switches waiting on any session of the agent.
      *
      * @param  Builder<self>  $query
@@ -93,15 +86,5 @@ final class SessionSwitch extends JournalModel
     protected function ofAgent(Builder $query, string $agentId): void
     {
         $query->whereRelation('session', 'agent_id', $agentId);
-    }
-
-    /**
-     * The session the switch waits on.
-     *
-     * @return BelongsTo<AgentSession, $this>
-     */
-    public function session(): BelongsTo
-    {
-        return $this->belongsTo(AgentSession::class, 'session_id');
     }
 }

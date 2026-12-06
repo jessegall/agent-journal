@@ -33,7 +33,7 @@ final readonly class ClassScopeDeclaration
     {
         $locked = $parameter->attributes(Lock::class)->first();
         $options = $locked->map(self::lockedAs(...))->getOrElse(ModelResolverConfiguration::unlocked());
-        $declared = $this->scopesFor($parameter, $target, $context->subject());
+        $declared = $this->scopesFor($parameter, $target);
         $scopes = new ScopeTargetValidator($target)->validate($declared);
 
         return $options->withScopes($scopes, $context);
@@ -44,10 +44,9 @@ final readonly class ClassScopeDeclaration
      * and with them the id its #[Bind] names. A parameter without a bind is bound to no id.
      *
      * @param  class-string<ModelResolver<mixed, Model>>  $target
-     * @param  string  $subject  the name of the entry value handed to the method, such as command
      * @return list<Scope | class-string<Scope>>
      */
-    public function scopesFor(ReflectedParameter $parameter, string $target, string $subject): array
+    public function scopesFor(ReflectedParameter $parameter, string $target): array
     {
         $bound = $parameter->attributes(Bind::class)->first();
         $scopes = $this->declaredScopesFor($parameter, $target);
@@ -56,7 +55,7 @@ final readonly class ClassScopeDeclaration
             return $scopes;
         }
 
-        return [...$scopes, $bound->get()->scopeFor($parameter->name(), $subject)];
+        return [...$scopes, $bound->get()->scopeFor($parameter->name())];
     }
 
     /**
@@ -101,7 +100,7 @@ final readonly class ClassScopeDeclaration
         $scopes = [];
 
         foreach ($this->declarations as $declaration) {
-            if ($declaration->model()->getOrElse('') === $target::modelClass()) {
+            if ($declaration->appliesTo($target::modelClass())) {
                 array_push($scopes, ...$declaration->scopes());
             }
         }

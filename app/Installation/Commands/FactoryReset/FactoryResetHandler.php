@@ -8,16 +8,8 @@ use App\Access\Models\User;
 use App\Bus\Contracts\CommandHandler;
 use App\Installation\FactoryResetAccountFile;
 use App\Resolvers\Access\UserResolver;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
+use App\Support\Resolver\Attributes\Bind;
 use Illuminate\Contracts\Session\Session;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(User::class, [
-    new IdScope(new EntryValue('authentication.actor.id')),
-])]
 
 final readonly class FactoryResetHandler implements CommandHandler
 {
@@ -28,6 +20,7 @@ final readonly class FactoryResetHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
+        #[Bind('actor.id', entry: 'authentication')]
         private UserResolver $user,
 
         // ----------[ Dependencies ]----------

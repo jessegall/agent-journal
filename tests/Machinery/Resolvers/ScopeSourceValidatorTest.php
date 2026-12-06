@@ -10,7 +10,6 @@ use App\Support\Resolver\Authentication;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\Scopes\ActorScope;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
-use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\ProjectScope;
 use App\Support\Resolver\Scopes\ScopeSourceValidator;
 use App\Support\Resolver\Scopes\VersionScope;
@@ -28,8 +27,8 @@ final class ScopeSourceValidatorTest extends TestCase
     public function test_paths_of_declared_properties_and_a_resolver_of_a_fitting_model_are_accepted(): void
     {
         $scopes = [
-            new ProjectScope(new EntryValue('command.projectId')),
-            new VersionScope(new EntryValue('command.version.revision')),
+            new ProjectScope('projectId'),
+            new VersionScope('version.revision'),
             new AuthenticatedActor(),
             new ActorScope(new UserResolver()),
         ];
@@ -41,7 +40,7 @@ final class ScopeSourceValidatorTest extends TestCase
 
     public function test_a_renamed_nested_property_is_refused_at_its_first_unknown_word(): void
     {
-        $scopes = [new VersionScope(new EntryValue('command.version.number'))];
+        $scopes = [new VersionScope('version.number')];
 
         $this->assertThrows(
             fn () => new ScopeSourceValidator(self::COMMAND_ENTRY)->validate($scopes),
@@ -51,7 +50,7 @@ final class ScopeSourceValidatorTest extends TestCase
 
     public function test_a_command_value_on_an_entry_with_no_command_is_refused(): void
     {
-        $scopes = [new ProjectScope(new EntryValue('command.projectId'))];
+        $scopes = [new ProjectScope('projectId')];
 
         $this->assertThrows(
             fn () => new ScopeSourceValidator(['page' => FolderMove::class])->validate($scopes),

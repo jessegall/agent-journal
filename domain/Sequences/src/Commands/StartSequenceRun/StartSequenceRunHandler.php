@@ -6,23 +6,13 @@ namespace Domain\Sequences\Commands\StartSequenceRun;
 
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Child;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
+use App\Support\Resolver\Attributes\Bind;
 use Domain\Sequences\Commands\StartSequence\StartSequenceCommand;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
 use Domain\Sequences\Models\Sequence;
 use Domain\Sequences\Models\SequenceRun;
 use Domain\Sequences\Resolvers\SequenceResolver;
 use Generator;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(Sequence::class, [
-    new IdScope(new EntryValue('command.sequenceId')),
-])]
-
-// ----------[ Class ]----------
 
 #[AtomicChildren('A sequence run is recorded only when it starts.')]
 final readonly class StartSequenceRunHandler extends SequenceCommandHandler
@@ -34,6 +24,7 @@ final readonly class StartSequenceRunHandler extends SequenceCommandHandler
 
         // ----------[ Resolvers ]----------
 
+        #[Bind]
         private SequenceResolver $sequence,
 
     ) {}

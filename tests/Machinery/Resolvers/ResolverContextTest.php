@@ -6,12 +6,12 @@ namespace Tests\Machinery\Resolvers;
 
 use App\Actors\ActorReference;
 use App\Actors\Exceptions\ActorContextMissing;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Authentication;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\Exceptions\ScopeTargetRefused;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\Scopes\AuthenticatedUser;
-use App\Support\Resolver\Scopes\EntryValue;
 use Tests\Fixtures\ScopeSourceValidator\FolderMove;
 use Tests\Fixtures\ScopeSourceValidator\FolderVersion;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -27,8 +27,8 @@ final class ResolverContextTest extends TestCase
     {
         $context = self::contextOf(['command' => new FolderMove('project-1', new FolderVersion(3))]);
 
-        $this->assertSame(3, $context->value(new EntryValue('command.version.revision')));
-        $this->assertThrows(fn () => $context->value(new EntryValue('event.version')), EntryValueRefused::class);
+        $this->assertSame(3, $context->value(new Bind('version.revision')));
+        $this->assertThrows(fn () => $context->value(Bind::inEntry('event', 'version')), EntryValueRefused::class);
     }
 
     public function test_the_signed_in_user_is_given_typed_and_an_agent_or_no_one_is_refused(): void

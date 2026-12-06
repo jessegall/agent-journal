@@ -14,7 +14,6 @@ use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\ActorScope;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
-use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\InboxScope;
 use Domain\Questions\Commands\NotifyQuestionTarget\NotifyQuestionTargetCommand;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
@@ -28,7 +27,7 @@ use PhpOption\Option;
 
 #[Scoped(InboxMember::class, [
     AuthenticatedActor::class,
-    new InboxScope(new EntryValue('command.inboxId')),
+    new InboxScope(),
 ])]
 
 // ----------[ Class ]----------
@@ -52,8 +51,7 @@ final readonly class PostQuestionHandler extends QuestionCommandHandler
         #[Resolve(Resolve::OPTIONAL)]
         private InboxMemberResolver $senderMembership,
 
-        #[Resolve(Resolve::OPTIONAL)]
-        #[Scoped([new ActorScope(new EntryValue('command.target')), new InboxScope(new EntryValue('command.inboxId'))])]
+        #[Resolve(Resolve::OPTIONAL), Scoped([new ActorScope('target'), new InboxScope()])]
         private InboxMemberResolver $targetMembership,
 
         // ----------[ Dependencies ]----------

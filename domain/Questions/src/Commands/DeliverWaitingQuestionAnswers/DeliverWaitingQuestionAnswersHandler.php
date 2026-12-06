@@ -7,7 +7,6 @@ namespace Domain\Questions\Commands\DeliverWaitingQuestionAnswers;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\EntryValue;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Models\QuestionAnswerNotice;
 use Domain\Questions\Resolvers\QuestionAnswerNoticeResolver;
@@ -18,7 +17,7 @@ use Illuminate\Support\Collection;
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(QuestionAnswerNotice::class, [
-    new WaitingAnswerNoticeScope(new EntryValue('command.recipient')),
+    new WaitingAnswerNoticeScope('recipient'),
 ])]
 
 final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionCommandHandler

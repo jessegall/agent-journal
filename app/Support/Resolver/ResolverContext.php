@@ -9,8 +9,8 @@ use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\CurrentActor;
 use App\Actors\Exceptions\ActorContextMissing;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
-use App\Support\Resolver\Scopes\EntryValue;
 use Illuminate\Container\Container;
 use PhpOption\Option;
 
@@ -90,15 +90,15 @@ final readonly class ResolverContext
     }
 
     /**
-     * The value at the path: the entry its first word names, then each next word a public property of the value before
-     * it, or a getter of it: a public method that takes nothing.
+     * The value the bind names: each word of its path a public property of the value before it, or a getter of it (a
+     * public method that takes nothing), starting in what the method is handed or in the entry value the bind names.
      *
      * @throws EntryValueRefused at the first word the entry does not hold
      */
-    public function value(EntryValue $value): mixed
+    public function value(Bind $value): mixed
     {
         $words = explode('.', $value->path);
-        $entry = array_shift($words);
+        $entry = $value->entry === '' ? $this->subject() : $value->entry;
         $found = Option::fromArraysValue($this->entries, $entry)->getOrThrow(EntryValueRefused::missing($value->path, $entry));
 
         foreach ($words as $word) {

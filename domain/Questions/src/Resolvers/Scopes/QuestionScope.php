@@ -6,7 +6,6 @@ namespace Domain\Questions\Resolvers\Scopes;
 
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Contracts\ScopeSource;
 use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;
@@ -19,8 +18,6 @@ use Domain\Questions\Models\Question;
 final readonly class QuestionScope implements SourcedScope
 {
     use RestrictsBySourceValue;
-
-    public function __construct(public ScopeSource $source) {}
 
     public function predicate(): string
     {

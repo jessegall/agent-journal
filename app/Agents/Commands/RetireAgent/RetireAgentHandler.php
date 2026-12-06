@@ -30,7 +30,6 @@ use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\AgentScope;
-use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
 use Generator;
@@ -39,12 +38,12 @@ use Illuminate\Support\Collection;
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(AgentSession::class, [
-    new AgentScope(new EntryValue('command.agentId')),
+    new AgentScope(),
     new PredicateScope('withSessionToken'),
 ])]
 
 #[Scoped(SessionSwitch::class, [
-    new AgentScope(new EntryValue('command.agentId')),
+    new AgentScope(),
 ])]
 
 // ----------[ Class ]----------

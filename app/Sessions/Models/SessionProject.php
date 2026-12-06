@@ -10,7 +10,8 @@ use App\Mcp\Concerns\Linkable;
 use App\Projects\Data\GitObservationReceiptData;
 use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Enums\WorkspaceMode;
-use App\Projects\Models\Project;
+use App\Sessions\Concerns\BelongsToSession;
+use App\Sessions\Contracts\SessionRecord;
 use App\Sessions\Data\SessionProjectVersion;
 use App\Sessions\Events\SessionGitStartRecorded;
 use App\Sessions\Events\SessionProjectAdmitted;
@@ -47,8 +48,9 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class SessionProject extends JournalModel
+final class SessionProject extends JournalModel implements SessionRecord
 {
+    use BelongsToSession;
     use HasProjectChoice;
     use Linkable;
 
@@ -206,15 +208,6 @@ final class SessionProject extends JournalModel
     }
 
     // ----------[ Scopes ]----------
-
-    /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function ofSession(Builder $query, string $sessionId): void
-    {
-        $query->where('session_id', $sessionId);
-    }
 
     /**
      * @param  Builder<self>  $query

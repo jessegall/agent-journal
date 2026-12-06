@@ -12,13 +12,12 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\EntryValue;
 use Illuminate\Support\Collection;
 
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(Account::class, [
-    new AccountDriverScope(new EntryValue('command.accountId')),
+    new AccountDriverScope('accountId'),
 ])]
 
 final readonly class SetStartDefaultsHandler implements CommandHandler

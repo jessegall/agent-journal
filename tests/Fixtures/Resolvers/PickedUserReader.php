@@ -12,13 +12,12 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Access\Models\User;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
 /**
  * A class whose users are scoped to the one its entry picks, with a second parameter that declares no scope of its own.
  */
-#[Scoped(User::class, [new IdScope(new EntryValue('pick.userId'))])]
+#[Scoped(User::class, [new IdScope('userId')])]
 final readonly class PickedUserReader
 {
     /**

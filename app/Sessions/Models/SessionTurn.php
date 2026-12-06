@@ -7,6 +7,8 @@ namespace App\Sessions\Models;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
+use App\Sessions\Concerns\BelongsToSession;
+use App\Sessions\Contracts\SessionRecord;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Events\AgentContainerReserved;
@@ -49,8 +51,9 @@ use Illuminate\Database\Eloquent\Builder;
  * @mixin \Eloquent
  */
 #[Table('session_turns')]
-final class SessionTurn extends JournalModel
+final class SessionTurn extends JournalModel implements SessionRecord
 {
+    use BelongsToSession;
     use InsertsAbsentRecords;
     use Linkable;
 
@@ -331,15 +334,6 @@ final class SessionTurn extends JournalModel
     protected function oldestFirst(Builder $query): void
     {
         $query->orderBy('created_at')->orderBy('id');
-    }
-
-    /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function ofSession(Builder $query, string $sessionId): void
-    {
-        $query->where('session_id', $sessionId);
     }
 
     /**

@@ -8,7 +8,6 @@ use App\Actors\Enums\ActorAbility;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\EntryValue;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Models\QuestionAnswerNotice;
@@ -20,7 +19,7 @@ use PhpOption\Option;
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(QuestionAnswerNotice::class, [
-    new QuestionScope(new EntryValue('command.questionId')),
+    new QuestionScope('questionId'),
 ])]
 
 // ----------[ Class ]----------

@@ -7,7 +7,6 @@ namespace Domain\Chat\Commands\PinMessage;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
-use App\Support\Resolver\Scopes\EntryValue;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Models\MessagePin;
 use Domain\Chat\Repositories\Support\MessagePinReader;
@@ -20,7 +19,7 @@ use PhpOption\Option;
 
 #[Scoped(MessagePin::class, [
     AuthenticatedActor::class,
-    new MessageScope(new EntryValue('command.messageId')),
+    new MessageScope(),
 ])]
 
 final readonly class PinMessageHandler extends ChatCommandHandler
