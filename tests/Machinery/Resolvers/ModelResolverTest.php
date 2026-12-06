@@ -18,9 +18,9 @@ use Tests\TestCase;
 use Throwable;
 
 /**
- * How a subject resolver reads by id, by page and under a lock today, pinned before the reads move to declared scopes
- * through declared scopes: each id is read once in key order, the first missing one is refused with its id in lower case, a page of
- * ids counts every id asked for, and a locked read locks its rows while a count under the same lock does not.
+ * How a subject resolver reads by id, by page and under a lock, pinned before reads move to declared scopes: each id is
+ * read once in key order, the first missing one is refused with its id in lower case, a page of ids counts every id
+ * asked for and refuses a missing one off the page, and a locked read locks its rows.
  */
 #[TestsMachinery(ModelResolver::class)]
 final class ModelResolverTest extends TestCase
