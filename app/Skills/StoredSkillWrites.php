@@ -55,9 +55,11 @@ final readonly class StoredSkillWrites
     public function once(string $requestId, string $inputDigest, Closure $write): SkillRevisionResult
     {
         $author = $this->author();
-        $earlier = $this->skillRequestResolver->earlier($author, $requestId)->optional()->resolve()->getOrElse(null);
+        $found = $this->skillRequestResolver->earlier($author, $requestId)->optional()->resolve();
 
-        if ($earlier !== null) {
+        if ($found->isDefined()) {
+            $earlier = $found->get();
+
             if ($earlier->hasInputDigest($inputDigest)) {
                 $earlierRevision = $this->skillRevisionResolver->oneById($earlier->skill_revision_id)->resolve();
 

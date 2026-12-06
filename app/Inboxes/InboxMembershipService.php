@@ -43,9 +43,11 @@ final readonly class InboxMembershipService
     public function open(InboxMembers $members, string|null $title): Inbox
     {
         $key = $members->key();
-        $address = $this->inboxMemberSetResolver->all($key)->locked()->optional()->resolve()->getOrElse(null);
+        $found = $this->inboxMemberSetResolver->all($key)->locked()->optional()->resolve();
 
-        if ($address !== null) {
+        if ($found->isDefined()) {
+            $address = $found->get();
+
             return $this->inboxResolver->byId($address->inbox_id)->one()->resolve();
         }
 

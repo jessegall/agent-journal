@@ -29,9 +29,11 @@ final readonly class ResumeAgentHandler implements CommandHandler
     public function handle(ResumeAgentCommand $command): TurnRequest
     {
         $request = $command->request;
-        $live = $this->agentSessionResolver->liveOf($request->agentId)->optional()->resolve()->getOrElse(null);
+        $found = $this->agentSessionResolver->liveOf($request->agentId)->optional()->resolve();
 
-        if ($live !== null) {
+        if ($found->isDefined()) {
+            $live = $found->get();
+
             return $request->inSession($live);
         }
 

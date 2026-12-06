@@ -74,9 +74,10 @@ final readonly class PresentProcessCard implements Listener
 
     private function present(string $runId, RunPresentation $next): void
     {
-        $card = $this->processCardResolver->forRun($runId)->optional()->resolve()->getOrElse(null);
+        $found = $this->processCardResolver->forRun($runId)->optional()->resolve();
 
-        if ($card !== null) {
+        if ($found->isDefined()) {
+            $card = $found->get();
             $this->presentRun($card, $next);
         }
     }

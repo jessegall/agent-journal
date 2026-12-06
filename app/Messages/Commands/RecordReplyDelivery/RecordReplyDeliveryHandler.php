@@ -32,9 +32,10 @@ final readonly class RecordReplyDeliveryHandler implements CommandHandler
         }
 
         $reader = $this->participants->reader($command->reader);
-        $eligible = $this->messageResolver->grantedReply($reader, $message->inbox_id, $message->id)->optional()->resolve()->getOrElse(null);
+        $found = $this->messageResolver->grantedReply($reader, $message->inbox_id, $message->id)->optional()->resolve();
 
-        if ($eligible !== null) {
+        if ($found->isDefined()) {
+            $eligible = $found->get();
             $grant->markDelivered($this->clock->now());
         }
     }

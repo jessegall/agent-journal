@@ -41,9 +41,10 @@ final readonly class RestartAgentHandler implements CommandHandler
             return null;
         }
 
-        $open = $this->agentRestartResolver->openOfAgent($command->agentId)->optional()->resolve()->getOrElse(null);
+        $found = $this->agentRestartResolver->openOfAgent($command->agentId)->optional()->resolve();
 
-        if ($open !== null) {
+        if ($found->isDefined()) {
+            $open = $found->get();
             $open->widen($command->projectChange, ...$command->settings);
 
             return $open->id;

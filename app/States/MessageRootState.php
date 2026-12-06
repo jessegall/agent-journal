@@ -82,9 +82,11 @@ final class MessageRootState extends SessionRootState
     private function recoverGranted(string $inboxId, string $messageId): Generator
     {
         $agent = AgentResolver::oneById($this->target->agentId)->resolve();
-        $read = MessageResolver::grantedReply($agent, $inboxId, $messageId)->optional()->resolve()->getOrElse(null);
+        $found = MessageResolver::grantedReply($agent, $inboxId, $messageId)->optional()->resolve();
 
-        if ($read !== null) {
+        if ($found->isDefined()) {
+            $read = $found->get();
+
             yield $this->states->make(new ReplyMessageStart($read, $agent->id));
 
             return;

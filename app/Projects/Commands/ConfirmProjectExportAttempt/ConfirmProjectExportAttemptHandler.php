@@ -64,9 +64,10 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
         $path = (string) $attempt->reported_path;
 
         if ($attempt->folder_key_digest !== null) {
-            $folder = $this->hostMachineFolderResolver->linkedByKeyDigest($attempt->folder_key_digest)->optional()->resolve()->getOrElse(null);
+            $found = $this->hostMachineFolderResolver->linkedByKeyDigest($attempt->folder_key_digest)->optional()->resolve();
 
-            if ($folder !== null) {
+            if ($found->isDefined()) {
+                $folder = $found->get();
                 $this->assertMatchesLink($attempt, $folder);
 
                 return $folder->project_id;

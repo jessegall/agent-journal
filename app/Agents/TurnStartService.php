@@ -58,9 +58,10 @@ final readonly class TurnStartService
 
     public function startReserved(string $turnId): void
     {
-        $turn = $this->sessionTurnResolver->ofRequest($turnId)->optional()->resolve()->getOrElse(null);
+        $found = $this->sessionTurnResolver->ofRequest($turnId)->optional()->resolve();
 
-        if ($turn !== null) {
+        if ($found->isDefined()) {
+            $turn = $found->get();
             $this->locks->within($turn->session_id, fn () => $this->start($turn->id));
         }
     }

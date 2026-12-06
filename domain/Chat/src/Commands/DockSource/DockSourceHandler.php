@@ -29,9 +29,11 @@ final readonly class DockSourceHandler extends ChatCommandHandler
         $inbox = $this->requests->lockedInbox($command->chat);
         $source = $command->source;
         $this->requests->assertReadable($source, $command->presentation);
-        $existing = $this->dockEntryResolver->docked($inbox, $source)->optional()->resolve()->getOrElse(null);
+        $found = $this->dockEntryResolver->docked($inbox, $source)->optional()->resolve();
 
-        if ($existing !== null) {
+        if ($found->isDefined()) {
+            $existing = $found->get();
+
             return DockResult::of(DockOutcome::Present, $existing->id);
         }
 
