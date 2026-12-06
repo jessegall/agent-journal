@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Tests\Commands\Sessions;
 
 use App\Agents\Commands\StopAgent\StopAgentCommand;
-use App\Sessions\Commands\FinishSessionStop\FinishSessionStopCommand;
+use App\Sessions\Commands\EndAgentSession\EndAgentSessionCommand;
 use App\Sessions\Jobs\StopDepartingSession;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
-#[TestsCommand(FinishSessionStopCommand::class)]
-final class FinishSessionStopTest extends TestCase
+#[TestsCommand(EndAgentSessionCommand::class)]
+final class EndAgentSessionTest extends TestCase
 {
     use RefreshHookDatabase;
 
@@ -21,7 +21,7 @@ final class FinishSessionStopTest extends TestCase
     {
         Queue::fake();
         $session = $this->journal->owner()->agent('Writer')->sessionOf('Writer');
-        $finish = new FinishSessionStopCommand($session->id);
+        $finish = new EndAgentSessionCommand($session->id);
 
         $this->journal->asSystem($finish);
         $this->assertTrue($session->refresh()->isActive());

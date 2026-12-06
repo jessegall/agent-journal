@@ -15,7 +15,7 @@ use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Events\ProcessRunSpawned;
 use App\Processes\StoredOutput;
-use App\Sessions\Commands\FinishSessionStop\FinishSessionStopCommand;
+use App\Sessions\Commands\EndAgentSession\EndAgentSessionCommand;
 use App\Sessions\Jobs\StopDepartingSession;
 use App\Shell\Enums\ShellCommandGroup;
 use Illuminate\Support\Facades\Http;
@@ -124,7 +124,7 @@ final class WatchedProcessTest extends TestCase
 
         Queue::fake([StopDepartingSession::class]);
         $this->journal->asOwner(new StopAgentCommand($this->journal->sessionOf('Builder')->agent_id));
-        $this->journal->asSystem(new FinishSessionStopCommand($run->watchingSessionId()));
+        $this->journal->asSystem(new EndAgentSessionCommand($run->watchingSessionId()));
 
         $this->assertNull($this->app->make(DockerApi::class)->findContainer("journal-work-{$run->initiating_session_id}"));
     }
