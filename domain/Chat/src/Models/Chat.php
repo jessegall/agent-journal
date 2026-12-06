@@ -106,6 +106,17 @@ final class Chat extends Inbox
     // ----------[ Scopes ]----------
 
     /**
+     * The chats that dock the source.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function docking(Builder $query, DockIdentity $source): void
+    {
+        $query->whereHas('dockEntries', static fn (Builder $entries) => $entries->ofSource($source));
+    }
+
+    /**
      * The chat of the inbox: an inbox has one chat, and it is that inbox's own row.
      *
      * @param  Builder<self>  $query

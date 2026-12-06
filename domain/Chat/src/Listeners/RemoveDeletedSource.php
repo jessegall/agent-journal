@@ -7,26 +7,36 @@ namespace Domain\Chat\Listeners;
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Chat\Contracts\RecordDeleted;
+use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\DockEntry;
-use Domain\Chat\Resolvers\DockEntryResolver;
+use Domain\Chat\Resolvers\ChatResolver;
+use Domain\Chat\Resolvers\Scopes\DeletedSourceScope;
 use Domain\Chat\Support\Cards\DockIdentity;
+use Illuminate\Database\Eloquent\Collection;
+
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Chat::class, DeletedSourceScope::class)]
 
 /**
  * A deleted source leaves every chat it was docked in.
  */
+
 #[InCommandTransaction]
 final readonly class RemoveDeletedSource implements Listener
 {
     /**
-     * @param  DockEntryResolver<DockEntry>  $entry
+     * @param  ChatResolver<Collection<int, Chat>>  $chats
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
-        private DockEntryResolver $entry,
+        #[Resolve(Resolve::COLLECTION), Lock]
+        private ChatResolver $chats,
 
     ) {}
 
@@ -34,8 +44,8 @@ final readonly class RemoveDeletedSource implements Listener
     {
         $source = new DockIdentity($fact->recordType(), $fact->recordId());
 
-        foreach ($this->entry->forSource($source)->many()->resolve() as $entry) {
-            $entry->remove();
+        foreach ($this->chats->resolve() as $chat) {
+            $chat->dockEntryOf($source)->forAll(static fn (DockEntry $entry) => $entry->remove());
         }
     }
 }
