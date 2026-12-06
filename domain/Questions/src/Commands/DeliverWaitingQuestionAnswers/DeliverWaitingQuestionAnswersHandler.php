@@ -16,22 +16,32 @@ use Domain\Questions\Resolvers\Scopes\WaitingAnswerNoticeScope;
 use Domain\Questions\Support\AnswerNoticeSender;
 use Illuminate\Support\Collection;
 
-#[Scoped(QuestionAnswerNotice::class, [new WaitingAnswerNoticeScope(new EntryValue('command.recipient'))])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(QuestionAnswerNotice::class, [
+    new WaitingAnswerNoticeScope(new EntryValue('command.recipient')),
+])]
 final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionCommandHandler
 {
     /**
-     * @param  QuestionAnswerNoticeResolver<Collection<int, QuestionAnswerNotice>>  $waitingNotices
+     * @param  QuestionAnswerNoticeResolver<Collection<int, QuestionAnswerNotice>>  $answers
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::COLLECTION), Locked]
+        private QuestionAnswerNoticeResolver $answers,
+
+        // ----------[ Dependencies ]----------
+
         private AnswerNoticeSender $notices,
-        #[Locked]
-        #[ResolvesAs(ModelResolver::COLLECTION)]
-        private QuestionAnswerNoticeResolver $waitingNotices,
+
     ) {}
 
     public function handle(DeliverWaitingQuestionAnswersCommand $command): int
     {
-        $waiting = $this->waitingNotices->resolve();
+        $waiting = $this->answers->resolve();
 
         foreach ($waiting as $notice) {
             $this->notices->deliver($notice);

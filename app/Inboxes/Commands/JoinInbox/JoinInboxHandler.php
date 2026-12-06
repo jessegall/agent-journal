@@ -20,6 +20,8 @@ use PhpOption\Option;
 /**
  * Attaches the actor to the inbox and moves the inbox's address to its new member set.
  */
+// ----------[ Resolver Scopes ]----------
+
 #[Scoped(InboxMember::class, [
     new ActorScope(new EntryValue('command.actor')),
     new InboxScope(new EntryValue('command.inboxId')),
@@ -27,13 +29,20 @@ use PhpOption\Option;
 final readonly class JoinInboxHandler implements CommandHandler
 {
     /**
-     * @param  InboxMemberResolver<Option<InboxMember>>  $membership
+     * @param  InboxMemberResolver<Option<InboxMember>>  $member
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::OPTION)]
+        private InboxMemberResolver $member,
+
+        // ----------[ Dependencies ]----------
+
         private ServerClock $clock,
         private InboxMembershipService $addresses,
-        #[ResolvesAs(ModelResolver::OPTION)]
-        private InboxMemberResolver $membership,
+
     ) {}
 
     public function handle(JoinInboxCommand $command): void
@@ -49,7 +58,7 @@ final readonly class JoinInboxHandler implements CommandHandler
      */
     private function attach(JoinInboxCommand $command): void
     {
-        if ($this->membership->active()->exists()) {
+        if ($this->member->active()->exists()) {
             return;
         }
 

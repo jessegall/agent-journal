@@ -24,20 +24,33 @@ use App\Support\Resolver\Scopes\IdScope;
 use Generator;
 use PhpOption\Option;
 
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(ProjectExportAttempt::class, [
+    new IdScope(new EntryValue('command.attemptId')),
+])]
+
+// ----------[ Attributes ]----------
+
 #[AtomicChildren('The folder is asked for in the transaction that confirms its request.')]
-#[Scoped(ProjectExportAttempt::class, [new IdScope(new EntryValue('command.attemptId'))])]
 final readonly class ConfirmProjectExportAttemptHandler implements CommandHandler
 {
     /**
-     * @param  ProjectExportAttemptResolver<Option<ProjectExportAttempt>>  $projectExportAttempt
+     * @param  ProjectExportAttemptResolver<Option<ProjectExportAttempt>>  $attempt
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::OPTION), Locked]
+        private ProjectExportAttemptResolver $attempt,
+
+        // ----------[ Dependencies ]----------
+
         private ProjectExportCatalogue $exports,
-        #[Locked]
-        #[ResolvesAs(ModelResolver::OPTION)]
-        private ProjectExportAttemptResolver $projectExportAttempt,
         #[Resolver]
         private HostMachineFolderResolver $hostMachineFolderResolver,
+
     ) {}
 
     /**
@@ -48,7 +61,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
     public function handle(ConfirmProjectExportAttemptCommand $command): Generator
     {
         $refusal = ProjectFolderRefused::attemptEnded();
-        $attempt = $this->projectExportAttempt->resolve()->getOrThrow($refusal);
+        $attempt = $this->attempt->resolve()->getOrThrow($refusal);
 
         if ($attempt->isFromHostMachine()) {
             return $this->linkFromHostMachine($attempt);

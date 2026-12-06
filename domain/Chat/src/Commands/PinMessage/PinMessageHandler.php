@@ -17,16 +17,28 @@ use Domain\Chat\Repositories\Support\MessagePinReader;
 use Domain\Chat\Resolvers\MessagePinResolver;
 use PhpOption\Option;
 
-#[Scoped(MessagePin::class, [AuthenticatedActor::class, new MessageScope(new EntryValue('command.messageId'))])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(MessagePin::class, [
+    AuthenticatedActor::class,
+    new MessageScope(new EntryValue('command.messageId')),
+])]
 final readonly class PinMessageHandler extends ChatCommandHandler
 {
     /**
      * @param  MessagePinResolver<Option<MessagePin>>  $pin
      */
     public function __construct(
-        private MessagePinReader $pinnable,
+
+        // ----------[ Resolvers ]----------
+
         #[ResolvesAs(ModelResolver::OPTION)]
         private MessagePinResolver $pin,
+
+        // ----------[ Dependencies ]----------
+
+        private MessagePinReader $pinnable,
+
     ) {}
 
     /**

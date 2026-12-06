@@ -14,21 +14,28 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
-#[Scoped(SetupRun::class, [new IdScope(new EntryValue('command.runId'))])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(SetupRun::class, [
+    new IdScope(new EntryValue('command.runId')),
+])]
 final readonly class OpenSetupHandler implements CommandHandler
 {
     /**
-     * @param  SetupRunResolver<SetupRun>  $setupRun
+     * @param  SetupRunResolver<SetupRun>  $run
      */
     public function __construct(
-        #[Locked]
-        #[ResolvesAs(ModelResolver::ONE)]
-        private SetupRunResolver $setupRun
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
+        private SetupRunResolver $run,
+
     ) {}
 
     public function handle(OpenSetupCommand $command): void
     {
-        $run = $this->setupRun->resolve();
+        $run = $this->run->resolve();
         $run->assertRevision($command->revision);
         $run->open();
     }

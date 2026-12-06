@@ -27,24 +27,38 @@ use App\Support\Time\Contracts\ServerClock;
 use Generator;
 use Illuminate\Contracts\Bus\Dispatcher;
 
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Agent::class, [
+    new IdScope(new EntryValue('command.stack.agentId')),
+])]
+
+// ----------[ Attributes ]----------
+
 #[AtomicChildren('The closing words are sent in the stop hook\'s own unit, so a refused send fails the share with it.')]
-#[Scoped(Agent::class, [new IdScope(new EntryValue('command.stack.agentId'))])]
 final readonly class ShareClosingWordsHandler implements CommandHandler
 {
     /**
      * @param  AgentResolver<Agent>  $agent
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE)]
+        private AgentResolver $agent,
+
+        // ----------[ Dependencies ]----------
+
         private ServerClock $clock,
         private Dispatcher $jobs,
         #[Locked]
         private ScriptEditorBindingResolver $scriptEditorBindingResolver,
         #[Resolver]
         private MessageResolver $messageResolver,
-        #[ResolvesAs(ModelResolver::ONE)]
-        private AgentResolver $agent,
         #[Resolver]
         private InboxResolver $inboxResolver,
+
     ) {}
 
     /**

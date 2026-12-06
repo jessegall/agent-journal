@@ -15,21 +15,28 @@ use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use PhpOption\Option;
 
-#[Scoped(ProjectExportAttempt::class, [new IdScope(new EntryValue('command.attemptId'))])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(ProjectExportAttempt::class, [
+    new IdScope(new EntryValue('command.attemptId')),
+])]
 final readonly class CancelProjectExportAttemptHandler implements CommandHandler
 {
     /**
-     * @param  ProjectExportAttemptResolver<Option<ProjectExportAttempt>>  $projectExportAttempt
+     * @param  ProjectExportAttemptResolver<Option<ProjectExportAttempt>>  $attempt
      */
     public function __construct(
-        #[Locked]
-        #[ResolvesAs(ModelResolver::OPTION)]
-        private ProjectExportAttemptResolver $projectExportAttempt,
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::OPTION), Locked]
+        private ProjectExportAttemptResolver $attempt,
+
     ) {}
 
     public function handle(CancelProjectExportAttemptCommand $command): void
     {
-        $found = $this->projectExportAttempt->resolve();
+        $found = $this->attempt->resolve();
 
         if ($found->isDefined()) {
             $attempt = $found->get();

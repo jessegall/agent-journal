@@ -22,17 +22,27 @@ use Generator;
 /**
  * Locks the account, disables it, then the user leaves every inbox it departs in the same transaction.
  */
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(User::class, [
+    new IdScope(new EntryValue('command.userId')),
+])]
+
+// ----------[ Attributes ]----------
+
 #[AtomicChildren('Disabling the account includes leaving its inboxes.')]
-#[Scoped(User::class, [new IdScope(new EntryValue('command.userId'))])]
 final readonly class DisableUserHandler extends AccessCommandHandler
 {
     /**
      * @param  UserResolver<User>  $user
      */
     public function __construct(
-        #[Locked]
-        #[ResolvesAs(ModelResolver::ONE)]
-        private UserResolver $user
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
+        private UserResolver $user,
+
     ) {}
 
     /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver\Contracts;
 
-use App\Support\Resolver\ReadRestriction;
+use App\Support\Resolver\ModelResolverConfiguration;
 
 /**
  * A resolver of records, which answers whether a record with a key is among what it resolves and whether any is there.
@@ -29,5 +29,5 @@ interface RecordsResolver extends Resolver
      * The same reader, reading inside the options' scopes and under their lock; the reader machinery calls it, never a
      * consumer.
      */
-    public function carrying(ReadRestriction $options): static;
+    public function carrying(ModelResolverConfiguration $options): static;
 }

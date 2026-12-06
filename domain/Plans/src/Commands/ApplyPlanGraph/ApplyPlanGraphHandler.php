@@ -30,22 +30,35 @@ use Generator;
  * Applies the planner's kept suggestion as one change of the plan's waits at the version it was made for, then keeps
  * the inverse change so the planner can undo it.
  */
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Plan::class, [
+    new IdScope(new EntryValue('command.planId')),
+])]
+
+// ----------[ Attributes ]----------
+
 #[AtomicChildren('The change of the waits is the apply.')]
-#[Scoped(Plan::class, [new IdScope(new EntryValue('command.planId'))])]
 final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
 {
     /**
      * @param  PlanResolver<Plan>  $plan
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
+        private PlanResolver $plan,
+
+        // ----------[ Dependencies ]----------
+
         private PlanGraphCache $changes,
         private TaskGraphQuery $graphs,
         private PlanGraphEditor $editor,
-        #[Locked]
-        #[ResolvesAs(ModelResolver::ONE)]
-        private PlanResolver $plan,
         #[Resolver]
         private PhaseTaskResolver $phaseTaskResolver,
+
     ) {}
 
     /**

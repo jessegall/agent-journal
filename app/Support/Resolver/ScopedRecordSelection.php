@@ -32,7 +32,7 @@ final readonly class ScopedRecordSelection
     /**
      * What the readers made from these records carry: the scopes and lock of the injected resolver that picked them.
      */
-    private ReadRestriction $options;
+    private ModelResolverConfiguration $options;
 
     /**
      * @param  class-string<ModelResolver<mixed, M>>  $target
@@ -41,7 +41,7 @@ final readonly class ScopedRecordSelection
     public function __construct(private string $target, callable|RecordScope $scope)
     {
         $this->scope = $scope instanceof RecordScope ? $scope : $scope(...);
-        $this->options = ReadRestriction::unlocked();
+        $this->options = ModelResolverConfiguration::unlocked();
     }
 
     /**
@@ -88,7 +88,7 @@ final readonly class ScopedRecordSelection
      *
      * @return self<M>
      */
-    public function withOptions(ReadRestriction $options): self
+    public function withOptions(ModelResolverConfiguration $options): self
     {
         return clone ($this, ['options' => $options]);
     }

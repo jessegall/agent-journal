@@ -24,25 +24,36 @@ use PhpOption\Option;
  * Settles this very turn when its container exits, never another: a later turn of the session is its own. A run killed
  * for a restart ends as stopped, not failed.
  */
-#[Scoped(SessionTurn::class, [new IdScope(new EntryValue('command.turnId'))])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(SessionTurn::class, [
+    new IdScope(new EntryValue('command.turnId')),
+])]
 final readonly class WatchTurnHandler implements CommandHandler
 {
     /**
-     * @param  SessionTurnResolver<Option<SessionTurn>>  $sessionTurn
+     * @param  SessionTurnResolver<Option<SessionTurn>>  $turn
      */
     public function __construct(
-        private DriverService $drivers,
+
+        // ----------[ Resolvers ]----------
+
         #[ResolvesAs(ModelResolver::OPTION)]
-        private SessionTurnResolver $sessionTurn,
+        private SessionTurnResolver $turn,
+
+        // ----------[ Dependencies ]----------
+
+        private DriverService $drivers,
         #[Resolver]
         private AgentRestartResolver $agentRestartResolver,
         #[Resolver]
         private AgentSessionResolver $agentSessionResolver,
+
     ) {}
 
     public function handle(WatchTurnCommand $command): bool
     {
-        $found = $this->sessionTurn->resolve();
+        $found = $this->turn->resolve();
 
         if ($found->isEmpty()) {
             return false;

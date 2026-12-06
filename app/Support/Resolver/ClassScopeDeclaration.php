@@ -27,10 +27,10 @@ final readonly class ClassScopeDeclaration
      *
      * @param  class-string<ModelResolver<mixed, Model>>  $target
      */
-    public function optionsFor(ReflectedParameter $parameter, string $target, ResolverContext $context): ReadRestriction
+    public function optionsFor(ReflectedParameter $parameter, string $target, ResolverContext $context): ModelResolverConfiguration
     {
         $locked = $parameter->attributes(Locked::class)->first();
-        $options = $locked->map(self::lockedAs(...))->getOrElse(ReadRestriction::unlocked());
+        $options = $locked->map(self::lockedAs(...))->getOrElse(ModelResolverConfiguration::unlocked());
         $scopes = new ScopeTargetValidator($target)->validate($this->scopesFor($parameter, $target));
 
         return $options->withScopes($scopes, $context);
@@ -61,8 +61,8 @@ final readonly class ClassScopeDeclaration
         return $scopes;
     }
 
-    private static function lockedAs(Locked $locked): ReadRestriction
+    private static function lockedAs(Locked $locked): ModelResolverConfiguration
     {
-        return ReadRestriction::lockedAs($locked->mode);
+        return ModelResolverConfiguration::lockedAs($locked->mode);
     }
 }

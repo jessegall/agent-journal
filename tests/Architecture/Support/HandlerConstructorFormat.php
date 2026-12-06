@@ -1,0 +1,418 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\ResolvesAs;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\ModelResolver;
+use Illuminate\Support\Str;
+use PhpParser\Node\Attribute;
+use PhpParser\Node\Expr\Array_;
+use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Name;
+use PhpParser\Node\Param;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * How a command handler is laid out. Its constructor lists the short-named resolvers under a Resolvers divider, each
+ * with its attributes on one line and its doc type, then the dependencies under a Dependencies divider. Above the
+ * class stand its #[Scoped] lists under a Resolver Scopes divider and its other attributes under an Attributes one.
+ */
+final class HandlerConstructorFormat
+{
+    private const string RESOLVERS = '// ----------[ Resolvers ]----------';
+
+    private const string SCOPES = '// ----------[ Resolver Scopes ]----------';
+
+    private const string ATTRIBUTES = '// ----------[ Attributes ]----------';
+
+    private const string DEPENDENCIES = '// ----------[ Dependencies ]----------';
+
+    private const int WIDTH = 120;
+
+    private const array PLURAL_DELEGATES = [ModelResolver::COLLECTION, ModelResolver::PAGINATOR];
+
+    /**
+     * The file's code with its handler's constructor written this way; a file with no handler, or a handler that
+     * injects no resolver marked #[ResolvesAs], is returned as it is.
+     */
+    public static function formatted(ParsedFile $file): string
+    {
+        $constructor = self::handlerConstructorIn($file);
+
+        if ($constructor === null || self::resolversOf($constructor) === []) {
+            return $file->code;
+        }
+
+        $code = self::withParameters($file->code, $constructor);
+        $code = ParameterTypeWriter::write($code, $constructor, self::documentedTypesOf($constructor));
+
+        foreach (self::shortNamesOf($constructor) as $name => $short) {
+            $code = self::renamed($code, $name, $short);
+        }
+
+        $code = self::withClassAttributes($code, $file);
+
+        return $code;
+    }
+
+    /**
+     * The code with the handler's attributes laid out above its class: each #[Scoped] under a Resolver Scopes divider,
+     * one scope to a line and a blank line between them, then the other attributes under an Attributes divider.
+     */
+    private static function withClassAttributes(string $code, ParsedFile $file): string
+    {
+        $class = self::handlerIn($file);
+        $attributes = $class === null ? [] : self::attributesOf($class);
+        $scoped = array_values(array_filter($attributes, self::isScoped(...)));
+
+        if ($class === null || $scoped === []) {
+            return $code;
+        }
+
+        $others = array_values(array_filter($attributes, fn (Attribute $attribute) => ! self::isScoped($attribute)));
+        $lines = [self::SCOPES, ''];
+
+        foreach ($scoped as $attribute) {
+            $lines = [...$lines, ...self::scopedLines($file->code, $attribute), ''];
+        }
+
+        if ($others === []) {
+            array_pop($lines);
+        }
+
+        if ($others !== []) {
+            array_push($lines, self::ATTRIBUTES, '');
+        }
+
+        foreach ($others as $attribute) {
+            $lines[] = '#['.self::attributeText($file->code, $attribute).']';
+        }
+
+        $start = self::attributesStartOf($class);
+        $last = $class->attrGroups[count($class->attrGroups) - 1];
+
+        return substr($code, 0, $start).implode("\n", $lines).substr($code, $last->getEndFilePos() + 1);
+    }
+
+    private static function handlerIn(ParsedFile $file): Class_|null
+    {
+        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+            if (str_ends_with((string) $class->name?->toString(), 'Handler')) {
+                return $class;
+            }
+        }
+
+        return null;
+    }
+
+    private static function isScoped(Attribute $attribute): bool
+    {
+        return $attribute->name->toString() === Scoped::class;
+    }
+
+    /**
+     * Where the class's attributes start: at a divider comment above them when one is there, else at the first.
+     */
+    private static function attributesStartOf(Class_ $class): int
+    {
+        $start = $class->attrGroups[0]->getStartFilePos();
+
+        foreach ($class->getComments() as $comment) {
+            if (str_starts_with($comment->getText(), '// -')) {
+                $start = min($start, $comment->getStartFilePos());
+            }
+        }
+
+        return $start;
+    }
+
+    /**
+     * A #[Scoped] of a model with each scope of its list on a line of its own.
+     *
+     * @return list<string>
+     */
+    private static function scopedLines(string $code, Attribute $attribute): array
+    {
+        $list = $attribute->args[1]->value ?? null;
+
+        if (! $list instanceof Array_) {
+            return ['#['.self::attributeText($code, $attribute).']'];
+        }
+
+        $model = self::textOf($code, $attribute->args[0]->getStartFilePos(), $attribute->args[0]->getEndFilePos());
+        $lines = ["#[Scoped({$model}, ["];
+
+        foreach ($list->items as $item) {
+            $lines[] = '    '.self::textOf($code, $item->getStartFilePos(), $item->getEndFilePos()).',';
+        }
+
+        return [...$lines, '])]'];
+    }
+
+    /**
+     * The doc type each resolver parameter has, by its name.
+     *
+     * @return array<string, string>
+     */
+    private static function documentedTypesOf(ClassMethod $constructor): array
+    {
+        $types = [];
+
+        foreach (self::resolversOf($constructor) as $parameter) {
+            $types[self::nameOf($parameter)] = ResolverShapeRule::documentedTypeOf(self::typeOf($parameter), self::delegateOf($parameter));
+        }
+
+        return $types;
+    }
+
+    private static function handlerConstructorIn(ParsedFile $file): ClassMethod|null
+    {
+        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+            $constructor = $class->getMethod('__construct');
+            $isHandler = str_ends_with((string) $class->name?->toString(), 'Handler');
+
+            if ($isHandler && $constructor !== null && self::isWhollyPromoted($constructor)) {
+                return $constructor;
+            }
+        }
+
+        return null;
+    }
+
+    private static function isWhollyPromoted(ClassMethod $constructor): bool
+    {
+        return array_all($constructor->params, fn (Param $parameter) => $parameter->flags !== 0);
+    }
+
+    /**
+     * The parameters that are model resolvers marked #[ResolvesAs], in their order.
+     *
+     * @return list<Param>
+     */
+    private static function resolversOf(ClassMethod $constructor): array
+    {
+        return array_values(array_filter($constructor->params, self::isResolver(...)));
+    }
+
+    private static function isResolver(Param $parameter): bool
+    {
+        $type = self::typeOf($parameter);
+        $isModelResolver = Reflector::exists($type) && Reflector::extendsType($type, ModelResolver::class);
+
+        return $isModelResolver && self::delegateOf($parameter) !== '';
+    }
+
+    private static function typeOf(Param $parameter): string
+    {
+        return $parameter->type instanceof Name ? $parameter->type->toString() : '';
+    }
+
+    private static function nameOf(Param $parameter): string
+    {
+        return $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
+    }
+
+    /**
+     * The delegate class the parameter's #[ResolvesAs] names, or nothing.
+     */
+    private static function delegateOf(Param $parameter): string
+    {
+        foreach (self::attributesOf($parameter) as $attribute) {
+            if ($attribute->name->toString() === ResolvesAs::class) {
+                return ResolverShapeScan::delegateOf($attribute);
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * @return list<Attribute>
+     */
+    private static function attributesOf(Param|Class_ $holder): array
+    {
+        $attributes = [];
+
+        foreach ($holder->attrGroups as $group) {
+            array_push($attributes, ...$group->attrs);
+        }
+
+        return $attributes;
+    }
+
+    /**
+     * The code with the constructor's parameters laid out: resolvers, then the other dependencies.
+     */
+    private static function withParameters(string $code, ClassMethod $constructor): string
+    {
+        $resolvers = self::resolversOf($constructor);
+        $dependencies = array_values(array_filter($constructor->params, fn (Param $parameter) => ! self::isResolver($parameter)));
+        $lines = ['', '        '.self::RESOLVERS, ''];
+
+        foreach ($resolvers as $parameter) {
+            $lines = [...$lines, ...self::resolverLines($code, $parameter), ''];
+        }
+
+        if ($dependencies !== []) {
+            array_push($lines, '        '.self::DEPENDENCIES, '');
+        }
+
+        foreach ($dependencies as $parameter) {
+            array_push($lines, ...self::dependencyLines($code, $parameter));
+        }
+
+        if ($dependencies !== []) {
+            $lines[] = '';
+        }
+
+        $first = $constructor->params[0];
+        $last = $constructor->params[count($constructor->params) - 1];
+        $open = (int) strrpos(substr($code, 0, $first->getStartFilePos()), '(') + 1;
+        $close = (int) strpos($code, ')', $last->getEndFilePos());
+
+        return substr($code, 0, $open)."\n".implode("\n", $lines)."\n    ".substr($code, $close);
+    }
+
+    /**
+     * A resolver's attributes on one line, #[ResolvesAs] first and #[Locked] next, above its declaration; a line past
+     * the width keeps those two and gives every other attribute a line of its own.
+     *
+     * @return list<string>
+     */
+    private static function resolverLines(string $code, Param $parameter): array
+    {
+        $attributes = self::attributesOf($parameter);
+        usort($attributes, fn (Attribute $left, Attribute $right) => self::rankOf($left) <=> self::rankOf($right));
+        $texts = array_map(fn (Attribute $attribute) => self::attributeText($code, $attribute), $attributes);
+
+        $joined = '        #['.implode(', ', $texts).']';
+        $declaration = '        '.self::declarationOf($code, $parameter).',';
+
+        if (strlen($joined) <= self::WIDTH) {
+            return [$joined, $declaration];
+        }
+
+        $short = array_filter($attributes, fn (Attribute $attribute) => self::rankOf($attribute) < 2);
+        $long = array_filter($attributes, fn (Attribute $attribute) => self::rankOf($attribute) === 2);
+        $lines = ['        #['.implode(', ', array_map(fn (Attribute $attribute) => self::attributeText($code, $attribute), $short)).']'];
+
+        foreach ($long as $attribute) {
+            $lines[] = '        #['.self::attributeText($code, $attribute).']';
+        }
+
+        return [...$lines, $declaration];
+    }
+
+    private static function attributeText(string $code, Attribute $attribute): string
+    {
+        return self::textOf($code, $attribute->getStartFilePos(), $attribute->getEndFilePos());
+    }
+
+    private static function rankOf(Attribute $attribute): int
+    {
+        return match ($attribute->name->toString()) {
+            ResolvesAs::class => 0,
+            Locked::class => 1,
+            default => 2,
+        };
+    }
+
+    /**
+     * A dependency as it is written, each of its attribute groups on a line of its own.
+     *
+     * @return list<string>
+     */
+    private static function dependencyLines(string $code, Param $parameter): array
+    {
+        $lines = [];
+
+        foreach ($parameter->attrGroups as $group) {
+            $lines[] = '        '.self::textOf($code, $group->getStartFilePos(), $group->getEndFilePos());
+        }
+
+        $lines[] = '        '.self::declarationOf($code, $parameter).',';
+
+        return $lines;
+    }
+
+    /**
+     * The parameter as written after its attributes: its modifiers, type, name and default.
+     */
+    private static function declarationOf(string $code, Param $parameter): string
+    {
+        $start = $parameter->getStartFilePos();
+
+        foreach ($parameter->attrGroups as $group) {
+            $start = $group->getEndFilePos() + 1;
+        }
+
+        return trim(self::textOf($code, $start, $parameter->getEndFilePos()));
+    }
+
+    private static function textOf(string $code, int $start, int $end): string
+    {
+        return substr($code, $start, $end - $start + 1);
+    }
+
+    /**
+     * The name each resolver parameter gets, by the name it has: the last word of its resolver before Resolver, the
+     * plural for a collection or a page, the word before it when that name is taken, and its own name when two
+     * parameters share one resolver or no word is free.
+     *
+     * @return array<string, string>
+     */
+    private static function shortNamesOf(ClassMethod $constructor): array
+    {
+        $resolvers = self::resolversOf($constructor);
+        $counts = array_count_values(array_map(self::typeOf(...), $resolvers));
+        $taken = array_map(self::nameOf(...), array_filter($constructor->params, fn (Param $parameter) => ! self::isResolver($parameter)));
+        $names = [];
+
+        foreach ($resolvers as $parameter) {
+            $current = self::nameOf($parameter);
+            $candidates = $counts[self::typeOf($parameter)] === 1 ? self::wordsOf($parameter) : [];
+            $free = array_values(array_filter([...$candidates, $current], fn (string $word) => $word === $current || ! in_array($word, $taken, true)));
+            $names[$current] = $free[0];
+            $taken[] = $free[0];
+        }
+
+        return $names;
+    }
+
+    /**
+     * The words of the resolver's name before Resolver, last first, each as a property name.
+     *
+     * @return list<string>
+     */
+    private static function wordsOf(Param $parameter): array
+    {
+        $subject = Str::beforeLast(class_basename(self::typeOf($parameter)), 'Resolver');
+        $words = array_reverse(Str::ucsplit($subject));
+        $isPlural = in_array(self::delegateOf($parameter), self::PLURAL_DELEGATES, true);
+
+        return array_values(array_map(fn (string $word) => lcfirst($isPlural ? Str::plural($word) : $word), $words));
+    }
+
+    /**
+     * The code with a property of the class renamed everywhere it is written.
+     */
+    private static function renamed(string $code, string $from, string $to): string
+    {
+        if ($from === $to) {
+            return $code;
+        }
+
+        $quoted = preg_quote($from, '/');
+        $property = (string) preg_replace('/\$this->'.$quoted.'\b/', '$this->'.$to, $code);
+
+        return (string) preg_replace('/(Resolver|\*  ?[^\n]*?) \$'.$quoted.'\b/', '$1 $'.$to, $property);
+    }
+}

@@ -22,26 +22,36 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
-#[Scoped(ScriptTestRun::class, [new IdScope(new EntryValue('command.runId'))])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(ScriptTestRun::class, [
+    new IdScope(new EntryValue('command.runId')),
+])]
 final readonly class AdvanceScriptTestStepHandler implements CommandHandler
 {
     /**
-     * @param  ScriptTestRunResolver<ScriptTestRun>  $scriptTestRun
+     * @param  ScriptTestRunResolver<ScriptTestRun>  $run
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
+        private ScriptTestRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
         private ScriptTestDriver $driver,
         #[Resolver]
         private ScriptEditorBindingResolver $scriptEditorBindingResolver,
         #[Resolver]
         private ProfileRevisionRetirementResolver $profileRevisionRetirementResolver,
-        #[Locked]
-        #[ResolvesAs(ModelResolver::ONE)]
-        private ScriptTestRunResolver $scriptTestRun,
+
     ) {}
 
     public function handle(AdvanceScriptTestStepCommand $command): bool
     {
-        $run = $this->scriptTestRun->resolve();
+        $run = $this->run->resolve();
         $next = $run->frame->nextOrdinal - 1;
 
         if ($run->cancelled || ! isset($run->scenario->steps[$next])) {

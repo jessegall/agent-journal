@@ -16,16 +16,27 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
-#[Scoped(AgentSession::class, [new IdScope(new EntryValue('command.request.sessionId'))])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(AgentSession::class, [
+    new IdScope(new EntryValue('command.request.sessionId')),
+])]
 final readonly class QueueTurnHandler implements CommandHandler
 {
     /**
-     * @param  AgentSessionResolver<AgentSession>  $agentSession
+     * @param  AgentSessionResolver<AgentSession>  $session
      */
     public function __construct(
-        private DriverService $drivers,
+
+        // ----------[ Resolvers ]----------
+
         #[ResolvesAs(ModelResolver::ONE)]
-        private AgentSessionResolver $agentSession,
+        private AgentSessionResolver $session,
+
+        // ----------[ Dependencies ]----------
+
+        private DriverService $drivers,
+
     ) {}
 
     /**
@@ -33,7 +44,7 @@ final readonly class QueueTurnHandler implements CommandHandler
      */
     public function handle(QueueTurnCommand $command): void
     {
-        $session = $this->agentSession->resolve();
+        $session = $this->session->resolve();
         $session->queueTurn();
         $admission = $this->drivers->get($session->driver_key)->workAdmission();
 

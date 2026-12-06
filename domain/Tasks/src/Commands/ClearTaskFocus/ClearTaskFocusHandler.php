@@ -15,17 +15,27 @@ use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
 
-#[Scoped(Task::class, [new IdScope(new EntryValue('command.taskId'))])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Task::class, [
+    new IdScope(new EntryValue('command.taskId')),
+])]
 final readonly class ClearTaskFocusHandler extends TaskCommandHandler
 {
     /**
      * @param  TaskResolver<Task>  $task
      */
     public function __construct(
-        private AgentFocusStore $focuses,
-        #[Locked]
-        #[ResolvesAs(ModelResolver::ONE)]
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
         private TaskResolver $task,
+
+        // ----------[ Dependencies ]----------
+
+        private AgentFocusStore $focuses,
+
     ) {}
 
     public function handle(ClearTaskFocusCommand $command): void

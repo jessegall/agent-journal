@@ -19,19 +19,32 @@ use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Generator;
 
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(SetupRun::class, [
+    new IdScope(new EntryValue('command.runId')),
+])]
+
+// ----------[ Attributes ]----------
+
 #[AtomicChildren('The clone starts in the transaction that moves the run on.')]
-#[Scoped(SetupRun::class, [new IdScope(new EntryValue('command.runId'))])]
 final readonly class ChooseSetupRepositoryHandler implements CommandHandler
 {
     /**
-     * @param  SetupRunResolver<SetupRun>  $setupRun
+     * @param  SetupRunResolver<SetupRun>  $run
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
+        private SetupRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
         private SetupCatalogue $setups,
         private RepositoryAccountSource $repositories,
-        #[Locked]
-        #[ResolvesAs(ModelResolver::ONE)]
-        private SetupRunResolver $setupRun,
+
     ) {}
 
     /**
@@ -39,7 +52,7 @@ final readonly class ChooseSetupRepositoryHandler implements CommandHandler
      */
     public function handle(ChooseSetupRepositoryCommand $command): Generator
     {
-        $run = $this->setupRun->resolve();
+        $run = $this->run->resolve();
         $run->assertRevision($command->revision);
         $step = $this->setups->find($run->setup_key)->step($run->step_key);
         $destination = $step->destinationAfter(ChooseSetupRepositoryCommand::CHOSEN);

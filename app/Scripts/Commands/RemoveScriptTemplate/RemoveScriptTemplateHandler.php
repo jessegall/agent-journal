@@ -14,21 +14,28 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
-#[Scoped(ScriptTemplate::class, [new IdScope(new EntryValue('command.template.id'))])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(ScriptTemplate::class, [
+    new IdScope(new EntryValue('command.template.id')),
+])]
 final readonly class RemoveScriptTemplateHandler implements CommandHandler
 {
     /**
-     * @param  ScriptTemplateResolver<ScriptTemplate>  $scriptTemplate
+     * @param  ScriptTemplateResolver<ScriptTemplate>  $template
      */
     public function __construct(
-        #[Locked]
-        #[ResolvesAs(ModelResolver::ONE)]
-        private ScriptTemplateResolver $scriptTemplate
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
+        private ScriptTemplateResolver $template,
+
     ) {}
 
     public function handle(RemoveScriptTemplateCommand $command): void
     {
-        $template = $this->scriptTemplate->resolve();
+        $template = $this->template->resolve();
         $template->remove();
     }
 }

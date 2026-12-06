@@ -18,18 +18,28 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
-#[Scoped(Agent::class, [new IdScope(new EntryValue('command.agentId'))])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Agent::class, [
+    new IdScope(new EntryValue('command.agentId')),
+])]
 final readonly class SetAgentDispatchHandler implements CommandHandler
 {
     /**
      * @param  AgentResolver<Agent>  $agent
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
+        private AgentResolver $agent,
+
+        // ----------[ Dependencies ]----------
+
         private AgentProfileProvider $profiles,
         private JournalAdmission $owners,
-        #[Locked]
-        #[ResolvesAs(ModelResolver::ONE)]
-        private AgentResolver $agent,
+
     ) {}
 
     /**

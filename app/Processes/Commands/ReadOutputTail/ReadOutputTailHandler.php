@@ -21,25 +21,36 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
-#[Scoped(ProcessRun::class, [new IdScope(new EntryValue('command.processRunId'))])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(ProcessRun::class, [
+    new IdScope(new EntryValue('command.processRunId')),
+])]
 final readonly class ReadOutputTailHandler implements CommandHandler
 {
     /**
-     * @param  ProcessRunResolver<ProcessRun>  $processRun
+     * @param  ProcessRunResolver<ProcessRun>  $run
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE)]
+        private ProcessRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
         private StoredOutput $output,
         #[Resolver]
         private RunOutcomeResolver $runOutcomeResolver,
-        #[ResolvesAs(ModelResolver::ONE)]
-        private ProcessRunResolver $processRun,
         #[Resolver]
         private SegmentRunResolver $segmentRunResolver,
+
     ) {}
 
     public function handle(ReadOutputTailCommand $command): OutputTail
     {
-        $run = $this->processRun->resolve();
+        $run = $this->run->resolve();
         $attempt = $this->segmentRunResolver->latestAttemptAt($run->id, $command->segment)->one()->resolve();
         $tail = $this->output->tail($attempt, $command->stream, $command->lines);
 

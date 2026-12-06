@@ -16,16 +16,23 @@ use Domain\Tasks\Exceptions\TaskRevisionChanged;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
 
-#[Scoped(Task::class, [new IdScope(new EntryValue('command.taskId'))])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Task::class, [
+    new IdScope(new EntryValue('command.taskId')),
+])]
 final readonly class EditTaskHandler extends TaskCommandHandler
 {
     /**
      * @param  TaskResolver<Task>  $task
      */
     public function __construct(
-        #[Locked]
-        #[ResolvesAs(ModelResolver::ONE)]
-        private TaskResolver $task
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
+        private TaskResolver $task,
+
     ) {}
 
     /**

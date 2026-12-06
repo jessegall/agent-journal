@@ -18,7 +18,7 @@
             "use_parentheses": false
         },
         "method_argument_space": {
-            "on_multiline": "ensure_fully_multiline",
+            "on_multiline": "ignore",
             "attribute_placement": "standalone"
         },
         "class_definition": {

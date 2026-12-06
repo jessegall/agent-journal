@@ -14,16 +14,27 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
-#[Scoped(Account::class, [new IdScope(new EntryValue('command.accountId'))])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Account::class, [
+    new IdScope(new EntryValue('command.accountId')),
+])]
 final readonly class SignInAgainHandler implements CommandHandler
 {
     /**
      * @param  AccountResolver<Account>  $account
      */
     public function __construct(
-        private AccountSignInService $signIns,
+
+        // ----------[ Resolvers ]----------
+
         #[ResolvesAs(ModelResolver::ONE)]
         private AccountResolver $account,
+
+        // ----------[ Dependencies ]----------
+
+        private AccountSignInService $signIns,
+
     ) {}
 
     public function handle(SignInAgainCommand $command): string

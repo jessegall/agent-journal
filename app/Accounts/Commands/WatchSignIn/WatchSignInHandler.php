@@ -15,21 +15,31 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
-#[Scoped(SignInAttempt::class, [new IdScope(new EntryValue('command.attemptId'))])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(SignInAttempt::class, [
+    new IdScope(new EntryValue('command.attemptId')),
+])]
 final readonly class WatchSignInHandler implements CommandHandler
 {
     /**
-     * @param  SignInAttemptResolver<SignInAttempt>  $signInAttempt
+     * @param  SignInAttemptResolver<SignInAttempt>  $attempt
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
+        private SignInAttemptResolver $attempt,
+
+        // ----------[ Dependencies ]----------
+
         private AccountSignInService $signIns,
-        #[Locked]
-        #[ResolvesAs(ModelResolver::ONE)]
-        private SignInAttemptResolver $signInAttempt,
+
     ) {}
 
     public function handle(WatchSignInCommand $command): bool
     {
-        return $this->signIns->watch($this->signInAttempt->resolve(), $command->containerId);
+        return $this->signIns->watch($this->attempt->resolve(), $command->containerId);
     }
 }

@@ -18,17 +18,27 @@ use Illuminate\Contracts\Bus\Dispatcher;
 /**
  * Reattaches the target project's folder and prepares it again.
  */
-#[Scoped(ProjectFolder::class, [ProjectTargetScope::class])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(ProjectFolder::class, [
+    ProjectTargetScope::class,
+])]
 final readonly class ReattachProjectFolderHandler implements CommandHandler
 {
     /**
      * @param  ProjectFolderResolver<ProjectFolder>  $folder
      */
     public function __construct(
-        private Dispatcher $jobs,
-        #[Locked]
-        #[ResolvesAs(ModelResolver::ONE)]
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
         private ProjectFolderResolver $folder,
+
+        // ----------[ Dependencies ]----------
+
+        private Dispatcher $jobs,
+
     ) {}
 
     public function handle(ReattachProjectFolderCommand $command): void

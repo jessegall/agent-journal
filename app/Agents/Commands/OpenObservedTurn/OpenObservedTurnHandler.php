@@ -17,18 +17,28 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
-#[Scoped(AgentSession::class, [new IdScope(new EntryValue('command.request.sessionId'))])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(AgentSession::class, [
+    new IdScope(new EntryValue('command.request.sessionId')),
+])]
 final readonly class OpenObservedTurnHandler implements CommandHandler
 {
     /**
-     * @param  AgentSessionResolver<AgentSession>  $agentSession
+     * @param  AgentSessionResolver<AgentSession>  $session
      */
     public function __construct(
-        #[Locked]
-        #[ResolvesAs(ModelResolver::ONE)]
-        private AgentSessionResolver $agentSession,
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
+        private AgentSessionResolver $session,
+
+        // ----------[ Dependencies ]----------
+
         #[Resolver]
         private SessionPolicyResolver $sessionPolicyResolver,
+
     ) {}
 
     /**
@@ -36,7 +46,7 @@ final readonly class OpenObservedTurnHandler implements CommandHandler
      */
     public function handle(OpenObservedTurnCommand $command): void
     {
-        $session = $this->agentSession->resolve();
+        $session = $this->session->resolve();
         $this->sessionPolicyResolver->frozenFor($command->request->sessionId)->resolve();
         $turn = SessionTurn::create($command->request);
 

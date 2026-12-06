@@ -15,16 +15,23 @@ use Domain\Sequences\Exceptions\SequenceChangedMeanwhile;
 use Domain\Sequences\Models\Sequence;
 use Domain\Sequences\Resolvers\SequenceResolver;
 
-#[Scoped(Sequence::class, [new IdScope(new EntryValue('command.sequenceId'))])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Sequence::class, [
+    new IdScope(new EntryValue('command.sequenceId')),
+])]
 final readonly class ChangeSequenceHandler extends SequenceCommandHandler
 {
     /**
      * @param  SequenceResolver<Sequence>  $sequence
      */
     public function __construct(
-        #[Locked]
-        #[ResolvesAs(ModelResolver::ONE)]
-        private SequenceResolver $sequence
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
+        private SequenceResolver $sequence,
+
     ) {}
 
     public function handle(ChangeSequenceCommand $command): void

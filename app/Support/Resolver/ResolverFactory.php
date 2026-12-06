@@ -245,7 +245,7 @@ final class ResolverFactory
      * @param  class-string<ModelResolverDelegate<mixed>>  $delegate
      * @return ModelResolverDelegate<mixed>
      */
-    private static function delegateWithin(string $delegate, ReadRestriction $options): ModelResolverDelegate
+    private static function delegateWithin(string $delegate, ModelResolverConfiguration $options): ModelResolverDelegate
     {
         $id = $options->selectedId();
 

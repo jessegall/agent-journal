@@ -29,8 +29,16 @@ use PhpOption\Option;
  * The sender and the target are both attached to the inbox, the target can answer questions, and the options fit the
  * question's type; the target is notified in the same transaction.
  */
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(InboxMember::class, [
+    AuthenticatedActor::class,
+    new InboxScope(new EntryValue('command.inboxId')),
+])]
+
+// ----------[ Attributes ]----------
+
 #[AtomicChildren('The notice to the target must agree with the question.')]
-#[Scoped(InboxMember::class, [AuthenticatedActor::class, new InboxScope(new EntryValue('command.inboxId'))])]
 final readonly class PostQuestionHandler extends QuestionCommandHandler
 {
     /**
@@ -38,12 +46,20 @@ final readonly class PostQuestionHandler extends QuestionCommandHandler
      * @param  InboxMemberResolver<Option<InboxMember>>  $targetMembership
      */
     public function __construct(
-        private ActorRepository $actors,
+
+        // ----------[ Resolvers ]----------
+
         #[ResolvesAs(ModelResolver::OPTION)]
         private InboxMemberResolver $senderMembership,
-        #[Scoped([new ActorScope(new EntryValue('command.target')), new InboxScope(new EntryValue('command.inboxId'))])]
+
         #[ResolvesAs(ModelResolver::OPTION)]
+        #[Scoped([new ActorScope(new EntryValue('command.target')), new InboxScope(new EntryValue('command.inboxId'))])]
         private InboxMemberResolver $targetMembership,
+
+        // ----------[ Dependencies ]----------
+
+        private ActorRepository $actors,
+
     ) {}
 
     /**

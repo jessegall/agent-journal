@@ -14,21 +14,28 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
-#[Scoped(ProjectWorktree::class, [new IdScope(new EntryValue('command.treeId'))])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(ProjectWorktree::class, [
+    new IdScope(new EntryValue('command.treeId')),
+])]
 final readonly class SettleWorktreeRemovalHandler implements CommandHandler
 {
     /**
-     * @param  ProjectWorktreeResolver<ProjectWorktree>  $projectWorktree
+     * @param  ProjectWorktreeResolver<ProjectWorktree>  $worktree
      */
     public function __construct(
-        #[Locked]
-        #[ResolvesAs(ModelResolver::ONE)]
-        private ProjectWorktreeResolver $projectWorktree
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
+        private ProjectWorktreeResolver $worktree,
+
     ) {}
 
     public function handle(SettleWorktreeRemovalCommand $command): void
     {
-        $tree = $this->projectWorktree->resolve();
+        $tree = $this->worktree->resolve();
         $tree->settleRemoval($command->operationId, $command->isRemoved, $command->diagnostic);
     }
 }

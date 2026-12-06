@@ -31,14 +31,29 @@ use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Generator;
 
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Account::class, [
+    new IdScope(new EntryValue('command.accountId')),
+])]
+
+// ----------[ Attributes ]----------
+
 #[AtomicChildren('The switch and its model change commit together.')]
-#[Scoped(Account::class, [new IdScope(new EntryValue('command.accountId'))])]
 final readonly class SwitchAgentHandler implements CommandHandler
 {
     /**
      * @param  AccountResolver<Account>  $account
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE)]
+        private AccountResolver $account,
+
+        // ----------[ Dependencies ]----------
+
         private DriverService $drivers,
         private AgentSessionService $sessions,
         private AgentStopService $stops,
@@ -49,8 +64,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
         private AgentSessionResolver $lockedAgentSessionResolver,
         #[Resolver]
         private SessionSwitchResolver $sessionSwitchResolver,
-        #[ResolvesAs(ModelResolver::ONE)]
-        private AccountResolver $account,
+
     ) {}
 
     /**

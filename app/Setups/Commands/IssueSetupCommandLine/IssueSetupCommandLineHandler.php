@@ -18,17 +18,27 @@ use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Generator;
 
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(SetupRun::class, [
+    new IdScope(new EntryValue('command.runId')),
+])]
+
+// ----------[ Attributes ]----------
+
 #[AtomicChildren('The run waits on the folder request in the transaction that makes it.')]
-#[Scoped(SetupRun::class, [new IdScope(new EntryValue('command.runId'))])]
 final readonly class IssueSetupCommandLineHandler implements CommandHandler
 {
     /**
-     * @param  SetupRunResolver<SetupRun>  $setupRun
+     * @param  SetupRunResolver<SetupRun>  $run
      */
     public function __construct(
-        #[Locked]
-        #[ResolvesAs(ModelResolver::ONE)]
-        private SetupRunResolver $setupRun
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
+        private SetupRunResolver $run,
+
     ) {}
 
     /**
@@ -36,7 +46,7 @@ final readonly class IssueSetupCommandLineHandler implements CommandHandler
      */
     public function handle(IssueSetupCommandLineCommand $command): Generator
     {
-        $run = $this->setupRun->resolve();
+        $run = $this->run->resolve();
         $run->assertRevision($command->revision);
 
         $attemptId = (yield from Child::run(new IssueProjectExportAttemptCommand($command->codeDigest, null)))->get();

@@ -23,18 +23,29 @@ use PhpOption\Option;
  * Resolves the session after every middleware, then starts the run for it under the run's row lock and puts it on
  * the agent's stack in the same transaction.
  */
-#[Scoped(AgentSession::class, [new IdScope(new EntryValue('command.sessionId'))])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(AgentSession::class, [
+    new IdScope(new EntryValue('command.sessionId')),
+])]
 final readonly class StartSequenceHandler extends SequenceCommandHandler
 {
     /**
-     * @param  AgentSessionResolver<Option<AgentSession>>  $agentSession
+     * @param  AgentSessionResolver<Option<AgentSession>>  $session
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::OPTION)]
+        private AgentSessionResolver $session,
+
+        // ----------[ Dependencies ]----------
+
         private Dispatcher $events,
         #[Resolver]
         private SequenceRunResolver $sequenceRunResolver,
-        #[ResolvesAs(ModelResolver::OPTION)]
-        private AgentSessionResolver $agentSession,
+
     ) {}
 
     /**
@@ -42,7 +53,7 @@ final readonly class StartSequenceHandler extends SequenceCommandHandler
      */
     public function handle(StartSequenceCommand $command): void
     {
-        $found = $this->agentSession->resolve();
+        $found = $this->session->resolve();
         $active = $found->filter(static fn (AgentSession $session) => $session->isActive());
         $refused = StackTargetRefused::forTarget("session {$command->sessionId}");
         $session = $active->getOrThrow($refused);

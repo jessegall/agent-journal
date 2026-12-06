@@ -26,18 +26,31 @@ use App\Support\Resolver\Scopes\IdScope;
 use Generator;
 use PhpOption\Option;
 
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(SessionTurn::class, [
+    new IdScope(new EntryValue('command.turnId')),
+])]
+
+// ----------[ Attributes ]----------
+
 #[AtomicChildren('A confirmed editor prompt acknowledges only the messages it carried.')]
-#[Scoped(SessionTurn::class, [new IdScope(new EntryValue('command.turnId'))])]
 final readonly class AcceptTurnPromptHandler implements CommandHandler
 {
     private const int EDITOR_MESSAGE_LIMIT = 20;
 
     /**
-     * @param  SessionTurnResolver<Option<SessionTurn>>  $sessionTurn
+     * @param  SessionTurnResolver<Option<SessionTurn>>  $turn
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[ResolvesAs(ModelResolver::OPTION)]
-        private SessionTurnResolver $sessionTurn,
+        private SessionTurnResolver $turn,
+
+        // ----------[ Dependencies ]----------
+
         #[Resolver]
         private ScriptEditorBindingResolver $scriptEditorBindingResolver,
         #[Resolver]
@@ -46,6 +59,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         private AgentResolver $agentResolver,
         #[Resolver]
         private TurnOriginReceiptResolver $turnOriginReceiptResolver,
+
     ) {}
 
     /**
@@ -53,7 +67,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
      */
     public function handle(AcceptTurnPromptCommand $command): Generator
     {
-        $foundTurn = $this->sessionTurn->resolve();
+        $foundTurn = $this->turn->resolve();
 
         if ($foundTurn->isEmpty()) {
             return null;

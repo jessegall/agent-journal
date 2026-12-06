@@ -20,21 +20,31 @@ use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use PhpOption\Option;
 
-#[Scoped(AgentRestart::class, [new IdScope(new EntryValue('command.restartId'))])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(AgentRestart::class, [
+    new IdScope(new EntryValue('command.restartId')),
+])]
 final readonly class KillAgentRunHandler implements CommandHandler
 {
     /**
-     * @param  AgentRestartResolver<AgentRestart>  $agentRestart
+     * @param  AgentRestartResolver<AgentRestart>  $restart
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
+        private AgentRestartResolver $restart,
+
+        // ----------[ Dependencies ]----------
+
         private DriverService $drivers,
-        #[Locked]
-        #[ResolvesAs(ModelResolver::ONE)]
-        private AgentRestartResolver $agentRestart,
         #[Resolver]
         private SessionTurnResolver $sessionTurnResolver,
         #[Resolver]
         private AgentSessionResolver $agentSessionResolver,
+
     ) {}
 
     /**
@@ -43,7 +53,7 @@ final readonly class KillAgentRunHandler implements CommandHandler
      */
     public function handle(KillAgentRunCommand $command): void
     {
-        $restart = $this->agentRestart->resolve();
+        $restart = $this->restart->resolve();
         $live = $this->liveTurnOf($restart);
 
         if (! $restart->stage->isOpen() || $live->isEmpty()) {

@@ -16,16 +16,27 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
-#[Scoped(AgentSession::class, [new IdScope(new EntryValue('command.sessionId'))])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(AgentSession::class, [
+    new IdScope(new EntryValue('command.sessionId')),
+])]
 final readonly class RequestSkillReadHandler implements CommandHandler
 {
     /**
-     * @param  AgentSessionResolver<AgentSession>  $agentSession
+     * @param  AgentSessionResolver<AgentSession>  $session
      */
     public function __construct(
-        private SkillReadRequester $requests,
+
+        // ----------[ Resolvers ]----------
+
         #[ResolvesAs(ModelResolver::ONE)]
-        private AgentSessionResolver $agentSession,
+        private AgentSessionResolver $session,
+
+        // ----------[ Dependencies ]----------
+
+        private SkillReadRequester $requests,
+
     ) {}
 
     /**
@@ -33,7 +44,7 @@ final readonly class RequestSkillReadHandler implements CommandHandler
      */
     public function handle(RequestSkillReadCommand $command): RequestedSkillRead
     {
-        $session = $this->agentSession->resolve();
+        $session = $this->session->resolve();
 
         if (! $session->isActive()) {
             throw SkillReadRefused::sessionEnded($session->id);

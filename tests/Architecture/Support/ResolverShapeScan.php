@@ -211,16 +211,27 @@ final readonly class ResolverShapeScan implements FileScan
     {
         foreach ($groups as $group) {
             foreach ($group->attrs as $attribute) {
-                $first = $attribute->args[0]->value ?? null;
-                $isResolvesAs = $attribute->name->toString() === ResolvesAs::class;
-
-                if ($isResolvesAs && $first instanceof ClassConstFetch && $first->class instanceof Name) {
-                    return self::delegateNamedBy($first->class->toString(), self::identifierOf($first->name));
+                if ($attribute->name->toString() === ResolvesAs::class) {
+                    return self::delegateOf($attribute);
                 }
             }
         }
 
         return '';
+    }
+
+    /**
+     * The delegate class a #[ResolvesAs] attribute names, or nothing when it names no constant.
+     */
+    public static function delegateOf(Attribute $attribute): string
+    {
+        $first = $attribute->args[0]->value ?? null;
+
+        if (! $first instanceof ClassConstFetch || ! $first->class instanceof Name) {
+            return '';
+        }
+
+        return self::delegateNamedBy($first->class->toString(), self::identifierOf($first->name));
     }
 
     /**

@@ -19,18 +19,31 @@ use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Generator;
 
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Agent::class, [
+    new IdScope(new EntryValue('command.agentId')),
+])]
+
+// ----------[ Attributes ]----------
+
 #[AtomicChildren('Leaving the project and taking the remaining projects into the next turn commit together.')]
-#[Scoped(Agent::class, [new IdScope(new EntryValue('command.agentId'))])]
 final readonly class TakeProjectFromAgentHandler implements CommandHandler
 {
     /**
      * @param  AgentResolver<Agent>  $agent
      */
     public function __construct(
-        private AgentProjectAssignment $assignment,
-        #[Locked]
-        #[ResolvesAs(ModelResolver::ONE)]
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
         private AgentResolver $agent,
+
+        // ----------[ Dependencies ]----------
+
+        private AgentProjectAssignment $assignment,
+
     ) {}
 
     /**

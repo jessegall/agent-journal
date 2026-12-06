@@ -23,18 +23,31 @@ use Generator;
  * Locks the agent, then it works in the project too, in the mode given, beside the projects it already has; a project
  * without a ready folder is refused.
  */
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Agent::class, [
+    new IdScope(new EntryValue('command.agentId')),
+])]
+
+// ----------[ Attributes ]----------
+
 #[AtomicChildren('The new project and the restart that takes it commit together.')]
-#[Scoped(Agent::class, [new IdScope(new EntryValue('command.agentId'))])]
 final readonly class GiveProjectToAgentHandler implements CommandHandler
 {
     /**
      * @param  AgentResolver<Agent>  $agent
      */
     public function __construct(
-        private AgentProjectAssignment $assignment,
-        #[Locked]
-        #[ResolvesAs(ModelResolver::ONE)]
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
         private AgentResolver $agent,
+
+        // ----------[ Dependencies ]----------
+
+        private AgentProjectAssignment $assignment,
+
     ) {}
 
     /**
