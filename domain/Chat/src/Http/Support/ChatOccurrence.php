@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
-use App\Http\Data\InboxScrollScopeData;
+use Domain\Chat\Data\ChatScrollScopeData;
 
 final readonly class ChatOccurrence
 {
@@ -28,9 +28,9 @@ final readonly class ChatOccurrence
             && $this->record === $current->record;
     }
 
-    public function descriptor(string $token): InboxScrollScopeData
+    public function descriptor(string $token): ChatScrollScopeData
     {
-        return InboxScrollScopeData::from([
+        return ChatScrollScopeData::from([
             'slot' => $this->slot,
             'inboxId' => $this->inboxId,
             'binding' => $this->binding,

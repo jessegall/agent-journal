@@ -44,8 +44,8 @@ function linesOf(
         if ((!final && bytes[index] !== 10) || (final && lineStart === index)) continue;
 
         const partial = (lineStart === 0 && start > 0) || (final && !finished);
-        const part = Uint8Array.from(bytes.slice(lineStart, index));
-        const text = dock ? dockText(part, final && !finished) : decode(part, final && !finished);
+        const slice = Uint8Array.from(bytes.slice(lineStart, index));
+        const text = dock ? dockText(slice, final && !finished) : decode(slice, final && !finished);
         const byte = start + lineStart;
         lines.push({ key: stream + ":" + byte, stream, byte, text, partial });
         lineStart = index + 1;

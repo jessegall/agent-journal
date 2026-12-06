@@ -13,7 +13,7 @@ const { default: ChosenAgent } = await import("./ChosenAgent.vue");
 
 function chatWith(agent: Partial<AgentOptionData>): ChatData {
     return {
-        agents: [
+        selectedAgents: [
             {
                 id: "agent-1",
                 name: "Agent 1",

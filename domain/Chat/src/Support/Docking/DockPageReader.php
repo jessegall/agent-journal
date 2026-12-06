@@ -236,6 +236,7 @@ final readonly class DockPageReader
                 }
 
                 $encoded = $this->encoder->encode($card->get(), $entry->id, $entry->source);
+
                 if (strlen(json_encode($encoded, JSON_THROW_ON_ERROR)) + $bytes > self::BYTE_LIMIT
                     && $cards === []) {
                     $encoded = OversizedDockCardData::from(['entryId' => $entry->id]);

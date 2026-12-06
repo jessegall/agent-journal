@@ -97,7 +97,7 @@ final readonly class PlanSummaries implements SummaryProvider
             $plan->id,
             $plan->title,
             lines: [new SummaryLine('phase', $phase)],
-            progress: new SummaryProgress($plan->progress->finished, $plan->progress->total),
+            progress: SummaryProgress::forCounts($plan->progress->finished, $plan->progress->total),
             page: $page,
         );
     }

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Http\Support;
+namespace Domain\Chat\Enums;
 
 enum TerminalDirection: string
 {

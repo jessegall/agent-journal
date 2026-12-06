@@ -2,7 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { reactive, ref } from "vue";
 import { describe, expect, it, vi } from "vitest";
-import type { InboxScrollScopeData } from "@generated/types/core";
+import type { ChatScrollScopeData } from "@generated/types/chat";
 import type { DockPageData } from "@generated/types/chat";
 import DockStack from "./DockStack.vue";
 
@@ -23,7 +23,7 @@ vi.mock("@inertiajs/vue3", () => ({
 
 vi.mock("./DockCard.vue", () => ({ default: { template: "<div />" } }));
 
-const scope: InboxScrollScopeData = {
+const scope: ChatScrollScopeData = {
     slot: "main", inboxId: "inbox", binding: null, record: null, token: "occurrence",
     history: "chatHistory_test", before: "chatBefore_test", review: "chatReview_test",
     dock: "dockCards_test", dockAfter: "dockAfter_test",

@@ -1,7 +1,7 @@
 import { router, usePage } from "@inertiajs/vue3";
 import { computed, inject, onMounted, onScopeDispose, provide, shallowRef, watch } from "vue";
 import type { Ref } from "vue";
-import type { InboxScrollScopeData, InboxScrollScopesData, TerminalScrollScopeData } from "@generated/types/core";
+import type { ChatScrollScopeData, ChatScrollScopesData, TerminalScrollScopeData } from "@generated/types/chat";
 import type { TerminalSelectorData } from "@generated/types/chat";
 import { protectedViewGeneration } from "@shared/protectedView";
 
@@ -9,9 +9,9 @@ const chatScrollHost = Symbol("chat scroll host");
 let activeHost: ReturnType<typeof makeChatScrollHost> | undefined;
 
 function makeChatScrollHost() {
-    const page = usePage<{ inboxScrollScopes?: InboxScrollScopesData }>();
+    const page = usePage<{ chatScrollScopes?: ChatScrollScopesData }>();
     const slots = new Map<string, { inboxId: string; binding?: string; record?: string }>();
-    const scopes = shallowRef<InboxScrollScopeData[]>([]);
+    const scopes = shallowRef<ChatScrollScopeData[]>([]);
     const terminals = shallowRef<TerminalScrollScopeData[]>([]);
     const selectors = new Map<string, TerminalSelectorData>();
     let registration = 0;
@@ -25,7 +25,7 @@ function makeChatScrollHost() {
         if (active || disposed || slots.size + selectors.size === 0 || !navigator.onLine) return;
 
         const requested = registration;
-        const inboxPositions = [...slots].map(([slot, position]) => {
+        const positions = [...slots].map(([slot, position]) => {
             const previous = scopes.value.find((scope) => scope.slot === slot && scope.inboxId === position.inboxId);
             return { slot, binding: position.binding, record: position.record, token: previous?.token };
         });
@@ -44,16 +44,16 @@ function makeChatScrollHost() {
 
         active = true;
         router.reload({
-            only: ["inboxScrollScopes"],
+            only: ["chatScrollScopes"],
             preserveUrl: true,
             preserveErrors: true,
-            data: { registration: requested, slots: [...inboxPositions, ...outputPlacements] },
+            data: { registration: requested, slots: [...positions, ...outputPlacements] },
             onCancelToken: (token) => (cancel = token.cancel),
             onSuccess: () => {
-                const scopesFromPage = page.props.inboxScrollScopes;
-                if (requested !== registration || scopesFromPage?.registration !== requested) return;
-                scopes.value = scopesFromPage.scopes;
-                terminals.value = scopesFromPage.terminals;
+                const response = page.props.chatScrollScopes;
+                if (requested !== registration || response?.registration !== requested) return;
+                scopes.value = response.scopes;
+                terminals.value = response.terminals;
                 retryDelay = 1_000;
             },
             onHttpException: retryRegistration,
@@ -121,7 +121,7 @@ function makeChatScrollHost() {
 
     watch(() => new URL(page.url, "http://journal.local").pathname, renew);
     watch(protectedViewGeneration, renew);
-    watch(() => page.props?.inboxScrollScopes, (snapshot) => {
+    watch(() => page.props?.chatScrollScopes, (snapshot) => {
         if (snapshot?.registration === 0 && (scopes.value.length > 0 || terminals.value.length > 0)) renew();
     });
     onMounted(() => {

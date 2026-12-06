@@ -8,6 +8,7 @@ use App\Http\Pages\Profiles\Contracts\ProfileRules;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Profiles\ProfilesRequest;
 use App\Http\View\Profiles\ProfilePageTargetData;
+use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;
 use App\Sessions\Contracts\ProfileRepository;
@@ -39,7 +40,7 @@ final class ProfilePageTargetResolver extends Resolver
         return $this->activeTarget($profile, $key);
     }
 
-    private function activeTarget(Profile $profile, string $key): ProfilePageTargetData
+    private function activeTarget(Profile $profile, ProfileKey $key): ProfilePageTargetData
     {
         $snapshot = $this->profiles->snapshotFor($key);
         $script = ProfileRevision::findCurrentOf($profile)->script_source;

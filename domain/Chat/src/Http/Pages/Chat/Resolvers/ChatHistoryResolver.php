@@ -5,15 +5,16 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
 use App\Http\Contracts\ScrollPages;
-use App\Http\Enums\ScrollReadStatus;
 use App\Http\Pages\Resolver;
 use Domain\Chat\Data\ChatItemsPageData;
+use Domain\Chat\Enums\ScrollReadStatus;
 use Domain\Chat\Http\Support\ChatHistoryPosition;
 use Domain\Chat\Http\Support\ChatWindowReader;
 use Inertia\ScrollMetadata;
 
 /**
  * @extends Resolver<ChatItemsPageData>
+ *
  * @implements ScrollPages<ChatItemsPageData>
  */
 final class ChatHistoryResolver extends Resolver implements ScrollPages
@@ -63,15 +64,32 @@ final class ChatHistoryResolver extends Resolver implements ScrollPages
 
     public function pagesAround(mixed $page): ScrollMetadata
     {
-        $first = $page->entries[0] ?? null;
-        $last = $page->entries[array_key_last($page->entries)] ?? null;
-        $latest = $last?->id ?? $this->position?->entryId;
+        $earlier = $this->earlierPage($page);
+        $later = $this->laterPage($page);
 
-        return new ScrollMetadata(
-            pageName: $this->pageName,
-            previousPage: $page->hasOlder && $first !== null ? ChatHistoryPosition::earlier($first->id) : null,
-            nextPage: $latest === null ? null : ChatHistoryPosition::later($latest),
-            currentPage: $this->token ?? 1,
-        );
+        return new ScrollMetadata($this->pageName, $earlier, $later, $this->token ?? 1);
+    }
+
+    private function earlierPage(ChatItemsPageData $page): string|null
+    {
+        $first = $page->entries[0] ?? null;
+
+        if (! $page->hasOlder || $first === null) {
+            return null;
+        }
+
+        return ChatHistoryPosition::earlier($first->id);
+    }
+
+    private function laterPage(ChatItemsPageData $page): string|null
+    {
+        $lastKey = array_key_last($page->entries);
+        $latest = $lastKey === null ? $this->position?->entryId : $page->entries[$lastKey]->id;
+
+        if ($latest === null) {
+            return null;
+        }
+
+        return ChatHistoryPosition::later($latest);
     }
 }

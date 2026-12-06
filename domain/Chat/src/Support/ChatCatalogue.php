@@ -71,14 +71,21 @@ final readonly class ChatCatalogue
      */
     public function attached(string $inboxId): Inbox
     {
-        $inbox = Inbox::query()->notRemoving()->whereKey($inboxId)->first();
+        $inbox = $this->attachedInbox($inboxId);
 
-        if ($inbox === null || ScriptEditorBinding::isEditorInbox($inboxId)
-            || ! InboxMember::isAttached($inbox->id, $this->actors->actor())) {
+        if ($inbox === null) {
             throw ChatUnavailable::notAttached($inboxId);
         }
 
         return $inbox;
+    }
+
+    /**
+     * Whether the current actor is attached to the chat of this inbox id.
+     */
+    public function isAttached(string $inboxId): bool
+    {
+        return $this->attachedInbox($inboxId) !== null;
     }
 
     /**
@@ -158,5 +165,17 @@ final readonly class ChatCatalogue
 
         return Inbox::query()->notRemoving()->unnamed()->withoutIds(ScriptEditorBinding::findInboxIds())
             ->withoutIds($agentInboxes)->withoutIds($userInboxes);
+    }
+
+    private function attachedInbox(string $inboxId): Inbox|null
+    {
+        $inbox = Inbox::query()->notRemoving()->whereKey($inboxId)->first();
+
+        if ($inbox === null || ScriptEditorBinding::isEditorInbox($inboxId)
+            || ! InboxMember::isAttached($inbox->id, $this->actors->actor())) {
+            return null;
+        }
+
+        return $inbox;
     }
 }

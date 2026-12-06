@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Support;
 
 use App\Processes\Enums\OutputStream;
 use Domain\Chat\Data\StreamPositionData;
+use Domain\Chat\Enums\TerminalDirection;
 
 final readonly class TerminalPosition
 {

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
 use App\Http\Contracts\ScrollPages;
-use App\Http\Enums\ScrollReadStatus;
 use App\Http\Pages\Resolver;
 use Domain\Chat\Data\AgentChoiceScopeData;
 use Domain\Chat\Data\AgentPageCursorData;
 use Domain\Chat\Data\AgentPageData;
+use Domain\Chat\Enums\ScrollReadStatus;
 use Domain\Chat\Http\Support\AgentChoiceCursor;
 use Domain\Chat\Http\Support\AgentList;
 use Illuminate\Contracts\Encryption\Encrypter;
@@ -17,6 +17,7 @@ use Inertia\ScrollMetadata;
 
 /**
  * @extends Resolver<AgentPageData>
+ *
  * @implements ScrollPages<AgentPageData>
  */
 final class AgentChoicesResolver extends Resolver implements ScrollPages
@@ -34,7 +35,7 @@ final class AgentChoicesResolver extends Resolver implements ScrollPages
 
     public function resolve(): AgentPageData
     {
-        $page = $this->after === null ? $this->listing->firstPageWith([]) : $this->listing->pageAfter($this->after);
+        $page = $this->page();
 
         return AgentPageData::from([
             'agents' => $page->agents,
@@ -52,9 +53,27 @@ final class AgentChoicesResolver extends Resolver implements ScrollPages
 
     public function pagesAround(mixed $page): ScrollMetadata
     {
-        $next = $page->next instanceof AgentPageCursorData ? $this->tokenFor($page->next) : null;
+        $next = $this->nextToken($page);
 
         return new ScrollMetadata(self::AFTER, null, $next, $this->token ?? 1);
+    }
+
+    private function page(): AgentPageData
+    {
+        if ($this->after === null) {
+            return $this->listing->firstPageWith([]);
+        }
+
+        return $this->listing->pageAfter($this->after);
+    }
+
+    private function nextToken(AgentPageData $page): string|null
+    {
+        if (! $page->next instanceof AgentPageCursorData) {
+            return null;
+        }
+
+        return $this->tokenFor($page->next);
     }
 
     private function tokenFor(AgentPageCursorData $next): string

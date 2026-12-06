@@ -85,7 +85,18 @@ final class ChatMessage extends JournalModel implements ReadableModel
             return $existing;
         }
 
-        $entry = self::newEntry($inboxId, $source, $type, $at);
+        $author = $source->author();
+        $latest = self::findLockedNewestInInbox($inboxId);
+
+        $entry = new self();
+        $entry->inbox_id = $inboxId;
+        $entry->source_type = $source->getMorphClass();
+        $entry->source_id = $source->getKey();
+        $entry->type = $type;
+        $entry->group_number = self::groupAfter($latest, $author, $at);
+        $entry->author_type = $author->type;
+        $entry->author_id = $author->id;
+
         $entry->saveAndAssert();
 
         $entry->raise(new ChatMessageChanged($inboxId, $entry->id));
@@ -183,27 +194,6 @@ final class ChatMessage extends JournalModel implements ReadableModel
     private function isWithinGroupWindow(CarbonImmutable $at): bool
     {
         return $this->created_at->diffInSeconds($at) <= self::GROUP_SECONDS_LIMIT;
-    }
-
-    private static function newEntry(
-        string $inboxId,
-        AuthoredModel $source,
-        ChatMessageType $type,
-        CarbonImmutable $at,
-    ): self {
-        $author = $source->author();
-        $latest = self::findLockedNewestInInbox($inboxId);
-
-        $entry = new self();
-        $entry->inbox_id = $inboxId;
-        $entry->source_type = $source->getMorphClass();
-        $entry->source_id = $source->getKey();
-        $entry->type = $type;
-        $entry->group_number = self::groupAfter($latest, $author, $at);
-        $entry->author_type = $author->type;
-        $entry->author_id = $author->id;
-
-        return $entry;
     }
 
     // ----------[ Queries ]----------
@@ -324,16 +314,53 @@ final class ChatMessage extends JournalModel implements ReadableModel
             ->orderByDesc('id');
     }
 
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function createdAfter(Builder $query, self $cursor): void
+    {
+        $query->where('created_at', '>', $cursor->created_at)->orWhere->tiedAfter($cursor);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function tiedAfter(Builder $query, self $cursor): void
+    {
+        $query->where('created_at', $cursor->created_at)->where('id', '>', $cursor->id);
+    }
+
+    /**
+     * Entries of these ids, or the entries that show these messages.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $entryIds
+     * @param  list<string>  $messageIds
+     */
+    #[Scope]
+    protected function entriesOrMessages(Builder $query, array $entryIds, array $messageIds): void
+    {
+        $query->where(fn (Builder $wanted) => $wanted->whereIn('id', $entryIds)->orWhere->messagesOf($messageIds));
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function messagesOf(Builder $query, array $ids): void
+    {
+        $query->ofType(ChatMessageType::Message)->whereIn('source_id', $ids);
+    }
+
     /** @param  Builder<self>  $query */
     #[Scope]
     protected function pageAfter(Builder $query, self $cursor): void
     {
         $query->ofInbox($cursor->inbox_id)
-            ->where(fn (Builder $after) => $after
-                ->where('created_at', '>', $cursor->created_at)
-                ->orWhere(fn (Builder $tied) => $tied
-                    ->where('created_at', $cursor->created_at)
-                    ->where('id', '>', $cursor->id)))
+            ->where(fn (Builder $after) => $after->createdAfter($cursor))
             ->orderBy('created_at')
             ->orderBy('id');
     }

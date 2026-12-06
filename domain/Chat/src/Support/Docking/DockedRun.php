@@ -41,19 +41,23 @@ final readonly class DockedRun implements Dockable
 
     public function composeDockCard(CardContext $context): DockCard
     {
-        $segments = $this->run->segments->sortBy(['syntax_node', 'attempt']);
+        $header = $this->header();
+        $selector = new TerminalSelectorData($this->run->id);
+        $output = new ConsoleOutput('output', $selector);
 
+        return DockCard::ofElements($header, $output);
+    }
+
+    private function header(): DockHeader
+    {
+        $segments = $this->run->segments->sortBy(['syntax_node', 'attempt']);
         $last = $segments->last();
         $description = $this->titleOf($last?->operation);
         $hasEnded = $this->run->areLoadedSegmentsFinal();
         $startedAt = $segments->first()?->started_at;
-
         $state = $this->stateOf($hasEnded, $startedAt === null, $last);
-        $header = $this->runHeader($description, $state, $startedAt, $hasEnded, $last);
 
-        $selector = TerminalSelectorData::from(['runId' => $this->run->id]);
-
-        return DockCard::ofElements($header, new ConsoleOutput('output', $selector));
+        return $this->runHeader($description, $state, $startedAt, $hasEnded, $last);
     }
 
     /**

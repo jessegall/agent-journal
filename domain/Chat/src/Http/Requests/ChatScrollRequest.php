@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Requests;
 
 use App\Processes\Enums\OutputStream;
-use Domain\Chat\Data\StreamPositionData;
 use Illuminate\Foundation\Http\FormRequest;
 use Inertia\Support\Header;
 
@@ -112,11 +111,14 @@ final class ChatScrollRequest extends FormRequest
         return $this->cursor('editorRecord');
     }
 
-    public function terminalAnchor(): StreamPositionData|null
+    public function terminalStream(): OutputStream|null
     {
-        $stream = OutputStream::tryFrom($this->string('terminalStream')->value());
+        return OutputStream::tryFrom($this->string('terminalStream')->value());
+    }
 
-        return $stream === null ? null : new StreamPositionData($stream, $this->integer('terminalByte'));
+    public function terminalByte(): int
+    {
+        return $this->integer('terminalByte');
     }
 
     public function host(): string
@@ -128,11 +130,13 @@ final class ChatScrollRequest extends FormRequest
     public function requestedScrollProps(): array
     {
         $only = $this->header(Header::PARTIAL_ONLY, '');
+        $properties = explode(',', $only);
+        $scrollProps = array_filter($properties, ChatScrollRequest::isScrolledList(...));
 
-        return array_values(array_filter(explode(',', $only), ChatScrollRequest::isScrollProp(...)));
+        return array_values($scrollProps);
     }
 
-    private static function isScrollProp(string $property): bool
+    private static function isScrolledList(string $property): bool
     {
         return preg_match('/\A(?:chatHistory|chatReview|dockCards|terminalOutput|terminalStatus)_[a-f0-9]{32}\z/', $property) === 1;
     }

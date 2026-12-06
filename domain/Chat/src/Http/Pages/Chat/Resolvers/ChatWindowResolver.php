@@ -38,25 +38,34 @@ final class ChatWindowResolver extends Resolver
 
     public function resolve(): ChatWindowData
     {
-        $fields = ChatWindowData::build();
+        $fields = $this->fillShell(ChatWindowData::build());
         $chosenInbox = $this->request->chosenInbox();
 
         if ($chosenInbox->isEmpty()) {
-            return $this->fillShell($fields)->selectedAgents([])->finish();
+            return $fields->selectedAgents([])->finish();
         }
 
-        $inbox = $this->chats->attached($chosenInbox->get());
+        return $this->withInbox($fields, $chosenInbox->get());
+    }
+
+    private function withInbox(ChatWindowDataFields $fields, string $inboxId): ChatWindowData
+    {
+        $inbox = $this->chats->attached($inboxId);
         $members = InboxMember::resolveAttachedTo([$inbox->id], Agent::class);
-        $agent = count($members) === 1 ? $this->visibleOrPrivate($members[0]->id) : null;
-        $selected = $this->listing->selected(array_map(fn (ActorReference $member) => $member->id, $members));
+        $memberIds = array_map(fn (ActorReference $member) => $member->id, $members);
+        $selected = $this->listing->selected($memberIds);
+        $chosen = $fields->selectedAgents($selected)->selectedInboxId($inbox->id);
+
+        if (count($members) !== 1) {
+            $conversation = $this->pages->pageFor(null, $inbox);
+
+            return $chosen->conversation($conversation)->finish();
+        }
+
+        $agent = $this->visibleOrPrivate($members[0]->id);
         $conversation = $this->pages->pageFor($agent, $inbox);
 
-        return $this->fillShell($fields)
-            ->selectedAgents($selected)
-            ->selectedInboxId($inbox->id)
-            ->selectedAgentId($agent?->agentId ?? Optional::create())
-            ->conversation($conversation)
-            ->finish();
+        return $chosen->selectedAgentId($agent->agentId)->conversation($conversation)->finish();
     }
 
     private function fillShell(ChatWindowDataFields $fields): ChatWindowDataFields

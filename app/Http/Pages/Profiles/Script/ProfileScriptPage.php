@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Pages\Profiles\Script;
 
 use App\Http\Contracts\LivePageProps;
-use App\Http\Data\InboxScrollScopesData;
 use App\Http\Enums\PageData;
 use App\Http\LiveEvents;
 use App\Http\Pages\Attributes\Resolver;
@@ -81,11 +80,6 @@ final class ProfileScriptPage extends PageObject
     #[LiteralTypeScriptType('Record<string, string>')]
     public ClosureLazy|array $texts {
         get => Lazy::closure($this->pageTexts(...));
-    }
-
-    #[Computed, TypeScriptOptional]
-    public ClosureLazy|InboxScrollScopesData $inboxScrollScopes {
-        get => Lazy::closure(fn () => InboxScrollScopesData::from(['registration' => 0, 'scopes' => []]));
     }
 
     /** @var ClosureLazy|list<PagePanelData> */

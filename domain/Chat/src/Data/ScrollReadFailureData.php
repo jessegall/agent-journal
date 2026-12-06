@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Data;
+namespace Domain\Chat\Data;
 
-use App\Http\Enums\ScrollReadStatus;
+use Domain\Chat\Enums\ScrollReadStatus;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

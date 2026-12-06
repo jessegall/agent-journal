@@ -17,11 +17,15 @@ final readonly class ChatHistoryPosition
     public static function read(string $token): self|null
     {
         if (str_starts_with($token, self::LATER)) {
-            return self::of(substr($token, strlen(self::LATER)), true);
+            $entryId = substr($token, strlen(self::LATER));
+
+            return self::of($entryId, true);
         }
 
         if (str_starts_with($token, self::EARLIER)) {
-            return self::of(substr($token, strlen(self::EARLIER)), false);
+            $entryId = substr($token, strlen(self::EARLIER));
+
+            return self::of($entryId, false);
         }
 
         return null;
@@ -29,7 +33,11 @@ final readonly class ChatHistoryPosition
 
     private static function of(string $entryId, bool $isLater): self|null
     {
-        return Str::isUlid($entryId) ? new self($entryId, $isLater) : null;
+        if (! Str::isUlid($entryId)) {
+            return null;
+        }
+
+        return new self($entryId, $isLater);
     }
 
     public static function earlier(string $entryId): string

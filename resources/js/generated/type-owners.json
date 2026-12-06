@@ -510,18 +510,6 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\Data\\InboxScrollScopeData",
-        "owner": "core",
-        "symbol": "InboxScrollScopeData",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Data\\InboxScrollScopesData",
-        "owner": "core",
-        "symbol": "InboxScrollScopesData",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Http\\Data\\InstallationData",
         "owner": "web",
         "symbol": "InstallationData",
@@ -561,18 +549,6 @@
         "class": "App\\Http\\Data\\RunningCommandData",
         "owner": "core",
         "symbol": "RunningCommandData",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Data\\ScrollReadFailureData",
-        "owner": "core",
-        "symbol": "ScrollReadFailureData",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Data\\TerminalScrollScopeData",
-        "owner": "core",
-        "symbol": "TerminalScrollScopeData",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -621,12 +597,6 @@
         "class": "App\\Http\\Enums\\PageData",
         "owner": "core",
         "symbol": "PageData",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Enums\\ScrollReadStatus",
-        "owner": "core",
-        "symbol": "ScrollReadStatus",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -3690,6 +3660,18 @@
         "module": "generated/types/chat/index.ts"
     },
     {
+        "class": "Domain\\Chat\\Data\\ChatScrollScopeData",
+        "owner": "chat",
+        "symbol": "ChatScrollScopeData",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Data\\ChatScrollScopesData",
+        "owner": "chat",
+        "symbol": "ChatScrollScopesData",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
         "class": "Domain\\Chat\\Data\\ChatSummaryData",
         "owner": "chat",
         "symbol": "ChatSummaryData",
@@ -3804,6 +3786,12 @@
         "module": "generated/types/chat/index.ts"
     },
     {
+        "class": "Domain\\Chat\\Data\\ScrollReadFailureData",
+        "owner": "chat",
+        "symbol": "ScrollReadFailureData",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
         "class": "Domain\\Chat\\Data\\StartPairInput",
         "owner": "chat",
         "symbol": "StartPairInput",
@@ -3861,6 +3849,12 @@
         "class": "Domain\\Chat\\Data\\TerminalOutputData",
         "owner": "chat",
         "symbol": "TerminalOutputData",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Data\\TerminalScrollScopeData",
+        "owner": "chat",
+        "symbol": "TerminalScrollScopeData",
         "module": "generated/types/chat/index.ts"
     },
     {
@@ -3960,9 +3954,21 @@
         "module": "generated/types/chat/index.ts"
     },
     {
+        "class": "Domain\\Chat\\Enums\\ScrollReadStatus",
+        "owner": "chat",
+        "symbol": "ScrollReadStatus",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
         "class": "Domain\\Chat\\Enums\\StateMark",
         "owner": "chat",
         "symbol": "StateMark",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Enums\\TerminalDirection",
+        "owner": "chat",
+        "symbol": "TerminalDirection",
         "module": "generated/types/chat/index.ts"
     },
     {
@@ -4005,12 +4011,6 @@
         "class": "Domain\\Chat\\Http\\Pages\\NewChat\\NewChatPage",
         "owner": "chat",
         "symbol": "NewChatPage",
-        "module": "generated/types/chat/index.ts"
-    },
-    {
-        "class": "Domain\\Chat\\Http\\Support\\TerminalDirection",
-        "owner": "chat",
-        "symbol": "TerminalDirection",
         "module": "generated/types/chat/index.ts"
     },
     {

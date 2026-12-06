@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Bus\Contracts\Events\FactCodec;
-use Domain\Chat\Enums\RunPresentation;
-use Domain\Chat\Events\RunPresentationChanged;
 use App\States\Contracts\Events\RecordedChange;
 use App\States\Data\ChangeOrigin;
+use Domain\Chat\Enums\RunPresentation;
+use Domain\Chat\Events\RunPresentationChanged;
 
 /**
  * Writes a run's presentation change for a later delivery and reads it back: the run, its revision and presentation,

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chat;
 
-use App\Http\Data\InboxScrollScopesData;
-use App\Http\Data\ScrollReadFailureData;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\AgentPageData;
+use Domain\Chat\Data\ChatScrollScopesData;
+use Domain\Chat\Data\ScrollReadFailureData;
 use Domain\Chat\Http\Support\AgentChoiceProps;
 use Domain\Chat\Http\Support\ChatScrollProps;
 use Inertia\OptionalProp;
@@ -41,7 +41,7 @@ trait HasChatScroll
     }
 
     #[Computed]
-    public ClosureLazy|InboxScrollScopesData $inboxScrollScopes {
+    public ClosureLazy|ChatScrollScopesData $chatScrollScopes {
         get => Lazy::closure($this->scroll->scopes(...));
     }
 }

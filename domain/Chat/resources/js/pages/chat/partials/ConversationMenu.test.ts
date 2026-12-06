@@ -20,7 +20,7 @@ vi.mock("../../../composables/useAgentChoices", async () => {
     return { useAgentChoices: () => ({
         agents: ref([]),
         ready: ref(false),
-        params: ref({}),
+        parameters: ref({}),
         requestId: ref(0),
         failed: ref(false),
         refresh: vi.fn(),

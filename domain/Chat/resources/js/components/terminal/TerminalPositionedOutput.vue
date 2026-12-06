@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { InfiniteScroll } from "@inertiajs/vue3";
 import type { InfiniteScrollRef } from "@inertiajs/core";
-import type { TerminalScrollScopeData } from "@generated/types/core";
+import type { TerminalScrollScopeData } from "@generated/types/chat";
 import { nextTick, onBeforeUnmount, useTemplateRef, watch } from "vue";
 import EarlierLinesButton from "./EarlierLinesButton.vue";
 import type { TerminalLine } from "../../composables/terminalLines";
@@ -59,32 +59,33 @@ watch(() => props.running, output.wake);
 </script>
 
 <template>
-    <InfiniteScroll
-        v-if="output.current.value"
-        ref="scroll"
-        :data="scope.output"
-        :params="output.params"
-        :items-element="itemsElement"
-        manual
-        preserve-url
-    >
-        <template #previous="{ hasMore, loading }">
-            <EarlierLinesButton
-                v-if="hasMore || output.hasHiddenLines.value"
-                :is-reading="loading"
-                :has-failed="output.failed.value"
-                @read="previous"
-            />
-        </template>
-        <div ref="element" @scroll.capture.passive="rememberPosition"><slot :lines="output.lines.value" /></div>
-        <p v-if="output.run.value?.incomplete" class="text-small text-term-dim">Output capture is incomplete.</p>
-    </InfiniteScroll>
-    <p v-else-if="output.denied.value" class="text-small text-term-dim">The output is unavailable.</p>
-    <p v-else-if="!output.failed.value" class="text-small text-term-dim">Reading the output…</p>
-    <EarlierLinesButton
-        v-if="output.failed.value"
-        :is-reading="false"
-        :has-failed="true"
-        @read="output.retry"
-    />
+    <template v-if="output.current.value">
+        <InfiniteScroll
+            ref="scroll"
+            :data="scope.output"
+            :params="output.parameters"
+            :items-element="itemsElement"
+            manual
+            preserve-url
+        >
+            <template #previous="{ hasMore, loading }">
+                <template v-if="hasMore || output.hasHiddenLines.value">
+                    <EarlierLinesButton :is-reading="loading" :has-failed="output.failed.value" @read="previous" />
+                </template>
+            </template>
+            <div ref="element" @scroll.capture.passive="rememberPosition"><slot :lines="output.lines.value" /></div>
+            <template v-if="output.run.value?.isIncomplete">
+                <p class="text-small text-term-dim">Output capture is incomplete.</p>
+            </template>
+        </InfiniteScroll>
+    </template>
+    <template v-else-if="output.refused.value">
+        <p class="text-small text-term-dim">The output is unavailable.</p>
+    </template>
+    <template v-else-if="!output.failed.value">
+        <p class="text-small text-term-dim">Reading the output…</p>
+    </template>
+    <template v-if="output.failed.value">
+        <EarlierLinesButton :is-reading="false" :has-failed="true" @read="output.retry" />
+    </template>
 </template>

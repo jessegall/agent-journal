@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
-use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\Encryption\Encrypter;
 
 final readonly class ChatOccurrenceTokens
 {
-    public function __construct(private Encrypter $encryption) {}
+    public function __construct(private Encrypter $encryption, private ScrollTokens $tokens) {}
 
     public function issue(ChatOccurrence $occurrence): string
     {
@@ -22,12 +21,8 @@ final readonly class ChatOccurrenceTokens
             return null;
         }
 
-        try {
-            $occurrence = $this->encryption->decrypt($token);
+        $occurrence = $this->tokens->read($token);
 
-            return $occurrence instanceof ChatOccurrence ? $occurrence : null;
-        } catch (DecryptException) {
-            return null;
-        }
+        return $occurrence instanceof ChatOccurrence ? $occurrence : null;
     }
 }

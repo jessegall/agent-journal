@@ -79,7 +79,7 @@ trait MessagingFixtures
     }
 
     /**
-     * The pair inbox of the owner and the session's agent, both attached.
+     * The inbox the owner and the session's agent share, both attached.
      */
     protected function pairInboxIdOf(AgentSession $session): string
     {

@@ -8,6 +8,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Http\Accounts\AccountOwnerCheck;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\Profile;
+use App\Profiles\Models\ScriptEditorBinding;
 use Domain\Chat\Data\ScriptEditorChatData;
 
 final readonly class EmbeddedEditorChat
@@ -22,15 +23,33 @@ final readonly class EmbeddedEditorChat
     {
         $profile = $this->profile($record);
 
-        return $profile === null ? null : $this->editor->forProfile($profile);
+        if ($profile === null) {
+            return null;
+        }
+
+        return $this->editor->forProfile($profile);
     }
 
     public function subject(string $record): ChatScrollSubject|null
     {
-        $profile = $this->profile($record);
-        $binding = $profile === null ? null : $this->editor->currentBinding($profile);
+        $binding = $this->binding($record);
 
-        return $binding === null ? null : new ChatScrollSubject($binding->inbox_id, $binding->id);
+        if ($binding === null) {
+            return null;
+        }
+
+        return new ChatScrollSubject($binding->inbox_id, $binding->id);
+    }
+
+    private function binding(string $record): ScriptEditorBinding|null
+    {
+        $profile = $this->profile($record);
+
+        if ($profile === null) {
+            return null;
+        }
+
+        return $this->editor->currentBinding($profile);
     }
 
     private function profile(string $record): ProfileKey|null
@@ -41,6 +60,10 @@ final readonly class EmbeddedEditorChat
 
         $profile = Profile::query()->whereKey($record)->first();
 
-        return $profile === null ? null : ProfileKey::fromString($profile->key);
+        if ($profile === null) {
+            return null;
+        }
+
+        return ProfileKey::fromString($profile->key);
     }
 }

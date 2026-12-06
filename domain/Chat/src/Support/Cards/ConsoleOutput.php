@@ -24,7 +24,16 @@ final readonly class ConsoleOutput implements DockElement
     ) {
         ElementKey::assertGiven($key, ElementType::ConsoleOutput);
 
-        $this->stream = $selector->stream === null ? ConsoleStream::Combined : ConsoleStream::of($selector->stream);
+        $this->stream = self::streamOf($selector);
+    }
+
+    private static function streamOf(TerminalSelectorData $selector): ConsoleStream
+    {
+        if ($selector->stream === null) {
+            return ConsoleStream::Combined;
+        }
+
+        return ConsoleStream::of($selector->stream);
     }
 
     public function key(): string

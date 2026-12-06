@@ -72,13 +72,13 @@ final class ChatControllerAgentTerminalGetTest extends GuardedRouteEntryTestCase
         $this->assertNotSame($one['position'], $two['position']);
 
         $read = route('chat.agent-terminal', [...$host, 'occurrence' => $one['token']]);
-        $this->get($read)->assertInertia(fn (AssertableInertia $page) => $page
+        $this->actingAs($this->journal->ownerUser())->get($read)->assertInertia(fn (AssertableInertia $page) => $page
             ->reloadOnly($one['output'], fn (AssertableInertia $output) => $output
                 ->where($one['output'].'.status', 'ready')
                 ->missing($two['output'])
                 ->etc())
             ->reloadOnly($two['output'], fn (AssertableInertia $output) => $output
-                ->where($two['output'].'.status', 'denied')
+                ->where($two['output'].'.status', 'refused')
                 ->etc()));
     }
 

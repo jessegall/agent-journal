@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Events;
 
 use App\Bus\Results\DefersUntilCommit;
-use Domain\Chat\Enums\RunPresentation;
 use App\States\Contracts\Events\RecordedChange;
 use App\States\Data\ChangeOrigin;
+use Domain\Chat\Enums\RunPresentation;
 
 /**
  * A shown run changed how it stands in the conversation it started from: it shows as running, or it ended. Each change

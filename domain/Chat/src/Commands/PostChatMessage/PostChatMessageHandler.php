@@ -60,6 +60,7 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
     private function editorBindingOf(PostChatMessageCommand $command): ScriptEditorBinding|null
     {
         $binding = ScriptEditorBinding::findLockedForInbox($command->inboxId);
+
         if ($binding === null) {
             return null;
         }

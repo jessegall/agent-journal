@@ -8,7 +8,10 @@ use App\Http\Contracts\ScrollPages;
 use Inertia\Inertia;
 use Inertia\ScrollProp;
 
-final class ScrollPageProp
+/**
+ * An Inertia infinite scroll over the pages a reader resolves, each item matched on its identity.
+ */
+final class ScrolledList
 {
     /**
      * @template TPage

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Tests\Reads;
+namespace Domain\Chat\Tests\Machinery;
 
 use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
 use App\Processes\Dtos\SegmentKey;
@@ -13,10 +13,10 @@ use Domain\Chat\Http\Pages\Chat\Resolvers\TerminalOutputResolver;
 use Domain\Chat\Http\Support\TerminalOccurrence;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Contracts\Encryption\Encrypter;
-use Tests\Support\Entries\Attributes\TestsRead;
+use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 
-#[TestsRead(TerminalOutputResolver::class)]
+#[TestsMachinery(TerminalOutputResolver::class)]
 final class TerminalOutputResolverTest extends TestCase
 {
     use RefreshHookDatabase;

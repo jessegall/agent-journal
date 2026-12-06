@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Tests\Reads;
+namespace Domain\Chat\Tests\Machinery;
 
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use Domain\Chat\Data\ChatItemsPageData;
@@ -10,12 +10,12 @@ use Domain\Chat\Http\Pages\Chat\Resolvers\ChatHistoryResolver;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsRead;
+use Tests\Support\Entries\Attributes\TestsMachinery;
 
 /**
  * The history of a chat admitted by its host.
  */
-#[TestsRead(ChatHistoryResolver::class)]
+#[TestsMachinery(ChatHistoryResolver::class)]
 final class ChatHistoryResolverTest extends TestCase
 {
     use CommitsHookRecords;

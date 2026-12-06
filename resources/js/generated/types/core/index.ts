@@ -508,23 +508,6 @@ readonly lastMessageNumber: number,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
-export type InboxScrollScopeData = {
-readonly slot: string,
-readonly inboxId: string,
-readonly binding: string | null,
-readonly record: string | null,
-readonly token: string,
-readonly history: string,
-readonly review: string,
-readonly before: string,
-readonly dock: string,
-readonly dockAfter: string,
-};
-export type InboxScrollScopesData = {
-readonly registration: number,
-readonly scopes: InboxScrollScopeData[],
-readonly terminals: TerminalScrollScopeData[],
-};
 export type InstallationFaultCode = 'missing' | 'stopped' | 'unhealthy' | 'failed-step';
 export type InstallationServiceType = 'service' | 'step';
 export type ItemMark = 'locked' | 'busy' | 'done' | 'failed';
@@ -1007,7 +990,6 @@ testForm: FormData,
 saveTemplateForm: FormData,
 loadTemplateForm: FormData,
 texts: Record<string, string>,
-inboxScrollScopes?: InboxScrollScopesData,
 editorPanels: PagePanelData[],
 readonly profile: string,
 readonly script?: ProfileScriptData,
@@ -1551,11 +1533,6 @@ readonly port: string | null,
 readonly next: string | null,
 readonly effects: ScriptStageEffect[],
 };
-export type ScrollReadFailureData = {
-readonly status: ScrollReadStatus,
-readonly requestId: number,
-};
-export type ScrollReadStatus = 'ready' | 'expired' | 'denied';
 export type SearchRequestType = 'fresh' | 'continuation' | 'discovery';
 export type SearchStatus = 'complete' | 'more' | 'pending' | 'retryable' | 'incomplete' | 'no_sources' | 'restart' | 'unknown_scope' | 'ambiguous_scope' | 'result_too_large';
 export type SearchSurface = 'agent_tool' | 'palette';
@@ -2028,14 +2005,6 @@ readonly updatedAt: string | null,
 export type StopConditionResultType = 'passed' | 'failed' | 'timed_out' | 'failed_to_start' | 'cancelled' | 'unknown' | 'not_run';
 export type StopPreparationStatus = 'preparing' | 'final_checks' | 'return_to_actor' | 'held';
 export type TemplateInsertion = 'replace' | 'append';
-export type TerminalScrollScopeData = {
-readonly slot: string,
-readonly runId: string,
-readonly token: string,
-readonly output: string,
-readonly position: string,
-readonly status: string,
-};
 export type TextAnchor = {
 readonly versionId: string,
 readonly versionLabel: string,
