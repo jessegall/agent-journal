@@ -34,7 +34,7 @@ final class NamedSequenceResolver extends PageDataResolver
         }
 
         try {
-            return $this->sequence ??= SequenceResolver::byId($id)->one()->resolve();
+            return $this->sequence ??= SequenceResolver::oneById($id)->resolve();
         } catch (SequenceMissing $missing) {
             throw new NotFoundHttpException(previous: $missing);
         }

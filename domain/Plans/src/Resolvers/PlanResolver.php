@@ -35,7 +35,6 @@ use PhpOption\Option;
  * @method static PlanResolver<Option<Plan>> & OptionResolver<Plan> optionalById(string $id)
  * @method static PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan> manyById(string ...$ids)
  * @method static PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> structure(string $planId)
  * @method static PlanResolver<Plan> lockedForChange(string $planId)
  * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> numbered(int $number)
  * @method static PlanResolver<bool> existsWithId(string $id)
@@ -55,16 +54,6 @@ class PlanResolver extends ModelResolver implements SubjectResolver
      * @use PlanResolverMakers<T>
      */
     use PlanResolverMakers;
-
-    /**
-     * Locks a plan's row for update, so its phases and their tasks hold still until the transaction ends. Every change of a plan's membership and every cascade over it takes this lock first; a future move between plans takes both plans' locks in id order.
-     *
-     * @return ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>>
-     */
-    protected static function scopeStructure(string $planId): ScopedRecords
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($planId));
-    }
 
     /**
      * Locks the plan as lockStructure does for a change of its content, its phases or its tasks, which a plan under

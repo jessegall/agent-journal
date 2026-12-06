@@ -76,7 +76,7 @@ final class AccountSignInServiceTest extends TestCase
     public function the_pasted_code_reaches_the_login_and_its_saved_login_becomes_the_new_accounts_and_outlives_the_cleanup(): void
     {
         $this->journal->owner();
-        $attempt = SignInAttemptResolver::byId(
+        $attempt = SignInAttemptResolver::oneById(
             $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('test-driver'), SignInMethod::OAuth)),
         )->resolve();
 

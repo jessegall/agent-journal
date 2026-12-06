@@ -30,7 +30,7 @@ final readonly class ChangeAgentProjectsHandler implements CommandHandler
      */
     public function handle(ChangeAgentProjectsCommand $command): Generator
     {
-        $agent = $this->agentResolver->forFolderChange($command->agentId)->one()->resolve();
+        $agent = $this->agentResolver->oneById($command->agentId)->resolve();
 
         if ($agent->project_revision !== $command->readAtRevision) {
             throw AgentProjectsStale::readAgain();

@@ -107,7 +107,7 @@ final readonly class RuleRepository implements RuleResolverContract
     public function rule(string $ruleId): RuleDetails
     {
         $this->actors->actor();
-        $rule = $this->ruleResolver->byId($ruleId)->one()->resolve();
+        $rule = $this->ruleResolver->oneById($ruleId)->resolve();
         $replacedNumber = $this->replacedNumberOf($rule);
 
         return $rule->details($replacedNumber);

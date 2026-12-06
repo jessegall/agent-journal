@@ -108,7 +108,7 @@ final readonly class TurnStartService
                 new ReserveContainerStartCommand($turnId),
             );
 
-            $turn = $this->sessionTurnResolver->byId($turnId)->resolve();
+            $turn = $this->sessionTurnResolver->oneById($turnId)->resolve();
             $session = $this->agentSessionResolver->oneById($turn->session_id)->resolve();
             $containerId = $this->drivers->get($session->driver_key)->start($session, $turn);
         } catch (ProfileRefused|ProjectFolderRefused|StartRefused|TerminalStartRefused $refusal) {

@@ -33,7 +33,7 @@ final readonly class ConfirmTurnStartHandler implements CommandHandler
      */
     private function confirm(SessionTurn $reserved, string $containerId): void
     {
-        $session = $this->agentSessionResolver->forUpdate($reserved->session_id)->one()->resolve();
+        $session = $this->agentSessionResolver->oneById($reserved->session_id)->resolve();
         $locked = $this->sessionTurnResolver->reservedWithId($reserved->id)->locked()->optional()->resolve();
 
         if ($locked->isEmpty() || ! $session->isTakingTurns()) {

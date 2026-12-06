@@ -89,7 +89,7 @@ final readonly class SendMessageHandler implements CommandHandler
             throw InboxUnavailable::forActor($inboxId);
         }
 
-        $inbox = $this->inboxResolver->byId($inboxId)->one()->resolve();
+        $inbox = $this->inboxResolver->oneById($inboxId)->resolve();
 
         if (! $isJournal) {
             $this->assertSameProjectAsHolder($this->participants->sender($actor), $inbox);

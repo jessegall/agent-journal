@@ -28,7 +28,7 @@ final readonly class CancelPlanReviewHandler extends PlanCommandHandler
      */
     public function handle(CancelPlanReviewCommand $command): void
     {
-        $plan = $this->planResolver->structure($command->planId)->one()->resolve();
+        $plan = $this->planResolver->oneById($command->planId)->resolve();
         $requested = $this->planReviewEditionResolver->requestedOf($plan->id)->optional()->resolve();
         $notReviewing = PlanReviewRefused::notReviewing($plan->number, $plan->status->value);
 

@@ -21,7 +21,7 @@ final readonly class EditTaskHandler extends TaskCommandHandler
      */
     public function handle(EditTaskCommand $command): int
     {
-        $task = $this->taskResolver->byId($command->taskId)->one()->resolve();
+        $task = $this->taskResolver->oneById($command->taskId)->resolve();
 
         if ($task->revision !== $command->expectedRevision) {
             throw TaskRevisionChanged::for($task->number, $command->expectedRevision, $task->revision);

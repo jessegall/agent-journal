@@ -35,7 +35,7 @@ final readonly class DockRestartHandler extends ChatCommandHandler
      */
     public function handle(DockRestartCommand $command): Generator
     {
-        $restart = $this->agentRestartResolver->all($command->restartId)->one()->resolve();
+        $restart = $this->agentRestartResolver->oneById($command->restartId)->resolve();
         $agent = ActorReference::forAgent($restart->agent_id);
         $existing = $this->chats->existingOf([$this->actors->actor(), $agent]);
 

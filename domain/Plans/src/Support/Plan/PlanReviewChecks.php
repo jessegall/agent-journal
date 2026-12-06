@@ -33,7 +33,7 @@ final readonly class PlanReviewChecks
      */
     public function certified(string $planId, int $editionNumber): array
     {
-        $plan = $this->planResolver->structure($planId)->one()->resolve();
+        $plan = $this->planResolver->oneById($planId)->resolve();
         $edition = $this->planReviewEditionResolver->numberedIn($plan->id, $editionNumber)->resolveOrThrow(PlanReviewRefused::notReviewing($plan->number, $plan->status->value));
 
         if ($edition->status !== PlanReviewStatus::Requested) {

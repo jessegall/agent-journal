@@ -39,7 +39,7 @@ final class RemoveChatTest extends TestCase
         Queue::fake([StopDepartingSession::class, FinishChatRemoval::class]);
         $this->journal->asOwner(new RemoveChatCommand($chat));
 
-        $this->assertTrue(InboxResolver::byId($chat)->one()->resolve()->is_removing);
+        $this->assertTrue(InboxResolver::oneById($chat)->resolve()->is_removing);
         Queue::assertPushed(StopDepartingSession::class, 3);
 
         foreach (['Lead', 'Reader', 'Scout'] as $name) {

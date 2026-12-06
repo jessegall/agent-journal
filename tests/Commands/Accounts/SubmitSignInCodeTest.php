@@ -46,7 +46,7 @@ final class SubmitSignInCodeTest extends TestCase
 
         $this->journal->asOwner(new SubmitSignInCodeCommand($attemptId, 'fake-setup-token'));
 
-        $attempt = SignInAttemptResolver::byId($attemptId)->resolve();
+        $attempt = SignInAttemptResolver::oneById($attemptId)->resolve();
         $this->assertSame(SignInStatus::Complete, $attempt->status);
         $account = Account::query()->findOrFail($attempt->result_account_id);
         $this->assertSame(SignInMethod::ProviderToken, $account->sign_in_method);
@@ -60,7 +60,7 @@ final class SubmitSignInCodeTest extends TestCase
 
         $this->journal->asOwner(new SubmitSignInCodeCommand($attemptId, 'fake-setup-token'));
 
-        $this->assertSame($account->id, SignInAttemptResolver::byId($attemptId)->resolve()->result_account_id);
+        $this->assertSame($account->id, SignInAttemptResolver::oneById($attemptId)->resolve()->result_account_id);
         $this->assertSame(1, Account::query()->count());
         $this->assertTrue($this->hasLogin($account->refresh()));
     }

@@ -40,7 +40,6 @@ use PhpOption\Option;
  * @method static ScopedRecords<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>> newestSessions(int $limit)
  * @method static ScopedRecords<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>> newestSessionsOfAgent(string $agentId, int $limit)
  * @method static ScopedRecords<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>> runningFromRevision(ProfileKey $key, int $revision, int $limit)
- * @method static ScopedRecords<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>> forUpdate(string $sessionId)
  * @method static ScopedRecords<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>> liveOf(string $agentId)
  * @method static ScopedRecords<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>> latestOf(string $agentId)
  * @method static AgentSessionResolver<array<string, list<AgentSession>>> recentOfAccounts(list<string> $ids, int $limit)
@@ -111,16 +110,6 @@ class AgentSessionResolver extends ModelResolver implements SubjectResolver
             ->running()
             ->fromProfileRevision($key, $revision)
             ->limit($limit));
-    }
-
-    /**
-     * The AgentSession records named forUpdate.
-     *
-     * @return ScopedRecords<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>>
-     */
-    protected static function scopeForUpdate(string $sessionId): ScopedRecords
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($sessionId));
     }
 
     /**

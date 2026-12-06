@@ -17,7 +17,7 @@ final readonly class WorkOccurrenceGuard implements WorkOccurrenceGuardContract
 {
     public function lockAndRequireLive(WorkOccurrence $occurrence): void
     {
-        $restart = AgentRestartResolver::all($occurrence->subjectId())->locked()->one()->resolve();
+        $restart = AgentRestartResolver::locking()->oneById($occurrence->subjectId())->resolve();
 
         if (! $restart->stage->isOpen()) {
             throw WorkOccurrenceStale::for($occurrence);

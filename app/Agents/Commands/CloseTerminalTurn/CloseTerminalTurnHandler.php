@@ -31,7 +31,7 @@ final readonly class CloseTerminalTurnHandler implements CommandHandler
 
         $turn = $found->get();
 
-        $session = $this->agentSessionResolver->forUpdate($command->sessionId)->one()->resolve();
+        $session = $this->agentSessionResolver->oneById($command->sessionId)->resolve();
         $turn->exit();
         $session->endTurn(true);
     }

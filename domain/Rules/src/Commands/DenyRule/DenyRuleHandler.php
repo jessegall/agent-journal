@@ -19,7 +19,7 @@ final readonly class DenyRuleHandler extends RuleCommandHandler
 
     public function handle(DenyRuleCommand $command): void
     {
-        $rule = $this->ruleResolver->byId($command->ruleId)->one()->resolve();
+        $rule = $this->ruleResolver->oneById($command->ruleId)->resolve();
         $rule->deny();
     }
 }

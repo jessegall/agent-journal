@@ -27,6 +27,6 @@ final readonly class ActorInboxQuery implements ActorInboxResolverContract
             throw InboxUnavailable::forActor($actor->actorId());
         }
 
-        return $this->inboxResolver->byId($actor->defaultInboxId())->one()->resolve();
+        return $this->inboxResolver->oneById($actor->defaultInboxId())->resolve();
     }
 }

@@ -30,7 +30,7 @@ final readonly class DockProjectedSourceHandler extends ChatCommandHandler
      */
     public function handle(DockProjectedSourceCommand $command): string
     {
-        $inbox = $this->inboxResolver->byId($command->chatId)->one()->resolve();
+        $inbox = $this->inboxResolver->oneById($command->chatId)->resolve();
         $found = $this->dockEntryResolver->docked($inbox, $command->source)->optional()->resolve();
 
         if ($found->isDefined()) {

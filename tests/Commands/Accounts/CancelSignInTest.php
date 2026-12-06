@@ -40,7 +40,7 @@ final class CancelSignInTest extends TestCase
 
         $this->journal->asOwner(new CancelSignInCommand($attemptId));
 
-        $this->assertSame(SignInStatus::Cancelled, SignInAttemptResolver::byId($attemptId)->resolve()->status);
+        $this->assertSame(SignInStatus::Cancelled, SignInAttemptResolver::oneById($attemptId)->resolve()->status);
     }
 
     public function test_a_finished_sign_in_stays_finished(): void
@@ -50,6 +50,6 @@ final class CancelSignInTest extends TestCase
 
         $this->journal->asOwner(new CancelSignInCommand($attemptId));
 
-        $this->assertSame(SignInStatus::Complete, SignInAttemptResolver::byId($attemptId)->resolve()->status);
+        $this->assertSame(SignInStatus::Complete, SignInAttemptResolver::oneById($attemptId)->resolve()->status);
     }
 }

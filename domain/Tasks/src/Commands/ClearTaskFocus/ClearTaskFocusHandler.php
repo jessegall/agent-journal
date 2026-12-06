@@ -19,6 +19,6 @@ final readonly class ClearTaskFocusHandler extends TaskCommandHandler
 
     public function handle(ClearTaskFocusCommand $command): void
     {
-        $this->focuses->clearFocus($command->dispatchedBy(), $this->taskResolver->byId($command->taskId)->one()->resolve());
+        $this->focuses->clearFocus($command->dispatchedBy(), $this->taskResolver->oneById($command->taskId)->resolve());
     }
 }

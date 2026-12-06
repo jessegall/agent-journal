@@ -39,7 +39,6 @@ use PhpOption\Option;
  * @method static ScopedRecords<SignInAttempt, SignInAttemptResolver<SignInAttempt> & RecordResolver<SignInAttempt>, SignInAttemptResolver<Option<SignInAttempt>> & OptionResolver<SignInAttempt>, SignInAttemptResolver<Collection<int, SignInAttempt>> & CollectionResolver<SignInAttempt>, SignInAttemptResolver<LengthAwarePaginator<int, SignInAttempt>> & PaginatorResolver<SignInAttempt>> shown()
  * @method static ScopedRecords<SignInAttempt, SignInAttemptResolver<SignInAttempt> & RecordResolver<SignInAttempt>, SignInAttemptResolver<Option<SignInAttempt>> & OptionResolver<SignInAttempt>, SignInAttemptResolver<Collection<int, SignInAttempt>> & CollectionResolver<SignInAttempt>, SignInAttemptResolver<LengthAwarePaginator<int, SignInAttempt>> & PaginatorResolver<SignInAttempt>> liveFor(DriverKey $driver, SignInMethod $method, string|null $accountId)
  * @method static ScopedRecords<SignInAttempt, SignInAttemptResolver<SignInAttempt> & RecordResolver<SignInAttempt>, SignInAttemptResolver<Option<SignInAttempt>> & OptionResolver<SignInAttempt>, SignInAttemptResolver<Collection<int, SignInAttempt>> & CollectionResolver<SignInAttempt>, SignInAttemptResolver<LengthAwarePaginator<int, SignInAttempt>> & PaginatorResolver<SignInAttempt>> liveOfAccount(string $accountId)
- * @method static SignInAttemptResolver<SignInAttempt> byId(string $attemptId)
  * @method static SignInAttemptResolver<list<string>> watchIds()
  * @method static SignInAttemptResolver<list<string>> cleanupIds()
  * @method static SignInAttemptResolver<list<string>> orphanedGenerationIds()
@@ -92,24 +91,6 @@ class SignInAttemptResolver extends ModelResolver implements SubjectResolver
             ->live()
             ->ofAccount($accountId)
             ->newestFirst());
-    }
-
-    /**
-     * The sign-in attempt with this id.
-     *
-     * @return SignInAttemptResolver<SignInAttempt>
-     */
-    protected static function scopeById(string $attemptId): self
-    {
-        return new self(static fn (JournalBuilder $query) => self::readById($query, $attemptId));
-    }
-
-    /**
-     * @param  JournalBuilder<SignInAttempt>  $query
-     */
-    private static function readById(JournalBuilder $query, string $attemptId): SignInAttempt
-    {
-        return $query->whereKey($attemptId)->firstOrFail();
     }
 
     /**

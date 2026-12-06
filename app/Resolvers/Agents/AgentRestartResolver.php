@@ -34,7 +34,6 @@ use PhpOption\Option;
  * @method static AgentRestartResolver<Option<AgentRestart>> & OptionResolver<AgentRestart> optionalById(string $id)
  * @method static AgentRestartResolver<Collection<int, AgentRestart>> & CollectionResolver<AgentRestart> manyById(string ...$ids)
  * @method static AgentRestartResolver<LengthAwarePaginator<int, AgentRestart>> & PaginatorResolver<AgentRestart> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<AgentRestart, AgentRestartResolver<AgentRestart> & RecordResolver<AgentRestart>, AgentRestartResolver<Option<AgentRestart>> & OptionResolver<AgentRestart>, AgentRestartResolver<Collection<int, AgentRestart>> & CollectionResolver<AgentRestart>, AgentRestartResolver<LengthAwarePaginator<int, AgentRestart>> & PaginatorResolver<AgentRestart>> all(string $id)
  * @method static ScopedRecords<AgentRestart, AgentRestartResolver<AgentRestart> & RecordResolver<AgentRestart>, AgentRestartResolver<Option<AgentRestart>> & OptionResolver<AgentRestart>, AgentRestartResolver<Collection<int, AgentRestart>> & CollectionResolver<AgentRestart>, AgentRestartResolver<LengthAwarePaginator<int, AgentRestart>> & PaginatorResolver<AgentRestart>> openOfAgent(string $agentId)
  * @method static AgentRestartResolver<AgentRestart> lockedForSettlement(string $id)
  * @method static AgentRestartResolver<array<string, AgentRestart>> openOfAgents(list<string> $ids)
@@ -46,16 +45,6 @@ class AgentRestartResolver extends ModelResolver implements SubjectResolver
      * @use AgentRestartResolverMakers<T>
      */
     use AgentRestartResolverMakers;
-
-    /**
-     * The AgentRestart records named all.
-     *
-     * @return ScopedRecords<AgentRestart, AgentRestartResolver<AgentRestart> & RecordResolver<AgentRestart>, AgentRestartResolver<Option<AgentRestart>> & OptionResolver<AgentRestart>, AgentRestartResolver<Collection<int, AgentRestart>> & CollectionResolver<AgentRestart>, AgentRestartResolver<LengthAwarePaginator<int, AgentRestart>> & PaginatorResolver<AgentRestart>>
-     */
-    protected static function scopeAll(string $id): ScopedRecords
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id));
-    }
 
     /**
      * The AgentRestart records named openOfAgent.

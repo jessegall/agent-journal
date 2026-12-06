@@ -46,7 +46,7 @@ final readonly class PlanAssignmentGroup
 
     private function forPlan(RecordIdentity $root): AssignmentGroup
     {
-        $plan = $this->planResolver->structure($root->id)->one()->resolve();
+        $plan = $this->planResolver->oneById($root->id)->resolve();
         self::assertWithinLimit(1 + $plan->phases()->count() + $plan->total_tasks);
 
         $phases = $this->phaseResolver->ofPlanByNumber($plan->id)->many()->resolve();
@@ -60,7 +60,7 @@ final readonly class PlanAssignmentGroup
     private function forPhase(RecordIdentity $root): AssignmentGroup
     {
         $phase = $this->phaseResolver->ofId($root->id)->refusing(RecordUnavailable::for($root))->one()->resolve();
-        $this->planResolver->structure($phase->plan_id)->one()->resolve();
+        $this->planResolver->oneById($phase->plan_id)->resolve();
         self::assertWithinLimit(1 + $phase->total_tasks);
 
         return $this->group($root, $phase->plan_id, $this->tasks->records($this->taskIdsOf(new Collection([$phase]))));

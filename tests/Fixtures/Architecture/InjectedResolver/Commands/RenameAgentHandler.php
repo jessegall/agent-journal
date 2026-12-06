@@ -17,6 +17,6 @@ final readonly class RenameAgentHandler
      */
     public function agentOf(string $id): Agent
     {
-        return AgentResolver::forSettings($id)->one()->resolve();
+        return AgentResolver::oneById($id)->resolve();
     }
 }

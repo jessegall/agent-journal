@@ -27,7 +27,7 @@ final readonly class TakeProjectFromAgentHandler implements CommandHandler
      */
     public function handle(TakeProjectFromAgentCommand $command): Generator
     {
-        $agent = $this->agentResolver->forFolderChange($command->agentId)->one()->resolve();
+        $agent = $this->agentResolver->oneById($command->agentId)->resolve();
 
         if ($this->assignment->take($agent, $command->projectId)) {
             yield new RestartAgentCommand($agent->id, [RestartSetting::Projects]);

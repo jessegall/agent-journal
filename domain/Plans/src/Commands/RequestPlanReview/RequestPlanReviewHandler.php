@@ -28,7 +28,7 @@ final readonly class RequestPlanReviewHandler extends PlanCommandHandler
      */
     public function handle(RequestPlanReviewCommand $command): string
     {
-        $plan = $this->planResolver->structure($command->planId)->one()->resolve();
+        $plan = $this->planResolver->oneById($command->planId)->resolve();
         $number = $this->planReviewEditionResolver->nextNumberOf($plan)->resolve();
         $review = PlanReviewEdition::create($plan, $command->dispatchedBy(), $number);
         $plan->openReview($review->id, $command->reviewers);

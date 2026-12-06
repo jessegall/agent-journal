@@ -41,7 +41,6 @@ use PhpOption\Option;
  * @method static TaskResolver<Collection<int, Task>> & CollectionResolver<Task> manyById(string ...$ids)
  * @method static TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> forId(string $id)
- * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> byId(string $id)
  * @method static TaskResolver<list<Task>> madeByDuring(ActorReference $creator, CarbonImmutable $from, CarbonImmutable $until, int $limit)
  * @method static TaskResolver<array<string, Task>> forIds(list<string> $ids)
  * @method static TaskResolver<int> numberOf(string $id)
@@ -75,17 +74,6 @@ class TaskResolver extends ModelResolver implements SubjectResolver
      * @return ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
      */
     protected static function scopeForId(string $id): ScopedRecords
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id))
-            ->refusing(TaskMissing::forId($id));
-    }
-
-    /**
-     * The task read under its row lock, for a change that must happen once.
-     *
-     * @return ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
-     */
-    protected static function scopeById(string $id): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id))
             ->refusing(TaskMissing::forId($id));

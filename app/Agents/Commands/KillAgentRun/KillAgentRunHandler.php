@@ -30,8 +30,8 @@ final readonly class KillAgentRunHandler implements CommandHandler
      */
     public function handle(KillAgentRunCommand $command): void
     {
-        $restart = $this->agentRestartResolver->all($command->restartId)->one()->resolve();
-        $found = $this->sessionTurnResolver->byId((string) $restart->turn_id)->optional()->resolve();
+        $restart = $this->agentRestartResolver->oneById($command->restartId)->resolve();
+        $found = $this->sessionTurnResolver->optionalById((string) $restart->turn_id)->resolve();
         $live = $found->filter(static fn (SessionTurn $turn) => $turn->status->isLive());
 
         if (! $restart->stage->isOpen() || $live->isEmpty()) {

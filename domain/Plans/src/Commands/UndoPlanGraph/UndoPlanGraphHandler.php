@@ -36,7 +36,7 @@ final readonly class UndoPlanGraphHandler extends PlanCommandHandler
      */
     public function handle(UndoPlanGraphCommand $command): Generator
     {
-        $plan = $this->planResolver->structure($command->planId)->one()->resolve();
+        $plan = $this->planResolver->oneById($command->planId)->resolve();
         $actorId = $command->dispatchedBy()->id;
         $undo = $this->changes->undo($plan->id, $actorId)->getOrThrow(PlanGraphChangeMissing::undo());
 

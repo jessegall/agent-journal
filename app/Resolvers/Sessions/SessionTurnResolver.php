@@ -38,7 +38,6 @@ use PhpOption\Option;
  * @method static ScopedRecords<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>> reservedWithId(string $turnId)
  * @method static ScopedRecords<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>> withIdInSession(string $requestId, string $sessionId)
  * @method static ScopedRecords<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>> liveOf(string $sessionId)
- * @method static SessionTurnResolver<SessionTurn> byId(string $turnId)
  * @method static SessionTurnResolver<list<string>> unwatchedIds()
  * @method static SessionTurnResolver<bool> hasAnyInSession(string $sessionId)
  * @method static SessionTurnResolver<list<string>> admittedLiveSessionIds()
@@ -90,24 +89,6 @@ class SessionTurnResolver extends ModelResolver implements SubjectResolver
     protected static function scopeLiveOf(string $sessionId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->liveOf($sessionId));
-    }
-
-    /**
-     * The turn with this id.
-     *
-     * @return SessionTurnResolver<SessionTurn>
-     */
-    protected static function scopeById(string $turnId): self
-    {
-        return new self(static fn (JournalBuilder $query) => self::readById($query, $turnId));
-    }
-
-    /**
-     * @param  JournalBuilder<SessionTurn>  $query
-     */
-    private static function readById(JournalBuilder $query, string $turnId): SessionTurn
-    {
-        return $query->whereKey($turnId)->firstOrFail();
     }
 
     /**

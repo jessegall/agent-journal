@@ -17,6 +17,7 @@ use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Resolvers\Generated\RuleResolverMakers;
+use Exception;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -35,7 +36,6 @@ use PhpOption\Option;
  * @method static RuleResolver<Option<Rule>> & OptionResolver<Rule> optionalById(string $id)
  * @method static RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule> manyById(string ...$ids)
  * @method static RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>> byId(string $ruleId)
  * @method static RuleResolver<string> ownerKeyOf(string $id)
  * @method static RuleResolver<list<Rule>> activeOldestFirst()
  * @method static ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>> numbered(int $number)
@@ -51,17 +51,6 @@ class RuleResolver extends ModelResolver implements SubjectResolver
      * @use RuleResolverMakers<T>
      */
     use RuleResolverMakers;
-
-    /**
-     * The rule read under its row lock, for a change that must happen once.
-     *
-     * @return ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>>
-     */
-    protected static function scopeById(string $ruleId): ScopedRecords
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ruleId))
-            ->refusing(RuleMissing::withId($ruleId));
-    }
 
     /**
      * The owner key of the rule's own project, the owner an approval names when it chooses no other.
@@ -191,5 +180,10 @@ class RuleResolver extends ModelResolver implements SubjectResolver
     private static function readCountActive(JournalBuilder $query): int
     {
         return $query->active()->count();
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return RuleMissing::withId($id);
     }
 }

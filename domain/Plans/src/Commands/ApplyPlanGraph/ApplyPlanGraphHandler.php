@@ -43,7 +43,7 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
      */
     public function handle(ApplyPlanGraphCommand $command): Generator
     {
-        $plan = $this->planResolver->structure($command->planId)->one()->resolve();
+        $plan = $this->planResolver->oneById($command->planId)->resolve();
         $actorId = $command->dispatchedBy()->id;
         $suggestion = $this->changes->suggestion($plan->id, $actorId)->getOrThrow(PlanGraphChangeMissing::suggestion());
 

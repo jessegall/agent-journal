@@ -34,7 +34,6 @@ use PhpOption\Option;
  * @method static InboxMemberSetResolver<Collection<int, InboxMemberSet>> & CollectionResolver<InboxMemberSet> manyById(string ...$ids)
  * @method static InboxMemberSetResolver<LengthAwarePaginator<int, InboxMemberSet>> & PaginatorResolver<InboxMemberSet> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<InboxMemberSet, InboxMemberSetResolver<InboxMemberSet> & RecordResolver<InboxMemberSet>, InboxMemberSetResolver<Option<InboxMemberSet>> & OptionResolver<InboxMemberSet>, InboxMemberSetResolver<Collection<int, InboxMemberSet>> & CollectionResolver<InboxMemberSet>, InboxMemberSetResolver<LengthAwarePaginator<int, InboxMemberSet>> & PaginatorResolver<InboxMemberSet>> forInbox(string $inboxId)
- * @method static ScopedRecords<InboxMemberSet, InboxMemberSetResolver<InboxMemberSet> & RecordResolver<InboxMemberSet>, InboxMemberSetResolver<Option<InboxMemberSet>> & OptionResolver<InboxMemberSet>, InboxMemberSetResolver<Collection<int, InboxMemberSet>> & CollectionResolver<InboxMemberSet>, InboxMemberSetResolver<LengthAwarePaginator<int, InboxMemberSet>> & PaginatorResolver<InboxMemberSet>> all(string $memberKey)
  * @method static InboxMemberSetResolver<bool> isHeld(string $memberKey)
  */
 class InboxMemberSetResolver extends ModelResolver implements SubjectResolver
@@ -52,16 +51,6 @@ class InboxMemberSetResolver extends ModelResolver implements SubjectResolver
     protected static function scopeForInbox(string $inboxId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofInbox($inboxId));
-    }
-
-    /**
-     * The address of the member set with this key, locked for update until the transaction ends; none when no inbox holds it.
-     *
-     * @return ScopedRecords<InboxMemberSet, InboxMemberSetResolver<InboxMemberSet> & RecordResolver<InboxMemberSet>, InboxMemberSetResolver<Option<InboxMemberSet>> & OptionResolver<InboxMemberSet>, InboxMemberSetResolver<Collection<int, InboxMemberSet>> & CollectionResolver<InboxMemberSet>, InboxMemberSetResolver<LengthAwarePaginator<int, InboxMemberSet>> & PaginatorResolver<InboxMemberSet>>
-     */
-    protected static function scopeAll(string $memberKey): ScopedRecords
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($memberKey));
     }
 
     /**

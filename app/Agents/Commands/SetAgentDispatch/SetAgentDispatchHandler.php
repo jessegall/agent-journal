@@ -34,7 +34,7 @@ final readonly class SetAgentDispatchHandler implements CommandHandler
             throw ActorNotAllowed::asNonOwner();
         }
 
-        $agent = $this->agentResolver->forSettings($command->agentId)->one()->resolve();
+        $agent = $this->agentResolver->oneById($command->agentId)->resolve();
         $agent->setDispatch($command->setting, $command->isEnabled, $this->profiles->profileAuthorizationOf($agent));
     }
 }

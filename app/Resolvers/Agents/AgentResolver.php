@@ -37,8 +37,6 @@ use PhpOption\Option;
  * @method static AgentResolver<Option<Agent>> & OptionResolver<Agent> optionalById(string $id)
  * @method static AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent> manyById(string ...$ids)
  * @method static AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> forSettings(string $id)
- * @method static ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> forFolderChange(string $id)
  * @method static AgentResolver<string|null> projectOf(string $id)
  * @method static AgentResolver<list<Agent>> subagentsOf(string $id)
  * @method static AgentResolver<array<string, ProjectOwner>> projectOwnersOf(list<string> $ids)
@@ -72,26 +70,6 @@ class AgentResolver extends ModelResolver implements SubjectResolver
     private const int CHILD_LIMIT = 100;
 
     private const int PROJECT_LIST_MAXIMUM = 100;
-
-    /**
-     * The agent of this id, locked until the transaction ends while the owner sets its dispatch rights.
-     *
-     * @return ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>>
-     */
-    protected static function scopeForSettings(string $id): ScopedRecords
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id));
-    }
-
-    /**
-     * The agent of this id, locked until the transaction ends while its folder changes.
-     *
-     * @return ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>>
-     */
-    protected static function scopeForFolderChange(string $id): ScopedRecords
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id));
-    }
 
     /**
      * The project the agent of this id works in now, or none.

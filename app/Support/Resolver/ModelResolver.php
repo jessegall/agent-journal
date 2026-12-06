@@ -82,6 +82,17 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     }
 
     /**
+     * The subject as #[Resolver(lock: true)] injects it, for code the container does not build, such as a state: its
+     * makers read under a lock.
+     */
+    public static function locking(): static
+    {
+        $options = new ResolverOptions(true);
+
+        return static::injected($options);
+    }
+
+    /**
      * The query a made resolver reads: under a lock when an injected locked resolver made it.
      *
      * @template M of Model

@@ -9,7 +9,6 @@ use App\Bus\Contracts\CommandHandler;
 use App\Drivers\AgentContainerService;
 use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\DriverService;
-use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Enums\SessionTurnStatus;
@@ -31,10 +30,9 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
 
     public function handle(ReserveContainerStartCommand $command): void
     {
-        $refusal = ModelMissing::for(SessionTurn::class, $command->turnId);
-        $turn = $this->sessionTurnResolver->byId($command->turnId)->resolveOrThrow($refusal);
+        $turn = $this->sessionTurnResolver->oneById($command->turnId)->resolve();
 
-        $session = $this->agentSessionResolver->forUpdate($turn->session_id)->one()->resolve();
+        $session = $this->agentSessionResolver->oneById($turn->session_id)->resolve();
         $turn = $this->sessionTurnResolver->ofId($turn->id)->locked()->one()->resolve();
 
         if (! $this->canReserve($turn, $session)) {

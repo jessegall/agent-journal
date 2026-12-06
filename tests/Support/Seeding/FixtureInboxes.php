@@ -40,7 +40,7 @@ final readonly class FixtureInboxes
         $this->app->make(ConnectionInterface::class)->transaction(fn () => $this->app
             ->make(DefaultInboxProvisioner::class)->provision($holder, 'Own'));
 
-        return InboxResolver::byId($holder->defaultInboxId())->one()->resolve();
+        return InboxResolver::oneById($holder->defaultInboxId())->resolve();
     }
 
     /**
@@ -65,7 +65,7 @@ final readonly class FixtureInboxes
      */
     public function postMessage(Inbox $inbox, MessageSender $sender, string $body): Message
     {
-        $locked = InboxResolver::byId($inbox->id)->locked()->one()->resolve();
+        $locked = InboxResolver::locking()->oneById($inbox->id)->resolve();
         $number = $locked->takeMessageNumber();
 
         $from = ActorReference::of($sender);

@@ -9,6 +9,7 @@ use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Sharing\Generated\ShareResolverMakers;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Exceptions\ShareProposalUnavailable;
+use App\Sharing\Exceptions\ShareUnavailable;
 use App\Sharing\Models\Share;
 use App\Sharing\Support\ShareListFilters;
 use App\Support\Data\RecordIdentity;
@@ -20,6 +21,7 @@ use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
+use Exception;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -43,7 +45,6 @@ use PhpOption\Option;
  * @method static ScopedRecords<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> proposal(string $id)
  * @method static ScopedRecords<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> liveFor(RecordIdentity $root)
  * @method static ScopedRecords<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> listPage(ShareListFilters $filters, int $records)
- * @method static ScopedRecords<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> byId(string $id)
  * @method static ScopedRecords<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> grantedBy(string $ownerUserId, string $id)
  * @method static ShareResolver<list<string>> reopenableConfigurations()
  * @method static ShareResolver<bool> hasAnyLiveOn(string $configurationId)
@@ -112,16 +113,6 @@ class ShareResolver extends ModelResolver implements SubjectResolver
             ->newestFirst()
             ->filteredBy($filters)
             ->limit($records + 1));
-    }
-
-    /**
-     * The share of this id, if there is one.
-     *
-     * @return ScopedRecords<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>>
-     */
-    protected static function scopeById(string $id): ScopedRecords
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id));
     }
 
     /**
@@ -415,5 +406,10 @@ class ShareResolver extends ModelResolver implements SubjectResolver
         $shares = $query->servedBy($configurationId)->stillOpen()->oldestFirst()->limit(Share::LIVE_LIMIT)->get();
 
         return array_values($shares->all());
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ShareUnavailable::for($id);
     }
 }

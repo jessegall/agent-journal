@@ -5,17 +5,16 @@ declare(strict_types=1);
 namespace Domain\Sequences\Resolvers;
 
 use App\Resolvers\Contracts\SubjectResolver;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
 use Domain\Sequences\Exceptions\SequenceMissing;
 use Domain\Sequences\Models\Sequence;
 use Domain\Sequences\Resolvers\Generated\SequenceResolverMakers;
+use Exception;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -34,7 +33,6 @@ use PhpOption\Option;
  * @method static SequenceResolver<Option<Sequence>> & OptionResolver<Sequence> optionalById(string $id)
  * @method static SequenceResolver<Collection<int, Sequence>> & CollectionResolver<Sequence> manyById(string ...$ids)
  * @method static SequenceResolver<LengthAwarePaginator<int, Sequence>> & PaginatorResolver<Sequence> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<Sequence, SequenceResolver<Sequence> & RecordResolver<Sequence>, SequenceResolver<Option<Sequence>> & OptionResolver<Sequence>, SequenceResolver<Collection<int, Sequence>> & CollectionResolver<Sequence>, SequenceResolver<LengthAwarePaginator<int, Sequence>> & PaginatorResolver<Sequence>> byId(string $id)
  */
 class SequenceResolver extends ModelResolver implements SubjectResolver
 {
@@ -43,14 +41,8 @@ class SequenceResolver extends ModelResolver implements SubjectResolver
      */
     use SequenceResolverMakers;
 
-    /**
-     * The Sequence records named byId.
-     *
-     * @return ScopedRecords<Sequence, SequenceResolver<Sequence> & RecordResolver<Sequence>, SequenceResolver<Option<Sequence>> & OptionResolver<Sequence>, SequenceResolver<Collection<int, Sequence>> & CollectionResolver<Sequence>, SequenceResolver<LengthAwarePaginator<int, Sequence>> & PaginatorResolver<Sequence>>
-     */
-    protected static function scopeById(string $id): ScopedRecords
+    protected static function missing(string $id): Exception
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id))
-            ->refusing(SequenceMissing::forId($id));
+        return SequenceMissing::forId($id);
     }
 }

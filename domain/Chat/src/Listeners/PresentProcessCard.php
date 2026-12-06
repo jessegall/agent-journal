@@ -47,7 +47,7 @@ final readonly class PresentProcessCard implements Listener
 
     public function handleHeartbeat(ProcessRunHeartbeatRecorded $event): void
     {
-        $foundCard = $this->processCardResolver->forRun($event->runId)->optional()->resolve();
+        $foundCard = $this->processCardResolver->optionalById($event->runId)->resolve();
 
         if ($foundCard->isEmpty()) {
             return;
@@ -80,7 +80,7 @@ final readonly class PresentProcessCard implements Listener
 
     private function present(string $runId, RunPresentation $next): void
     {
-        $found = $this->processCardResolver->forRun($runId)->optional()->resolve();
+        $found = $this->processCardResolver->optionalById($runId)->resolve();
 
         if ($found->isDefined()) {
             $card = $found->get();
@@ -90,7 +90,7 @@ final readonly class PresentProcessCard implements Listener
 
     private function presentIfShown(string $runId, RunPresentation $next): void
     {
-        $card = $this->processCardResolver->forRun($runId)->optional()->resolve();
+        $card = $this->processCardResolver->optionalById($runId)->resolve();
         $shown = $card->filter(static fn (ProcessCard $found) => $found->hasShown());
         $shown->forAll(fn (ProcessCard $found) => $this->presentRun($found, $next));
     }

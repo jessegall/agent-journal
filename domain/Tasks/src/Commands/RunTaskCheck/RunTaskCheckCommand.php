@@ -32,6 +32,6 @@ final readonly class RunTaskCheckCommand extends Command implements RecordComman
 
     public function subject(): Task
     {
-        return TaskResolver::byId($this->taskId)->locked()->one()->resolve();
+        return TaskResolver::locking()->oneById($this->taskId)->resolve();
     }
 }

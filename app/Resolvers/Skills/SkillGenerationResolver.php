@@ -33,7 +33,6 @@ use PhpOption\Option;
  * @method static SkillGenerationResolver<Collection<int, SkillGeneration>> & CollectionResolver<SkillGeneration> manyById(string ...$ids)
  * @method static SkillGenerationResolver<LengthAwarePaginator<int, SkillGeneration>> & PaginatorResolver<SkillGeneration> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<SkillGeneration, SkillGenerationResolver<SkillGeneration> & RecordResolver<SkillGeneration>, SkillGenerationResolver<Option<SkillGeneration>> & OptionResolver<SkillGeneration>, SkillGenerationResolver<Collection<int, SkillGeneration>> & CollectionResolver<SkillGeneration>, SkillGenerationResolver<LengthAwarePaginator<int, SkillGeneration>> & PaginatorResolver<SkillGeneration>> latest()
- * @method static SkillGenerationResolver<SkillGeneration> byId(string $id)
  */
 class SkillGenerationResolver extends ModelResolver implements SubjectResolver
 {
@@ -50,23 +49,5 @@ class SkillGenerationResolver extends ModelResolver implements SubjectResolver
     protected static function scopeLatest(): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->newestFirst());
-    }
-
-    /**
-     * The immutable generation with this id.
-     *
-     * @return SkillGenerationResolver<SkillGeneration>
-     */
-    protected static function scopeById(string $id): self
-    {
-        return new self(static fn (JournalBuilder $query) => self::readById($query, $id));
-    }
-
-    /**
-     * @param  JournalBuilder<SkillGeneration>  $query
-     */
-    private static function readById(JournalBuilder $query, string $id): SkillGeneration
-    {
-        return $query->whereKey($id)->firstOrFail();
     }
 }

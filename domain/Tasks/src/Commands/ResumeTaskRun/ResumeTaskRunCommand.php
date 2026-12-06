@@ -30,6 +30,6 @@ final readonly class ResumeTaskRunCommand extends Command implements RecordComma
 
     public function subject(): Task
     {
-        return TaskResolver::byId(TaskRun::ownedForUpdate($this->runId)->task_id)->locked()->one()->resolve();
+        return TaskResolver::locking()->oneById(TaskRun::ownedForUpdate($this->runId)->task_id)->resolve();
     }
 }

@@ -16,7 +16,7 @@ final readonly class ChangeSequenceHandler extends SequenceCommandHandler
 
     public function handle(ChangeSequenceCommand $command): void
     {
-        $sequence = $this->sequenceResolver->byId($command->sequenceId)->one()->resolve();
+        $sequence = $this->sequenceResolver->oneById($command->sequenceId)->resolve();
 
         if ($sequence->version !== $command->openedVersion) {
             throw SequenceChangedMeanwhile::since($command->openedVersion, $sequence->version);

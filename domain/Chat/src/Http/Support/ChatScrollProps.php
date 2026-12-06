@@ -207,7 +207,7 @@ final readonly class ChatScrollProps
     /** @return ScrollReadFailureData|ScrollProp<DockPageData> */
     private function dockCards(ChatScrollScopeData $scope): ScrollReadFailureData|ScrollProp
     {
-        $inbox = $this->inboxResolver->byId($scope->inboxId)->one()->resolve();
+        $inbox = $this->inboxResolver->oneById($scope->inboxId)->resolve();
         $token = $this->request->cursor($scope->dockAfter);
 
         if ($token !== null && ! $this->dock->accepts($inbox, $token)) {

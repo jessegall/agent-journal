@@ -44,7 +44,7 @@ final readonly class FailTurnHandler implements CommandHandler
      */
     private function fail(SessionTurn $turn): Generator
     {
-        $session = $this->agentSessionResolver->forUpdate($turn->session_id)->one()->resolve();
+        $session = $this->agentSessionResolver->oneById($turn->session_id)->resolve();
         $foundLocked = $this->sessionTurnResolver->reservedWithId($turn->id)->locked()->optional()->resolve();
 
         if ($foundLocked->isEmpty() || $session->isDeparting()) {
