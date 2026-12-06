@@ -16,7 +16,7 @@ use App\Projects\Models\HostMachineFolder;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Sessions\SessionTokenService;
+use App\Sessions\Models\SessionToken;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -55,7 +55,7 @@ final class RegisterTerminalSessionTest extends TestCase
         $agent = AgentResolver::option($session->agent_id)->resolve()->get();
         $position = [$session->driver_key->key, $session->host_machine_folder_id, $session->terminal_name, $agent->project_id];
         $this->assertSame(['terminal-claude', $this->folder->id, 'tty-a1b2', $this->folder->project_id], $position);
-        $this->assertSame(SessionTokenService::digestOf(self::TOKEN), $session->load('sessionToken')->sessionToken?->token_hash);
+        $this->assertSame(SessionToken::digestOf(self::TOKEN), $session->load('sessionToken')->sessionToken?->token_hash);
     }
 
     public function test_the_folders_owner_gets_a_chat_with_the_new_agent(): void
@@ -85,7 +85,7 @@ final class RegisterTerminalSessionTest extends TestCase
 
     private function register(string $model): string
     {
-        $digest = SessionTokenService::digestOf(self::TOKEN);
+        $digest = SessionToken::digestOf(self::TOKEN);
         $command = new RegisterTerminalSessionCommand($this->folder->id, 'claude', 'Shop chat', 'tty-a1b2', $digest, $model, 'low');
 
         $registration = $this->journal->runAsJournal(CommandEntry::TerminalLink, 'terminal registration', $command)->get();

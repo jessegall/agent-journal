@@ -2,25 +2,24 @@
 
 declare(strict_types=1);
 
-namespace Tests\Machinery\Projects;
+namespace Tests\Commands\Projects;
 
-use App\Projects\Events\ProjectRemovalRequested;
 use App\Projects\Exceptions\ProjectInUse;
-use App\Projects\Project\ProjectService;
+use App\Projects\Commands\AskProjectHolders\AskProjectHoldersCommand;
 use App\States\Data\StackTarget;
 use App\States\ProjectState;
 use App\States\StartPayloads\ProjectStart;
 use App\States\StateBuilder;
 use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**
  * Asking before a project changes: a project nobody holds is allowed to change, and one an agent's project state holds is
  * refused with that agent named.
  */
-#[TestsMachinery(ProjectService::class)]
-final class ProjectServiceTest extends TestCase
+#[TestsCommand(AskProjectHoldersCommand::class)]
+final class AskProjectHoldersTest extends TestCase
 {
     use CommitsHookRecords;
 
@@ -40,7 +39,7 @@ final class ProjectServiceTest extends TestCase
 
     public function test_a_project_nobody_holds_is_allowed_to_change(): void
     {
-        $this->app->make(ProjectService::class)->request(new ProjectRemovalRequested(self::PROJECT));
+        $this->journal->asSystem(new AskProjectHoldersCommand(self::PROJECT));
 
         $this->addToAssertionCount(1);
     }
@@ -56,7 +55,7 @@ final class ProjectServiceTest extends TestCase
         )));
 
         $this->assertThrows(
-            fn () => $this->app->make(ProjectService::class)->request(new ProjectRemovalRequested(self::PROJECT)),
+            fn () => $this->journal->asSystem(new AskProjectHoldersCommand(self::PROJECT)),
             fn (ProjectInUse $refusal) => $refusal->agentNames === ["{$writer->name} ({$writer->id})"],
         );
     }

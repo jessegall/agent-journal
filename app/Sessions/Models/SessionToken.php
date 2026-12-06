@@ -13,6 +13,7 @@ use App\Sessions\Resources\SessionTokenResource;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use SensitiveParameter;
 
 /**
  * @property string $id
@@ -42,14 +43,22 @@ final class SessionToken extends JournalModel
     // ----------[ Mutations ]----------
 
     /**
-     * The token is issued for the session given, kept only as its hash.
+     * The session's token, kept only as its digest.
      */
-    public function issueFor(AgentSession $session, string $digest): void
+    public static function issue(AgentSession $session, string $digest): self
     {
-        $this->agent_session_id = $session->id;
-        $this->token_hash = $digest;
-        $this->saveAndAssert();
-        $this->raise(new SessionTokenIssued($this->id, $session->id));
+        $token = new self();
+        $token->agent_session_id = $session->id;
+        $token->token_hash = $digest;
+        $token->saveAndAssert();
+        $token->raise(new SessionTokenIssued($token->id, $session->id));
+
+        return $token;
+    }
+
+    public static function digestOf(#[SensitiveParameter] string $token): string
+    {
+        return hash('sha256', $token);
     }
 
     /**

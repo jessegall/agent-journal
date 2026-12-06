@@ -12,6 +12,7 @@ use App\Data\Attributes\Rules\DistinctList;
 use App\Data\Casts\LowercaseCast;
 use App\Drivers\DriverKey;
 use App\Profiles\ProfileKey;
+use App\Sessions\Dtos\SessionOptions;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Required;
@@ -53,6 +54,11 @@ final class AgentStart extends Dto
         #[Ulid, WithCast(LowercaseCast::class), RequiredWith('projects'), ChosenFrom('projects', 'projectId')]
         public readonly string|null $mainProjectId = null,
     ) {}
+
+    public function sessionOptions(): SessionOptions
+    {
+        return new SessionOptions($this->driver, $this->accountId, $this->model, $this->effort);
+    }
 
     public function projectSet(): AgentProjectSetData
     {

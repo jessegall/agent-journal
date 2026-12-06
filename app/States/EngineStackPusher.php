@@ -74,7 +74,7 @@ final readonly class EngineStackPusher
         $after = $stack->records();
 
         AgentStackRecordResolver::locking()->activeAuthorizedFor($target)->resolve()
-            ->filter(fn (AgentStackRecord $record) => ! $record->frames->hasSameValuesAs($after))
+            ->filterNot(fn (AgentStackRecord $record) => $record->frames->hasSameValuesAs($after))
             ->forAll(fn (AgentStackRecord $record) => $record->saveFrames($after, $this->types->ticking()));
     }
 }

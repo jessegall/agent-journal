@@ -7,28 +7,19 @@ namespace App\Projects\Project;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Projects\Dtos\ProjectMountConfiguration;
-use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Enums\WorkspaceMode;
-use App\Projects\Events\ProjectRemovalRequested;
 use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Projects\Exceptions\ProjectInUse;
-use App\Projects\Exceptions\ProjectOccupancyUncertain;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
-use App\Resolvers\Agents\AgentProjectResolver;
-use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Resolvers\Sessions\SessionProjectResolver;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionProject;
 use App\Support\Resolver\Attributes\Resolver;
-use Illuminate\Contracts\Events\Dispatcher;
 
 /**
- * The projects sessions work in: each project a session opened with is mounted from its verified export, writable when
- * its folder passed the write check; its state goes on the session's stack with the first admitted turn and comes off
- * only once the container is confirmed gone, and every session that holds a project is asked before it is removed.
+ * The mounts a session's container starts with: each project it works in from its verified export, writable when its
+ * folder passed the write check, in the agent's worktree when the session works in one.
  */
 final readonly class ProjectService
 {
@@ -43,21 +34,11 @@ final readonly class ProjectService
         private ProjectFolderResolver $folder,
 
         #[Resolver]
-        private AgentProjectResolver $agent,
-
-        #[Resolver]
-        private SessionTurnResolver $turn,
-
-        #[Resolver]
-        private AgentResolver $agentResolver,
-
-        #[Resolver]
         private ProjectResolver $projectResolver,
 
         // ----------[ Dependencies ]----------
 
         private ProjectExportCatalogue $exports,
-        private Dispatcher $events,
         private ProjectWorktreeService $worktrees,
         private ProjectFolderService $folders,
 
@@ -125,109 +106,6 @@ final readonly class ProjectService
     }
 
     /**
-     * Puts each project's state on the session's stack with its first admitted turn; a later turn finds them there.
-     */
-    public function admit(AgentSession $session): void
-    {
-        foreach (array_values($this->project->forSession($session->id)->many()->resolve()->all()) as $record) {
-            $record->admit($this->containerFolderOf($record->project_id));
-        }
-    }
-
-    /**
-     * The session's projects, keyed by project id.
-     *
-     * @return array<string, SessionProject>
-     */
-    private function sessionProjectsByProject(AgentSession $session): array
-    {
-        $records = $this->project->forSession($session->id)->many()->resolve();
-
-        return $records->keyBy('project_id')->all();
-    }
-
-    /**
-     * The session follows its agent's projects after they changed: a project it lacks is added, one it keeps takes its
-     * new mode, and one the agent left is taken off; a session that already took its projects takes the new ones too.
-     *
-     * @throws ProjectFolderRefused naming the first project whose folder is not ready
-     */
-    public function reconcile(AgentSession $session): void
-    {
-        $workspaces = $this->agent->desiredWorkspacesFor($session->agent_id)->resolve();
-        $records = $this->sessionProjectsByProject($session);
-        $hasTaken = $this->turn->hasAnyInSession($session->id)->resolve();
-
-        foreach ($workspaces as $index => $workspace) {
-            $record = $this->followedRecord($session, $records[$workspace->projectId] ?? null, $workspace, $index === 0);
-            unset($records[$workspace->projectId]);
-
-            if ($hasTaken) {
-                $record->admit($this->containerFolderOf($record->project_id));
-            }
-        }
-
-        foreach ($records as $record) {
-            $record->leave();
-        }
-    }
-
-    /**
-     * Takes each project's state off a session whose container is confirmed gone, while the session still runs.
-     */
-    public function release(AgentSession $session): void
-    {
-        // A session that never had a turn admitted never took its projects.
-        if (! $this->turn->hasAnyInSession($session->id)->resolve()) {
-            return;
-        }
-
-        foreach (array_values($this->project->forSession($session->id)->many()->resolve()->all()) as $record) {
-            $record->release();
-        }
-    }
-
-    /**
-     * Asks every session that holds the project before it changes: each holder's project state answers while the
-     * question is dispatched, one that works in it refuses, and a holder that did not answer refuses too.
-     *
-     * @throws ProjectOccupancyUncertain when a holding session did not answer
-     * @throws ProjectInUse when an agent still works in the project
-     */
-    public function request(ProjectRemovalRequested $request): void
-    {
-        $expected = $this->holderSessionIds($request->projectId);
-        $this->events->dispatch($request);
-        $unanswered = array_diff($expected, $request->repliedSessionIds());
-
-        if ($unanswered !== []) {
-            throw ProjectOccupancyUncertain::forProject($request->projectId);
-        }
-
-        $blocking = $request->blockingAgentIds();
-
-        if ($blocking !== []) {
-            throw ProjectInUse::forAgents($request->projectId, $this->agentResolver->namesFor($blocking)->resolve());
-        }
-    }
-
-    /**
-     * The sessions that must answer before the project changes: every session admitted to a turn in it that still
-     * runs and was not asked to leave, idle ones too.
-     *
-     * @return list<string>
-     */
-    public function holderSessionIds(string $projectId): array
-    {
-        $holders = $this->project->holderSessionIds($projectId)->resolve();
-
-        $admitted = $this->turn->admittedLiveSessionIds()->resolve();
-        $activeHolders = array_intersect($admitted, $holders);
-
-        return array_values($activeHolders);
-    }
-
-    /**
      * The project's mounts from its verified export, writable only while the folder passed the write check.
      *
      * @throws ProjectFolderRefused when the installation no longer exports the folder
@@ -245,26 +123,5 @@ final readonly class ProjectService
             $folder->allows_direct_write,
             folderGeneration: $folder->generation,
         );
-    }
-
-    private function followedRecord(
-        AgentSession $session,
-        SessionProject|null $record,
-        ProjectWorkspace $workspace,
-        bool $isMain,
-    ): SessionProject {
-        if ($record === null) {
-            return SessionProject::create($session, $workspace, $isMain);
-        }
-
-        $containerFolder = $this->containerFolderOf($record->project_id);
-        $record->changeTo($workspace, $isMain, $session->agent_id, $containerFolder);
-
-        return $record;
-    }
-
-    private function containerFolderOf(string $projectId): string
-    {
-        return $this->projectResolver->one($projectId)->resolve()->container_folder;
     }
 }

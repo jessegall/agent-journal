@@ -35,7 +35,7 @@ use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionDriverLock;
-use App\Sessions\SessionTokenService;
+use App\Sessions\TurnTokenFactory;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
@@ -98,7 +98,7 @@ final readonly class AgentContainerService
 
         private DockerApi $docker,
         private AgentImageService $images,
-        private SessionTokenService $tokens,
+        private TurnTokenFactory $tokens,
         private ProjectService $projects,
         private FileService $files,
         private PipelineRunner $pipelines,
@@ -441,7 +441,7 @@ final readonly class AgentContainerService
         AgentContainerAccess $access,
     ): AgentContainerPlan {
         try {
-            $token = $this->tokens->tokenForTurn($turn);
+            $token = $this->tokens->make($turn);
             $start = $this->plannedStart($driver, $session, $turn, $token);
         } catch (ProjectFolderRefused $refusal) {
             $this->stopChangedTurn($turn);

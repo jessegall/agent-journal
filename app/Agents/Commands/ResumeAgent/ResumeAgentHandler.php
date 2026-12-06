@@ -34,7 +34,7 @@ use PhpOption\Option;
  * runs; an agent that never ran, or a retired one, keeps the request as it is, and its admission closes it.
  */
 
-#[AtomicChildren('The steps lifted out of AgentSessionService belong to this action.')]
+#[AtomicChildren('Opening and ending the session belong to this action.')]
 final readonly class ResumeAgentHandler implements CommandHandler
 {
     /**
@@ -74,10 +74,8 @@ final readonly class ResumeAgentHandler implements CommandHandler
             return $request;
         }
 
-        $latest = $found->get();
+        $sessionId = yield from Child::result(new OpenSessionCommand($agent->id, $found->get()->options()));
 
-        return $request->inSession(
-            AgentSessionResolver::one(yield from Child::result(new OpenSessionCommand($agent->id, $latest->driver_key, $latest->account_id, $latest->model, $latest->effort)))->resolve(),
-        );
+        return $request->inSession(AgentSessionResolver::one($sessionId)->resolve());
     }
 }
