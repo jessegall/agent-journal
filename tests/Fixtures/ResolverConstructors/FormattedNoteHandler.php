@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\ResolverConstructors;
 
 use App\Bus\Attributes\AtomicChildren;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
@@ -35,7 +36,7 @@ final readonly class FormattedNoteHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[ResolvesAs(ModelResolver::ONE), Bind('noteId'), Locked]
         private NoteRecordResolver $record,
 
         // ----------[ Dependencies ]----------

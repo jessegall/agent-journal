@@ -27,26 +27,50 @@ use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\Lifecycle\AgentLockService;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\Scopes\AgentScope;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
 use Generator;
+use Illuminate\Support\Collection;
+
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(AgentSession::class, [
+    new AgentScope(new EntryValue('command.agentId')),
+    new PredicateScope('withSessionToken'),
+])]
+
+#[Scoped(SessionSwitch::class, [
+    new AgentScope(new EntryValue('command.agentId')),
+])]
+
+// ----------[ Class ]----------
 
 /**
  * Retires an agent for good: it ends its sessions, the delegated jobs it gave or works on and its assignments, under
  * the agent's exclusive lifecycle lock, inside the command's transaction.
  */
+
 #[AtomicChildren('Retiring the agent includes leaving its inboxes.')]
 final readonly class RetireAgentHandler implements CommandHandler
 {
+    /**
+     * @param  AgentSessionResolver<Collection<int, AgentSession>>  $agents
+     * @param  SessionSwitchResolver<Collection<int, SessionSwitch>>  $switches
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private SessionSwitchResolver $switch,
+        #[ResolvesAs(ModelResolver::COLLECTION), Locked]
+        private AgentSessionResolver $agents,
 
-        #[Locked]
-        private AgentSessionResolver $session,
+        #[ResolvesAs(ModelResolver::COLLECTION), Locked]
+        private SessionSwitchResolver $switches,
 
         // ----------[ Dependencies ]----------
 
@@ -95,16 +119,16 @@ final readonly class RetireAgentHandler implements CommandHandler
         $this->authorizer->authorize(AgentPolicy::class, Agent::class, AccessType::Delete);
     }
 
-    private function endSessionsOf(Agent $target): void
+    /**
+     * Each active session leaves as a stopped one does: its pending switch goes, then its departure is requested.
+     */
+    private function endSessions(): void
     {
-        $sessions = $this->session->withTokensFor($target->id)->many()->resolve();
+        $switches = $this->switches->resolve()->keyBy('session_id');
 
-        // Each session leaves as a stopped one does: its departure first, its container and live turn, then its row.
-        foreach ($sessions->filter(fn (AgentSession $session) => $session->isActive()) as $session) {
-            $switch = $this->switch->for($session)->optional()->resolve();
-            $switch->forAll(static fn (SessionSwitch $pending) => $pending->delete());
-            $locked = $this->session->one($session->id)->resolve();
-            $this->stops->stop($locked);
+        foreach ($this->agents->resolve()->filter(fn (AgentSession $session) => $session->isActive()) as $session) {
+            $switches->only([$session->id])->each(static fn (SessionSwitch $pending) => $pending->delete());
+            $this->stops->stop($session);
         }
     }
 
@@ -118,7 +142,7 @@ final readonly class RetireAgentHandler implements CommandHandler
 
         $this->sessions->holdChangeLock($target->id);
         $target->retireAt(CarbonImmutable::now());
-        $this->endSessionsOf($target);
+        $this->endSessions();
 
         return true;
     }

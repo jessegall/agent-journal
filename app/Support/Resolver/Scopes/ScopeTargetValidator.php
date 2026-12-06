@@ -63,7 +63,7 @@ final readonly class ScopeTargetValidator implements ScopeValidator
      *
      * @param  class-string<Model>  $model
      */
-    public static function declaresScope(string $model, string $predicate): bool
+    private static function declaresScope(string $model, string $predicate): bool
     {
         $declaration = Reflector::of($model);
         $prefixedName = 'scope'.ucfirst($predicate);

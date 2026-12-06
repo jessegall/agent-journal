@@ -25,6 +25,8 @@ final class FailAgentRestartTest extends TestCase
 {
     use RefreshHookDatabase;
 
+    private string $agentId;
+
     private string $restartId;
 
     protected function setUp(): void
@@ -34,13 +36,13 @@ final class FailAgentRestartTest extends TestCase
         $this->journal->owner()->agent('Main');
         $request = TurnRequest::forSession($this->journal->sessionCalled('Main'), 'Go on.', []);
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
-        $agentId = $this->journal->agentCalled('Main')->id;
-        $this->restartId = $this->journal->asOwner(new RestartAgentCommand($agentId, [RestartSetting::Model]))->get();
+        $this->agentId = $this->journal->agentCalled('Main')->id;
+        $this->restartId = $this->journal->asOwner(new RestartAgentCommand($this->agentId, [RestartSetting::Model]))->get();
     }
 
     public function test_the_restart_fails_with_its_reason(): void
     {
-        $this->journal->asOwner(new FailAgentRestartCommand($this->restartId, 'gone'));
+        $this->journal->asOwner(new FailAgentRestartCommand($this->agentId, $this->restartId, 'gone'));
 
         $restart = AgentRestart::query()->sole();
         $this->assertSame([RestartStage::Failed, 'gone'], [$restart->stage, $restart->failure]);
@@ -48,9 +50,9 @@ final class FailAgentRestartTest extends TestCase
 
     public function test_an_applied_restart_stays_applied(): void
     {
-        $this->journal->asOwner(new ApplyAgentRestartCommand($this->restartId));
+        $this->journal->asOwner(new ApplyAgentRestartCommand($this->agentId, $this->restartId));
 
-        $this->journal->asOwner(new FailAgentRestartCommand($this->restartId, 'gone'));
+        $this->journal->asOwner(new FailAgentRestartCommand($this->agentId, $this->restartId, 'gone'));
 
         $this->assertSame(RestartStage::Restarted, AgentRestart::query()->sole()->stage);
     }

@@ -8,8 +8,6 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\Models\EvidenceRead;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 
 final readonly class RecordEvidenceReadsHandler implements CommandHandler
 {
@@ -20,7 +18,6 @@ final readonly class RecordEvidenceReadsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE)]
         private ProcessRunResolver $run,
 
     ) {}

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Agents\Concerns\IncludesAgentSessionDetails;
-use App\Agents\Data\AgentSessionDetails;
+use App\Agents\Concerns\IncludesAgentSessionDisplay;
+use App\Agents\Data\AgentSessionDisplay;
 use App\Agents\Enums\AgentPresence;
 use App\Agents\Enums\RestartSetting;
 use App\Profiles\ProfileKey;
@@ -25,7 +25,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AgentOptionData extends Data
 {
-    use IncludesAgentSessionDetails;
+    use IncludesAgentSessionDisplay;
 
     /**
      * @param  list<AgentAction>  $actions
@@ -36,7 +36,7 @@ final class AgentOptionData extends Data
         public readonly string $id,
         public readonly string $name,
         #[Hidden]
-        public readonly AgentSessionDetails $sessionDetails,
+        public readonly AgentSessionDisplay $sessionDetails,
         public readonly ProfileKey $profileKey,
         public readonly bool $isRetired,
         public readonly AgentPresence $presence,

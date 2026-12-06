@@ -859,7 +859,7 @@ final class RunInTransactionTest extends TestCase
             $record->rename('inside');
 
             $this->assertTrue($record->exists);
-        });
+        }, new EffectStack());
     }
 
     public function test_in_the_tests_a_bare_save_keeps_its_fact_on_the_instance(): void

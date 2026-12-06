@@ -15,8 +15,6 @@ use App\Resolvers\Processes\SegmentRunResolver;
 use App\Shell\Enums\EvidenceSource;
 use App\Shell\Models\EvidenceRead;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 
 final readonly class ReadOutputTailHandler implements CommandHandler
 {
@@ -27,7 +25,6 @@ final readonly class ReadOutputTailHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE)]
         private ProcessRunResolver $run,
 
         #[Resolver]

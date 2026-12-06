@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
-use App\Support\Eloquent\Accessor;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
+use App\Processes\Models\Concerns\HasReaderRequest;
 use App\Processes\Exceptions\RevisionImmutable;
 use App\Processes\Resources\ReaderRevisionResource;
 use App\Projects\Contracts\ProjectOwned;
@@ -41,6 +40,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 final class ReaderRevision extends JournalModel implements ProjectOwned
 {
+    use HasReaderRequest;
     use Linkable;
     use ProjectMembership;
 
@@ -156,11 +156,5 @@ final class ReaderRevision extends JournalModel implements ProjectOwned
     protected function ofShellRequest(Builder $query, string $requestId): void
     {
         $query->where('shell_request_id', $requestId);
-    }
-
-    /** @return Attribute<ActorReference, never> */
-    protected function actor(): Attribute
-    {
-        return Accessor::get(fn () => ActorReference::fromStored($this->actor_type, $this->actor_id));
     }
 }

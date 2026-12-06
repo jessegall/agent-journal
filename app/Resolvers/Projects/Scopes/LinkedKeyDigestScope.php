@@ -11,8 +11,8 @@ use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;
 
 /**
- * Keeps the linked folder, of any actor, whose folder key has the digest its source gives; a source that gives none
- * keeps no folder.
+ * Keeps the linked folder, of any actor, whose folder key has the digest the export attempt its source names
+ * reported; an attempt that reported none keeps no folder.
  */
 final readonly class LinkedKeyDigestScope implements SourcedScope
 {
@@ -22,7 +22,7 @@ final readonly class LinkedKeyDigestScope implements SourcedScope
 
     public function predicate(): string
     {
-        return 'linkedByKeyDigest';
+        return 'linkedByKeyOfAttempt';
     }
 
     public function acceptsSourceOf(string $model): bool

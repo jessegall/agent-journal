@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Tests\Machinery;
 
+use Domain\Problems\Resolvers\ProblemIgnoreResolver;
 use App\Access\Contracts\JournalAdmission;
 use App\Actors\ActorReference;
 use Carbon\CarbonImmutable;
@@ -44,14 +45,14 @@ final class ProblemPreferenceSetTest extends TestCase
     {
         $problem = Problem::create($this->observation());
         $this->preferences()->ignore($this->owner, new ProblemVersion($problem->id, $problem->version));
-        $ignored = $this->preferences()->isIgnored($problem, $this->owner);
+        $ignored = ProblemIgnoreResolver::isIgnoredBy($problem, $this->owner)->resolve();
 
         $problem->recordObservation($this->observation(since: '2026-11-28 16:00:00'));
-        $afterRepeat = $this->preferences()->isIgnored($problem, $this->owner);
+        $afterRepeat = ProblemIgnoreResolver::isIgnoredBy($problem, $this->owner)->resolve();
         $problem->recordObservation($this->observation(release: '6.3.0'));
 
         $this->assertSame([true, true], [$ignored, $afterRepeat]);
-        $this->assertFalse($this->preferences()->isIgnored($problem, $this->owner));
+        $this->assertFalse(ProblemIgnoreResolver::isIgnoredBy($problem, $this->owner)->resolve());
     }
 
     public function test_show_and_show_all_remove_only_the_owners_ignores(): void
@@ -65,14 +66,14 @@ final class ProblemPreferenceSetTest extends TestCase
 
         $this->preferences()->show($this->owner, new ProblemVersion($first->id, $first->version));
         $shownOne = [
-            $this->preferences()->isIgnored($first, $this->owner),
-            $this->preferences()->isIgnored($second, $this->owner),
+            ProblemIgnoreResolver::isIgnoredBy($first, $this->owner)->resolve(),
+            ProblemIgnoreResolver::isIgnoredBy($second, $this->owner)->resolve(),
         ];
         $this->preferences()->showAll($this->owner);
 
         $this->assertSame([false, true], $shownOne);
-        $this->assertFalse($this->preferences()->isIgnored($second, $this->owner));
-        $this->assertTrue($this->preferences()->isIgnored($first, $other));
+        $this->assertFalse(ProblemIgnoreResolver::isIgnoredBy($second, $this->owner)->resolve());
+        $this->assertTrue(ProblemIgnoreResolver::isIgnoredBy($first, $other)->resolve());
     }
 
     public function test_a_stale_version_is_refused(): void

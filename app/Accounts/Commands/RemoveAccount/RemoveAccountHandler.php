@@ -8,8 +8,6 @@ use App\Accounts\AccountLoginService;
 use App\Accounts\Models\Account;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Accounts\AccountResolver;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 
 final readonly class RemoveAccountHandler implements CommandHandler
 {
@@ -20,7 +18,6 @@ final readonly class RemoveAccountHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE)]
         private AccountResolver $account,
 
         // ----------[ Dependencies ]----------

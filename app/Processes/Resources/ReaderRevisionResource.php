@@ -6,6 +6,8 @@ namespace App\Processes\Resources;
 
 use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesActorFields;
+use App\Processes\Data\ReaderRequest;
+use App\Processes\Resources\Concerns\IncludesReaderRequest;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -19,14 +21,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ReaderRevisionResource extends Resource
 {
     use IncludesActorFields;
+    use IncludesReaderRequest;
 
     public function __construct(
         #[Ulid]
         public readonly string $id,
-        #[Ulid]
-        public readonly string $projectId,
-        #[Ulid]
-        public readonly string $shellRequestId,
+        #[Hidden]
+        public readonly ReaderRequest $readerRequest,
         public readonly int $declarationRevision,
         public readonly string $operation,
         public readonly string $contractLabel,

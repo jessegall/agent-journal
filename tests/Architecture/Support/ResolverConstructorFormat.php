@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
@@ -371,13 +373,30 @@ final class ResolverConstructorFormat
      */
     private static function delegateOf(Param $parameter): string
     {
+        $names = [];
+
         foreach (self::attributesOf($parameter) as $attribute) {
             if ($attribute->name->toString() === ResolvesAs::class) {
                 return ResolverShapeScan::delegateOf($attribute);
             }
+
+            $names[] = $attribute->name->toString();
         }
 
-        return '';
+        return self::isOneRecordByDefault($names) ? ModelResolver::ONE : '';
+    }
+
+    /**
+     * Whether a parameter with these attributes and no #[ResolvesAs] resolves as one record: every one but a target
+     * for makers, marked #[Resolver] or only #[Locked].
+     *
+     * @param  list<string>  $names
+     */
+    private static function isOneRecordByDefault(array $names): bool
+    {
+        $isLockedOnly = in_array(Locked::class, $names, true) && ! in_array(Bind::class, $names, true);
+
+        return ! $isLockedOnly && ! in_array(ResolverAttribute::class, $names, true);
     }
 
     /**
@@ -428,14 +447,16 @@ final class ResolverConstructorFormat
     }
 
     /**
-     * A resolver's attributes on one line, #[ResolvesAs] first and #[Locked] next, above its declaration; a line past
-     * the width keeps those two and gives every other attribute a line of its own.
+     * A resolver's attributes on one line, #[ResolvesAs] first, then #[Bind] and #[Locked], above its declaration; a line
+     * past the width keeps those and gives every other attribute a line of its own.
      *
      * @return list<string>
      */
     private static function resolverLines(string $code, Param $parameter): array
     {
-        $attributes = self::attributesOf($parameter);
+        $every = self::attributesOf($parameter);
+        $names = array_map(static fn (Attribute $attribute) => $attribute->name->toString(), $every);
+        $attributes = array_values(array_filter($every, fn (Attribute $attribute) => self::isWritten($attribute, $names)));
         usort($attributes, fn (Attribute $left, Attribute $right) => self::rankOf($left) <=> self::rankOf($right));
         $texts = array_map(fn (Attribute $attribute) => self::attributeText($code, $attribute), $attributes);
 
@@ -450,8 +471,8 @@ final class ResolverConstructorFormat
             return [$joined, $declaration];
         }
 
-        $short = array_filter($attributes, fn (Attribute $attribute) => self::rankOf($attribute) < 2);
-        $long = array_filter($attributes, fn (Attribute $attribute) => self::rankOf($attribute) === 2);
+        $short = array_filter($attributes, fn (Attribute $attribute) => self::rankOf($attribute) < 3);
+        $long = array_filter($attributes, fn (Attribute $attribute) => self::rankOf($attribute) === 3);
         $lines = ['        #['.implode(', ', array_map(fn (Attribute $attribute) => self::attributeText($code, $attribute), $short)).']'];
 
         foreach ($long as $attribute) {
@@ -459,6 +480,21 @@ final class ResolverConstructorFormat
         }
 
         return [...$lines, $declaration];
+    }
+
+    /**
+     * Whether the attribute is written out: every one but a #[ResolvesAs] of one record beside a #[Bind] or with no
+     * #[Locked], where one record is what the parameter resolves as anyway.
+     *
+     * @param  list<string>  $names  the parameter's attributes
+     */
+    private static function isWritten(Attribute $attribute, array $names): bool
+    {
+        if ($attribute->name->toString() !== ResolvesAs::class || ResolverShapeScan::delegateOf($attribute) !== ModelResolver::ONE) {
+            return true;
+        }
+
+        return in_array(Locked::class, $names, true) && ! in_array(Bind::class, $names, true);
     }
 
     private static function attributeText(string $code, Attribute $attribute): string
@@ -470,8 +506,9 @@ final class ResolverConstructorFormat
     {
         return match ($attribute->name->toString()) {
             ResolvesAs::class => 0,
-            Locked::class => 1,
-            default => 2,
+            Bind::class => 1,
+            Locked::class => 2,
+            default => 3,
         };
     }
 

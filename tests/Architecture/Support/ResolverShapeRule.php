@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Attributes\Scoped;
@@ -34,6 +35,11 @@ final class ResolverShapeRule
     ];
 
     private const array READS = ['resolve', 'exists'];
+
+    /**
+     * The static reads by id a class may make on a resolver, and the static way to a locking one.
+     */
+    private const array READS_BY_ID = ['one', 'option', 'collection', 'paginator', 'locking'];
 
     private const array CONTEXT_TYPES = ['ActorReference', 'User', 'Agent', 'Project', 'AgentSession'];
 
@@ -143,7 +149,11 @@ final class ResolverShapeRule
         $short = class_basename($resolver);
         $faults = [];
 
-        $expected = self::documentedTypeOf($resolver, $fact['resolvesAs']);
+        $isUnmigrated = in_array(ResolverAttribute::class, $attributes, true)
+            || (in_array(Locked::class, $attributes, true) && ! in_array(Bind::class, $attributes, true));
+        $implied = $isUnmigrated || $fact['place'] !== 'promoted' ? '' : ModelResolver::ONE;
+        $delegate = $fact['resolvesAs'] === '' ? $implied : $fact['resolvesAs'];
+        $expected = self::documentedTypeOf($resolver, $delegate);
 
         if ($expected === '') {
             $faults[] = "rule 1: {$short} {$name} has no #[ResolvesAs]";
@@ -247,7 +257,7 @@ final class ResolverShapeRule
     }
 
     /**
-     * Rules 8 and 9: a static call on a model resolver outside resolvers.
+     * Rules 8 and 9: a static call on a model resolver outside resolvers, other than a read by id.
      *
      * @param  array<string, mixed>  $fact
      * @return list<string>
@@ -261,7 +271,7 @@ final class ResolverShapeRule
         }
 
         $short = class_basename($fact['target']);
-        $faults = ["rule 8: {$short}::{$fact['called']}()"];
+        $faults = in_array($fact['called'], self::READS_BY_ID, true) ? [] : ["rule 8: {$short}::{$fact['called']}()"];
 
         if ($fact['isLowercased']) {
             $faults[] = "rule 9: {$short}::{$fact['called']}() reads an id the caller lowered";

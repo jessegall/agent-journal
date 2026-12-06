@@ -27,24 +27,16 @@ use App\Resolvers\Projects\ProjectResolver;
 use App\Sessions\AgentSessionService;
 use App\Sessions\SessionTokenService;
 use App\Skills\SessionSkillService;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
 
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(HostMachineFolder::class, [
-    new IdScope(new EntryValue('command.hostMachineFolderId')),
     new PredicateScope('linkedOfAnyActor'),
-])]
-
-#[Scoped(Project::class, [
-    new IdScope(new EntryValue('folder.project_id')),
 ])]
 
 // ----------[ Class ]----------
@@ -54,17 +46,13 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
 {
     /**
      * @param  HostMachineFolderResolver<HostMachineFolder>  $folder
-     * @param  ProjectResolver<Project>  $project
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE)]
+        #[Bind('hostMachineFolderId')]
         private HostMachineFolderResolver $folder,
-
-        #[ResolvesAs(ModelResolver::ONE)]
-        private ProjectResolver $project,
 
         #[Resolver]
         private AccountResolver $account,
@@ -95,7 +83,7 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
 
         $driver = $this->offeredDriver($command);
         $account = $this->terminalAccountOf($driver, $folder->host_machine_name);
-        $agent = $this->agentForFolder($command->agentName);
+        $agent = $this->agentForFolder($command->agentName, $folder);
 
         $agentActor = ActorReference::of($agent);
 
@@ -140,9 +128,11 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         return $driver;
     }
 
-    private function agentForFolder(string $name): Agent
+    private function agentForFolder(string $name, HostMachineFolder $folder): Agent
     {
-        return Agent::create($name, ProfileBase::agent()->key, $this->project->resolve());
+        $project = ProjectResolver::one($folder->project_id)->resolve();
+
+        return Agent::create($name, ProfileBase::agent()->key, $project);
     }
 
     private function register(

@@ -16,24 +16,12 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
 use Illuminate\Contracts\Bus\Dispatcher;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(Agent::class, [
-    new IdScope(new EntryValue('command.stack.agentId')),
-])]
-
-// ----------[ Class ]----------
 
 #[AtomicChildren('The closing words are sent in the stop hook\'s own unit, so a refused send fails the share with it.')]
 final readonly class ShareClosingWordsHandler implements CommandHandler
@@ -45,7 +33,7 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE)]
+        #[Bind('stack.agentId')]
         private AgentResolver $agent,
 
         #[Locked]

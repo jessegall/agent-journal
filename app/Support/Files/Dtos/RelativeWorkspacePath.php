@@ -62,12 +62,4 @@ final class RelativeWorkspacePath extends Dto
             throw WorkspacePathRefused::leaving($id);
         }
     }
-
-    /**
-     * The folder under the root given.
-     */
-    public function under(string $root): string
-    {
-        return "{$root}/{$this->path}";
-    }
 }

@@ -12,25 +12,11 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use PhpOption\Option;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(SessionTurn::class, [
-    new IdScope(new EntryValue('command.turnId')),
-])]
-
-#[Scoped(AgentSession::class, [
-    new IdScope(new EntryValue('turn.session_id')),
-])]
-
-// ----------[ Class ]----------
 
 /**
  * Settles this very turn when its container exits, never another: a later turn of the session is its own. A run killed
@@ -40,24 +26,16 @@ final readonly class WatchTurnHandler implements CommandHandler
 {
     /**
      * @param  SessionTurnResolver<Option<SessionTurn>>  $turn
-     * @param  AgentSessionResolver<AgentSession>  $session
-     * @param  AgentSessionResolver<AgentSession>  $latestSession
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::OPTION)]
+        #[ResolvesAs(ModelResolver::OPTION), Bind('turnId')]
         private SessionTurnResolver $turn,
 
         #[Resolver]
         private AgentRestartResolver $restart,
-
-        #[ResolvesAs(ModelResolver::ONE)]
-        private AgentSessionResolver $session,
-
-        #[ResolvesAs(ModelResolver::ONE)]
-        private AgentSessionResolver $latestSession,
 
         // ----------[ Dependencies ]----------
 
@@ -79,7 +57,7 @@ final readonly class WatchTurnHandler implements CommandHandler
             return false;
         }
 
-        $session = $this->session->resolve();
+        $session = AgentSessionResolver::one($turn->session_id)->resolve();
 
         return $this->watch($turn, $session);
     }
@@ -98,12 +76,12 @@ final readonly class WatchTurnHandler implements CommandHandler
         $run = $exit->get();
 
         if ($run->failure === null || $this->restart->isKilledTurn($turn->id)->resolve()) {
-            $this->latestSession->resolve()->endTurn(true);
+            AgentSessionResolver::one($turn->session_id)->resolve()->endTurn(true);
 
             return false;
         }
 
-        $this->latestSession->resolve()->failTurn($run->failure);
+        AgentSessionResolver::one($turn->session_id)->resolve()->failTurn($run->failure);
 
         return false;
     }

@@ -84,6 +84,8 @@ final class RestartState extends AgentState implements AcknowledgesContextLine, 
 
     private bool $isLeft = false;
 
+    private readonly string $agentId;
+
     private readonly string $sessionId;
 
     private readonly string $restartId;
@@ -94,6 +96,7 @@ final class RestartState extends AgentState implements AcknowledgesContextLine, 
 
     public function __construct(RestartStart $start)
     {
+        $this->agentId = $start->target->agentId;
         $this->sessionId = $start->target->sessionId;
         $this->restartId = $start->restartId;
         $this->turnId = $start->turnId;
@@ -186,7 +189,7 @@ final class RestartState extends AgentState implements AcknowledgesContextLine, 
 
         $this->applyRequestedAt = CarbonImmutable::now();
 
-        yield new ApplyAgentRestartCommand($this->restartId);
+        yield new ApplyAgentRestartCommand($this->agentId, $this->restartId);
     }
 
     public function onAgentRestartApplied(AgentRestartApplied $event): void
@@ -210,7 +213,7 @@ final class RestartState extends AgentState implements AcknowledgesContextLine, 
             return;
         }
 
-        yield new FailAgentRestartCommand($this->restartId, RestartFailure::SessionEnded->sentence());
+        yield new FailAgentRestartCommand($this->agentId, $this->restartId, RestartFailure::SessionEnded->sentence());
     }
 
     // ----------[ Internals ]----------
@@ -284,7 +287,7 @@ final class RestartState extends AgentState implements AcknowledgesContextLine, 
     {
         $this->applyRequestedAt = $now;
 
-        return TickCommandList::of(new ApplyAgentRestartCommand($this->restartId));
+        return TickCommandList::of(new ApplyAgentRestartCommand($this->agentId, $this->restartId));
     }
 
     private function isDue(CarbonImmutable $requestedAt, CarbonImmutable $now): bool

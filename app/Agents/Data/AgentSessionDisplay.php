@@ -7,7 +7,7 @@ namespace App\Agents\Data;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
-final class AgentSessionDetails extends Data
+final class AgentSessionDisplay extends Data
 {
     public function __construct(
         #[Ulid]

@@ -7,19 +7,11 @@ namespace App\Projects\Commands\CancelProjectExportAttempt;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use PhpOption\Option;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(ProjectExportAttempt::class, [
-    new IdScope(new EntryValue('command.attemptId')),
-])]
 
 final readonly class CancelProjectExportAttemptHandler implements CommandHandler
 {
@@ -30,7 +22,7 @@ final readonly class CancelProjectExportAttemptHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::OPTION), Locked]
+        #[ResolvesAs(ModelResolver::OPTION), Bind('attemptId'), Locked]
         private ProjectExportAttemptResolver $attempt,
 
     ) {}

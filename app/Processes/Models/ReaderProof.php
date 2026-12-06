@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
-use App\Support\Eloquent\Accessor;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
+use App\Processes\Models\Concerns\HasReaderRequest;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Exceptions\RevisionImmutable;
 use App\Processes\Resources\ReaderProofResource;
@@ -35,6 +34,7 @@ use Spatie\LaravelData\DataCollection;
  */
 final class ReaderProof extends JournalModel implements ProjectOwned
 {
+    use HasReaderRequest;
     use Linkable;
     use ProjectMembership;
 
@@ -122,11 +122,5 @@ final class ReaderProof extends JournalModel implements ProjectOwned
     protected function ofReaderRevision(Builder $query, string $revisionId): void
     {
         $query->where('reader_revision_id', $revisionId);
-    }
-
-    /** @return Attribute<ActorReference, never> */
-    protected function actor(): Attribute
-    {
-        return Accessor::get(fn () => ActorReference::fromStored($this->actor_type, $this->actor_id));
     }
 }

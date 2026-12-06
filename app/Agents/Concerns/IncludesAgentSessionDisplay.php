@@ -7,7 +7,7 @@ namespace App\Agents\Concerns;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
-trait IncludesAgentSessionDetails
+trait IncludesAgentSessionDisplay
 {
     #[Computed, Ulid]
     public string|null $sessionId {

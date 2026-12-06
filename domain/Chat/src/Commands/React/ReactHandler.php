@@ -9,8 +9,6 @@ use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Enums\MessagePurpose;
 use App\Messages\Models\Message;
 use App\Resolvers\Messages\MessageResolver;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Exceptions\ReactionRefused;
 use Domain\Chat\Support\Emoji;
@@ -25,7 +23,6 @@ final readonly class ReactHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE)]
         private MessageResolver $message,
 
     ) {}

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Agents\Data;
 
-use App\Agents\Concerns\IncludesAgentSessionDetails;
-use App\Agents\Data\AgentSessionDetails;
+use App\Agents\Concerns\IncludesAgentSessionDisplay;
+use App\Agents\Data\AgentSessionDisplay;
 use App\Drivers\DriverKey;
 use App\Profiles\ProfileKey;
 use Carbon\CarbonImmutable;
@@ -20,14 +20,14 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AgentRunFactList extends Data
 {
-    use IncludesAgentSessionDetails;
+    use IncludesAgentSessionDisplay;
 
     public function __construct(
         #[Ulid]
         public readonly string $id,
         public readonly string $name,
         #[Hidden]
-        public readonly AgentSessionDetails $sessionDetails,
+        public readonly AgentSessionDisplay $sessionDetails,
         public readonly DriverKey|null $sessionDriver,
         public readonly string $project,
         public readonly ProfileKey $profileKey,

@@ -39,14 +39,6 @@ final class LocalFilesLinkTest extends TestCase
         symlink("{$this->skills}/generations/generation-1", "{$this->skills}/active");
     }
 
-    public function test_a_link_target_inside_the_root_folder_is_its_file_path(): void
-    {
-        $this->assertEquals(
-            FilePath::in(RootFolder::ProcessOutput, 'generations/generation-1'),
-            $this->files()->linkTarget(FilePath::in(RootFolder::ProcessOutput, 'active')),
-        );
-    }
-
     public function test_a_link_target_outside_the_root_folder_is_refused_without_naming_it(): void
     {
         $outside = sys_get_temp_dir().'/link-outside-'.bin2hex(random_bytes(6));
@@ -54,7 +46,7 @@ final class LocalFilesLinkTest extends TestCase
         symlink($outside, "{$this->skills}/out");
 
         try {
-            $this->files()->linkTarget(FilePath::in(RootFolder::ProcessOutput, 'out'));
+            $this->files()->read(FilePath::in(RootFolder::ProcessOutput, 'out/SKILL.md'));
             $this->fail('A link out of the root folder was followed.');
         } catch (LinkLeavesRootFolder $refusal) {
             $this->assertStringNotContainsString($outside, $refusal->getMessage());

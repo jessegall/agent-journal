@@ -39,7 +39,6 @@ final readonly class RecordQuestionAnswerNoticeHandler extends QuestionCommandHa
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE)]
         private QuestionResolver $question,
 
         #[ResolvesAs(ModelResolver::OPTION)]

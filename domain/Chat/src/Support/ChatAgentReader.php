@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Agents\Data\AgentSessionDetails;
+use App\Agents\Data\AgentSessionDisplay;
 use App\Agents\Enums\AgentPresence;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
@@ -202,7 +202,7 @@ final readonly class ChatAgentReader
             $assignee,
             $isRetired,
             $presence,
-            AgentSessionDetails::from([
+            AgentSessionDisplay::from([
                 'sessionId' => $sessionId,
                 'sessionDriverLabel' => $sessionDriverLabel,
                 'sessionModel' => $session->model ?? $nextStart[0] ?? null,

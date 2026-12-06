@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Dtos\Support;
 
-use App\Agents\Data\AgentSessionDetails;
+use App\Agents\Data\AgentSessionDisplay;
 use App\Agents\Enums\AgentPresence;
 use App\Drivers\DriverKey;
 use App\Profiles\ProfileKey;
@@ -28,7 +28,7 @@ final readonly class ChatAgent
         public AssigneeIdentity $assignee,
         public bool $isRetired,
         public AgentPresence $presence,
-        public AgentSessionDetails $sessionDetails,
+        public AgentSessionDisplay $sessionDetails,
         public array $actions,
         public AgentStatus $status,
         public DriverKey|null $sessionDriver = null,
