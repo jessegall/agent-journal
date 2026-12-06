@@ -8,7 +8,6 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Projects\Commands\RequestManagedProjectExport\RequestManagedProjectExportCommand;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
-use Domain\Integrations\Enums\GithubImportStatus;
 use Domain\Integrations\Exceptions\IntegrationNotConnected;
 use Domain\Integrations\Jobs\CloneGithubRepository;
 use Domain\Integrations\Models\GithubImport;
@@ -36,10 +35,12 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
     {
         $owner = $command->dispatchedBy();
         $this->repositories->connectedAccountOf($owner);
-        $previous = $this->githubImportResolver->latestForRepository($owner, $command->repositoryId)->optional()->resolve()->getOrElse(null);
+        $latestForRepository = $this->githubImportResolver->latestForRepository($owner, $command->repositoryId);
+        $previous = $latestForRepository->optional()->resolve();
+        $refused = $previous->filter(static fn (GithubImport $import) => $import->wasRefusedByGithub());
 
-        if ($previous?->status === GithubImportStatus::Failed && $previous->failure === 'github_refused') {
-            $exportId = $previous->export_id;
+        if ($refused->isDefined()) {
+            $exportId = $refused->get()->export_id;
         } else {
             $name = 'clone-'.basename($command->fullName);
             $exportId = yield new RequestManagedProjectExportCommand($name);

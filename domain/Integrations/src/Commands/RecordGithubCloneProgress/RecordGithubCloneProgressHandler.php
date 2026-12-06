@@ -14,8 +14,8 @@ final readonly class RecordGithubCloneProgressHandler extends IntegrationCommand
 
     public function handle(RecordGithubCloneProgressCommand $command): bool
     {
-        $import = $this->githubImportResolver->ofAnyone($command->importId)->optional()->resolve()->getOrElse(null);
+        $import = $this->githubImportResolver->ofAnyone($command->importId)->optional()->resolve();
 
-        return $import !== null && $import->recordProgress($command->progress);
+        return $import->isDefined() && $import->get()->recordProgress($command->progress);
     }
 }

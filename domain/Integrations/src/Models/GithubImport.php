@@ -38,6 +38,11 @@ final class GithubImport extends JournalModel
     use Linkable;
 
     /**
+     * The failure recorded when GitHub refused the account's token or the repository.
+     */
+    public const string GITHUB_REFUSED = 'github_refused';
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -144,6 +149,14 @@ final class GithubImport extends JournalModel
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * Whether this import failed because GitHub refused it.
+     */
+    public function wasRefusedByGithub(): bool
+    {
+        return $this->status === GithubImportStatus::Failed && $this->failure === self::GITHUB_REFUSED;
+    }
 
     public function asResource(): GithubImportResource
     {

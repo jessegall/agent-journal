@@ -79,7 +79,7 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
         try {
             $repository = $repositories->picked($import->owningActor(), $import->repository_id, $import->full_name);
         } catch (GithubTokenRefused|IntegrationNotConnected|CredentialUnreadable) {
-            $this->settle($commands, new FailGithubCloneCommand($import->id, 'github_refused'));
+            $this->settle($commands, new FailGithubCloneCommand($import->id, GithubImport::GITHUB_REFUSED));
 
             return;
         }

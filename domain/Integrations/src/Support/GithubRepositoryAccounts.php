@@ -14,6 +14,7 @@ use App\Projects\Data\RepositoryPageData;
 use App\Projects\Data\RepositoryPageInput;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Integrations\Commands\ImportGithubRepository\ImportGithubRepositoryCommand;
+use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\GithubImportResolver;
 use Domain\Integrations\Resolvers\IntegrationAccountResolver;
 use Domain\Integrations\Resources\GithubImportResource;
@@ -39,26 +40,20 @@ final readonly class GithubRepositoryAccounts implements RepositoryAccounts
 
     public function github(ActorReference $owner): RepositoryAccountData
     {
-        $account = $this->integrationAccountResolver->githubOf($owner)->optional()->resolve()->getOrElse(null);
+        $found = $this->integrationAccountResolver->githubOf($owner)->optional()->resolve();
         $connectHref = route('integrations.list', absolute: false);
 
-        if ($account === null) {
+        if ($found->isEmpty()) {
             $tokenAddress = route('integrations.github-token', absolute: false);
             $handoverAddress = route('integrations.github-handovers', absolute: false);
 
             return RepositoryAccountData::connectable($connectHref, $tokenAddress, $handoverAddress);
         }
 
+        $account = $found->get();
         $importAddress = route('integrations.github-imports', absolute: false);
-
-        $import = $this->githubImportResolver->latestOf($owner)->optional()->resolve()->getOrElse(null);
-
-        $latest = Optional::create();
-
-        if ($import !== null) {
-            $resource = $import->asResource();
-            $latest = $this->importView($resource);
-        }
+        $import = $this->githubImportResolver->latestOf($owner)->optional()->resolve();
+        $latest = $import->map($this->latestImportView(...))->getOrCall(Optional::create(...));
 
         return RepositoryAccountData::connectedAs($account->login, $connectHref, $importAddress, $latest);
     }
@@ -106,5 +101,12 @@ final readonly class GithubRepositoryAccounts implements RepositoryAccounts
     public function githubImport(string $repositoryId, string $fullName): Command
     {
         return new ImportGithubRepositoryCommand($repositoryId, $fullName);
+    }
+
+    private function latestImportView(GithubImport $import): RepositoryImportData
+    {
+        $resource = $import->asResource();
+
+        return $this->importView($resource);
     }
 }

@@ -71,10 +71,10 @@ final readonly class OutputSummaries
                 return SegmentResult::reading();
             }
 
-            $request = $this->shellRequestResolver->openOfOperation($segment->operation)->optional()->resolve()->getOrElse(null);
+            $request = $this->shellRequestResolver->openOfOperation($segment->operation)->optional()->resolve();
 
-            if ($this->rules->registry()->needsReader($segment->operation) && $request !== null) {
-                return SegmentResult::noReader($request->id);
+            if ($this->rules->registry()->needsReader($segment->operation) && $request->isDefined()) {
+                return SegmentResult::noReader($request->get()->id);
             }
 
             return SegmentResult::unread();
