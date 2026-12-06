@@ -14,9 +14,8 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Exceptions\AgentProjectsStale;
 use App\Resolvers\Agents\AgentResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 use Generator;
 
 #[AtomicChildren('Project changes and the restart that applies them commit together.')]
@@ -29,7 +28,7 @@ final readonly class ChangeAgentProjectsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[Bind(Bind::ONE), Locked]
         private AgentResolver $agent,
 
         // ----------[ Dependencies ]----------

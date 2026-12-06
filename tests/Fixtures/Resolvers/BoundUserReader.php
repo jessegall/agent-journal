@@ -7,7 +7,6 @@ namespace Tests\Fixtures\Resolvers;
 use App\Access\Models\User;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\ModelResolver;
 
 /**

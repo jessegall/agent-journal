@@ -12,9 +12,7 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentRestartResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\AgentScope;
 use App\Support\Resolver\Scopes\EntryValue;
 
@@ -39,7 +37,7 @@ final readonly class FailAgentRestartHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[Bind(Bind::ONE), Locked]
         private AgentResolver $agent,
 
         #[Bind('restartId'), Locked]

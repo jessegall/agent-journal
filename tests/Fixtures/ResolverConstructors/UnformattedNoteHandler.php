@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\ResolverConstructors;
 
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\ResolvesAs;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\ModelResolver;
 use Tests\Fixtures\ResolverShapes\NoteRecordResolver;
 
@@ -17,7 +17,7 @@ final readonly class UnformattedNoteHandler
     public function __construct(
         private string $title,
         #[Locked]
-        #[ResolvesAs(ModelResolver::ONE)]
+        #[Bind(Bind::ONE)]
         private NoteRecordResolver $pendingNote,
     ) {}
 

@@ -7,10 +7,9 @@ namespace Domain\Questions\Commands\AnswerQuestion;
 use App\Bus\Attributes\AtomicChildren;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Resolvers\Inboxes\InboxMemberResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Questions\Commands\RecordQuestionAnswerNotice\RecordQuestionAnswerNoticeCommand;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
@@ -33,7 +32,7 @@ final readonly class AnswerQuestionHandler extends QuestionCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[Bind(Bind::ONE), Locked]
         private QuestionResolver $question,
 
         #[Resolver]

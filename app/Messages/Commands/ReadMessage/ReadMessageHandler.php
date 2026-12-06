@@ -16,10 +16,9 @@ use App\Messages\ShownMessage;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Messages\MessageReadEntryResolver;
 use App\Resolvers\Messages\MessageResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
 
@@ -37,7 +36,7 @@ final readonly class ReadMessageHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[Bind(Bind::ONE), Locked]
         private MessageResolver $message,
 
         #[Resolver]

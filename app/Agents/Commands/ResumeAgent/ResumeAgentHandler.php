@@ -12,9 +12,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\AgentSessionService;
 use App\Sessions\Data\TurnRequest;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\AgentScope;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\PredicateScope;
@@ -43,7 +41,7 @@ final readonly class ResumeAgentHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::OPTION)]
+        #[Bind(Bind::OPTIONAL)]
         private AgentSessionResolver $session,
 
         #[Bind('request.agentId')]

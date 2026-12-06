@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\ClearTaskFocus;
 
 use App\States\Contracts\Work\AgentFocusStore;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
@@ -21,7 +20,7 @@ final readonly class ClearTaskFocusHandler extends TaskCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[Bind(Bind::ONE), Locked]
         private TaskResolver $task,
 
         // ----------[ Dependencies ]----------

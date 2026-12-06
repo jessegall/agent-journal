@@ -8,7 +8,6 @@ use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
-use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -16,11 +15,14 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use LogicException;
 use PhpOption\Option;
+use PhpParser\Node;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\Array_;
+use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
+use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\NodeFinder;
@@ -41,8 +43,6 @@ final class ResolverConstructorFormat
 
     private const string DEPENDENCIES = '// ----------[ Dependencies ]----------';
 
-    private const string AS_ONE = 'ResolvesAs(ModelResolver::ONE)';
-
     /**
      * For each delegate, the classes its result type names beside the model.
      */
@@ -50,6 +50,16 @@ final class ResolverConstructorFormat
         ModelResolver::OPTION => [Option::class],
         ModelResolver::COLLECTION => [Collection::class],
         ModelResolver::PAGINATOR => [LengthAwarePaginator::class],
+    ];
+
+    /**
+     * The constant of Bind that names each delegate.
+     */
+    private const array BIND_NAMES = [
+        Bind::ONE => 'ONE',
+        Bind::OPTIONAL => 'OPTIONAL',
+        Bind::COLLECTION => 'COLLECTION',
+        Bind::PAGINATOR => 'PAGINATOR',
     ];
 
     private const int WIDTH = 120;
@@ -88,7 +98,7 @@ final class ResolverConstructorFormat
             $code = self::renamed($code, $name, $short);
         }
 
-        $code = self::withImports($code, self::documentedClassesOf($constructor));
+        $code = self::withImports($code, [...self::documentedClassesOf($constructor), ...self::attributeClassesIn($code)]);
 
         return $code;
     }
@@ -247,23 +257,40 @@ final class ResolverConstructorFormat
                 continue;
             }
 
-            $attribute = self::resolvesAsOf($parameter);
+            $attribute = self::bindOf($parameter);
             $unwrapped = (string) preg_replace($thrown, '$1', $code);
-            $code = substr($unwrapped, 0, $attribute->getStartFilePos()).self::AS_ONE.substr($unwrapped, $attribute->getEndFilePos() + 1);
+            $asOne = str_replace('Bind::OPTIONAL', 'Bind::ONE', self::attributeText($code, $attribute));
+            $code = substr($unwrapped, 0, $attribute->getStartFilePos()).$asOne.substr($unwrapped, $attribute->getEndFilePos() + 1);
         }
 
         return $code;
     }
 
-    private static function resolvesAsOf(Param $parameter): Attribute
+    private static function bindOf(Param $parameter): Attribute
     {
         foreach (self::attributesOf($parameter) as $attribute) {
-            if ($attribute->name->toString() === ResolvesAs::class) {
+            if ($attribute->name->toString() === Bind::class) {
                 return $attribute;
             }
         }
 
-        throw new LogicException('The parameter has no #[ResolvesAs].');
+        throw new LogicException('The parameter has no #[Bind].');
+    }
+
+    /**
+     * The attribute classes the written resolver lines name.
+     *
+     * @return list<class-string>
+     */
+    private static function attributeClassesIn(string $code): array
+    {
+        $classes = [];
+
+        if (preg_match('/[\\[ ]Bind\\(/', $code) === 1) {
+            $classes[] = Bind::class;
+        }
+
+        return $classes;
     }
 
     /**
@@ -369,25 +396,32 @@ final class ResolverConstructorFormat
     }
 
     /**
-     * The delegate class the parameter's #[ResolvesAs] names, or nothing.
+     * The delegate class the parameter's #[Bind] names, else one record; nothing for a target
+     * whose makers are still called.
      */
     private static function delegateOf(Param $parameter): string
     {
         $names = [];
 
+        $bound = '';
+
         foreach (self::attributesOf($parameter) as $attribute) {
-            if ($attribute->name->toString() === ResolvesAs::class) {
-                return ResolverShapeScan::delegateOf($attribute);
+            if ($attribute->name->toString() === Bind::class) {
+                $bound = ResolverShapeScan::delegateOfBind($attribute);
             }
 
             $names[] = $attribute->name->toString();
+        }
+
+        if ($bound !== '') {
+            return $bound;
         }
 
         return self::isOneRecordByDefault($names) ? ModelResolver::ONE : '';
     }
 
     /**
-     * Whether a parameter with these attributes and no #[ResolvesAs] resolves as one record: every one but a target
+     * Whether a parameter with these attributes and no delegate named resolves as one record: every one but a target
      * for makers, marked #[Resolver] or only #[Locked].
      *
      * @param  list<string>  $names
@@ -447,54 +481,130 @@ final class ResolverConstructorFormat
     }
 
     /**
-     * A resolver's attributes on one line, #[ResolvesAs] first, then #[Bind] and #[Locked], above its declaration; a line
+     * A resolver's attributes on one line, #[Bind] first and #[Locked], above its declaration; a line
      * past the width keeps those and gives every other attribute a line of its own.
      *
      * @return list<string>
      */
     private static function resolverLines(string $code, Param $parameter): array
     {
-        $every = self::attributesOf($parameter);
-        $names = array_map(static fn (Attribute $attribute) => $attribute->name->toString(), $every);
-        $attributes = array_values(array_filter($every, fn (Attribute $attribute) => self::isWritten($attribute, $names)));
-        usort($attributes, fn (Attribute $left, Attribute $right) => self::rankOf($left) <=> self::rankOf($right));
-        $texts = array_map(fn (Attribute $attribute) => self::attributeText($code, $attribute), $attributes);
+        $kept = array_values(array_filter(self::attributesOf($parameter), self::isKeptAsWritten(...)));
+        usort($kept, fn (Attribute $left, Attribute $right) => self::rankOf($left) <=> self::rankOf($right));
+        $short = array_values(array_filter($kept, fn (Attribute $attribute) => self::rankOf($attribute) < 3));
+        $long = array_values(array_filter($kept, fn (Attribute $attribute) => self::rankOf($attribute) === 3));
+        $shortTexts = [...self::delegateTexts($code, $parameter), ...self::textsOf($code, $short)];
+        $texts = [...$shortTexts, ...self::textsOf($code, $long)];
 
         $joined = '        #['.implode(', ', $texts).']';
         $declaration = '        '.self::declarationOf($code, $parameter).',';
 
-        if ($attributes === []) {
+        if ($texts === []) {
             return [$declaration];
         }
 
-        if (strlen($joined) <= self::WIDTH) {
+        if (strlen($joined) <= self::WIDTH || $shortTexts === []) {
             return [$joined, $declaration];
         }
 
-        $short = array_filter($attributes, fn (Attribute $attribute) => self::rankOf($attribute) < 3);
-        $long = array_filter($attributes, fn (Attribute $attribute) => self::rankOf($attribute) === 3);
-        $lines = ['        #['.implode(', ', array_map(fn (Attribute $attribute) => self::attributeText($code, $attribute), $short)).']'];
+        $lines = ['        #['.implode(', ', $shortTexts).']'];
 
-        foreach ($long as $attribute) {
-            $lines[] = '        #['.self::attributeText($code, $attribute).']';
+        foreach (self::textsOf($code, $long) as $text) {
+            $lines[] = '        #['.$text.']';
         }
 
         return [...$lines, $declaration];
     }
 
     /**
-     * Whether the attribute is written out: every one but a #[ResolvesAs] of one record beside a #[Bind] or with no
-     * #[Locked], where one record is what the parameter resolves as anyway.
-     *
-     * @param  list<string>  $names  the parameter's attributes
+     * @param  list<Attribute>  $attributes
+     * @return list<string>
      */
-    private static function isWritten(Attribute $attribute, array $names): bool
+    private static function textsOf(string $code, array $attributes): array
     {
-        if ($attribute->name->toString() !== ResolvesAs::class || ResolverShapeScan::delegateOf($attribute) !== ModelResolver::ONE) {
-            return true;
+        return array_map(fn (Attribute $attribute) => self::attributeText($code, $attribute), $attributes);
+    }
+
+    /**
+     * Whether the attribute is written as it stands: every one but #[Bind], which are written anew.
+     */
+    private static function isKeptAsWritten(Attribute $attribute): bool
+    {
+        return $attribute->name->toString() !== Bind::class;
+    }
+
+    /**
+     * What the parameter resolves as and is bound to, written with nothing that is already the default: one record
+     * and an id under the model's own name are left out, and a bind names an option, a collection or a page itself.
+     * A locked parameter bound to no id keeps a bind of one record, and a class that declares scopes keeps
+     * each bind, since a scoped parameter is bound to no id by itself.
+     *
+     * @return list<string>
+     */
+    private static function delegateTexts(string $code, Param $parameter): array
+    {
+        $written = array_values(array_filter(self::attributesOf($parameter), fn (Attribute $attribute) => ! self::isKeptAsWritten($attribute)));
+        $names = array_map(static fn (Attribute $attribute) => $attribute->name->toString(), self::attributesOf($parameter));
+        $delegate = self::delegateOf($parameter);
+        $path = self::boundPathOf($parameter);
+
+        if ($written === [] || $delegate === '' || $path->isEmpty()) {
+            return self::textsOf($code, $written);
         }
 
-        return in_array(Locked::class, $names, true) && ! in_array(Bind::class, $names, true);
+        $isOwnId = $path->get() === self::ownIdOf($parameter) && ! str_contains($code, '#[Scoped(');
+        $isBound = $path->get() !== '' && ! $isOwnId;
+
+        if ($delegate === ModelResolver::ONE && $isBound) {
+            return ["Bind('{$path->get()}')"];
+        }
+
+        if ($delegate === ModelResolver::ONE) {
+            return in_array(Locked::class, $names, true) ? ['Bind(Bind::ONE)'] : [];
+        }
+
+        return $isBound
+            ? ["Bind('{$path->get()}', Bind::".self::BIND_NAMES[$delegate].')']
+            : ['Bind(Bind::'.self::BIND_NAMES[$delegate].')'];
+    }
+
+    /**
+     * The path the parameter's #[Bind] names, empty with no bind; none when the bind names no plain string.
+     *
+     * @return Option<string>
+     */
+    private static function boundPathOf(Param $parameter): Option
+    {
+        foreach (self::attributesOf($parameter) as $attribute) {
+            if ($attribute->name->toString() === Bind::class) {
+                $first = $attribute->args[0]->value ?? null;
+
+                return Option::fromValue($first instanceof String_ ? $first->value : self::pathOfDelegateBind($first));
+            }
+        }
+
+        return Option::fromValue('');
+    }
+
+    /**
+     * The empty path of a bind that names only its delegate, such as Bind::OPTIONAL; nothing for any other value.
+     */
+    private static function pathOfDelegateBind(Node|null $first): string|null
+    {
+        return $first instanceof ClassConstFetch ? '' : null;
+    }
+
+    /**
+     * The id property a command carries under the model's own name, taskId for a task resolver.
+     */
+    private static function ownIdOf(Param $parameter): string
+    {
+        $resolver = self::typeOf($parameter);
+
+        if (! Reflector::extendsType($resolver, ModelResolver::class)) {
+            return '';
+        }
+
+        return lcfirst(class_basename($resolver::modelClass())).'Id';
     }
 
     private static function attributeText(string $code, Attribute $attribute): string
@@ -505,7 +615,6 @@ final class ResolverConstructorFormat
     private static function rankOf(Attribute $attribute): int
     {
         return match ($attribute->name->toString()) {
-            ResolvesAs::class => 0,
             Bind::class => 1,
             Locked::class => 2,
             default => 3,

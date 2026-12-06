@@ -14,8 +14,6 @@ use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 use PhpOption\Option;
 
 /**
@@ -31,7 +29,7 @@ final readonly class WatchTurnHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::OPTION), Bind('turnId')]
+        #[Bind('turnId', Bind::OPTIONAL)]
         private SessionTurnResolver $turn,
 
         #[Resolver]

@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\DeliverWaitingQuestionAnswers;
 
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Models\QuestionAnswerNotice;
@@ -31,7 +30,7 @@ final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionComman
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::COLLECTION), Locked]
+        #[Bind(Bind::COLLECTION), Locked]
         private QuestionAnswerNoticeResolver $answers,
 
         // ----------[ Dependencies ]----------

@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Commands\DenyRule;
 
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 use Domain\Rules\Commands\Support\RuleCommandHandler;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Resolvers\RuleResolver;
@@ -23,7 +22,7 @@ final readonly class DenyRuleHandler extends RuleCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[Bind(Bind::ONE), Locked]
         private RuleResolver $rule,
 
     ) {}

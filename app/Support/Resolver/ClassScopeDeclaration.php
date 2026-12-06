@@ -7,7 +7,6 @@ namespace App\Support\Resolver;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\Scopes\EntryValue;
@@ -56,8 +55,10 @@ final readonly class ClassScopeDeclaration
         $bound = $parameter->attributes(Bind::class)->first();
         $scopes = $parameterScopes->isDefined() ? $parameterScopes->get()->scopes() : $this->classScopesFor($target);
 
-        if ($bound->isDefined()) {
-            return [...$scopes, $bound->get()->scope()];
+        $boundId = $bound->flatMap(static fn (Bind $bind) => $bind->scope());
+
+        if ($boundId->isDefined()) {
+            return [...$scopes, $boundId->get()];
         }
 
         $isUnscoped = $scopes === [] && $parameterScopes->isEmpty();
@@ -90,13 +91,11 @@ final readonly class ClassScopeDeclaration
      */
     private static function resolvesAsSingleRecord(ReflectedParameter $parameter): bool
     {
-        $resolved = $parameter->attributes(ResolvesAs::class)->first();
-
-        if ($resolved->isEmpty()) {
-            return ! ResolverFactory::isLockedForMakers($parameter);
+        if (ResolverFactory::isLockedForMakers($parameter)) {
+            return false;
         }
 
-        return in_array($resolved->get()->delegate, self::SINGLE_RECORD_DELEGATES, true);
+        return in_array(ResolverFactory::delegateNamedBy($parameter), self::SINGLE_RECORD_DELEGATES, true);
     }
 
     /**

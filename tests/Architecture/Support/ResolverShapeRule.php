@@ -25,7 +25,7 @@ use Illuminate\Support\Str;
 final class ResolverShapeRule
 {
     /**
-     * For each delegate #[ResolvesAs] may name, the result a resolver's doc type gives, with %s for the model.
+     * For each delegate a #[Bind] may name, the result a resolver's doc type gives, with %s for the model.
      */
     private const array RESULT_TYPES = [
         OneResolver::class => '%s',
@@ -156,7 +156,7 @@ final class ResolverShapeRule
         $expected = self::documentedTypeOf($resolver, $delegate);
 
         if ($expected === '') {
-            $faults[] = "rule 1: {$short} {$name} has no #[ResolvesAs]";
+            $faults[] = "rule 1: {$short} {$name} is a target for makers";
         }
 
         if ($expected !== '' && $fact['documentedType'] !== $expected) {
@@ -187,7 +187,7 @@ final class ResolverShapeRule
 
     /**
      * The doc type a model resolver has when it resolves as the delegate, such as AgentResolver<Option<Agent>>; nothing
-     * for no delegate or one #[ResolvesAs] may not name.
+     * for no delegate or one a #[Bind] may not name.
      */
     public static function documentedTypeOf(string $resolver, string $delegate): string
     {

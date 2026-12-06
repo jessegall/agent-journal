@@ -12,7 +12,7 @@ declare(strict_types=1);
  *   php tools/refactoring/resolver-shapes.php --write
  *       writes the findings to the test's baseline, which only shrinks.
  *   php tools/refactoring/resolver-shapes.php --docs
- *       writes the doc type of every resolver parameter marked #[ResolvesAs] whose doc type is missing or wrong.
+ *       writes the doc type of every resolver parameter whose doc type is missing or wrong.
  */
 
 use PhpParser\Node\Stmt\ClassMethod;

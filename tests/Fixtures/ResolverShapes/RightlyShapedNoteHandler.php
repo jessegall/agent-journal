@@ -6,7 +6,7 @@ namespace Tests\Fixtures\ResolverShapes;
 
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Delegates\CollectionResolver;
-use App\Support\Resolver\Attributes\ResolvesAs;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
@@ -25,10 +25,10 @@ final readonly class RightlyShapedNoteHandler
      */
     public function __construct(
         #[Locked]
-        #[ResolvesAs(ModelResolver::COLLECTION)]
+        #[Bind(Bind::COLLECTION)]
         private NoteRecordResolver $notes,
         #[Scoped]
-        #[ResolvesAs(ModelResolver::COLLECTION)]
+        #[Bind(Bind::COLLECTION)]
         private NoteRecordResolver $everyNote,
     ) {}
 

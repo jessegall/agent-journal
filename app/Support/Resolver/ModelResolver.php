@@ -46,28 +46,28 @@ use PhpOption\Some;
 abstract class ModelResolver extends DelegatingResolver implements RecordsResolver, ScopeSource
 {
     /**
-     * What #[ResolvesAs] names for one record; a missing one is refused.
+     * What #[Bind] names for one record; a missing one is refused.
      *
      * @var class-string<OneResolver>
      */
     public const string ONE = OneResolver::class;
 
     /**
-     * What #[ResolvesAs] names for a record or none.
+     * What #[Bind] names for a record or none.
      *
      * @var class-string<OptionResolver>
      */
     public const string OPTION = OptionResolver::class;
 
     /**
-     * What #[ResolvesAs] names for every record.
+     * What #[Bind] names for every record.
      *
      * @var class-string<CollectionResolver>
      */
     public const string COLLECTION = CollectionResolver::class;
 
     /**
-     * What #[ResolvesAs] names for one page of the records.
+     * What #[Bind] names for one page of the records.
      *
      * @var class-string<PaginatorResolver>
      */
@@ -177,7 +177,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     }
 
     /**
-     * This target reading through the delegate: what the container builds for #[ResolvesAs], and what every maker of
+     * This target reading through the delegate: what the bus builds for #[Bind], and what every maker of
      * a target builds.
      *
      * @param  ModelResolverDelegate<mixed>  $delegate

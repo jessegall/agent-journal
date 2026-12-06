@@ -17,9 +17,9 @@ final class ResolverInjectionRefused extends LogicException
         return new self('A #[Resolver] attribute resolves only for the parameter it marks.');
     }
 
-    public static function withoutResolvesAs(string $parameter): self
+    public static function untypedParameter(string $parameter): self
     {
-        return new self("Parameter \${$parameter} must be typed as a resolver, and a model resolver names what it resolves as with #[ResolvesAs].");
+        return new self("Parameter \${$parameter} must be typed as a resolver.");
     }
 
     public static function conflictingInputs(string $parameter): self

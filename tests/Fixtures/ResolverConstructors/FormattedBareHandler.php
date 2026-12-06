@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\ResolverConstructors;
 
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\ResolvesAs;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
@@ -27,7 +27,7 @@ final readonly class FormattedBareHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[Bind(Bind::ONE), Locked]
         private NoteRecordResolver $record,
 
         // ----------[ Dependencies ]----------

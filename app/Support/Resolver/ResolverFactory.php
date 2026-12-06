@@ -11,7 +11,6 @@ use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
-use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\Delegates\ModelResolverDelegate;
@@ -39,7 +38,7 @@ final class ResolverFactory
     private const array DELEGATES_BY_ID = [OneResolver::class, OptionResolver::class];
 
     /**
-     * Builds a class, giving each model resolver parameter marked #[ResolvesAs], such as a ProjectFolderResolver that
+     * Builds a class, giving each model resolver parameter, such as a ProjectFolderResolver that
      * resolves as a CollectionResolver, the resolver reading through that delegate inside the class's #[Scoped] scopes;
      * a parameter marked #[Resolver] keeps the attribute's way, and a model resolver with neither is refused.
      *
@@ -56,7 +55,7 @@ final class ResolverFactory
     }
 
     /**
-     * The reader of each model resolver constructor parameter of the class marked #[ResolvesAs] or #[Locked], by
+     * The reader of each model resolver constructor parameter of the class with its #[Bind] or #[Locked], by
      * parameter name, for the container to build the class with; each reads inside its scopes in the running entry.
      *
      * @param  class-string  $class
@@ -142,7 +141,7 @@ final class ResolverFactory
     }
 
     /**
-     * The parameter's reader inside its scopes: the target reading through the delegate #[ResolvesAs] names, one
+     * The parameter's reader inside its scopes: the target reading through the delegate its #[Bind] names, one
      * record when it names none, or for a target marked only #[Locked] the target whose makers carry the lock.
      *
      * @return Option<Resolver<mixed>>
@@ -159,29 +158,36 @@ final class ResolverFactory
         }
 
         $options = $scopes->optionsFor($parameter, $target->get(), $context);
-        $resolved = $parameter->attributes(ResolvesAs::class)->first();
 
-        if ($resolved->isEmpty() && self::isLockedForMakers($parameter)) {
+        if (self::isLockedForMakers($parameter)) {
             return Some::create($target->get()::injected($options));
         }
 
-        $named = $resolved->map(static fn (ResolvesAs $attribute) => $attribute->delegate);
-        $delegate = self::delegateWithin($named->getOrElse(ModelResolver::ONE), $options);
+        $delegate = self::delegateWithin(self::delegateNamedBy($parameter), $options);
 
         return Some::create($target->get()::delegateTo($delegate)->carrying($options));
     }
 
     /**
-     * Whether the parameter is marked only #[Locked], with neither #[ResolvesAs] nor #[Bind]: a target whose makers
-     * read under the lock. Any other parameter without #[ResolvesAs] resolves as one record.
+     * The delegate the parameter reads through: what its #[Bind] names, else one record.
+     *
+     * @return class-string<ModelResolverDelegate<mixed>>
+     */
+    public static function delegateNamedBy(ReflectedParameter $parameter): string
+    {
+        $bound = $parameter->attributes(Bind::class)->first();
+
+        return $bound->map(static fn (Bind $bind) => $bind->delegate)->getOrElse(ModelResolver::ONE);
+    }
+
+    /**
+     * Whether the parameter is marked only #[Locked], with no #[Bind]: a target whose makers read under the lock.
      */
     public static function isLockedForMakers(ReflectedParameter $parameter): bool
     {
         $isLocked = $parameter->attributes(Locked::class)->first()->isDefined();
-        $isNamed = $parameter->attributes(ResolvesAs::class)->first()->isDefined();
-        $isBound = $parameter->attributes(Bind::class)->first()->isDefined();
 
-        return $isLocked && ! $isNamed && ! $isBound;
+        return $isLocked && $parameter->attributes(Bind::class)->first()->isEmpty();
     }
 
     /**
