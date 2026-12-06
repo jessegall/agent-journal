@@ -50,7 +50,7 @@ trait AgentRunningToolResolverMakers
      */
     protected static function scopeOneById(string $id): AgentRunningToolResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait AgentRunningToolResolverMakers
      */
     protected static function scopeOptionalById(string $id): AgentRunningToolResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait AgentRunningToolResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(AgentRunningTool::query());
+        $query = $this->readQuery(AgentRunningTool::query());
 
         return ($this->read)($query);
     }

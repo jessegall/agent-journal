@@ -50,7 +50,7 @@ trait TurnOriginReceiptResolverMakers
      */
     protected static function scopeOneById(string $id): TurnOriginReceiptResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait TurnOriginReceiptResolverMakers
      */
     protected static function scopeOptionalById(string $id): TurnOriginReceiptResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait TurnOriginReceiptResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(TurnOriginReceipt::query());
+        $query = $this->readQuery(TurnOriginReceipt::query());
 
         return ($this->read)($query);
     }

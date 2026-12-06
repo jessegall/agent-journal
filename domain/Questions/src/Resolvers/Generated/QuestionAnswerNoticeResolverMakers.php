@@ -50,7 +50,7 @@ trait QuestionAnswerNoticeResolverMakers
      */
     protected static function scopeOneById(string $id): QuestionAnswerNoticeResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait QuestionAnswerNoticeResolverMakers
      */
     protected static function scopeOptionalById(string $id): QuestionAnswerNoticeResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait QuestionAnswerNoticeResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(QuestionAnswerNotice::query());
+        $query = $this->readQuery(QuestionAnswerNotice::query());
 
         return ($this->read)($query);
     }

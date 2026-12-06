@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Mcp;
 
-use App\Sessions\Events\SessionClosed;
-use App\States\StackTransaction;
+use App\Agents\Commands\StopAgent\StopAgentCommand;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Dtos\DraftTarget;
-use Domain\Documents\Listeners\CloseEndedSessionDraft;
 use Domain\Documents\Mcp\Tools\ReadRetainedDraftTool;
 use Domain\Documents\Models\RetainedDraft;
 use Tests\Support\DomainBoot;
@@ -52,12 +50,9 @@ final class ReadRetainedDraftToolTest extends McpToolEntryTestCase
             "| Missing | Dashes |\n| A | B |",
         ));
 
-        $this->app->make(StackTransaction::class)->run(
-            fn () => $this->app->make(CloseEndedSessionDraft::class)->handle(
-                new SessionClosed($subagent->id, $session->id),
-            ),
-        );
+        $journal->asOwner(new StopAgentCommand($subagent->id));
+        $administrator = $journal->signedStart('Journal keeper', 'agent');
 
-        return ToolCall::by($editor)->arguments(['draft_id' => RetainedDraft::query()->sole()->id]);
+        return ToolCall::by($administrator)->arguments(['draft_id' => RetainedDraft::query()->sole()->id]);
     }
 }

@@ -20,7 +20,7 @@ final class ScopedRecordsTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_resolve_or_throw_answers_the_record_the_scope_holds(): void
+    public function test_resolve_or_throw_gives_the_record_the_scope_holds(): void
     {
         $owner = $this->journal->owner()->ownerUser();
         $refusal = RecordUnavailable::inScope(User::class);

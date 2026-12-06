@@ -50,7 +50,7 @@ trait DocumentResolverMakers
      */
     protected static function scopeOneById(string $id): DocumentResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait DocumentResolverMakers
      */
     protected static function scopeOptionalById(string $id): DocumentResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait DocumentResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(Document::query());
+        $query = $this->readQuery(Document::query());
 
         return ($this->read)($query);
     }

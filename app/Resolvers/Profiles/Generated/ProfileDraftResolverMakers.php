@@ -50,7 +50,7 @@ trait ProfileDraftResolverMakers
      */
     protected static function scopeOneById(string $id): ProfileDraftResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait ProfileDraftResolverMakers
      */
     protected static function scopeOptionalById(string $id): ProfileDraftResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait ProfileDraftResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(ProfileDraft::query());
+        $query = $this->readQuery(ProfileDraft::query());
 
         return ($this->read)($query);
     }

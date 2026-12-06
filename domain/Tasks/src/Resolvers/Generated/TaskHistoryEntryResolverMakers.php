@@ -50,7 +50,7 @@ trait TaskHistoryEntryResolverMakers
      */
     protected static function scopeOneById(string $id): TaskHistoryEntryResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait TaskHistoryEntryResolverMakers
      */
     protected static function scopeOptionalById(string $id): TaskHistoryEntryResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait TaskHistoryEntryResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(TaskHistoryEntry::query());
+        $query = $this->readQuery(TaskHistoryEntry::query());
 
         return ($this->read)($query);
     }

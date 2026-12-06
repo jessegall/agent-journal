@@ -50,7 +50,7 @@ trait ScriptTemplateResolverMakers
      */
     protected static function scopeOneById(string $id): ScriptTemplateResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait ScriptTemplateResolverMakers
      */
     protected static function scopeOptionalById(string $id): ScriptTemplateResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait ScriptTemplateResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(ScriptTemplate::query());
+        $query = $this->readQuery(ScriptTemplate::query());
 
         return ($this->read)($query);
     }

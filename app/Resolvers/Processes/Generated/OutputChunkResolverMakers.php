@@ -50,7 +50,7 @@ trait OutputChunkResolverMakers
      */
     protected static function scopeOneById(string $id): OutputChunkResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait OutputChunkResolverMakers
      */
     protected static function scopeOptionalById(string $id): OutputChunkResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait OutputChunkResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(OutputChunk::query());
+        $query = $this->readQuery(OutputChunk::query());
 
         return ($this->read)($query);
     }

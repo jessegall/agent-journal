@@ -50,7 +50,7 @@ trait EngineFrameTimeResolverMakers
      */
     protected static function scopeOneById(string $id): EngineFrameTimeResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait EngineFrameTimeResolverMakers
      */
     protected static function scopeOptionalById(string $id): EngineFrameTimeResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait EngineFrameTimeResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(EngineFrameTime::query());
+        $query = $this->readQuery(EngineFrameTime::query());
 
         return ($this->read)($query);
     }

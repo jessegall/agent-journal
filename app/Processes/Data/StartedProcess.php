@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Processes\Dtos;
+namespace App\Processes\Data;
 
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * A started process: the number of its output, and a notice for the agent when its line was changed before it ran.
  */
-final class StartedProcess extends Dto
+final class StartedProcess extends Data
 {
     public function __construct(
         public readonly int $output,

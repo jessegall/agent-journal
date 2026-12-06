@@ -50,7 +50,7 @@ trait HookCallResolverMakers
      */
     protected static function scopeOneById(string $id): HookCallResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait HookCallResolverMakers
      */
     protected static function scopeOptionalById(string $id): HookCallResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait HookCallResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(HookCall::query());
+        $query = $this->readQuery(HookCall::query());
 
         return ($this->read)($query);
     }

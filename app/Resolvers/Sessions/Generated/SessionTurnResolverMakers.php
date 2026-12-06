@@ -50,7 +50,7 @@ trait SessionTurnResolverMakers
      */
     protected static function scopeOneById(string $id): SessionTurnResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait SessionTurnResolverMakers
      */
     protected static function scopeOptionalById(string $id): SessionTurnResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait SessionTurnResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(SessionTurn::query());
+        $query = $this->readQuery(SessionTurn::query());
 
         return ($this->read)($query);
     }

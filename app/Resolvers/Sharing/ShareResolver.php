@@ -6,9 +6,9 @@ namespace App\Resolvers\Sharing;
 
 use App\Actors\ActorReference;
 use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Exceptions\ShareUnavailable;
 use App\Resolvers\Sharing\Generated\ShareResolverMakers;
 use App\Sharing\Exceptions\ShareProposalUnavailable;
-use App\Sharing\Exceptions\ShareUnavailable;
 use App\Sharing\Models\Share;
 use App\Sharing\Support\ShareListFilters;
 use App\Support\Data\RecordIdentity;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Connections;
 
 use App\Agents\Commands\RegisterTerminalSession\RegisterTerminalSessionCommand;
-use App\Agents\Dtos\TerminalRegistration;
+use App\Agents\Data\TerminalRegistration;
 use App\Projects\Models\HostMachineFolder;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;

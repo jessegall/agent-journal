@@ -196,6 +196,28 @@ final readonly class DataExitScan implements FileScan
     }
 
     /**
+     * The classes a command's @extends Command<...> names as its receipt, resolved through the file's imports and its
+     * own namespace.
+     *
+     * @return list<string>
+     */
+    private static function receiptTypesOf(Class_ $class): array
+    {
+        $comment = (string) $class->getDocComment()?->getText();
+
+        if (preg_match('/@extends\s+Command<(.+)>\s*$/m', $comment, $receipt) !== 1) {
+            return [];
+        }
+
+        $namespace = $class->namespacedName === null ? '' : substr($class->namespacedName->toString(), 0, (int) strrpos($class->namespacedName->toString(), '\\'));
+        $imports = self::importsAbove($class);
+        preg_match_all('/[A-Z][A-Za-z0-9_]*/', $receipt[1], $found);
+        $names = array_map(fn (string $short) => $imports[$short] ?? "{$namespace}\\{$short}", $found[0]);
+
+        return array_values($names);
+    }
+
+    /**
      * The file's imports above the class, by the short name each one gives.
      *
      * @return array<string, string>
@@ -253,6 +275,11 @@ final readonly class DataExitScan implements FileScan
                     $types[] = $made;
                 }
             }
+        }
+
+        // A command names its receipt in @extends Command<Receipt>, so a receipt its handler builds in a helper counts too.
+        if ($class instanceof Class_ && str_ends_with($path, 'Command.php')) {
+            array_push($types, ...self::receiptTypesOf($class));
         }
 
         // A declaration is a file the journal reads and writes, so it and what it holds cross the edge.

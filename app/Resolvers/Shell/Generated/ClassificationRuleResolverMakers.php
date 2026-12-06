@@ -50,7 +50,7 @@ trait ClassificationRuleResolverMakers
      */
     protected static function scopeOneById(string $id): ClassificationRuleResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait ClassificationRuleResolverMakers
      */
     protected static function scopeOptionalById(string $id): ClassificationRuleResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait ClassificationRuleResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(ClassificationRule::query());
+        $query = $this->readQuery(ClassificationRule::query());
 
         return ($this->read)($query);
     }

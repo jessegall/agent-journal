@@ -50,7 +50,7 @@ trait AgentStartChoiceResolverMakers
      */
     protected static function scopeOneById(string $id): AgentStartChoiceResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait AgentStartChoiceResolverMakers
      */
     protected static function scopeOptionalById(string $id): AgentStartChoiceResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait AgentStartChoiceResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(AgentStartChoice::query());
+        $query = $this->readQuery(AgentStartChoice::query());
 
         return ($this->read)($query);
     }

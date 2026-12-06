@@ -50,7 +50,7 @@ trait GithubHandoverResolverMakers
      */
     protected static function scopeOneById(string $id): GithubHandoverResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait GithubHandoverResolverMakers
      */
     protected static function scopeOptionalById(string $id): GithubHandoverResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait GithubHandoverResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(GithubHandover::query());
+        $query = $this->readQuery(GithubHandover::query());
 
         return ($this->read)($query);
     }

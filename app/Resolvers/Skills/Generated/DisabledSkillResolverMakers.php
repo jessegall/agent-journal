@@ -50,7 +50,7 @@ trait DisabledSkillResolverMakers
      */
     protected static function scopeOneById(string $id): DisabledSkillResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait DisabledSkillResolverMakers
      */
     protected static function scopeOptionalById(string $id): DisabledSkillResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait DisabledSkillResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(DisabledSkill::query());
+        $query = $this->readQuery(DisabledSkill::query());
 
         return ($this->read)($query);
     }

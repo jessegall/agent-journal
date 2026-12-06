@@ -7,6 +7,7 @@ namespace Domain\Chat\Events;
 use App\Bus\Results\DefersUntilCommit;
 use App\States\Contracts\Events\RecordedChange;
 use App\States\Data\ChangeOrigin;
+use Domain\Chat\Contracts\ProcessCardEvent;
 use Domain\Chat\Enums\RunPresentation;
 
 /**

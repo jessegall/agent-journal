@@ -12,7 +12,7 @@ use App\Bus\Contracts\RequestKey;
 use App\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
 use App\Processes\Data\ProcessRefusalData;
 use App\Processes\Data\RecordedProcessRunData;
-use App\Processes\Dtos\StartedProcess;
+use App\Processes\Data\StartedProcess;
 use App\Processes\Dtos\WatchedLine;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\StartProcessRefused;

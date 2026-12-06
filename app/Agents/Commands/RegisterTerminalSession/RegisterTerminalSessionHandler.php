@@ -8,7 +8,7 @@ use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Models\Account;
 use App\Actors\ActorReference;
 use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
-use App\Agents\Dtos\TerminalRegistration;
+use App\Agents\Data\TerminalRegistration;
 use App\Agents\Exceptions\SessionSettingRefused;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\AtomicChildren;

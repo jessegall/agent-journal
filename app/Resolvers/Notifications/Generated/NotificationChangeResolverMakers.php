@@ -50,7 +50,7 @@ trait NotificationChangeResolverMakers
      */
     protected static function scopeOneById(string $id): NotificationChangeResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait NotificationChangeResolverMakers
      */
     protected static function scopeOptionalById(string $id): NotificationChangeResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait NotificationChangeResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(NotificationChange::query());
+        $query = $this->readQuery(NotificationChange::query());
 
         return ($this->read)($query);
     }

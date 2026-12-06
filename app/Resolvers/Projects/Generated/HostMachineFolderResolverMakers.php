@@ -50,7 +50,7 @@ trait HostMachineFolderResolverMakers
      */
     protected static function scopeOneById(string $id): HostMachineFolderResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait HostMachineFolderResolverMakers
      */
     protected static function scopeOptionalById(string $id): HostMachineFolderResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait HostMachineFolderResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(HostMachineFolder::query());
+        $query = $this->readQuery(HostMachineFolder::query());
 
         return ($this->read)($query);
     }

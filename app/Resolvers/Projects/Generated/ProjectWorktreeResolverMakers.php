@@ -50,7 +50,7 @@ trait ProjectWorktreeResolverMakers
      */
     protected static function scopeOneById(string $id): ProjectWorktreeResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait ProjectWorktreeResolverMakers
      */
     protected static function scopeOptionalById(string $id): ProjectWorktreeResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait ProjectWorktreeResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(ProjectWorktree::query());
+        $query = $this->readQuery(ProjectWorktree::query());
 
         return ($this->read)($query);
     }

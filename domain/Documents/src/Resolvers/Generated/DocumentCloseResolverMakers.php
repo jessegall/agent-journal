@@ -50,7 +50,7 @@ trait DocumentCloseResolverMakers
      */
     protected static function scopeOneById(string $id): DocumentCloseResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait DocumentCloseResolverMakers
      */
     protected static function scopeOptionalById(string $id): DocumentCloseResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait DocumentCloseResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(DocumentClose::query());
+        $query = $this->readQuery(DocumentClose::query());
 
         return ($this->read)($query);
     }

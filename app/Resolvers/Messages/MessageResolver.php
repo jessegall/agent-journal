@@ -41,6 +41,7 @@ use PhpOption\Option;
  * @method static MessageResolver<Collection<int, Message>> & CollectionResolver<Message> manyById(string ...$ids)
  * @method static MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>> sentBetween(CarbonImmutable $from, CarbonImmutable $until, int $limit)
+ * @method static ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>> historyFor(MessageParticipant $reader, string $inboxId, int $limit, int|null $beforeNumber)
  * @method static ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>> unreadIn(string $inboxId, MessageParticipant $reader, int $limit)
  * @method static ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>> unreadInInboxAmong(string $inboxId, MessageParticipant $reader, list<string> $ids)
  * @method static ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>> grantedUnansweredInInboxWithId(MessageParticipant $reader, string $inboxId, string $messageId)
@@ -79,6 +80,42 @@ class MessageResolver extends ModelResolver implements SubjectResolver
             ->sentBetween($from, $until)
             ->newestNumberFirst()
             ->limit($limit));
+    }
+
+    /**
+     * The reader's history of the inbox, newest first up to the limit, below the message number when one is given.
+     *
+     * @return ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>>
+     */
+    protected static function scopeHistoryFor(
+        MessageParticipant $reader,
+        string $inboxId,
+        int $limit,
+        int|null $beforeNumber,
+    ): ScopedRecords {
+        return self::withScope(
+            static fn (JournalBuilder $query) => self::historyPage($query, $reader, $inboxId, $limit, $beforeNumber),
+        );
+    }
+
+    /**
+     * @param  JournalBuilder<Message>  $query
+     * @return JournalBuilder<Message>
+     */
+    private static function historyPage(
+        JournalBuilder $query,
+        MessageParticipant $reader,
+        string $inboxId,
+        int $limit,
+        int|null $beforeNumber,
+    ): JournalBuilder {
+        $query->historyOf($reader, $inboxId)->limit($limit);
+
+        if ($beforeNumber !== null) {
+            $query->numberedBelow($beforeNumber);
+        }
+
+        return $query;
     }
 
     /**

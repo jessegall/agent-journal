@@ -50,7 +50,7 @@ trait ReporterRunResolverMakers
      */
     protected static function scopeOneById(string $id): ReporterRunResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait ReporterRunResolverMakers
      */
     protected static function scopeOptionalById(string $id): ReporterRunResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait ReporterRunResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(ReporterRun::query());
+        $query = $this->readQuery(ReporterRun::query());
 
         return ($this->read)($query);
     }

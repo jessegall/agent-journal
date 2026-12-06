@@ -8,17 +8,17 @@ namespace App\Inboxes\Contracts;
 interface ProblemHandoff
 {
     /**
-     * Whether a problem can be handed over to a chat in this journal.
+     * Whether a problem can be handed over to an inbox where an agent can take it.
      */
     public function isAvailable(): bool;
 
     /**
-     * Refuses a handover when no chat can take a problem here.
+     * Refuses a handover when no inbox here can take a problem.
      */
     public function assertAvailable(): void;
 
     /**
-     * The address of the chat a problem was handed to, for a viewer who is one of its members.
+     * The address where a member of the inbox the problem was handed to sees it.
      */
     public function authorizedUrl(string $inboxId): string;
 }

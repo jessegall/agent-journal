@@ -50,7 +50,7 @@ trait PendingAgentMessageResolverMakers
      */
     protected static function scopeOneById(string $id): PendingAgentMessageResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait PendingAgentMessageResolverMakers
      */
     protected static function scopeOptionalById(string $id): PendingAgentMessageResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait PendingAgentMessageResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(PendingAgentMessage::query());
+        $query = $this->readQuery(PendingAgentMessage::query());
 
         return ($this->read)($query);
     }

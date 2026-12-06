@@ -50,7 +50,7 @@ trait SkillRefreshRequestResolverMakers
      */
     protected static function scopeOneById(string $id): SkillRefreshRequestResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait SkillRefreshRequestResolverMakers
      */
     protected static function scopeOptionalById(string $id): SkillRefreshRequestResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait SkillRefreshRequestResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(SkillRefreshRequest::query());
+        $query = $this->readQuery(SkillRefreshRequest::query());
 
         return ($this->read)($query);
     }

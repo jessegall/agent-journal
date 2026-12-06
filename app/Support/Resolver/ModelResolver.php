@@ -100,7 +100,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      * @param  JournalBuilder<M>  $query
      * @return JournalBuilder<M>
      */
-    final protected function queryAsAsked(JournalBuilder $query): JournalBuilder
+    final protected function readQuery(JournalBuilder $query): JournalBuilder
     {
         if (! $this->isReadLocked) {
             return $query;

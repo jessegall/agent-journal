@@ -50,7 +50,7 @@ trait SignInAttemptResolverMakers
      */
     protected static function scopeOneById(string $id): SignInAttemptResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait SignInAttemptResolverMakers
      */
     protected static function scopeOptionalById(string $id): SignInAttemptResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait SignInAttemptResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(SignInAttempt::query());
+        $query = $this->readQuery(SignInAttempt::query());
 
         return ($this->read)($query);
     }

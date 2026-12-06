@@ -50,7 +50,7 @@ trait TaskLogEntryResolverMakers
      */
     protected static function scopeOneById(string $id): TaskLogEntryResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait TaskLogEntryResolverMakers
      */
     protected static function scopeOptionalById(string $id): TaskLogEntryResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait TaskLogEntryResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(TaskLogEntry::query());
+        $query = $this->readQuery(TaskLogEntry::query());
 
         return ($this->read)($query);
     }

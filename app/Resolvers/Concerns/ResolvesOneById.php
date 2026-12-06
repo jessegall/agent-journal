@@ -31,6 +31,6 @@ trait ResolvesOneById
         $missing = static::missing($id);
 
         // @phpstan-ignore return.type (a closure in a trait cannot type its builder with the subject's model)
-        return static fn (JournalBuilder $query): Model => $query->whereKey($id)->option()->getOrThrow($missing);
+        return static fn (JournalBuilder $query): Model => $query->whereKey(strtolower($id))->option()->getOrThrow($missing);
     }
 }

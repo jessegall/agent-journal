@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Sharing\Exceptions;
+namespace App\Resolvers\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
 use App\Sharing\Concerns\RendersRefusal;

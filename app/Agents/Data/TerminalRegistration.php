@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Agents\Dtos;
+namespace App\Agents\Data;
 
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
-final class TerminalRegistration extends Dto
+final class TerminalRegistration extends Data
 {
     /**
      * @param  array<string, string>  $skills

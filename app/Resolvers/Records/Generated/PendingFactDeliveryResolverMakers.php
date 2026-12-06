@@ -50,7 +50,7 @@ trait PendingFactDeliveryResolverMakers
      */
     protected static function scopeOneById(string $id): PendingFactDeliveryResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait PendingFactDeliveryResolverMakers
      */
     protected static function scopeOptionalById(string $id): PendingFactDeliveryResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait PendingFactDeliveryResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(PendingFactDelivery::query());
+        $query = $this->readQuery(PendingFactDelivery::query());
 
         return ($this->read)($query);
     }

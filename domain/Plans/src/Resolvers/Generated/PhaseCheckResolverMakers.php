@@ -50,7 +50,7 @@ trait PhaseCheckResolverMakers
      */
     protected static function scopeOneById(string $id): PhaseCheckResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait PhaseCheckResolverMakers
      */
     protected static function scopeOptionalById(string $id): PhaseCheckResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait PhaseCheckResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(PhaseCheck::query());
+        $query = $this->readQuery(PhaseCheck::query());
 
         return ($this->read)($query);
     }

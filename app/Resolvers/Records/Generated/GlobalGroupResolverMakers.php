@@ -50,7 +50,7 @@ trait GlobalGroupResolverMakers
      */
     protected static function scopeOneById(string $id): GlobalGroupResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait GlobalGroupResolverMakers
      */
     protected static function scopeOptionalById(string $id): GlobalGroupResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait GlobalGroupResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(GlobalGroup::query());
+        $query = $this->readQuery(GlobalGroup::query());
 
         return ($this->read)($query);
     }

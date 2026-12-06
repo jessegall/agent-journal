@@ -50,7 +50,7 @@ trait UserPresenceResolverMakers
      */
     protected static function scopeOneById(string $id): UserPresenceResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait UserPresenceResolverMakers
      */
     protected static function scopeOptionalById(string $id): UserPresenceResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait UserPresenceResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(UserPresence::query());
+        $query = $this->readQuery(UserPresence::query());
 
         return ($this->read)($query);
     }

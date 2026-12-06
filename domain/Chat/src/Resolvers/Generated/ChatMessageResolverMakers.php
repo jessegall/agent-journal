@@ -50,7 +50,7 @@ trait ChatMessageResolverMakers
      */
     protected static function scopeOneById(string $id): ChatMessageResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait ChatMessageResolverMakers
      */
     protected static function scopeOptionalById(string $id): ChatMessageResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait ChatMessageResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(ChatMessage::query());
+        $query = $this->readQuery(ChatMessage::query());
 
         return ($this->read)($query);
     }

@@ -50,7 +50,7 @@ trait ShareAuditResolverMakers
      */
     protected static function scopeOneById(string $id): ShareAuditResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait ShareAuditResolverMakers
      */
     protected static function scopeOptionalById(string $id): ShareAuditResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait ShareAuditResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(ShareAudit::query());
+        $query = $this->readQuery(ShareAudit::query());
 
         return ($this->read)($query);
     }

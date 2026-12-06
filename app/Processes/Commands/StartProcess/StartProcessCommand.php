@@ -9,7 +9,7 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command;
 use App\Processes\Data\ProcessRefusalData;
-use App\Processes\Dtos\StartedProcess;
+use App\Processes\Data\StartedProcess;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Data\ReaderDefinition;
 use App\Shell\Enums\ShellCommandGroup;

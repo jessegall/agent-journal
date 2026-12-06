@@ -21,6 +21,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use PhpOption\Option;
+use PhpParser\Comment;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\ClassMethod;
@@ -44,7 +45,7 @@ final class MakeResolverCommand extends Command
     /**
      * The classes a scope maker's method line names.
      */
-    private const array DOC_IMPORTS = [
+    private const array METHOD_LINE_IMPORTS = [
         ScopedRecords::class,
         RecordResolver::class,
         OptionResolver::class,
@@ -100,14 +101,14 @@ final class MakeResolverCommand extends Command
 
         if ($files->exists($path)) {
             $resolver = $this->withMakers($files->read($path), $model);
-            $files->write($path, $this->withMakerDocs($resolver, $model));
+            $files->write($path, $this->withMethodLines($resolver, $model));
             $this->info("Kept {$this->pathOf($model)}, using its makers.");
 
             return;
         }
 
         $resolver = $this->fromStub($files, self::STUB, $model);
-        $files->write($path, $this->withMakerDocs($resolver, $model));
+        $files->write($path, $this->withMethodLines($resolver, $model));
         $this->info("Wrote {$this->pathOf($model)}.");
     }
 
@@ -197,22 +198,22 @@ final class MakeResolverCommand extends Command
      *
      * @param  class-string  $model
      */
-    private function withMakerDocs(string $resolver, string $model): string
+    private function withMethodLines(string $resolver, string $model): string
     {
         $class = class_basename($model).'Resolver';
-        $docStart = (int) strrpos(Str::before($resolver, "class {$class} "), '/**');
-        $docEnd = (int) strpos($resolver, " */\n", $docStart);
-        $kept = (string) preg_replace('/^ \* @method static [^\n]*\n/m', '', substr($resolver, 0, $docEnd));
+        $commentStart = (int) strrpos(Str::before($resolver, "class {$class} "), '/**');
+        $commentEnd = (int) strpos($resolver, " */\n", $commentStart);
+        $kept = (string) preg_replace('/^ \* @method static [^\n]*\n/m', '', substr($resolver, 0, $commentEnd));
 
         $makers = [
-            ...self::idMakersOf($model),
-            ...$this->scopeMakersIn($resolver),
+            ...self::idMethodsOf($model),
+            ...$this->scopeMethodsIn($resolver),
         ];
 
-        $lines = array_map(fn (array $maker) => self::makerDocOf($model, $maker), $makers);
-        $documented = $kept.implode('', $lines).substr($resolver, $docEnd);
+        $lines = array_map(fn (array $called) => self::methodLineOf($model, $called), $makers);
+        $documented = $kept.implode('', $lines).substr($resolver, $commentEnd);
 
-        return self::withImports($documented, self::DOC_IMPORTS);
+        return self::withImports($documented, self::METHOD_LINE_IMPORTS);
     }
 
     /**
@@ -231,18 +232,18 @@ final class MakeResolverCommand extends Command
     /**
      * Each scope maker the resolver declares: its name as called, and its parameters as written.
      *
-     * @return list<array{name: string, parameters: string, answers: string}>
+     * @return list<array{name: string, parameters: string, returnType: string}>
      */
-    private function scopeMakersIn(string $resolver): array
+    private function scopeMethodsIn(string $resolver): array
     {
-        $statements = new ParserFactory()->createForNewestSupportedVersion()->parse($resolver) ?? [];
-        $methods = new NodeFinder()->findInstanceOf($statements, ClassMethod::class);
-        $scopes = array_filter($methods, self::isScopeMaker(...));
+        $statements = new ParserFactory()->createForNewestSupportedVersion()->parse($resolver);
+        $methods = new NodeFinder()->findInstanceOf((array) $statements, ClassMethod::class);
+        $scopes = array_filter($methods, self::isScopeMethod(...));
 
-        return array_values(array_map(self::makerOf(...), $scopes));
+        return array_values(array_map(self::calledMethodOf(...), $scopes));
     }
 
-    private static function isScopeMaker(ClassMethod $method): bool
+    private static function isScopeMethod(ClassMethod $method): bool
     {
         return $method->isStatic() && str_starts_with($method->name->toString(), 'scope');
     }
@@ -251,9 +252,9 @@ final class MakeResolverCommand extends Command
      * The generated makers of one record, an option, a collection and a page by id, with what each answers.
      *
      * @param  class-string  $model
-     * @return list<array{name: string, parameters: string, answers: string}>
+     * @return list<array{name: string, parameters: string, returnType: string}>
      */
-    private static function idMakersOf(string $model): array
+    private static function idMethodsOf(string $model): array
     {
         $subject = class_basename($model);
         $resolver = $subject.'Resolver';
@@ -262,22 +263,22 @@ final class MakeResolverCommand extends Command
             [
                 'name' => 'oneById',
                 'parameters' => 'string $id',
-                'answers' => "{$resolver}<{$subject}> & RecordResolver<{$subject}>",
+                'returnType' => "{$resolver}<{$subject}> & RecordResolver<{$subject}>",
             ],
             [
                 'name' => 'optionalById',
                 'parameters' => 'string $id',
-                'answers' => "{$resolver}<Option<{$subject}>> & OptionResolver<{$subject}>",
+                'returnType' => "{$resolver}<Option<{$subject}>> & OptionResolver<{$subject}>",
             ],
             [
                 'name' => 'manyById',
                 'parameters' => 'string ...$ids',
-                'answers' => "{$resolver}<Collection<int, {$subject}>> & CollectionResolver<{$subject}>",
+                'returnType' => "{$resolver}<Collection<int, {$subject}>> & CollectionResolver<{$subject}>",
             ],
             [
                 'name' => 'pageById',
                 'parameters' => 'RecordPage $page, string ...$ids',
-                'answers' => "{$resolver}<LengthAwarePaginator<int, {$subject}>> & PaginatorResolver<{$subject}>",
+                'returnType' => "{$resolver}<LengthAwarePaginator<int, {$subject}>> & PaginatorResolver<{$subject}>",
             ],
         ];
     }
@@ -286,21 +287,21 @@ final class MakeResolverCommand extends Command
      * A maker as its method line names it: its name as called, its parameters as written, and what it answers: the
      * type its doc comment returns, or none for a maker of scoped records.
      *
-     * @return array{name: string, parameters: string, answers: string}
+     * @return array{name: string, parameters: string, returnType: string}
      */
-    private static function makerOf(ClassMethod $method): array
+    private static function calledMethodOf(ClassMethod $method): array
     {
         $documented = self::documentedTypesOf($method);
         $parameters = array_map(fn (Param $parameter) => self::parameterOf($parameter, $documented), $method->params);
         $name = lcfirst(Str::after($method->name->toString(), 'scope'));
-        $comment = (string) $method->getDocComment()?->getText();
-        $answers = preg_match('/@return\s+(.+?)\s*$/m', $comment, $found) === 1 ? $found[1] : '';
-        $scoped = str_starts_with($answers, 'ScopedRecords<') ? '' : $answers;
+        $comment = self::commentOf($method);
+        $returnType = preg_match('/@return\s+(.+?)\s*$/m', $comment, $found) === 1 ? $found[1] : '';
+        $scoped = str_starts_with($returnType, 'ScopedRecords<') ? '' : $returnType;
 
         return [
             'name' => $name,
             'parameters' => implode(', ', $parameters),
-            'answers' => $scoped,
+            'returnType' => $scoped,
         ];
     }
 
@@ -311,7 +312,7 @@ final class MakeResolverCommand extends Command
      */
     private static function documentedTypesOf(ClassMethod $method): array
     {
-        $comment = (string) $method->getDocComment()?->getText();
+        $comment = self::commentOf($method);
         preg_match_all('/@param\s+(.+?)\s+\$(\w+)/', $comment, $found, PREG_SET_ORDER);
 
         return array_column($found, 1, 2);
@@ -338,24 +339,34 @@ final class MakeResolverCommand extends Command
 
     /**
      * @param  class-string  $model
-     * @param  array{name: string, parameters: string, answers: string}  $maker
+     * @param  array{name: string, parameters: string, returnType: string}  $called
      */
-    private static function makerDocOf(string $model, array $maker): string
+    private static function methodLineOf(string $model, array $called): string
     {
-        if ($maker['answers'] !== '') {
-            return " * @method static {$maker['answers']} {$maker['name']}({$maker['parameters']})\n";
+        if ($called['returnType'] !== '') {
+            return " * @method static {$called['returnType']} {$called['name']}({$called['parameters']})\n";
         }
 
         $subject = class_basename($model);
         $resolver = $subject.'Resolver';
 
-        $answers = implode(', ', [
+        $scopedReturns = implode(', ', [
             "{$resolver}<{$subject}> & RecordResolver<{$subject}>",
             "{$resolver}<Option<{$subject}>> & OptionResolver<{$subject}>",
             "{$resolver}<Collection<int, {$subject}>> & CollectionResolver<{$subject}>",
             "{$resolver}<LengthAwarePaginator<int, {$subject}>> & PaginatorResolver<{$subject}>",
         ]);
 
-        return " * @method static ScopedRecords<{$subject}, {$answers}> {$maker['name']}({$maker['parameters']})\n";
+        return " * @method static ScopedRecords<{$subject}, {$scopedReturns}> {$called['name']}({$called['parameters']})\n";
+    }
+
+    /**
+     * The text of the comments written above the method, its doc comment among them.
+     */
+    private static function commentOf(ClassMethod $method): string
+    {
+        $texts = array_map(fn (Comment $comment) => $comment->getText(), $method->getComments());
+
+        return implode("\n", $texts);
     }
 }

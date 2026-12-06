@@ -20,6 +20,8 @@ final readonly class StopAgentHandler implements CommandHandler
         private AgentSessionService $sessions,
         #[Resolver]
         private AgentSessionResolver $agentSessionResolver,
+        #[Resolver(lock: true)]
+        private AgentSessionResolver $lockedAgentSessionResolver,
     ) {}
 
     /**
@@ -30,6 +32,6 @@ final readonly class StopAgentHandler implements CommandHandler
         $agent = $this->lifecycle->lockExclusive($command->agentId);
         $this->sessions->holdChangeLock($agent->id);
         $session = $this->agentSessionResolver->liveFor($agent->id)->resolveOrThrow(StartRefused::notRunning($agent->name));
-        $this->stops->stop(AgentSessionResolver::locking()->oneById($session->id)->resolve());
+        $this->stops->stop($this->lockedAgentSessionResolver->oneById($session->id)->resolve());
     }
 }

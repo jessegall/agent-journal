@@ -50,7 +50,7 @@ trait TurnDispatchResolverMakers
      */
     protected static function scopeOneById(string $id): TurnDispatchResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait TurnDispatchResolverMakers
      */
     protected static function scopeOptionalById(string $id): TurnDispatchResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait TurnDispatchResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(TurnDispatch::query());
+        $query = $this->readQuery(TurnDispatch::query());
 
         return ($this->read)($query);
     }

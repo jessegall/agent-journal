@@ -50,7 +50,7 @@ trait RetainedPageResolverMakers
      */
     protected static function scopeOneById(string $id): RetainedPageResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait RetainedPageResolverMakers
      */
     protected static function scopeOptionalById(string $id): RetainedPageResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait RetainedPageResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(RetainedPage::query());
+        $query = $this->readQuery(RetainedPage::query());
 
         return ($this->read)($query);
     }

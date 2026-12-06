@@ -50,7 +50,7 @@ trait ProcessRunResolverMakers
      */
     protected static function scopeOneById(string $id): ProcessRunResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait ProcessRunResolverMakers
      */
     protected static function scopeOptionalById(string $id): ProcessRunResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait ProcessRunResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(ProcessRun::query());
+        $query = $this->readQuery(ProcessRun::query());
 
         return ($this->read)($query);
     }

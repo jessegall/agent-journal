@@ -30,6 +30,6 @@ trait ResolvesOptionalById
     private static function optionalByIdReader(string $id): Closure
     {
         // @phpstan-ignore return.type (a closure in a trait cannot type its builder with the subject's model)
-        return static fn (JournalBuilder $query): Option => $query->whereKey($id)->option();
+        return static fn (JournalBuilder $query): Option => $query->whereKey(strtolower($id))->option();
     }
 }

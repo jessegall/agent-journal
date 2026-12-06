@@ -50,7 +50,7 @@ trait ProblemChangeResolverMakers
      */
     protected static function scopeOneById(string $id): ProblemChangeResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait ProblemChangeResolverMakers
      */
     protected static function scopeOptionalById(string $id): ProblemChangeResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait ProblemChangeResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(ProblemChange::query());
+        $query = $this->readQuery(ProblemChange::query());
 
         return ($this->read)($query);
     }

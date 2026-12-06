@@ -12,10 +12,8 @@ use App\Mcp\Support\McpReadContinuation;
 use App\Mcp\Support\ToolArguments;
 use App\Messages\Contracts\MessageParticipant;
 use App\Messages\Message\MessageParticipants;
-use App\Messages\Models\Message;
 use App\Messages\ShownMessage;
 use App\Resolvers\Messages\MessageResolver;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -104,32 +102,8 @@ final class InboxHistoryTool extends JournalReadTool
         $limit = $filters['limit'];
         $beforeNumber = $filters['before_number'];
 
-        $history = $this->messageResolver->withScope(
-            fn (JournalBuilder $query) => $this->historyPage($query, $reader, $inboxId, $limit, $beforeNumber),
-        );
+        $history = $this->messageResolver->historyFor($reader, $inboxId, $limit, $beforeNumber);
 
         return array_values($history->many()->resolve()->map(ShownMessage::of(...))->all());
-    }
-
-    /**
-     * The reader's history of the inbox, newest first up to the limit, below the message number when one is given.
-     *
-     * @param  JournalBuilder<Message>  $query
-     * @return JournalBuilder<Message>
-     */
-    private function historyPage(
-        JournalBuilder $query,
-        MessageParticipant $reader,
-        string $inboxId,
-        int $limit,
-        int|null $beforeNumber,
-    ): JournalBuilder {
-        $query->historyOf($reader, $inboxId)->limit($limit);
-
-        if ($beforeNumber !== null) {
-            $query->numberedBelow($beforeNumber);
-        }
-
-        return $query;
     }
 }

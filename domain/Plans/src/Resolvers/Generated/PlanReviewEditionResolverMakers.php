@@ -50,7 +50,7 @@ trait PlanReviewEditionResolverMakers
      */
     protected static function scopeOneById(string $id): PlanReviewEditionResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait PlanReviewEditionResolverMakers
      */
     protected static function scopeOptionalById(string $id): PlanReviewEditionResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait PlanReviewEditionResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(PlanReviewEdition::query());
+        $query = $this->readQuery(PlanReviewEdition::query());
 
         return ($this->read)($query);
     }

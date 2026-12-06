@@ -50,7 +50,7 @@ trait StopCheckResolverMakers
      */
     protected static function scopeOneById(string $id): StopCheckResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait StopCheckResolverMakers
      */
     protected static function scopeOptionalById(string $id): StopCheckResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait StopCheckResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(StopCheck::query());
+        $query = $this->readQuery(StopCheck::query());
 
         return ($this->read)($query);
     }

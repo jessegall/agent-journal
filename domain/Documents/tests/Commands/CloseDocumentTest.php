@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Commands;
 
+use App\Agents\Commands\StopAgent\StopAgentCommand;
+use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandBus;
-use App\Sessions\Events\SessionClosed;
 use Domain\Documents\Commands\ChangeDocumentDetails\ChangeDocumentDetailsCommand;
 use Domain\Documents\Commands\CloseDocument\CloseDocumentCommand;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
@@ -21,15 +22,12 @@ use Domain\Documents\Events\DocumentOpened;
 use Domain\Documents\Events\DocumentPublished;
 use Domain\Documents\Events\RecordSettled;
 use Domain\Documents\Events\ReportFiled;
-use Domain\Documents\Listeners\CloseEndedSessionDraft;
 use Domain\Documents\Models\DocumentClose;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Tests\TestCase;
 use Illuminate\Contracts\Events\Dispatcher;
-use Illuminate\Support\Facades\DB;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Exceptions\SimulatedFailure;
 use Tests\Support\TestIds;
 use Tests\Support\TestProjects;
 
@@ -236,14 +234,15 @@ final class CloseDocumentTest extends TestCase
         TEXT, TestProjects::local()->id));
 
         $this->bus()->run(new CreateDocumentCommand('Notes', 'What we saw', "Text\n", TestProjects::local()->id));
-        $this->journal->actAsAgentIds(TestIds::of(9), TestIds::of(90));
+        $this->journal->owner();
+        $designer = $this->startedWriter('Designer');
         $draft = $this->bus()->run(new OpenDocumentCommand('1'));
         $this->bus()->run(new ReplaceDocumentTextCommand($draft->target(), 'Ship it.', 'Shipped.'));
-        $this->journal->actAsAgentIds(TestIds::of(8), TestIds::of(80));
+        $recorder = $this->startedWriter('Recorder');
         $this->bus()->run(new OpenDocumentCommand('2'));
 
-        DB::transaction(fn () => $this->endSession(9, 90));
-        DB::transaction(fn () => $this->endSession(8, 80));
+        $this->journal->asOwner(new StopAgentCommand($designer->id));
+        $this->journal->asOwner(new StopAgentCommand($recorder->id));
 
         $documentDraft = DocumentDraft::query()->count();
         $this->assertSame(0, $documentDraft);
@@ -258,32 +257,6 @@ final class CloseDocumentTest extends TestCase
         );
     }
 
-    public function test_a_failing_close_rolls_the_session_ending_back_and_keeps_the_draft(): void
-    {
-        $this->bus()->run(new CreateDocumentCommand('Design', 'What we build', <<<'TEXT'
-        # Goal
-        Ship it.
-        TEXT, TestProjects::local()->id));
-
-        $this->journal->actAsAgentIds(TestIds::of(9), TestIds::of(90));
-        $draft = $this->bus()->run(new OpenDocumentCommand('1'));
-        $this->bus()->run(new ReplaceDocumentTextCommand($draft->target(), 'Ship it.', 'Shipped.'));
-
-        $this->assertThrows(
-            fn () => DB::transaction(function (): void {
-                $this->endSession(9, 90);
-
-                throw SimulatedFailure::of('The ending failed.');
-            }),
-            SimulatedFailure::class,
-        );
-
-        $documentDraft = DocumentDraft::query()->count();
-        $this->assertSame(1, $documentDraft);
-        $documentClose = DocumentClose::query()->count();
-        $this->assertSame(0, $documentClose);
-    }
-
     private function documents(): DocumentRepository
     {
         return $this->app->make(DocumentRepository::class);
@@ -294,9 +267,15 @@ final class CloseDocumentTest extends TestCase
         return $this->app->make(CommandBus::class);
     }
 
-    private function endSession(int $agent, int $session): void
+    /**
+     * A writing subagent started and acting in its session, as the agent that holds the drafts it opens.
+     */
+    private function startedWriter(string $name): Agent
     {
-        $this->app->make(CloseEndedSessionDraft::class)
-            ->handle(new SessionClosed(TestIds::of($agent), TestIds::of($session)));
+        $start = $this->journal->signedStart($name, 'writing-subagent');
+        $writer = $this->journal->agentCalled($name);
+        $this->journal->actAsAgentIds($writer->id, $start->session->id);
+
+        return $writer;
     }
 }

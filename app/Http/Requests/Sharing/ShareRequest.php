@@ -6,8 +6,8 @@ namespace App\Http\Requests\Sharing;
 
 use App\Http\Requests\Concerns\ReadsOptionalInput;
 use App\Http\Requests\Sharing\Concerns\ReadsShareId;
+use App\Resolvers\Exceptions\ShareUnavailable;
 use App\Resolvers\Sharing\ShareResolver;
-use App\Sharing\Exceptions\ShareUnavailable;
 use App\Sharing\Models\Share;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Container\Attributes\Scoped;

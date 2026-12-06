@@ -50,7 +50,7 @@ trait ShellReceiptResolverMakers
      */
     protected static function scopeOneById(string $id): ShellReceiptResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait ShellReceiptResolverMakers
      */
     protected static function scopeOptionalById(string $id): ShellReceiptResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait ShellReceiptResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(ShellReceipt::query());
+        $query = $this->readQuery(ShellReceipt::query());
 
         return ($this->read)($query);
     }

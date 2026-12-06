@@ -50,7 +50,7 @@ trait ProcessEventResolverMakers
      */
     protected static function scopeOneById(string $id): ProcessEventResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait ProcessEventResolverMakers
      */
     protected static function scopeOptionalById(string $id): ProcessEventResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait ProcessEventResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(ProcessEvent::query());
+        $query = $this->readQuery(ProcessEvent::query());
 
         return ($this->read)($query);
     }

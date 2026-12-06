@@ -50,7 +50,7 @@ trait OutputAssessmentResolverMakers
      */
     protected static function scopeOneById(string $id): OutputAssessmentResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait OutputAssessmentResolverMakers
      */
     protected static function scopeOptionalById(string $id): OutputAssessmentResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait OutputAssessmentResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(OutputAssessment::query());
+        $query = $this->readQuery(OutputAssessment::query());
 
         return ($this->read)($query);
     }

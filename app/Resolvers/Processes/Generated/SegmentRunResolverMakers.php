@@ -50,7 +50,7 @@ trait SegmentRunResolverMakers
      */
     protected static function scopeOneById(string $id): SegmentRunResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait SegmentRunResolverMakers
      */
     protected static function scopeOptionalById(string $id): SegmentRunResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait SegmentRunResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(SegmentRun::query());
+        $query = $this->readQuery(SegmentRun::query());
 
         return ($this->read)($query);
     }

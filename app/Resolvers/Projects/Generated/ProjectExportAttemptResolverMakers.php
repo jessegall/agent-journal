@@ -50,7 +50,7 @@ trait ProjectExportAttemptResolverMakers
      */
     protected static function scopeOneById(string $id): ProjectExportAttemptResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait ProjectExportAttemptResolverMakers
      */
     protected static function scopeOptionalById(string $id): ProjectExportAttemptResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait ProjectExportAttemptResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(ProjectExportAttempt::query());
+        $query = $this->readQuery(ProjectExportAttempt::query());
 
         return ($this->read)($query);
     }

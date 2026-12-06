@@ -43,6 +43,39 @@ class JournalBuilder extends Builder
     }
 
     /**
+     * How many records this query finds. A count reads no record to lock, and a database refuses a lock on it, so a
+     * count of a locked query counts without the lock.
+     */
+    public function count(string $columns = '*'): int
+    {
+        return $this->unlockedBase()->count($columns);
+    }
+
+    /**
+     * The highest value of the column among the records this query finds, counted without a lock as count() is.
+     */
+    public function max(string $column): mixed
+    {
+        return $this->unlockedBase()->max($column);
+    }
+
+    /**
+     * The lowest value of the column among the records this query finds, counted without a lock as count() is.
+     */
+    public function min(string $column): mixed
+    {
+        return $this->unlockedBase()->min($column);
+    }
+
+    /**
+     * The sum of the column over the records this query finds, counted without a lock as count() is.
+     */
+    public function sum(string $column): mixed
+    {
+        return $this->unlockedBase()->sum($column);
+    }
+
+    /**
      * Only the keys of the records, as a subquery another query matches its column against.
      *
      * @return $this
@@ -77,5 +110,16 @@ class JournalBuilder extends Builder
     public function option(): Option
     {
         return Option::fromValue($this->first());
+    }
+
+    /**
+     * The query with its scopes applied and without its lock, for a read that counts instead of reading records.
+     */
+    private function unlockedBase(): QueryBuilder
+    {
+        $base = clone $this->toBase();
+        $base->lock = null;
+
+        return $base;
     }
 }

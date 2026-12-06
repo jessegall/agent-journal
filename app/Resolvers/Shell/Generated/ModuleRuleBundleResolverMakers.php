@@ -50,7 +50,7 @@ trait ModuleRuleBundleResolverMakers
      */
     protected static function scopeOneById(string $id): ModuleRuleBundleResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait ModuleRuleBundleResolverMakers
      */
     protected static function scopeOptionalById(string $id): ModuleRuleBundleResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait ModuleRuleBundleResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(ModuleRuleBundle::query());
+        $query = $this->readQuery(ModuleRuleBundle::query());
 
         return ($this->read)($query);
     }

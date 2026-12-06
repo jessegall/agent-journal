@@ -50,7 +50,7 @@ trait ProcessCardResolverMakers
      */
     protected static function scopeOneById(string $id): ProcessCardResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait ProcessCardResolverMakers
      */
     protected static function scopeOptionalById(string $id): ProcessCardResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait ProcessCardResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(ProcessCard::query());
+        $query = $this->readQuery(ProcessCard::query());
 
         return ($this->read)($query);
     }

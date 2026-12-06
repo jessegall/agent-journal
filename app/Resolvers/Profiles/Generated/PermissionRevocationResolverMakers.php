@@ -50,7 +50,7 @@ trait PermissionRevocationResolverMakers
      */
     protected static function scopeOneById(string $id): PermissionRevocationResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait PermissionRevocationResolverMakers
      */
     protected static function scopeOptionalById(string $id): PermissionRevocationResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait PermissionRevocationResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(PermissionRevocation::query());
+        $query = $this->readQuery(PermissionRevocation::query());
 
         return ($this->read)($query);
     }

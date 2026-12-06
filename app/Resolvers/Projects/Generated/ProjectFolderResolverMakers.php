@@ -50,7 +50,7 @@ trait ProjectFolderResolverMakers
      */
     protected static function scopeOneById(string $id): ProjectFolderResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait ProjectFolderResolverMakers
      */
     protected static function scopeOptionalById(string $id): ProjectFolderResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait ProjectFolderResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(ProjectFolder::query());
+        $query = $this->readQuery(ProjectFolder::query());
 
         return ($this->read)($query);
     }

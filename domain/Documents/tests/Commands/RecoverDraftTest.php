@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Commands;
 
-use App\Sessions\Events\SessionClosed;
-use App\States\StackTransaction;
+use App\Agents\Commands\StopAgent\StopAgentCommand;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
@@ -13,7 +12,6 @@ use Domain\Documents\Commands\RecoverDraft\RecoverDraftCommand;
 use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Dtos\DraftTarget;
 use Domain\Documents\Exceptions\DraftMissing;
-use Domain\Documents\Listeners\CloseEndedSessionDraft;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Models\RetainedDraft;
 use Domain\Documents\Tests\TestCase;
@@ -66,10 +64,7 @@ final class RecoverDraftTest extends TestCase
         $opened = $this->journal->run(new OpenDocumentCommand($document->id, 1));
         $target = new DraftTarget($document->id, $opened->token, $opened->version);
         $this->journal->run(new EditDocumentCommand($target, '1', self::INVALID_TABLE));
-        $closed = new SessionClosed($subagent->id, $editor->session->id);
-        $this->app->make(StackTransaction::class)->run(
-            fn () => $this->app->make(CloseEndedSessionDraft::class)->handle($closed),
-        );
+        $this->journal->asOwner(new StopAgentCommand($subagent->id));
 
         return RetainedDraft::query()->sole()->id;
     }

@@ -50,7 +50,7 @@ trait UploadResolverMakers
      */
     protected static function scopeOneById(string $id): UploadResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait UploadResolverMakers
      */
     protected static function scopeOptionalById(string $id): UploadResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait UploadResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(Upload::query());
+        $query = $this->readQuery(Upload::query());
 
         return ($this->read)($query);
     }

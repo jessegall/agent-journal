@@ -50,7 +50,7 @@ trait TaskRunResolverMakers
      */
     protected static function scopeOneById(string $id): TaskRunResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait TaskRunResolverMakers
      */
     protected static function scopeOptionalById(string $id): TaskRunResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait TaskRunResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(TaskRun::query());
+        $query = $this->readQuery(TaskRun::query());
 
         return ($this->read)($query);
     }

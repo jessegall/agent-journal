@@ -6,7 +6,7 @@ namespace Tests\Mcp;
 
 use App\Mcp\Tools\ProcessStartTool;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
-use App\Processes\Dtos\StartedProcess;
+use App\Processes\Data\StartedProcess;
 use App\Shell\Enums\ShellCommandGroup;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;

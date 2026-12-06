@@ -50,7 +50,7 @@ trait InboxMemberResolverMakers
      */
     protected static function scopeOneById(string $id): InboxMemberResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait InboxMemberResolverMakers
      */
     protected static function scopeOptionalById(string $id): InboxMemberResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait InboxMemberResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(InboxMember::query());
+        $query = $this->readQuery(InboxMember::query());
 
         return ($this->read)($query);
     }

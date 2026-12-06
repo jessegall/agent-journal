@@ -50,7 +50,7 @@ trait TextUploadChunkResolverMakers
      */
     protected static function scopeOneById(string $id): TextUploadChunkResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait TextUploadChunkResolverMakers
      */
     protected static function scopeOptionalById(string $id): TextUploadChunkResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait TextUploadChunkResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(TextUploadChunk::query());
+        $query = $this->readQuery(TextUploadChunk::query());
 
         return ($this->read)($query);
     }

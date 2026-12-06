@@ -50,7 +50,7 @@ trait ShareGatewayEndpointResolverMakers
      */
     protected static function scopeOneById(string $id): ShareGatewayEndpointResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait ShareGatewayEndpointResolverMakers
      */
     protected static function scopeOptionalById(string $id): ShareGatewayEndpointResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait ShareGatewayEndpointResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(ShareGatewayEndpoint::query());
+        $query = $this->readQuery(ShareGatewayEndpoint::query());
 
         return ($this->read)($query);
     }

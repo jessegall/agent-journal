@@ -124,12 +124,12 @@ final class RunOutcome extends JournalModel
      * The outcomes of the runs the subquery names.
      *
      * @param  Builder<self>  $query
-     * @param  Builder<ProcessOutput> | Builder<ProcessRun>  $runIds
+     * @param  Builder<ProcessOutput> | Builder<ProcessRun>  $ids
      */
     #[Scope]
-    protected function ofRunsIn(Builder $query, Builder $runIds): void
+    protected function ofRunsIn(Builder $query, Builder $ids): void
     {
-        $query->whereIn('run_id', $runIds);
+        $query->whereIn('run_id', $ids);
     }
 
     /**

@@ -50,7 +50,7 @@ trait DockEntryResolverMakers
      */
     protected static function scopeOneById(string $id): DockEntryResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait DockEntryResolverMakers
      */
     protected static function scopeOptionalById(string $id): DockEntryResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait DockEntryResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(DockEntry::query());
+        $query = $this->readQuery(DockEntry::query());
 
         return ($this->read)($query);
     }

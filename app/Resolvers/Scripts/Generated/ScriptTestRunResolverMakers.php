@@ -50,7 +50,7 @@ trait ScriptTestRunResolverMakers
      */
     protected static function scopeOneById(string $id): ScriptTestRunResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait ScriptTestRunResolverMakers
      */
     protected static function scopeOptionalById(string $id): ScriptTestRunResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait ScriptTestRunResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(ScriptTestRun::query());
+        $query = $this->readQuery(ScriptTestRun::query());
 
         return ($this->read)($query);
     }

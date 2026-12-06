@@ -9,4 +9,7 @@ use App\States\Contracts\Events\Event;
 /**
  * A change of a process run, from its start by a host to how it ended.
  */
-interface ProcessRunEvent extends Event {}
+interface ProcessRunEvent extends Event
+{
+    public string $runId { get; }
+}

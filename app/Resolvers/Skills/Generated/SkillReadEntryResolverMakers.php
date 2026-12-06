@@ -50,7 +50,7 @@ trait SkillReadEntryResolverMakers
      */
     protected static function scopeOneById(string $id): SkillReadEntryResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait SkillReadEntryResolverMakers
      */
     protected static function scopeOptionalById(string $id): SkillReadEntryResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait SkillReadEntryResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(SkillReadEntry::query());
+        $query = $this->readQuery(SkillReadEntry::query());
 
         return ($this->read)($query);
     }

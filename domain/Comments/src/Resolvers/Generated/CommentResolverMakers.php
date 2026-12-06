@@ -50,7 +50,7 @@ trait CommentResolverMakers
      */
     protected static function scopeOneById(string $id): CommentResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader(strtolower($id)));
+        return self::makeRecord(self::oneByIdReader($id));
     }
 
     /**
@@ -58,7 +58,7 @@ trait CommentResolverMakers
      */
     protected static function scopeOptionalById(string $id): CommentResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader(strtolower($id)));
+        return self::makeOption(self::optionalByIdReader($id));
     }
 
     /**
@@ -248,7 +248,7 @@ trait CommentResolverMakers
      */
     private function readVisible(): mixed
     {
-        $query = $this->queryAsAsked(Comment::query());
+        $query = $this->readQuery(Comment::query());
 
         return ($this->read)($query);
     }
