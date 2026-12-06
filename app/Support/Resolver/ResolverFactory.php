@@ -19,7 +19,6 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
-use Closure;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -247,15 +246,14 @@ final class ResolverFactory
     private static function callConstructor(Resolver $resolver, ReflectedMethod $constructor, array $inputs): void
     {
         $container = Container::getInstance();
-        $fromFactories = self::resolversFromFactories($constructor, $inputs);
         $named = self::inputsNamedBy($constructor, $inputs);
         $call = $constructor->closureOn($resolver);
 
-        $container->call($call, [...$named, ...$fromFactories]);
+        $container->call($call, $named);
     }
 
     /**
-     * The inputs the constructor takes itself; the others are for its factories only.
+     * The inputs the constructor takes by name.
      *
      * @param  array<string, mixed>  $inputs
      * @return array<string, mixed>
@@ -265,95 +263,6 @@ final class ResolverFactory
         $names = array_map(static fn (ReflectedParameter $parameter) => $parameter->name(), $constructor->parameters());
 
         return array_intersect_key($inputs, array_flip($names));
-    }
-
-    /**
-     * The resolvers the constructor's parameters make with their factory, by parameter name: a factory is called with the
-     * inputs and with the resolvers made before it.
-     *
-     * @param  array<string, mixed>  $inputs
-     * @return array<string, mixed>
-     */
-    private static function resolversFromFactories(ReflectedMethod $constructor, array $inputs): array
-    {
-        $fromFactories = [];
-
-        foreach ($constructor->parameters() as $parameter) {
-            $factory = self::factoryOf($parameter);
-
-            if ($factory->isDefined()) {
-                $known = [
-                    ...$inputs,
-                    ...$fromFactories,
-                ];
-
-                $fromFactories[$parameter->name()] = self::fromFactory($factory->get(), $known);
-            }
-        }
-
-        return $fromFactories;
-    }
-
-    /**
-     * What one factory makes: a list of several is a chain, anything else a single link.
-     *
-     * @param  Closure | class-string | list<Closure | class-string>  $factory
-     * @param  array<string, mixed>  $known
-     */
-    public static function fromFactory(Closure|string|array $factory, array $known): mixed
-    {
-        if (! is_array($factory)) {
-            return self::fromLink($factory, $known);
-        }
-
-        if (count($factory) === 1) {
-            return self::fromLink($factory[0], $known);
-        }
-
-        return new ResolverChain($factory)->make($known);
-    }
-
-    /**
-     * What one link makes from the values it is given by name: a resolver class is made with them, a closure or an
-     * invokable class is called with them.
-     *
-     * @param  Closure | class-string  $link
-     * @param  array<string, mixed>  $known
-     */
-    public static function fromLink(Closure|string $link, array $known): mixed
-    {
-        $container = Container::getInstance();
-
-        if (self::isResolverClass($link)) {
-            return self::make($link, $known);
-        }
-
-        return $container->call(self::callableOf($link), $known);
-    }
-
-    /**
-     * Whether a link is a resolver class, made from the values rather than called.
-     *
-     * @phpstan-assert-if-true class-string<Resolver<mixed>> $link
-     */
-    public static function isResolverClass(Closure|string $link): bool
-    {
-        return is_string($link) && Reflector::extendsType($link, Resolver::class);
-    }
-
-    /**
-     * A link that is not a resolver class as something to call: a closure as it is, an invokable class built by the
-     * container.
-     *
-     * @param  Closure | class-string  $link
-     */
-    public static function callableOf(Closure|string $link): callable
-    {
-        if ($link instanceof Closure) {
-            return $link;
-        }
-
-        return Container::getInstance()->make($link);
     }
 
     /**
@@ -369,15 +278,5 @@ final class ResolverFactory
         if ($constructor->isDefined()) {
             self::callConstructor($resolver, $constructor->get(), $inputs);
         }
-    }
-
-    /**
-     * @return Option<Closure | class-string | list<Closure | class-string>>
-     */
-    private static function factoryOf(ReflectedParameter $parameter): Option
-    {
-        $attribute = $parameter->attributes(ResolverAttribute::class)->first();
-
-        return $attribute->flatMap(static fn (ResolverAttribute $marked) => Option::fromValue($marked->factory));
     }
 }

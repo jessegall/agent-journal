@@ -21,7 +21,6 @@ use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ResolverFactory;
 use App\Support\Resolver\ResolverOptions;
 use Attribute;
-use Closure;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Container\ContextualAttribute;
 use Illuminate\Database\Eloquent\Model;
@@ -57,14 +56,10 @@ class Resolver extends AbstractResolver implements ContextualAttribute
 
     /**
      * @param  class-string<RecordScope<*>>|null  $scope
-     * @param  Closure | class-string | list<Closure | class-string> | null  $factory  makes the resolver: a closure, a
-     *                                                                                 resolver class or an invokable class, given the inputs of the resolver whose constructor holds it by name; a
-     *                                                                                 list is a chain whose next link is made from the value the link before it resolves to
      */
     public function __construct(
         public readonly string|null $route = null,
         public readonly string|null $scope = null,
-        public readonly Closure|string|array|null $factory = null,
     ) {}
 
     /**
@@ -100,10 +95,6 @@ class Resolver extends AbstractResolver implements ContextualAttribute
      */
     private function resolverForParameter(): ResolverContract
     {
-        if ($this->factory !== null) {
-            return $this->madeByFactory($this->factory);
-        }
-
         $untyped = ResolverInjectionRefused::notSubjectAndShape($this->parameter->name());
         $type = $this->parameter->type()->getOrThrow($untyped);
 
@@ -126,21 +117,6 @@ class Resolver extends AbstractResolver implements ContextualAttribute
         }
 
         return $this->madeBySubject($type);
-    }
-
-    /**
-     * @param  Closure | class-string | list<Closure | class-string>  $factory
-     * @return ResolverContract<mixed>
-     */
-    private function madeByFactory(Closure|string|array $factory): ResolverContract
-    {
-        $made = ResolverFactory::fromFactory($factory, []);
-
-        if (! $made instanceof ResolverContract) {
-            throw ResolverInjectionRefused::notSubjectAndShape($this->parameter->name());
-        }
-
-        return $made;
     }
 
     /**

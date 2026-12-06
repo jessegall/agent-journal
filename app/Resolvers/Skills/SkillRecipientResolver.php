@@ -5,17 +5,12 @@ declare(strict_types=1);
 namespace App\Resolvers\Skills;
 
 use App\Actors\ActorReference;
-use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Agents\Factories\FromSessionAgent;
-use App\Resolvers\Skills\Factories\FromSessionSkillAvailability;
 use App\Sessions\Contracts\ProfileRepository;
 use App\Skills\Data\SkillRecipient;
 use App\Skills\Data\StartProfile;
 use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -27,15 +22,8 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class SkillRecipientResolver extends AbstractResolver
 {
-    /**
-     * @param  AgentResolver<Agent> & RecordResolver<Agent>  $agentResolver
-     */
     private function __construct(
         private readonly AgentSession $session,
-        #[Resolver(factory: FromSessionAgent::class)]
-        private readonly AgentResolver&RecordResolver $agentResolver,
-        #[Resolver(factory: FromSessionSkillAvailability::class)]
-        private readonly ProfileSkillAvailabilityResolver $availabilityResolver,
         private readonly ProfileRepository $profiles,
     ) {}
 
@@ -47,7 +35,8 @@ final class SkillRecipientResolver extends AbstractResolver
     protected function resolveValue(): SkillRecipient
     {
         $resource = $this->session->asResource();
-        $actor = ActorReference::of($this->agentResolver->resolve());
+        $agent = AgentResolver::oneById($this->session->agent_id)->resolve();
+        $actor = ActorReference::of($agent);
         $driver = $resource->driverKey;
         $profile = $this->profile();
 
@@ -68,7 +57,7 @@ final class SkillRecipientResolver extends AbstractResolver
     {
         $key = $this->session->profile_key;
         $snapshot = $this->profiles->snapshotAt($key, $this->session->profile_revision);
-        $availability = $this->availabilityResolver->resolve();
+        $availability = ProfileSkillAvailabilityResolver::forProfile($key)->resolve();
 
         return StartProfile::of($snapshot, $availability);
     }
