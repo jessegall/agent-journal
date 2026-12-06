@@ -10,6 +10,7 @@ use App\Bus\CommandNesting;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommittedListenerFailureReporter;
 use App\Bus\Dtos\TransactionSetup;
+use App\Bus\Effects\EffectStack;
 use App\Bus\Enums\TransactionIsolation;
 use App\Bus\EventUnit;
 use App\Bus\EventUnitLifecycle;
@@ -695,7 +696,8 @@ final class RunInTransactionTest extends TestCase
      */
     private function withinUnit(Closure $work): void
     {
-        $this->app->make(ActiveEventUnitRegistry::class)->within(new RaisingRecord()->getConnection(), fn (EventUnit $unit) => $work($unit));
+        $connection = new RaisingRecord()->getConnection();
+        $this->app->make(ActiveEventUnitRegistry::class)->within($connection, $work, new EffectStack());
     }
 
     /**
@@ -852,7 +854,7 @@ final class RunInTransactionTest extends TestCase
         $this->app->make(OutsideCommandAllowance::class)->forbid();
         $record = new RaisingRecord();
 
-        $this->app->make(ActiveEventUnitRegistry::class)->within($record->getConnection(), function () use ($record): void {
+        $this->withinUnit(function () use ($record): void {
 
             $record->rename('inside');
 

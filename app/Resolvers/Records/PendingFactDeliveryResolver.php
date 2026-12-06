@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Resolvers\Records;
 
 use App\Records\Models\PendingFactDelivery;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Records\Generated\PendingFactDeliveryResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
@@ -14,26 +12,27 @@ use Carbon\CarbonImmutable;
 
 /**
  * The PendingFactDelivery records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in PendingFactDeliveryResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, PendingFactDelivery>
  *
- * @implements TargetResolver<PendingFactDelivery>
- *
- * @method PendingFactDeliveryResolver oneById(string $id)
- * @method PendingFactDeliveryResolver optionalById(string $id)
- * @method PendingFactDeliveryResolver manyById(string ...$ids)
- * @method PendingFactDeliveryResolver pageById(RecordPage $page, string ...$ids)
+ * @method PendingFactDeliveryResolver one(string $id)
+ * @method PendingFactDeliveryResolver option(string $id)
+ * @method PendingFactDeliveryResolver collection(string ...$ids)
+ * @method PendingFactDeliveryResolver paginator(RecordPage $page, string ...$ids)
  * @method PendingFactDeliveryResolver due(list|null $ids, int $limit)
  */
-class PendingFactDeliveryResolver extends ModelResolver implements TargetResolver
+class PendingFactDeliveryResolver extends ModelResolver
 {
     /**
-     * @use PendingFactDeliveryResolverMakers<T>
+     * @return class-string<PendingFactDelivery>
      */
-    use PendingFactDeliveryResolverMakers;
+    public static function modelClass(): string
+    {
+        return PendingFactDelivery::class;
+    }
 
     /**
      * The due deliveries, of these ids when given, oldest due first.

@@ -5,36 +5,27 @@ declare(strict_types=1);
 namespace Domain\Chat\Resolvers;
 
 use App\Inboxes\Models\Inbox;
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Chat\Models\DockEntry;
-use Domain\Chat\Resolvers\Generated\DockEntryResolverMakers;
 use Domain\Chat\Support\Cards\DockIdentity;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The DockEntry records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in DockEntryResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, DockEntry>
  *
- * @implements TargetResolver<DockEntry>
- *
- * @method DockEntryResolver oneById(string $id)
- * @method DockEntryResolver optionalById(string $id)
- * @method DockEntryResolver manyById(string ...$ids)
- * @method DockEntryResolver pageById(RecordPage $page, string ...$ids)
+ * @method DockEntryResolver one(string $id)
+ * @method DockEntryResolver option(string $id)
+ * @method DockEntryResolver collection(string ...$ids)
+ * @method DockEntryResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection inInboxForSource(Inbox $inbox, DockIdentity $source)
  * @method ScopedRecordSelection inInboxWithIdForSource(Inbox $inbox, string $entryId, DockIdentity $source)
  * @method DockEntryResolver isSourceDocked(DockIdentity $source)
@@ -43,17 +34,20 @@ use PhpOption\Option;
  * @method ScopedRecordSelection inInboxByAssignedAt(Inbox $inbox, int $limit)
  * @method ScopedRecordSelection inInboxOlderThan(Inbox $inbox, string|null $assignedAt, string|null $entryId, int $limit)
  */
-class DockEntryResolver extends ModelResolver implements TargetResolver
+class DockEntryResolver extends ModelResolver
 {
     /**
-     * @use DockEntryResolverMakers<T>
+     * @return class-string<DockEntry>
      */
-    use DockEntryResolverMakers;
+    public static function modelClass(): string
+    {
+        return DockEntry::class;
+    }
 
     /**
      * The entry of the source in the chat, when it is docked there.
      *
-     * @return ScopedRecordSelection<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>>
+     * @return ScopedRecordSelection<DockEntry>
      */
     protected static function scopeInInboxForSource(Inbox $inbox, DockIdentity $source): ScopedRecordSelection
     {
@@ -63,7 +57,7 @@ class DockEntryResolver extends ModelResolver implements TargetResolver
     /**
      * The entry of this id in the chat, when it still docks this source there.
      *
-     * @return ScopedRecordSelection<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>>
+     * @return ScopedRecordSelection<DockEntry>
      */
     protected static function scopeInInboxWithIdForSource(Inbox $inbox, string $entryId, DockIdentity $source): ScopedRecordSelection
     {
@@ -115,7 +109,7 @@ class DockEntryResolver extends ModelResolver implements TargetResolver
     /**
      * The source's dock entries in every chat.
      *
-     * @return ScopedRecordSelection<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>>
+     * @return ScopedRecordSelection<DockEntry>
      */
     protected static function scopeForSource(DockIdentity $source): ScopedRecordSelection
     {
@@ -125,7 +119,7 @@ class DockEntryResolver extends ModelResolver implements TargetResolver
     /**
      * The inbox's dock entries in the order they were assigned, at most this many.
      *
-     * @return ScopedRecordSelection<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>>
+     * @return ScopedRecordSelection<DockEntry>
      */
     protected static function scopeInInboxByAssignedAt(Inbox $inbox, int $limit): ScopedRecordSelection
     {
@@ -138,7 +132,7 @@ class DockEntryResolver extends ModelResolver implements TargetResolver
     /**
      * The inbox's dock entries older than this place, newest first, at most this many.
      *
-     * @return ScopedRecordSelection<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>>
+     * @return ScopedRecordSelection<DockEntry>
      */
     protected static function scopeInInboxOlderThan(
         Inbox $inbox,

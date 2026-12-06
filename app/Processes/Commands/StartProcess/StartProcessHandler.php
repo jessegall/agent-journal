@@ -97,7 +97,7 @@ final readonly class StartProcessHandler implements CommandHandler
 
     private function sessionWithContainer(): AgentSession
     {
-        $session = $this->agentSessionResolver->oneById($this->session->sessionId())->resolve();
+        $session = $this->agentSessionResolver->one($this->session->sessionId())->resolve();
 
         if ($session->container_id === null) {
             throw StartProcessRefused::noContainer();

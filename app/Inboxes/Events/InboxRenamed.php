@@ -8,7 +8,7 @@ use App\Bus\Results\DefersUntilCommit;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Http\Navigation\Support\Contracts\Events\InboxScopedFact;
 
-final readonly class InboxRenamed implements InboxEvent, ClientUpdate, InboxScopedFact
+final readonly class InboxRenamed implements ClientUpdate, InboxEvent, InboxScopedFact
 {
     use DefersUntilCommit;
 

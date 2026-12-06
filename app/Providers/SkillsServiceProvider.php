@@ -94,7 +94,7 @@ final class SkillsServiceProvider extends ServiceProvider
     private function authenticatedSkillRecipient(Application $app): SkillRecipient
     {
         $sessionId = $app->make(CurrentSession::class)->sessionId();
-        $session = AgentSessionResolver::oneById($sessionId)->resolve();
+        $session = AgentSessionResolver::one($sessionId)->resolve();
 
         return SkillRecipientResolver::forSession($session)->resolve();
     }

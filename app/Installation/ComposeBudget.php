@@ -37,6 +37,15 @@ final readonly class ComposeBudget
 
     public function write(): void
     {
+        $services = $this->serviceLimits();
+        $path = FilePath::in(RootFolder::Project, self::PATH);
+        $configuration = json_encode(['services' => $services], JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT);
+        $this->files->write($path, $configuration."\n");
+    }
+
+    /** @return array<string, array{cpus: float, mem_limit: int}> */
+    private function serviceLimits(): array
+    {
         $declarations = $this->catalogue->resources;
         $cores = (float) $this->settings->decimal($declarations->journalCpu)->text;
         $memory = $this->settings->integer($declarations->journalMemory) * ResourceLimitCatalogue::BYTES_PER_GIGABYTE;
@@ -50,11 +59,6 @@ final readonly class ComposeBudget
             ];
         }
 
-        $path = FilePath::in(RootFolder::Project, self::PATH);
-        $configuration = json_encode(
-            ['services' => $services],
-            JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT,
-        );
-        $this->files->write($path, $configuration."\n");
+        return $services;
     }
 }

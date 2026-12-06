@@ -24,6 +24,6 @@ final readonly class EndSessionWorkContainer implements Listener
 
     public function handle(SessionClosed $event): void
     {
-        $this->containers->endWork($this->agentSessionResolver->oneById($event->sessionId)->resolve());
+        $this->containers->endWork($this->agentSessionResolver->one($event->sessionId)->resolve());
     }
 }

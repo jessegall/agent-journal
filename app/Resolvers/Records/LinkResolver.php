@@ -5,35 +5,26 @@ declare(strict_types=1);
 namespace App\Resolvers\Records;
 
 use App\Records\Models\Link;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Records\Generated\LinkResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The Link records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in LinkResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, Link>
  *
- * @implements TargetResolver<Link>
- *
- * @method LinkResolver oneById(string $id)
- * @method LinkResolver optionalById(string $id)
- * @method LinkResolver manyById(string ...$ids)
- * @method LinkResolver pageById(RecordPage $page, string ...$ids)
+ * @method LinkResolver one(string $id)
+ * @method LinkResolver option(string $id)
+ * @method LinkResolver collection(string ...$ids)
+ * @method LinkResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection between(Model $source, Model $target)
  * @method ScopedRecordSelection touchingKey(Model $source, string $targetType, string $targetId)
  * @method ScopedRecordSelection touching(Model $record, int $limit)
@@ -41,17 +32,20 @@ use PhpOption\Option;
  * @method ScopedRecordSelection touchingKeyOldest(string $type, string $id, int $limit)
  * @method ScopedRecordSelection touchingAll(Model $record)
  */
-class LinkResolver extends ModelResolver implements TargetResolver
+class LinkResolver extends ModelResolver
 {
     /**
-     * @use LinkResolverMakers<T>
+     * @return class-string<Link>
      */
-    use LinkResolverMakers;
+    public static function modelClass(): string
+    {
+        return Link::class;
+    }
 
     /**
      * The link between the two models; none before the first.
      *
-     * @return ScopedRecordSelection<Link, LinkResolver<Link> & RecordResolver<Link>, LinkResolver<Option<Link>> & OptionResolver<Link>, LinkResolver<Collection<int, Link>> & CollectionResolver<Link>, LinkResolver<LengthAwarePaginator<int, Link>> & PaginatorResolver<Link>>
+     * @return ScopedRecordSelection<Link>
      */
     protected static function scopeBetween(Model $source, Model $target): ScopedRecordSelection
     {
@@ -61,7 +55,7 @@ class LinkResolver extends ModelResolver implements TargetResolver
     /**
      * The link from the model to this keyed record; none before the first.
      *
-     * @return ScopedRecordSelection<Link, LinkResolver<Link> & RecordResolver<Link>, LinkResolver<Option<Link>> & OptionResolver<Link>, LinkResolver<Collection<int, Link>> & CollectionResolver<Link>, LinkResolver<LengthAwarePaginator<int, Link>> & PaginatorResolver<Link>>
+     * @return ScopedRecordSelection<Link>
      */
     protected static function scopeTouchingKey(Model $source, string $targetType, string $targetId): ScopedRecordSelection
     {
@@ -71,7 +65,7 @@ class LinkResolver extends ModelResolver implements TargetResolver
     /**
      * The links that touch the record, at most this many.
      *
-     * @return ScopedRecordSelection<Link, LinkResolver<Link> & RecordResolver<Link>, LinkResolver<Option<Link>> & OptionResolver<Link>, LinkResolver<Collection<int, Link>> & CollectionResolver<Link>, LinkResolver<LengthAwarePaginator<int, Link>> & PaginatorResolver<Link>>
+     * @return ScopedRecordSelection<Link>
      */
     protected static function scopeTouching(Model $record, int $limit): ScopedRecordSelection
     {
@@ -81,7 +75,7 @@ class LinkResolver extends ModelResolver implements TargetResolver
     /**
      * The links from the record to records of this type.
      *
-     * @return ScopedRecordSelection<Link, LinkResolver<Link> & RecordResolver<Link>, LinkResolver<Option<Link>> & OptionResolver<Link>, LinkResolver<Collection<int, Link>> & CollectionResolver<Link>, LinkResolver<LengthAwarePaginator<int, Link>> & PaginatorResolver<Link>>
+     * @return ScopedRecordSelection<Link>
      */
     protected static function scopeFromRecordToType(Model $record, string $type): ScopedRecordSelection
     {
@@ -91,7 +85,7 @@ class LinkResolver extends ModelResolver implements TargetResolver
     /**
      * The links touching the record by its key, oldest first, at most this many.
      *
-     * @return ScopedRecordSelection<Link, LinkResolver<Link> & RecordResolver<Link>, LinkResolver<Option<Link>> & OptionResolver<Link>, LinkResolver<Collection<int, Link>> & CollectionResolver<Link>, LinkResolver<LengthAwarePaginator<int, Link>> & PaginatorResolver<Link>>
+     * @return ScopedRecordSelection<Link>
      */
     protected static function scopeTouchingKeyOldest(string $type, string $id, int $limit): ScopedRecordSelection
     {
@@ -101,7 +95,7 @@ class LinkResolver extends ModelResolver implements TargetResolver
     /**
      * Every link that touches the record.
      *
-     * @return ScopedRecordSelection<Link, LinkResolver<Link> & RecordResolver<Link>, LinkResolver<Option<Link>> & OptionResolver<Link>, LinkResolver<Collection<int, Link>> & CollectionResolver<Link>, LinkResolver<LengthAwarePaginator<int, Link>> & PaginatorResolver<Link>>
+     * @return ScopedRecordSelection<Link>
      */
     protected static function scopeTouchingAll(Model $record): ScopedRecordSelection
     {

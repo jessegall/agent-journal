@@ -32,7 +32,7 @@ final class StopAgentTest extends TestCase
 
         $this->journal->asOwner(new StopAgentCommand($session->agent_id));
 
-        $this->assertNotNull(AgentSessionResolver::oneById($session->id)->resolve()->departure_requested_at);
+        $this->assertNotNull(AgentSessionResolver::one($session->id)->resolve()->departure_requested_at);
     }
 
     public function test_an_agent_with_no_session_is_refused(): void
@@ -42,6 +42,6 @@ final class StopAgentTest extends TestCase
         $ofIdle = fn () => $this->journal->asOwner(new StopAgentCommand($idleId));
 
         $this->assertThrows($ofIdle, StartRefused::class);
-        $this->assertNull(AgentSessionResolver::oneById($session->id)->resolve()->departure_requested_at);
+        $this->assertNull(AgentSessionResolver::one($session->id)->resolve()->departure_requested_at);
     }
 }

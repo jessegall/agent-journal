@@ -5,35 +5,26 @@ declare(strict_types=1);
 namespace Domain\Integrations\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Integrations\Models\GithubImport;
-use Domain\Integrations\Resolvers\Generated\GithubImportResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The GithubImport records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in GithubImportResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, GithubImport>
  *
- * @implements TargetResolver<GithubImport>
- *
- * @method GithubImportResolver oneById(string $id)
- * @method GithubImportResolver optionalById(string $id)
- * @method GithubImportResolver manyById(string ...$ids)
- * @method GithubImportResolver pageById(RecordPage $page, string ...$ids)
+ * @method GithubImportResolver one(string $id)
+ * @method GithubImportResolver option(string $id)
+ * @method GithubImportResolver collection(string ...$ids)
+ * @method GithubImportResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection latestFor(ActorReference $owner)
  * @method ScopedRecordSelection latestForRepository(ActorReference $owner, string $repositoryId)
  * @method ScopedRecordSelection forAnyoneWithId(string $importId)
@@ -41,17 +32,20 @@ use PhpOption\Option;
  * @method GithubImportResolver reservedExports(ActorReference $owner, list $ids)
  * @method GithubImportResolver ownedByWithId(ActorReference $owner, string $importId)
  */
-class GithubImportResolver extends ModelResolver implements TargetResolver
+class GithubImportResolver extends ModelResolver
 {
     /**
-     * @use GithubImportResolverMakers<T>
+     * @return class-string<GithubImport>
      */
-    use GithubImportResolverMakers;
+    public static function modelClass(): string
+    {
+        return GithubImport::class;
+    }
 
     /**
      * The GithubImport records named latestOf.
      *
-     * @return ScopedRecordSelection<GithubImport, GithubImportResolver<GithubImport> & RecordResolver<GithubImport>, GithubImportResolver<Option<GithubImport>> & OptionResolver<GithubImport>, GithubImportResolver<Collection<int, GithubImport>> & CollectionResolver<GithubImport>, GithubImportResolver<LengthAwarePaginator<int, GithubImport>> & PaginatorResolver<GithubImport>>
+     * @return ScopedRecordSelection<GithubImport>
      */
     protected static function scopeLatestFor(ActorReference $owner): ScopedRecordSelection
     {
@@ -61,7 +55,7 @@ class GithubImportResolver extends ModelResolver implements TargetResolver
     /**
      * The GithubImport records named latestForRepository.
      *
-     * @return ScopedRecordSelection<GithubImport, GithubImportResolver<GithubImport> & RecordResolver<GithubImport>, GithubImportResolver<Option<GithubImport>> & OptionResolver<GithubImport>, GithubImportResolver<Collection<int, GithubImport>> & CollectionResolver<GithubImport>, GithubImportResolver<LengthAwarePaginator<int, GithubImport>> & PaginatorResolver<GithubImport>>
+     * @return ScopedRecordSelection<GithubImport>
      */
     protected static function scopeLatestForRepository(ActorReference $owner, string $repositoryId): ScopedRecordSelection
     {
@@ -75,7 +69,7 @@ class GithubImportResolver extends ModelResolver implements TargetResolver
     /**
      * The GithubImport records named ofAnyone.
      *
-     * @return ScopedRecordSelection<GithubImport, GithubImportResolver<GithubImport> & RecordResolver<GithubImport>, GithubImportResolver<Option<GithubImport>> & OptionResolver<GithubImport>, GithubImportResolver<Collection<int, GithubImport>> & CollectionResolver<GithubImport>, GithubImportResolver<LengthAwarePaginator<int, GithubImport>> & PaginatorResolver<GithubImport>>
+     * @return ScopedRecordSelection<GithubImport>
      */
     protected static function scopeForAnyoneWithId(string $importId): ScopedRecordSelection
     {
@@ -88,7 +82,7 @@ class GithubImportResolver extends ModelResolver implements TargetResolver
     /**
      * The clone running with the credential of this digest, whoever asked for it.
      *
-     * @return ScopedRecordSelection<GithubImport, GithubImportResolver<GithubImport> & RecordResolver<GithubImport>, GithubImportResolver<Option<GithubImport>> & OptionResolver<GithubImport>, GithubImportResolver<Collection<int, GithubImport>> & CollectionResolver<GithubImport>, GithubImportResolver<LengthAwarePaginator<int, GithubImport>> & PaginatorResolver<GithubImport>>
+     * @return ScopedRecordSelection<GithubImport>
      */
     protected static function scopeCloningByDigest(string $credentialDigest): ScopedRecordSelection
     {

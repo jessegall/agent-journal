@@ -97,7 +97,7 @@ final class RefreshSkillsTest extends TestCase
     {
         $session = $this->start();
         $this->refresh();
-        $before = self::attributesOf(AgentSessionResolver::oneById($session->id)->resolve());
+        $before = self::attributesOf(AgentSessionResolver::one($session->id)->resolve());
 
         $this->journal->actAsUserId(TestId::of(7));
         $this->app->make(CommandBus::class)->run(
@@ -111,7 +111,7 @@ final class RefreshSkillsTest extends TestCase
         $this->assertSame(1, SkillGeneration::query()->count());
         $this->refresh();
         $this->assertSame(2, SkillGeneration::query()->count());
-        $this->assertSame($before, self::attributesOf(AgentSessionResolver::oneById($session->id)->resolve()));
+        $this->assertSame($before, self::attributesOf(AgentSessionResolver::one($session->id)->resolve()));
     }
 
     public function test_only_the_system_refreshes(): void

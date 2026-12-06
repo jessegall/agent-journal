@@ -5,48 +5,42 @@ declare(strict_types=1);
 namespace App\Resolvers\Agents;
 
 use App\Agents\Models\AgentStartChoice;
-use App\Resolvers\Agents\Generated\AgentStartChoiceResolverMakers;
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The AgentStartChoice records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in AgentStartChoiceResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, AgentStartChoice>
  *
- * @implements TargetResolver<AgentStartChoice>
- *
- * @method AgentStartChoiceResolver oneById(string $id)
- * @method AgentStartChoiceResolver optionalById(string $id)
- * @method AgentStartChoiceResolver manyById(string ...$ids)
- * @method AgentStartChoiceResolver pageById(RecordPage $page, string ...$ids)
+ * @method AgentStartChoiceResolver one(string $id)
+ * @method AgentStartChoiceResolver option(string $id)
+ * @method AgentStartChoiceResolver collection(string ...$ids)
+ * @method AgentStartChoiceResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection for(string $agentId)
  * @method AgentStartChoiceResolver forAgents(array $ids)
  */
-class AgentStartChoiceResolver extends ModelResolver implements TargetResolver
+class AgentStartChoiceResolver extends ModelResolver
 {
     /**
-     * @use AgentStartChoiceResolverMakers<T>
+     * @return class-string<AgentStartChoice>
      */
-    use AgentStartChoiceResolverMakers;
+    public static function modelClass(): string
+    {
+        return AgentStartChoice::class;
+    }
 
     /**
      * The choice the agent's next start runs on; none while nothing was chosen.
      *
-     * @return ScopedRecordSelection<AgentStartChoice, AgentStartChoiceResolver<AgentStartChoice> & RecordResolver<AgentStartChoice>, AgentStartChoiceResolver<Option<AgentStartChoice>> & OptionResolver<AgentStartChoice>, AgentStartChoiceResolver<Collection<int, AgentStartChoice>> & CollectionResolver<AgentStartChoice>, AgentStartChoiceResolver<LengthAwarePaginator<int, AgentStartChoice>> & PaginatorResolver<AgentStartChoice>>
+     * @return ScopedRecordSelection<AgentStartChoice>
      */
     protected static function scopeFor(string $agentId): ScopedRecordSelection
     {

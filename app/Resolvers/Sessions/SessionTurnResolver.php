@@ -4,36 +4,27 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sessions;
 
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Sessions\Generated\SessionTurnResolverMakers;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The SessionTurn records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in SessionTurnResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, SessionTurn>
  *
- * @implements TargetResolver<SessionTurn>
- *
- * @method SessionTurnResolver oneById(string $id)
- * @method SessionTurnResolver optionalById(string $id)
- * @method SessionTurnResolver manyById(string ...$ids)
- * @method SessionTurnResolver pageById(RecordPage $page, string ...$ids)
+ * @method SessionTurnResolver one(string $id)
+ * @method SessionTurnResolver option(string $id)
+ * @method SessionTurnResolver collection(string ...$ids)
+ * @method SessionTurnResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forSessions(list $ids, int $limit)
  * @method ScopedRecordSelection reservedWithId(string $turnId)
  * @method ScopedRecordSelection withIdInSession(string $requestId, string $sessionId)
@@ -43,18 +34,21 @@ use PhpOption\Option;
  * @method SessionTurnResolver admittedLiveSessionIds()
  * @method SessionTurnResolver countCreatedSince(CarbonImmutable $since)
  */
-class SessionTurnResolver extends ModelResolver implements TargetResolver
+class SessionTurnResolver extends ModelResolver
 {
     /**
-     * @use SessionTurnResolverMakers<T>
+     * @return class-string<SessionTurn>
      */
-    use SessionTurnResolverMakers;
+    public static function modelClass(): string
+    {
+        return SessionTurn::class;
+    }
 
     /**
      * The turns of these sessions, oldest first, at most the limit.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>>
+     * @return ScopedRecordSelection<SessionTurn>
      */
     protected static function scopeForSessions(array $ids, int $limit): ScopedRecordSelection
     {
@@ -64,7 +58,7 @@ class SessionTurnResolver extends ModelResolver implements TargetResolver
     /**
      * The SessionTurn records named reservation.
      *
-     * @return ScopedRecordSelection<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>>
+     * @return ScopedRecordSelection<SessionTurn>
      */
     protected static function scopeReservedWithId(string $turnId): ScopedRecordSelection
     {
@@ -74,7 +68,7 @@ class SessionTurnResolver extends ModelResolver implements TargetResolver
     /**
      * The turn of the request when it is a turn of this session, or null.
      *
-     * @return ScopedRecordSelection<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>>
+     * @return ScopedRecordSelection<SessionTurn>
      */
     protected static function scopeWithIdInSession(string $requestId, string $sessionId): ScopedRecordSelection
     {
@@ -84,7 +78,7 @@ class SessionTurnResolver extends ModelResolver implements TargetResolver
     /**
      * The session's live turn, reserved or running, if it has one.
      *
-     * @return ScopedRecordSelection<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>>
+     * @return ScopedRecordSelection<SessionTurn>
      */
     protected static function scopeLiveFor(string $sessionId): ScopedRecordSelection
     {

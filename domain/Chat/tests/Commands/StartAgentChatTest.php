@@ -50,9 +50,9 @@ final class StartAgentChatTest extends TestCase
 
         $agent = Agent::query()->where('name_number', $agentNumber)->sole();
         $this->assertSame($inboxId, $again);
-        $this->assertSame('Writer', InboxResolver::oneById($inboxId)->resolve()->label);
+        $this->assertSame('Writer', InboxResolver::one($inboxId)->resolve()->label);
         $next = $this->journal->asOwnerReading(fn () => $this->journal->run($this->start($account->id, ProfileBase::agent()->key, null))->get());
-        $this->assertSame(NumberedName::Chat->withNumber($chatNumber + 1), InboxResolver::oneById($next)->resolve()->label);
+        $this->assertSame(NumberedName::Chat->withNumber($chatNumber + 1), InboxResolver::one($next)->resolve()->label);
         $second = Agent::query()->where('name_number', $agentNumber + 1)->sole();
         $this->assertSame(NumberedName::Agent->withNumber($agentNumber + 1), $second->name);
         $this->assertTrue(InboxMemberResolver::isAttached($inboxId, ActorReference::forAgent($agent->id))->resolve());

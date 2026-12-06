@@ -37,6 +37,6 @@ final readonly class ResumeTaskRunCommand extends TaskCommand implements TaskTar
      */
     public function readTaskTarget(): Option
     {
-        return Some::create(TaskResolver::locking()->oneById(TaskRun::ownedForUpdate($this->runId)->task_id)->resolve());
+        return Some::create(TaskResolver::locking()->one(TaskRun::ownedForUpdate($this->runId)->task_id)->resolve());
     }
 }

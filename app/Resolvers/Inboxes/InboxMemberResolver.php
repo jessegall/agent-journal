@@ -8,35 +8,26 @@ use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\StoredActor;
 use App\Inboxes\Models\InboxMember;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Inboxes\Generated\InboxMemberResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use App\Support\Resolver\Scopes\PredicateScope;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The InboxMember records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in InboxMemberResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, InboxMember>
  *
- * @implements TargetResolver<InboxMember>
- *
- * @method InboxMemberResolver oneById(string $id)
- * @method InboxMemberResolver optionalById(string $id)
- * @method InboxMemberResolver manyById(string ...$ids)
- * @method InboxMemberResolver pageById(RecordPage $page, string ...$ids)
+ * @method InboxMemberResolver one(string $id)
+ * @method InboxMemberResolver option(string $id)
+ * @method InboxMemberResolver collection(string ...$ids)
+ * @method InboxMemberResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection activeFor(string $inboxId, ActorReference $actor)
  * @method InboxMemberResolver activeIdsAmong(list $ids)
  * @method InboxMemberResolver attachedInboxIdsAmong(ActorReference $actor, list $ids)
@@ -47,12 +38,15 @@ use PhpOption\Option;
  * @method InboxMemberResolver activeInboxIdsFor(ActorReference $actor)
  * @method InboxMemberResolver activeInboxIdsAmong(ActorReference $actor, list $ids)
  */
-class InboxMemberResolver extends ModelResolver implements TargetResolver
+class InboxMemberResolver extends ModelResolver
 {
     /**
-     * @use InboxMemberResolverMakers<T>
+     * @return class-string<InboxMember>
      */
-    use InboxMemberResolverMakers;
+    public static function modelClass(): string
+    {
+        return InboxMember::class;
+    }
 
     /**
      * The active memberships: those whose actor has not left the inbox.
@@ -65,7 +59,7 @@ class InboxMemberResolver extends ModelResolver implements TargetResolver
     /**
      * The actor's active membership of the inbox.
      *
-     * @return ScopedRecordSelection<InboxMember, InboxMemberResolver<InboxMember> & RecordResolver<InboxMember>, InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>, InboxMemberResolver<Collection<int, InboxMember>> & CollectionResolver<InboxMember>, InboxMemberResolver<LengthAwarePaginator<int, InboxMember>> & PaginatorResolver<InboxMember>>
+     * @return ScopedRecordSelection<InboxMember>
      */
     protected static function scopeActiveFor(string $inboxId, ActorReference $actor): ScopedRecordSelection
     {

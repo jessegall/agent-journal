@@ -43,7 +43,7 @@ final class ConfirmTurnStartTest extends TestCase
             $this->assertTrue($same->get());
         });
 
-        $turn = SessionTurnResolver::oneById($request->id)->resolve();
+        $turn = SessionTurnResolver::one($request->id)->resolve();
         $this->assertSame(SessionTurnStatus::Running, $turn->status);
         $this->assertSame('verified-container', $turn->container_id);
         $this->assertSame('verified-container', $session->refresh()->container_id);

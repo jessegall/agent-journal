@@ -5,34 +5,25 @@ declare(strict_types=1);
 namespace App\Resolvers\Projects;
 
 use App\Projects\Models\ProjectFolder;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Projects\Generated\ProjectFolderResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The ProjectFolder records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in ProjectFolderResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, ProjectFolder>
  *
- * @implements TargetResolver<ProjectFolder>
- *
- * @method ProjectFolderResolver oneById(string $id)
- * @method ProjectFolderResolver optionalById(string $id)
- * @method ProjectFolderResolver manyById(string ...$ids)
- * @method ProjectFolderResolver pageById(RecordPage $page, string ...$ids)
+ * @method ProjectFolderResolver one(string $id)
+ * @method ProjectFolderResolver option(string $id)
+ * @method ProjectFolderResolver collection(string ...$ids)
+ * @method ProjectFolderResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forProject(string $projectId)
  * @method ScopedRecordSelection forExport(string $export)
  * @method ScopedRecordSelection readyForProject(string $projectId)
@@ -40,17 +31,20 @@ use PhpOption\Option;
  * @method ProjectFolderResolver hasWorktreesIn(string $projectId)
  * @method ProjectFolderResolver readyForProjects(list $ids)
  */
-class ProjectFolderResolver extends ModelResolver implements TargetResolver
+class ProjectFolderResolver extends ModelResolver
 {
     /**
-     * @use ProjectFolderResolverMakers<T>
+     * @return class-string<ProjectFolder>
      */
-    use ProjectFolderResolverMakers;
+    public static function modelClass(): string
+    {
+        return ProjectFolder::class;
+    }
 
     /**
      * The project's folder, locked for the change; a project made otherwise has none, and asking for it fails.
      *
-     * @return ScopedRecordSelection<ProjectFolder, ProjectFolderResolver<ProjectFolder> & RecordResolver<ProjectFolder>, ProjectFolderResolver<Option<ProjectFolder>> & OptionResolver<ProjectFolder>, ProjectFolderResolver<Collection<int, ProjectFolder>> & CollectionResolver<ProjectFolder>, ProjectFolderResolver<LengthAwarePaginator<int, ProjectFolder>> & PaginatorResolver<ProjectFolder>>
+     * @return ScopedRecordSelection<ProjectFolder>
      */
     protected static function scopeForProject(string $projectId): ScopedRecordSelection
     {
@@ -60,7 +54,7 @@ class ProjectFolderResolver extends ModelResolver implements TargetResolver
     /**
      * The folder of the export, whichever project holds it.
      *
-     * @return ScopedRecordSelection<ProjectFolder, ProjectFolderResolver<ProjectFolder> & RecordResolver<ProjectFolder>, ProjectFolderResolver<Option<ProjectFolder>> & OptionResolver<ProjectFolder>, ProjectFolderResolver<Collection<int, ProjectFolder>> & CollectionResolver<ProjectFolder>, ProjectFolderResolver<LengthAwarePaginator<int, ProjectFolder>> & PaginatorResolver<ProjectFolder>>
+     * @return ScopedRecordSelection<ProjectFolder>
      */
     protected static function scopeForExport(string $export): ScopedRecordSelection
     {
@@ -70,7 +64,7 @@ class ProjectFolderResolver extends ModelResolver implements TargetResolver
     /**
      * The project's folder an agent may read now: verified and ready; none while it prepares, failed or was removed.
      *
-     * @return ScopedRecordSelection<ProjectFolder, ProjectFolderResolver<ProjectFolder> & RecordResolver<ProjectFolder>, ProjectFolderResolver<Option<ProjectFolder>> & OptionResolver<ProjectFolder>, ProjectFolderResolver<Collection<int, ProjectFolder>> & CollectionResolver<ProjectFolder>, ProjectFolderResolver<LengthAwarePaginator<int, ProjectFolder>> & PaginatorResolver<ProjectFolder>>
+     * @return ScopedRecordSelection<ProjectFolder>
      */
     protected static function scopeReadyForProject(string $projectId): ScopedRecordSelection
     {

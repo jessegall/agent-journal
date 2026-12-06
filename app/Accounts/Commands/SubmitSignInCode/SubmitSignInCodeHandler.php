@@ -24,7 +24,7 @@ final readonly class SubmitSignInCodeHandler implements CommandHandler
 
     private function submitTo(string $attemptId, string $code): void
     {
-        $attempt = $this->signInAttemptResolver->oneById($attemptId)->resolve();
+        $attempt = $this->signInAttemptResolver->one($attemptId)->resolve();
         $this->signIns->submit($attempt, $code);
     }
 }

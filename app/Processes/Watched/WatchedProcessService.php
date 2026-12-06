@@ -123,7 +123,7 @@ final readonly class WatchedProcessService
      */
     private function workContainerIdOf(ProcessRun $run): string
     {
-        $session = $this->agentSessionResolver->oneById($run->watchingSessionId())->resolve();
+        $session = $this->agentSessionResolver->one($run->watchingSessionId())->resolve();
         $driver = $this->drivers->containerDriver($session->driver_key);
 
         return $this->containers->workContainerOf($driver, $session)->id;

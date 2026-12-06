@@ -63,7 +63,7 @@ final readonly class SegmentAssessor
         }
 
         $readerRevisionId = $approved[0]->reader_approvals->items()[0]->readerRevisionId;
-        $reader = $this->readerRevisionResolver->oneById($readerRevisionId)->resolve();
+        $reader = $this->readerRevisionResolver->one($readerRevisionId)->resolve();
 
         return [new ApprovedPair($approved[0], $approved[0]->payload->contracts[0], $reader)];
     }

@@ -5,45 +5,39 @@ declare(strict_types=1);
 namespace App\Resolvers\Sessions;
 
 use App\Agents\Exceptions\StartRefused;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Sessions\Generated\SessionPolicyResolverMakers;
 use App\Sessions\Models\SessionPolicy;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The SessionPolicy records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in SessionPolicyResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, SessionPolicy>
  *
- * @implements TargetResolver<SessionPolicy>
- *
- * @method SessionPolicyResolver oneById(string $id)
- * @method SessionPolicyResolver optionalById(string $id)
- * @method SessionPolicyResolver manyById(string ...$ids)
- * @method SessionPolicyResolver pageById(RecordPage $page, string ...$ids)
+ * @method SessionPolicyResolver one(string $id)
+ * @method SessionPolicyResolver option(string $id)
+ * @method SessionPolicyResolver collection(string ...$ids)
+ * @method SessionPolicyResolver paginator(RecordPage $page, string ...$ids)
  * @method SessionPolicyResolver frozenFor(string $sessionId)
  * @method ScopedRecordSelection forSession(string $sessionId)
  * @method SessionPolicyResolver isFrozenFor(string $sessionId)
  */
-class SessionPolicyResolver extends ModelResolver implements TargetResolver
+class SessionPolicyResolver extends ModelResolver
 {
     /**
-     * @use SessionPolicyResolverMakers<T>
+     * @return class-string<SessionPolicy>
      */
-    use SessionPolicyResolverMakers;
+    public static function modelClass(): string
+    {
+        return SessionPolicy::class;
+    }
 
     /**
      * The session's frozen policy; a session started before its policy was frozen takes no turn and must be started
@@ -69,7 +63,7 @@ class SessionPolicyResolver extends ModelResolver implements TargetResolver
     /**
      * The session's frozen policy.
      *
-     * @return ScopedRecordSelection<SessionPolicy, SessionPolicyResolver<SessionPolicy> & RecordResolver<SessionPolicy>, SessionPolicyResolver<Option<SessionPolicy>> & OptionResolver<SessionPolicy>, SessionPolicyResolver<Collection<int, SessionPolicy>> & CollectionResolver<SessionPolicy>, SessionPolicyResolver<LengthAwarePaginator<int, SessionPolicy>> & PaginatorResolver<SessionPolicy>>
+     * @return ScopedRecordSelection<SessionPolicy>
      */
     protected static function scopeForSession(string $sessionId): ScopedRecordSelection
     {

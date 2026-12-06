@@ -38,7 +38,7 @@ final class ProvisionActorInboxTest extends TestCase
     {
         $actor = $this->provision('Ada');
 
-        $inbox = InboxResolver::oneById($this->defaultInboxOf($actor))->resolve();
+        $inbox = InboxResolver::one($this->defaultInboxOf($actor))->resolve();
         $this->assertTrue(InboxMemberResolver::isAttached($inbox->id, $actor)->resolve());
         $this->assertSame('Ada', $inbox->label);
     }

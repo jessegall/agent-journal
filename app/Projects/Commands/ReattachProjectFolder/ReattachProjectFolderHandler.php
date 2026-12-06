@@ -9,8 +9,9 @@ use App\Projects\Jobs\PrepareProjectFolder;
 use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\ProjectTargetScope;
 use Illuminate\Contracts\Bus\Dispatcher;
 
@@ -21,12 +22,13 @@ use Illuminate\Contracts\Bus\Dispatcher;
 final readonly class ReattachProjectFolderHandler implements CommandHandler
 {
     /**
-     * @param  ProjectFolderResolver<ProjectFolder> & RecordResolver<ProjectFolder>  $folder
+     * @param  ProjectFolderResolver<ProjectFolder>  $folder
      */
     public function __construct(
         private Dispatcher $jobs,
         #[Locked]
-        private ProjectFolderResolver&RecordResolver $folder,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private ProjectFolderResolver $folder,
     ) {}
 
     public function handle(ReattachProjectFolderCommand $command): void

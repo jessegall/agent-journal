@@ -6,17 +6,10 @@ namespace App\Resolvers\Profiles;
 
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\Models\ProfileDraftEdit;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Profiles\Generated\ProfileDraftEditResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -25,27 +18,28 @@ use PhpOption\Option;
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, ProfileDraftEdit>
  *
- * @implements TargetResolver<ProfileDraftEdit>
- *
- * @method ProfileDraftEditResolver oneById(string $id)
- * @method ProfileDraftEditResolver optionalById(string $id)
- * @method ProfileDraftEditResolver manyById(string ...$ids)
- * @method ProfileDraftEditResolver pageById(RecordPage $page, string ...$ids)
+ * @method ProfileDraftEditResolver one(string $id)
+ * @method ProfileDraftEditResolver option(string $id)
+ * @method ProfileDraftEditResolver collection(string ...$ids)
+ * @method ProfileDraftEditResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection after(ProfileDraft $draft, int $version, int $limit)
  */
-class ProfileDraftEditResolver extends ModelResolver implements TargetResolver
+class ProfileDraftEditResolver extends ModelResolver
 {
     /**
-     * @use ProfileDraftEditResolverMakers<T>
+     * @return class-string<ProfileDraftEdit>
      */
-    use ProfileDraftEditResolverMakers;
+    public static function modelClass(): string
+    {
+        return ProfileDraftEdit::class;
+    }
 
     /**
      * The ProfileDraftEdit records named after.
      *
-     * @return ScopedRecordSelection<ProfileDraftEdit, ProfileDraftEditResolver<ProfileDraftEdit> & RecordResolver<ProfileDraftEdit>, ProfileDraftEditResolver<Option<ProfileDraftEdit>> & OptionResolver<ProfileDraftEdit>, ProfileDraftEditResolver<Collection<int, ProfileDraftEdit>> & CollectionResolver<ProfileDraftEdit>, ProfileDraftEditResolver<LengthAwarePaginator<int, ProfileDraftEdit>> & PaginatorResolver<ProfileDraftEdit>>
+     * @return ScopedRecordSelection<ProfileDraftEdit>
      */
     protected static function scopeAfter(ProfileDraft $draft, int $version, int $limit): ScopedRecordSelection
     {

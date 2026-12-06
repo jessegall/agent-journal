@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Repositories;
 
-use Domain\Documents\Support\DocumentRevisionReader;
 use App\Records\Contracts\RecordRepository;
 use App\Support\Data\TextSelection;
 use App\Support\Resolver\Attributes\Resolver;
@@ -28,6 +27,7 @@ use Domain\Documents\Models\RecordSettlement;
 use Domain\Documents\Resolvers\DocumentCloseResolver;
 use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Resolvers\RecordSettlementResolver;
+use Domain\Documents\Support\DocumentRevisionReader;
 use Domain\Documents\Support\Repositories\TextRepository;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;

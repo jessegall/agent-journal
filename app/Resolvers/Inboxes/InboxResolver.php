@@ -10,38 +10,29 @@ use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Exceptions\InboxUnavailable;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Inboxes\Generated\InboxResolverMakers;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\IdListPage;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Exception;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\None;
 use PhpOption\Option;
 
 /**
  * The Inbox records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in InboxResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, Inbox>
  *
- * @implements TargetResolver<Inbox>
- *
- * @method InboxResolver oneById(string $id)
- * @method InboxResolver optionalById(string $id)
- * @method InboxResolver manyById(string ...$ids)
- * @method InboxResolver pageById(RecordPage $page, string ...$ids)
+ * @method InboxResolver one(string $id)
+ * @method InboxResolver option(string $id)
+ * @method InboxResolver collection(string ...$ids)
+ * @method InboxResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection named(string $name)
  * @method ScopedRecordSelection namedForAssignee(AssigneeIdentity $assignee)
  * @method ScopedRecordSelection addressedTo(InboxMemberGroup $members)
@@ -52,17 +43,20 @@ use PhpOption\Option;
  * @method InboxResolver sharedWithParentFor(Agent $agent)
  * @method ScopedRecordSelection namedOnPage(IdListPage $page)
  */
-class InboxResolver extends ModelResolver implements TargetResolver
+class InboxResolver extends ModelResolver
 {
     /**
-     * @use InboxResolverMakers<T>
+     * @return class-string<Inbox>
      */
-    use InboxResolverMakers;
+    public static function modelClass(): string
+    {
+        return Inbox::class;
+    }
 
     /**
      * The Inbox records named named.
      *
-     * @return ScopedRecordSelection<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>>
+     * @return ScopedRecordSelection<Inbox>
      */
     protected static function scopeNamed(string $name): ScopedRecordSelection
     {
@@ -72,7 +66,7 @@ class InboxResolver extends ModelResolver implements TargetResolver
     /**
      * The named inbox an assignment goes to, locked until the transaction ends; one that is gone refuses the assignee.
      *
-     * @return ScopedRecordSelection<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>>
+     * @return ScopedRecordSelection<Inbox>
      */
     protected static function scopeNamedForAssignee(AssigneeIdentity $assignee): ScopedRecordSelection
     {
@@ -83,7 +77,7 @@ class InboxResolver extends ModelResolver implements TargetResolver
     /**
      * The inbox the member set's address names; none while no inbox holds it.
      *
-     * @return ScopedRecordSelection<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>>
+     * @return ScopedRecordSelection<Inbox>
      */
     protected static function scopeAddressedTo(InboxMemberGroup $members): ScopedRecordSelection
     {
@@ -93,7 +87,7 @@ class InboxResolver extends ModelResolver implements TargetResolver
     /**
      * The oldest inbox whose current members are exactly these, locked for update; none when no inbox has them.
      *
-     * @return ScopedRecordSelection<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>>
+     * @return ScopedRecordSelection<Inbox>
      */
     protected static function scopeOldestLockedWithExactly(InboxMemberGroup $members): ScopedRecordSelection
     {
@@ -105,7 +99,7 @@ class InboxResolver extends ModelResolver implements TargetResolver
     /**
      * The actor's oldest forwarding inbox.
      *
-     * @return ScopedRecordSelection<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>>
+     * @return ScopedRecordSelection<Inbox>
      */
     protected static function scopeOldestForwardingFor(ActorReference $actor): ScopedRecordSelection
     {
@@ -115,7 +109,7 @@ class InboxResolver extends ModelResolver implements TargetResolver
     /**
      * The inbox when it is not being removed.
      *
-     * @return ScopedRecordSelection<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>>
+     * @return ScopedRecordSelection<Inbox>
      */
     protected static function scopeNotRemovingWithId(string $inboxId): ScopedRecordSelection
     {
@@ -126,7 +120,7 @@ class InboxResolver extends ModelResolver implements TargetResolver
      * The named inboxes among these, oldest first.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>>
+     * @return ScopedRecordSelection<Inbox>
      */
     protected static function scopeNamedAmong(array $ids): ScopedRecordSelection
     {
@@ -162,7 +156,7 @@ class InboxResolver extends ModelResolver implements TargetResolver
     /**
      * The named inboxes on this id page, oldest first.
      *
-     * @return ScopedRecordSelection<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>>
+     * @return ScopedRecordSelection<Inbox>
      */
     protected static function scopeNamedOnPage(IdListPage $page): ScopedRecordSelection
     {

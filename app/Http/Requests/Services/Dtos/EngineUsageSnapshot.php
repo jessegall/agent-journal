@@ -26,16 +26,24 @@ final class EngineUsageSnapshot extends Dto
         }
 
         $usage = array_map(fn (array $replica) => ContainerUsage::fromReport(new Fluent($replica)), $replicas);
-        $cpu = array_filter(array_column($usage, 'cpuPercent'), is_float(...));
-        $used = array_sum(array_column($usage, 'memoryBytes'));
-        $limit = array_sum(array_column($usage, 'memoryLimitBytes'));
 
-        $percentage = $this->percentage($cpu);
+        return $this->combined($usage);
+    }
+
+    /** @param list<ContainerUsage> $usage */
+    private function combined(array $usage): ContainerUsage
+    {
+        $cpu = array_column($usage, 'cpuPercent');
+        $used = array_column($usage, 'memoryBytes');
+        $limit = array_column($usage, 'memoryLimitBytes');
+
+        $samples = array_filter($cpu, is_float(...));
+        $percentage = $this->percentage($samples);
 
         return ContainerUsage::from([
             'cpuPercent' => $percentage,
-            'memoryBytes' => $used,
-            'memoryLimitBytes' => $limit,
+            'memoryBytes' => array_sum($used),
+            'memoryLimitBytes' => array_sum($limit),
         ]);
     }
 

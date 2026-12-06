@@ -407,6 +407,7 @@ export type ExecutionModeType = 'protected_host' | 'required_container';
 export type FactDeliveryStatus = 'pending' | 'claimed' | 'delivered' | 'failed' | 'cancelled';
 export type FactoryResetText = {
 readonly heading: string,
+readonly headingDescription: string,
 readonly group: string,
 readonly title: string,
 readonly description: string,

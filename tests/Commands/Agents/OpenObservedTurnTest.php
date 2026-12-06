@@ -28,7 +28,7 @@ final class OpenObservedTurnTest extends TestCase
 
         $this->journal->asOwner(new OpenObservedTurnCommand($request));
 
-        $turn = SessionTurnResolver::optionalById($request->id)->resolve()->getOrElse(null);
+        $turn = SessionTurnResolver::option($request->id)->resolve()->getOrElse(null);
         $this->assertSame(SessionTurnStatus::Running, $turn?->status);
         $this->assertNotNull($turn->prompt_accepted_at);
     }
@@ -41,6 +41,6 @@ final class OpenObservedTurnTest extends TestCase
 
         $this->journal->asOwner(new OpenObservedTurnCommand($second));
 
-        $this->assertNull(SessionTurnResolver::optionalById($second->id)->resolve()->getOrElse(null));
+        $this->assertNull(SessionTurnResolver::option($second->id)->resolve()->getOrElse(null));
     }
 }

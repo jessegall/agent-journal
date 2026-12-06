@@ -15,8 +15,9 @@ use App\Resolvers\Processes\SegmentRunResolver;
 use App\Shell\Enums\EvidenceSource;
 use App\Shell\Models\EvidenceRead;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
@@ -24,13 +25,14 @@ use App\Support\Resolver\Scopes\IdScope;
 final readonly class ReadOutputTailHandler implements CommandHandler
 {
     /**
-     * @param  ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>  $processRun
+     * @param  ProcessRunResolver<ProcessRun>  $processRun
      */
     public function __construct(
         private StoredOutput $output,
         #[Resolver]
         private RunOutcomeResolver $runOutcomeResolver,
-        private ProcessRunResolver&RecordResolver $processRun,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private ProcessRunResolver $processRun,
         #[Resolver]
         private SegmentRunResolver $segmentRunResolver,
     ) {}

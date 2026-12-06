@@ -28,7 +28,7 @@ final readonly class AgentTasksLoader
 
     public function __invoke(AgentTasksInput $input): TaskListView
     {
-        $agent = $this->agentResolver->oneById($input->agentId)->resolve();
+        $agent = $this->agentResolver->one($input->agentId)->resolve();
         $held = $this->tasks->assignedTo($agent->assigneeIdentity(), new TaskListSelection());
 
         return $this->views->of($held);

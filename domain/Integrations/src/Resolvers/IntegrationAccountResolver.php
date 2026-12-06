@@ -5,49 +5,43 @@ declare(strict_types=1);
 namespace Domain\Integrations\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Resolvers\Generated\IntegrationAccountResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The IntegrationAccount records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in IntegrationAccountResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, IntegrationAccount>
  *
- * @implements TargetResolver<IntegrationAccount>
- *
- * @method IntegrationAccountResolver oneById(string $id)
- * @method IntegrationAccountResolver optionalById(string $id)
- * @method IntegrationAccountResolver manyById(string ...$ids)
- * @method IntegrationAccountResolver pageById(RecordPage $page, string ...$ids)
+ * @method IntegrationAccountResolver one(string $id)
+ * @method IntegrationAccountResolver option(string $id)
+ * @method IntegrationAccountResolver collection(string ...$ids)
+ * @method IntegrationAccountResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection githubFor(ActorReference $owner)
  */
-class IntegrationAccountResolver extends ModelResolver implements TargetResolver
+class IntegrationAccountResolver extends ModelResolver
 {
     /**
-     * @use IntegrationAccountResolverMakers<T>
+     * @return class-string<IntegrationAccount>
      */
-    use IntegrationAccountResolverMakers;
+    public static function modelClass(): string
+    {
+        return IntegrationAccount::class;
+    }
 
     /**
      * The owner's GitHub account, when one is connected.
      *
-     * @return ScopedRecordSelection<IntegrationAccount, IntegrationAccountResolver<IntegrationAccount> & RecordResolver<IntegrationAccount>, IntegrationAccountResolver<Option<IntegrationAccount>> & OptionResolver<IntegrationAccount>, IntegrationAccountResolver<Collection<int, IntegrationAccount>> & CollectionResolver<IntegrationAccount>, IntegrationAccountResolver<LengthAwarePaginator<int, IntegrationAccount>> & PaginatorResolver<IntegrationAccount>>
+     * @return ScopedRecordSelection<IntegrationAccount>
      */
     protected static function scopeGithubFor(ActorReference $owner): ScopedRecordSelection
     {

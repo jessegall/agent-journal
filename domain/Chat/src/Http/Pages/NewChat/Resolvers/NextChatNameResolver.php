@@ -7,20 +7,22 @@ namespace Domain\Chat\Http\Pages\NewChat\Resolvers;
 use App\Http\Pages\PageDataResolver;
 use App\Records\Models\NumberGroup;
 use App\Resolvers\Records\NumberGroupResolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\NameScope;
 use Domain\Chat\Enums\NumberedName;
 use Illuminate\Container\Attributes\Scoped as RequestScope;
 
 /** @extends PageDataResolver<string> */
 #[RequestScope]
+#[Scoped(NumberGroup::class, [new NameScope(NumberedName::Chat->value)])]
 final class NextChatNameResolver extends PageDataResolver
 {
-    /** @param NumberGroupResolver<mixed> & RecordResolver<NumberGroup> $names */
+    /** @param NumberGroupResolver<NumberGroup> $names */
     public function __construct(
-        #[Scoped([new NameScope(NumberedName::Chat->value)])]
-        private readonly NumberGroupResolver&RecordResolver $names,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private readonly NumberGroupResolver $names,
     ) {}
 
     protected function resolveValue(): string

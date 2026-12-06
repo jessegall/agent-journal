@@ -85,7 +85,7 @@ final readonly class RestartAgentHandler implements CommandHandler
      */
     private function lockedLiveSession(string $agentId): Option
     {
-        $this->agentResolver->oneById($agentId)->resolve();
+        $this->agentResolver->one($agentId)->resolve();
 
         return $this->agentSessionResolver->liveFor($agentId)->optional()->resolve();
     }

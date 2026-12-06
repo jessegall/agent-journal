@@ -5,51 +5,45 @@ declare(strict_types=1);
 namespace App\Resolvers\Shell;
 
 use App\Projects\Models\Project;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Shell\Generated\ClassificationRuleResolverMakers;
 use App\Shell\Data\ShellRule;
 use App\Shell\Models\ClassificationRule;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The ClassificationRule records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in ClassificationRuleResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, ClassificationRule>
  *
- * @implements TargetResolver<ClassificationRule>
- *
- * @method ClassificationRuleResolver oneById(string $id)
- * @method ClassificationRuleResolver optionalById(string $id)
- * @method ClassificationRuleResolver manyById(string ...$ids)
- * @method ClassificationRuleResolver pageById(RecordPage $page, string ...$ids)
+ * @method ClassificationRuleResolver one(string $id)
+ * @method ClassificationRuleResolver option(string $id)
+ * @method ClassificationRuleResolver collection(string ...$ids)
+ * @method ClassificationRuleResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forRule(Project $project, ShellRule $rule)
  * @method ScopedRecordSelection withProjectById(string $id)
  * @method ScopedRecordSelection activeWithRevision(int $limit)
  */
-class ClassificationRuleResolver extends ModelResolver implements TargetResolver
+class ClassificationRuleResolver extends ModelResolver
 {
     /**
-     * @use ClassificationRuleResolverMakers<T>
+     * @return class-string<ClassificationRule>
      */
-    use ClassificationRuleResolverMakers;
+    public static function modelClass(): string
+    {
+        return ClassificationRule::class;
+    }
 
     /**
      * The rule's classification in the project; none before its first.
      *
-     * @return ScopedRecordSelection<ClassificationRule, ClassificationRuleResolver<ClassificationRule> & RecordResolver<ClassificationRule>, ClassificationRuleResolver<Option<ClassificationRule>> & OptionResolver<ClassificationRule>, ClassificationRuleResolver<Collection<int, ClassificationRule>> & CollectionResolver<ClassificationRule>, ClassificationRuleResolver<LengthAwarePaginator<int, ClassificationRule>> & PaginatorResolver<ClassificationRule>>
+     * @return ScopedRecordSelection<ClassificationRule>
      */
     protected static function scopeForRule(Project $project, ShellRule $rule): ScopedRecordSelection
     {
@@ -61,7 +55,7 @@ class ClassificationRuleResolver extends ModelResolver implements TargetResolver
     /**
      * The classification rule with this id, with its project.
      *
-     * @return ScopedRecordSelection<ClassificationRule, ClassificationRuleResolver<ClassificationRule> & RecordResolver<ClassificationRule>, ClassificationRuleResolver<Option<ClassificationRule>> & OptionResolver<ClassificationRule>, ClassificationRuleResolver<Collection<int, ClassificationRule>> & CollectionResolver<ClassificationRule>, ClassificationRuleResolver<LengthAwarePaginator<int, ClassificationRule>> & PaginatorResolver<ClassificationRule>>
+     * @return ScopedRecordSelection<ClassificationRule>
      */
     protected static function scopeWithProjectById(string $id): ScopedRecordSelection
     {
@@ -71,7 +65,7 @@ class ClassificationRuleResolver extends ModelResolver implements TargetResolver
     /**
      * The active rules with their active revisions, at most this many.
      *
-     * @return ScopedRecordSelection<ClassificationRule, ClassificationRuleResolver<ClassificationRule> & RecordResolver<ClassificationRule>, ClassificationRuleResolver<Option<ClassificationRule>> & OptionResolver<ClassificationRule>, ClassificationRuleResolver<Collection<int, ClassificationRule>> & CollectionResolver<ClassificationRule>, ClassificationRuleResolver<LengthAwarePaginator<int, ClassificationRule>> & PaginatorResolver<ClassificationRule>>
+     * @return ScopedRecordSelection<ClassificationRule>
      */
     protected static function scopeActiveWithRevision(int $limit): ScopedRecordSelection
     {

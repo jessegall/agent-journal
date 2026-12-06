@@ -41,6 +41,6 @@ final class AuthenticatedUserResolver extends AbstractResolver
             return None::create();
         }
 
-        return UserResolver::optionalById($signedIn->id)->resolve();
+        return UserResolver::option($signedIn->id)->resolve();
     }
 }

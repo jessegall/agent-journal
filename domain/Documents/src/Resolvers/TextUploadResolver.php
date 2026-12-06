@@ -4,53 +4,47 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Resolvers\Contracts\TargetResolver;
 use App\Sessions\Contracts\SessionProvenance;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Exceptions\UploadExpired;
 use Domain\Documents\Models\TextUpload;
-use Domain\Documents\Resolvers\Generated\TextUploadResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The TextUpload records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in TextUploadResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, TextUpload>
  *
- * @implements TargetResolver<TextUpload>
- *
- * @method TextUploadResolver oneById(string $id)
- * @method TextUploadResolver optionalById(string $id)
- * @method TextUploadResolver manyById(string ...$ids)
- * @method TextUploadResolver pageById(RecordPage $page, string ...$ids)
+ * @method TextUploadResolver one(string $id)
+ * @method TextUploadResolver option(string $id)
+ * @method TextUploadResolver collection(string ...$ids)
+ * @method TextUploadResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection unexpiredWithId(string $id)
  * @method ScopedRecordSelection sealedWithId(string $id)
  * @method TextUploadResolver sealedFor(SessionProvenance $sessions, string $sessionId, string $id)
  * @method TextUploadResolver countActive()
  */
-class TextUploadResolver extends ModelResolver implements TargetResolver
+class TextUploadResolver extends ModelResolver
 {
     /**
-     * @use TextUploadResolverMakers<T>
+     * @return class-string<TextUpload>
      */
-    use TextUploadResolverMakers;
+    public static function modelClass(): string
+    {
+        return TextUpload::class;
+    }
 
     /**
      * The TextUpload records named all.
      *
-     * @return ScopedRecordSelection<TextUpload, TextUploadResolver<TextUpload> & RecordResolver<TextUpload>, TextUploadResolver<Option<TextUpload>> & OptionResolver<TextUpload>, TextUploadResolver<Collection<int, TextUpload>> & CollectionResolver<TextUpload>, TextUploadResolver<LengthAwarePaginator<int, TextUpload>> & PaginatorResolver<TextUpload>>
+     * @return ScopedRecordSelection<TextUpload>
      */
     protected static function scopeUnexpiredWithId(string $id): ScopedRecordSelection
     {
@@ -63,7 +57,7 @@ class TextUploadResolver extends ModelResolver implements TargetResolver
     /**
      * The TextUpload records named sealed.
      *
-     * @return ScopedRecordSelection<TextUpload, TextUploadResolver<TextUpload> & RecordResolver<TextUpload>, TextUploadResolver<Option<TextUpload>> & OptionResolver<TextUpload>, TextUploadResolver<Collection<int, TextUpload>> & CollectionResolver<TextUpload>, TextUploadResolver<LengthAwarePaginator<int, TextUpload>> & PaginatorResolver<TextUpload>>
+     * @return ScopedRecordSelection<TextUpload>
      */
     protected static function scopeSealedWithId(string $id): ScopedRecordSelection
     {

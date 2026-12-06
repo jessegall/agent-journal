@@ -4,49 +4,43 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Resolvers;
 
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Chat\Dtos\MarkChange;
 use Domain\Chat\Models\ActivityMark;
-use Domain\Chat\Resolvers\Generated\ActivityMarkResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The ActivityMark records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in ActivityMarkResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, ActivityMark>
  *
- * @implements TargetResolver<ActivityMark>
- *
- * @method ActivityMarkResolver oneById(string $id)
- * @method ActivityMarkResolver optionalById(string $id)
- * @method ActivityMarkResolver manyById(string ...$ids)
- * @method ActivityMarkResolver pageById(RecordPage $page, string ...$ids)
+ * @method ActivityMarkResolver one(string $id)
+ * @method ActivityMarkResolver option(string $id)
+ * @method ActivityMarkResolver collection(string ...$ids)
+ * @method ActivityMarkResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forChangedSource(MarkChange $change)
  */
-class ActivityMarkResolver extends ModelResolver implements TargetResolver
+class ActivityMarkResolver extends ModelResolver
 {
     /**
-     * @use ActivityMarkResolverMakers<T>
+     * @return class-string<ActivityMark>
      */
-    use ActivityMarkResolverMakers;
+    public static function modelClass(): string
+    {
+        return ActivityMark::class;
+    }
 
     /**
      * The mark already kept for the change's source in its chat, locked for this write; none before its first change.
      *
-     * @return ScopedRecordSelection<ActivityMark, ActivityMarkResolver<ActivityMark> & RecordResolver<ActivityMark>, ActivityMarkResolver<Option<ActivityMark>> & OptionResolver<ActivityMark>, ActivityMarkResolver<Collection<int, ActivityMark>> & CollectionResolver<ActivityMark>, ActivityMarkResolver<LengthAwarePaginator<int, ActivityMark>> & PaginatorResolver<ActivityMark>>
+     * @return ScopedRecordSelection<ActivityMark>
      */
     protected static function scopeForChangedSource(MarkChange $change): ScopedRecordSelection
     {

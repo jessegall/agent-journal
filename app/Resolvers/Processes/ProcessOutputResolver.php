@@ -5,49 +5,43 @@ declare(strict_types=1);
 namespace App\Resolvers\Processes;
 
 use App\Processes\Models\ProcessOutput;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Processes\Generated\ProcessOutputResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The ProcessOutput records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in ProcessOutputResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, ProcessOutput>
  *
- * @implements TargetResolver<ProcessOutput>
- *
- * @method ProcessOutputResolver oneById(string $id)
- * @method ProcessOutputResolver optionalById(string $id)
- * @method ProcessOutputResolver manyById(string ...$ids)
- * @method ProcessOutputResolver pageById(RecordPage $page, string ...$ids)
+ * @method ProcessOutputResolver one(string $id)
+ * @method ProcessOutputResolver option(string $id)
+ * @method ProcessOutputResolver collection(string ...$ids)
+ * @method ProcessOutputResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forRun(string $runId)
  * @method ScopedRecordSelection byNumber(int $number)
  * @method ProcessOutputResolver hasMovedOnFor(string $runId)
  */
-class ProcessOutputResolver extends ModelResolver implements TargetResolver
+class ProcessOutputResolver extends ModelResolver
 {
     /**
-     * @use ProcessOutputResolverMakers<T>
+     * @return class-string<ProcessOutput>
      */
-    use ProcessOutputResolverMakers;
+    public static function modelClass(): string
+    {
+        return ProcessOutput::class;
+    }
 
     /**
      * The number the run was already given, so a move asked again answers the same one.
      *
-     * @return ScopedRecordSelection<ProcessOutput, ProcessOutputResolver<ProcessOutput> & RecordResolver<ProcessOutput>, ProcessOutputResolver<Option<ProcessOutput>> & OptionResolver<ProcessOutput>, ProcessOutputResolver<Collection<int, ProcessOutput>> & CollectionResolver<ProcessOutput>, ProcessOutputResolver<LengthAwarePaginator<int, ProcessOutput>> & PaginatorResolver<ProcessOutput>>
+     * @return ScopedRecordSelection<ProcessOutput>
      */
     protected static function scopeForRun(string $runId): ScopedRecordSelection
     {
@@ -57,7 +51,7 @@ class ProcessOutputResolver extends ModelResolver implements TargetResolver
     /**
      * The ProcessOutput records named byNumber.
      *
-     * @return ScopedRecordSelection<ProcessOutput, ProcessOutputResolver<ProcessOutput> & RecordResolver<ProcessOutput>, ProcessOutputResolver<Option<ProcessOutput>> & OptionResolver<ProcessOutput>, ProcessOutputResolver<Collection<int, ProcessOutput>> & CollectionResolver<ProcessOutput>, ProcessOutputResolver<LengthAwarePaginator<int, ProcessOutput>> & PaginatorResolver<ProcessOutput>>
+     * @return ScopedRecordSelection<ProcessOutput>
      */
     protected static function scopeByNumber(int $number): ScopedRecordSelection
     {

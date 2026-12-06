@@ -5,51 +5,45 @@ declare(strict_types=1);
 namespace Domain\Documents\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Models\DocumentDraft;
-use Domain\Documents\Resolvers\Generated\DocumentDraftResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The DocumentDraft records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in DocumentDraftResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, DocumentDraft>
  *
- * @implements TargetResolver<DocumentDraft>
- *
- * @method DocumentDraftResolver oneById(string $id)
- * @method DocumentDraftResolver optionalById(string $id)
- * @method DocumentDraftResolver manyById(string ...$ids)
- * @method DocumentDraftResolver pageById(RecordPage $page, string ...$ids)
+ * @method DocumentDraftResolver one(string $id)
+ * @method DocumentDraftResolver option(string $id)
+ * @method DocumentDraftResolver collection(string ...$ids)
+ * @method DocumentDraftResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forDocument(string $documentId)
  * @method ScopedRecordSelection withToken(string $documentId, string $token)
  * @method ScopedRecordSelection heldBy(ActorReference $author)
  * @method DocumentDraftResolver isBeingEdited(string $documentId)
  */
-class DocumentDraftResolver extends ModelResolver implements TargetResolver
+class DocumentDraftResolver extends ModelResolver
 {
     /**
-     * @use DocumentDraftResolverMakers<T>
+     * @return class-string<DocumentDraft>
      */
-    use DocumentDraftResolverMakers;
+    public static function modelClass(): string
+    {
+        return DocumentDraft::class;
+    }
 
     /**
      * The document's draft.
      *
-     * @return ScopedRecordSelection<DocumentDraft, DocumentDraftResolver<DocumentDraft> & RecordResolver<DocumentDraft>, DocumentDraftResolver<Option<DocumentDraft>> & OptionResolver<DocumentDraft>, DocumentDraftResolver<Collection<int, DocumentDraft>> & CollectionResolver<DocumentDraft>, DocumentDraftResolver<LengthAwarePaginator<int, DocumentDraft>> & PaginatorResolver<DocumentDraft>>
+     * @return ScopedRecordSelection<DocumentDraft>
      */
     protected static function scopeForDocument(string $documentId): ScopedRecordSelection
     {
@@ -59,7 +53,7 @@ class DocumentDraftResolver extends ModelResolver implements TargetResolver
     /**
      * The document's draft that carries this token.
      *
-     * @return ScopedRecordSelection<DocumentDraft, DocumentDraftResolver<DocumentDraft> & RecordResolver<DocumentDraft>, DocumentDraftResolver<Option<DocumentDraft>> & OptionResolver<DocumentDraft>, DocumentDraftResolver<Collection<int, DocumentDraft>> & CollectionResolver<DocumentDraft>, DocumentDraftResolver<LengthAwarePaginator<int, DocumentDraft>> & PaginatorResolver<DocumentDraft>>
+     * @return ScopedRecordSelection<DocumentDraft>
      */
     protected static function scopeWithToken(string $documentId, string $token): ScopedRecordSelection
     {
@@ -69,7 +63,7 @@ class DocumentDraftResolver extends ModelResolver implements TargetResolver
     /**
      * The draft the author holds on any document, with its document.
      *
-     * @return ScopedRecordSelection<DocumentDraft, DocumentDraftResolver<DocumentDraft> & RecordResolver<DocumentDraft>, DocumentDraftResolver<Option<DocumentDraft>> & OptionResolver<DocumentDraft>, DocumentDraftResolver<Collection<int, DocumentDraft>> & CollectionResolver<DocumentDraft>, DocumentDraftResolver<LengthAwarePaginator<int, DocumentDraft>> & PaginatorResolver<DocumentDraft>>
+     * @return ScopedRecordSelection<DocumentDraft>
      */
     protected static function scopeHeldBy(ActorReference $author): ScopedRecordSelection
     {

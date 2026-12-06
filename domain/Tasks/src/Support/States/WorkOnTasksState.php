@@ -206,7 +206,7 @@ final class WorkOnTasksState extends AgentState implements DurableState, Finishi
 
     private function takeIn(string $taskId): FocusTaskCommand
     {
-        $this->tasks = $this->tasks->takenIn(TaskInHand::of(TaskResolver::oneById($taskId)->resolve()));
+        $this->tasks = $this->tasks->takenIn(TaskInHand::of(TaskResolver::one($taskId)->resolve()));
 
         return new FocusTaskCommand($taskId);
     }

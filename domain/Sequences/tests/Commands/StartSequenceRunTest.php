@@ -29,7 +29,7 @@ final class StartSequenceRunTest extends TestCase
     public function test_a_failed_condition_skips_its_step_and_the_next_step_runs_its_action(): void
     {
         $this->journal->owner()->agent('Writer');
-        $inbox = $this->journal->inboxCalled('Owner');
+        $inbox = $this->journal->inboxCalled('Writer');
         $condition = $this->journal->run(new SaveScriptTemplateCommand('Skip the first step', '', ScriptSource::from([
             'text' => "ON EVENT Sequences.Events.SequenceStepReached\nCHECK event.step != 1\nEND",
         ])))->get();
@@ -45,8 +45,9 @@ final class StartSequenceRunTest extends TestCase
             new SequenceStep('post', 'Post report', 'Always', 'Report posted', actionScript: $action->id),
         ], TestProjectFactory::localOwner()->key()))->get();
 
-        $id = $this->journal->asOwner(new StartSequenceRunCommand($sequence, $this->journal->sessionOf('Writer')->id))->get();
-        $run = SequenceRunResolver::oneById($id)->resolve();
+        $id = $this->journal->runAs('Writer', new StartSequenceRunCommand($sequence, $this->journal->sessionOf('Writer')->id))->get();
+        $this->journal->actAs('Writer');
+        $run = SequenceRunResolver::one($id)->resolve();
 
         $this->assertSame(2, $run->current_step);
         $this->journal->stateOn(
@@ -54,6 +55,6 @@ final class StartSequenceRunTest extends TestCase
             $this->app->make(StateBuilder::class)->make(new SequenceRunStart($run)),
             fn (StateHandle $following) => $following->steps([], fn (StateAssert $state) => $state->isOnTop()),
         );
-        $this->journal->assertMessageSent($inbox, 'Owner', 'The scripted step ran.');
+        $this->journal->assertMessageSent($inbox, 'Writer', 'The scripted step ran.');
     }
 }

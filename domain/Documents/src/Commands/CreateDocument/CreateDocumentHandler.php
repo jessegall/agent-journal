@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\CreateDocument;
 
-use Domain\Documents\Support\DocumentRevisionReader;
 use App\Actors\ActorReference;
 use App\Bus\Attributes\AtomicChildren;
 use App\Records\Commands\LinkRecords\LinkRecordsCommand;
@@ -15,6 +14,7 @@ use Domain\Documents\Data\CreatedRecord;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentRevision;
+use Domain\Documents\Support\DocumentRevisionReader;
 use Domain\Documents\Support\MarkdownCheck;
 use Domain\Documents\Support\UploadStore;
 use Generator;

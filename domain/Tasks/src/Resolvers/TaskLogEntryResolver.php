@@ -4,52 +4,46 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Resolvers;
 
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLogEntry;
-use Domain\Tasks\Resolvers\Generated\TaskLogEntryResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The TaskLogEntry records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in TaskLogEntryResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, TaskLogEntry>
  *
- * @implements TargetResolver<TaskLogEntry>
- *
- * @method TaskLogEntryResolver oneById(string $id)
- * @method TaskLogEntryResolver optionalById(string $id)
- * @method TaskLogEntryResolver manyById(string ...$ids)
- * @method TaskLogEntryResolver pageById(RecordPage $page, string ...$ids)
+ * @method TaskLogEntryResolver one(string $id)
+ * @method TaskLogEntryResolver option(string $id)
+ * @method TaskLogEntryResolver collection(string ...$ids)
+ * @method TaskLogEntryResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection pageAfter(string $taskId, int $sequence, int $limit)
  * @method ScopedRecordSelection pageBefore(string $taskId, int|null $sequence, int $limit)
  * @method TaskLogEntryResolver nextSequenceFor(Task $task)
  * @method ScopedRecordSelection forTaskWithId(string $taskId, string $entryId)
  */
-class TaskLogEntryResolver extends ModelResolver implements TargetResolver
+class TaskLogEntryResolver extends ModelResolver
 {
     /**
-     * @use TaskLogEntryResolverMakers<T>
+     * @return class-string<TaskLogEntry>
      */
-    use TaskLogEntryResolverMakers;
+    public static function modelClass(): string
+    {
+        return TaskLogEntry::class;
+    }
 
     /**
      * At most limit of the task's lines after the sequence, oldest first, or before it, newest first.
      *
-     * @return ScopedRecordSelection<TaskLogEntry, TaskLogEntryResolver<TaskLogEntry> & RecordResolver<TaskLogEntry>, TaskLogEntryResolver<Option<TaskLogEntry>> & OptionResolver<TaskLogEntry>, TaskLogEntryResolver<Collection<int, TaskLogEntry>> & CollectionResolver<TaskLogEntry>, TaskLogEntryResolver<LengthAwarePaginator<int, TaskLogEntry>> & PaginatorResolver<TaskLogEntry>>
+     * @return ScopedRecordSelection<TaskLogEntry>
      */
     protected static function scopePageAfter(string $taskId, int $sequence, int $limit): ScopedRecordSelection
     {
@@ -64,7 +58,7 @@ class TaskLogEntryResolver extends ModelResolver implements TargetResolver
     /**
      * The TaskLogEntry records named pageBefore.
      *
-     * @return ScopedRecordSelection<TaskLogEntry, TaskLogEntryResolver<TaskLogEntry> & RecordResolver<TaskLogEntry>, TaskLogEntryResolver<Option<TaskLogEntry>> & OptionResolver<TaskLogEntry>, TaskLogEntryResolver<Collection<int, TaskLogEntry>> & CollectionResolver<TaskLogEntry>, TaskLogEntryResolver<LengthAwarePaginator<int, TaskLogEntry>> & PaginatorResolver<TaskLogEntry>>
+     * @return ScopedRecordSelection<TaskLogEntry>
      */
     protected static function scopePageBefore(string $taskId, int|null $sequence, int $limit): ScopedRecordSelection
     {
@@ -96,7 +90,7 @@ class TaskLogEntryResolver extends ModelResolver implements TargetResolver
     /**
      * The task's log entry with this id.
      *
-     * @return ScopedRecordSelection<TaskLogEntry, TaskLogEntryResolver<TaskLogEntry> & RecordResolver<TaskLogEntry>, TaskLogEntryResolver<Option<TaskLogEntry>> & OptionResolver<TaskLogEntry>, TaskLogEntryResolver<Collection<int, TaskLogEntry>> & CollectionResolver<TaskLogEntry>, TaskLogEntryResolver<LengthAwarePaginator<int, TaskLogEntry>> & PaginatorResolver<TaskLogEntry>>
+     * @return ScopedRecordSelection<TaskLogEntry>
      */
     protected static function scopeForTaskWithId(string $taskId, string $entryId): ScopedRecordSelection
     {

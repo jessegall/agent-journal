@@ -6,48 +6,42 @@ namespace App\Resolvers\Shell;
 
 use App\Actors\ActorReference;
 use App\Processes\Models\ProcessRun;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Shell\Generated\EvidenceReadResolverMakers;
 use App\Shell\Models\EvidenceRead;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The EvidenceRead records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in EvidenceReadResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, EvidenceRead>
  *
- * @implements TargetResolver<EvidenceRead>
- *
- * @method EvidenceReadResolver oneById(string $id)
- * @method EvidenceReadResolver optionalById(string $id)
- * @method EvidenceReadResolver manyById(string ...$ids)
- * @method EvidenceReadResolver pageById(RecordPage $page, string ...$ids)
+ * @method EvidenceReadResolver one(string $id)
+ * @method EvidenceReadResolver option(string $id)
+ * @method EvidenceReadResolver collection(string ...$ids)
+ * @method EvidenceReadResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forRunReadBy(ProcessRun $run, ActorReference $reader, int $limit)
  */
-class EvidenceReadResolver extends ModelResolver implements TargetResolver
+class EvidenceReadResolver extends ModelResolver
 {
     /**
-     * @use EvidenceReadResolverMakers<T>
+     * @return class-string<EvidenceRead>
      */
-    use EvidenceReadResolverMakers;
+    public static function modelClass(): string
+    {
+        return EvidenceRead::class;
+    }
 
     /**
      * What the reader read of the run, at most this many.
      *
-     * @return ScopedRecordSelection<EvidenceRead, EvidenceReadResolver<EvidenceRead> & RecordResolver<EvidenceRead>, EvidenceReadResolver<Option<EvidenceRead>> & OptionResolver<EvidenceRead>, EvidenceReadResolver<Collection<int, EvidenceRead>> & CollectionResolver<EvidenceRead>, EvidenceReadResolver<LengthAwarePaginator<int, EvidenceRead>> & PaginatorResolver<EvidenceRead>>
+     * @return ScopedRecordSelection<EvidenceRead>
      */
     protected static function scopeForRunReadBy(ProcessRun $run, ActorReference $reader, int $limit): ScopedRecordSelection
     {

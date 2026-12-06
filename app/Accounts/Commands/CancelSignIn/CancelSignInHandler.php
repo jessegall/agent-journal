@@ -24,7 +24,7 @@ final readonly class CancelSignInHandler implements CommandHandler
 
     private function cancelLive(string $attemptId): void
     {
-        $attempt = $this->signInAttemptResolver->oneById($attemptId)->resolve();
+        $attempt = $this->signInAttemptResolver->one($attemptId)->resolve();
 
         if ($attempt->isLive()) {
             $this->signIns->cancel($attempt);

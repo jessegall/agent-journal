@@ -8,9 +8,9 @@ use App\Actors\ActorReference;
 use App\Http\Data\DeviceLoginCheck;
 use App\Http\Data\DeviceLoginCode;
 use App\Support\Time\Contracts\ServerClock;
+use Domain\Integrations\Data\GithubDeviceAttempt;
 use Domain\Integrations\Data\GithubDeviceRequest;
 use Domain\Integrations\Data\GithubDeviceTokenRequest;
-use Domain\Integrations\Data\GithubDeviceAttempt;
 use Domain\Integrations\Dtos\VerifiedCredential;
 use Domain\Integrations\Enums\CredentialSource;
 use Illuminate\Container\Attributes\Config;
@@ -92,6 +92,16 @@ final readonly class GithubDeviceLogin
             return $this->finish('Your GitHub code expired. Start a new sign-in.');
         }
 
+        return $this->checkWhenDue($attempt, $owner, $connect, $now);
+    }
+
+    /** @param callable(VerifiedCredential): mixed $connect */
+    private function checkWhenDue(
+        GithubDeviceAttempt $attempt,
+        ActorReference $owner,
+        callable $connect,
+        int $now,
+    ): DeviceLoginCheck {
         $untilCheck = $attempt->checkAt - $now;
 
         if ($untilCheck > 0) {

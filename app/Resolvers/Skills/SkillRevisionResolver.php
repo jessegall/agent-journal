@@ -4,19 +4,12 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Skills\Generated\SkillRevisionResolverMakers;
 use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRevision;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -25,30 +18,31 @@ use PhpOption\Option;
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, SkillRevision>
  *
- * @implements TargetResolver<SkillRevision>
- *
- * @method SkillRevisionResolver oneById(string $id)
- * @method SkillRevisionResolver optionalById(string $id)
- * @method SkillRevisionResolver manyById(string ...$ids)
- * @method SkillRevisionResolver pageById(RecordPage $page, string ...$ids)
+ * @method SkillRevisionResolver one(string $id)
+ * @method SkillRevisionResolver option(string $id)
+ * @method SkillRevisionResolver collection(string ...$ids)
+ * @method SkillRevisionResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection historyFor(Skill $skill, int $limit)
  * @method SkillRevisionResolver currentForEach(list $skills)
  * @method SkillRevisionResolver numbered(Skill $skill, int $revision)
  * @method SkillRevisionResolver nextNumberFor(Skill $skill)
  */
-class SkillRevisionResolver extends ModelResolver implements TargetResolver
+class SkillRevisionResolver extends ModelResolver
 {
     /**
-     * @use SkillRevisionResolverMakers<T>
+     * @return class-string<SkillRevision>
      */
-    use SkillRevisionResolverMakers;
+    public static function modelClass(): string
+    {
+        return SkillRevision::class;
+    }
 
     /**
      * The skill's revisions, newest first.
      *
-     * @return ScopedRecordSelection<SkillRevision, SkillRevisionResolver<SkillRevision> & RecordResolver<SkillRevision>, SkillRevisionResolver<Option<SkillRevision>> & OptionResolver<SkillRevision>, SkillRevisionResolver<Collection<int, SkillRevision>> & CollectionResolver<SkillRevision>, SkillRevisionResolver<LengthAwarePaginator<int, SkillRevision>> & PaginatorResolver<SkillRevision>>
+     * @return ScopedRecordSelection<SkillRevision>
      */
     protected static function scopeHistoryFor(Skill $skill, int $limit): ScopedRecordSelection
     {

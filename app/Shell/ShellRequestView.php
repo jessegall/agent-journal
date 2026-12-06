@@ -29,7 +29,7 @@ final readonly class ShellRequestView
 
     public function show(string $requestId): ShellRequestShown
     {
-        $request = $this->shellRequestResolver->oneById($requestId)->resolve();
+        $request = $this->shellRequestResolver->one($requestId)->resolve();
 
         $next = $request->nextStep;
         $proposals = $this->ruleProposalResolver->forShellRequestUpTo($request->id, 50)->many()->resolve();

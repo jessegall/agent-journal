@@ -12,10 +12,6 @@ use App\Assignments\Contracts\AssignmentTransaction;
 use App\Shell\Enums\ReadView;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Tasks\Contracts\TaskRepository as TaskResolverContract;
@@ -33,9 +29,7 @@ use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Resolvers\TaskRunResolver;
 use Domain\Tasks\Support\TaskType;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The tasks every signed-in actor sees, ordered by id: a page of them, where the holder filter is a subquery of Core's
@@ -69,7 +63,7 @@ final readonly class TaskRepository implements TaskResolverContract
     public function details(string $taskId, ReadView $view): TaskDetail
     {
         $this->visibility->requireVisible($taskId);
-        $task = $this->taskResolver->oneById($taskId)->resolve();
+        $task = $this->taskResolver->one($taskId)->resolve();
 
         $holder = $this->assignees->holdersOfRecords(
             [$task->assignmentIdentity()],
@@ -137,7 +131,7 @@ final readonly class TaskRepository implements TaskResolverContract
     /**
      * The tasks the filters list, held as the filters choose.
      *
-     * @return ScopedRecordSelection<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
+     * @return ScopedRecordSelection<Task>
      */
     private function listed(TaskListSelection $filters): ScopedRecordSelection
     {
@@ -156,7 +150,7 @@ final readonly class TaskRepository implements TaskResolverContract
      * The listed tasks nobody holds.
      *
      * @param  list<TaskStatus>  $states
-     * @return ScopedRecordSelection<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
+     * @return ScopedRecordSelection<Task>
      */
     private function unassignedListed(string|null $search, array $states): ScopedRecordSelection
     {
@@ -169,7 +163,7 @@ final readonly class TaskRepository implements TaskResolverContract
      * The listed tasks the holder holds.
      *
      * @param  list<TaskStatus>  $states
-     * @return ScopedRecordSelection<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
+     * @return ScopedRecordSelection<Task>
      */
     private function listedHeldBy(AssigneeIdentity $holder, string|null $search, array $states): ScopedRecordSelection
     {

@@ -8,8 +8,9 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Skills\Models\SkillReadEntry;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
@@ -17,10 +18,11 @@ use App\Support\Resolver\Scopes\IdScope;
 final readonly class RecordSkillReadHandler implements CommandHandler
 {
     /**
-     * @param  AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>  $agentSession
+     * @param  AgentSessionResolver<AgentSession>  $agentSession
      */
     public function __construct(
-        private AgentSessionResolver&RecordResolver $agentSession
+        #[ResolvesAs(ModelResolver::ONE)]
+        private AgentSessionResolver $agentSession
     ) {}
 
     public function handle(RecordSkillReadCommand $command): bool

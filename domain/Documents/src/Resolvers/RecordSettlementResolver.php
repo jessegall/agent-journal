@@ -4,48 +4,42 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Models\RecordSettlement;
-use Domain\Documents\Resolvers\Generated\RecordSettlementResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The RecordSettlement records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in RecordSettlementResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, RecordSettlement>
  *
- * @implements TargetResolver<RecordSettlement>
- *
- * @method RecordSettlementResolver oneById(string $id)
- * @method RecordSettlementResolver optionalById(string $id)
- * @method RecordSettlementResolver manyById(string ...$ids)
- * @method RecordSettlementResolver pageById(RecordPage $page, string ...$ids)
+ * @method RecordSettlementResolver one(string $id)
+ * @method RecordSettlementResolver option(string $id)
+ * @method RecordSettlementResolver collection(string ...$ids)
+ * @method RecordSettlementResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection onRecord(string $type, string $id)
  */
-class RecordSettlementResolver extends ModelResolver implements TargetResolver
+class RecordSettlementResolver extends ModelResolver
 {
     /**
-     * @use RecordSettlementResolverMakers<T>
+     * @return class-string<RecordSettlement>
      */
-    use RecordSettlementResolverMakers;
+    public static function modelClass(): string
+    {
+        return RecordSettlement::class;
+    }
 
     /**
      * The record's settlements, in their order.
      *
-     * @return ScopedRecordSelection<RecordSettlement, RecordSettlementResolver<RecordSettlement> & RecordResolver<RecordSettlement>, RecordSettlementResolver<Option<RecordSettlement>> & OptionResolver<RecordSettlement>, RecordSettlementResolver<Collection<int, RecordSettlement>> & CollectionResolver<RecordSettlement>, RecordSettlementResolver<LengthAwarePaginator<int, RecordSettlement>> & PaginatorResolver<RecordSettlement>>
+     * @return ScopedRecordSelection<RecordSettlement>
      */
     protected static function scopeOnRecord(string $type, string $id): ScopedRecordSelection
     {

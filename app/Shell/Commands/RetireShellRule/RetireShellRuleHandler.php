@@ -11,8 +11,9 @@ use App\Shell\Events\RuleRetired;
 use App\Shell\Exceptions\ClassificationRuleRefused;
 use App\Shell\Models\ClassificationRule;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Generator;
@@ -21,11 +22,12 @@ use Generator;
 final readonly class RetireShellRuleHandler implements CommandHandler
 {
     /**
-     * @param  ClassificationRuleResolver<ClassificationRule> & RecordResolver<ClassificationRule>  $classificationRule
+     * @param  ClassificationRuleResolver<ClassificationRule>  $classificationRule
      */
     public function __construct(
         #[Locked]
-        private ClassificationRuleResolver&RecordResolver $classificationRule
+        #[ResolvesAs(ModelResolver::ONE)]
+        private ClassificationRuleResolver $classificationRule
     ) {}
 
     /**

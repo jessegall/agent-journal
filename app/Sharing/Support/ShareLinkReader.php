@@ -47,7 +47,7 @@ final readonly class ShareLinkReader
             return None::create();
         }
 
-        $configuration = ShareGatewayConfigurationResolver::oneById($share->share_gateway_configuration_id)->resolve();
+        $configuration = ShareGatewayConfigurationResolver::one($share->share_gateway_configuration_id)->resolve();
 
         return $share->ownerUrl($configuration);
     }

@@ -5,35 +5,26 @@ declare(strict_types=1);
 namespace Domain\Memory\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Memory\Models\Memory;
-use Domain\Memory\Resolvers\Generated\MemoryResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The Memory records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in MemoryResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, Memory>
  *
- * @implements TargetResolver<Memory>
- *
- * @method MemoryResolver oneById(string $id)
- * @method MemoryResolver optionalById(string $id)
- * @method MemoryResolver manyById(string ...$ids)
- * @method MemoryResolver pageById(RecordPage $page, string ...$ids)
+ * @method MemoryResolver one(string $id)
+ * @method MemoryResolver option(string $id)
+ * @method MemoryResolver collection(string ...$ids)
+ * @method MemoryResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection owned()
  * @method MemoryResolver textsFor(ActorReference $owner)
  * @method MemoryResolver hasAnyFor(ActorReference $owner)
@@ -41,17 +32,20 @@ use PhpOption\Option;
  * @method MemoryResolver countOwned(ActorReference $owner)
  * @method ScopedRecordSelection ownedWithId(ActorReference $owner, string $id)
  */
-class MemoryResolver extends ModelResolver implements TargetResolver
+class MemoryResolver extends ModelResolver
 {
     /**
-     * @use MemoryResolverMakers<T>
+     * @return class-string<Memory>
      */
-    use MemoryResolverMakers;
+    public static function modelClass(): string
+    {
+        return Memory::class;
+    }
 
     /**
      * The calling actor's memories, locked for a change to each.
      *
-     * @return ScopedRecordSelection<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>>
+     * @return ScopedRecordSelection<Memory>
      */
     protected static function scopeOwned(): ScopedRecordSelection
     {
@@ -98,7 +92,7 @@ class MemoryResolver extends ModelResolver implements TargetResolver
     /**
      * One page of the owner's memories, heaviest first.
      *
-     * @return ScopedRecordSelection<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>>
+     * @return ScopedRecordSelection<Memory>
      */
     protected static function scopeOwnedPage(ActorReference $owner, int $page, int $size): ScopedRecordSelection
     {
@@ -130,7 +124,7 @@ class MemoryResolver extends ModelResolver implements TargetResolver
     /**
      * The owner's memory with this id.
      *
-     * @return ScopedRecordSelection<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>>
+     * @return ScopedRecordSelection<Memory>
      */
     protected static function scopeOwnedWithId(ActorReference $owner, string $id): ScopedRecordSelection
     {

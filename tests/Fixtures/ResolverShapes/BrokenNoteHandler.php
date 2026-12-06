@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ResolverShapes;
 
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
 
 /**
@@ -19,18 +21,19 @@ final readonly class BrokenNoteHandler
         private NoteRecordResolver $noteResolver,
         #[Resolver]
         #[Scoped([AuthenticatedActor::class])]
-        private NoteRecordResolver & RecordResolver $notes,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private NoteRecordResolver $notes,
         #[Locked]
         private string $title,
     ) {}
 
-    public function handle(NoteRecordResolver & RecordResolver $note, string $id): void
+    public function handle(#[ResolvesAs(ModelResolver::ONE)] NoteRecordResolver $note, string $id): void
     {
         $this->notes->locked()->resolve();
         $this->noteResolver->exists();
         $note->resolve();
         NoteRecordResolver::withScope(fn () => $this->title);
-        NoteRecordResolver::oneById(strtolower($id));
+        NoteRecordResolver::one(strtolower($id));
         $this->notes->withoutScope(NoteRecordResolver::class);
     }
 }

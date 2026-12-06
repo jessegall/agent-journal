@@ -36,6 +36,6 @@ final readonly class SelectedProject
             return $this->projectResolver->withKey(Project::localKey())->one()->resolve();
         }
 
-        return $this->projectResolver->oneById($selection->projectId())->resolve();
+        return $this->projectResolver->one($selection->projectId())->resolve();
     }
 }

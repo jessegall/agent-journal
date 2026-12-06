@@ -24,7 +24,7 @@ final readonly class ProjectCatalogue
     {
         $projects = $this->projectResolver->cataloguePage($afterId, $limit + 1)->many()->resolve()->values();
         $page = $projects->take($limit);
-        $agent = AgentResolver::oneById($agentId)->resolve();
+        $agent = AgentResolver::one($agentId)->resolve();
 
         $listed = [...$page->map(fn (Project $project) => [
             'id' => $project->id,

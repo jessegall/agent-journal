@@ -81,13 +81,13 @@ final class ResolverFactoryTest extends TestCase
     }
 
     /**
-     * Whether a failure is the refusal of this parameter for naming a target without a shape.
+     * Whether a failure is the refusal of this parameter for naming a target without what it resolves as.
      *
      * @return Closure(Throwable): bool
      */
     private static function refusesUnshaped(string $parameter): Closure
     {
-        $expected = ResolverInjectionRefused::notTargetAndShape($parameter);
+        $expected = ResolverInjectionRefused::withoutResolvesAs($parameter);
 
         return fn (Throwable $failure): bool => $failure instanceof ResolverInjectionRefused
             && $failure->getMessage() === $expected->getMessage();

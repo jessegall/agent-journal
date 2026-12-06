@@ -53,7 +53,7 @@ final class MessageRootState extends SessionRootState
      */
     private function recoverSent(string $inboxId, string $messageId): Generator
     {
-        $agent = AgentResolver::oneById($this->target->agentId)->resolve();
+        $agent = AgentResolver::one($this->target->agentId)->resolve();
         $unread = MessageResolver::isUnreadBy($agent, $messageId)->resolve();
 
         if (! $unread) {
@@ -81,7 +81,7 @@ final class MessageRootState extends SessionRootState
      */
     private function recoverGranted(string $inboxId, string $messageId): Generator
     {
-        $agent = AgentResolver::oneById($this->target->agentId)->resolve();
+        $agent = AgentResolver::one($this->target->agentId)->resolve();
         $found = MessageResolver::grantedUnansweredInInboxWithId($agent, $inboxId, $messageId)->optional()->resolve();
 
         if ($found->isDefined()) {
@@ -122,7 +122,7 @@ final class MessageRootState extends SessionRootState
      */
     private function recoverWork(): Generator
     {
-        $agent = AgentResolver::oneById($this->target->agentId)->resolve();
+        $agent = AgentResolver::one($this->target->agentId)->resolve();
 
         yield from $this->recoverUnread($agent);
 

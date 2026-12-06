@@ -27,7 +27,7 @@ final class BindAgentContainerTest extends TestCase
         $this->journal->asSystem(new StartTurnCommand($request));
         $this->journal->withSessionDriverLock($session, fn () => $this->bind($request));
 
-        $turn = SessionTurnResolver::oneById($request->id)->resolve();
+        $turn = SessionTurnResolver::one($request->id)->resolve();
         $this->assertSame('first-container', $turn->container_id);
         $this->assertSame(SessionTurnStatus::Reserved, $turn->status);
     }

@@ -4,37 +4,28 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Resolvers;
 
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Resolvers\Generated\PlanResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The Plan records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in PlanResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, Plan>
  *
- * @implements TargetResolver<Plan>
- *
- * @method PlanResolver oneById(string $id)
- * @method PlanResolver optionalById(string $id)
- * @method PlanResolver manyById(string ...$ids)
- * @method PlanResolver pageById(RecordPage $page, string ...$ids)
+ * @method PlanResolver one(string $id)
+ * @method PlanResolver option(string $id)
+ * @method PlanResolver collection(string ...$ids)
+ * @method PlanResolver paginator(RecordPage $page, string ...$ids)
  * @method PlanResolver editableWithId(string $planId)
  * @method ScopedRecordSelection numbered(int $number)
  * @method PlanResolver existsWithId(string $id)
@@ -47,12 +38,15 @@ use PhpOption\Option;
  * @method PlanResolver existingIdsAmong(list $ids)
  * @method ScopedRecordSelection amongWithColumns(list $ids, list $columns)
  */
-class PlanResolver extends ModelResolver implements TargetResolver
+class PlanResolver extends ModelResolver
 {
     /**
-     * @use PlanResolverMakers<T>
+     * @return class-string<Plan>
      */
-    use PlanResolverMakers;
+    public static function modelClass(): string
+    {
+        return Plan::class;
+    }
 
     /**
      * Locks the plan as lockStructure does for a change of its content, its phases or its tasks, which a plan under
@@ -83,7 +77,7 @@ class PlanResolver extends ModelResolver implements TargetResolver
     /**
      * The plan with this journal number.
      *
-     * @return ScopedRecordSelection<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>>
+     * @return ScopedRecordSelection<Plan>
      */
     protected static function scopeNumbered(int $number): ScopedRecordSelection
     {
@@ -112,7 +106,7 @@ class PlanResolver extends ModelResolver implements TargetResolver
      * The started plans among these, oldest first.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>>
+     * @return ScopedRecordSelection<Plan>
      */
     protected static function scopeStartedAmong(array $ids): ScopedRecordSelection
     {
@@ -127,7 +121,7 @@ class PlanResolver extends ModelResolver implements TargetResolver
      *
      * @param  list<PlanStatus>  $states
      * @param  Option<string>  $focused
-     * @return ScopedRecordSelection<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>>
+     * @return ScopedRecordSelection<Plan>
      */
     protected static function scopeListedPage(
         string|null $search,
@@ -169,7 +163,7 @@ class PlanResolver extends ModelResolver implements TargetResolver
      * @param  list<string>  $ids
      * @param  list<PlanStatus>  $states
      * @param  Option<string>  $focused
-     * @return ScopedRecordSelection<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>>
+     * @return ScopedRecordSelection<Plan>
      */
     protected static function scopeHeldPage(
         array $ids,
@@ -255,7 +249,7 @@ class PlanResolver extends ModelResolver implements TargetResolver
      *
      * @param  list<string>  $ids
      * @param  list<string>  $columns
-     * @return ScopedRecordSelection<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>>
+     * @return ScopedRecordSelection<Plan>
      */
     protected static function scopeAmongWithColumns(array $ids, array $columns): ScopedRecordSelection
     {

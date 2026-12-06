@@ -69,14 +69,14 @@ final readonly class EvidenceValidator
      */
     public function verify(OutputAssessment $result): VerifiedOutput
     {
-        $segment = SegmentRunResolver::oneById($result->segment_run_id)->resolve();
+        $segment = SegmentRunResolver::one($result->segment_run_id)->resolve();
         $run = $this->processRunResolver->forAnyoneWithId($segment->process_run_id)->one()->resolve();
 
         if (! $result->isValid() || $this->runProblems($run, $segment) !== []) {
             throw EvidenceRefused::notValid($result->id);
         }
 
-        $declaration = RuleRevisionResolver::oneById($result->rule_revision_id)->resolve();
+        $declaration = RuleRevisionResolver::one($result->rule_revision_id)->resolve();
         $manifest = hash('sha256', json_encode($segment->manifestDigests(), JSON_THROW_ON_ERROR));
 
         return new VerifiedOutput($run, $segment, $declaration, $result, $manifest);

@@ -5,41 +5,32 @@ declare(strict_types=1);
 namespace App\Resolvers\Sharing;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Exceptions\ShareUnavailable;
-use App\Resolvers\Sharing\Generated\ShareResolverMakers;
 use App\Sharing\Exceptions\ShareProposalUnavailable;
 use App\Sharing\Models\Share;
 use App\Sharing\Support\ShareListSelection;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Exception;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The Share records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in ShareResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, Share>
  *
- * @implements TargetResolver<Share>
- *
- * @method ShareResolver oneById(string $id)
- * @method ShareResolver optionalById(string $id)
- * @method ShareResolver manyById(string ...$ids)
- * @method ShareResolver pageById(RecordPage $page, string ...$ids)
+ * @method ShareResolver one(string $id)
+ * @method ShareResolver option(string $id)
+ * @method ShareResolver collection(string ...$ids)
+ * @method ShareResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection pastDeadline(int $most)
  * @method ScopedRecordSelection proposedWithId(string $id)
  * @method ScopedRecordSelection liveFor(RecordIdentity $root)
@@ -57,17 +48,20 @@ use PhpOption\Option;
  * @method ShareResolver liveScopeVersions(list $ids)
  * @method ShareResolver openFor(string $configurationId)
  */
-class ShareResolver extends ModelResolver implements TargetResolver
+class ShareResolver extends ModelResolver
 {
     /**
-     * @use ShareResolverMakers<T>
+     * @return class-string<Share>
      */
-    use ShareResolverMakers;
+    public static function modelClass(): string
+    {
+        return Share::class;
+    }
 
     /**
      * The proposals and live shares whose deadline has passed but whose state has not caught up, oldest first and locked, at most the given number.
      *
-     * @return ScopedRecordSelection<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>>
+     * @return ScopedRecordSelection<Share>
      */
     protected static function scopePastDeadline(int $most): ScopedRecordSelection
     {
@@ -80,7 +74,7 @@ class ShareResolver extends ModelResolver implements TargetResolver
     /**
      * The unexpired proposal of this id, locked until the transaction ends.
      *
-     * @return ScopedRecordSelection<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>>
+     * @return ScopedRecordSelection<Share>
      */
     protected static function scopeProposedWithId(string $id): ScopedRecordSelection
     {
@@ -93,7 +87,7 @@ class ShareResolver extends ModelResolver implements TargetResolver
     /**
      * The newest live, unexpired share of the root, if it has one.
      *
-     * @return ScopedRecordSelection<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>>
+     * @return ScopedRecordSelection<Share>
      */
     protected static function scopeLiveFor(RecordIdentity $root): ScopedRecordSelection
     {
@@ -103,7 +97,7 @@ class ShareResolver extends ModelResolver implements TargetResolver
     /**
      * One page of shares and proposals, newest first, narrowed by the owner's filters; one more row than the page holds is read so the caller knows whether another page follows.
      *
-     * @return ScopedRecordSelection<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>>
+     * @return ScopedRecordSelection<Share>
      */
     protected static function scopeFilteredNewestFirst(ShareListSelection $filters, int $records): ScopedRecordSelection
     {
@@ -116,7 +110,7 @@ class ShareResolver extends ModelResolver implements TargetResolver
     /**
      * The share of this id granted by the owner, if there is one.
      *
-     * @return ScopedRecordSelection<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>>
+     * @return ScopedRecordSelection<Share>
      */
     protected static function scopeGrantedBy(string $ownerUserId, string $id): ScopedRecordSelection
     {

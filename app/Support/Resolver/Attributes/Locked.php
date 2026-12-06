@@ -13,6 +13,7 @@ use App\Support\Resolver\ResolverFactory;
 use Attribute;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Container\ContextualAttribute;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Gives a target resolver parameter its resolver, whose makers read their records under a lock until the transaction
@@ -26,12 +27,12 @@ final readonly class Locked implements ContextualAttribute
     /**
      * The container's way in: the target resolver the marked parameter is typed as, reading under this lock.
      *
-     * @return ModelResolver<mixed>
+     * @return ModelResolver<mixed, Model>
      */
     public static function forParameter(self $attribute, Container $container, object $parameter): ModelResolver
     {
         $reflected = Reflector::containerParameter($parameter);
-        $refusal = ResolverInjectionRefused::notTargetAndShape($reflected->name());
+        $refusal = ResolverInjectionRefused::withoutResolvesAs($reflected->name());
         $type = $reflected->type()->getOrThrow($refusal);
 
         if (! $type->namesClass() || ! ResolverFactory::isTargetResolver($type->name())) {
@@ -39,7 +40,7 @@ final readonly class Locked implements ContextualAttribute
         }
 
         /**
-         * @var class-string<ModelResolver<mixed>> $target isTargetResolver has just checked it
+         * @var class-string<ModelResolver<mixed, Model>> $target isTargetResolver has just checked it
          */
         $target = $type->name();
         $options = ReadRestriction::lockedAs($attribute->mode);

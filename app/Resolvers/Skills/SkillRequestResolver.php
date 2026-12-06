@@ -5,48 +5,42 @@ declare(strict_types=1);
 namespace App\Resolvers\Skills;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Skills\Generated\SkillRequestResolverMakers;
 use App\Skills\Models\SkillRequest;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The SkillRequest records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in SkillRequestResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, SkillRequest>
  *
- * @implements TargetResolver<SkillRequest>
- *
- * @method SkillRequestResolver oneById(string $id)
- * @method SkillRequestResolver optionalById(string $id)
- * @method SkillRequestResolver manyById(string ...$ids)
- * @method SkillRequestResolver pageById(RecordPage $page, string ...$ids)
+ * @method SkillRequestResolver one(string $id)
+ * @method SkillRequestResolver option(string $id)
+ * @method SkillRequestResolver collection(string ...$ids)
+ * @method SkillRequestResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forActorRequest(ActorReference $actor, string $requestId)
  */
-class SkillRequestResolver extends ModelResolver implements TargetResolver
+class SkillRequestResolver extends ModelResolver
 {
     /**
-     * @use SkillRequestResolverMakers<T>
+     * @return class-string<SkillRequest>
      */
-    use SkillRequestResolverMakers;
+    public static function modelClass(): string
+    {
+        return SkillRequest::class;
+    }
 
     /**
      * The actor's earlier write under this request id, or null when it sent none.
      *
-     * @return ScopedRecordSelection<SkillRequest, SkillRequestResolver<SkillRequest> & RecordResolver<SkillRequest>, SkillRequestResolver<Option<SkillRequest>> & OptionResolver<SkillRequest>, SkillRequestResolver<Collection<int, SkillRequest>> & CollectionResolver<SkillRequest>, SkillRequestResolver<LengthAwarePaginator<int, SkillRequest>> & PaginatorResolver<SkillRequest>>
+     * @return ScopedRecordSelection<SkillRequest>
      */
     protected static function scopeForActorRequest(ActorReference $actor, string $requestId): ScopedRecordSelection
     {

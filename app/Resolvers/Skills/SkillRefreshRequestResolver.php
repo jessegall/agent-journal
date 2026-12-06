@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Skills\Generated\SkillRefreshRequestResolverMakers;
 use App\Skills\Models\SkillRefreshRequest;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
@@ -16,22 +14,23 @@ use App\Support\Resolver\RecordPage;
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, SkillRefreshRequest>
  *
- * @implements TargetResolver<SkillRefreshRequest>
- *
- * @method SkillRefreshRequestResolver oneById(string $id)
- * @method SkillRefreshRequestResolver optionalById(string $id)
- * @method SkillRefreshRequestResolver manyById(string ...$ids)
- * @method SkillRefreshRequestResolver pageById(RecordPage $page, string ...$ids)
+ * @method SkillRefreshRequestResolver one(string $id)
+ * @method SkillRefreshRequestResolver option(string $id)
+ * @method SkillRefreshRequestResolver collection(string ...$ids)
+ * @method SkillRefreshRequestResolver paginator(RecordPage $page, string ...$ids)
  * @method SkillRefreshRequestResolver hasPending()
  */
-class SkillRefreshRequestResolver extends ModelResolver implements TargetResolver
+class SkillRefreshRequestResolver extends ModelResolver
 {
     /**
-     * @use SkillRefreshRequestResolverMakers<T>
+     * @return class-string<SkillRefreshRequest>
      */
-    use SkillRefreshRequestResolverMakers;
+    public static function modelClass(): string
+    {
+        return SkillRefreshRequest::class;
+    }
 
     /**
      * Whether a skill refresh waits.

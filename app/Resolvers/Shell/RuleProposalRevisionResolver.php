@@ -4,49 +4,43 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Shell;
 
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Shell\Generated\RuleProposalRevisionResolverMakers;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The RuleProposalRevision records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in RuleProposalRevisionResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, RuleProposalRevision>
  *
- * @implements TargetResolver<RuleProposalRevision>
- *
- * @method RuleProposalRevisionResolver oneById(string $id)
- * @method RuleProposalRevisionResolver optionalById(string $id)
- * @method RuleProposalRevisionResolver manyById(string ...$ids)
- * @method RuleProposalRevisionResolver pageById(RecordPage $page, string ...$ids)
+ * @method RuleProposalRevisionResolver one(string $id)
+ * @method RuleProposalRevisionResolver option(string $id)
+ * @method RuleProposalRevisionResolver collection(string ...$ids)
+ * @method RuleProposalRevisionResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection replying(ShellRequest $request, int $revision)
  */
-class RuleProposalRevisionResolver extends ModelResolver implements TargetResolver
+class RuleProposalRevisionResolver extends ModelResolver
 {
     /**
-     * @use RuleProposalRevisionResolverMakers<T>
+     * @return class-string<RuleProposalRevision>
      */
-    use RuleProposalRevisionResolverMakers;
+    public static function modelClass(): string
+    {
+        return RuleProposalRevision::class;
+    }
 
     /**
      * The declaration revision that replies to the request's step at this revision.
      *
-     * @return ScopedRecordSelection<RuleProposalRevision, RuleProposalRevisionResolver<RuleProposalRevision> & RecordResolver<RuleProposalRevision>, RuleProposalRevisionResolver<Option<RuleProposalRevision>> & OptionResolver<RuleProposalRevision>, RuleProposalRevisionResolver<Collection<int, RuleProposalRevision>> & CollectionResolver<RuleProposalRevision>, RuleProposalRevisionResolver<LengthAwarePaginator<int, RuleProposalRevision>> & PaginatorResolver<RuleProposalRevision>>
+     * @return ScopedRecordSelection<RuleProposalRevision>
      */
     protected static function scopeReplying(ShellRequest $request, int $revision): ScopedRecordSelection
     {

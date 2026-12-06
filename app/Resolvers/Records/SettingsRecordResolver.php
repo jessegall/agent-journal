@@ -5,51 +5,45 @@ declare(strict_types=1);
 namespace App\Resolvers\Records;
 
 use App\Records\Models\SettingsRecord;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Records\Generated\SettingsRecordResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The SettingsRecord records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in SettingsRecordResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, SettingsRecord>
  *
- * @implements TargetResolver<SettingsRecord>
- *
- * @method SettingsRecordResolver oneById(string $id)
- * @method SettingsRecordResolver optionalById(string $id)
- * @method SettingsRecordResolver manyById(string ...$ids)
- * @method SettingsRecordResolver pageById(RecordPage $page, string ...$ids)
+ * @method SettingsRecordResolver one(string $id)
+ * @method SettingsRecordResolver option(string $id)
+ * @method SettingsRecordResolver collection(string ...$ids)
+ * @method SettingsRecordResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection sharedRuntimeForOwner(string $owner)
  * @method SettingsRecordResolver isStorageReady()
  * @method SettingsRecordResolver sharedRuntimeForOwners(list $owners)
  * @method SettingsRecordResolver forOwner(string $owner)
  */
-class SettingsRecordResolver extends ModelResolver implements TargetResolver
+class SettingsRecordResolver extends ModelResolver
 {
     /**
-     * @use SettingsRecordResolverMakers<T>
+     * @return class-string<SettingsRecord>
      */
-    use SettingsRecordResolverMakers;
+    public static function modelClass(): string
+    {
+        return SettingsRecord::class;
+    }
 
     /**
      * The owner's record, read for the runtime of the whole installation and not for any one actor; none while the owner has never stored an override.
      *
-     * @return ScopedRecordSelection<SettingsRecord, SettingsRecordResolver<SettingsRecord> & RecordResolver<SettingsRecord>, SettingsRecordResolver<Option<SettingsRecord>> & OptionResolver<SettingsRecord>, SettingsRecordResolver<Collection<int, SettingsRecord>> & CollectionResolver<SettingsRecord>, SettingsRecordResolver<LengthAwarePaginator<int, SettingsRecord>> & PaginatorResolver<SettingsRecord>>
+     * @return ScopedRecordSelection<SettingsRecord>
      */
     protected static function scopeSharedRuntimeForOwner(string $owner): ScopedRecordSelection
     {

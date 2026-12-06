@@ -32,7 +32,7 @@ final class PrepareProjectFolder implements ShouldQueueAfterCommit
         ProjectExportCatalogue $exports,
         JournalCommandDispatcher $commands,
     ): void {
-        $folder = ProjectFolderResolver::oneById($this->folderId)->resolve();
+        $folder = ProjectFolderResolver::one($this->folderId)->resolve();
         $source = $exports->find($folder->export_id)->get()->daemonPath;
 
         try {

@@ -12,8 +12,9 @@ use App\Agents\Support\AgentProfileProvider;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
@@ -21,13 +22,14 @@ use App\Support\Resolver\Scopes\IdScope;
 final readonly class SetAgentDispatchHandler implements CommandHandler
 {
     /**
-     * @param  AgentResolver<Agent> & RecordResolver<Agent>  $agent
+     * @param  AgentResolver<Agent>  $agent
      */
     public function __construct(
         private AgentProfileProvider $profiles,
         private JournalAdmission $owners,
         #[Locked]
-        private AgentResolver&RecordResolver $agent,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private AgentResolver $agent,
     ) {}
 
     /**

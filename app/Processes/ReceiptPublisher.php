@@ -27,7 +27,7 @@ final readonly class ReceiptPublisher
 
     public function publish(VerifiedOutput $verified): ResultReceipt
     {
-        $stored = $this->outputAssessmentResolver->oneById($verified->result->id)->resolve();
+        $stored = $this->outputAssessmentResolver->one($verified->result->id)->resolve();
         $checked = $this->validator->verify($stored);
 
         $earlier = $this->resultReceiptResolver->currentForSegment($checked->segment->id)->optional()->resolve();

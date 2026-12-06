@@ -4,49 +4,43 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Models\DocumentClose;
-use Domain\Documents\Resolvers\Generated\DocumentCloseResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The DocumentClose records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in DocumentCloseResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, DocumentClose>
  *
- * @implements TargetResolver<DocumentClose>
- *
- * @method DocumentCloseResolver oneById(string $id)
- * @method DocumentCloseResolver optionalById(string $id)
- * @method DocumentCloseResolver manyById(string ...$ids)
- * @method DocumentCloseResolver pageById(RecordPage $page, string ...$ids)
+ * @method DocumentCloseResolver one(string $id)
+ * @method DocumentCloseResolver option(string $id)
+ * @method DocumentCloseResolver collection(string ...$ids)
+ * @method DocumentCloseResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection lastClosedFirstFor(string $documentId)
  * @method ScopedRecordSelection withToken(string $documentId, string $token)
  */
-class DocumentCloseResolver extends ModelResolver implements TargetResolver
+class DocumentCloseResolver extends ModelResolver
 {
     /**
-     * @use DocumentCloseResolverMakers<T>
+     * @return class-string<DocumentClose>
      */
-    use DocumentCloseResolverMakers;
+    public static function modelClass(): string
+    {
+        return DocumentClose::class;
+    }
 
     /**
      * How the document's drafts ended, newest first.
      *
-     * @return ScopedRecordSelection<DocumentClose, DocumentCloseResolver<DocumentClose> & RecordResolver<DocumentClose>, DocumentCloseResolver<Option<DocumentClose>> & OptionResolver<DocumentClose>, DocumentCloseResolver<Collection<int, DocumentClose>> & CollectionResolver<DocumentClose>, DocumentCloseResolver<LengthAwarePaginator<int, DocumentClose>> & PaginatorResolver<DocumentClose>>
+     * @return ScopedRecordSelection<DocumentClose>
      */
     protected static function scopeLastClosedFirstFor(string $documentId): ScopedRecordSelection
     {
@@ -56,7 +50,7 @@ class DocumentCloseResolver extends ModelResolver implements TargetResolver
     /**
      * The close already recorded for a draft token of the document.
      *
-     * @return ScopedRecordSelection<DocumentClose, DocumentCloseResolver<DocumentClose> & RecordResolver<DocumentClose>, DocumentCloseResolver<Option<DocumentClose>> & OptionResolver<DocumentClose>, DocumentCloseResolver<Collection<int, DocumentClose>> & CollectionResolver<DocumentClose>, DocumentCloseResolver<LengthAwarePaginator<int, DocumentClose>> & PaginatorResolver<DocumentClose>>
+     * @return ScopedRecordSelection<DocumentClose>
      */
     protected static function scopeWithToken(string $documentId, string $token): ScopedRecordSelection
     {

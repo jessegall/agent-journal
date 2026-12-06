@@ -46,8 +46,6 @@ function makeChatScrollHost(reload: ChatReload) {
         needsRegistration = false;
         reload({
             only: ["chatScrollScopes"],
-
-
             data: { registration: requested, slots: [...positions, ...outputPlacements] },
             onCancelToken: (token) => (cancel = token.cancel),
             onSuccess: () => {
@@ -120,6 +118,10 @@ function makeChatScrollHost(reload: ChatReload) {
         renew();
     }
 
+    function shown(event: PageTransitionEvent): void {
+        if (event.persisted) restored();
+    }
+
     function hide(): void {
         scopes.value = [];
         terminals.value = [];
@@ -137,7 +139,7 @@ function makeChatScrollHost(reload: ChatReload) {
     onMounted(() => {
         window.addEventListener("online", retry);
         window.addEventListener("pagehide", hide);
-        window.addEventListener("pageshow", restored);
+        window.addEventListener("pageshow", shown);
         window.addEventListener("popstate", restored);
     });
     onScopeDispose(() => {
@@ -146,7 +148,7 @@ function makeChatScrollHost(reload: ChatReload) {
         stopListening();
         window.removeEventListener("online", retry);
         window.removeEventListener("pagehide", hide);
-        window.removeEventListener("pageshow", restored);
+        window.removeEventListener("pageshow", shown);
         window.removeEventListener("popstate", restored);
     });
 

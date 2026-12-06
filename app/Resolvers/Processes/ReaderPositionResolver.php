@@ -8,44 +8,38 @@ use App\Processes\Enums\PositionPurpose;
 use App\Processes\Models\ReaderPosition;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\Models\SegmentRun;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Processes\Generated\ReaderPositionResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The ReaderPosition records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in ReaderPositionResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, ReaderPosition>
  *
- * @implements TargetResolver<ReaderPosition>
- *
- * @method ReaderPositionResolver oneById(string $id)
- * @method ReaderPositionResolver optionalById(string $id)
- * @method ReaderPositionResolver manyById(string ...$ids)
- * @method ReaderPositionResolver pageById(RecordPage $page, string ...$ids)
+ * @method ReaderPositionResolver one(string $id)
+ * @method ReaderPositionResolver option(string $id)
+ * @method ReaderPositionResolver collection(string ...$ids)
+ * @method ReaderPositionResolver paginator(RecordPage $page, string ...$ids)
  * @method ReaderPositionResolver forPurpose(SegmentRun $segment, ReaderRevision $revision, PositionPurpose $purpose)
  * @method ScopedRecordSelection newestForSegment(string $runId)
  * @method ScopedRecordSelection liveForSegment(string $runId)
  */
-class ReaderPositionResolver extends ModelResolver implements TargetResolver
+class ReaderPositionResolver extends ModelResolver
 {
     /**
-     * @use ReaderPositionResolverMakers<T>
+     * @return class-string<ReaderPosition>
      */
-    use ReaderPositionResolverMakers;
+    public static function modelClass(): string
+    {
+        return ReaderPosition::class;
+    }
 
     /**
      * The reader revision's position of the purpose in the segment.
@@ -60,7 +54,7 @@ class ReaderPositionResolver extends ModelResolver implements TargetResolver
     /**
      * The segment's most recently updated reader position.
      *
-     * @return ScopedRecordSelection<ReaderPosition, ReaderPositionResolver<ReaderPosition> & RecordResolver<ReaderPosition>, ReaderPositionResolver<Option<ReaderPosition>> & OptionResolver<ReaderPosition>, ReaderPositionResolver<Collection<int, ReaderPosition>> & CollectionResolver<ReaderPosition>, ReaderPositionResolver<LengthAwarePaginator<int, ReaderPosition>> & PaginatorResolver<ReaderPosition>>
+     * @return ScopedRecordSelection<ReaderPosition>
      */
     protected static function scopeNewestForSegment(string $runId): ScopedRecordSelection
     {
@@ -72,7 +66,7 @@ class ReaderPositionResolver extends ModelResolver implements TargetResolver
     /**
      * The segment's live reader position.
      *
-     * @return ScopedRecordSelection<ReaderPosition, ReaderPositionResolver<ReaderPosition> & RecordResolver<ReaderPosition>, ReaderPositionResolver<Option<ReaderPosition>> & OptionResolver<ReaderPosition>, ReaderPositionResolver<Collection<int, ReaderPosition>> & CollectionResolver<ReaderPosition>, ReaderPositionResolver<LengthAwarePaginator<int, ReaderPosition>> & PaginatorResolver<ReaderPosition>>
+     * @return ScopedRecordSelection<ReaderPosition>
      */
     protected static function scopeLiveForSegment(string $runId): ScopedRecordSelection
     {

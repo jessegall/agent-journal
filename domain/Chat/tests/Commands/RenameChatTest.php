@@ -29,7 +29,7 @@ final class RenameChatTest extends TestCase
         $title = 'Morning reports';
         $this->journal->asOwner(new RenameChatCommand($inbox, $title));
 
-        $this->assertSame($title, InboxResolver::oneById($inbox)->resolve()->label);
+        $this->assertSame($title, InboxResolver::one($inbox)->resolve()->label);
         $this->assertSame($agent->id, $this->journal->agentCalled('Agent 1')->id);
     }
 }

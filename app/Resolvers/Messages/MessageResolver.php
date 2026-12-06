@@ -9,37 +9,28 @@ use App\Inboxes\Models\Inbox;
 use App\Messages\Contracts\MessageParticipant;
 use App\Messages\Data\ReplyRecoveryCursor;
 use App\Messages\Models\Message;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Messages\Generated\MessageResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The Message records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in MessageResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, Message>
  *
- * @implements TargetResolver<Message>
- *
- * @method MessageResolver oneById(string $id)
- * @method MessageResolver optionalById(string $id)
- * @method MessageResolver manyById(string ...$ids)
- * @method MessageResolver pageById(RecordPage $page, string ...$ids)
+ * @method MessageResolver one(string $id)
+ * @method MessageResolver option(string $id)
+ * @method MessageResolver collection(string ...$ids)
+ * @method MessageResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection sentBetween(CarbonImmutable $from, CarbonImmutable $until, int $limit)
  * @method ScopedRecordSelection historyFor(MessageParticipant $reader, string $inboxId, int $limit, int|null $beforeNumber)
  * @method ScopedRecordSelection unreadIn(string $inboxId, MessageParticipant $reader, int $limit)
@@ -62,17 +53,20 @@ use PhpOption\Option;
  * @method MessageResolver unreadBy(MessageParticipant $reader, int $limit)
  * @method MessageResolver idsRepliedToByOthers(MessageParticipant $reader, list $ids)
  */
-class MessageResolver extends ModelResolver implements TargetResolver
+class MessageResolver extends ModelResolver
 {
     /**
-     * @use MessageResolverMakers<T>
+     * @return class-string<Message>
      */
-    use MessageResolverMakers;
+    public static function modelClass(): string
+    {
+        return Message::class;
+    }
 
     /**
      * The newest messages sent in the window, in any inbox, newest first.
      *
-     * @return ScopedRecordSelection<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>>
+     * @return ScopedRecordSelection<Message>
      */
     protected static function scopeSentBetween(CarbonImmutable $from, CarbonImmutable $until, int $limit): ScopedRecordSelection
     {
@@ -85,7 +79,7 @@ class MessageResolver extends ModelResolver implements TargetResolver
     /**
      * The reader's history of the inbox, newest first up to the limit, below the message number when one is given.
      *
-     * @return ScopedRecordSelection<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>>
+     * @return ScopedRecordSelection<Message>
      */
     protected static function scopeHistoryFor(
         MessageParticipant $reader,
@@ -121,7 +115,7 @@ class MessageResolver extends ModelResolver implements TargetResolver
     /**
      * The Message records named unreadIn.
      *
-     * @return ScopedRecordSelection<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>>
+     * @return ScopedRecordSelection<Message>
      */
     protected static function scopeUnreadIn(string $inboxId, MessageParticipant $reader, int $limit): ScopedRecordSelection
     {
@@ -135,7 +129,7 @@ class MessageResolver extends ModelResolver implements TargetResolver
      * The Message records named unreadPage.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>>
+     * @return ScopedRecordSelection<Message>
      */
     protected static function scopeUnreadInInboxAmong(string $inboxId, MessageParticipant $reader, array $ids): ScopedRecordSelection
     {
@@ -146,7 +140,7 @@ class MessageResolver extends ModelResolver implements TargetResolver
     /**
      * The Message records named grantedReply.
      *
-     * @return ScopedRecordSelection<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>>
+     * @return ScopedRecordSelection<Message>
      */
     protected static function scopeGrantedUnansweredInInboxWithId(
         MessageParticipant $reader,
@@ -360,7 +354,7 @@ class MessageResolver extends ModelResolver implements TargetResolver
     /**
      * The inbox's message with this number.
      *
-     * @return ScopedRecordSelection<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>>
+     * @return ScopedRecordSelection<Message>
      */
     protected static function scopeNumberedIn(string $inboxId, int $number): ScopedRecordSelection
     {
@@ -407,7 +401,7 @@ class MessageResolver extends ModelResolver implements TargetResolver
      * These messages, of those in the actor's inboxes.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>>
+     * @return ScopedRecordSelection<Message>
      */
     protected static function scopeInInboxesForAmong(ActorReference $actor, array $ids): ScopedRecordSelection
     {
@@ -417,7 +411,7 @@ class MessageResolver extends ModelResolver implements TargetResolver
     /**
      * The message with this id in this inbox.
      *
-     * @return ScopedRecordSelection<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>>
+     * @return ScopedRecordSelection<Message>
      */
     protected static function scopeInInboxWithId(string $inboxId, string $id): ScopedRecordSelection
     {

@@ -64,7 +64,7 @@ final readonly class SkillPreview
      */
     public function forAgentId(SkillEntry $skill, array $skills, string $agentId): SkillAgentSelection
     {
-        $agent = $this->agentResolver->oneById($agentId)->resolve();
+        $agent = $this->agentResolver->one($agentId)->resolve();
 
         return $this->forAgent($skill, $skills, $agent);
     }

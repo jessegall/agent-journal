@@ -4,46 +4,40 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Resolvers;
 
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Problems\Models\ProblemChange;
-use Domain\Problems\Resolvers\Generated\ProblemChangeResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The ProblemChange records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in ProblemChangeResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, ProblemChange>
  *
- * @implements TargetResolver<ProblemChange>
- *
- * @method ProblemChangeResolver oneById(string $id)
- * @method ProblemChangeResolver optionalById(string $id)
- * @method ProblemChangeResolver manyById(string ...$ids)
- * @method ProblemChangeResolver pageById(RecordPage $page, string ...$ids)
+ * @method ProblemChangeResolver one(string $id)
+ * @method ProblemChangeResolver option(string $id)
+ * @method ProblemChangeResolver collection(string ...$ids)
+ * @method ProblemChangeResolver paginator(RecordPage $page, string ...$ids)
  * @method ProblemChangeResolver nextSequence()
  * @method ProblemChangeResolver latestSequence()
  * @method ScopedRecordSelection afterSequence(int $sequence, int $limit)
  * @method ProblemChangeResolver oldestSequence()
  */
-class ProblemChangeResolver extends ModelResolver implements TargetResolver
+class ProblemChangeResolver extends ModelResolver
 {
     /**
-     * @use ProblemChangeResolverMakers<T>
+     * @return class-string<ProblemChange>
      */
-    use ProblemChangeResolverMakers;
+    public static function modelClass(): string
+    {
+        return ProblemChange::class;
+    }
 
     /**
      * The number the next change takes; the caller holds the installation's revision lock until it commits, so no
@@ -85,7 +79,7 @@ class ProblemChangeResolver extends ModelResolver implements TargetResolver
     /**
      * The changes after this sequence, at most the limit.
      *
-     * @return ScopedRecordSelection<ProblemChange, ProblemChangeResolver<ProblemChange> & RecordResolver<ProblemChange>, ProblemChangeResolver<Option<ProblemChange>> & OptionResolver<ProblemChange>, ProblemChangeResolver<Collection<int, ProblemChange>> & CollectionResolver<ProblemChange>, ProblemChangeResolver<LengthAwarePaginator<int, ProblemChange>> & PaginatorResolver<ProblemChange>>
+     * @return ScopedRecordSelection<ProblemChange>
      */
     protected static function scopeAfterSequence(int $sequence, int $limit): ScopedRecordSelection
     {

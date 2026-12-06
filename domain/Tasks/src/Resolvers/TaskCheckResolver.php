@@ -4,49 +4,43 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Resolvers;
 
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Tasks\Models\TaskCheck;
-use Domain\Tasks\Resolvers\Generated\TaskCheckResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The TaskCheck records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in TaskCheckResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, TaskCheck>
  *
- * @implements TargetResolver<TaskCheck>
- *
- * @method TaskCheckResolver oneById(string $id)
- * @method TaskCheckResolver optionalById(string $id)
- * @method TaskCheckResolver manyById(string ...$ids)
- * @method TaskCheckResolver pageById(RecordPage $page, string ...$ids)
+ * @method TaskCheckResolver one(string $id)
+ * @method TaskCheckResolver option(string $id)
+ * @method TaskCheckResolver collection(string ...$ids)
+ * @method TaskCheckResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection pageFor(string $taskId, string|null $afterId, int $limit)
  * @method ScopedRecordSelection forProcessRun(string $runId)
  */
-class TaskCheckResolver extends ModelResolver implements TargetResolver
+class TaskCheckResolver extends ModelResolver
 {
     /**
-     * @use TaskCheckResolverMakers<T>
+     * @return class-string<TaskCheck>
      */
-    use TaskCheckResolverMakers;
+    public static function modelClass(): string
+    {
+        return TaskCheck::class;
+    }
 
     /**
      * At most limit of the task's checks after the check id, newest first.
      *
-     * @return ScopedRecordSelection<TaskCheck, TaskCheckResolver<TaskCheck> & RecordResolver<TaskCheck>, TaskCheckResolver<Option<TaskCheck>> & OptionResolver<TaskCheck>, TaskCheckResolver<Collection<int, TaskCheck>> & CollectionResolver<TaskCheck>, TaskCheckResolver<LengthAwarePaginator<int, TaskCheck>> & PaginatorResolver<TaskCheck>>
+     * @return ScopedRecordSelection<TaskCheck>
      */
     protected static function scopePageFor(string $taskId, string|null $afterId, int $limit): ScopedRecordSelection
     {
@@ -60,7 +54,7 @@ class TaskCheckResolver extends ModelResolver implements TargetResolver
     /**
      * The check bound to the process run, if any.
      *
-     * @return ScopedRecordSelection<TaskCheck, TaskCheckResolver<TaskCheck> & RecordResolver<TaskCheck>, TaskCheckResolver<Option<TaskCheck>> & OptionResolver<TaskCheck>, TaskCheckResolver<Collection<int, TaskCheck>> & CollectionResolver<TaskCheck>, TaskCheckResolver<LengthAwarePaginator<int, TaskCheck>> & PaginatorResolver<TaskCheck>>
+     * @return ScopedRecordSelection<TaskCheck>
      */
     protected static function scopeForProcessRun(string $runId): ScopedRecordSelection
     {

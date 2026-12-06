@@ -4,35 +4,26 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Resolvers;
 
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Plans\Models\PhaseTask;
-use Domain\Plans\Resolvers\Generated\PhaseTaskResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The PhaseTask records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in PhaseTaskResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, PhaseTask>
  *
- * @implements TargetResolver<PhaseTask>
- *
- * @method PhaseTaskResolver oneById(string $id)
- * @method PhaseTaskResolver optionalById(string $id)
- * @method PhaseTaskResolver manyById(string ...$ids)
- * @method PhaseTaskResolver pageById(RecordPage $page, string ...$ids)
+ * @method PhaseTaskResolver one(string $id)
+ * @method PhaseTaskResolver option(string $id)
+ * @method PhaseTaskResolver collection(string ...$ids)
+ * @method PhaseTaskResolver paginator(RecordPage $page, string ...$ids)
  * @method PhaseTaskResolver phaseNumbersInPlan(string $planId)
  * @method PhaseTaskResolver taskIdsByPhase(list $ids)
  * @method PhaseTaskResolver pageFor(string $phaseId, int $afterPosition, int $limit)
@@ -43,12 +34,15 @@ use PhpOption\Option;
  * @method PhaseTaskResolver taskIdsForPhase(string $phaseId)
  * @method ScopedRecordSelection forPhasesByPosition(list $ids)
  */
-class PhaseTaskResolver extends ModelResolver implements TargetResolver
+class PhaseTaskResolver extends ModelResolver
 {
     /**
-     * @use PhaseTaskResolverMakers<T>
+     * @return class-string<PhaseTask>
      */
-    use PhaseTaskResolverMakers;
+    public static function modelClass(): string
+    {
+        return PhaseTask::class;
+    }
 
     /**
      * The number of the phase each task of the plan is in, by task id, read once for the whole plan.
@@ -150,7 +144,7 @@ class PhaseTaskResolver extends ModelResolver implements TargetResolver
      * The placements of these tasks in any phase.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<PhaseTask, PhaseTaskResolver<PhaseTask> & RecordResolver<PhaseTask>, PhaseTaskResolver<Option<PhaseTask>> & OptionResolver<PhaseTask>, PhaseTaskResolver<Collection<int, PhaseTask>> & CollectionResolver<PhaseTask>, PhaseTaskResolver<LengthAwarePaginator<int, PhaseTask>> & PaginatorResolver<PhaseTask>>
+     * @return ScopedRecordSelection<PhaseTask>
      */
     protected static function scopeForTasks(array $ids): ScopedRecordSelection
     {
@@ -226,7 +220,7 @@ class PhaseTaskResolver extends ModelResolver implements TargetResolver
      * The tasks placed in these phases, by position.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<PhaseTask, PhaseTaskResolver<PhaseTask> & RecordResolver<PhaseTask>, PhaseTaskResolver<Option<PhaseTask>> & OptionResolver<PhaseTask>, PhaseTaskResolver<Collection<int, PhaseTask>> & CollectionResolver<PhaseTask>, PhaseTaskResolver<LengthAwarePaginator<int, PhaseTask>> & PaginatorResolver<PhaseTask>>
+     * @return ScopedRecordSelection<PhaseTask>
      */
     protected static function scopeForPhasesByPosition(array $ids): ScopedRecordSelection
     {

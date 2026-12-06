@@ -5,48 +5,42 @@ declare(strict_types=1);
 namespace App\Resolvers\Sessions;
 
 use App\Agents\Models\AgentSession;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Sessions\Generated\SessionSwitchResolverMakers;
 use App\Sessions\Models\SessionSwitch;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The SessionSwitch records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in SessionSwitchResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, SessionSwitch>
  *
- * @implements TargetResolver<SessionSwitch>
- *
- * @method SessionSwitchResolver oneById(string $id)
- * @method SessionSwitchResolver optionalById(string $id)
- * @method SessionSwitchResolver manyById(string ...$ids)
- * @method SessionSwitchResolver pageById(RecordPage $page, string ...$ids)
+ * @method SessionSwitchResolver one(string $id)
+ * @method SessionSwitchResolver option(string $id)
+ * @method SessionSwitchResolver collection(string ...$ids)
+ * @method SessionSwitchResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection for(AgentSession $session)
  */
-class SessionSwitchResolver extends ModelResolver implements TargetResolver
+class SessionSwitchResolver extends ModelResolver
 {
     /**
-     * @use SessionSwitchResolverMakers<T>
+     * @return class-string<SessionSwitch>
      */
-    use SessionSwitchResolverMakers;
+    public static function modelClass(): string
+    {
+        return SessionSwitch::class;
+    }
 
     /**
      * The SessionSwitch records named for.
      *
-     * @return ScopedRecordSelection<SessionSwitch, SessionSwitchResolver<SessionSwitch> & RecordResolver<SessionSwitch>, SessionSwitchResolver<Option<SessionSwitch>> & OptionResolver<SessionSwitch>, SessionSwitchResolver<Collection<int, SessionSwitch>> & CollectionResolver<SessionSwitch>, SessionSwitchResolver<LengthAwarePaginator<int, SessionSwitch>> & PaginatorResolver<SessionSwitch>>
+     * @return ScopedRecordSelection<SessionSwitch>
      */
     protected static function scopeFor(AgentSession $session): ScopedRecordSelection
     {

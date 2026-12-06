@@ -16,8 +16,9 @@ use App\Resolvers\Projects\HostMachineFolderResolver;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Generator;
@@ -28,12 +29,13 @@ use PhpOption\Option;
 final readonly class ConfirmProjectExportAttemptHandler implements CommandHandler
 {
     /**
-     * @param  ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt>  $projectExportAttempt
+     * @param  ProjectExportAttemptResolver<Option<ProjectExportAttempt>>  $projectExportAttempt
      */
     public function __construct(
         private ProjectExportCatalogue $exports,
         #[Locked]
-        private ProjectExportAttemptResolver&OptionResolver $projectExportAttempt,
+        #[ResolvesAs(ModelResolver::OPTION)]
+        private ProjectExportAttemptResolver $projectExportAttempt,
         #[Resolver]
         private HostMachineFolderResolver $hostMachineFolderResolver,
     ) {}

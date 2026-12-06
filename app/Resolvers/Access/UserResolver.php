@@ -5,17 +5,10 @@ declare(strict_types=1);
 namespace App\Resolvers\Access;
 
 use App\Access\Models\User;
-use App\Resolvers\Access\Generated\UserResolverMakers;
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -24,14 +17,12 @@ use PhpOption\Option;
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, User>
  *
- * @implements TargetResolver<User>
- *
- * @method UserResolver oneById(string $id)
- * @method UserResolver optionalById(string $id)
- * @method UserResolver manyById(string ...$ids)
- * @method UserResolver pageById(RecordPage $page, string ...$ids)
+ * @method UserResolver one(string $id)
+ * @method UserResolver option(string $id)
+ * @method UserResolver collection(string ...$ids)
+ * @method UserResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection withEmail(string $email)
  * @method UserResolver ownerIdFor(string $email)
  * @method UserResolver personalValues()
@@ -39,17 +30,20 @@ use PhpOption\Option;
  * @method UserResolver isEnabledUser(string $id)
  * @method ScopedRecordSelection byIdAmong(list $ids)
  */
-class UserResolver extends ModelResolver implements TargetResolver
+class UserResolver extends ModelResolver
 {
     /**
-     * @use UserResolverMakers<T>
+     * @return class-string<User>
      */
-    use UserResolverMakers;
+    public static function modelClass(): string
+    {
+        return User::class;
+    }
 
     /**
      * The user with this email; a missing one fails the read.
      *
-     * @return ScopedRecordSelection<User, UserResolver<User> & RecordResolver<User>, UserResolver<Option<User>> & OptionResolver<User>, UserResolver<Collection<int, User>> & CollectionResolver<User>, UserResolver<LengthAwarePaginator<int, User>> & PaginatorResolver<User>>
+     * @return ScopedRecordSelection<User>
      */
     protected static function scopeWithEmail(string $email): ScopedRecordSelection
     {
@@ -156,7 +150,7 @@ class UserResolver extends ModelResolver implements TargetResolver
      * These users, in id order.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<User, UserResolver<User> & RecordResolver<User>, UserResolver<Option<User>> & OptionResolver<User>, UserResolver<Collection<int, User>> & CollectionResolver<User>, UserResolver<LengthAwarePaginator<int, User>> & PaginatorResolver<User>>
+     * @return ScopedRecordSelection<User>
      */
     protected static function scopeByIdAmong(array $ids): ScopedRecordSelection
     {

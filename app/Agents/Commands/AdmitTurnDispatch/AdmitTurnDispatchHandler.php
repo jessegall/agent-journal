@@ -56,7 +56,7 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
      */
     private function admit(TurnDispatch $dispatch): Generator
     {
-        $turn = $this->sessionTurnResolver->optionalById($dispatch->id)->resolve();
+        $turn = $this->sessionTurnResolver->option($dispatch->id)->resolve();
         $reserved = $turn->filter(static fn (SessionTurn $started) => $started->status === SessionTurnStatus::Reserved);
 
         if ($reserved->isDefined()) {

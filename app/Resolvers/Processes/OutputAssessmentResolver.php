@@ -6,47 +6,41 @@ namespace App\Resolvers\Processes;
 
 use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\SegmentRun;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Processes\Generated\OutputAssessmentResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The OutputAssessment records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in OutputAssessmentResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, OutputAssessment>
  *
- * @implements TargetResolver<OutputAssessment>
- *
- * @method OutputAssessmentResolver oneById(string $id)
- * @method OutputAssessmentResolver optionalById(string $id)
- * @method OutputAssessmentResolver manyById(string ...$ids)
- * @method OutputAssessmentResolver pageById(RecordPage $page, string ...$ids)
+ * @method OutputAssessmentResolver one(string $id)
+ * @method OutputAssessmentResolver option(string $id)
+ * @method OutputAssessmentResolver collection(string ...$ids)
+ * @method OutputAssessmentResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection latestFor(SegmentRun $segment)
  */
-class OutputAssessmentResolver extends ModelResolver implements TargetResolver
+class OutputAssessmentResolver extends ModelResolver
 {
     /**
-     * @use OutputAssessmentResolverMakers<T>
+     * @return class-string<OutputAssessment>
      */
-    use OutputAssessmentResolverMakers;
+    public static function modelClass(): string
+    {
+        return OutputAssessment::class;
+    }
 
     /**
      * The newest assessment of that segment's output; none before its first.
      *
-     * @return ScopedRecordSelection<OutputAssessment, OutputAssessmentResolver<OutputAssessment> & RecordResolver<OutputAssessment>, OutputAssessmentResolver<Option<OutputAssessment>> & OptionResolver<OutputAssessment>, OutputAssessmentResolver<Collection<int, OutputAssessment>> & CollectionResolver<OutputAssessment>, OutputAssessmentResolver<LengthAwarePaginator<int, OutputAssessment>> & PaginatorResolver<OutputAssessment>>
+     * @return ScopedRecordSelection<OutputAssessment>
      */
     protected static function scopeLatestFor(SegmentRun $segment): ScopedRecordSelection
     {

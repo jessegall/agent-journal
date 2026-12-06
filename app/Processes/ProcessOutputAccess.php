@@ -42,6 +42,6 @@ final readonly class ProcessOutputAccess
      */
     private function runOfOutput(ProcessOutput $output): Option
     {
-        return $this->processRunResolver->optionalById($output->process_run_id)->resolve();
+        return $this->processRunResolver->option($output->process_run_id)->resolve();
     }
 }

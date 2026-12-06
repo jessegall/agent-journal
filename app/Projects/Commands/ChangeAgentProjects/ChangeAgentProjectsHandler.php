@@ -15,8 +15,9 @@ use App\Bus\Contracts\CommandHandler;
 use App\Projects\Exceptions\AgentProjectsStale;
 use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Generator;
@@ -26,12 +27,13 @@ use Generator;
 final readonly class ChangeAgentProjectsHandler implements CommandHandler
 {
     /**
-     * @param  AgentResolver<Agent> & RecordResolver<Agent>  $agent
+     * @param  AgentResolver<Agent>  $agent
      */
     public function __construct(
         private AgentProjectAssignment $assignment,
         #[Locked]
-        private AgentResolver&RecordResolver $agent,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private AgentResolver $agent,
     ) {}
 
     /**

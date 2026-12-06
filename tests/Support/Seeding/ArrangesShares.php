@@ -83,7 +83,7 @@ trait ArrangesShares
     {
         $id = $this->shareIds[$name] ?? throw FixtureRefused::missingAlias('share', $name, self::OWNER);
 
-        return ShareResolver::optionalById($id)->resolve()->get();
+        return ShareResolver::option($id)->resolve()->get();
     }
 
     public function assertShare(

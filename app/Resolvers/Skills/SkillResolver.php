@@ -4,19 +4,12 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Skills\Generated\SkillResolverMakers;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\Skill;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -25,29 +18,30 @@ use PhpOption\Option;
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, Skill>
  *
- * @implements TargetResolver<Skill>
- *
- * @method SkillResolver oneById(string $id)
- * @method SkillResolver optionalById(string $id)
- * @method SkillResolver manyById(string ...$ids)
- * @method SkillResolver pageById(RecordPage $page, string ...$ids)
+ * @method SkillResolver one(string $id)
+ * @method SkillResolver option(string $id)
+ * @method SkillResolver collection(string ...$ids)
+ * @method SkillResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection activeIn(string $environment, int $limit)
  * @method SkillResolver isKeyTaken(SkillKey $key)
  * @method ScopedRecordSelection numbered(int $number)
  */
-class SkillResolver extends ModelResolver implements TargetResolver
+class SkillResolver extends ModelResolver
 {
     /**
-     * @use SkillResolverMakers<T>
+     * @return class-string<Skill>
      */
-    use SkillResolverMakers;
+    public static function modelClass(): string
+    {
+        return Skill::class;
+    }
 
     /**
      * Every unretired skill visible in the environment, by key.
      *
-     * @return ScopedRecordSelection<Skill, SkillResolver<Skill> & RecordResolver<Skill>, SkillResolver<Option<Skill>> & OptionResolver<Skill>, SkillResolver<Collection<int, Skill>> & CollectionResolver<Skill>, SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill>>
+     * @return ScopedRecordSelection<Skill>
      */
     protected static function scopeActiveIn(string $environment, int $limit): ScopedRecordSelection
     {
@@ -79,7 +73,7 @@ class SkillResolver extends ModelResolver implements TargetResolver
     /**
      * The skill with this journal number.
      *
-     * @return ScopedRecordSelection<Skill, SkillResolver<Skill> & RecordResolver<Skill>, SkillResolver<Option<Skill>> & OptionResolver<Skill>, SkillResolver<Collection<int, Skill>> & CollectionResolver<Skill>, SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill>>
+     * @return ScopedRecordSelection<Skill>
      */
     protected static function scopeNumbered(int $number): ScopedRecordSelection
     {

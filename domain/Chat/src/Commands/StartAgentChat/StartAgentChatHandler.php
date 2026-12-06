@@ -10,8 +10,9 @@ use App\Bus\Child;
 use App\Records\Models\NumberGroup;
 use App\Resolvers\Records\NumberGroupResolver;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\NameScope;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
@@ -21,17 +22,18 @@ use Generator;
 /**
  * Starts the agent, then opens the chat between the starter and it, in one transaction.
  */
+#[Scoped(NumberGroup::class, [new NameScope(NumberedName::Agent->value)])]
 final readonly class StartAgentChatHandler extends ChatCommandHandler
 {
     /**
-     * @param  NumberGroupResolver<mixed> & RecordResolver<NumberGroup>  $agentNames
-     * @param  NumberGroupResolver<mixed> & RecordResolver<NumberGroup>  $chatNames
+     * @param  NumberGroupResolver<NumberGroup>  $agentNames
+     * @param  NumberGroupResolver<NumberGroup>  $chatNames
      */
     public function __construct(
-        #[Locked, Scoped([new NameScope(NumberedName::Agent->value)])]
-        private NumberGroupResolver&RecordResolver $agentNames,
-        #[Locked, Scoped([new NameScope(NumberedName::Chat->value)])]
-        private NumberGroupResolver&RecordResolver $chatNames,
+        #[Locked, ResolvesAs(ModelResolver::ONE)]
+        private NumberGroupResolver $agentNames,
+        #[Locked, ResolvesAs(ModelResolver::ONE), Scoped([new NameScope(NumberedName::Chat->value)])]
+        private NumberGroupResolver $chatNames,
     ) {}
 
     /**

@@ -5,48 +5,42 @@ declare(strict_types=1);
 namespace App\Resolvers\Inboxes;
 
 use App\Inboxes\Models\InboxMemberSet;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Inboxes\Generated\InboxMemberSetResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The InboxMemberSet records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in InboxMemberSetResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, InboxMemberSet>
  *
- * @implements TargetResolver<InboxMemberSet>
- *
- * @method InboxMemberSetResolver oneById(string $id)
- * @method InboxMemberSetResolver optionalById(string $id)
- * @method InboxMemberSetResolver manyById(string ...$ids)
- * @method InboxMemberSetResolver pageById(RecordPage $page, string ...$ids)
+ * @method InboxMemberSetResolver one(string $id)
+ * @method InboxMemberSetResolver option(string $id)
+ * @method InboxMemberSetResolver collection(string ...$ids)
+ * @method InboxMemberSetResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forInbox(string $inboxId)
  * @method InboxMemberSetResolver isHeld(string $memberKey)
  */
-class InboxMemberSetResolver extends ModelResolver implements TargetResolver
+class InboxMemberSetResolver extends ModelResolver
 {
     /**
-     * @use InboxMemberSetResolverMakers<T>
+     * @return class-string<InboxMemberSet>
      */
-    use InboxMemberSetResolverMakers;
+    public static function modelClass(): string
+    {
+        return InboxMemberSet::class;
+    }
 
     /**
      * The address the inbox holds; none when it holds none.
      *
-     * @return ScopedRecordSelection<InboxMemberSet, InboxMemberSetResolver<InboxMemberSet> & RecordResolver<InboxMemberSet>, InboxMemberSetResolver<Option<InboxMemberSet>> & OptionResolver<InboxMemberSet>, InboxMemberSetResolver<Collection<int, InboxMemberSet>> & CollectionResolver<InboxMemberSet>, InboxMemberSetResolver<LengthAwarePaginator<int, InboxMemberSet>> & PaginatorResolver<InboxMemberSet>>
+     * @return ScopedRecordSelection<InboxMemberSet>
      */
     protected static function scopeForInbox(string $inboxId): ScopedRecordSelection
     {

@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Resolvers\Scripts;
 
 use App\Profiles\ProfileKey;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Scripts\Generated\ScriptTestRunResolverMakers;
 use App\Scripts\Models\ScriptTestRun;
 use App\Scripts\Resources\ScriptTestRunResource;
 use App\Support\Eloquent\JournalBuilder;
@@ -15,26 +13,27 @@ use App\Support\Resolver\RecordPage;
 
 /**
  * The ScriptTestRun records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in ScriptTestRunResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, ScriptTestRun>
  *
- * @implements TargetResolver<ScriptTestRun>
- *
- * @method ScriptTestRunResolver oneById(string $id)
- * @method ScriptTestRunResolver optionalById(string $id)
- * @method ScriptTestRunResolver manyById(string ...$ids)
- * @method ScriptTestRunResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScriptTestRunResolver one(string $id)
+ * @method ScriptTestRunResolver option(string $id)
+ * @method ScriptTestRunResolver collection(string ...$ids)
+ * @method ScriptTestRunResolver paginator(RecordPage $page, string ...$ids)
  * @method ScriptTestRunResolver recentFor(ProfileKey $profile, int $limit)
  */
-class ScriptTestRunResolver extends ModelResolver implements TargetResolver
+class ScriptTestRunResolver extends ModelResolver
 {
     /**
-     * @use ScriptTestRunResolverMakers<T>
+     * @return class-string<ScriptTestRun>
      */
-    use ScriptTestRunResolverMakers;
+    public static function modelClass(): string
+    {
+        return ScriptTestRun::class;
+    }
 
     /**
      * The profile's newest script test runs with their steps.

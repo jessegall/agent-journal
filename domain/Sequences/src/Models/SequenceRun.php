@@ -101,11 +101,10 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered
         return $run;
     }
 
-    /** @param list<SequenceStepScriptPair> $scripts */
-    public static function createForDefinition(Sequence $sequence, array $scripts): self
+    public static function createForDefinition(Sequence $sequence): self
     {
         $run = self::forDefinition($sequence);
-        $run->step_scripts = SequenceStepScriptPair::collect($scripts, DataCollection::class);
+        $run->step_scripts = $sequence->step_scripts;
         $run->saveAndAssert();
 
         return $run;

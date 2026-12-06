@@ -33,7 +33,7 @@ final class ModelResolverTest extends TestCase
         [$first, $second] = $this->usersInKeyOrder();
         $capitalSecond = strtoupper($second->id);
 
-        $users = UserResolver::manyById($capitalSecond, $first->id, $second->id, $first->id)->resolve();
+        $users = UserResolver::collection($capitalSecond, $first->id, $second->id, $first->id)->resolve();
 
         $this->assertSame([$first->id, $second->id], $users->pluck('id')->all());
     }
@@ -44,7 +44,7 @@ final class ModelResolverTest extends TestCase
         $missingId = strtoupper(Str::lower((string) Str::ulid()));
 
         $this->assertThrows(
-            fn () => UserResolver::manyById($first->id, $missingId)->resolve(),
+            fn () => UserResolver::collection($first->id, $missingId)->resolve(),
             self::refusesMissing(strtolower($missingId)),
         );
     }
@@ -53,9 +53,9 @@ final class ModelResolverTest extends TestCase
     {
         $missingId = Str::lower((string) Str::ulid());
 
-        $this->assertTrue(UserResolver::optionalById($missingId)->resolve()->isEmpty());
+        $this->assertTrue(UserResolver::option($missingId)->resolve()->isEmpty());
         $this->assertThrows(
-            fn () => UserResolver::oneById($missingId)->resolve(),
+            fn () => UserResolver::one($missingId)->resolve(),
             self::refusesMissing($missingId),
         );
     }
@@ -66,11 +66,11 @@ final class ModelResolverTest extends TestCase
         $missingId = Str::lower((string) Str::ulid());
         $firstPage = new RecordPage(1, 1);
 
-        $page = UserResolver::pageById($firstPage, $first->id, $second->id)->resolve();
+        $page = UserResolver::paginator($firstPage, $first->id, $second->id)->resolve();
 
         $this->assertSame([2, [$first->id]], [$page->total(), $page->pluck('id')->all()]);
         $this->assertThrows(
-            fn () => UserResolver::pageById($firstPage, $first->id, $missingId)->resolve(),
+            fn () => UserResolver::paginator($firstPage, $first->id, $missingId)->resolve(),
             self::refusesMissing($missingId),
         );
     }
@@ -80,7 +80,7 @@ final class ModelResolverTest extends TestCase
         [$first] = $this->usersInKeyOrder();
         DB::enableQueryLog();
 
-        UserResolver::locking()->oneById($first->id)->resolve();
+        UserResolver::locking()->one($first->id)->resolve();
 
         $statements = array_column(DB::getQueryLog(), 'query');
         $this->assertNotEmpty(array_filter($statements, self::locksRecords(...)));
@@ -92,8 +92,8 @@ final class ModelResolverTest extends TestCase
         $missingId = Str::lower((string) Str::ulid());
         DB::enableQueryLog();
 
-        $found = UserResolver::optionalById(strtoupper($first->id))->exists();
-        $absent = UserResolver::manyById($missingId)->exists();
+        $found = UserResolver::option(strtoupper($first->id))->exists();
+        $absent = UserResolver::collection($missingId)->exists();
 
         $statements = array_column(DB::getQueryLog(), 'query');
         $this->assertSame([true, false], [$found, $absent]);

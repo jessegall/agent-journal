@@ -11,6 +11,7 @@ use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
 use Carbon\CarbonImmutable;
 use Domain\Sequences\Data\SequenceStepData;
+use Domain\Sequences\Data\SequenceStepScriptPair;
 use Domain\Sequences\Dtos\SequenceStep;
 use Domain\Sequences\Events\SequenceChanged;
 use Domain\Sequences\Events\SequenceDefined;
@@ -27,6 +28,7 @@ use Spatie\LaravelData\DataCollection;
  * @property string $name
  * @property string $summary
  * @property DataCollection<int, SequenceStepData> $steps
+ * @property DataCollection<int, SequenceStepScriptPair> $step_scripts
  * @property int $version
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
@@ -46,6 +48,7 @@ final class Sequence extends JournalModel implements ProjectOwned
     protected $attributes = [
         'version' => 1,
         'summary' => '',
+        'step_scripts' => '[]',
     ];
 
     /**
@@ -55,6 +58,7 @@ final class Sequence extends JournalModel implements ProjectOwned
     {
         return [
             'steps' => DataCollection::class.':'.SequenceStepData::class,
+            'step_scripts' => DataCollection::class.':'.SequenceStepScriptPair::class,
             'version' => 'integer',
         ];
     }
@@ -65,14 +69,20 @@ final class Sequence extends JournalModel implements ProjectOwned
      * A new sequence of these steps, of one project or Global.
      *
      * @param  list<SequenceStep>  $steps
+     * @param  list<SequenceStepScriptPair>  $scripts
      */
-    public static function create(string $name, string $summary, array $steps, ProjectOwner $owner): self
-    {
+    public static function create(
+        string $name,
+        string $summary,
+        array $steps,
+        ProjectOwner $owner,
+        array $scripts,
+    ): self {
         $sequence = new self();
         $sequence->assignOwner($owner);
         $sequence->name = $name;
         $sequence->summary = $summary;
-        $sequence->steps = self::stored($steps);
+        $sequence->setSteps($steps, $scripts);
         $sequence->saveAndAssert();
         $sequence->raise(new SequenceDefined($sequence->id));
 
@@ -85,12 +95,13 @@ final class Sequence extends JournalModel implements ProjectOwned
      * Replaces the name, summary and steps, one version on; the runs already started keep their own steps.
      *
      * @param  list<SequenceStep>  $steps
+     * @param  list<SequenceStepScriptPair>  $scripts
      */
-    public function change(string $name, string $summary, array $steps): void
+    public function change(string $name, string $summary, array $steps, array $scripts): void
     {
         $this->name = $name;
         $this->summary = $summary;
-        $this->steps = self::stored($steps);
+        $this->setSteps($steps, $scripts);
         $this->version++;
         $this->saveAndAssert();
         $this->raise(new SequenceChanged($this->id));
@@ -98,11 +109,12 @@ final class Sequence extends JournalModel implements ProjectOwned
 
     /**
      * @param  list<SequenceStep>  $steps
-     * @return DataCollection<int, SequenceStepData>
+     * @param  list<SequenceStepScriptPair>  $scripts
      */
-    private static function stored(array $steps): DataCollection
+    private function setSteps(array $steps, array $scripts): void
     {
-        return SequenceStepData::collect($steps, DataCollection::class);
+        $this->steps = SequenceStepData::collect($steps, DataCollection::class);
+        $this->step_scripts = SequenceStepScriptPair::collect($scripts, DataCollection::class);
     }
 
     // ----------[ Transformers ]----------

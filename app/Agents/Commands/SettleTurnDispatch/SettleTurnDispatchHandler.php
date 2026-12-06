@@ -37,7 +37,7 @@ final readonly class SettleTurnDispatchHandler implements CommandHandler
 
         $dispatch = $found->get();
 
-        $turn = $this->sessionTurnResolver->optionalById($dispatch->id)->resolve();
+        $turn = $this->sessionTurnResolver->option($dispatch->id)->resolve();
         $reserved = $turn->filter(static fn (SessionTurn $started) => $started->status === SessionTurnStatus::Reserved);
 
         if ($reserved->isDefined()) {

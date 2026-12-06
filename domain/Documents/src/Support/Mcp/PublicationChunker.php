@@ -42,11 +42,10 @@ final readonly class PublicationChunker
 
     private function lineRange(McpReadContinuation $position, ToolArgumentSet $arguments, int|null $lastLine): McpReadContinuation
     {
-        return $position->lines(
-            $arguments->wholeNumberOr('line_start', 1),
-            $lastLine,
-            $arguments->wholeNumberOr('character_offset', 0),
-        );
+        $firstLine = $arguments->wholeNumberOr('line_start', 1);
+        $offset = $arguments->wholeNumberOr('character_offset', 0);
+
+        return $position->lines($firstLine, $lastLine, $offset);
     }
 
     /**

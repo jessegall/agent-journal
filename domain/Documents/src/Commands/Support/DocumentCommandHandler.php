@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\Support;
 
-use Domain\Documents\Support\DocumentRevisionReader;
 use App\Bus\Contracts\CommandHandler;
 use Domain\Documents\Exceptions\StaleRead;
 use Domain\Documents\Models\Document;
+use Domain\Documents\Support\DocumentRevisionReader;
 
 /**
  * The base of every Documents handler, with the revision check opening and settling a document share.

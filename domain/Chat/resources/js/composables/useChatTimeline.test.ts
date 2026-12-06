@@ -80,8 +80,10 @@ describe("chat scroll registration", () => {
         await nextTick();
         expect(requests).toHaveLength(1);
         expect(requests[0].data).toMatchObject({ slots: [{ slot: "main" }, { slot: "beside" }] });
+        window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: false }));
         answer(requests[0], [scope("main", "main"), scope("beside", "beside")]);
         await nextTick();
+        expect(requests).toHaveLength(1);
         expect(view.findAll("[data-scope]").map((item) => item.attributes("data-scope")))
             .toEqual(["chatHistory_main", "chatHistory_beside"]);
 

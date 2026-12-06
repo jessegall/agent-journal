@@ -10,8 +10,9 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Resolvers\Inboxes\InboxMemberResolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\ActorScope;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
 use App\Support\Resolver\Scopes\EntryValue;
@@ -33,14 +34,16 @@ use PhpOption\Option;
 final readonly class PostQuestionHandler extends QuestionCommandHandler
 {
     /**
-     * @param  InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>  $senderMembership
-     * @param  InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>  $targetMembership
+     * @param  InboxMemberResolver<Option<InboxMember>>  $senderMembership
+     * @param  InboxMemberResolver<Option<InboxMember>>  $targetMembership
      */
     public function __construct(
         private ActorRepository $actors,
-        private InboxMemberResolver&OptionResolver $senderMembership,
+        #[ResolvesAs(ModelResolver::OPTION)]
+        private InboxMemberResolver $senderMembership,
         #[Scoped([new ActorScope(new EntryValue('command.target')), new InboxScope(new EntryValue('command.inboxId'))])]
-        private InboxMemberResolver&OptionResolver $targetMembership,
+        #[ResolvesAs(ModelResolver::OPTION)]
+        private InboxMemberResolver $targetMembership,
     ) {}
 
     /**

@@ -36,6 +36,7 @@ final class ChangeSequenceTest extends TestCase
             'Ship a version',
             [self::step('tests')],
             TestProjectFactory::localOwner(),
+            [],
         );
     }
 

@@ -19,8 +19,9 @@ use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Resolvers\Sessions\TurnOriginReceiptResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Generator;
@@ -33,10 +34,11 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
     private const int EDITOR_MESSAGE_LIMIT = 20;
 
     /**
-     * @param  SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>  $sessionTurn
+     * @param  SessionTurnResolver<Option<SessionTurn>>  $sessionTurn
      */
     public function __construct(
-        private SessionTurnResolver&OptionResolver $sessionTurn,
+        #[ResolvesAs(ModelResolver::OPTION)]
+        private SessionTurnResolver $sessionTurn,
         #[Resolver]
         private ScriptEditorBindingResolver $scriptEditorBindingResolver,
         #[Resolver]
@@ -87,7 +89,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
 
         $binding = $found->get();
 
-        $reader = $this->agentResolver->oneById($actor->id)->resolve();
+        $reader = $this->agentResolver->one($actor->id)->resolve();
         $messages = $this->messageResolver->unreadIn($binding->inbox_id, $reader, self::EDITOR_MESSAGE_LIMIT)->many()->resolve();
         $origins = $messages->mapWithKeys(fn (Message $message) => [AttentionOrigin::message($message->id)->keyFor($actor) => $message->id]);
         $accepted = $this->turnOriginReceiptResolver->matchingKeys($turn, [...$origins->keys()])->resolve();

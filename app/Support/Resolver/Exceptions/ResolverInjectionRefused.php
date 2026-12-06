@@ -17,19 +17,14 @@ final class ResolverInjectionRefused extends LogicException
         return new self('A #[Resolver] attribute resolves only for the parameter it marks.');
     }
 
-    public static function notTargetAndShape(string $parameter): self
+    public static function withoutResolvesAs(string $parameter): self
     {
-        return new self("Parameter \${$parameter} must be typed as a resolver, or as a record target and a result shape.");
+        return new self("Parameter \${$parameter} must be typed as a resolver, and a model resolver names what it resolves as with #[ResolvesAs].");
     }
 
     public static function conflictingInputs(string $parameter): self
     {
         return new self("Parameter \${$parameter} names more than one of current, route and scope.");
-    }
-
-    public static function shapeNotOffered(string $target, string $shape): self
-    {
-        return new self(class_basename($target).' cannot be read as a '.class_basename($shape).'.');
     }
 
     public static function routeValueMissing(string $key): self

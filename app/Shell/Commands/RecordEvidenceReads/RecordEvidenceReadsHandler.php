@@ -8,8 +8,9 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\Models\EvidenceRead;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
@@ -17,10 +18,11 @@ use App\Support\Resolver\Scopes\IdScope;
 final readonly class RecordEvidenceReadsHandler implements CommandHandler
 {
     /**
-     * @param  ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>  $processRun
+     * @param  ProcessRunResolver<ProcessRun>  $processRun
      */
     public function __construct(
-        private ProcessRunResolver&RecordResolver $processRun
+        #[ResolvesAs(ModelResolver::ONE)]
+        private ProcessRunResolver $processRun
     ) {}
 
     public function handle(RecordEvidenceReadsCommand $command): int

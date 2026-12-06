@@ -28,6 +28,6 @@ trait ReadsProjectTarget
             return None::create();
         }
 
-        return Some::create(ProjectResolver::locking()->oneById($owner->projectId())->resolve());
+        return Some::create(ProjectResolver::locking()->one($owner->projectId())->resolve());
     }
 }

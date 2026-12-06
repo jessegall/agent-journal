@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\OpenDocument;
 
-use Domain\Documents\Support\DocumentRevisionReader;
 use App\Actors\ActorReference;
 use App\Sessions\Contracts\SessionProvenance;
 use App\Support\RecordReference;
@@ -18,6 +17,7 @@ use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Resolvers\DocumentDraftResolver;
 use Domain\Documents\Resolvers\DocumentResolver;
+use Domain\Documents\Support\DocumentRevisionReader;
 use Domain\Documents\Support\RequestEditor;
 
 /**

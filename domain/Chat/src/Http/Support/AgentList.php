@@ -13,7 +13,6 @@ use App\Messages\Contracts\MessageParticipantSource;
 use App\Projects\ConnectionsOwnerAccess;
 use App\Resolvers\Agents\AgentRestartResolver;
 use App\Resolvers\Messages\MessageResolver;
-use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\AgentOptionData;
@@ -57,8 +56,6 @@ final readonly class AgentList
         private ProjectChoiceReader $projects,
         private JournalAdmission $admission,
         private ConnectionsOwnerAccess $projectAccess,
-        #[Resolver]
-        private ScriptEditorBindingResolver $scriptEditorBindingResolver,
         #[Resolver]
         private AgentRestartResolver $agentRestartResolver,
         #[Resolver]
@@ -249,7 +246,7 @@ final readonly class AgentList
 
         return $this->agents->visibleQuery()
             ->notDeleted()
-            ->whereNotIn('agents.id', $this->scriptEditorBindingResolver->agentIds()->resolve())
+            ->withoutScriptEditorBinding()
             ->leftJoinSub($members, 'members', 'members.actor_id', '=', 'agents.id')
             ->leftJoinSub($activity, 'activity', 'activity.inbox_id', '=', 'members.inbox_id')
             ->leftJoin('inboxes', 'inboxes.id', '=', 'members.inbox_id')
@@ -271,13 +268,9 @@ final readonly class AgentList
 
             $knownInboxId = is_string($inboxId) ? $inboxId : null;
             $lastActivity = is_string($activity) ? $activity : null;
+            $chatName = is_string($name) ? $name : null;
 
-            return new RankedAgent(
-                $agent->id,
-                $knownInboxId,
-                $lastActivity,
-                is_string($name) ? $name : null,
-            );
+            return new RankedAgent($agent->id, $knownInboxId, $lastActivity, $chatName);
         });
 
         return array_values($rankedAgents->all());

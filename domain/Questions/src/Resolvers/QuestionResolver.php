@@ -4,48 +4,42 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Resolvers;
 
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Questions\Models\Question;
-use Domain\Questions\Resolvers\Generated\QuestionResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The Question records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in QuestionResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, Question>
  *
- * @implements TargetResolver<Question>
- *
- * @method QuestionResolver oneById(string $id)
- * @method QuestionResolver optionalById(string $id)
- * @method QuestionResolver manyById(string ...$ids)
- * @method QuestionResolver pageById(RecordPage $page, string ...$ids)
+ * @method QuestionResolver one(string $id)
+ * @method QuestionResolver option(string $id)
+ * @method QuestionResolver collection(string ...$ids)
+ * @method QuestionResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection unansweredNewestFirst(int $limit)
  */
-class QuestionResolver extends ModelResolver implements TargetResolver
+class QuestionResolver extends ModelResolver
 {
     /**
-     * @use QuestionResolverMakers<T>
+     * @return class-string<Question>
      */
-    use QuestionResolverMakers;
+    public static function modelClass(): string
+    {
+        return Question::class;
+    }
 
     /**
      * The unanswered questions, newest first, at most the limit.
      *
-     * @return ScopedRecordSelection<Question, QuestionResolver<Question> & RecordResolver<Question>, QuestionResolver<Option<Question>> & OptionResolver<Question>, QuestionResolver<Collection<int, Question>> & CollectionResolver<Question>, QuestionResolver<LengthAwarePaginator<int, Question>> & PaginatorResolver<Question>>
+     * @return ScopedRecordSelection<Question>
      */
     protected static function scopeUnansweredNewestFirst(int $limit): ScopedRecordSelection
     {

@@ -5,48 +5,42 @@ declare(strict_types=1);
 namespace App\Resolvers\Messages;
 
 use App\Messages\Models\Upload;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Messages\Generated\UploadResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The Upload records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in UploadResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, Upload>
  *
- * @implements TargetResolver<Upload>
- *
- * @method UploadResolver oneById(string $id)
- * @method UploadResolver optionalById(string $id)
- * @method UploadResolver manyById(string ...$ids)
- * @method UploadResolver pageById(RecordPage $page, string ...$ids)
+ * @method UploadResolver one(string $id)
+ * @method UploadResolver option(string $id)
+ * @method UploadResolver collection(string ...$ids)
+ * @method UploadResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection unsentAmong(list $ids)
  */
-class UploadResolver extends ModelResolver implements TargetResolver
+class UploadResolver extends ModelResolver
 {
     /**
-     * @use UploadResolverMakers<T>
+     * @return class-string<Upload>
      */
-    use UploadResolverMakers;
+    public static function modelClass(): string
+    {
+        return Upload::class;
+    }
 
     /**
      * The acting actor's uploads no message carries yet, by id, locked for their message.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<Upload, UploadResolver<Upload> & RecordResolver<Upload>, UploadResolver<Option<Upload>> & OptionResolver<Upload>, UploadResolver<Collection<int, Upload>> & CollectionResolver<Upload>, UploadResolver<LengthAwarePaginator<int, Upload>> & PaginatorResolver<Upload>>
+     * @return ScopedRecordSelection<Upload>
      */
     protected static function scopeUnsentAmong(array $ids): ScopedRecordSelection
     {

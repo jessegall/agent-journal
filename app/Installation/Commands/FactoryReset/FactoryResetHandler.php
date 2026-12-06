@@ -8,20 +8,22 @@ use App\Access\Models\User;
 use App\Bus\Contracts\CommandHandler;
 use App\Installation\FactoryResetAccountFile;
 use App\Resolvers\Access\UserResolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Illuminate\Contracts\Session\Session;
 
+#[Scoped(User::class, [new IdScope(new EntryValue('authentication.actor.id'))])]
 final readonly class FactoryResetHandler implements CommandHandler
 {
-    /** @param UserResolver<mixed> & RecordResolver<User> $owner */
+    /** @param UserResolver<User> $owner */
     public function __construct(
         private FactoryResetAccountFile $account,
         private Session $session,
-        #[Scoped([new IdScope(new EntryValue('authentication.actor.id'))])]
-        private UserResolver&RecordResolver $owner,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private UserResolver $owner,
     ) {}
 
     public function handle(FactoryResetCommand $command): void

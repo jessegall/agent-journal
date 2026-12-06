@@ -10,17 +10,10 @@ use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\Models\Profile;
 use App\Profiles\ProfileKey;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Profiles\Generated\ProfileResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -29,14 +22,12 @@ use PhpOption\Option;
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, Profile>
  *
- * @implements TargetResolver<Profile>
- *
- * @method ProfileResolver oneById(string $id)
- * @method ProfileResolver optionalById(string $id)
- * @method ProfileResolver manyById(string ...$ids)
- * @method ProfileResolver pageById(RecordPage $page, string ...$ids)
+ * @method ProfileResolver one(string $id)
+ * @method ProfileResolver option(string $id)
+ * @method ProfileResolver collection(string ...$ids)
+ * @method ProfileResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection byKey(ProfileKey $key)
  * @method ScopedRecordSelection current()
  * @method ScopedRecordSelection currentWithKeys(list $keys)
@@ -44,17 +35,20 @@ use PhpOption\Option;
  * @method ProfileResolver hasCurrent(ProfileKey $key)
  * @method ProfileResolver scriptsEditableBy(ProfileKey $profile, ActorReference $actor)
  */
-class ProfileResolver extends ModelResolver implements TargetResolver
+class ProfileResolver extends ModelResolver
 {
     /**
-     * @use ProfileResolverMakers<T>
+     * @return class-string<Profile>
      */
-    use ProfileResolverMakers;
+    public static function modelClass(): string
+    {
+        return Profile::class;
+    }
 
     /**
      * The profile with this key, retired or not, locked until the transaction ends.
      *
-     * @return ScopedRecordSelection<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>>
+     * @return ScopedRecordSelection<Profile>
      */
     protected static function scopeByKey(ProfileKey $key): ScopedRecordSelection
     {
@@ -65,7 +59,7 @@ class ProfileResolver extends ModelResolver implements TargetResolver
     /**
      * Every current profile the user picks, by key: the system profiles only the journal runs are left out.
      *
-     * @return ScopedRecordSelection<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>>
+     * @return ScopedRecordSelection<Profile>
      */
     protected static function scopeCurrent(): ScopedRecordSelection
     {
@@ -76,7 +70,7 @@ class ProfileResolver extends ModelResolver implements TargetResolver
      * The current profiles among these keys, by key; a retired or unknown key is left out.
      *
      * @param  list<string>  $keys
-     * @return ScopedRecordSelection<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>>
+     * @return ScopedRecordSelection<Profile>
      */
     protected static function scopeCurrentWithKeys(array $keys): ScopedRecordSelection
     {
@@ -86,7 +80,7 @@ class ProfileResolver extends ModelResolver implements TargetResolver
     /**
      * Every profile the user sees, current ones and retired ones, by key; the system profiles are left out.
      *
-     * @return ScopedRecordSelection<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>>
+     * @return ScopedRecordSelection<Profile>
      */
     protected static function scopeListed(int $limit): ScopedRecordSelection
     {

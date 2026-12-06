@@ -6,50 +6,44 @@ namespace App\Resolvers\Agents;
 
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
-use App\Resolvers\Agents\Generated\AgentRestartResolverMakers;
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The AgentRestart records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in AgentRestartResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, AgentRestart>
  *
- * @implements TargetResolver<AgentRestart>
- *
- * @method AgentRestartResolver oneById(string $id)
- * @method AgentRestartResolver optionalById(string $id)
- * @method AgentRestartResolver manyById(string ...$ids)
- * @method AgentRestartResolver pageById(RecordPage $page, string ...$ids)
+ * @method AgentRestartResolver one(string $id)
+ * @method AgentRestartResolver option(string $id)
+ * @method AgentRestartResolver collection(string ...$ids)
+ * @method AgentRestartResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection openForAgent(string $agentId)
  * @method AgentRestartResolver lockedForSettlement(string $id)
  * @method AgentRestartResolver openForAgents(list $ids)
  * @method AgentRestartResolver isKilledTurn(string $turnId)
  */
-class AgentRestartResolver extends ModelResolver implements TargetResolver
+class AgentRestartResolver extends ModelResolver
 {
     /**
-     * @use AgentRestartResolverMakers<T>
+     * @return class-string<AgentRestart>
      */
-    use AgentRestartResolverMakers;
+    public static function modelClass(): string
+    {
+        return AgentRestart::class;
+    }
 
     /**
      * The AgentRestart records named openOfAgent.
      *
-     * @return ScopedRecordSelection<AgentRestart, AgentRestartResolver<AgentRestart> & RecordResolver<AgentRestart>, AgentRestartResolver<Option<AgentRestart>> & OptionResolver<AgentRestart>, AgentRestartResolver<Collection<int, AgentRestart>> & CollectionResolver<AgentRestart>, AgentRestartResolver<LengthAwarePaginator<int, AgentRestart>> & PaginatorResolver<AgentRestart>>
+     * @return ScopedRecordSelection<AgentRestart>
      */
     protected static function scopeOpenForAgent(string $agentId): ScopedRecordSelection
     {

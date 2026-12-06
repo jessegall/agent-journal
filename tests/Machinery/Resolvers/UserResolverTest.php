@@ -44,8 +44,8 @@ final class UserResolverTest extends TestCase
         $owner = User::factory()->create();
         $other = User::factory()->create();
 
-        $users = UserResolver::manyById($owner->id, $other->id)->resolve();
-        $page = UserResolver::pageById(new RecordPage(), $owner->id, $other->id)->resolve();
+        $users = UserResolver::collection($owner->id, $other->id)->resolve();
+        $page = UserResolver::paginator(new RecordPage(), $owner->id, $other->id)->resolve();
 
         $this->assertEqualsCanonicalizing([$owner->id, $other->id], $users->pluck('id')->all());
         $this->assertSame(2, $page->total());
@@ -56,17 +56,17 @@ final class UserResolverTest extends TestCase
         $owner = User::factory()->create();
         $capitalId = strtoupper($owner->id);
 
-        $this->assertSame($owner->id, UserResolver::oneById($capitalId)->resolve()->id);
-        $this->assertSame([$owner->id], UserResolver::manyById($capitalId)->resolve()->pluck('id')->all());
+        $this->assertSame($owner->id, UserResolver::one($capitalId)->resolve()->id);
+        $this->assertSame([$owner->id], UserResolver::collection($capitalId)->resolve()->pluck('id')->all());
     }
 
     public function test_an_id_no_user_has_is_left_out_or_refused(): void
     {
         $missingId = Str::lower((string) Str::ulid());
 
-        $this->assertTrue(UserResolver::optionalById($missingId)->resolve()->isEmpty());
+        $this->assertTrue(UserResolver::option($missingId)->resolve()->isEmpty());
 
         $this->expectException(ModelMissing::class);
-        UserResolver::oneById($missingId)->resolve();
+        UserResolver::one($missingId)->resolve();
     }
 }

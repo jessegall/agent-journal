@@ -26,6 +26,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Profiles\Data\ProfileAuthorization;
+use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectSelection;
@@ -128,13 +129,8 @@ final class Agent extends JournalModel implements
         Project|null $recordProject = null,
         int|null $number = null,
     ): self {
-        $agent = new self();
-        $agent->name = $name;
-        $agent->name_number = $number;
-        $agent->profile_key = $profileKey;
+        $agent = self::named($name, $profileKey, $number);
         $agent->project_id = $recordProject?->id;
-        $agent->project_revision = 0;
-        $agent->workspace_revision = 0;
         $agent->saveAndAssert();
 
         return $agent;
@@ -145,14 +141,21 @@ final class Agent extends JournalModel implements
      */
     public static function createForParent(self $parent, string $name, ProfileKey $profileKey, int|null $number = null): self
     {
+        $agent = self::named($name, $profileKey, $number);
+        $agent->parent_agent_id = $parent->id;
+        $agent->saveAndAssert();
+
+        return $agent;
+    }
+
+    private static function named(string $name, ProfileKey $profileKey, int|null $number): self
+    {
         $agent = new self();
         $agent->name = $name;
         $agent->name_number = $number;
         $agent->profile_key = $profileKey;
         $agent->project_revision = 0;
         $agent->workspace_revision = 0;
-        $agent->parent_agent_id = $parent->id;
-        $agent->saveAndAssert();
 
         return $agent;
     }
@@ -348,6 +351,12 @@ final class Agent extends JournalModel implements
         return $this->hasMany(self::class, 'parent_agent_id');
     }
 
+    /** @return HasMany<ScriptEditorBinding, $this> */
+    public function scriptEditorBindings(): HasMany
+    {
+        return $this->hasMany(ScriptEditorBinding::class);
+    }
+
     /**
      * @return HasOne<AgentSession, $this>
      */
@@ -495,6 +504,13 @@ final class Agent extends JournalModel implements
     protected function withListItemRelations(Builder $query): void
     {
         $query->with(['latestSession', 'project']);
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function withoutScriptEditorBinding(Builder $query): void
+    {
+        $query->doesntHave('scriptEditorBindings');
     }
 
     /**

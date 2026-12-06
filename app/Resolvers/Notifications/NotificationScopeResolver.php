@@ -7,53 +7,47 @@ namespace App\Resolvers\Notifications;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Notifications\Models\NotificationScope;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Notifications\Generated\NotificationScopeResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The NotificationScope records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in NotificationScopeResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, NotificationScope>
  *
- * @implements TargetResolver<NotificationScope>
- *
- * @method NotificationScopeResolver oneById(string $id)
- * @method NotificationScopeResolver optionalById(string $id)
- * @method NotificationScopeResolver manyById(string ...$ids)
- * @method NotificationScopeResolver pageById(RecordPage $page, string ...$ids)
+ * @method NotificationScopeResolver one(string $id)
+ * @method NotificationScopeResolver option(string $id)
+ * @method NotificationScopeResolver collection(string ...$ids)
+ * @method NotificationScopeResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection for(string $key, ActorReference $recipient)
  * @method NotificationScopeResolver userFor(string $id)
  * @method NotificationScopeResolver pendingMarkAllIds()
  * @method NotificationScopeResolver forRecipient(string $key, ActorReference $recipient)
  */
-class NotificationScopeResolver extends ModelResolver implements TargetResolver
+class NotificationScopeResolver extends ModelResolver
 {
     /**
-     * @use NotificationScopeResolverMakers<T>
+     * @return class-string<NotificationScope>
      */
-    use NotificationScopeResolverMakers;
+    public static function modelClass(): string
+    {
+        return NotificationScope::class;
+    }
 
     private const int PENDING_MARK_ALL_LIMIT = 100;
 
     /**
      * The recipient's scope, when it has ever received a notification.
      *
-     * @return ScopedRecordSelection<NotificationScope, NotificationScopeResolver<NotificationScope> & RecordResolver<NotificationScope>, NotificationScopeResolver<Option<NotificationScope>> & OptionResolver<NotificationScope>, NotificationScopeResolver<Collection<int, NotificationScope>> & CollectionResolver<NotificationScope>, NotificationScopeResolver<LengthAwarePaginator<int, NotificationScope>> & PaginatorResolver<NotificationScope>>
+     * @return ScopedRecordSelection<NotificationScope>
      */
     protected static function scopeFor(string $key, ActorReference $recipient): ScopedRecordSelection
     {

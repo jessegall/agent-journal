@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\AddPhaseTasks;
 
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
@@ -22,12 +23,13 @@ use Domain\Tasks\Contracts\TaskVisibility;
 final readonly class AddPhaseTasksHandler extends PlanCommandHandler
 {
     /**
-     * @param  PhaseResolver<Phase> & RecordResolver<Phase>  $phase
+     * @param  PhaseResolver<Phase>  $phase
      */
     public function __construct(
         private TaskVisibility $tasks,
         private PlanStructureEditor $structure,
-        private PhaseResolver&RecordResolver $phase,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private PhaseResolver $phase,
     ) {}
 
     public function handle(AddPhaseTasksCommand $command): void

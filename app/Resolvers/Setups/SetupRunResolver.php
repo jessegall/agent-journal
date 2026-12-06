@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Setups;
 
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Setups\Generated\SetupRunResolverMakers;
 use App\Setups\Models\SetupRun;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
@@ -13,28 +11,29 @@ use App\Support\Resolver\RecordPage;
 
 /**
  * The SetupRun records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in SetupRunResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, SetupRun>
  *
- * @implements TargetResolver<SetupRun>
- *
- * @method SetupRunResolver oneById(string $id)
- * @method SetupRunResolver optionalById(string $id)
- * @method SetupRunResolver manyById(string ...$ids)
- * @method SetupRunResolver pageById(RecordPage $page, string ...$ids)
+ * @method SetupRunResolver one(string $id)
+ * @method SetupRunResolver option(string $id)
+ * @method SetupRunResolver collection(string ...$ids)
+ * @method SetupRunResolver paginator(RecordPage $page, string ...$ids)
  * @method SetupRunResolver ownedWithId(string $id)
  * @method SetupRunResolver setupKeysForOwner()
  * @method SetupRunResolver openRunIdsForOwner()
  */
-class SetupRunResolver extends ModelResolver implements TargetResolver
+class SetupRunResolver extends ModelResolver
 {
     /**
-     * @use SetupRunResolverMakers<T>
+     * @return class-string<SetupRun>
      */
-    use SetupRunResolverMakers;
+    public static function modelClass(): string
+    {
+        return SetupRun::class;
+    }
 
     /**
      * The acting owner's run.

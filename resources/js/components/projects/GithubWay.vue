@@ -7,6 +7,7 @@ import OutcomeText from "@components/feedback/OutcomeText.vue";
 import AccountConnectChoices from "@components/form/AccountConnectChoices.vue";
 import Stack from "@components/layout/Stack.vue";
 import TextLink from "@components/Text/TextLink.vue";
+import { useAppContext } from "@shared/appContext";
 import type { RepositoryAccountData } from "@shared/CoreTypes";
 import type { RepositoryData } from "@generated/types/connections";
 import RepositoryPicker from "./RepositoryPicker.vue";
@@ -18,6 +19,7 @@ import RepositoryPicker from "./RepositoryPicker.vue";
 defineProps<{ account: RepositoryAccountData }>();
 const emit = defineEmits<{ cli: [] }>();
 const chosen = defineModel<RepositoryData | null>({ required: true });
+const { installation } = useAppContext();
 </script>
 
 <template>
@@ -52,7 +54,7 @@ const chosen = defineModel<RepositoryData | null>({ required: true });
             <OutcomeMark tone="quiet"><Icon name="github" :size="18" /></OutcomeMark>
             <h3 class="font-semibold">GitHub is not available</h3>
             <OutcomeText>Link a folder from your machine instead.</OutcomeText>
-            <Button variant="primary" @click="emit('cli')">Connect using CLI</Button>
+            <Button v-if="installation.isHosted" variant="primary" @click="emit('cli')">Connect using CLI</Button>
         </CenteredState>
     </template>
 </template>

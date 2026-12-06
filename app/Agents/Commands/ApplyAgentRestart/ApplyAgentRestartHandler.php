@@ -43,7 +43,7 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
             return;
         }
 
-        $session = $this->agentSessionResolver->oneById($restart->session_id)->resolve();
+        $session = $this->agentSessionResolver->one($restart->session_id)->resolve();
 
         try {
             $this->projects->reconcile($session);

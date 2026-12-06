@@ -5,49 +5,43 @@ declare(strict_types=1);
 namespace App\Resolvers\Notifications;
 
 use App\Notifications\Models\NotificationChange;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Notifications\Generated\NotificationChangeResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The NotificationChange records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in NotificationChangeResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, NotificationChange>
  *
- * @implements TargetResolver<NotificationChange>
- *
- * @method NotificationChangeResolver oneById(string $id)
- * @method NotificationChangeResolver optionalById(string $id)
- * @method NotificationChangeResolver manyById(string ...$ids)
- * @method NotificationChangeResolver pageById(RecordPage $page, string ...$ids)
+ * @method NotificationChangeResolver one(string $id)
+ * @method NotificationChangeResolver option(string $id)
+ * @method NotificationChangeResolver collection(string ...$ids)
+ * @method NotificationChangeResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection between(string $scopeId, int $afterVersion, int $throughVersion, int $limit)
  * @method NotificationChangeResolver oldestVersionFor(string $scopeId)
  */
-class NotificationChangeResolver extends ModelResolver implements TargetResolver
+class NotificationChangeResolver extends ModelResolver
 {
     /**
-     * @use NotificationChangeResolverMakers<T>
+     * @return class-string<NotificationChange>
      */
-    use NotificationChangeResolverMakers;
+    public static function modelClass(): string
+    {
+        return NotificationChange::class;
+    }
 
     /**
      * The scope's changes after one version up to another, oldest first, at most the limit.
      *
-     * @return ScopedRecordSelection<NotificationChange, NotificationChangeResolver<NotificationChange> & RecordResolver<NotificationChange>, NotificationChangeResolver<Option<NotificationChange>> & OptionResolver<NotificationChange>, NotificationChangeResolver<Collection<int, NotificationChange>> & CollectionResolver<NotificationChange>, NotificationChangeResolver<LengthAwarePaginator<int, NotificationChange>> & PaginatorResolver<NotificationChange>>
+     * @return ScopedRecordSelection<NotificationChange>
      */
     protected static function scopeBetween(
         string $scopeId,

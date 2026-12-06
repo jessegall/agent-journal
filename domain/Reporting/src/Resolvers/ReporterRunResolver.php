@@ -5,52 +5,46 @@ declare(strict_types=1);
 namespace Domain\Reporting\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
 use Domain\Reporting\Models\ReporterRun;
-use Domain\Reporting\Resolvers\Generated\ReporterRunResolverMakers;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The ReporterRun records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in ReporterRunResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, ReporterRun>
  *
- * @implements TargetResolver<ReporterRun>
- *
- * @method ReporterRunResolver oneById(string $id)
- * @method ReporterRunResolver optionalById(string $id)
- * @method ReporterRunResolver manyById(string ...$ids)
- * @method ReporterRunResolver pageById(RecordPage $page, string ...$ids)
+ * @method ReporterRunResolver one(string $id)
+ * @method ReporterRunResolver option(string $id)
+ * @method ReporterRunResolver collection(string ...$ids)
+ * @method ReporterRunResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection runningFor(ActorReference $reporter)
  * @method ScopedRecordSelection newestFiled()
  * @method ReporterRunResolver hasStartedSince(CarbonImmutable $moment)
  * @method ReporterRunResolver nextWindowStart(CarbonImmutable $firstStart)
  */
-class ReporterRunResolver extends ModelResolver implements TargetResolver
+class ReporterRunResolver extends ModelResolver
 {
     /**
-     * @use ReporterRunResolverMakers<T>
+     * @return class-string<ReporterRun>
      */
-    use ReporterRunResolverMakers;
+    public static function modelClass(): string
+    {
+        return ReporterRun::class;
+    }
 
     /**
      * The run the agent works on now; none when the agent runs no report.
      *
-     * @return ScopedRecordSelection<ReporterRun, ReporterRunResolver<ReporterRun> & RecordResolver<ReporterRun>, ReporterRunResolver<Option<ReporterRun>> & OptionResolver<ReporterRun>, ReporterRunResolver<Collection<int, ReporterRun>> & CollectionResolver<ReporterRun>, ReporterRunResolver<LengthAwarePaginator<int, ReporterRun>> & PaginatorResolver<ReporterRun>>
+     * @return ScopedRecordSelection<ReporterRun>
      */
     protected static function scopeRunningFor(ActorReference $reporter): ScopedRecordSelection
     {
@@ -60,7 +54,7 @@ class ReporterRunResolver extends ModelResolver implements TargetResolver
     /**
      * The newest run that filed its report; none when no report was filed yet.
      *
-     * @return ScopedRecordSelection<ReporterRun, ReporterRunResolver<ReporterRun> & RecordResolver<ReporterRun>, ReporterRunResolver<Option<ReporterRun>> & OptionResolver<ReporterRun>, ReporterRunResolver<Collection<int, ReporterRun>> & CollectionResolver<ReporterRun>, ReporterRunResolver<LengthAwarePaginator<int, ReporterRun>> & PaginatorResolver<ReporterRun>>
+     * @return ScopedRecordSelection<ReporterRun>
      */
     protected static function scopeNewestFiled(): ScopedRecordSelection
     {

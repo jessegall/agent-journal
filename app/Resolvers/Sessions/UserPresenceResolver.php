@@ -5,50 +5,44 @@ declare(strict_types=1);
 namespace App\Resolvers\Sessions;
 
 use App\Actors\PresenceWindow;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Sessions\Generated\UserPresenceResolverMakers;
 use App\Sessions\Models\UserPresence;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The UserPresence records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in UserPresenceResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, UserPresence>
  *
- * @implements TargetResolver<UserPresence>
- *
- * @method UserPresenceResolver oneById(string $id)
- * @method UserPresenceResolver optionalById(string $id)
- * @method UserPresenceResolver manyById(string ...$ids)
- * @method UserPresenceResolver pageById(RecordPage $page, string ...$ids)
+ * @method UserPresenceResolver one(string $id)
+ * @method UserPresenceResolver option(string $id)
+ * @method UserPresenceResolver collection(string ...$ids)
+ * @method UserPresenceResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forUser(string $userId)
  * @method UserPresenceResolver countFreshAmong(CarbonImmutable $observedAt, PresenceWindow $window, list $ids)
  */
-class UserPresenceResolver extends ModelResolver implements TargetResolver
+class UserPresenceResolver extends ModelResolver
 {
     /**
-     * @use UserPresenceResolverMakers<T>
+     * @return class-string<UserPresence>
      */
-    use UserPresenceResolverMakers;
+    public static function modelClass(): string
+    {
+        return UserPresence::class;
+    }
 
     /**
      * The user's presence, locked until the transaction ends.
      *
-     * @return ScopedRecordSelection<UserPresence, UserPresenceResolver<UserPresence> & RecordResolver<UserPresence>, UserPresenceResolver<Option<UserPresence>> & OptionResolver<UserPresence>, UserPresenceResolver<Collection<int, UserPresence>> & CollectionResolver<UserPresence>, UserPresenceResolver<LengthAwarePaginator<int, UserPresence>> & PaginatorResolver<UserPresence>>
+     * @return ScopedRecordSelection<UserPresence>
      */
     protected static function scopeForUser(string $userId): ScopedRecordSelection
     {

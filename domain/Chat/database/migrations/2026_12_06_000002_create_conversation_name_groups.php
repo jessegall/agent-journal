@@ -3,23 +3,24 @@
 declare(strict_types=1);
 
 use App\Records\Models\GlobalGroup;
-use Domain\Chat\Enums\NumberedName;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 return new class extends Migration
 {
+    private const array SERIES = ['Agent', 'Chat'];
+
     public function up(): void
     {
         $holder = GlobalGroup::findJournal();
 
-        foreach (NumberedName::cases() as $name) {
+        foreach (self::SERIES as $name) {
             DB::table('number_groups')->insertOrIgnore([
                 'id' => (string) Str::ulid(),
                 'holder_type' => $holder->getMorphClass(),
                 'holder_id' => $holder->id,
-                'record_type' => $name->value,
+                'record_type' => $name,
                 'last_number' => 0,
             ]);
         }
@@ -44,6 +45,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        DB::table('number_groups')->whereIn('record_type', array_column(NumberedName::cases(), 'value'))->delete();
+        DB::table('number_groups')->whereIn('record_type', self::SERIES)->delete();
     }
 };

@@ -35,10 +35,10 @@ final readonly class FinishSessionStopHandler implements CommandHandler
 
     public function handle(FinishSessionStopCommand $command): void
     {
-        $subject = $this->agentSessionResolver->oneById($command->sessionId)->resolve();
+        $subject = $this->agentSessionResolver->one($command->sessionId)->resolve();
         $agent = $this->lifecycle->lockExclusive($subject->agent_id);
         $this->sessions->holdChangeLock($agent->id);
-        $session = $this->agentSessionResolver->oneById($subject->id)->resolve();
+        $session = $this->agentSessionResolver->one($subject->id)->resolve();
 
         if (! $session->isDeparting()) {
             return;

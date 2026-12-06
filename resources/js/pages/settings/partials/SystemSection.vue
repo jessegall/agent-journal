@@ -37,7 +37,6 @@ function reset(): void {
         onSuccess: () => {
             requested.value = true;
             asking.value = false;
-
         },
     });
 }

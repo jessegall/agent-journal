@@ -8,8 +8,9 @@ use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\InboxMembershipService;
 use App\Inboxes\Models\InboxMember;
 use App\Resolvers\Inboxes\InboxMemberResolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\ActorScope;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\InboxScope;
@@ -26,12 +27,13 @@ use PhpOption\Option;
 final readonly class JoinInboxHandler implements CommandHandler
 {
     /**
-     * @param  InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>  $membership
+     * @param  InboxMemberResolver<Option<InboxMember>>  $membership
      */
     public function __construct(
         private ServerClock $clock,
         private InboxMembershipService $addresses,
-        private InboxMemberResolver&OptionResolver $membership,
+        #[ResolvesAs(ModelResolver::OPTION)]
+        private InboxMemberResolver $membership,
     ) {}
 
     public function handle(JoinInboxCommand $command): void

@@ -4,50 +4,44 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sessions;
 
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Sessions\Generated\TurnDispatchResolverMakers;
 use App\Sessions\Models\TurnDispatch;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The TurnDispatch records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in TurnDispatchResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, TurnDispatch>
  *
- * @implements TargetResolver<TurnDispatch>
- *
- * @method TurnDispatchResolver oneById(string $id)
- * @method TurnDispatchResolver optionalById(string $id)
- * @method TurnDispatchResolver manyById(string ...$ids)
- * @method TurnDispatchResolver pageById(RecordPage $page, string ...$ids)
+ * @method TurnDispatchResolver one(string $id)
+ * @method TurnDispatchResolver option(string $id)
+ * @method TurnDispatchResolver collection(string ...$ids)
+ * @method TurnDispatchResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection claimed(int $limit)
  * @method ScopedRecordSelection nextDue()
  * @method ScopedRecordSelection withIdHeldBy(string $id, string $claim)
  */
-class TurnDispatchResolver extends ModelResolver implements TargetResolver
+class TurnDispatchResolver extends ModelResolver
 {
     /**
-     * @use TurnDispatchResolverMakers<T>
+     * @return class-string<TurnDispatch>
      */
-    use TurnDispatchResolverMakers;
+    public static function modelClass(): string
+    {
+        return TurnDispatch::class;
+    }
 
     /**
      * The dispatches a claim still holds, locked, at most the most a dispatcher holds at once.
      *
-     * @return ScopedRecordSelection<TurnDispatch, TurnDispatchResolver<TurnDispatch> & RecordResolver<TurnDispatch>, TurnDispatchResolver<Option<TurnDispatch>> & OptionResolver<TurnDispatch>, TurnDispatchResolver<Collection<int, TurnDispatch>> & CollectionResolver<TurnDispatch>, TurnDispatchResolver<LengthAwarePaginator<int, TurnDispatch>> & PaginatorResolver<TurnDispatch>>
+     * @return ScopedRecordSelection<TurnDispatch>
      */
     protected static function scopeClaimed(int $limit): ScopedRecordSelection
     {
@@ -57,7 +51,7 @@ class TurnDispatchResolver extends ModelResolver implements TargetResolver
     /**
      * The dispatches due, longest due first.
      *
-     * @return ScopedRecordSelection<TurnDispatch, TurnDispatchResolver<TurnDispatch> & RecordResolver<TurnDispatch>, TurnDispatchResolver<Option<TurnDispatch>> & OptionResolver<TurnDispatch>, TurnDispatchResolver<Collection<int, TurnDispatch>> & CollectionResolver<TurnDispatch>, TurnDispatchResolver<LengthAwarePaginator<int, TurnDispatch>> & PaginatorResolver<TurnDispatch>>
+     * @return ScopedRecordSelection<TurnDispatch>
      */
     protected static function scopeNextDue(): ScopedRecordSelection
     {
@@ -67,7 +61,7 @@ class TurnDispatchResolver extends ModelResolver implements TargetResolver
     /**
      * The dispatch while this claim still holds it, locked; none once another claim took it or it was settled.
      *
-     * @return ScopedRecordSelection<TurnDispatch, TurnDispatchResolver<TurnDispatch> & RecordResolver<TurnDispatch>, TurnDispatchResolver<Option<TurnDispatch>> & OptionResolver<TurnDispatch>, TurnDispatchResolver<Collection<int, TurnDispatch>> & CollectionResolver<TurnDispatch>, TurnDispatchResolver<LengthAwarePaginator<int, TurnDispatch>> & PaginatorResolver<TurnDispatch>>
+     * @return ScopedRecordSelection<TurnDispatch>
      */
     protected static function scopeWithIdHeldBy(string $id, string $claim): ScopedRecordSelection
     {

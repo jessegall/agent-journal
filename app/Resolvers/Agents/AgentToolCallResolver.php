@@ -8,8 +8,6 @@ use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentToolCall;
 use App\Projects\Exceptions\ModelMissing;
-use App\Resolvers\Agents\Generated\AgentToolCallResolverMakers;
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
@@ -17,28 +15,29 @@ use Illuminate\Support\Collection;
 
 /**
  * The AgentToolCall records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in AgentToolCallResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, AgentToolCall>
  *
- * @implements TargetResolver<AgentToolCall>
- *
- * @method AgentToolCallResolver oneById(string $id)
- * @method AgentToolCallResolver optionalById(string $id)
- * @method AgentToolCallResolver manyById(string ...$ids)
- * @method AgentToolCallResolver pageById(RecordPage $page, string ...$ids)
+ * @method AgentToolCallResolver one(string $id)
+ * @method AgentToolCallResolver option(string $id)
+ * @method AgentToolCallResolver collection(string ...$ids)
+ * @method AgentToolCallResolver paginator(RecordPage $page, string ...$ids)
  * @method AgentToolCallResolver newestFor(ActorReference $agent)
  * @method AgentToolCallResolver pastLimitFor(ActorReference $agent)
  * @method AgentToolCallResolver requiredFor(string $agentId, string $id)
  */
-class AgentToolCallResolver extends ModelResolver implements TargetResolver
+class AgentToolCallResolver extends ModelResolver
 {
     /**
-     * @use AgentToolCallResolverMakers<T>
+     * @return class-string<AgentToolCall>
      */
-    use AgentToolCallResolverMakers;
+    public static function modelClass(): string
+    {
+        return AgentToolCall::class;
+    }
 
     /**
      * The agent's logged calls, newest first.
@@ -93,7 +92,7 @@ class AgentToolCallResolver extends ModelResolver implements TargetResolver
      */
     private static function readRequiredFor(JournalBuilder $query, string $agentId, string $id): AgentToolCall
     {
-        $agent = ActorReference::of(AgentResolver::oneById($agentId)->resolve());
+        $agent = ActorReference::of(AgentResolver::one($agentId)->resolve());
 
         return $query->ownedBy($agent)->whereKey($id)->option()
             ->getOrThrow(ModelMissing::for(AgentToolCall::class, $id));

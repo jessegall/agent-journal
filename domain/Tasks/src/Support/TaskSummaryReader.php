@@ -54,7 +54,7 @@ final readonly class TaskSummaryReader implements SummaryProvider
 
     public function visibleSummaries(array $ids): array
     {
-        $readable = $this->taskResolver->manyById(...$ids)->resolve()->filter($this->isReadable(...));
+        $readable = $this->taskResolver->collection(...$ids)->resolve()->filter($this->isReadable(...));
 
         return $this->summaries($readable);
     }

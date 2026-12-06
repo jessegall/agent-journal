@@ -38,7 +38,7 @@ final readonly class RestartDockableProvider implements DockableProvider
     public function ownerOf(DockDefinition $definition, string $id): ProjectOwner
     {
         $restart = $this->restartOf($definition, $id);
-        $agent = $this->agentResolver->oneById($restart->agent_id)->resolve();
+        $agent = $this->agentResolver->one($restart->agent_id)->resolve();
 
         return $agent->projectOwner();
     }
@@ -47,7 +47,7 @@ final readonly class RestartDockableProvider implements DockableProvider
     {
         $cards = [];
 
-        foreach ($this->agentRestartResolver->manyById(...$ids)->resolve() as $restart) {
+        foreach ($this->agentRestartResolver->collection(...$ids)->resolve() as $restart) {
             $docked = new DockedRestart($restart);
             $cards[] = new ComposedCard($docked->identifyFor($definition), $docked->composeDockCard($context));
         }

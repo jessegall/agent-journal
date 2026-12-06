@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Resolvers\Skills;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Skills\Generated\SkillReadEntryResolverMakers;
 use App\Skills\Models\SkillReadEntry;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\JournalBuilder;
@@ -18,22 +16,23 @@ use App\Support\Resolver\RecordPage;
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, SkillReadEntry>
  *
- * @implements TargetResolver<SkillReadEntry>
- *
- * @method SkillReadEntryResolver oneById(string $id)
- * @method SkillReadEntryResolver optionalById(string $id)
- * @method SkillReadEntryResolver manyById(string ...$ids)
- * @method SkillReadEntryResolver pageById(RecordPage $page, string ...$ids)
+ * @method SkillReadEntryResolver one(string $id)
+ * @method SkillReadEntryResolver option(string $id)
+ * @method SkillReadEntryResolver collection(string ...$ids)
+ * @method SkillReadEntryResolver paginator(RecordPage $page, string ...$ids)
  * @method SkillReadEntryResolver isOwnedByRecipient(RecordIdentity $entry, ActorReference $recipient)
  */
-class SkillReadEntryResolver extends ModelResolver implements TargetResolver
+class SkillReadEntryResolver extends ModelResolver
 {
     /**
-     * @use SkillReadEntryResolverMakers<T>
+     * @return class-string<SkillReadEntry>
      */
-    use SkillReadEntryResolverMakers;
+    public static function modelClass(): string
+    {
+        return SkillReadEntry::class;
+    }
 
     /**
      * Whether this read, still kept, is the recipient's own: only the agent that read a skill is shown it, so no other

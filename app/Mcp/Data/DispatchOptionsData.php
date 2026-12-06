@@ -40,7 +40,7 @@ final class DispatchOptionsData extends Data
      */
     public static function ofSession(string $sessionId): self
     {
-        $session = AgentSessionResolver::oneById($sessionId)->resolve();
+        $session = AgentSessionResolver::one($sessionId)->resolve();
         $current = ProfileResolver::current()->many()->resolve();
 
         return self::from([

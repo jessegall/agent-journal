@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Settings;
 
 use App\Http\Pages\Settings\SettingsPage;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -24,7 +25,7 @@ final class SettingsControllerSystemGetTest extends GuardedRouteEntryTestCase
         parent::setUp();
 
         Http::fake([
-            'http://docker/info' => Http::response(file_get_contents(base_path('tests/Fixtures/Docker/machine-capacity.json'))),
+            'http://docker/info' => Http::response(File::get(base_path('tests/Fixtures/Docker/machine-capacity.json'))),
         ]);
     }
 

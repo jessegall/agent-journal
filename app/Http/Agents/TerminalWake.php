@@ -53,7 +53,7 @@ final readonly class TerminalWake
     private function wait(): string|null
     {
         $target = $this->access->target();
-        $session = $this->agentSessionResolver->oneById($target->sessionId)->resolve();
+        $session = $this->agentSessionResolver->one($target->sessionId)->resolve();
 
         if ($session->terminal_name === null) {
             return null;

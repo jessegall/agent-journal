@@ -23,8 +23,9 @@ use App\Shell\Commands\StartSample\StartSampleCommand;
 use App\Shell\Enums\EvidenceSource;
 use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Carbon\CarbonImmutable;
@@ -39,7 +40,7 @@ use Generator;
 final readonly class RecordShippedSampleHandler implements CommandHandler
 {
     /**
-     * @param  ShellRequestResolver<ShellRequest> & RecordResolver<ShellRequest>  $shellRequest
+     * @param  ShellRequestResolver<ShellRequest>  $shellRequest
      */
     public function __construct(
         private OutputRecorder $recorder,
@@ -47,7 +48,8 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
         private ProcessRunResolver $processRunResolver,
         #[Resolver]
         private RunOutcomeResolver $runOutcomeResolver,
-        private ShellRequestResolver&RecordResolver $shellRequest,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private ShellRequestResolver $shellRequest,
     ) {}
 
     /**

@@ -6,8 +6,9 @@ namespace Domain\Tasks\Commands\ClearTaskFocus;
 
 use App\States\Contracts\Work\AgentFocusStore;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
@@ -18,12 +19,13 @@ use Domain\Tasks\Resolvers\TaskResolver;
 final readonly class ClearTaskFocusHandler extends TaskCommandHandler
 {
     /**
-     * @param  TaskResolver<Task> & RecordResolver<Task>  $task
+     * @param  TaskResolver<Task>  $task
      */
     public function __construct(
         private AgentFocusStore $focuses,
         #[Locked]
-        private TaskResolver&RecordResolver $task,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private TaskResolver $task,
     ) {}
 
     public function handle(ClearTaskFocusCommand $command): void

@@ -64,7 +64,7 @@ final readonly class GuardCommandProject implements CommandMiddleware
         }
 
         if ($selection->type === ProjectSelectionType::All) {
-            $this->projectResolver->oneById($owner->projectId())->resolve();
+            $this->projectResolver->one($owner->projectId())->resolve();
 
             return;
         }

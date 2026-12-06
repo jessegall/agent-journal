@@ -8,19 +8,12 @@ use App\Actors\PresenceWindow;
 use App\Agents\Models\AgentSession;
 use App\Agents\Resources\AgentSessionResource;
 use App\Profiles\ProfileKey;
-use App\Resolvers\Agents\Generated\AgentSessionResolverMakers;
-use App\Resolvers\Contracts\TargetResolver;
 use App\States\Data\StackTarget;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -29,14 +22,12 @@ use PhpOption\Option;
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, AgentSession>
  *
- * @implements TargetResolver<AgentSession>
- *
- * @method AgentSessionResolver oneById(string $id)
- * @method AgentSessionResolver optionalById(string $id)
- * @method AgentSessionResolver manyById(string ...$ids)
- * @method AgentSessionResolver pageById(RecordPage $page, string ...$ids)
+ * @method AgentSessionResolver one(string $id)
+ * @method AgentSessionResolver option(string $id)
+ * @method AgentSessionResolver collection(string ...$ids)
+ * @method AgentSessionResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection runningFromRevision(ProfileKey $key, int $revision, int $limit)
  * @method ScopedRecordSelection liveFor(string $agentId)
  * @method ScopedRecordSelection latestFor(string $agentId)
@@ -64,17 +55,20 @@ use PhpOption\Option;
  * @method ScopedRecordSelection forAgentWithId(string $agentId, string $sessionId)
  * @method AgentSessionResolver runningIdsFor(string $agentId, int $limit)
  */
-class AgentSessionResolver extends ModelResolver implements TargetResolver
+class AgentSessionResolver extends ModelResolver
 {
     /**
-     * @use AgentSessionResolverMakers<T>
+     * @return class-string<AgentSession>
      */
-    use AgentSessionResolverMakers;
+    public static function modelClass(): string
+    {
+        return AgentSession::class;
+    }
 
     /**
      * The running sessions started from one profile revision.
      *
-     * @return ScopedRecordSelection<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>>
+     * @return ScopedRecordSelection<AgentSession>
      */
     protected static function scopeRunningFromRevision(ProfileKey $key, int $revision, int $limit): ScopedRecordSelection
     {
@@ -87,7 +81,7 @@ class AgentSessionResolver extends ModelResolver implements TargetResolver
     /**
      * The agent's most recent running session, or null when none runs.
      *
-     * @return ScopedRecordSelection<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>>
+     * @return ScopedRecordSelection<AgentSession>
      */
     protected static function scopeLiveFor(string $agentId): ScopedRecordSelection
     {
@@ -97,7 +91,7 @@ class AgentSessionResolver extends ModelResolver implements TargetResolver
     /**
      * The agent's most recent session, or null when it never started.
      *
-     * @return ScopedRecordSelection<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>>
+     * @return ScopedRecordSelection<AgentSession>
      */
     protected static function scopeLatestFor(string $agentId): ScopedRecordSelection
     {
@@ -385,7 +379,7 @@ class AgentSessionResolver extends ModelResolver implements TargetResolver
     /**
      * The agent's sessions with their session tokens.
      *
-     * @return ScopedRecordSelection<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>>
+     * @return ScopedRecordSelection<AgentSession>
      */
     protected static function scopeWithTokensFor(string $agentId): ScopedRecordSelection
     {
@@ -417,7 +411,7 @@ class AgentSessionResolver extends ModelResolver implements TargetResolver
      * The running sessions of these agents.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>>
+     * @return ScopedRecordSelection<AgentSession>
      */
     protected static function scopeRunningForAgents(array $ids): ScopedRecordSelection
     {
@@ -447,7 +441,7 @@ class AgentSessionResolver extends ModelResolver implements TargetResolver
     /**
      * The failed sessions, the most recent first, at most the limit.
      *
-     * @return ScopedRecordSelection<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>>
+     * @return ScopedRecordSelection<AgentSession>
      */
     protected static function scopeFailedRecentFirst(int $limit): ScopedRecordSelection
     {
@@ -457,7 +451,7 @@ class AgentSessionResolver extends ModelResolver implements TargetResolver
     /**
      * The session whose token has this digest, with its token and agent.
      *
-     * @return ScopedRecordSelection<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>>
+     * @return ScopedRecordSelection<AgentSession>
      */
     protected static function scopeWithTokenDigest(string $digest): ScopedRecordSelection
     {
@@ -505,7 +499,7 @@ class AgentSessionResolver extends ModelResolver implements TargetResolver
     /**
      * The agent's session with this id.
      *
-     * @return ScopedRecordSelection<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>>
+     * @return ScopedRecordSelection<AgentSession>
      */
     protected static function scopeForAgentWithId(string $agentId, string $sessionId): ScopedRecordSelection
     {

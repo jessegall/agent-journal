@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Commands\ProposeRule;
 
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Domain\Rules\Commands\Support\RuleCommandHandler;
@@ -18,10 +19,11 @@ use PhpOption\Option;
 final readonly class ProposeRuleHandler extends RuleCommandHandler
 {
     /**
-     * @param  RuleResolver<Option<Rule>> & OptionResolver<Rule>  $replacedRule
+     * @param  RuleResolver<Option<Rule>>  $replacedRule
      */
     public function __construct(
-        private RuleResolver&OptionResolver $replacedRule,
+        #[ResolvesAs(ModelResolver::OPTION)]
+        private RuleResolver $replacedRule,
     ) {}
 
     /**

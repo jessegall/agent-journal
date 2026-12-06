@@ -7,14 +7,8 @@ namespace App\Resolvers\Agents;
 use App\Agents\Models\Agent;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Models\Project;
-use App\Resolvers\Agents\Generated\AgentResolverMakers;
-use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\IdListPage;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
@@ -29,14 +23,12 @@ use PhpOption\Option;
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, Agent>
  *
- * @implements TargetResolver<Agent>
- *
- * @method AgentResolver oneById(string $id)
- * @method AgentResolver optionalById(string $id)
- * @method AgentResolver manyById(string ...$ids)
- * @method AgentResolver pageById(RecordPage $page, string ...$ids)
+ * @method AgentResolver one(string $id)
+ * @method AgentResolver option(string $id)
+ * @method AgentResolver collection(string ...$ids)
+ * @method AgentResolver paginator(RecordPage $page, string ...$ids)
  * @method AgentResolver subagentsFor(string $id)
  * @method AgentResolver projectOwnersFor(list $ids)
  * @method AgentResolver listedChildrenFor(Agent $parent)
@@ -51,12 +43,15 @@ use PhpOption\Option;
  * @method ScopedRecordSelection holdingDefaultInbox(string $inboxId)
  * @method ScopedRecordSelection unretiredOnPage(IdListPage $page)
  */
-class AgentResolver extends ModelResolver implements TargetResolver
+class AgentResolver extends ModelResolver
 {
     /**
-     * @use AgentResolverMakers<T>
+     * @return class-string<Agent>
      */
-    use AgentResolverMakers;
+    public static function modelClass(): string
+    {
+        return Agent::class;
+    }
 
     /**
      * The most agents a removed project moves out at once.
@@ -271,7 +266,7 @@ class AgentResolver extends ModelResolver implements TargetResolver
     /**
      * The agent when it is not retired.
      *
-     * @return ScopedRecordSelection<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>>
+     * @return ScopedRecordSelection<Agent>
      */
     protected static function scopeUnretiredWithId(string $id): ScopedRecordSelection
     {
@@ -282,7 +277,7 @@ class AgentResolver extends ModelResolver implements TargetResolver
      * These agents, oldest first.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>>
+     * @return ScopedRecordSelection<Agent>
      */
     protected static function scopeOldestFirstAmong(array $ids): ScopedRecordSelection
     {
@@ -334,7 +329,7 @@ class AgentResolver extends ModelResolver implements TargetResolver
     /**
      * The agent whose default inbox this is.
      *
-     * @return ScopedRecordSelection<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>>
+     * @return ScopedRecordSelection<Agent>
      */
     protected static function scopeHoldingDefaultInbox(string $inboxId): ScopedRecordSelection
     {
@@ -344,7 +339,7 @@ class AgentResolver extends ModelResolver implements TargetResolver
     /**
      * The agents not retired on this id page, oldest first.
      *
-     * @return ScopedRecordSelection<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>>
+     * @return ScopedRecordSelection<Agent>
      */
     protected static function scopeUnretiredOnPage(IdListPage $page): ScopedRecordSelection
     {

@@ -44,7 +44,7 @@ final readonly class CountPhaseTaskState implements Listener
             return;
         }
 
-        $plan = $this->planResolver->oneById($holder->get()->plan_id)->resolve();
+        $plan = $this->planResolver->one($holder->get()->plan_id)->resolve();
         $phase = $this->phaseResolver->holdingTask($event->taskId)->one()->resolve();
 
         $phase->recordProgress(PlanProgressCount::afterMove($phase->progress, $event->previousStatus, $enteredState));

@@ -55,7 +55,7 @@ final class DispatchSubagentTest extends TestCase
     {
         $dispatched = $this->journal->runAs('Lead', $this->dispatch())->get();
         $lead = $this->journal->agentCalled('Lead');
-        $child = AgentResolver::optionalById($dispatched->agentId)->resolve()->get();
+        $child = AgentResolver::option($dispatched->agentId)->resolve()->get();
 
         $this->assertInstanceOf(DispatchedAgentData::class, $dispatched);
         $this->assertSame($lead->id, $child->parent_agent_id);
@@ -90,7 +90,7 @@ final class DispatchSubagentTest extends TestCase
         $this->journal->asOwner(new SetAgentDispatchCommand($scout->id, DispatchSetting::Journal, true));
         $dispatched = $this->journal->runAs('Scout', $this->dispatch())->get();
 
-        $this->assertSame($scout->id, AgentResolver::optionalById($dispatched->agentId)->resolve()->get()->parent_agent_id);
+        $this->assertSame($scout->id, AgentResolver::option($dispatched->agentId)->resolve()->get()->parent_agent_id);
     }
 
     public function test_the_setting_on_grants_no_start_outside_a_dispatch(): void

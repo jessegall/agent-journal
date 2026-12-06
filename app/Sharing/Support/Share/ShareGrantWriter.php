@@ -132,11 +132,11 @@ final readonly class ShareGrantWriter
     private function consume(Actor $owner, string $previewId, string $previewDigest): ConsumedPreview
     {
         $this->policy->assertEditor($owner);
-        $configurationId = $this->sharePreviewResolver->oneById($previewId)->resolve()->share_gateway_configuration_id;
+        $configurationId = $this->sharePreviewResolver->one($previewId)->resolve()->share_gateway_configuration_id;
 
         ShareInstallation::create();
         $configuration = $this->shareGatewayConfigurationResolver->enabledWithId($configurationId)->one()->resolve();
-        $preview = SharePreviewResolver::locking()->oneById($previewId)->resolve();
+        $preview = SharePreviewResolver::locking()->one($previewId)->resolve();
         $candidates = $this->scope->discover($preview->root, ShareBudget::forPreview($this->meter));
         $selection = $preview->consumeFor($owner->actorId(), $previewDigest, $candidates, $configuration);
 

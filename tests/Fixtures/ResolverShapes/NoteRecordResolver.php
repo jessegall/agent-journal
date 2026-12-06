@@ -9,9 +9,18 @@ use App\Support\Resolver\ModelResolver;
 
 /**
  * A model resolver that breaks each definition rule once, beside a rightly shaped narrowing.
+ *
+ * @template T = mixed
+ *
+ * @extends ModelResolver<T, NoteRecord>
  */
 abstract class NoteRecordResolver extends ModelResolver
 {
+    public static function modelClass(): string
+    {
+        return NoteRecord::class;
+    }
+
     public function removed(): static
     {
         return $this;

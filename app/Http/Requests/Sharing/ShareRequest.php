@@ -55,7 +55,7 @@ final class ShareRequest extends FormRequest
             throw new NotFoundHttpException();
         }
 
-        return $this->shareResolver->oneById($id)->resolve();
+        return $this->shareResolver->one($id)->resolve();
     }
 
     /**

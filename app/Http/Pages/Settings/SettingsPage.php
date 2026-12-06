@@ -200,7 +200,7 @@ final class SettingsPage extends ListPageLayout
     {
         return FactoryResetText::from([
             'heading' => 'System',
-            'headingDescription' => 'How this journal runs on this computer',
+            'headingDescription' => __('settings.system_description'),
             'group' => 'Danger zone',
             'title' => 'Factory reset',
             'description' => 'Wipes all data and starts the journal fresh',
@@ -239,10 +239,8 @@ final class SettingsPage extends ListPageLayout
         $descriptions = $this->domains->switchDescriptions();
 
         $listed = array_filter($groups, fn (SettingsGroupView $group) => $group->key !== ResourceLimitCatalogue::GROUP);
-        $records = array_map(
-            fn (SettingsGroupView $group) => $this->itemOf($group, $descriptions[$group->key] ?? null),
-            array_values($listed),
-        );
+        $describe = fn (SettingsGroupView $group) => $this->itemOf($group, $descriptions[$group->key] ?? null);
+        $records = array_values(array_map($describe, $listed));
 
         if ($groups !== []) {
             $requestLog = route('settings.request-log', absolute: false);

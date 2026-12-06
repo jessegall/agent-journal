@@ -10,8 +10,9 @@ use App\Drivers\DriverService;
 use App\Drivers\Enums\WorkAdmission;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Models\TurnDispatch;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
@@ -19,11 +20,12 @@ use App\Support\Resolver\Scopes\IdScope;
 final readonly class QueueTurnHandler implements CommandHandler
 {
     /**
-     * @param  AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>  $agentSession
+     * @param  AgentSessionResolver<AgentSession>  $agentSession
      */
     public function __construct(
         private DriverService $drivers,
-        private AgentSessionResolver&RecordResolver $agentSession,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private AgentSessionResolver $agentSession,
     ) {}
 
     /**

@@ -9,8 +9,9 @@ use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
@@ -25,11 +26,12 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 final readonly class DockProjectedSourceHandler extends ChatCommandHandler
 {
     /**
-     * @param  InboxResolver<Inbox> & RecordResolver<Inbox>  $inbox
+     * @param  InboxResolver<Inbox>  $inbox
      */
     public function __construct(
         #[Locked]
-        private InboxResolver&RecordResolver $inbox,
+        #[ResolvesAs(ModelResolver::ONE)]
+        private InboxResolver $inbox,
         #[Locked]
         private DockEntryResolver $dockEntryResolver,
     ) {}

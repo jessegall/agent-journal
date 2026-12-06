@@ -6,38 +6,29 @@ namespace App\Resolvers\Processes;
 
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Processes\Generated\SegmentRunResolverMakers;
 use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\ShellRequest;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The SegmentRun records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in SegmentRunResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, SegmentRun>
  *
- * @implements TargetResolver<SegmentRun>
- *
- * @method SegmentRunResolver oneById(string $id)
- * @method SegmentRunResolver optionalById(string $id)
- * @method SegmentRunResolver manyById(string ...$ids)
- * @method SegmentRunResolver pageById(RecordPage $page, string ...$ids)
+ * @method SegmentRunResolver one(string $id)
+ * @method SegmentRunResolver option(string $id)
+ * @method SegmentRunResolver collection(string ...$ids)
+ * @method SegmentRunResolver paginator(RecordPage $page, string ...$ids)
  * @method SegmentRunResolver hasAnyFor(string $runId)
  * @method SegmentRunResolver newestNodeFor(string $runId)
  * @method ScopedRecordSelection withOutputSince(CarbonImmutable $since, int $limit)
@@ -49,12 +40,15 @@ use PhpOption\Option;
  * @method ScopedRecordSelection forRunAt(string $runId, int $node, int $attempt)
  * @method ScopedRecordSelection latestAttemptAt(string $runId, int $node)
  */
-class SegmentRunResolver extends ModelResolver implements TargetResolver
+class SegmentRunResolver extends ModelResolver
 {
     /**
-     * @use SegmentRunResolverMakers<T>
+     * @return class-string<SegmentRun>
      */
-    use SegmentRunResolverMakers;
+    public static function modelClass(): string
+    {
+        return SegmentRun::class;
+    }
 
     /**
      * Whether the run ran any segment at all.
@@ -99,7 +93,7 @@ class SegmentRunResolver extends ModelResolver implements TargetResolver
     /**
      * The segments that wrote output since the moment, at most the limit.
      *
-     * @return ScopedRecordSelection<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>>
+     * @return ScopedRecordSelection<SegmentRun>
      */
     protected static function scopeWithOutputSince(CarbonImmutable $since, int $limit): ScopedRecordSelection
     {
@@ -109,7 +103,7 @@ class SegmentRunResolver extends ModelResolver implements TargetResolver
     /**
      * The run's ended segments whose output nobody assessed yet, at most the limit.
      *
-     * @return ScopedRecordSelection<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>>
+     * @return ScopedRecordSelection<SegmentRun>
      */
     protected static function scopeEndedUnassessedFor(ProcessRun $run, int $limit): ScopedRecordSelection
     {
@@ -137,7 +131,7 @@ class SegmentRunResolver extends ModelResolver implements TargetResolver
     /**
      * The run's segments, at most this many.
      *
-     * @return ScopedRecordSelection<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>>
+     * @return ScopedRecordSelection<SegmentRun>
      */
     protected static function scopeForRunAtMost(string $runId, int $limit): ScopedRecordSelection
     {
@@ -189,7 +183,7 @@ class SegmentRunResolver extends ModelResolver implements TargetResolver
      * The segments of these runs, at most this many.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>>
+     * @return ScopedRecordSelection<SegmentRun>
      */
     protected static function scopeForRunsAtMost(array $ids, int $limit): ScopedRecordSelection
     {
@@ -199,7 +193,7 @@ class SegmentRunResolver extends ModelResolver implements TargetResolver
     /**
      * The run's segment at this node and attempt.
      *
-     * @return ScopedRecordSelection<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>>
+     * @return ScopedRecordSelection<SegmentRun>
      */
     protected static function scopeForRunAt(string $runId, int $node, int $attempt): ScopedRecordSelection
     {
@@ -212,7 +206,7 @@ class SegmentRunResolver extends ModelResolver implements TargetResolver
     /**
      * The newest attempt of the run's segment at this node.
      *
-     * @return ScopedRecordSelection<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>>
+     * @return ScopedRecordSelection<SegmentRun>
      */
     protected static function scopeLatestAttemptAt(string $runId, int $node): ScopedRecordSelection
     {

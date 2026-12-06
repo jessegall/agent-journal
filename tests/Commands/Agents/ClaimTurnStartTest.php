@@ -40,7 +40,7 @@ final class ClaimTurnStartTest extends TestCase
             $claimed = $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ClaimTurnStartCommand($request->id))->get();
             $this->assertFalse($claimed);
         });
-        $this->assertNotSame(SessionTurnStatus::Running, SessionTurnResolver::optionalById($request->id)->resolve()->getOrElse(null)?->status);
+        $this->assertNotSame(SessionTurnStatus::Running, SessionTurnResolver::option($request->id)->resolve()->getOrElse(null)?->status);
     }
 
     public function test_the_journal_claims_a_reserved_turn_under_its_entry_and_keeps_the_accounts_login_folder(): void
@@ -53,7 +53,7 @@ final class ClaimTurnStartTest extends TestCase
             $this->assertTrue($claimed->get());
         });
 
-        $turn = SessionTurnResolver::optionalById($request->id)->resolve()->getOrElse(null) ?? $this->fail('No turn.');
+        $turn = SessionTurnResolver::option($request->id)->resolve()->getOrElse(null) ?? $this->fail('No turn.');
         $this->assertNotNull($turn->launch_claimed_at);
         $this->assertNotSame('', (string) $turn->credential_folder);
     }
@@ -67,7 +67,7 @@ final class ClaimTurnStartTest extends TestCase
             $this->assertFalse($this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ClaimTurnStartCommand($request->id))->get());
         });
 
-        $this->assertSame(SessionTurnStatus::Failed, SessionTurnResolver::optionalById($request->id)->resolve()->getOrElse(null)?->status);
+        $this->assertSame(SessionTurnStatus::Failed, SessionTurnResolver::option($request->id)->resolve()->getOrElse(null)?->status);
     }
 
     public function test_the_journal_runs_no_turn_of_a_terminal_chat(): void
@@ -84,7 +84,7 @@ final class ClaimTurnStartTest extends TestCase
 
     private function sessionFor(TurnRequest $request): AgentSession
     {
-        return AgentSessionResolver::oneById($request->sessionId)->resolve();
+        return AgentSessionResolver::one($request->sessionId)->resolve();
     }
 
     private function admitted(string $agentId): TurnRequest

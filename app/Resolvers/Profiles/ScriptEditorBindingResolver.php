@@ -10,21 +10,14 @@ use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Profiles\Generated\ScriptEditorBindingResolverMakers;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Resolvers\Sessions\TurnOriginReceiptResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -33,14 +26,12 @@ use PhpOption\Option;
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, ScriptEditorBinding>
  *
- * @implements TargetResolver<ScriptEditorBinding>
- *
- * @method ScriptEditorBindingResolver oneById(string $id)
- * @method ScriptEditorBindingResolver optionalById(string $id)
- * @method ScriptEditorBindingResolver manyById(string ...$ids)
- * @method ScriptEditorBindingResolver pageById(RecordPage $page, string ...$ids)
+ * @method ScriptEditorBindingResolver one(string $id)
+ * @method ScriptEditorBindingResolver option(string $id)
+ * @method ScriptEditorBindingResolver collection(string ...$ids)
+ * @method ScriptEditorBindingResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forAgent(ProfileKey $profile, ActorReference $actor)
  * @method ScopedRecordSelection currentFor(ProfileKey $profile, string $owner)
  * @method ScopedRecordSelection currentForAgent(string $agent)
@@ -49,23 +40,25 @@ use PhpOption\Option;
  * @method ScriptEditorBindingResolver hasCurrentInbox(string $position, string $owner, string $inbox)
  * @method ScriptEditorBindingResolver dueBefore(CarbonImmutable $now)
  * @method ScriptEditorBindingResolver inboxIds()
- * @method ScriptEditorBindingResolver agentIds()
  * @method ScriptEditorBindingResolver hasSaveMessageReached(ScriptEditorBinding $binding)
  * @method ScriptEditorBindingResolver boundEditorFor(ProfileKey $profile, ActorReference $actor)
  */
-class ScriptEditorBindingResolver extends ModelResolver implements TargetResolver
+class ScriptEditorBindingResolver extends ModelResolver
 {
     /**
-     * @use ScriptEditorBindingResolverMakers<T>
+     * @return class-string<ScriptEditorBinding>
      */
-    use ScriptEditorBindingResolverMakers;
+    public static function modelClass(): string
+    {
+        return ScriptEditorBinding::class;
+    }
 
     private const int DUE_LIMIT = 40;
 
     /**
      * The ScriptEditorBinding records named forAgent.
      *
-     * @return ScopedRecordSelection<ScriptEditorBinding, ScriptEditorBindingResolver<ScriptEditorBinding> & RecordResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Option<ScriptEditorBinding>> & OptionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Collection<int, ScriptEditorBinding>> & CollectionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<LengthAwarePaginator<int, ScriptEditorBinding>> & PaginatorResolver<ScriptEditorBinding>>
+     * @return ScopedRecordSelection<ScriptEditorBinding>
      */
     protected static function scopeForAgent(ProfileKey $profile, ActorReference $actor): ScopedRecordSelection
     {
@@ -76,7 +69,7 @@ class ScriptEditorBindingResolver extends ModelResolver implements TargetResolve
     /**
      * The ScriptEditorBinding records named currentFor.
      *
-     * @return ScopedRecordSelection<ScriptEditorBinding, ScriptEditorBindingResolver<ScriptEditorBinding> & RecordResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Option<ScriptEditorBinding>> & OptionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Collection<int, ScriptEditorBinding>> & CollectionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<LengthAwarePaginator<int, ScriptEditorBinding>> & PaginatorResolver<ScriptEditorBinding>>
+     * @return ScopedRecordSelection<ScriptEditorBinding>
      */
     protected static function scopeCurrentFor(ProfileKey $profile, string $owner): ScopedRecordSelection
     {
@@ -86,7 +79,7 @@ class ScriptEditorBindingResolver extends ModelResolver implements TargetResolve
     /**
      * The ScriptEditorBinding records named currentForAgent.
      *
-     * @return ScopedRecordSelection<ScriptEditorBinding, ScriptEditorBindingResolver<ScriptEditorBinding> & RecordResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Option<ScriptEditorBinding>> & OptionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Collection<int, ScriptEditorBinding>> & CollectionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<LengthAwarePaginator<int, ScriptEditorBinding>> & PaginatorResolver<ScriptEditorBinding>>
+     * @return ScopedRecordSelection<ScriptEditorBinding>
      */
     protected static function scopeCurrentForAgent(string $agent): ScopedRecordSelection
     {
@@ -96,7 +89,7 @@ class ScriptEditorBindingResolver extends ModelResolver implements TargetResolve
     /**
      * The ScriptEditorBinding records named forInbox.
      *
-     * @return ScopedRecordSelection<ScriptEditorBinding, ScriptEditorBindingResolver<ScriptEditorBinding> & RecordResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Option<ScriptEditorBinding>> & OptionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Collection<int, ScriptEditorBinding>> & CollectionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<LengthAwarePaginator<int, ScriptEditorBinding>> & PaginatorResolver<ScriptEditorBinding>>
+     * @return ScopedRecordSelection<ScriptEditorBinding>
      */
     protected static function scopeForInbox(string $inbox): ScopedRecordSelection
     {
@@ -183,25 +176,6 @@ class ScriptEditorBindingResolver extends ModelResolver implements TargetResolve
     private static function readInboxIds(JournalBuilder $query): Builder
     {
         return $query->select('inbox_id');
-    }
-
-    /**
-     * The agents of every script editor binding, as a query to filter by.
-     *
-     * @return ScriptEditorBindingResolver<Builder<ScriptEditorBinding>>
-     */
-    protected static function scopeAgentIds(): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readAgentIds($query));
-    }
-
-    /**
-     * @param  JournalBuilder<ScriptEditorBinding>  $query
-     * @return Builder<ScriptEditorBinding>
-     */
-    private static function readAgentIds(JournalBuilder $query): Builder
-    {
-        return $query->select('agent_id');
     }
 
     /**

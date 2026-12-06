@@ -23,7 +23,7 @@ final class ChatPageTargetResolver extends PageDataResolver
 
     protected function resolveValue(): ChatPageTargetData
     {
-        $agent = AgentResolver::oneById($this->request->targetId())->resolve()->asResource();
+        $agent = AgentResolver::one($this->request->targetId())->resolve()->asResource();
 
         return new ChatPageTargetData($agent->id, $agent->name);
     }

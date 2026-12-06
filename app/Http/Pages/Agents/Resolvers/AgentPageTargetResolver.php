@@ -29,7 +29,7 @@ final class AgentPageTargetResolver extends PageDataResolver
 
     protected function resolveValue(): AgentPageTargetData
     {
-        $agent = AgentResolver::oneById($this->request->targetId())->resolve()->asResource();
+        $agent = AgentResolver::one($this->request->targetId())->resolve()->asResource();
         $liveSession = AgentSessionResolver::liveResourceFor($agent->id)->resolve();
         $actions = $this->children->actionsOf(AgentShowPageLayout::class, $agent->id);
         $tabs = $this->children->tabsOf(AgentShowPageLayout::class, ['agent' => $agent->id], $agent->id);

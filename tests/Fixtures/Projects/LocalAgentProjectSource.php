@@ -18,7 +18,7 @@ final class LocalAgentProjectSource implements AgentProjects
 {
     public function projectOf(string $agentId): ProjectOwner
     {
-        return AgentResolver::optionalById($agentId)->resolve()->map(fn (Agent $agent) => $agent->projectOwner())
+        return AgentResolver::option($agentId)->resolve()->map(fn (Agent $agent) => $agent->projectOwner())
             ->getOrCall(fn () => ProjectOwner::ofProject(TestProjectFactory::local()->id));
     }
 

@@ -21,6 +21,6 @@ final class RenameAgentTest extends TestCase
 
         $this->journal->asOwner(new RenameAgentCommand($agent->id, 'Writer'));
 
-        $this->assertSame('Writer', AgentResolver::oneById($agent->id)->resolve()->name);
+        $this->assertSame('Writer', AgentResolver::one($agent->id)->resolve()->name);
     }
 }

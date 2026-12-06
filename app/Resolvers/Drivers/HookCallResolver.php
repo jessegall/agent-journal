@@ -5,47 +5,41 @@ declare(strict_types=1);
 namespace App\Resolvers\Drivers;
 
 use App\Drivers\Models\HookCall;
-use App\Resolvers\Contracts\TargetResolver;
-use App\Resolvers\Drivers\Generated\HookCallResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\CollectionResolver;
-use App\Support\Resolver\Contracts\OptionResolver;
-use App\Support\Resolver\Contracts\PaginatorResolver;
-use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
  * The HookCall records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones are in HookCallResolverMakers, which make:resolver rewrites.
+ * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T>
+ * @extends ModelResolver<T, HookCall>
  *
- * @implements TargetResolver<HookCall>
- *
- * @method HookCallResolver oneById(string $id)
- * @method HookCallResolver optionalById(string $id)
- * @method HookCallResolver manyById(string ...$ids)
- * @method HookCallResolver pageById(RecordPage $page, string ...$ids)
+ * @method HookCallResolver one(string $id)
+ * @method HookCallResolver option(string $id)
+ * @method HookCallResolver collection(string ...$ids)
+ * @method HookCallResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forHookId(string $hookId)
  */
-class HookCallResolver extends ModelResolver implements TargetResolver
+class HookCallResolver extends ModelResolver
 {
     /**
-     * @use HookCallResolverMakers<T>
+     * @return class-string<HookCall>
      */
-    use HookCallResolverMakers;
+    public static function modelClass(): string
+    {
+        return HookCall::class;
+    }
 
     /**
      * The recorded call of this hook id.
      *
-     * @return ScopedRecordSelection<HookCall, HookCallResolver<HookCall> & RecordResolver<HookCall>, HookCallResolver<Option<HookCall>> & OptionResolver<HookCall>, HookCallResolver<Collection<int, HookCall>> & CollectionResolver<HookCall>, HookCallResolver<LengthAwarePaginator<int, HookCall>> & PaginatorResolver<HookCall>>
+     * @return ScopedRecordSelection<HookCall>
      */
     protected static function scopeForHookId(string $hookId): ScopedRecordSelection
     {

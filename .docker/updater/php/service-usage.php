@@ -64,12 +64,14 @@ function readUsage(string $project): array
 function readMachine(string $previousPath): array
 {
     $previous = [];
+
     if (is_file($previousPath)) {
-        $previous = json_decode(readFile($previousPath), true, flags: JSON_THROW_ON_ERROR);
+        $previous = json_decode(readfile($previousPath), true, flags: JSON_THROW_ON_ERROR);
     }
 
-    $line = strtok(readFile('/proc/stat'), "\n");
+    $line = strtok(readfile('/proc/stat'), "\n");
     $cpu = preg_split('/\s+/', trim((string) $line));
+
     if ($cpu === false || count($cpu) < 9 || $cpu[0] !== 'cpu') {
         throw new RuntimeException('The machine did not report its CPU counters.');
     }
@@ -99,7 +101,8 @@ function readMachine(string $previousPath): array
 function readMemory(): array
 {
     $memory = [];
-    foreach (explode("\n", trim(readFile('/proc/meminfo'))) as $line) {
+
+    foreach (explode("\n", trim(readfile('/proc/meminfo'))) as $line) {
         [$name, $value] = explode(':', $line, 2);
         $memory[$name] = (int) trim($value) * 1024;
     }
@@ -110,6 +113,7 @@ function readMemory(): array
 function readFile(string $path): string
 {
     $bytes = file_get_contents($path);
+
     if ($bytes === false) {
         throw new RuntimeException('The machine did not report its counters.');
     }
@@ -125,6 +129,7 @@ function main(string $project, string $reportPath): void
 }
 
 $arguments = $_SERVER['argv'] ?? [];
+
 if (count($arguments) !== 3) {
     throw new InvalidArgumentException('Name the Compose project and previous report.');
 }
