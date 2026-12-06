@@ -6,6 +6,10 @@ namespace App\Skills;
 
 use App\Bus\ConsoleOwner;
 use App\Bus\Exceptions\ConsoleOwnerMissing;
+use App\Resolvers\Skills\Scopes\CurrentSkillRevisionScope;
+use App\Resolvers\Skills\Scopes\NumberedSkillRevisionScope;
+use App\Resolvers\Skills\SkillResolver;
+use App\Resolvers\Skills\SkillRevisionResolver;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Data\SkillSection;
@@ -21,6 +25,7 @@ use App\Skills\Exceptions\SkillConditionInvalid;
 use App\Skills\Exceptions\SkillMissing;
 use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRevision;
+use App\Support\Eloquent\JournalBuilder;
 use App\Support\MarkdownText;
 use App\Support\Text\Data\Section;
 use Closure;
@@ -70,14 +75,16 @@ final readonly class SkillAuthoringService
                 );
             }
 
-            return Skill::query()->whereKey($id)->firstOrFail();
+            return SkillResolver::oneById($id)->resolve();
         }
 
         $key = SkillKey::fromString($numberOrKey);
-        $stored = Skill::query()->withKey($key)->first();
+        $stored = SkillResolver::withScope(fn (JournalBuilder $query) => $query->withKey($key))
+            ->optional()
+            ->resolve();
 
-        if ($stored !== null) {
-            return $stored;
+        if ($stored->isDefined()) {
+            return $stored->get();
         }
 
         if ($this->skills->find($key)->origin === SkillOrigin::Shipped) {
@@ -171,7 +178,7 @@ final readonly class SkillAuthoringService
      */
     public function savedLines(SkillRevisionResult $revision): array
     {
-        $skill = Skill::query()->whereKey($revision->skillId)->firstOrFail();
+        $skill = SkillResolver::oneById($revision->skillId)->resolve();
 
         return [
             "Skill {$revision->number} ({$skill->key}): revision {$revision->revision} saved;"
@@ -187,7 +194,7 @@ final readonly class SkillAuthoringService
      */
     public function receipt(SkillRevisionResult $savedRevision, string $requestId): array
     {
-        $skill = Skill::query()->whereKey($savedRevision->skillId)->firstOrFail();
+        $skill = SkillResolver::oneById($savedRevision->skillId)->resolve();
 
         return SkillWriteReceipt::from([
             'requestId' => $requestId,
@@ -206,7 +213,7 @@ final readonly class SkillAuthoringService
      */
     public function statusLines(Skill $skill): array
     {
-        $current = SkillRevision::findCurrentOf($skill);
+        $current = SkillRevisionResolver::withScope(new CurrentSkillRevisionScope($skill))->one()->resolve();
 
         return [
             'Source: stored',
@@ -222,7 +229,9 @@ final readonly class SkillAuthoringService
      */
     public function currentDraft(Skill $skill): SkillDraft
     {
-        return SkillRevision::findCurrentOf($skill)->draft;
+        $current = SkillRevisionResolver::withScope(new CurrentSkillRevisionScope($skill))->one()->resolve();
+
+        return $current->draft;
     }
 
     /**
@@ -230,7 +239,9 @@ final readonly class SkillAuthoringService
      */
     public function revisionView(Skill $skill, int $number): SkillRevisionView
     {
-        $revision = SkillRevision::findNumbered($skill, $number);
+        $revision = SkillRevisionResolver::withScope(new NumberedSkillRevisionScope($skill, $number))
+            ->one()
+            ->resolve();
 
         return SkillRevisionView::from([
             'revision' => $revision->revision,
@@ -251,19 +262,26 @@ final readonly class SkillAuthoringService
     /**
      * The latest revisions of a stored skill, newest first, as a history shows them.
      *
-     * @return list<SkillRevisionRecord>
+     * @return array<int, SkillRevisionRecord>
      */
-    public function historyRecords(Skill $skill, int $records): array
+    public function historyRecords(Skill $skill, int $limit): array
     {
-        $findHistory = SkillRevision::findHistoryOf($skill, $records);
+        $history = SkillRevisionResolver::withScope(fn (JournalBuilder $query) => $this->newest($query, $skill, $limit))
+            ->many()
+            ->resolve();
 
-        return array_map(fn (SkillRevision $revision) => new SkillRevisionRecord(
+        return $history->map(self::recordOf(...))->values()->all();
+    }
+
+    private static function recordOf(SkillRevision $revision): SkillRevisionRecord
+    {
+        return new SkillRevisionRecord(
             revision: $revision->revision,
             name: $revision->name,
             author: "{$revision->author_type}:{$revision->author_id}",
             copiedFrom: $revision->source_key,
             savedAt: $revision->created_at,
-        ), $findHistory);
+        );
     }
 
     /**
@@ -300,5 +318,13 @@ final readonly class SkillAuthoringService
         $drafts = array_map(fn (Section $section) => self::sectionDraftOf($section, $text), $topSections);
 
         return array_values($drafts);
+    }
+
+    /**
+     * @param  JournalBuilder<SkillRevision>  $query
+     */
+    private function newest(JournalBuilder $query, Skill $skill, int $limit): void
+    {
+        $query->ofSkill($skill)->newestRevisionFirst()->limit($limit);
     }
 }

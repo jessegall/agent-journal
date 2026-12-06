@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Skills\Commands\RestoreSkill;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Skills\Scopes\NumberedSkillRevisionScope;
+use App\Resolvers\Skills\Scopes\VisibleSkillScope;
+use App\Resolvers\Skills\SkillResolver;
+use App\Resolvers\Skills\SkillRevisionResolver;
 use App\Skills\Data\SkillRevisionResult;
-use App\Skills\Models\Skill;
-use App\Skills\Models\SkillRevision;
 use App\Skills\StoredSkillWrites;
 
 final readonly class RestoreSkillHandler implements CommandHandler
@@ -21,9 +23,11 @@ final readonly class RestoreSkillHandler implements CommandHandler
         $inputDigest = hash('sha256', "{$skillId}|{$command->revision}|{$command->expectedRevision}");
 
         return $this->writes->once($command->requestId, $inputDigest, function () use ($command, $skillId) {
-            $skill = Skill::findLockedVisible($skillId);
+            $skill = SkillResolver::withScope(new VisibleSkillScope($skillId))->locked()->one()->resolve();
             $skill->assertWritableAt($command->expectedRevision);
-            $earlier = SkillRevision::findNumbered($skill, $command->revision);
+            $earlier = SkillRevisionResolver::withScope(new NumberedSkillRevisionScope($skill, $command->revision))
+                ->one()
+                ->resolve();
 
             $condition = $this->writes->checkedCondition($skill->key, $earlier->draft);
 

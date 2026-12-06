@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Contracts;
 
+use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CollectionResolver;
 use App\Support\Resolver\RecordScope;
 use Illuminate\Database\Eloquent\Model;
@@ -16,8 +17,8 @@ use Illuminate\Database\Eloquent\Model;
 interface ResolvesManyInScope
 {
     /**
-     * @param  RecordScope<M>  $scope
+     * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
      * @return CollectionResolver<M>
      */
-    public static function manyInScope(RecordScope $scope): CollectionResolver;
+    public static function manyInScope(callable|RecordScope $scope): CollectionResolver;
 }

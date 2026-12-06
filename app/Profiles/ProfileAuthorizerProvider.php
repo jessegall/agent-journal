@@ -13,12 +13,13 @@ use App\Access\PolicyAuthorizer;
 use App\Access\UnrestrictedAuthorizer;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\CurrentActor;
-use App\Agents\Models\AgentSession;
 use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Enums\AuthorizationType;
 use App\Profiles\Exceptions\AgentProfileMissing;
 use App\Profiles\Exceptions\ProfileMissing;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Agents\Scopes\LiveSessionScope;
 use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Exceptions\ProfileRetired;
 use App\Support\Reflection\Contracts\ReflectorFactory;
@@ -60,8 +61,11 @@ final readonly class ProfileAuthorizerProvider implements AuthorizerProvider
      */
     public function forTarget(Actor $target): Authorizer
     {
-        $session = AgentSession::findLiveOf($target->actorId())
-            ?? throw ActorNotAllowed::withoutStoredAuthority('agent without a live session');
+        $withoutSession = ActorNotAllowed::withoutStoredAuthority('agent without a live session');
+        $session = AgentSessionResolver::withScope(new LiveSessionScope($target->actorId()))
+            ->optional()
+            ->resolve()
+            ->getOrThrow($withoutSession);
 
         try {
             $profileKey = ProfileKey::fromString($session->profile_key);

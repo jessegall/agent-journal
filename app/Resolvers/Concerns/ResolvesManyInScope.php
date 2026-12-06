@@ -25,12 +25,11 @@ use Illuminate\Support\Collection;
 trait ResolvesManyInScope
 {
     /**
-     * @param  RecordScope<M>  $scope
+     * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
      * @return Result
      */
-    public static function manyInScope(RecordScope $scope): ModelResolver&CollectionResolver
+    public static function manyInScope(callable|RecordScope $scope): ModelResolver&CollectionResolver
     {
-        self::assertScopeAccepted($scope);
 
         return self::makeCollection(self::manyInScopeReader($scope));
     }
@@ -38,10 +37,10 @@ trait ResolvesManyInScope
     /**
      * The read manyInScope() makes: what it reads from the subject's query.
      *
-     * @param  RecordScope<M>  $scope
+     * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
      * @return Closure(JournalBuilder<M>): Collection<int, M>
      */
-    private static function manyInScopeReader(RecordScope $scope): Closure
+    private static function manyInScopeReader(callable|RecordScope $scope): Closure
     {
         // @phpstan-ignore return.type (a closure in a trait cannot type its builder with the subject's model)
         return static fn (JournalBuilder $query): Collection => self::scopedQuery($query, $scope)->get()->toBase();

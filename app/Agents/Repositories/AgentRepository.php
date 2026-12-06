@@ -21,7 +21,7 @@ final readonly class AgentRepository implements ActorLabelProvider, AgentReposit
     public function __construct(private CurrentActor $actors, private AgentInspection $inspection) {}
 
     /**
-     * @param  list<string>  $ids
+     * @param  array<int, string>  $ids
      * @return array<string, AgentLabel>
      */
     public function labelsFor(array $ids): array

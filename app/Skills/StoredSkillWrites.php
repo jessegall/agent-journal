@@ -6,6 +6,8 @@ namespace App\Skills;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
+use App\Resolvers\Skills\SkillResolver;
+use App\Resolvers\Skills\SkillRevisionResolver;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Dtos\SkillDraft;
@@ -49,7 +51,7 @@ final readonly class StoredSkillWrites
 
         if ($earlier !== null) {
             if ($earlier->hasInputDigest($inputDigest)) {
-                $earlierRevision = SkillRevision::query()->whereKey($earlier->skill_revision_id)->firstOrFail();
+                $earlierRevision = SkillRevisionResolver::oneById($earlier->skill_revision_id)->resolve();
 
                 return $this->resultOf($earlierRevision, $requestId);
             }
@@ -114,7 +116,7 @@ final readonly class StoredSkillWrites
     {
         $revisionResource = $revision->asResource();
 
-        $skill = Skill::query()->whereKey($revisionResource->skillId)->firstOrFail();
+        $skill = SkillResolver::oneById($revisionResource->skillId)->resolve();
         $skillResource = $skill->asResource();
 
         return new SkillRevisionResult(

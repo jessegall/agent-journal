@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Profiles\Commands\StopIdleScriptEditor;
 
 use App\Agents\Commands\StopAgent\StopAgentCommand;
-use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
-use App\Profiles\Models\ScriptEditorBinding;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Agents\Scopes\LiveSessionScope;
+use App\Resolvers\Profiles\ScriptEditorBindingResolver;
+use App\Support\Eloquent\JournalBuilder;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
 
@@ -22,14 +24,20 @@ final readonly class StopIdleScriptEditorHandler implements CommandHandler
      */
     public function handle(StopIdleScriptEditorCommand $command): Generator
     {
-        $binding = ScriptEditorBinding::locked()->findOrFail($command->bindingId);
+        $bindingId = $command->bindingId;
+        $binding = ScriptEditorBindingResolver::withScope(fn (JournalBuilder $query) => $query->whereKey($bindingId))
+            ->locked()
+            ->one()
+            ->resolve();
         $now = $this->clock->now();
 
         if (! $binding->isDue($command->generation, $now)) {
             return null;
         }
 
-        if (AgentSession::findLiveOf($binding->agent_id) !== null) {
+        $live = AgentSessionResolver::withScope(new LiveSessionScope($binding->agent_id))->optional()->resolve();
+
+        if ($live->isDefined()) {
             yield new StopAgentCommand($binding->agent_id);
         }
 

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Support\Resolver;
 
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Exceptions\RecordSelectionRefused;
 use Closure;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
@@ -79,33 +78,17 @@ abstract class ModelResolver extends AbstractResolver implements RecordsResolver
     abstract protected static function makePaginator(Closure $read): ModelResolver&PaginatorResolver;
 
     /**
-     * Refuses a scope the subject's model does not name in its ScopedBy.
-     *
-     * @param  RecordScope<*>  $scope
-     *
-     * @throws RecordSelectionRefused
-     */
-    final protected static function assertScopeAccepted(RecordScope $scope): void
-    {
-        $model = static::modelClass();
-
-        if (! ScopedBy::accepts($model, $scope::class)) {
-            throw RecordSelectionRefused::scopeNotAccepted($model, $scope::class);
-        }
-    }
-
-    /**
      * The query with the scope's filters and order, ordered by key when the scope names no order.
      *
      * @template M of Model
      *
      * @param  JournalBuilder<M>  $query
-     * @param  RecordScope<*>  $scope
+     * @param  callable | RecordScope<*>  $scope
      * @return JournalBuilder<M>
      */
-    final protected static function scopedQuery(JournalBuilder $query, RecordScope $scope): JournalBuilder
+    final protected static function scopedQuery(JournalBuilder $query, callable|RecordScope $scope): JournalBuilder
     {
-        $scope->apply($query);
+        ScopedRecords::apply($query, $scope);
 
         if ($query->getQuery()->orders === null || $query->getQuery()->orders === []) {
             $query->orderBy($query->getModel()->getQualifiedKeyName());

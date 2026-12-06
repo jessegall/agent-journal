@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Concerns;
 
+use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CollectionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\ScopedRecords;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -75,4 +78,16 @@ trait ResolvesRecords
      * @use ResolvesPageInScope<M, PaginatorResult>
      */
     use ResolvesPageInScope;
+
+    /**
+     * This subject's records picked out by a scope, such as fn (JournalBuilder $query) => $query->byName($name) or a
+     * RecordScope; the answer comes from one(), optional(), many() or page(), each after locked() when the read must lock.
+     *
+     * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
+     * @return ScopedRecords<M, RecordResult, OptionResult, CollectionResult, PaginatorResult>
+     */
+    public static function withScope(callable|RecordScope $scope): ScopedRecords
+    {
+        return new ScopedRecords(static::class, $scope);
+    }
 }

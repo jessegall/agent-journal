@@ -6,6 +6,8 @@ namespace App\Skills;
 
 use App\Agents\Models\AgentSession;
 use App\Drivers\DriverService;
+use App\Resolvers\Skills\Scopes\ReadyGenerationScope;
+use App\Resolvers\Skills\SkillGenerationResolver;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillEntry;
 use App\Skills\Models\SkillGeneration;
@@ -39,13 +41,13 @@ final readonly class SessionSkillService
     {
         $folder = FilePath::in(RootFolder::SessionSkills, $session->id);
         $this->files->makeFolder($folder, Permissions::Shared);
-        $generation = SkillGeneration::findLatestReady();
+        $ready = SkillGenerationResolver::withScope(new ReadyGenerationScope())->optional()->resolve();
 
-        if ($generation === null) {
+        if ($ready->isEmpty()) {
             return $folder;
         }
 
-        $selected = $this->selectFor($session, $generation);
+        $selected = $this->selectFor($session, $ready->get());
 
         $this->writeSelection($folder, $selected);
 
@@ -54,13 +56,13 @@ final readonly class SessionSkillService
 
     public function handToTerminal(AgentSession $session): SessionSkillFiles
     {
-        $generation = SkillGeneration::findLatestReady();
+        $ready = SkillGenerationResolver::withScope(new ReadyGenerationScope())->optional()->resolve();
 
-        if ($generation === null) {
+        if ($ready->isEmpty()) {
             return SessionSkillFiles::none();
         }
 
-        return $this->selectFor($session, $generation);
+        return $this->selectFor($session, $ready->get());
     }
 
     private function selectFor(AgentSession $session, SkillGeneration $generation): SessionSkillFiles

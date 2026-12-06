@@ -13,7 +13,7 @@ use App\Agents\AgentLabel;
 interface AgentRepository
 {
     /**
-     * @param  list<string>  $agentIds
+     * @param  array<int, string>  $agentIds
      * @return array<string, AgentLabel> keyed by agent id
      */
     public function labelsFor(array $agentIds): array;

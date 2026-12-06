@@ -7,6 +7,10 @@ namespace App\Skills\Repositories\Support;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\AgentInspection;
 use App\Agents\Models\AgentSession;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Skills\Scopes\ReadyGenerationScope;
+use App\Resolvers\Skills\SkillGenerationResolver;
+use App\Resolvers\Skills\SkillReadEntryResolver;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Data\HandedSkillsReport;
 use App\Skills\Data\SkillStatus;
@@ -20,6 +24,9 @@ use App\Skills\SkillSelection;
 use App\States\Contracts\StackInspectionQuery;
 use App\States\ReadSkillState;
 use App\States\StateTypes;
+use App\Support\Eloquent\JournalBuilder;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * Reads what skills the acting actor's sessions were handed: a user sees every session, an agent only its own.
@@ -54,7 +61,7 @@ final readonly class SessionSkillStatusReader
 
         $handedGeneration = $this->handedGeneration($session);
 
-        $latest = SkillGeneration::findLatestReady();
+        $latest = SkillGenerationResolver::withScope(new ReadyGenerationScope())->optional()->resolve();
         $lastReads = $this->lastReadsOf($session);
         $waitingKeys = $this->waitingSkillsOf($session);
 
@@ -75,7 +82,7 @@ final readonly class SessionSkillStatusReader
 
             $isWaiting = in_array($key, $waitingKeys, true);
 
-            $generatedDigest = $latest?->entry($key)?->digest;
+            $generatedDigest = self::digestIn($latest, $key);
 
             return new SessionSkillStatus(
                 $key,
@@ -137,7 +144,12 @@ final readonly class SessionSkillStatusReader
     {
         $lastReads = [];
 
-        foreach (SkillReadEntry::findLatestOfSession($session->id, self::MOST_READS) as $read) {
+        $sessionId = $session->id;
+        $reads = SkillReadEntryResolver::withScope(fn (JournalBuilder $query) => $this->newestReads($query, $sessionId))
+            ->many()
+            ->resolve();
+
+        foreach ($reads as $read) {
             $lastReads[$read->skill_key] ??= $read;
         }
 
@@ -187,7 +199,9 @@ final readonly class SessionSkillStatusReader
      */
     public function statusOfSession(string $sessionId): SkillStatus
     {
-        return $this->statusOf([$this->visibleSession($sessionId)]);
+        $session = $this->visibleSession($sessionId);
+
+        return $this->statusOf(new Collection([$session]));
     }
 
     /**
@@ -205,26 +219,31 @@ final readonly class SessionSkillStatusReader
     }
 
     /**
-     * @param  list<AgentSession>  $sessions
+     * @param  Collection<int, AgentSession>  $sessions
      */
-    private function statusOf(array $sessions): SkillStatus
+    private function statusOf(Collection $sessions): SkillStatus
     {
-        $report = SkillGeneration::findLatest()?->report;
-        $handed = array_map(fn (AgentSession $session) => HandedSkillsReport::of($session), $sessions);
+        $latest = SkillGenerationResolver::withScope($this->newestFirst(...))->optional()->resolve();
+        $report = $latest->map(fn (SkillGeneration $generation) => $generation->report)->getOrElse(null);
+        $handed = $sessions->map(fn (AgentSession $session) => HandedSkillsReport::of($session))->values()->all();
 
         return new SkillStatus($report, $handed);
     }
 
     /**
-     * @return list<AgentSession>
+     * @return Collection<int, AgentSession>
      */
-    private function visibleSessions(): array
+    private function visibleSessions(): Collection
     {
         if ($this->inspection->seesEveryAgent()) {
-            return AgentSession::findNewestSessions(self::MOST_SESSIONS);
+            return AgentSessionResolver::withScope($this->newestSessions(...))->many()->resolve();
         }
 
-        return AgentSession::findNewestSessionsOfAgent($this->actors->actor()->actorId(), self::MOST_SESSIONS);
+        $agentId = $this->actors->actor()->actorId();
+
+        return AgentSessionResolver::withScope(fn (JournalBuilder $query) => $this->newestOfAgent($query, $agentId))
+            ->many()
+            ->resolve();
     }
 
     private function handedGeneration(AgentSession $session): SkillGeneration|null
@@ -233,6 +252,52 @@ final readonly class SessionSkillStatusReader
             return null;
         }
 
-        return SkillGeneration::findById($session->skill_generation_id);
+        return SkillGenerationResolver::oneById($session->skill_generation_id)->resolve();
+    }
+
+    /**
+     * @param  JournalBuilder<SkillReadEntry>  $query
+     */
+    private function newestReads(JournalBuilder $query, string $sessionId): void
+    {
+        $query->ofSession($sessionId)->newestFirst()->limit(self::MOST_READS);
+    }
+
+    /**
+     * @param  JournalBuilder<AgentSession>  $query
+     */
+    private function newestSessions(JournalBuilder $query): void
+    {
+        $query->newestFirst()->limit(self::MOST_SESSIONS);
+    }
+
+    /**
+     * @param  JournalBuilder<AgentSession>  $query
+     */
+    private function newestOfAgent(JournalBuilder $query, string $agentId): void
+    {
+        $query->ofAgents([$agentId])->newestFirst()->limit(self::MOST_SESSIONS);
+    }
+
+    /**
+     * The digest the newest ready generation holds for a skill, or null before the first refresh.
+     *
+     * @param  Option<SkillGeneration>  $latest
+     */
+    private static function digestIn(Option $latest, string $key): string|null
+    {
+        if ($latest->isEmpty()) {
+            return null;
+        }
+
+        return $latest->get()->entry($key)?->digest;
+    }
+
+    /**
+     * @param  JournalBuilder<SkillGeneration>  $query
+     */
+    private function newestFirst(JournalBuilder $query): void
+    {
+        $query->newestFirst();
     }
 }

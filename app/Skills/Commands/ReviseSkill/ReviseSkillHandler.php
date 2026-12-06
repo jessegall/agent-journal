@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Skills\Commands\ReviseSkill;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Skills\Scopes\VisibleSkillScope;
+use App\Resolvers\Skills\SkillResolver;
 use App\Skills\Data\SkillRevisionResult;
-use App\Skills\Models\Skill;
 use App\Skills\StoredSkillWrites;
 
 final readonly class ReviseSkillHandler implements CommandHandler
@@ -20,7 +21,7 @@ final readonly class ReviseSkillHandler implements CommandHandler
         $inputDigest = hash('sha256', "{$skillId}|{$command->expectedRevision}|".$command->draft->digest());
 
         return $this->writes->once($command->requestId, $inputDigest, function () use ($command, $skillId) {
-            $skill = Skill::findLockedVisible($skillId);
+            $skill = SkillResolver::withScope(new VisibleSkillScope($skillId))->locked()->one()->resolve();
             $skill->assertWritableAt($command->expectedRevision);
             $draft = $command->draft;
 

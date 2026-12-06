@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Contracts;
 
+use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\RecordScope;
 use Illuminate\Database\Eloquent\Model;
@@ -16,8 +17,8 @@ use Illuminate\Database\Eloquent\Model;
 interface ResolvesOneInScope
 {
     /**
-     * @param  RecordScope<M>  $scope
+     * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
      * @return RecordResolver<M>
      */
-    public static function oneInScope(RecordScope $scope): RecordResolver;
+    public static function oneInScope(callable|RecordScope $scope): RecordResolver;
 }

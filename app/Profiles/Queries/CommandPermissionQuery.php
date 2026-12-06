@@ -8,12 +8,13 @@ use App\Access\Dtos\StartProfileAuthority;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
-use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandPermissionQuery as CommandPermissionResolverContract;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\Models\PermissionRevocation;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Agents\Scopes\LiveSessionScope;
 use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Data\ProcessGrants;
 use App\Sessions\Exceptions\ProfileRetired;
@@ -53,8 +54,11 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
             return $this->forCurrentSession();
         }
 
-        $session = AgentSession::findLiveOf($actor->id)
-            ?? throw ActorNotAllowed::withoutStoredAuthority('actor without a live session');
+        $withoutSession = ActorNotAllowed::withoutStoredAuthority('actor without a live session');
+        $session = AgentSessionResolver::withScope(new LiveSessionScope($actor->id))
+            ->optional()
+            ->resolve()
+            ->getOrThrow($withoutSession);
 
         try {
             $profileKey = ProfileKey::fromString($session->profile_key);

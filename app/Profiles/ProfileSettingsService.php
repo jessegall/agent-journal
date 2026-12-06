@@ -16,9 +16,10 @@ use App\Profiles\Enums\ModelTier;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileDraft;
-use App\Profiles\Models\ProfileRevision;
 use App\Profiles\Resources\ProfileDraftResource;
 use App\Profiles\Resources\ProfileResource;
+use App\Resolvers\Profiles\ProfileRevisionResolver;
+use App\Resolvers\Profiles\Scopes\CurrentProfileRevisionScope;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Models\ProfileSkill;
 use Illuminate\Contracts\Routing\UrlGenerator;
@@ -64,7 +65,7 @@ final readonly class ProfileSettingsService
     private function activeSnapshot(Profile $profile): ProfileSnapshot
     {
         $key = ProfileKey::fromString($profile->key);
-        $revision = ProfileRevision::findCurrentOf($profile);
+        $revision = ProfileRevisionResolver::withScope(new CurrentProfileRevisionScope($profile))->one()->resolve();
 
         return $revision->snapshot($key);
     }

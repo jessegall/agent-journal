@@ -1,0 +1,111 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node;
+use PhpParser\Node\Expr\New_;
+use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Name;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * Every class named for a read (a Reader, a Query or a Finder), with the classes it calls statically, makes with new
+ * or takes in its constructor: what ReadClassesAreResolversTest reads to find a read that is no resolver.
+ *
+ * @implements FileScan<array{line: int, class: string, reaches: list<string>}>
+ */
+final readonly class ReadClassScan implements FileScan
+{
+    private const string READ_NAME = '/(Reader|Query|Finder)$/';
+
+    public function key(): string
+    {
+        return 'read-classes-1';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        $classes = new NodeFinder()->findInstanceOf($file->statements, Class_::class);
+        $readClasses = array_filter($classes, self::isNamedForARead(...));
+
+        return array_values(array_map(self::findingOf(...), $readClasses));
+    }
+
+    private static function isNamedForARead(Class_ $class): bool
+    {
+        return $class->name !== null && preg_match(self::READ_NAME, $class->name->toString()) === 1;
+    }
+
+    /**
+     * @return array{line: int, class: string, reaches: list<string>}
+     */
+    private static function findingOf(Class_ $class): array
+    {
+        $finder = new NodeFinder();
+        $calls = $finder->findInstanceOf($class->stmts, StaticCall::class);
+        $made = $finder->findInstanceOf($class->stmts, New_::class);
+        $reached = [
+            ...array_map(self::classOfCall(...), $calls),
+            ...array_map(self::classOfNew(...), $made),
+            ...self::constructorTypesOf($class),
+        ];
+
+        return [
+            'line' => $class->getStartLine(),
+            'class' => (string) $class->namespacedName?->toString(),
+            'reaches' => array_values(array_unique(array_filter($reached))),
+        ];
+    }
+
+    private static function classOfCall(StaticCall $call): string
+    {
+        return $call->class instanceof Name ? $call->class->toString() : '';
+    }
+
+    private static function classOfNew(New_ $made): string
+    {
+        return $made->class instanceof Name ? $made->class->toString() : '';
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function constructorTypesOf(Class_ $class): array
+    {
+        $constructor = $class->getMethod('__construct');
+
+        if (! $constructor instanceof ClassMethod) {
+            return [];
+        }
+
+        $types = [];
+
+        foreach ($constructor->params as $parameter) {
+            $types = [...$types, ...self::namesIn($parameter->type)];
+        }
+
+        return $types;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function namesIn(Node|null $type): array
+    {
+        if ($type === null) {
+            return [];
+        }
+
+        $names = new NodeFinder()->findInstanceOf([$type], Name::class);
+
+        $written = array_map(static fn (Name $name) => $name->toString(), $names);
+
+        return array_values($written);
+    }
+}

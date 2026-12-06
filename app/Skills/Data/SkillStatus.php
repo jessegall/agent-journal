@@ -14,7 +14,7 @@ use Spatie\LaravelData\Data;
 final class SkillStatus extends Data implements JsonSerializable
 {
     /**
-     * @param  list<HandedSkillsReport>  $sessions
+     * @param  array<int, HandedSkillsReport>  $sessions
      */
     public function __construct(
         public readonly GenerationReport|null $generation,
@@ -22,7 +22,7 @@ final class SkillStatus extends Data implements JsonSerializable
     ) {}
 
     /**
-     * @return array{generation: array<string, string|null>|null, sessions: list<array<string, mixed>>}
+     * @return array{generation: array<string, string|null>|null, sessions: array<int, array<string, mixed>>}
      */
     public function jsonSerialize(): array
     {

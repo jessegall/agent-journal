@@ -7,7 +7,7 @@ namespace App\Support\Resolver\Exceptions;
 use RuntimeException;
 
 /**
- * A resolver was asked to read records in a way their model does not accept, such as a scope it does not name.
+ * A resolver was asked to read records in a way their model does not accept, such as a scope that does not accept the model.
  */
 final class RecordSelectionRefused extends RuntimeException
 {

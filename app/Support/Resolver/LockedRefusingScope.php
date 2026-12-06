@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support\Resolver;
+
+use App\Support\Eloquent\JournalBuilder;
+use Exception;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * A refusing scope read under a lock: it locks the query, then applies the scope, and keeps the scope's refusal.
+ *
+ * @template M of Model
+ *
+ * @implements RefusingScope<M>
+ */
+final readonly class LockedRefusingScope implements RefusingScope
+{
+    /**
+     * @param  RefusingScope<M>  $scope
+     */
+    public function __construct(private RefusingScope $scope) {}
+
+    public function accepts(Model $model): bool
+    {
+        return $this->scope->accepts($model);
+    }
+
+    /**
+     * @param  JournalBuilder<M>  $query
+     */
+    public function apply(JournalBuilder $query): void
+    {
+        $this->scope->apply($query->locked());
+    }
+
+    public function missing(): Exception
+    {
+        return $this->scope->missing();
+    }
+}

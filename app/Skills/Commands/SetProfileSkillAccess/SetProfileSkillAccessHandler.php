@@ -8,11 +8,15 @@ use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\Profile;
+use App\Resolvers\Profiles\ProfileResolver;
+use App\Resolvers\Profiles\Scopes\ProfileKeyScope;
+use App\Resolvers\Skills\ProfileSkillResolver;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Models\ProfileSkill;
 use App\Skills\SkillSwitches;
+use App\Support\Eloquent\JournalBuilder;
 
 final readonly class SetProfileSkillAccessHandler implements CommandHandler
 {
@@ -21,14 +25,25 @@ final readonly class SetProfileSkillAccessHandler implements CommandHandler
     public function handle(SetProfileSkillAccessCommand $command): void
     {
         $key = SkillSwitches::switchable($this->skills, SkillKey::fromString($command->skill));
-        $profile = Profile::findLockedByKey(ProfileKey::fromString($command->profile));
+        $profileKey = ProfileKey::fromString($command->profile);
+        $profile = ProfileResolver::withScope(new ProfileKeyScope($profileKey))->locked()->one()->resolve();
         $actor = $this->actors->actor();
-        $known = ProfileSkill::findOf($profile, $key);
+        $known = ProfileSkillResolver::withScope(fn (JournalBuilder $query) => $this->accessOf($query, $profile, $key))
+            ->optional()
+            ->resolve();
 
-        if ($known !== null) {
-            $known->changeAccess($command->access, $actor);
+        if ($known->isDefined()) {
+            $known->get()->changeAccess($command->access, $actor);
         } elseif ($command->access !== SkillAccess::Access) {
             ProfileSkill::create($profile, $key, $command->access, $actor);
         }
+    }
+
+    /**
+     * @param  JournalBuilder<ProfileSkill>  $query
+     */
+    private function accessOf(JournalBuilder $query, Profile $profile, SkillKey $key): void
+    {
+        $query->ofProfile($profile->id)->ofSkill($key->key);
     }
 }

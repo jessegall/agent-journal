@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Skills;
 
 use App\Agents\Models\Agent;
+use App\Resolvers\Agents\AgentResolver;
 use App\Skills\Conditions\Everyone;
 use App\Skills\Data\SkillAgentSelection;
 use App\Skills\Dtos\ExcludedSkill;
@@ -12,6 +13,7 @@ use App\Skills\Dtos\SkillEntry;
 use App\Skills\Exceptions\SkillAgentHidden;
 use App\Skills\Exceptions\SkillContextUnavailable;
 use App\Skills\Repositories\Support\SkillContextReader;
+use App\Support\Eloquent\JournalBuilder;
 
 /**
  * Explains who a skill reaches, for the actor of this request: every agent it may see with its answer and safe reason,
@@ -27,16 +29,14 @@ final readonly class SkillPreview
     ) {}
 
     /**
-     * @return array{key: string, audience: string, condition: array<string, mixed>, agents: list<array{agent: string,
-     *   name: string, outcome: string, reason: string}>}
+     * @return array{key: string, audience: string, condition: array<string, mixed>,
+     *   agents: array<int, array{agent: string, name: string, outcome: string, reason: string}>}
      */
     public function audience(SkillEntry $skill): array
     {
-        $agents = $this->contexts->visible(array_values(
-            Agent::query()->byName()->limit(self::MOST_AGENTS)->get()->all(),
-        ));
-
-        $records = array_map(fn (Agent $agent) => $this->recordFor($skill, $agent), $agents);
+        $named = AgentResolver::withScope($this->firstByName(...))->many()->resolve();
+        $agents = $this->contexts->visible($named);
+        $records = $agents->map(fn (Agent $agent) => $this->recordFor($skill, $agent))->values()->all();
 
         return [
             'key' => $skill->key->key,
@@ -55,7 +55,7 @@ final readonly class SkillPreview
      */
     public function forAgentId(SkillEntry $skill, array $skills, string $agentId): SkillAgentSelection
     {
-        $agent = Agent::query()->whereKey($agentId)->firstOrFail();
+        $agent = AgentResolver::oneById($agentId)->resolve();
 
         return $this->forAgent($skill, $skills, $agent);
     }
@@ -114,5 +114,13 @@ final readonly class SkillPreview
             'outcome' => $evaluation->outcome->value,
             'reason' => $evaluation->reason,
         ];
+    }
+
+    /**
+     * @param  JournalBuilder<Agent>  $query
+     */
+    private function firstByName(JournalBuilder $query): void
+    {
+        $query->byName()->limit(self::MOST_AGENTS);
     }
 }

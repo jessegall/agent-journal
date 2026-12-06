@@ -6,6 +6,9 @@ namespace App\Skills\Commands\RefreshSkills;
 
 use App\Bus\AdvisoryLock;
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Skills\Scopes\ReadyGenerationScope;
+use App\Resolvers\Skills\SkillGenerationResolver;
+use App\Resolvers\Skills\SkillRefreshRequestResolver;
 use App\Skills\CanonicalRenderer;
 use App\Skills\ConditionTree;
 use App\Skills\Data\GeneratedSkillData;
@@ -19,11 +22,15 @@ use App\Skills\Models\SkillRefreshRequest;
 use App\Skills\Repositories\Support\SkillCatalogue;
 use App\Skills\SkillRegistry;
 use App\Skills\StoredSkillSource;
+use App\Support\Eloquent\JournalBuilder;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Container\Container;
+use PhpOption\Option;
 
 final readonly class RefreshSkillsHandler implements CommandHandler
 {
+    private const int MOST_REQUESTS = 500;
+
     public function __construct(
         private SkillRegistry $registry,
         private Container $container,
@@ -40,7 +47,7 @@ final readonly class RefreshSkillsHandler implements CommandHandler
 
     private function refresh(): RefreshResult
     {
-        $requests = SkillRefreshRequest::findPending();
+        $requests = SkillRefreshRequestResolver::withScope($this->pending(...))->many()->resolve();
         $registrationDigest = $this->registry->digest();
 
         try {
@@ -65,10 +72,9 @@ final readonly class RefreshSkillsHandler implements CommandHandler
 
         $skillEntries = $catalogue->all();
         $catalogueDigest = $this->digestOf($skillEntries);
-        $previous = SkillGeneration::findLatestReady();
-        $reused = $previous !== null && $previous->catalogue_digest === $catalogueDigest;
+        $reusable = $this->reusableGeneration($catalogueDigest);
 
-        $generation = $this->generation($reused, $previous, $registrationDigest, $catalogueDigest, $skillEntries);
+        $generation = $this->generation($reusable, $registrationDigest, $catalogueDigest, $skillEntries);
 
         $publishedAt = CarbonImmutable::now();
 
@@ -76,7 +82,7 @@ final readonly class RefreshSkillsHandler implements CommandHandler
             $request->publish($publishedAt);
         }
 
-        return new RefreshResult($generation->id, $reused, null);
+        return new RefreshResult($generation->id, $reusable->isDefined(), null);
     }
 
     /**
@@ -130,19 +136,39 @@ final readonly class RefreshSkillsHandler implements CommandHandler
     }
 
     /**
+     * The newest ready generation when it already holds this catalogue, so a refresh that changed nothing reuses it.
+     *
+     * @return Option<SkillGeneration>
+     */
+    private function reusableGeneration(string $catalogueDigest): Option
+    {
+        $latest = SkillGenerationResolver::withScope(new ReadyGenerationScope())->optional()->resolve();
+
+        return $latest->filter(fn (SkillGeneration $ready) => $ready->catalogue_digest === $catalogueDigest);
+    }
+
+    /**
+     * @param  Option<SkillGeneration>  $reusable
      * @param  list<SkillEntry>  $entries
      */
     private function generation(
-        bool $isReused,
-        SkillGeneration|null $previous,
+        Option $reusable,
         string $registrationDigest,
         string $catalogueDigest,
         array $entries,
     ): SkillGeneration {
-        if ($isReused) {
-            return $previous;
+        if ($reusable->isDefined()) {
+            return $reusable->get();
         }
 
         return $this->readyGeneration($registrationDigest, $catalogueDigest, $entries);
+    }
+
+    /**
+     * @param  JournalBuilder<SkillRefreshRequest>  $query
+     */
+    private function pending(JournalBuilder $query): void
+    {
+        $query->pending()->limit(self::MOST_REQUESTS);
     }
 }

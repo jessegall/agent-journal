@@ -9,6 +9,9 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Drivers\Data\DriverKey;
 use App\Profiles\Data\ProfileKey;
+use App\Resolvers\Agents\AgentResolver;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Skills\ProfileSkillAvailabilityResolver;
 use App\Sessions\Contracts\AgentRepository;
 use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\ProfileRepository;
@@ -16,7 +19,8 @@ use App\Skills\Data\SkillContext;
 use App\Skills\Data\StartProfile;
 use App\Skills\Exceptions\SkillAgentHidden;
 use App\Skills\Exceptions\SkillContextUnavailable;
-use App\Skills\SkillAvailabilityReader;
+use App\Support\Eloquent\JournalBuilder;
+use Illuminate\Support\Collection;
 
 /**
  * Reads the facts skill conditions decide on for one agent's session: the profile revision it was started with,
@@ -33,7 +37,6 @@ final readonly class SkillContextReader
         private CurrentSession $session,
         private AgentRepository $agents,
         private ProfileRepository $profiles,
-        private SkillAvailabilityReader $availabilities,
     ) {}
 
     /**
@@ -43,9 +46,9 @@ final readonly class SkillContextReader
      */
     public function current(): SkillContext
     {
-        $session = AgentSession::findById($this->session->sessionId());
+        $session = AgentSessionResolver::oneById($this->session->sessionId())->resolve();
 
-        $agent = Agent::query()->whereKey($session->agent_id)->firstOrFail();
+        $agent = AgentResolver::oneById($session->agent_id)->resolve();
 
         $profile = $this->profileOf($session);
 
@@ -59,16 +62,14 @@ final readonly class SkillContextReader
     /**
      * The agents of the list that the actor of this request may see, in the list's order.
      *
-     * @param  list<Agent>  $agents
-     * @return list<Agent>
+     * @param  Collection<int, Agent>  $agents
+     * @return Collection<int, Agent>
      */
-    public function visible(array $agents): array
+    public function visible(Collection $agents): Collection
     {
-        $labels = $this->agents->labelsFor(array_map(fn (Agent $agent) => $agent->id, $agents));
+        $labels = $this->agents->labelsFor($agents->pluck('id')->all());
 
-        $visible = array_filter($agents, fn (Agent $agent) => isset($labels[$agent->id]));
-
-        return array_values($visible);
+        return $agents->filter(fn (Agent $agent) => isset($labels[$agent->id]))->values();
     }
 
     /**
@@ -83,7 +84,11 @@ final readonly class SkillContextReader
             throw SkillAgentHidden::for();
         }
 
-        $session = AgentSession::findLatestOf($agent->id) ?? throw SkillContextUnavailable::neverStarted($agent->id);
+        $agentId = $agent->id;
+        $session = AgentSessionResolver::withScope(fn (JournalBuilder $query) => $this->latestOf($query, $agentId))
+            ->optional()
+            ->resolve()
+            ->getOrThrow(SkillContextUnavailable::neverStarted($agentId));
 
         return $this->contextOf($agent, $session, $this->profileOf($session));
     }
@@ -95,7 +100,7 @@ final readonly class SkillContextReader
      */
     public function forSession(AgentSession $session): SkillContext
     {
-        $agent = Agent::query()->whereKey($session->agent_id)->firstOrFail();
+        $agent = AgentResolver::oneById($session->agent_id)->resolve();
 
         $profile = $this->profileOf($session);
 
@@ -130,11 +135,19 @@ final readonly class SkillContextReader
         $key = ProfileKey::fromString($session->profile_key);
 
         $snapshot = $this->profiles->snapshotAt($key, $session->profile_revision);
-        $availability = $this->availabilities->forProfile($key);
+        $availability = ProfileSkillAvailabilityResolver::forProfile($key)->resolve();
 
         return StartProfile::of(
             $snapshot,
             $availability,
         );
+    }
+
+    /**
+     * @param  JournalBuilder<AgentSession>  $query
+     */
+    private function latestOf(JournalBuilder $query, string $agentId): void
+    {
+        $query->ofAgents([$agentId])->newestFirst();
     }
 }

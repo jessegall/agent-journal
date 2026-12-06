@@ -19,7 +19,7 @@ final readonly class LoadScriptTemplateHandler implements CommandHandler
 
     public function handle(LoadScriptTemplateCommand $command): ProfileDraftData
     {
-        $draft = ProfileDraft::findLockedForProfile($command->profile);
+        $draft = ProfileDraft::createForEditing($command->profile);
         $load = $command->load;
         $draft->assertWorkingVersion($load->version);
         $this->applyTemplate($draft, $command);

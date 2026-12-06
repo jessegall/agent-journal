@@ -1,0 +1,171 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Skills;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Skills\Models\ProfileSkill;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The ProfileSkill records a caller may read: every method reads within them.
+ *
+ * @template T
+ *
+ * @extends ModelResolver<T>
+ *
+ * @phpstan-type ProfileSkillRecordResult ProfileSkillResolver<ProfileSkill>&RecordResolver<ProfileSkill>
+ * @phpstan-type ProfileSkillOptionResult ProfileSkillResolver<Option<ProfileSkill>>&OptionResolver<ProfileSkill>
+ * @phpstan-type ProfileSkillCollectionResult ProfileSkillResolver<Collection<int, ProfileSkill>>&CollectionResolver<ProfileSkill>
+ * @phpstan-type ProfileSkillPaginatorResult ProfileSkillResolver<LengthAwarePaginator<int, ProfileSkill>>&PaginatorResolver<ProfileSkill>
+ *
+ * @implements ResolvesRecordsContract<ProfileSkill>
+ */
+abstract class ProfileSkillResolver extends ModelResolver implements ResolvesRecordsContract
+{
+    /**
+     * @use ResolvesRecords<ProfileSkill, ProfileSkillRecordResult, ProfileSkillOptionResult, ProfileSkillCollectionResult, ProfileSkillPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * The read is given the ProfileSkill records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<ProfileSkill>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<ProfileSkill>
+     */
+    public static function modelClass(): string
+    {
+        return ProfileSkill::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(ProfileSkill::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(ProfileSkill::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProfileSkill>): ProfileSkill  $read
+     * @return ProfileSkillResolver<ProfileSkill>&RecordResolver<ProfileSkill>
+     */
+    protected static function makeRecord(Closure $read): ProfileSkillResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends ProfileSkillResolver<ProfileSkill>
+             *
+             * @implements RecordResolver<ProfileSkill>
+             */
+            class($read) extends ProfileSkillResolver implements RecordResolver
+            {
+                final public function resolve(): ProfileSkill
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProfileSkill>): Option<ProfileSkill>  $read
+     * @return ProfileSkillResolver<Option<ProfileSkill>>&OptionResolver<ProfileSkill>
+     */
+    protected static function makeOption(Closure $read): ProfileSkillResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends ProfileSkillResolver<Option<ProfileSkill>>
+             *
+             * @implements OptionResolver<ProfileSkill>
+             */
+            class($read) extends ProfileSkillResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProfileSkill>): Collection<int, ProfileSkill>  $read
+     * @return ProfileSkillResolver<Collection<int, ProfileSkill>>&CollectionResolver<ProfileSkill>
+     */
+    protected static function makeCollection(Closure $read): ProfileSkillResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends ProfileSkillResolver<Collection<int, ProfileSkill>>
+             *
+             * @implements CollectionResolver<ProfileSkill>
+             */
+            class($read) extends ProfileSkillResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProfileSkill>): LengthAwarePaginator<int, ProfileSkill>  $read
+     * @return ProfileSkillResolver<LengthAwarePaginator<int, ProfileSkill>>&PaginatorResolver<ProfileSkill>
+     */
+    protected static function makePaginator(Closure $read): ProfileSkillResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends ProfileSkillResolver<LengthAwarePaginator<int, ProfileSkill>>
+             *
+             * @implements PaginatorResolver<ProfileSkill>
+             */
+            class($read) extends ProfileSkillResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(ProfileSkill::query());
+    }
+}

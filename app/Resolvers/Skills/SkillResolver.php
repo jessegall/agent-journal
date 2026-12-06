@@ -1,0 +1,171 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Skills;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Skills\Models\Skill;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The Skill records a caller may read: every method reads within them.
+ *
+ * @template T
+ *
+ * @extends ModelResolver<T>
+ *
+ * @phpstan-type SkillRecordResult SkillResolver<Skill>&RecordResolver<Skill>
+ * @phpstan-type SkillOptionResult SkillResolver<Option<Skill>>&OptionResolver<Skill>
+ * @phpstan-type SkillCollectionResult SkillResolver<Collection<int, Skill>>&CollectionResolver<Skill>
+ * @phpstan-type SkillPaginatorResult SkillResolver<LengthAwarePaginator<int, Skill>>&PaginatorResolver<Skill>
+ *
+ * @implements ResolvesRecordsContract<Skill>
+ */
+abstract class SkillResolver extends ModelResolver implements ResolvesRecordsContract
+{
+    /**
+     * @use ResolvesRecords<Skill, SkillRecordResult, SkillOptionResult, SkillCollectionResult, SkillPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * The read is given the Skill records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<Skill>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<Skill>
+     */
+    public static function modelClass(): string
+    {
+        return Skill::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(Skill::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(Skill::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Skill>): Skill  $read
+     * @return SkillResolver<Skill>&RecordResolver<Skill>
+     */
+    protected static function makeRecord(Closure $read): SkillResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends SkillResolver<Skill>
+             *
+             * @implements RecordResolver<Skill>
+             */
+            class($read) extends SkillResolver implements RecordResolver
+            {
+                final public function resolve(): Skill
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Skill>): Option<Skill>  $read
+     * @return SkillResolver<Option<Skill>>&OptionResolver<Skill>
+     */
+    protected static function makeOption(Closure $read): SkillResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends SkillResolver<Option<Skill>>
+             *
+             * @implements OptionResolver<Skill>
+             */
+            class($read) extends SkillResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Skill>): Collection<int, Skill>  $read
+     * @return SkillResolver<Collection<int, Skill>>&CollectionResolver<Skill>
+     */
+    protected static function makeCollection(Closure $read): SkillResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends SkillResolver<Collection<int, Skill>>
+             *
+             * @implements CollectionResolver<Skill>
+             */
+            class($read) extends SkillResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Skill>): LengthAwarePaginator<int, Skill>  $read
+     * @return SkillResolver<LengthAwarePaginator<int, Skill>>&PaginatorResolver<Skill>
+     */
+    protected static function makePaginator(Closure $read): SkillResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends SkillResolver<LengthAwarePaginator<int, Skill>>
+             *
+             * @implements PaginatorResolver<Skill>
+             */
+            class($read) extends SkillResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(Skill::query());
+    }
+}

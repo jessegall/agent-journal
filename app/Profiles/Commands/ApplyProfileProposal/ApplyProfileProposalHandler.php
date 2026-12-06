@@ -23,6 +23,10 @@ use App\Profiles\Models\ProfileRevision;
 use App\Profiles\ProfileProposal;
 use App\Profiles\ProposedProfile;
 use App\Profiles\Queries\PolicyQuery;
+use App\Resolvers\Profiles\ProfileResolver;
+use App\Resolvers\Profiles\ProfileRevisionResolver;
+use App\Resolvers\Profiles\Scopes\CurrentProfileRevisionScope;
+use App\Resolvers\Profiles\Scopes\ProfileKeyScope;
 use App\Scripts\Contracts\ScriptCompilation;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\ScriptSource;
@@ -67,8 +71,8 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
 
     private function amend(ProfileSettingsAmendment $amendment, ActorReference $author): ProfileActivation
     {
-        $profile = Profile::findLockedByKey($amendment->profile);
-        $revision = ProfileRevision::findCurrentOf($profile);
+        $profile = ProfileResolver::withScope(new ProfileKeyScope($amendment->profile))->locked()->one()->resolve();
+        $revision = ProfileRevisionResolver::withScope(new CurrentProfileRevisionScope($profile))->one()->resolve();
         $active = $revision->snapshot($amendment->profile);
 
         if ($profile->isRetired() || $active->revision !== $amendment->expectedRevision) {
@@ -127,8 +131,8 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
      */
     private function keptAsItIs(ProfileDefinition $definition, ScriptDiff $diff): ActivatedProfile
     {
-        $profile = Profile::findByKey($definition->key);
-        $current = ProfileRevision::findCurrentOf($profile);
+        $profile = ProfileResolver::withScope(new ProfileKeyScope($definition->key))->one()->resolve();
+        $current = ProfileRevisionResolver::withScope(new CurrentProfileRevisionScope($profile))->one()->resolve();
 
         return new ActivatedProfile($definition->key, $current->revision, ProfileChangeType::Unchanged, $diff);
     }
@@ -139,7 +143,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
             return ProfileChangeType::Added;
         }
 
-        $profile = Profile::findByKey($definition->key);
+        $profile = ProfileResolver::withScope(new ProfileKeyScope($definition->key))->one()->resolve();
 
         if ($profile->label !== $definition->label || (string) $profile->description !== $definition->description
             || $definition->differsFrom($this->profiles->snapshotFor($definition->key))) {
@@ -159,11 +163,8 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
         ScriptSource $source,
         CompiledScript $compiled,
     ): ProfileRevision {
-        $profile = Profile::locked()->withKey($definition->key)->first();
-
-        if ($profile === null) {
-            $profile = Profile::create($definition->key, $definition->label, $definition->description);
-        }
+        $known = ProfileResolver::withScope(new ProfileKeyScope($definition->key))->locked()->optional()->resolve();
+        $profile = $known->getOrCall(fn () => self::createdProfile($definition));
 
         $profile->activateAs($definition->label, $definition->description);
         $revision = ProfileRevision::create($profile, $definition, $author, $source, $compiled);
@@ -247,5 +248,10 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
         );
 
         return new ProfileActivation($profiles, $digest);
+    }
+
+    private static function createdProfile(ProfileDefinition $definition): Profile
+    {
+        return Profile::create($definition->key, $definition->label, $definition->description);
     }
 }

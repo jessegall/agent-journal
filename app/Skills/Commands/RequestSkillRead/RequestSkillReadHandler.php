@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Skills\Commands\RequestSkillRead;
 
-use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Skills\Data\RequestedSkillReads;
 use App\Skills\Exceptions\SkillReadRefused;
 use App\Skills\SkillReadRequester;
@@ -21,7 +21,7 @@ final readonly class RequestSkillReadHandler implements CommandHandler
      */
     public function handle(RequestSkillReadCommand $command): RequestedSkillReads
     {
-        $session = AgentSession::findById($command->sessionId);
+        $session = AgentSessionResolver::oneById($command->sessionId)->resolve();
 
         if (! $session->isActive()) {
             throw SkillReadRefused::sessionEnded($session->id);

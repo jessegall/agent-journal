@@ -95,6 +95,11 @@ final class ProfileDraft extends JournalModel
         return self::findLockedOfProfiles($profiles);
     }
 
+    public static function createForEditing(ProfileKey $profile): self
+    {
+        return self::createForProfiles([$profile->key])[$profile->key];
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -289,11 +294,6 @@ final class ProfileDraft extends JournalModel
     public static function findOfProfile(ProfileKey $profile): self|null
     {
         return self::query()->with('currentRevision')->ofProfile($profile)->first();
-    }
-
-    public static function findLockedForProfile(ProfileKey $profile): self
-    {
-        return self::createForProfiles([$profile->key])[$profile->key];
     }
 
     /**

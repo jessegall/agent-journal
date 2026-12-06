@@ -1,0 +1,171 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Agents;
+
+use App\Agents\Models\Agent;
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The Agent records a caller may read: every method reads within them.
+ *
+ * @template T
+ *
+ * @extends ModelResolver<T>
+ *
+ * @phpstan-type AgentRecordResult AgentResolver<Agent>&RecordResolver<Agent>
+ * @phpstan-type AgentOptionResult AgentResolver<Option<Agent>>&OptionResolver<Agent>
+ * @phpstan-type AgentCollectionResult AgentResolver<Collection<int, Agent>>&CollectionResolver<Agent>
+ * @phpstan-type AgentPaginatorResult AgentResolver<LengthAwarePaginator<int, Agent>>&PaginatorResolver<Agent>
+ *
+ * @implements ResolvesRecordsContract<Agent>
+ */
+abstract class AgentResolver extends ModelResolver implements ResolvesRecordsContract
+{
+    /**
+     * @use ResolvesRecords<Agent, AgentRecordResult, AgentOptionResult, AgentCollectionResult, AgentPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * The read is given the Agent records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<Agent>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<Agent>
+     */
+    public static function modelClass(): string
+    {
+        return Agent::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(Agent::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(Agent::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Agent>): Agent  $read
+     * @return AgentResolver<Agent>&RecordResolver<Agent>
+     */
+    protected static function makeRecord(Closure $read): AgentResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends AgentResolver<Agent>
+             *
+             * @implements RecordResolver<Agent>
+             */
+            class($read) extends AgentResolver implements RecordResolver
+            {
+                final public function resolve(): Agent
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Agent>): Option<Agent>  $read
+     * @return AgentResolver<Option<Agent>>&OptionResolver<Agent>
+     */
+    protected static function makeOption(Closure $read): AgentResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends AgentResolver<Option<Agent>>
+             *
+             * @implements OptionResolver<Agent>
+             */
+            class($read) extends AgentResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Agent>): Collection<int, Agent>  $read
+     * @return AgentResolver<Collection<int, Agent>>&CollectionResolver<Agent>
+     */
+    protected static function makeCollection(Closure $read): AgentResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends AgentResolver<Collection<int, Agent>>
+             *
+             * @implements CollectionResolver<Agent>
+             */
+            class($read) extends AgentResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Agent>): LengthAwarePaginator<int, Agent>  $read
+     * @return AgentResolver<LengthAwarePaginator<int, Agent>>&PaginatorResolver<Agent>
+     */
+    protected static function makePaginator(Closure $read): AgentResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends AgentResolver<LengthAwarePaginator<int, Agent>>
+             *
+             * @implements PaginatorResolver<Agent>
+             */
+            class($read) extends AgentResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(Agent::query());
+    }
+}

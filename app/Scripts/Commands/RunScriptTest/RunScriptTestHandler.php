@@ -31,7 +31,7 @@ final readonly class RunScriptTestHandler implements CommandHandler
     public function handle(RunScriptTestCommand $command): ScriptTestRunReceipt
     {
         ScriptEditorBinding::assertAccessTo($command->profile, $command->dispatchedBy());
-        $draft = ProfileDraft::findLockedForProfile($command->profile);
+        $draft = ProfileDraft::createForEditing($command->profile);
         $draft->assertWorkingVersion($command->workingVersion);
         $snapshot = $this->profiles->snapshotFor($command->profile);
         $source = $this->sourceFor($draft, $command);

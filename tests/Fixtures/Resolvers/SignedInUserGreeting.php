@@ -5,19 +5,15 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Resolvers;
 
 use App\Access\Models\User;
-use App\Resolvers\Access\UserResolver;
+use App\Resolvers\Access\AuthenticatedUserResolver;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\OptionResolver;
 
 /**
  * A class given the signed-in user's resolver by the container.
  */
 final readonly class SignedInUserGreeting
 {
-    /**
-     * @param  UserResolver<mixed>&OptionResolver<User>  $signedIn
-     */
-    public function __construct(#[Resolver(isCurrent: true)] private UserResolver&OptionResolver $signedIn) {}
+    public function __construct(#[Resolver] private AuthenticatedUserResolver $signedIn) {}
 
     public function name(): string
     {

@@ -1,0 +1,140 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support\Resolver;
+
+use App\Resolvers\Contracts\ResolvesManyInScope;
+use App\Resolvers\Contracts\ResolvesOneInScope;
+use App\Resolvers\Contracts\ResolvesOptionalInScope;
+use App\Resolvers\Contracts\ResolvesPageInScope;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Exceptions\RecordSelectionRefused;
+use Closure;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * A subject's records picked out by a scope, waiting for the answer asked of them: one, optional, many or a page, read
+ * under a lock when locked() asked for one. The scope filters the query the subject starts with the model's own scopes.
+ *
+ * @template M of Model
+ * @template RecordResult
+ * @template OptionResult
+ * @template CollectionResult
+ * @template PaginatorResult
+ */
+final readonly class ScopedRecords
+{
+    /**
+     * @var Closure | RecordScope<M>
+     */
+    private Closure|RecordScope $scope;
+
+    /**
+     * @param  class-string<ResolvesOneInScope<M> & ResolvesOptionalInScope<M> & ResolvesManyInScope<M> & ResolvesPageInScope<M>>  $subject
+     * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
+     */
+    public function __construct(private string $subject, callable|RecordScope $scope)
+    {
+        $this->scope = $scope instanceof RecordScope ? $scope : $scope(...);
+    }
+
+    /**
+     * Applies the scope to the query; a scope class that does not accept the query's model is refused first.
+     *
+     * @param  JournalBuilder<covariant Model>  $query
+     * @param  callable | RecordScope<*>  $scope
+     */
+    public static function apply(JournalBuilder $query, callable|RecordScope $scope): void
+    {
+        if (! $scope instanceof RecordScope) {
+            $scope($query);
+
+            return;
+        }
+
+        $model = $query->getModel();
+
+        if (! $scope->accepts($model)) {
+            throw RecordSelectionRefused::scopeNotAccepted($model::class, $scope::class);
+        }
+
+        // @phpstan-ignore argument.type (a scope names its own model, and accepts() has just checked the query's model)
+        $scope->apply($query);
+    }
+
+    /**
+     * The same records read under a lock, for a change inside the command's transaction.
+     *
+     * @return self<M, RecordResult, OptionResult, CollectionResult, PaginatorResult>
+     */
+    public function locked(): self
+    {
+        return new self($this->subject, $this->lockedScope());
+    }
+
+    /**
+     * @return RecordResult
+     */
+    public function one(): mixed
+    {
+        // @phpstan-ignore return.type (the subject's own method answers its own resolver type)
+        return $this->subject::oneInScope($this->scope);
+    }
+
+    /**
+     * @return OptionResult
+     */
+    public function optional(): mixed
+    {
+        // @phpstan-ignore return.type (the subject's own method answers its own resolver type)
+        return $this->subject::optionalInScope($this->scope);
+    }
+
+    /**
+     * @return CollectionResult
+     */
+    public function many(): mixed
+    {
+        // @phpstan-ignore return.type (the subject's own method answers its own resolver type)
+        return $this->subject::manyInScope($this->scope);
+    }
+
+    /**
+     * @return PaginatorResult
+     */
+    public function page(RecordPage $page): mixed
+    {
+        // @phpstan-ignore return.type (the subject's own method answers its own resolver type)
+        return $this->subject::pageInScope($page, $this->scope);
+    }
+
+    /**
+     * The scope read under a lock; a refusing scope keeps its refusal.
+     *
+     * @return Closure | RecordScope<M>
+     */
+    private function lockedScope(): Closure|RecordScope
+    {
+        if ($this->scope instanceof RefusingScope) {
+            /**
+             * @var LockedRefusingScope<M> $locked instanceof drops the scope's model, which stays M
+             */
+            $locked = new LockedRefusingScope($this->scope);
+
+            return $locked;
+        }
+
+        return $this->lockedRead(...);
+    }
+
+    /**
+     * @param  JournalBuilder<M>  $query
+     */
+    private function lockedRead(JournalBuilder $query): mixed
+    {
+        self::apply($query->locked(), $this->scope);
+
+        return $query;
+    }
+}

@@ -58,9 +58,17 @@ Cancel sign-in
 Cancel start
 Cancelling the sign-in…
 Change the last answer
+Check activation
+Check agent change
 Check and switch
+Check gateway change
 Check output restored to the disk
+Check profile change
+Check request
+Check review
+Check script change
 Check status
+Check test change
 Checked reader revision
 Checking the sign-in with {{ driverLabel(driver) }}…
 Checking your notifications again…
@@ -492,6 +500,7 @@ The draft is ready. Drafted by {{ draft.agent }}.
 The folder did not pass the write check, so {{ agent.name }} reads it without changing it.
 The gateway provider can see the public address and everything a share shows.
 The journal did not answer. Requests are still recorded.
+The journal did not confirm the review.
 The log could not be read
 The project has no rule of its own yet.
 The rule in use

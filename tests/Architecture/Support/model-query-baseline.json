@@ -1128,43 +1128,6 @@
         "App\\Processes\\Watched\\WatchedProcessService::supervise starts ProcessRun::findForAnyActor": 1,
         "App\\Processes\\Watched\\WatchedProcessService::workContainerIdOf starts AgentSession::findById": 1
     },
-    "Profiles/Commands/ApplyProfileProposal/ApplyProfileProposalHandler.php": {
-        "App\\Profiles\\Commands\\ApplyProfileProposal\\ApplyProfileProposalHandler::activateDefinition starts Profile::locked": 1,
-        "App\\Profiles\\Commands\\ApplyProfileProposal\\ApplyProfileProposalHandler::amend starts Profile::findLockedByKey": 1,
-        "App\\Profiles\\Commands\\ApplyProfileProposal\\ApplyProfileProposalHandler::amend starts ProfileRevision::findCurrentOf": 1,
-        "App\\Profiles\\Commands\\ApplyProfileProposal\\ApplyProfileProposalHandler::changeOf starts Profile::findByKey": 1,
-        "App\\Profiles\\Commands\\ApplyProfileProposal\\ApplyProfileProposalHandler::keptAsItIs starts Profile::findByKey": 1,
-        "App\\Profiles\\Commands\\ApplyProfileProposal\\ApplyProfileProposalHandler::keptAsItIs starts ProfileRevision::findCurrentOf": 1
-    },
-    "Profiles/Commands/ApplyProfileSettings/ApplyProfileSettingsHandler.php": {
-        "App\\Profiles\\Commands\\ApplyProfileSettings\\ApplyProfileSettingsHandler::handle starts Profile::findLockedByKey": 1,
-        "App\\Profiles\\Commands\\ApplyProfileSettings\\ApplyProfileSettingsHandler::handle starts ProfileDraft::findLockedForProfile": 1
-    },
-    "Profiles/Commands/EditScriptDraft/EditScriptDraftHandler.php": {
-        "App\\Profiles\\Commands\\EditScriptDraft\\EditScriptDraftHandler::handle starts ProfileDraft::findLockedForProfile": 1
-    },
-    "Profiles/Commands/RevokeProfiles/RevokeProfilesHandler.php": {
-        "App\\Profiles\\Commands\\RevokeProfiles\\RevokeProfilesHandler::handle starts Profile::findLockedByKey": 1,
-        "App\\Profiles\\Commands\\RevokeProfiles\\RevokeProfilesHandler::handle starts ProfileRevision::findCurrentOf": 1
-    },
-    "Profiles/Commands/SaveProfileDraft/SaveProfileDraftHandler.php": {
-        "App\\Profiles\\Commands\\SaveProfileDraft\\SaveProfileDraftHandler::handle starts ProfileDraft::findLockedForProfile": 1,
-        "App\\Profiles\\Commands\\SaveProfileDraft\\SaveProfileDraftHandler::handle starts ScriptEditorBinding::findLockedForAgent": 1
-    },
-    "Profiles/Commands/SaveProfileSettingsDraft/SaveProfileSettingsDraftHandler.php": {
-        "App\\Profiles\\Commands\\SaveProfileSettingsDraft\\SaveProfileSettingsDraftHandler::handle starts Profile::findLockedByKey": 1,
-        "App\\Profiles\\Commands\\SaveProfileSettingsDraft\\SaveProfileSettingsDraftHandler::handle starts ProfileDraft::findLockedForProfile": 1
-    },
-    "Profiles/Commands/SaveScriptRevision/SaveScriptRevisionHandler.php": {
-        "App\\Profiles\\Commands\\SaveScriptRevision\\SaveScriptRevisionHandler::handle starts ProfileDraft::findLockedForProfile": 1
-    },
-    "Profiles/Commands/StopIdleScriptEditor/StopIdleScriptEditorHandler.php": {
-        "App\\Profiles\\Commands\\StopIdleScriptEditor\\StopIdleScriptEditorHandler::handle starts AgentSession::findLiveOf": 1,
-        "App\\Profiles\\Commands\\StopIdleScriptEditor\\StopIdleScriptEditorHandler::handle starts ScriptEditorBinding::locked": 1
-    },
-    "Profiles/Jobs/StopIdleScriptEditor.php": {
-        "App\\Profiles\\Jobs\\StopIdleScriptEditor::recoverMissed starts ScriptEditorBinding::findDueBefore": 1
-    },
     "Profiles/Models/PermissionRevocation.php": {
         "App\\Profiles\\Models\\PermissionRevocation::resolveAfterRevocations starts PermissionRevocation::query": 1
     },
@@ -1186,7 +1149,6 @@
         "App\\Profiles\\Models\\ProfileDraft::createForProfiles starts ProfileDraft::findLockedOfProfiles": 1,
         "App\\Profiles\\Models\\ProfileDraft::findLockedOfProfiles starts ProfileDraft::locked": 1,
         "App\\Profiles\\Models\\ProfileDraft::findOfProfile starts ProfileDraft::query": 1,
-        "declares App\\Profiles\\Models\\ProfileDraft::findLockedForProfile": 1,
         "declares App\\Profiles\\Models\\ProfileDraft::findLockedOfProfiles": 1,
         "declares App\\Profiles\\Models\\ProfileDraft::findOfProfile": 1
     },
@@ -1235,27 +1197,6 @@
         "declares App\\Profiles\\Models\\ScriptEditorBinding::findLockedCurrentFor": 1,
         "declares App\\Profiles\\Models\\ScriptEditorBinding::findLockedForAgent": 1,
         "declares App\\Profiles\\Models\\ScriptEditorBinding::findLockedForInbox": 1
-    },
-    "Profiles/ProfileAuthorizerProvider.php": {
-        "App\\Profiles\\ProfileAuthorizerProvider::forTarget starts AgentSession::findLiveOf": 1
-    },
-    "Profiles/ProfileSettingsService.php": {
-        "App\\Profiles\\ProfileSettingsService::activeSnapshot starts ProfileRevision::findCurrentOf": 1
-    },
-    "Profiles/Queries/CommandPermissionQuery.php": {
-        "App\\Profiles\\Queries\\CommandPermissionQuery::forActor starts AgentSession::findLiveOf": 1
-    },
-    "Profiles/Repositories/ProfileRepository.php": {
-        "App\\Profiles\\Repositories\\ProfileRepository::admitted starts Profile::findByKey": 1,
-        "App\\Profiles\\Repositories\\ProfileRepository::admittedPin starts ProfileRevision::findNumbered": 1,
-        "App\\Profiles\\Repositories\\ProfileRepository::scriptAt starts Profile::findByKey": 1,
-        "App\\Profiles\\Repositories\\ProfileRepository::scriptAt starts ProfileRevision::findNumbered": 1,
-        "App\\Profiles\\Repositories\\ProfileRepository::snapshotAt starts Profile::findByKey": 1,
-        "App\\Profiles\\Repositories\\ProfileRepository::snapshotAt starts ProfileRevision::findNumbered": 1,
-        "App\\Profiles\\Repositories\\ProfileRepository::snapshotFor starts ProfileRevision::findCurrentOf": 1
-    },
-    "Profiles/Support/DraftHistory.php": {
-        "App\\Profiles\\Support\\DraftHistory::editsSince starts ProfileDraftEdit::findAfter": 1
     },
     "Projects/Commands/CancelProjectExportAttempt/CancelProjectExportAttemptHandler.php": {
         "App\\Projects\\Commands\\CancelProjectExportAttempt\\CancelProjectExportAttemptHandler::handle starts ProjectExportAttempt::findLockedOfActor": 1
@@ -1493,17 +1434,11 @@
     "Scripts/Commands/CancelScriptTest/CancelScriptTestHandler.php": {
         "App\\Scripts\\Commands\\CancelScriptTest\\CancelScriptTestHandler::handle starts ScriptTestRun::locked": 1
     },
-    "Scripts/Commands/LoadScriptTemplate/LoadScriptTemplateHandler.php": {
-        "App\\Scripts\\Commands\\LoadScriptTemplate\\LoadScriptTemplateHandler::handle starts ProfileDraft::findLockedForProfile": 1
-    },
     "Scripts/Commands/RemoveScriptTemplate/RemoveScriptTemplateHandler.php": {
         "App\\Scripts\\Commands\\RemoveScriptTemplate\\RemoveScriptTemplateHandler::handle starts ScriptTemplate::findLockedForChange": 1
     },
     "Scripts/Commands/RenameScriptTemplate/RenameScriptTemplateHandler.php": {
         "App\\Scripts\\Commands\\RenameScriptTemplate\\RenameScriptTemplateHandler::handle starts ScriptTemplate::findLockedForChange": 1
-    },
-    "Scripts/Commands/RunScriptTest/RunScriptTestHandler.php": {
-        "App\\Scripts\\Commands\\RunScriptTest\\RunScriptTestHandler::handle starts ProfileDraft::findLockedForProfile": 1
     },
     "Scripts/Models/ScriptTemplate.php": {
         "App\\Scripts\\Models\\ScriptTemplate::findLockedForChange starts ScriptTemplate::locked": 1,
@@ -1975,40 +1910,6 @@
         "App\\Shell\\ShellRequestViews::show starts RuleProposal::query": 1,
         "App\\Shell\\ShellRequestViews::show starts ShellRequest::query": 1
     },
-    "Skills/Commands/DisableSkill/DisableSkillHandler.php": {
-        "App\\Skills\\Commands\\DisableSkill\\DisableSkillHandler::handle starts DisabledSkill::findOf": 1
-    },
-    "Skills/Commands/EnableSkill/EnableSkillHandler.php": {
-        "App\\Skills\\Commands\\EnableSkill\\EnableSkillHandler::handle starts DisabledSkill::findOf": 1
-    },
-    "Skills/Commands/RecordSkillRead/RecordSkillReadHandler.php": {
-        "App\\Skills\\Commands\\RecordSkillRead\\RecordSkillReadHandler::handle starts AgentSession::findById": 1
-    },
-    "Skills/Commands/RefreshSkills/RefreshSkillsHandler.php": {
-        "App\\Skills\\Commands\\RefreshSkills\\RefreshSkillsHandler::refresh starts SkillGeneration::findLatestReady": 1,
-        "App\\Skills\\Commands\\RefreshSkills\\RefreshSkillsHandler::refresh starts SkillRefreshRequest::findPending": 1
-    },
-    "Skills/Commands/RequestSkillRead/RequestSkillReadHandler.php": {
-        "App\\Skills\\Commands\\RequestSkillRead\\RequestSkillReadHandler::handle starts AgentSession::findById": 1
-    },
-    "Skills/Commands/RestoreSkill/RestoreSkillHandler.php": {
-        "App\\Skills\\Commands\\RestoreSkill\\RestoreSkillHandler::handle starts Skill::findLockedVisible": 1,
-        "App\\Skills\\Commands\\RestoreSkill\\RestoreSkillHandler::handle starts SkillRevision::findNumbered": 1
-    },
-    "Skills/Commands/RetireSkill/RetireSkillHandler.php": {
-        "App\\Skills\\Commands\\RetireSkill\\RetireSkillHandler::handle starts Skill::findLockedVisible": 1,
-        "App\\Skills\\Commands\\RetireSkill\\RetireSkillHandler::handle starts SkillRevision::findCurrentOf": 1
-    },
-    "Skills/Commands/ReviseSkill/ReviseSkillHandler.php": {
-        "App\\Skills\\Commands\\ReviseSkill\\ReviseSkillHandler::handle starts Skill::findLockedVisible": 1
-    },
-    "Skills/Commands/SetProfileSkillAccess/SetProfileSkillAccessHandler.php": {
-        "App\\Skills\\Commands\\SetProfileSkillAccess\\SetProfileSkillAccessHandler::handle starts Profile::findLockedByKey": 1,
-        "App\\Skills\\Commands\\SetProfileSkillAccess\\SetProfileSkillAccessHandler::handle starts ProfileSkill::findOf": 1
-    },
-    "Skills/Listeners/ClearAgentSkillReads.php": {
-        "App\\Skills\\Listeners\\ClearAgentSkillReads::handle starts SkillReadEntry::findBatchOfAgent": 1
-    },
     "Skills/Models/DisabledSkill.php": {
         "App\\Skills\\Models\\DisabledSkill::findOf starts DisabledSkill::query": 1,
         "App\\Skills\\Models\\DisabledSkill::resolveKeys starts DisabledSkill::query": 1,
@@ -2067,48 +1968,8 @@
         "declares App\\Skills\\Models\\SkillRevision::findHistoryOf": 1,
         "declares App\\Skills\\Models\\SkillRevision::findNumbered": 1
     },
-    "Skills/Repositories/Support/SessionSkillStatusReader.php": {
-        "App\\Skills\\Repositories\\Support\\SessionSkillStatusReader::handedGeneration starts SkillGeneration::findById": 1,
-        "App\\Skills\\Repositories\\Support\\SessionSkillStatusReader::lastReadsOf starts SkillReadEntry::findLatestOfSession": 1,
-        "App\\Skills\\Repositories\\Support\\SessionSkillStatusReader::skillsOfSession starts SkillGeneration::findLatestReady": 1,
-        "App\\Skills\\Repositories\\Support\\SessionSkillStatusReader::statusOf starts SkillGeneration::findLatest": 1,
-        "App\\Skills\\Repositories\\Support\\SessionSkillStatusReader::visibleSessions starts AgentSession::findNewestSessions": 1,
-        "App\\Skills\\Repositories\\Support\\SessionSkillStatusReader::visibleSessions starts AgentSession::findNewestSessionsOfAgent": 1
-    },
-    "Skills/Repositories/Support/SkillContextReader.php": {
-        "App\\Skills\\Repositories\\Support\\SkillContextReader::current starts Agent::query": 1,
-        "App\\Skills\\Repositories\\Support\\SkillContextReader::current starts AgentSession::findById": 1,
-        "App\\Skills\\Repositories\\Support\\SkillContextReader::forAgent starts AgentSession::findLatestOf": 1,
-        "App\\Skills\\Repositories\\Support\\SkillContextReader::forSession starts Agent::query": 1
-    },
-    "Skills/SessionSkillService.php": {
-        "App\\Skills\\SessionSkillService::hand starts SkillGeneration::findLatestReady": 1,
-        "App\\Skills\\SessionSkillService::handToTerminal starts SkillGeneration::findLatestReady": 1
-    },
-    "Skills/SkillAuthoringService.php": {
-        "App\\Skills\\SkillAuthoringService::currentDraft starts SkillRevision::findCurrentOf": 1,
-        "App\\Skills\\SkillAuthoringService::historyRecords starts SkillRevision::findHistoryOf": 1,
-        "App\\Skills\\SkillAuthoringService::receipt starts Skill::query": 1,
-        "App\\Skills\\SkillAuthoringService::revisionView starts SkillRevision::findNumbered": 1,
-        "App\\Skills\\SkillAuthoringService::savedLines starts Skill::query": 1,
-        "App\\Skills\\SkillAuthoringService::statusLines starts SkillRevision::findCurrentOf": 1,
-        "App\\Skills\\SkillAuthoringService::storedSkill starts Skill::query": 2
-    },
-    "Skills/SkillAvailabilityReader.php": {
-        "App\\Skills\\SkillAvailabilityReader::forProfile starts Profile::findByKey": 1
-    },
-    "Skills/SkillPreview.php": {
-        "App\\Skills\\SkillPreview::audience starts Agent::query": 1,
-        "App\\Skills\\SkillPreview::forAgentId starts Agent::query": 1
-    },
-    "Skills/StoredSkillSource.php": {
-        "App\\Skills\\StoredSkillSource::skills starts Skill::findActiveIn": 1,
-        "App\\Skills\\StoredSkillSource::skills starts SkillRevision::findCurrentOfEach": 1
-    },
     "Skills/StoredSkillWrites.php": {
-        "App\\Skills\\StoredSkillWrites::once starts SkillRequest::findEarlier": 1,
-        "App\\Skills\\StoredSkillWrites::once starts SkillRevision::query": 1,
-        "App\\Skills\\StoredSkillWrites::resultOf starts Skill::query": 1
+        "App\\Skills\\StoredSkillWrites::once starts SkillRequest::findEarlier": 1
     },
     "States/ActorStackSessionProvider.php": {
         "App\\States\\ActorStackSessionProvider::sessionsOf starts AgentSession::query": 1

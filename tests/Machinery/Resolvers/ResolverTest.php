@@ -23,13 +23,14 @@ final class ResolverTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_a_current_parameter_gets_the_signed_in_user(): void
+    public function test_an_authenticated_user_parameter_gets_the_signed_in_user(): void
     {
         $owner = User::factory()->create();
 
         $this->assertSame('guest', $this->app->make(SignedInUserGreeting::class)->name());
 
         $this->actingAs($owner);
+        $this->app->forgetScopedInstances();
         $this->assertSame($owner->name, $this->app->make(SignedInUserGreeting::class)->name());
     }
 

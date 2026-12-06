@@ -26,12 +26,11 @@ use Illuminate\Pagination\LengthAwarePaginator;
 trait ResolvesPageInScope
 {
     /**
-     * @param  RecordScope<M>  $scope
+     * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
      * @return Result
      */
-    public static function pageInScope(RecordPage $page, RecordScope $scope): ModelResolver&PaginatorResolver
+    public static function pageInScope(RecordPage $page, callable|RecordScope $scope): ModelResolver&PaginatorResolver
     {
-        self::assertScopeAccepted($scope);
 
         return self::makePaginator(self::pageInScopeReader($page, $scope));
     }
@@ -39,10 +38,10 @@ trait ResolvesPageInScope
     /**
      * The read pageInScope() makes: what it reads from the subject's query.
      *
-     * @param  RecordScope<M>  $scope
+     * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
      * @return Closure(JournalBuilder<M>): LengthAwarePaginator<int, M>
      */
-    private static function pageInScopeReader(RecordPage $page, RecordScope $scope): Closure
+    private static function pageInScopeReader(RecordPage $page, callable|RecordScope $scope): Closure
     {
         // @phpstan-ignore return.type (a closure in a trait cannot type its builder with the subject's model)
         return static fn (JournalBuilder $query) => $page->read(self::scopedQuery($query, $scope));

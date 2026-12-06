@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Contracts;
 
+use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\RecordScope;
 use Illuminate\Database\Eloquent\Model;
@@ -16,8 +17,8 @@ use Illuminate\Database\Eloquent\Model;
 interface ResolvesOptionalInScope
 {
     /**
-     * @param  RecordScope<M>  $scope
+     * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
      * @return OptionResolver<M>
      */
-    public static function optionalInScope(RecordScope $scope): OptionResolver;
+    public static function optionalInScope(callable|RecordScope $scope): OptionResolver;
 }

@@ -8,6 +8,7 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\RefusingScope;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 
@@ -24,12 +25,11 @@ use Illuminate\Database\Eloquent\Model;
 trait ResolvesOneInScope
 {
     /**
-     * @param  RecordScope<M>  $scope
+     * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
      * @return Result
      */
-    public static function oneInScope(RecordScope $scope): ModelResolver&RecordResolver
+    public static function oneInScope(callable|RecordScope $scope): ModelResolver&RecordResolver
     {
-        self::assertScopeAccepted($scope);
 
         return self::makeRecord(self::oneInScopeReader($scope));
     }
@@ -37,12 +37,12 @@ trait ResolvesOneInScope
     /**
      * The read oneInScope() makes: what it reads from the subject's query.
      *
-     * @param  RecordScope<M>  $scope
+     * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
      * @return Closure(JournalBuilder<M>): M
      */
-    private static function oneInScopeReader(RecordScope $scope): Closure
+    private static function oneInScopeReader(callable|RecordScope $scope): Closure
     {
-        $missing = static::missingInScope();
+        $missing = $scope instanceof RefusingScope ? $scope->missing() : static::missingInScope();
 
         // @phpstan-ignore return.type (a closure in a trait cannot type its builder with the subject's model)
         return static fn (JournalBuilder $query) => self::scopedQuery($query, $scope)->option()->getOrThrow($missing);

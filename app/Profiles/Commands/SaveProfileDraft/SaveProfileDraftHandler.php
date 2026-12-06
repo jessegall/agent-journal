@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Profiles\Commands\SaveProfileDraft;
 
+use App\Actors\Enums\ActorAbility;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\Models\ProfileDraftRevision;
-use App\Profiles\Models\ScriptEditorBinding;
+use App\Resolvers\Profiles\Scopes\AgentScriptEditorScope;
+use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Scripts\Contracts\ScriptCompilation;
 
 final readonly class SaveProfileDraftHandler implements CommandHandler
@@ -17,14 +19,15 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
 
     public function handle(SaveProfileDraftCommand $command): int
     {
-        $draft = ProfileDraft::findLockedForProfile($command->profile);
+        $draft = ProfileDraft::createForEditing($command->profile);
         $this->assertUnchanged($draft, $command);
 
         $author = $command->dispatchedBy();
 
-        if ($author->isAgent()) {
+        if (ActorAbility::EditsScriptsThroughBinding->isHeldBy($author)) {
             $version = $command->expectedWorkingVersion ?? throw ProfileDraftRefused::savePermissionExpired();
-            $binding = ScriptEditorBinding::findLockedForAgent($command->profile, $author);
+            $bound = new AgentScriptEditorScope($command->profile, $author);
+            $binding = ScriptEditorBindingResolver::withScope($bound)->locked()->one()->resolve();
             $binding->consumeSave($version);
         }
 

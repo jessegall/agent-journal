@@ -25,12 +25,11 @@ use PhpOption\Option;
 trait ResolvesOptionalInScope
 {
     /**
-     * @param  RecordScope<M>  $scope
+     * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
      * @return Result
      */
-    public static function optionalInScope(RecordScope $scope): ModelResolver&OptionResolver
+    public static function optionalInScope(callable|RecordScope $scope): ModelResolver&OptionResolver
     {
-        self::assertScopeAccepted($scope);
 
         return self::makeOption(self::optionalInScopeReader($scope));
     }
@@ -38,10 +37,10 @@ trait ResolvesOptionalInScope
     /**
      * The read optionalInScope() makes: what it reads from the subject's query.
      *
-     * @param  RecordScope<M>  $scope
+     * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
      * @return Closure(JournalBuilder<M>): Option<M>
      */
-    private static function optionalInScopeReader(RecordScope $scope): Closure
+    private static function optionalInScopeReader(callable|RecordScope $scope): Closure
     {
         // @phpstan-ignore return.type (a closure in a trait cannot type its builder with the subject's model)
         return static fn (JournalBuilder $query): Option => self::scopedQuery($query, $scope)->option();

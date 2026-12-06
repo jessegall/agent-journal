@@ -11,10 +11,11 @@ use App\Profiles\Data\ProfileActivation;
 use App\Profiles\Data\ProfileSettingsData;
 use App\Profiles\Data\ProfileSkillChange;
 use App\Profiles\Dtos\ProfileSettingsAmendment;
-use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\ProfileProposal;
 use App\Profiles\ProfileSettingsService;
+use App\Resolvers\Profiles\ProfileResolver;
+use App\Resolvers\Profiles\Scopes\ProfileKeyScope;
 use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use Generator;
 
@@ -28,9 +29,9 @@ final readonly class ApplyProfileSettingsHandler implements CommandHandler
      */
     public function handle(ApplyProfileSettingsCommand $command): Generator
     {
-        $draft = ProfileDraft::findLockedForProfile($command->profile);
+        $draft = ProfileDraft::createForEditing($command->profile);
         $settings = $draft->settingsAt($command->settingsVersion, $command->activeRevision);
-        $profile = Profile::findLockedByKey($command->profile);
+        $profile = ProfileResolver::withScope(new ProfileKeyScope($command->profile))->locked()->one()->resolve();
         $this->settings->assertCanSave($profile, $command->activeRevision, $settings);
 
         $proposal = ProfileProposal::amendSettings(new ProfileSettingsAmendment(

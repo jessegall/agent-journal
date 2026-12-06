@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Skills\Commands\EnableSkill;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Skills\DisabledSkillResolver;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillKey;
-use App\Skills\Models\DisabledSkill;
+use App\Support\Eloquent\JournalBuilder;
 
 final readonly class EnableSkillHandler implements CommandHandler
 {
@@ -17,12 +18,14 @@ final readonly class EnableSkillHandler implements CommandHandler
     {
         $key = SkillKey::fromString($command->skill);
         $this->skills->find($key);
-        $disabled = DisabledSkill::findOf($key);
+        $disabled = DisabledSkillResolver::withScope(fn (JournalBuilder $query) => $query->ofSkill($key->key))
+            ->optional()
+            ->resolve();
 
-        if ($disabled === null) {
+        if ($disabled->isEmpty()) {
             return;
         }
 
-        $disabled->enable();
+        $disabled->get()->enable();
     }
 }

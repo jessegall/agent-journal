@@ -18,14 +18,12 @@ use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\CollectionResolver;
-use App\Support\Resolver\CurrentRecordResolverFactory;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\RecordResolver;
-use App\Support\Resolver\RecordResolverFactory;
 use App\Support\Resolver\RecordScope;
 use App\Support\Resolver\Resolver as ResolverContract;
 use Attribute;
@@ -37,7 +35,7 @@ use Illuminate\Http\Request;
 /**
  * Gives a constructor parameter its resolver. A parameter typed as a subject and a shape, such as
  * UserResolver&OptionResolver, gets the subject's method for that shape, reading the route value of the parameter's name
- * (or of `route`), the subject's current record (`isCurrent`) or a scope (`scope`); one typed as a resolver class is made.
+ * (or of `route`) or a scope (`scope`); one typed as a resolver class, such as AuthenticatedUserResolver, is made.
  *
  * @template T
  *
@@ -87,7 +85,6 @@ class Resolver extends AbstractResolver implements ContextualAttribute
      */
     public function __construct(
         public readonly string|null $route = null,
-        public readonly bool $isCurrent = false,
         public readonly string|null $scope = null,
     ) {}
 
@@ -142,41 +139,11 @@ class Resolver extends AbstractResolver implements ContextualAttribute
         $subject = $this->subjectOf($type);
         $shape = $this->shapeOf($type);
 
-        if ($this->isCurrent) {
-            return $this->currentOf($subject, $shape);
-        }
-
         if ($this->scope !== null) {
             return $this->inScope($subject, $shape, $this->scope);
         }
 
         return $this->byRouteId($subject, $shape);
-    }
-
-    /**
-     * @param  class-string<ModelResolver<mixed>>  $subject
-     * @param  class-string  $shape
-     * @return ResolverContract<mixed>
-     */
-    private function currentOf(string $subject, string $shape): ResolverContract
-    {
-        $hasOtherInput = $this->route !== null || $this->scope !== null;
-
-        if ($hasOtherInput) {
-            throw ResolverInjectionRefused::conflictingInputs($this->parameter->name());
-        }
-
-        if (! Reflector::extendsType($subject, CurrentRecordResolverFactory::class)) {
-            throw ResolverInjectionRefused::shapeNotOffered($subject, $shape);
-        }
-
-        $resolver = $subject::current();
-
-        if (! Reflector::of($shape)->isInstance($resolver)) {
-            throw ResolverInjectionRefused::shapeNotOffered($subject, $shape);
-        }
-
-        return $resolver;
     }
 
     /**
@@ -289,9 +256,7 @@ class Resolver extends AbstractResolver implements ContextualAttribute
      */
     private function isRecordSubject(string $name): bool
     {
-        $isFactory = Reflector::extendsType($name, RecordResolverFactory::class);
-
-        return $isFactory && Reflector::extendsType($name, ModelResolver::class);
+        return Reflector::extendsType($name, ModelResolver::class);
     }
 
     private function requestedPage(): RecordPage

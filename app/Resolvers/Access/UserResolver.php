@@ -11,7 +11,6 @@ use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
 use App\Support\Resolver\CollectionResolver;
-use App\Support\Resolver\CurrentRecordResolverFactory;
 use App\Support\Resolver\Exceptions\ScopedModelMissing;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\OptionResolver;
@@ -23,12 +22,11 @@ use Exception;
 use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
-use PhpOption\None;
 use PhpOption\Option;
 
 /**
- * The user records the signed-in user may read, which is only their own: every method reads within that, and current()
- * resolves the signed-in user, or none for a guest.
+ * The user records the signed-in user may read, which is only their own: every method reads within that.
+ * AuthenticatedUserResolver extends it for the signed-in user.
  *
  * @template T
  *
@@ -39,10 +37,9 @@ use PhpOption\Option;
  * @phpstan-type UserCollectionResult UserResolver<Collection<int, User>>&CollectionResolver<User>
  * @phpstan-type UserPaginatorResult UserResolver<LengthAwarePaginator<int, User>>&PaginatorResolver<User>
  *
- * @implements CurrentRecordResolverFactory<User>
  * @implements ResolvesRecordsContract<User>
  */
-abstract class UserResolver extends ModelResolver implements CurrentRecordResolverFactory, ResolvesRecordsContract
+abstract class UserResolver extends ModelResolver implements ResolvesRecordsContract
 {
     /**
      * @use ResolvesRecords<User, UserRecordResult, UserOptionResult, UserCollectionResult, UserPaginatorResult>
@@ -54,7 +51,7 @@ abstract class UserResolver extends ModelResolver implements CurrentRecordResolv
      *
      * @param  Closure(JournalBuilder<User>, User|null): T  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    protected function __construct(private readonly Closure $read) {}
 
     /**
      * @return class-string<User>
@@ -62,14 +59,6 @@ abstract class UserResolver extends ModelResolver implements CurrentRecordResolv
     public static function modelClass(): string
     {
         return User::class;
-    }
-
-    /**
-     * @return UserResolver<Option<User>>&OptionResolver<User>
-     */
-    public static function current(): UserResolver&OptionResolver
-    {
-        return self::makeOption(self::signedInUser(...));
     }
 
     protected static function missing(string $id): Exception
@@ -172,21 +161,6 @@ abstract class UserResolver extends ModelResolver implements CurrentRecordResolv
     protected function delegate(): Resolver
     {
         return new CallbackResolver($this->readVisible(...));
-    }
-
-    /**
-     * The signed-in user read again, so a user removed since signing in is none; a guest is none without a query.
-     *
-     * @param  JournalBuilder<User>  $visible
-     * @return Option<User>
-     */
-    private static function signedInUser(JournalBuilder $visible, User|null $user): Option
-    {
-        if ($user === null) {
-            return None::create();
-        }
-
-        return $visible->option();
     }
 
     /**
