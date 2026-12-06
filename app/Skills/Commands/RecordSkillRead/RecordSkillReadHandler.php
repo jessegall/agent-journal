@@ -8,17 +8,9 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Skills\Models\SkillReadEntry;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(AgentSession::class, [
-    new IdScope(new EntryValue('command.sessionId')),
-])]
 
 final readonly class RecordSkillReadHandler implements CommandHandler
 {
@@ -29,7 +21,7 @@ final readonly class RecordSkillReadHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE)]
+        #[ResolvesAs(ModelResolver::ONE), Bind('sessionId')]
         private AgentSessionResolver $session,
 
     ) {}

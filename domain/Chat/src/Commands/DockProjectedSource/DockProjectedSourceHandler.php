@@ -8,12 +8,10 @@ use App\Inboxes\Models\Inbox;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
@@ -21,12 +19,6 @@ use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Resolvers\DockEntryResolver;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Database\Eloquent\Relations\Relation;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(Inbox::class, [
-    new IdScope(new EntryValue('command.chatId')),
-])]
 
 final readonly class DockProjectedSourceHandler extends ChatCommandHandler
 {
@@ -37,7 +29,7 @@ final readonly class DockProjectedSourceHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[ResolvesAs(ModelResolver::ONE), Bind('chatId'), Locked]
         private InboxResolver $inbox,
 
         #[Locked]

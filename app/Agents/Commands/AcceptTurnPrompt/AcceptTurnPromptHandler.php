@@ -17,22 +17,12 @@ use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Resolvers\Sessions\TurnOriginReceiptResolver;
 use App\Sessions\Models\SessionTurn;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use Generator;
 use PhpOption\Option;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(SessionTurn::class, [
-    new IdScope(new EntryValue('command.turnId')),
-])]
-
-// ----------[ Class ]----------
 
 #[AtomicChildren('A confirmed editor prompt acknowledges only the messages it carried.')]
 final readonly class AcceptTurnPromptHandler implements CommandHandler
@@ -46,7 +36,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::OPTION)]
+        #[ResolvesAs(ModelResolver::OPTION), Bind('turnId')]
         private SessionTurnResolver $turn,
 
         #[Resolver]

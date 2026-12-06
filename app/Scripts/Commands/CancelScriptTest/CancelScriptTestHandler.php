@@ -8,18 +8,10 @@ use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Resolvers\Scripts\ScriptTestRunResolver;
 use App\Scripts\Models\ScriptTestRun;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(ScriptTestRun::class, [
-    new IdScope(new EntryValue('command.runId')),
-])]
 
 final readonly class CancelScriptTestHandler implements CommandHandler
 {
@@ -30,7 +22,7 @@ final readonly class CancelScriptTestHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[ResolvesAs(ModelResolver::ONE), Bind('runId'), Locked]
         private ScriptTestRunResolver $run,
 
     ) {}

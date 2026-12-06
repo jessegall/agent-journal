@@ -10,21 +10,11 @@ use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemp
 use App\Resolvers\Setups\SetupRunResolver;
 use App\Setups\Models\SetupRun;
 use App\Setups\SetupCatalogue;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use Generator;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(SetupRun::class, [
-    new IdScope(new EntryValue('command.runId')),
-])]
-
-// ----------[ Class ]----------
 
 #[AtomicChildren('The folder becomes a project in the transaction that moves the run on.')]
 final readonly class ConfirmSetupFolderHandler implements CommandHandler
@@ -36,7 +26,7 @@ final readonly class ConfirmSetupFolderHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[ResolvesAs(ModelResolver::ONE), Bind('runId'), Locked]
         private SetupRunResolver $run,
 
         // ----------[ Dependencies ]----------

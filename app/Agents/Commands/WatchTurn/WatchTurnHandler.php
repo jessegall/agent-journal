@@ -12,25 +12,11 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use PhpOption\Option;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(SessionTurn::class, [
-    new IdScope(new EntryValue('command.turnId')),
-])]
-
-#[Scoped(AgentSession::class, [
-    new IdScope(new EntryValue('turn.session_id')),
-])]
-
-// ----------[ Class ]----------
 
 /**
  * Settles this very turn when its container exits, never another: a later turn of the session is its own. A run killed
@@ -47,16 +33,16 @@ final readonly class WatchTurnHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::OPTION)]
+        #[ResolvesAs(ModelResolver::OPTION), Bind('turnId')]
         private SessionTurnResolver $turn,
 
         #[Resolver]
         private AgentRestartResolver $restart,
 
-        #[ResolvesAs(ModelResolver::ONE)]
+        #[ResolvesAs(ModelResolver::ONE), Bind('turn.session_id')]
         private AgentSessionResolver $session,
 
-        #[ResolvesAs(ModelResolver::ONE)]
+        #[ResolvesAs(ModelResolver::ONE), Bind('turn.session_id')]
         private AgentSessionResolver $latestSession,
 
         // ----------[ Dependencies ]----------

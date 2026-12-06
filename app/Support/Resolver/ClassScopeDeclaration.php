@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Resolver;
 
 use App\Support\Reflection\ReflectedParameter;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
@@ -42,8 +43,9 @@ final readonly class ClassScopeDeclaration
     }
 
     /**
-     * The parameter's own scopes when it declares them, else every scope the class declares for the target's model;
-     * with neither, a parameter that resolves as one record or an option reads the record the command targets.
+     * The parameter's own scopes when it declares them, else every scope the class declares for the target's model,
+     * and with them the id the parameter is bound to. With none of these, a parameter that resolves as one record or
+     * an option reads the record whose id the command carries under the model's own name.
      *
      * @param  class-string<ModelResolver<mixed, Model>>  $target
      * @return list<Scope | class-string<Scope>>
@@ -51,11 +53,26 @@ final readonly class ClassScopeDeclaration
     public function scopesFor(ReflectedParameter $parameter, string $target): array
     {
         $parameterScopes = $parameter->attributes(Scoped::class)->first();
+        $bound = $parameter->attributes(Bind::class)->first();
+        $scopes = $parameterScopes->isDefined() ? $parameterScopes->get()->scopes() : $this->classScopesFor($target);
 
-        if ($parameterScopes->isDefined()) {
-            return $parameterScopes->get()->scopes();
+        if ($bound->isDefined()) {
+            return [...$scopes, $bound->get()->scope()];
         }
 
+        $isUnscoped = $scopes === [] && $parameterScopes->isEmpty();
+
+        return $isUnscoped && self::resolvesAsSingleRecord($parameter) ? [self::targetScopeOf($target)] : $scopes;
+    }
+
+    /**
+     * Every scope the class declares for the target's model.
+     *
+     * @param  class-string<ModelResolver<mixed, Model>>  $target
+     * @return list<Scope | class-string<Scope>>
+     */
+    private function classScopesFor(string $target): array
+    {
         $scopes = [];
 
         foreach ($this->declarations as $declaration) {
@@ -64,7 +81,7 @@ final readonly class ClassScopeDeclaration
             }
         }
 
-        return $scopes === [] && self::resolvesAsSingleRecord($parameter) ? [self::targetScopeOf($target)] : $scopes;
+        return $scopes;
     }
 
     /**

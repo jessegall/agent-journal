@@ -17,26 +17,12 @@ use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnAdmission;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnOriginReceipt;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use PhpOption\Option;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(AgentSession::class, [
-    new IdScope(new EntryValue('command.request.sessionId')),
-])]
-
-#[Scoped(SessionTurn::class, [
-    new IdScope(new EntryValue('command.request.id')),
-])]
-
-// ----------[ Class ]----------
 
 /**
  * Admits the request on its own session only: a session that ended or is to leave closes it, another live turn makes
@@ -52,13 +38,13 @@ final readonly class StartTurnHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[ResolvesAs(ModelResolver::ONE), Bind('command.request.sessionId'), Locked]
         private AgentSessionResolver $session,
 
         #[Resolver]
         private ScriptEditorBindingResolver $binding,
 
-        #[ResolvesAs(ModelResolver::OPTION)]
+        #[ResolvesAs(ModelResolver::OPTION), Bind('command.request.id')]
         private SessionTurnResolver $turn,
 
         #[Resolver]

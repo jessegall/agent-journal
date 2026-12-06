@@ -14,19 +14,11 @@ use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Resolvers\Scripts\ScriptTestRunResolver;
 use App\Scripts\Models\ScriptTestRun;
 use App\Scripts\Models\ScriptTestStep;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(ScriptTestRun::class, [
-    new IdScope(new EntryValue('command.runId')),
-])]
 
 final readonly class AdvanceScriptTestStepHandler implements CommandHandler
 {
@@ -37,7 +29,7 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[ResolvesAs(ModelResolver::ONE), Bind('runId'), Locked]
         private ScriptTestRunResolver $run,
 
         #[Resolver]

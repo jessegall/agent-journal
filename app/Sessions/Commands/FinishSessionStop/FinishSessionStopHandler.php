@@ -16,18 +16,23 @@ use App\Sessions\Models\SessionSwitch;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionTokenService;
 use App\Support\Lifecycle\AgentLockService;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
+use App\Support\Resolver\Scopes\SessionScope;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(AgentSession::class, [
-    new IdScope(new EntryValue('command.sessionId')),
+#[Scoped(SessionTurn::class, [
+    new SessionScope(new EntryValue('command.sessionId')),
+])]
+
+#[Scoped(SessionSwitch::class, [
+    new SessionScope(new EntryValue('command.sessionId')),
 ])]
 
 final readonly class FinishSessionStopHandler implements CommandHandler
@@ -42,10 +47,10 @@ final readonly class FinishSessionStopHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[ResolvesAs(ModelResolver::ONE), Bind('sessionId'), Locked]
         private AgentSessionResolver $session,
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[ResolvesAs(ModelResolver::ONE), Bind('sessionId'), Locked]
         private AgentSessionResolver $latestSession,
 
         #[ResolvesAs(ModelResolver::OPTION)]

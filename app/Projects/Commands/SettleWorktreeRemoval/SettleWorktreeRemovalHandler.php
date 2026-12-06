@@ -7,18 +7,10 @@ namespace App\Projects\Commands\SettleWorktreeRemoval;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Models\ProjectWorktree;
 use App\Resolvers\Projects\ProjectWorktreeResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(ProjectWorktree::class, [
-    new IdScope(new EntryValue('command.treeId')),
-])]
 
 final readonly class SettleWorktreeRemovalHandler implements CommandHandler
 {
@@ -29,7 +21,7 @@ final readonly class SettleWorktreeRemovalHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[ResolvesAs(ModelResolver::ONE), Bind('treeId'), Locked]
         private ProjectWorktreeResolver $worktree,
 
     ) {}

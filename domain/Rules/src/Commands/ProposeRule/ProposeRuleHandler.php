@@ -4,22 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Commands\ProposeRule;
 
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use Domain\Rules\Commands\Support\RuleCommandHandler;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Resolvers\RuleResolver;
 use PhpOption\Option;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(Rule::class, [
-    new IdScope(new EntryValue('command.replacedRuleId')),
-])]
 
 final readonly class ProposeRuleHandler extends RuleCommandHandler
 {
@@ -30,7 +22,7 @@ final readonly class ProposeRuleHandler extends RuleCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::OPTION)]
+        #[ResolvesAs(ModelResolver::OPTION), Bind('replacedRuleId')]
         private RuleResolver $rule,
 
     ) {}

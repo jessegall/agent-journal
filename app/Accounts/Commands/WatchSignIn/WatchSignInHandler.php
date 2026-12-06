@@ -8,18 +8,10 @@ use App\Accounts\AccountSignInService;
 use App\Accounts\Models\SignInAttempt;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Accounts\SignInAttemptResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(SignInAttempt::class, [
-    new IdScope(new EntryValue('command.attemptId')),
-])]
 
 final readonly class WatchSignInHandler implements CommandHandler
 {
@@ -30,7 +22,7 @@ final readonly class WatchSignInHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[ResolvesAs(ModelResolver::ONE), Bind('attemptId'), Locked]
         private SignInAttemptResolver $attempt,
 
         // ----------[ Dependencies ]----------

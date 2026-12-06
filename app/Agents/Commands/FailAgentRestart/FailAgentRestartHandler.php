@@ -10,24 +10,10 @@ use App\Agents\Models\AgentRestart;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentRestartResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(AgentRestart::class, [
-    new IdScope(new EntryValue('command.restartId')),
-])]
-
-#[Scoped(Agent::class, [
-    new IdScope(new EntryValue('found.agent_id')),
-])]
-
-// ----------[ Class ]----------
 
 /**
  * Fails an open restart and gives the agent back the projects it had; the agent is locked before its restart.
@@ -43,13 +29,13 @@ final readonly class FailAgentRestartHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE)]
+        #[ResolvesAs(ModelResolver::ONE), Bind('restartId')]
         private AgentRestartResolver $found,
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[ResolvesAs(ModelResolver::ONE), Bind('found.agent_id'), Locked]
         private AgentResolver $agent,
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[ResolvesAs(ModelResolver::ONE), Bind('restartId'), Locked]
         private AgentRestartResolver $restart,
 
         // ----------[ Dependencies ]----------

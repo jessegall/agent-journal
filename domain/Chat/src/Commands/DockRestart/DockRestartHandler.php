@@ -9,12 +9,10 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\AgentRestart;
 use App\Bus\Attributes\AtomicChildren;
 use App\Resolvers\Agents\AgentRestartResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
@@ -22,19 +20,10 @@ use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Support\ChatCatalogue;
 use Generator;
 
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(AgentRestart::class, [
-    new IdScope(new EntryValue('command.restartId')),
-])]
-
-// ----------[ Class ]----------
-
 /**
  * Docks the restart in the chat of whoever asked it with the agent, and records its chat mark in the same transaction,
  * so the chat never shows one without the other; with no such chat nothing is shown.
  */
-
 #[AtomicChildren('The docked restart and its chat mark are shown together.')]
 final readonly class DockRestartHandler extends ChatCommandHandler
 {
@@ -45,7 +34,7 @@ final readonly class DockRestartHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[ResolvesAs(ModelResolver::ONE), Bind('restartId'), Locked]
         private AgentRestartResolver $restart,
 
         // ----------[ Dependencies ]----------

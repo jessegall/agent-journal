@@ -7,18 +7,10 @@ namespace App\Setups\Commands\OpenSetup;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Setups\SetupRunResolver;
 use App\Setups\Models\SetupRun;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(SetupRun::class, [
-    new IdScope(new EntryValue('command.runId')),
-])]
 
 final readonly class OpenSetupHandler implements CommandHandler
 {
@@ -29,7 +21,7 @@ final readonly class OpenSetupHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[ResolvesAs(ModelResolver::ONE), Bind('runId'), Locked]
         private SetupRunResolver $run,
 
     ) {}

@@ -10,17 +10,9 @@ use App\Drivers\DriverService;
 use App\Drivers\Enums\WorkAdmission;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Models\TurnDispatch;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(AgentSession::class, [
-    new IdScope(new EntryValue('command.request.sessionId')),
-])]
 
 final readonly class QueueTurnHandler implements CommandHandler
 {
@@ -31,7 +23,7 @@ final readonly class QueueTurnHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE)]
+        #[ResolvesAs(ModelResolver::ONE), Bind('command.request.sessionId')]
         private AgentSessionResolver $session,
 
         // ----------[ Dependencies ]----------

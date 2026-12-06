@@ -11,26 +11,12 @@ use App\Messages\Commands\FailDeliveries\FailDeliveriesCommand;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionTurn;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use Generator;
 use PhpOption\Option;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(SessionTurn::class, [
-    new IdScope(new EntryValue('command.turnId')),
-])]
-
-#[Scoped(AgentSession::class, [
-    new IdScope(new EntryValue('found.session_id')),
-])]
-
-// ----------[ Class ]----------
 
 #[AtomicChildren('A failed reservation and its waiting deliveries settle together.')]
 final readonly class FailTurnHandler implements CommandHandler
@@ -45,16 +31,16 @@ final readonly class FailTurnHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::OPTION)]
+        #[ResolvesAs(ModelResolver::OPTION), Bind('turnId')]
         private SessionTurnResolver $found,
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[ResolvesAs(ModelResolver::ONE), Bind('found.session_id'), Locked]
         private AgentSessionResolver $session,
 
-        #[ResolvesAs(ModelResolver::OPTION), Locked]
+        #[ResolvesAs(ModelResolver::OPTION), Bind('turnId'), Locked]
         private SessionTurnResolver $turn,
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[ResolvesAs(ModelResolver::ONE), Bind('found.session_id'), Locked]
         private AgentSessionResolver $latestSession,
 
     ) {}

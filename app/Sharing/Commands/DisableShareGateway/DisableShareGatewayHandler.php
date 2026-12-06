@@ -20,21 +20,11 @@ use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Models\ShareInstallation;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\ShareEnding;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(ShareGatewayConfiguration::class, [
-    new IdScope(new EntryValue('command.configurationId')),
-])]
-
-// ----------[ Class ]----------
 
 /**
  * Locks the installation, the configuration and its unended shares by id; revokes every one of them, then cancels the
@@ -50,7 +40,7 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[ResolvesAs(ModelResolver::ONE), Bind('configurationId'), Locked]
         private ShareGatewayConfigurationResolver $configuration,
 
         #[Locked]

@@ -16,28 +16,12 @@ use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionDriverLock;
 use App\Skills\SessionSkillService;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use PhpOption\Option;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(SessionTurn::class, [
-    new IdScope(new EntryValue('command.turnId')),
-])]
-
-#[Scoped(AgentSession::class, [
-    new IdScope(new EntryValue('found.session_id')),
-])]
-
-#[Scoped(Account::class, [
-    new IdScope(new EntryValue('session.account_id')),
-])]
 
 final readonly class ClaimTurnStartHandler implements CommandHandler
 {
@@ -51,19 +35,19 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::OPTION)]
+        #[ResolvesAs(ModelResolver::OPTION), Bind('turnId')]
         private SessionTurnResolver $found,
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[ResolvesAs(ModelResolver::ONE), Bind('found.session_id'), Locked]
         private AgentSessionResolver $session,
 
-        #[ResolvesAs(ModelResolver::OPTION), Locked]
+        #[ResolvesAs(ModelResolver::OPTION), Bind('turnId'), Locked]
         private SessionTurnResolver $turn,
 
         #[Resolver]
         private ProfileRevisionRetirementResolver $retirement,
 
-        #[ResolvesAs(ModelResolver::ONE)]
+        #[ResolvesAs(ModelResolver::ONE), Bind('session.account_id')]
         private AccountResolver $account,
 
         // ----------[ Dependencies ]----------

@@ -12,27 +12,11 @@ use App\Resolvers\Agents\AgentRestartResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionTurn;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use PhpOption\Option;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(AgentRestart::class, [
-    new IdScope(new EntryValue('command.restartId')),
-])]
-
-#[Scoped(SessionTurn::class, [
-    new IdScope(new EntryValue('restart.turn_id')),
-])]
-
-#[Scoped(AgentSession::class, [
-    new IdScope(new EntryValue('restart.session_id')),
-])]
 
 final readonly class KillAgentRunHandler implements CommandHandler
 {
@@ -45,13 +29,13 @@ final readonly class KillAgentRunHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[ResolvesAs(ModelResolver::ONE), Bind('restartId'), Locked]
         private AgentRestartResolver $restart,
 
-        #[ResolvesAs(ModelResolver::OPTION)]
+        #[ResolvesAs(ModelResolver::OPTION), Bind('restart.turn_id')]
         private SessionTurnResolver $turn,
 
-        #[ResolvesAs(ModelResolver::ONE)]
+        #[ResolvesAs(ModelResolver::ONE), Bind('restart.session_id')]
         private AgentSessionResolver $session,
 
         // ----------[ Dependencies ]----------

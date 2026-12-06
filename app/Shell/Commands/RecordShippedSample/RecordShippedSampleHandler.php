@@ -22,28 +22,17 @@ use App\Shell\Commands\SettleSample\SettleSampleCommand;
 use App\Shell\Commands\StartSample\StartSampleCommand;
 use App\Shell\Enums\EvidenceSource;
 use App\Shell\Models\ShellRequest;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use Carbon\CarbonImmutable;
 use Generator;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(ShellRequest::class, [
-    new IdScope(new EntryValue('command.requestId')),
-])]
-
-// ----------[ Class ]----------
 
 /**
  * Approves and starts the sample run, records the stored bytes as its one segment, records its envelope and its whole
  * stdout as read, and settles the request after it.
  */
-
 #[AtomicChildren('A shipped sample is recorded, read and settled together.')]
 final readonly class RecordShippedSampleHandler implements CommandHandler
 {
@@ -54,7 +43,7 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE)]
+        #[ResolvesAs(ModelResolver::ONE), Bind('requestId')]
         private ShellRequestResolver $request,
 
         #[Resolver]

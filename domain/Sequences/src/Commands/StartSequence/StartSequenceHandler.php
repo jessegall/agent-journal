@@ -7,25 +7,15 @@ namespace Domain\Sequences\Commands\StartSequence;
 use App\Agents\Models\AgentSession;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\States\Exceptions\StackTargetRefused;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
 use Domain\Sequences\Events\SequenceWorkAccepted;
 use Domain\Sequences\Resolvers\SequenceRunResolver;
 use Illuminate\Contracts\Events\Dispatcher;
 use PhpOption\Option;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(AgentSession::class, [
-    new IdScope(new EntryValue('command.sessionId')),
-])]
-
-// ----------[ Class ]----------
 
 /**
  * Resolves the session after every middleware, then starts the run for it under the run's row lock and puts it on
@@ -40,7 +30,7 @@ final readonly class StartSequenceHandler extends SequenceCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::OPTION)]
+        #[ResolvesAs(ModelResolver::OPTION), Bind('sessionId')]
         private AgentSessionResolver $session,
 
         #[Resolver]

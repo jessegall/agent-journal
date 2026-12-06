@@ -15,20 +15,16 @@ use App\Projects\Project\ProjectExportCatalogue;
 use App\Resolvers\Projects\HostMachineFolderResolver;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
 use App\Resolvers\Projects\Scopes\LinkedKeyDigestScope;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use Generator;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
-
-#[Scoped(ProjectExportAttempt::class, [
-    new IdScope(new EntryValue('command.attemptId')),
-])]
 
 #[Scoped(HostMachineFolder::class, [
     new LinkedKeyDigestScope(new EntryValue('attempt.folder_key_digest')),
@@ -47,7 +43,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[ResolvesAs(ModelResolver::ONE), Bind('attemptId'), Locked]
         private ProjectExportAttemptResolver $attempt,
 
         #[ResolvesAs(ModelResolver::OPTION)]

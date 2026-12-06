@@ -27,24 +27,18 @@ use App\Resolvers\Projects\ProjectResolver;
 use App\Sessions\AgentSessionService;
 use App\Sessions\SessionTokenService;
 use App\Skills\SessionSkillService;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
 
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(HostMachineFolder::class, [
-    new IdScope(new EntryValue('command.hostMachineFolderId')),
     new PredicateScope('linkedOfAnyActor'),
-])]
-
-#[Scoped(Project::class, [
-    new IdScope(new EntryValue('folder.project_id')),
 ])]
 
 // ----------[ Class ]----------
@@ -60,10 +54,10 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE)]
+        #[ResolvesAs(ModelResolver::ONE), Bind('hostMachineFolderId')]
         private HostMachineFolderResolver $folder,
 
-        #[ResolvesAs(ModelResolver::ONE)]
+        #[ResolvesAs(ModelResolver::ONE), Bind('folder.project_id')]
         private ProjectResolver $project,
 
         #[Resolver]

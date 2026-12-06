@@ -18,7 +18,7 @@ final class ScopePathPropertyExtension implements ReadWritePropertiesExtension
         $file = $property->getDeclaringClass()->getFileName();
         $code = $file === null ? '' : (string) file_get_contents($file);
 
-        return str_contains($code, "EntryValue('{$propertyName}.");
+        return str_contains($code, "EntryValue('{$propertyName}.") || str_contains($code, "Bind('{$propertyName}.");
     }
 
     public function isAlwaysWritten(ExtendedPropertyReflection $property, string $propertyName): bool

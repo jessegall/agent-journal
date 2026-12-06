@@ -10,17 +10,9 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Skills\Data\RequestedSkillRead;
 use App\Skills\Exceptions\SkillReadRefused;
 use App\Skills\SkillReadRequester;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(AgentSession::class, [
-    new IdScope(new EntryValue('command.sessionId')),
-])]
 
 final readonly class RequestSkillReadHandler implements CommandHandler
 {
@@ -31,7 +23,7 @@ final readonly class RequestSkillReadHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE)]
+        #[ResolvesAs(ModelResolver::ONE), Bind('sessionId')]
         private AgentSessionResolver $session,
 
         // ----------[ Dependencies ]----------

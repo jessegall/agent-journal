@@ -9,6 +9,7 @@ use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Closure;
+use Tests\Fixtures\Resolvers\BoundUserReader;
 use Tests\Fixtures\Resolvers\EveryUserReader;
 use Tests\Fixtures\Resolvers\PickedUserReader;
 use Tests\Fixtures\Resolvers\UnshapedUserReader;
@@ -73,6 +74,22 @@ final class ResolverFactoryTest extends TestCase
         ResolverFactory::checkScopes(UserBesidePickedUser::class, ['pick' => UserPick::class]);
 
         $this->assertSame([$ada->id, $ada->id], [$reader->pickedId(), $reader->besideId()]);
+    }
+
+    public function test_a_bound_parameter_reads_by_the_commands_id_or_an_earlier_propertys_column(): void
+    {
+        $ada = $this->journal->createUser('Ada');
+        $this->journal->createUser('Grace');
+        $entry = ResolverContext::of(['command' => new UserPick($ada->id)]);
+
+        $reader = ResolverFactory::build(BoundUserReader::class, $entry);
+        ResolverFactory::checkScopes(BoundUserReader::class, ['command' => UserPick::class]);
+
+        $this->assertSame([$ada->id, $ada->id], [$reader->pickedId(), $reader->besideId()]);
+        $this->assertThrows(
+            fn () => ResolverFactory::checkScopes(BoundUserReader::class, ['command' => BoundUserReader::class]),
+            EntryValueRefused::class,
+        );
     }
 
     public function test_a_scope_reading_an_absent_earlier_record_keeps_no_record(): void

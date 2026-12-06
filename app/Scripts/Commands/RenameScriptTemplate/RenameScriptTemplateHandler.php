@@ -7,18 +7,10 @@ namespace App\Scripts\Commands\RenameScriptTemplate;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Scripts\ScriptTemplateResolver;
 use App\Scripts\Models\ScriptTemplate;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(ScriptTemplate::class, [
-    new IdScope(new EntryValue('command.template.id')),
-])]
 
 final readonly class RenameScriptTemplateHandler implements CommandHandler
 {
@@ -29,7 +21,7 @@ final readonly class RenameScriptTemplateHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[ResolvesAs(ModelResolver::ONE), Bind('command.template.id'), Locked]
         private ScriptTemplateResolver $template,
 
     ) {}

@@ -11,12 +11,12 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\AgentSessionService;
 use App\Sessions\Data\TurnRequest;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\AgentScope;
 use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use App\Support\Resolver\Scopes\PredicateScope;
 use PhpOption\Option;
 
@@ -25,10 +25,6 @@ use PhpOption\Option;
 #[Scoped(AgentSession::class, [
     new AgentScope(new EntryValue('command.request.agentId')),
     new PredicateScope('newestFirst'),
-])]
-
-#[Scoped(Agent::class, [
-    new IdScope(new EntryValue('command.request.agentId')),
 ])]
 
 // ----------[ Class ]----------
@@ -50,7 +46,7 @@ final readonly class ResumeAgentHandler implements CommandHandler
         #[ResolvesAs(ModelResolver::OPTION)]
         private AgentSessionResolver $session,
 
-        #[ResolvesAs(ModelResolver::ONE)]
+        #[ResolvesAs(ModelResolver::ONE), Bind('command.request.agentId')]
         private AgentResolver $agent,
 
         // ----------[ Dependencies ]----------

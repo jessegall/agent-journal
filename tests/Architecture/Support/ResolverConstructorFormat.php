@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
@@ -428,8 +429,8 @@ final class ResolverConstructorFormat
     }
 
     /**
-     * A resolver's attributes on one line, #[ResolvesAs] first and #[Locked] next, above its declaration; a line past
-     * the width keeps those two and gives every other attribute a line of its own.
+     * A resolver's attributes on one line, #[ResolvesAs] first, then #[Bind] and #[Locked], above its declaration; a line
+     * past the width keeps those and gives every other attribute a line of its own.
      *
      * @return list<string>
      */
@@ -450,8 +451,8 @@ final class ResolverConstructorFormat
             return [$joined, $declaration];
         }
 
-        $short = array_filter($attributes, fn (Attribute $attribute) => self::rankOf($attribute) < 2);
-        $long = array_filter($attributes, fn (Attribute $attribute) => self::rankOf($attribute) === 2);
+        $short = array_filter($attributes, fn (Attribute $attribute) => self::rankOf($attribute) < 3);
+        $long = array_filter($attributes, fn (Attribute $attribute) => self::rankOf($attribute) === 3);
         $lines = ['        #['.implode(', ', array_map(fn (Attribute $attribute) => self::attributeText($code, $attribute), $short)).']'];
 
         foreach ($long as $attribute) {
@@ -470,8 +471,9 @@ final class ResolverConstructorFormat
     {
         return match ($attribute->name->toString()) {
             ResolvesAs::class => 0,
-            Locked::class => 1,
-            default => 2,
+            Bind::class => 1,
+            Locked::class => 2,
+            default => 3,
         };
     }
 
