@@ -10,24 +10,60 @@ use App\Agents\Contracts\AgentNoticeSender;
 use App\Agents\Dtos\AgentText;
 use App\Agents\Enums\RestartFailure;
 use App\Agents\Enums\RestartSetting;
+use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Project\ProjectService;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentRestartResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\ResolvesAs;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
+
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(AgentRestart::class, [
+    new IdScope(new EntryValue('command.restartId')),
+])]
+
+#[Scoped(Agent::class, [
+    new IdScope(new EntryValue('found.agent_id')),
+])]
+
+#[Scoped(AgentSession::class, [
+    new IdScope(new EntryValue('restart.session_id')),
+])]
+
+// ----------[ Class ]----------
 
 final readonly class ApplyAgentRestartHandler implements CommandHandler
 {
+    /**
+     * @param  AgentRestartResolver<AgentRestart>  $found
+     * @param  AgentResolver<Agent>  $agent
+     * @param  AgentRestartResolver<AgentRestart>  $restart
+     * @param  AgentSessionResolver<AgentSession>  $session
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
+        #[ResolvesAs(ModelResolver::ONE)]
+        private AgentRestartResolver $found,
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
+        private AgentResolver $agent,
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
         private AgentRestartResolver $restart,
 
-        #[Resolver]
+        #[ResolvesAs(ModelResolver::ONE)]
         private AgentSessionResolver $session,
 
         // ----------[ Dependencies ]----------
@@ -45,13 +81,14 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
      */
     public function handle(ApplyAgentRestartCommand $command): void
     {
-        $restart = $this->restart->lockedForSettlement($command->restartId)->resolve();
+        $this->agent->resolve();
+        $restart = $this->restart->resolve();
 
         if (! $restart->stage->isOpen()) {
             return;
         }
 
-        $session = $this->session->one($restart->session_id)->resolve();
+        $session = $this->session->resolve();
 
         try {
             $this->projects->reconcile($session);

@@ -26,7 +26,6 @@ use PhpOption\Option;
  * @method AgentRestartResolver collection(string ...$ids)
  * @method AgentRestartResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection openForAgent(string $agentId)
- * @method AgentRestartResolver lockedForSettlement(string $id)
  * @method AgentRestartResolver openForAgents(list $ids)
  * @method AgentRestartResolver isKilledTurn(string $turnId)
  */
@@ -48,27 +47,6 @@ class AgentRestartResolver extends ModelResolver
     protected static function scopeOpenForAgent(string $agentId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofAgent($agentId)->open());
-    }
-
-    /**
-     * The restart and its agent, both locked, for settling the restart.
-     *
-     * @return AgentRestartResolver<AgentRestart>
-     */
-    protected static function scopeLockedForSettlement(string $id): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readLockedForSettlement($query, $id));
-    }
-
-    /**
-     * @param  JournalBuilder<AgentRestart>  $query
-     */
-    private static function readLockedForSettlement(JournalBuilder $query, string $id): AgentRestart
-    {
-        $restart = $query->findOrFail($id);
-        Agent::locked()->findOrFail($restart->agent_id);
-
-        return AgentRestart::locked()->findOrFail($id);
     }
 
     /**
