@@ -14,9 +14,7 @@ use Tests\Fixtures\ResolverShapes\NoteRecordResolver;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(NoteRecord::class, [
-    AuthenticatedActor::class,
-])]
+#[Scoped(NoteRecord::class, [AuthenticatedActor::class])]
 
 final readonly class FormattedBareHandler
 {

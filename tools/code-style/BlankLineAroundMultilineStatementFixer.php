@@ -13,10 +13,8 @@ use PhpCsFixer\Tokenizer\Tokens;
 use SplFileInfo;
 
 /**
- * A statement of several lines stands apart by a blank line above and below, unless it is the first or last of its
- * block, while one-line statements in a row stay together. Only expression statements count, as
- * a control structure already gets its blank line from blank_line_before_statement; a statement that yields is
- * spaced by the handler formatter, which keeps neighbouring yields together.
+ * Separates multiline expressions from neighbouring statements inside the same block.
+ * The handler formatter spaces yields and keeps neighbouring yields together.
  */
 final class BlankLineAroundMultilineStatementFixer implements FixerInterface
 {

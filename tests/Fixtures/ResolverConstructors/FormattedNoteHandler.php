@@ -15,9 +15,7 @@ use Tests\Fixtures\ResolverShapes\NoteRecordResolver;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(NoteRecord::class, [
-    AuthenticatedActor::class,
-])]
+#[Scoped(NoteRecord::class, [AuthenticatedActor::class])]
 
 /**
  * A handler whose constructor is written as the format writes it.

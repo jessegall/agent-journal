@@ -2,8 +2,11 @@
 
 namespace PhpOption;
 
-/** @template T */
-abstract class Option
+/**
+ * @template-covariant T
+ * @implements \IteratorAggregate<T>
+ */
+abstract class Option implements \IteratorAggregate
 {
     /**
      * @template S

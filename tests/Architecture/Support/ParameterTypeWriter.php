@@ -44,6 +44,11 @@ final class ParameterTypeWriter
      */
     private static function withLines(string $comment, array $types): string
     {
+        if (! str_contains($comment, "\n")) {
+            $content = trim(substr($comment, 3, -2));
+            $comment = "/**\n     * {$content}\n     */";
+        }
+
         foreach (array_keys($types) as $name) {
             $pattern = '/^ *\* @param\s+.+?\s+\$'.preg_quote($name, '/').'(?:[ \t][^\n]*)?\n/m';
             $comment = (string) preg_replace($pattern, '', $comment, 1);
@@ -51,9 +56,9 @@ final class ParameterTypeWriter
 
         $lines = implode('', array_map(self::lineOf(...), array_keys($types), $types));
         $found = preg_match('/^ *\* @param\s/m', $comment, $match, PREG_OFFSET_CAPTURE);
-        $place = $found === 1 ? $match[0][1] : (int) strrpos($comment, '     */');
+        $offset = $found === 1 ? $match[0][1] : (int) strrpos($comment, '     */');
 
-        return substr($comment, 0, $place).$lines.substr($comment, $place);
+        return substr($comment, 0, $offset).$lines.substr($comment, $offset);
     }
 
     private static function lineOf(string $name, string $type): string

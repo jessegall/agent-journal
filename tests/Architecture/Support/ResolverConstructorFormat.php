@@ -6,6 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Resolve;
@@ -298,6 +299,10 @@ final class ResolverConstructorFormat
             $classes[] = Optional::class;
         }
 
+        if (str_contains($code, 'Load(')) {
+            $classes[] = Load::class;
+        }
+
         return $classes;
     }
 
@@ -500,8 +505,8 @@ final class ResolverConstructorFormat
     {
         $kept = array_values(array_filter(self::attributesOf($parameter), self::isKeptAsWritten(...)));
         usort($kept, fn (Attribute $left, Attribute $right) => self::rankOf($left) <=> self::rankOf($right));
-        $short = array_values(array_filter($kept, fn (Attribute $attribute) => self::rankOf($attribute) < 3));
-        $long = array_values(array_filter($kept, fn (Attribute $attribute) => self::rankOf($attribute) === 3));
+        $short = array_values(array_filter($kept, fn (Attribute $attribute) => self::rankOf($attribute) < 4));
+        $long = array_values(array_filter($kept, fn (Attribute $attribute) => self::rankOf($attribute) === 4));
         $shortTexts = [...self::delegateTexts($code, $parameter), ...self::textsOf($code, $short)];
         $texts = [...$shortTexts, ...self::textsOf($code, $long)];
 
@@ -609,7 +614,9 @@ final class ResolverConstructorFormat
 
     private static function attributeText(string $code, Attribute $attribute): string
     {
-        return self::textOf($code, $attribute->getStartFilePos(), $attribute->getEndFilePos());
+        $text = self::textOf($code, $attribute->getStartFilePos(), $attribute->getEndFilePos());
+
+        return str_replace('\\'.Load::class.'(', 'Load(', $text);
     }
 
     private static function rankOf(Attribute $attribute): int
@@ -618,7 +625,8 @@ final class ResolverConstructorFormat
             Resolve::class, Optional::class => 0,
             Bind::class => 1,
             Lock::class => 2,
-            default => 3,
+            Load::class => 3,
+            default => 4,
         };
     }
 
