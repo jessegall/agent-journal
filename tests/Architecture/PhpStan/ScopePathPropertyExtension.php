@@ -8,7 +8,7 @@ use PHPStan\Reflection\ExtendedPropertyReflection;
 use PHPStan\Rules\Properties\ReadWritePropertiesExtension;
 
 /**
- * Tells the type check that a resolver property is read when a scope of its class names it in an entry value path,
+ * Marks a resolver property as read for the type check when a scope of its class names it in an entry value path,
  * such as EntryValue('found.agent_id'): the journal reads it there, not the class's own code.
  */
 final class ScopePathPropertyExtension implements ReadWritePropertiesExtension
