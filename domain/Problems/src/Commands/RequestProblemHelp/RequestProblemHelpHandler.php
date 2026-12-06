@@ -13,7 +13,11 @@ use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
 use App\Records\Commands\LinkRecords\LinkRecordsCommand;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Resolvers\ProblemResolver;
@@ -28,12 +32,16 @@ use Generator;
 #[AtomicChildren('The note and its problem link commit with the handoff.')]
 final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
 {
+    /**
+     * @param  ProblemResolver<mixed> & RecordResolver<Problem>  $problem
+     */
     public function __construct(
         private ProblemHelp $help,
         private ProblemHandoff $handoff,
         private RequestKey $keys,
-        #[Resolver]
-        private ProblemResolver $problemResolver,
+        #[Locked]
+        #[Scoped([new IdScope(new EntryValue('command.problem.id'))])]
+        private ProblemResolver&RecordResolver $problem,
     ) {}
 
     /**
@@ -43,7 +51,7 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
     {
         $this->handoff->assertAvailable();
         $key = $this->keys->requireFor(RequestProblemHelpCommand::class);
-        $problem = $this->problemResolver->ofId($command->problem->id)->locked()->one()->resolve();
+        $problem = $this->problem->resolve();
         $handedTo = $problem->handoffInboxFor($key, $command->problem->version);
 
         if ($handedTo !== null) {

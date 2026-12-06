@@ -6,16 +6,27 @@ namespace App\Scripts\Commands\RenameScriptTemplate;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Scripts\ScriptTemplateResolver;
+use App\Scripts\Models\ScriptTemplate;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 
 final readonly class RenameScriptTemplateHandler implements CommandHandler
 {
-    public function __construct(#[Locked]
-        private ScriptTemplateResolver $scriptTemplateResolver) {}
+    /**
+     * @param  ScriptTemplateResolver<mixed> & RecordResolver<ScriptTemplate>  $scriptTemplate
+     */
+    public function __construct(
+        #[Locked]
+        #[Scoped([new IdScope(new EntryValue('command.template.id'))])]
+        private ScriptTemplateResolver&RecordResolver $scriptTemplate
+    ) {}
 
     public function handle(RenameScriptTemplateCommand $command): void
     {
-        $template = $this->scriptTemplateResolver->oneById($command->template->id)->resolve();
+        $template = $this->scriptTemplate->resolve();
         $template->rename($command->name);
     }
 }

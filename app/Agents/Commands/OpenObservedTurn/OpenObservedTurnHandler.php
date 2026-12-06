@@ -4,18 +4,27 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\OpenObservedTurn;
 
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionPolicyResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 
 final readonly class OpenObservedTurnHandler implements CommandHandler
 {
+    /**
+     * @param  AgentSessionResolver<mixed> & RecordResolver<AgentSession>  $agentSession
+     */
     public function __construct(
         #[Locked]
-        private AgentSessionResolver $agentSessionResolver,
+        #[Scoped([new IdScope(new EntryValue('command.request.sessionId'))])]
+        private AgentSessionResolver&RecordResolver $agentSession,
         #[Resolver]
         private SessionPolicyResolver $sessionPolicyResolver,
     ) {}
@@ -25,7 +34,7 @@ final readonly class OpenObservedTurnHandler implements CommandHandler
      */
     public function handle(OpenObservedTurnCommand $command): void
     {
-        $session = $this->agentSessionResolver->oneById($command->request->sessionId)->resolve();
+        $session = $this->agentSession->resolve();
         $this->sessionPolicyResolver->frozenFor($command->request->sessionId)->resolve();
         $turn = SessionTurn::create($command->request);
 

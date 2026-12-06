@@ -4,19 +4,26 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\QueueTurn;
 
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
 use App\Drivers\Enums\WorkAdmission;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Models\TurnDispatch;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 
 final readonly class QueueTurnHandler implements CommandHandler
 {
+    /**
+     * @param  AgentSessionResolver<mixed> & RecordResolver<AgentSession>  $agentSession
+     */
     public function __construct(
         private DriverService $drivers,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
+        #[Scoped([new IdScope(new EntryValue('command.request.sessionId'))])]
+        private AgentSessionResolver&RecordResolver $agentSession,
     ) {}
 
     /**
@@ -24,7 +31,7 @@ final readonly class QueueTurnHandler implements CommandHandler
      */
     public function handle(QueueTurnCommand $command): void
     {
-        $session = $this->agentSessionResolver->oneById($command->request->sessionId)->resolve();
+        $session = $this->agentSession->resolve();
         $session->queueTurn();
         $admission = $this->drivers->get($session->driver_key)->workAdmission();
 
