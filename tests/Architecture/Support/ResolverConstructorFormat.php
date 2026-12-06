@@ -9,8 +9,11 @@ use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use LogicException;
+use PhpOption\Option;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\Variable;
@@ -37,6 +40,15 @@ final class ResolverConstructorFormat
     private const string DEPENDENCIES = '// ----------[ Dependencies ]----------';
 
     private const string AS_ONE = 'ResolvesAs(ModelResolver::ONE)';
+
+    /**
+     * For each delegate, the classes its result type names beside the model.
+     */
+    private const array RESULT_CLASSES = [
+        ModelResolver::OPTION => [Option::class],
+        ModelResolver::COLLECTION => [Collection::class],
+        ModelResolver::PAGINATOR => [LengthAwarePaginator::class],
+    ];
 
     private const int WIDTH = 120;
 
@@ -68,11 +80,13 @@ final class ResolverConstructorFormat
         $code = self::withParameters($file->code, $constructor);
         $code = ParameterTypeWriter::write($code, $constructor, self::documentedTypesOf($constructor));
 
+        $code = self::withClassAttributes($code, $file);
+
         foreach (self::shortNamesOf($constructor) as $name => $short) {
             $code = self::renamed($code, $name, $short);
         }
 
-        $code = self::withClassAttributes($code, $file);
+        $code = self::withImports($code, self::documentedClassesOf($constructor));
 
         return $code;
     }
@@ -245,6 +259,47 @@ final class ResolverConstructorFormat
         }
 
         throw new LogicException('The parameter has no #[ResolvesAs].');
+    }
+
+    /**
+     * The classes the doc types of the resolver parameters name: each model, and what holds it.
+     *
+     * @return list<class-string>
+     */
+    private static function documentedClassesOf(ClassMethod $constructor): array
+    {
+        $classes = [];
+
+        foreach (self::resolversOf($constructor) as $parameter) {
+            $delegate = self::delegateOf($parameter);
+            $resolver = self::typeOf($parameter);
+
+            if ($delegate !== '' && Reflector::extendsType($resolver, ModelResolver::class)) {
+                array_push($classes, $resolver::modelClass(), ...self::RESULT_CLASSES[$delegate] ?? []);
+            }
+        }
+
+        return array_values(array_unique($classes));
+    }
+
+    /**
+     * The code with a use line for each class it does not import yet and that no other import already names.
+     *
+     * @param  list<class-string>  $classes
+     */
+    private static function withImports(string $code, array $classes): string
+    {
+        foreach ($classes as $class) {
+            $short = class_basename($class);
+            $isNamed = preg_match('/^use [^;]*\\\\'.$short.';|^use [^;]* as '.$short.';|^(?:final |abstract |readonly )*class '.$short.'\b/m', $code) === 1;
+            $isInNamespace = str_contains($code, 'namespace '.Str::beforeLast($class, '\\').';');
+
+            if (! $isNamed && ! $isInNamespace) {
+                $code = Str::replaceFirst("\nuse ", "\nuse {$class};\nuse ", $code);
+            }
+        }
+
+        return $code;
     }
 
     /**

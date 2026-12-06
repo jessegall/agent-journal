@@ -9,6 +9,7 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -26,7 +27,6 @@ use PhpOption\Option;
  * @method SessionTurnResolver collection(string ...$ids)
  * @method SessionTurnResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forSessions(list $ids, int $limit)
- * @method ScopedRecordSelection reservedWithId(string $turnId)
  * @method ScopedRecordSelection withIdInSession(string $requestId, string $sessionId)
  * @method ScopedRecordSelection liveFor(string $sessionId)
  * @method SessionTurnResolver unwatchedIds()
@@ -56,13 +56,11 @@ class SessionTurnResolver extends ModelResolver
     }
 
     /**
-     * The SessionTurn records named reservation.
-     *
-     * @return ScopedRecordSelection<SessionTurn>
+     * The turns whose reservation still stands.
      */
-    protected static function scopeReservedWithId(string $turnId): ScopedRecordSelection
+    public function reserved(): static
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($turnId)->reserved());
+        return $this->within(new PredicateScope('reserved'));
     }
 
     /**

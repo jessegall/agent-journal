@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\ClaimTurnStart;
 
+use App\Accounts\Models\Account;
 use App\Agents\Exceptions\ProfileRefused;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
@@ -17,23 +18,54 @@ use App\Sessions\SessionDriverLock;
 use App\Skills\SessionSkillService;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
+use PhpOption\Option;
+
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(SessionTurn::class, [
+    new IdScope(new EntryValue('command.turnId')),
+])]
+
+#[Scoped(AgentSession::class, [
+    new IdScope(new EntryValue('found.session_id')),
+])]
+
+#[Scoped(Account::class, [
+    new IdScope(new EntryValue('session.account_id')),
+])]
+
+// ----------[ Class ]----------
 
 final readonly class ClaimTurnStartHandler implements CommandHandler
 {
+    /**
+     * @param  SessionTurnResolver<Option<SessionTurn>>  $found
+     * @param  AgentSessionResolver<AgentSession>  $session
+     * @param  SessionTurnResolver<Option<SessionTurn>>  $turn
+     * @param  AccountResolver<Account>  $account
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private SessionTurnResolver $turn,
+        #[ResolvesAs(ModelResolver::OPTION)]
+        private SessionTurnResolver $found,
 
-        #[Locked]
+        #[ResolvesAs(ModelResolver::ONE), Locked]
         private AgentSessionResolver $session,
+
+        #[ResolvesAs(ModelResolver::OPTION), Locked]
+        private SessionTurnResolver $turn,
 
         #[Resolver]
         private ProfileRevisionRetirementResolver $retirement,
 
-        #[Resolver]
+        #[ResolvesAs(ModelResolver::ONE)]
         private AccountResolver $account,
 
         // ----------[ Dependencies ]----------
@@ -46,9 +78,7 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
 
     public function handle(ClaimTurnStartCommand $command): bool
     {
-        $turn = $this->turn->option($command->turnId)->resolve();
-
-        return $turn->map($this->isClaimedFor(...))->getOrElse(false);
+        return $this->found->resolve()->map($this->isClaimedFor(...))->getOrElse(false);
     }
 
     /**
@@ -57,8 +87,8 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
     private function isClaimedFor(SessionTurn $turn): bool
     {
         $this->locks->assertHeld($turn->session_id);
-        $session = $this->session->one($turn->session_id)->resolve();
-        $locked = $this->turn->reservedWithId($turn->id)->locked()->optional()->resolve();
+        $session = $this->session->resolve();
+        $locked = $this->turn->reserved()->resolve();
 
         if ($locked->isEmpty() || ! $session->isTakingTurns()) {
             return false;
@@ -78,7 +108,7 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
         }
 
         $this->skills->hand($session);
-        $account = $this->account->one($session->account_id)->resolve();
+        $account = $this->account->resolve();
         $locked->claimStart($account->login_folder);
     }
 }
