@@ -32,7 +32,7 @@ use PhpOption\Option;
 
 // ----------[ Class ]----------
 
-#[AtomicChildren('The steps lifted out of AgentSessionService belong to this action.')]
+#[AtomicChildren('Opening and ending the session belong to this action.')]
 final readonly class FinishSessionStopHandler implements CommandHandler
 {
     /**

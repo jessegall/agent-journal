@@ -43,7 +43,7 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Sessions\AgentSessionService;
+use App\Sessions\Commands\ReserveSession\ReserveSessionCommand;
 use App\Sessions\SessionDriverLock;
 use App\Sessions\SessionTokenService;
 use App\Setups\Commands\ChooseSetupAction\ChooseSetupActionCommand;
@@ -441,7 +441,8 @@ final class TestJournal
         $this->installProfiles();
         $account = $this->testAccountOf($driver);
         $started = $this->requests->during(static fn () => null, function () use ($model, $driver, $account) {
-            $session = $this->app->make(AgentSessionService::class)->reserve($model, DriverKey::fromString($driver), $account->id, 'haiku', 'low');
+            $reserve = new ReserveSessionCommand($model->id, DriverKey::fromString($driver), $account->id, 'haiku', 'low');
+            $session = AgentSessionResolver::one($this->asSystem($reserve)->get())->resolve();
 
             return new StartedSession($session, $this->app->make(SessionTokenService::class)->newTokenFor($session));
         });

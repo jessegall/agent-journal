@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Machinery\Sessions;
+namespace Tests\Commands\Sessions;
 
 use App\Agents\Exceptions\StartRefused;
 use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
@@ -12,10 +12,10 @@ use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Resolvers\Profiles\ProfileRevisionResolver;
 use App\Resolvers\Sessions\SessionProjectResolver;
-use App\Sessions\AgentSessionService;
+use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Models\SessionProject;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
@@ -24,8 +24,8 @@ use Tests\TestCase;
  * so the stack reads the same profile a restart reads; it opens in every project its agent works in, the main one
  * first, and a retired revision or a project folder that is not ready starts no session.
  */
-#[TestsMachinery(AgentSessionService::class)]
-final class AgentSessionServiceTest extends TestCase
+#[TestsCommand(OpenSessionCommand::class)]
+final class OpenSessionTest extends TestCase
 {
     use RefreshHookDatabase;
 

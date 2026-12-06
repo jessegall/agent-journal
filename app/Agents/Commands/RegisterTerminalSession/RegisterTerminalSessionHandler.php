@@ -11,7 +11,9 @@ use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
 use App\Agents\Data\TerminalRegistration;
 use App\Agents\Exceptions\SessionSettingRefused;
 use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\Contracts\TerminalDriver;
 use App\Drivers\DriverService;
@@ -22,9 +24,10 @@ use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
 use App\Resolvers\Accounts\AccountResolver;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\HostMachineFolderResolver;
 use App\Resolvers\Projects\ProjectResolver;
-use App\Sessions\AgentSessionService;
+use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\SessionTokenService;
 use App\Skills\SessionSkillService;
 use App\Support\Resolver\Attributes\Resolver;
@@ -58,7 +61,6 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         // ----------[ Dependencies ]----------
 
         private DriverService $drivers,
-        private AgentSessionService $sessions,
         private SessionTokenService $tokens,
         private SessionSkillService $skills,
 
@@ -69,7 +71,7 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
      * under the host machine's terminal account, signed in with the token the launcher made, and an inbox shared with
      * the folder's owner, so the owner can talk with it; answers the session id and the skills it was handed.
      *
-     * @return Generator<int, ProvisionActorInboxCommand|OpenInboxCommand, string|null, TerminalRegistration>
+     * @return Generator<int, ProvisionActorInboxCommand|OpenInboxCommand|OpenSessionCommand, mixed, TerminalRegistration>
      *
      * @throws ProjectFolderRefused when the folder is no longer linked
      * @throws DriverUnknown when no terminal driver runs the command
@@ -89,7 +91,17 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
 
         yield new OpenInboxCommand([$agentActor, $folder->owningActor()]);
 
-        return $this->register($command, $agent, $driver, $account, $folder);
+        $sessionId = yield from Child::result(new OpenSessionCommand(
+            $agent->id,
+            $driver->key(),
+            $account->id,
+            $command->model,
+            $command->effort,
+        ));
+
+        $session = AgentSessionResolver::one($sessionId)->resolve();
+
+        return $this->register($command, $session, $folder);
     }
 
     /**
@@ -133,14 +145,14 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         return Agent::create($name, ProfileBase::agent()->key, $project);
     }
 
+    /**
+     * The opened session runs in the host folder under the launcher's token and is handed its skills.
+     */
     private function register(
         RegisterTerminalSessionCommand $command,
-        Agent $agent,
-        TerminalDriver $driver,
-        Account $account,
+        AgentSession $session,
         HostMachineFolder $folder,
     ): TerminalRegistration {
-        $session = $this->sessions->start($agent, $driver->key(), $account->id, $command->model, $command->effort);
         $session->runInHostFolder($folder->id, $command->terminalName);
         $this->tokens->issueDigest($session, $command->tokenDigest);
 

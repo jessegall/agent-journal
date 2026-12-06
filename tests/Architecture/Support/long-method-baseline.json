@@ -14,6 +14,7 @@
     "app/Agents/Commands/KillAgentRun/KillAgentRunHandler.php handle": 1,
     "app/Agents/Commands/ResumeAgent/ResumeAgentHandler.php handle": 1,
     "app/Agents/Commands/SettleTurnDispatch/SettleTurnDispatchHandler.php handle": 1,
+    "app/Agents/Commands/SwitchAgent/SwitchAgentHandler.php handle": 1,
     "app/Agents/Models/PendingAgentMessage.php createMany": 1,
     "app/Agents/States/Delivery/StateEventDelivery.php deliver": 1,
     "app/Agents/States/EventDelivery/StateEventStackRestorer.php listeningTo": 1,

@@ -34,7 +34,7 @@ use PhpOption\Option;
  * runs; an agent that never ran, or a retired one, keeps the request as it is, and its admission closes it.
  */
 
-#[AtomicChildren('The steps lifted out of AgentSessionService belong to this action.')]
+#[AtomicChildren('Opening and ending the session belong to this action.')]
 final readonly class ResumeAgentHandler implements CommandHandler
 {
     /**
