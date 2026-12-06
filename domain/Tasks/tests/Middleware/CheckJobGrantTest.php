@@ -72,7 +72,7 @@ final class CheckJobGrantTest extends TestCase
     public function test_a_reviewer_cannot_discover_or_call_hidden_writes_and_cannot_dispatch_work(): void
     {
         $this->prepareJobGrantGuard();
-        $start = $this->journal->signedStart('Reader', 'read-only-helper');
+        $start = $this->journal->signedStart('Reader', 'read-only-subagent');
         $tools = $this->journal->mcpRequest($start, 'tools/list')->assertOk()->json('result.tools');
 
         $this->assertContains('overview_read', array_column($tools, 'name'));

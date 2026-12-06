@@ -25,9 +25,9 @@ final readonly class ToolFileScan implements FileScan
     private const string TREE_READER = 'php-parse.php';
 
     /**
-     * A helper file a tool loads from its own folder.
+     * A source file a tool loads from its own folder.
      */
-    private const string LOADED_HELPER = "#require(?:_once)? __DIR__\\.'/([\\w.-]+\\.php)'#";
+    private const string INCLUDED_FILE = "#require(?:_once)? __DIR__\\.'/([\\w.-]+\\.php)'#";
 
     /**
      * @param  callable-string  $judge
@@ -112,7 +112,7 @@ final readonly class ToolFileScan implements FileScan
     }
 
     /**
-     * The version of the tool's code and every helper it loads, so a changed tool never reads the findings of its old
+     * The version of the tool's code and every source file it loads, so a changed tool never reads the findings of its old
      * self and a change to another tool leaves its findings alone.
      */
     private static function toolVersion(string $tool): string
@@ -124,7 +124,7 @@ final readonly class ToolFileScan implements FileScan
     }
 
     /**
-     * The tool's file and every helper it loads, and every helper those load in turn.
+     * The tool's file and every source file it loads, and every source file those load in turn.
      *
      * @param  list<string>  $found  the files already found, which are not read again
      * @return list<string>
@@ -133,11 +133,11 @@ final readonly class ToolFileScan implements FileScan
     {
         $found[] = $tool;
         $code = (string) file_get_contents($tool);
-        preg_match_all(self::LOADED_HELPER, $code, $helpers);
+        preg_match_all(self::INCLUDED_FILE, $code, $includes);
 
-        foreach ($helpers[1] as $helper) {
-            $helperFile = dirname($tool)."/{$helper}";
-            $found = in_array($helperFile, $found, true) ? $found : self::toolFiles($helperFile, $found);
+        foreach ($includes[1] as $included) {
+            $includedFile = dirname($tool)."/{$included}";
+            $found = in_array($includedFile, $found, true) ? $found : self::toolFiles($includedFile, $found);
         }
 
         return $found;

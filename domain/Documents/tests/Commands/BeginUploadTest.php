@@ -24,7 +24,7 @@ final class BeginUploadTest extends TestCase
 
     public function test_an_upload_begins_with_its_type_size_and_digest(): void
     {
-        $this->journal->owner()->agent('Writer', 'writing-helper')->actAs('Writer');
+        $this->journal->owner()->agent('Writer', 'writing-subagent')->actAs('Writer');
         $text = "# Goal\nShip it.\n";
 
         $uploadId = $this->journal->run(new BeginUploadCommand(
@@ -49,7 +49,7 @@ final class BeginUploadTest extends TestCase
 
     public function test_a_size_past_the_limit_is_refused_and_begins_nothing(): void
     {
-        $this->journal->owner()->agent('Writer', 'writing-helper')->actAs('Writer');
+        $this->journal->owner()->agent('Writer', 'writing-subagent')->actAs('Writer');
 
         $this->assertThrows(
             fn () => $this->journal->run(

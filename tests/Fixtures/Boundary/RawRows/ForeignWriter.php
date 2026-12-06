@@ -64,7 +64,7 @@ final class ForeignWriter extends Model
         Container::getInstance()->make(Dispatcher::class)->dispatch(new ForeignWriterChanged());
     }
 
-    public function announceByHelper(): void
+    public function announceByMethod(): void
     {
         event(new ForeignWriterChanged());
     }

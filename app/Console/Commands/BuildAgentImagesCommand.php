@@ -36,7 +36,7 @@ final class BuildAgentImagesCommand extends Command
         }
 
         $this->line('Building the folder manager image');
-        $folders->buildProjectHelperImage();
+        $folders->buildProjectImage();
 
         return self::SUCCESS;
     }

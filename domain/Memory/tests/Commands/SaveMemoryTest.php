@@ -40,7 +40,7 @@ final class SaveMemoryTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->owner()->agent('Keeper', 'read-only-helper')->actAs('Keeper');
+        $this->journal->owner()->agent('Keeper', 'read-only-subagent')->actAs('Keeper');
     }
 
     public function test_a_saved_memory_keeps_its_text_and_weight_for_the_agent_that_saved_it(): void

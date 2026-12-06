@@ -48,7 +48,7 @@ final class ReassignRecordTest extends TestCase
     public function test_an_agent_and_a_user_are_assigned_and_reassigned_through_the_assign_command(): void
     {
         $owner = $this->journal->owner()->ownerUser();
-        $agent = $this->journal->idleAgent('Builder', 'read-only-helper')->agentCalled('Builder');
+        $agent = $this->journal->idleAgent('Builder', 'read-only-subagent')->agentCalled('Builder');
         $task = Task::factory()->create(['title' => 'Write the reader'])->assignmentIdentity();
         $this->journal->actAsUserId($owner->id);
         $bus = $this->app->make(CommandBus::class);
@@ -72,8 +72,8 @@ final class ReassignRecordTest extends TestCase
     public function test_a_reassignment_to_an_agent_of_another_project_is_refused_and_the_holder_stays(): void
     {
         $owner = $this->journal->owner()->project('Shop')->ownerUser();
-        $agent = $this->journal->idleAgent('Builder', 'read-only-helper')->agentCalled('Builder');
-        $stranger = $this->journal->idleAgent('Shopper', 'read-only-helper', 'Shop')->agentCalled('Shopper');
+        $agent = $this->journal->idleAgent('Builder', 'read-only-subagent')->agentCalled('Builder');
+        $stranger = $this->journal->idleAgent('Shopper', 'read-only-subagent', 'Shop')->agentCalled('Shopper');
         $task = Task::factory()->create(['title' => 'Write the reader'])->assignmentIdentity();
         $this->journal->actAsUserId($owner->id);
         $bus = $this->app->make(CommandBus::class);

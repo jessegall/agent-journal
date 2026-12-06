@@ -53,7 +53,7 @@ final class UnassignRecordTest extends TestCase
 
     public function test_a_retry_with_the_same_key_returns_the_first_result_after_the_assignment_was_removed(): void
     {
-        $agent = $this->journal->idleAgent('Builder', 'read-only-helper')->agentCalled('Builder');
+        $agent = $this->journal->idleAgent('Builder', 'read-only-subagent')->agentCalled('Builder');
         $task = Task::factory()->create()->assignmentIdentity();
         $bus = $this->app->make(CommandBus::class);
         $this->app->make(RequestKey::class)->set('assign-the-builder');

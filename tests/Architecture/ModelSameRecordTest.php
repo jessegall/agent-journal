@@ -12,7 +12,7 @@ use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * A model method writes only its own row: every write of a model, its traits and helpers outside that row
+ * A model method writes only its own row: every write of a model, its traits and methods outside that row
  * is either on the frozen list of its area, tests/Architecture/FrozenModelWrites, or the test fails; a listed method
  * that writes only its own row fails it too, so the lists only shrink.
  */
@@ -37,7 +37,7 @@ final class ModelSameRecordTest extends TestCase
      */
     public static function fixtures(): iterable
     {
-        yield 'own row, alias, constructor insert and own helpers' => [self::FIXTURES.'/Models/SelfRecordWriter.php', []];
+        yield 'own row, alias, constructor insert and own methods' => [self::FIXTURES.'/Models/SelfRecordWriter.php', []];
 
         yield 'every foreign form' => [self::RAW_FIXTURES.'/ForeignWriter.php', [
             '31 ForeignWriter::renameOldest writes another row of its class: $oldest->save()',
@@ -47,7 +47,7 @@ final class ModelSameRecordTest extends TestCase
             '54 ForeignWriter::logDirectly writes the database directly: \Illuminate\Support\Facades\DB::table(\'logs\')',
             '59 ForeignWriter::addChild writes a row of SelfRecordWriter: \Tests\Fixtures\ModelWrites\Models\SelfRecordWriter::create(\'child\')',
             '64 ForeignWriter::announce takes a writing service from the container: \Illuminate\Container\Container::getInstance()->make(\Illuminate\Contracts\Events\Dispatcher::class)',
-            '69 ForeignWriter::announceByHelper dispatches: event(new \Tests\Fixtures\ModelWrites\Models\ForeignWriterChanged())',
+            '69 ForeignWriter::announceByMethod dispatches: event(new \Tests\Fixtures\ModelWrites\Models\ForeignWriterChanged())',
             '74 ForeignWriter::callByName calls a method by a dynamic name: $this->{$method}()',
             '100 ForeignWriter::runExport starts a process: new \Symfony\Component\Process\Process([\'true\'])',
         ]];

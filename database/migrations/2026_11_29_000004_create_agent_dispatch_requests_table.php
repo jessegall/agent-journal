@@ -12,7 +12,7 @@ return new class extends Migration
     {
         Schema::create('agent_dispatch_requests', function (Blueprint $table) {
             $table->ulid('id')->primary();
-            // A helper a parent asked for on another project, waiting for its owner; it is decided once.
+            // A subagent a parent requested on another project, waiting for its owner; it is decided once.
             $table->foreignUlid('parent_agent_id')->constrained('agents')->restrictOnDelete();
             $table->ulid('parent_session_id');
             $table->foreignUlid('project_id')->constrained('projects')->restrictOnDelete();

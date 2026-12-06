@@ -53,20 +53,20 @@ final class RecoverDraftTest extends TestCase
     }
 
     /**
-     * A helper edits a document into text that does not save and its session ends, so its draft is kept for recovery.
+     * A subagent edits a document into text that does not save and its session ends, so its draft is kept for recovery.
      */
     private function leaveUnsaveableDraft(): string
     {
-        $editor = $this->journal->owner()->signedStart('Document editor', 'writing-helper');
-        $helper = $this->journal->agentCalled('Document editor');
-        $this->journal->actAsAgentIds($helper->id, $editor->session->id);
+        $editor = $this->journal->owner()->signedStart('Document editor', 'writing-subagent');
+        $subagent = $this->journal->agentCalled('Document editor');
+        $this->journal->actAsAgentIds($subagent->id, $editor->session->id);
         $document = $this->journal->run(
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
         );
         $opened = $this->journal->run(new OpenDocumentCommand($document->id, 1));
         $target = new DraftTarget($document->id, $opened->token, $opened->version);
         $this->journal->run(new EditDocumentCommand($target, '1', self::INVALID_TABLE));
-        $closed = new SessionClosed($helper->id, $editor->session->id);
+        $closed = new SessionClosed($subagent->id, $editor->session->id);
         $this->app->make(StackTransaction::class)->run(
             fn () => $this->app->make(CloseEndedSessionDraft::class)->handle($closed),
         );

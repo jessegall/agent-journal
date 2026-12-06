@@ -20,7 +20,7 @@ use Tests\Support\Seeding\TestJournal;
 use Tests\Support\TestProjects;
 
 /**
- * A parent agent recovers a draft kept when its helper ended, into a draft of its own.
+ * A parent agent recovers a draft kept when its subagent ended, into a draft of its own.
  */
 #[TestsMcpTool(RecoverDraftTool::class)]
 final class RecoverDraftToolTest extends McpToolEntryTestCase

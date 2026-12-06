@@ -34,10 +34,10 @@ final readonly class EventCallScan implements FileScan
      */
     private const array FACADE_METHODS = ['listen' => false, 'subscribe' => false, 'dispatch' => true, 'until' => true];
 
-    private const array HELPERS = ['event', 'broadcast'];
+    private const array FACT_FUNCTIONS = ['event', 'broadcast'];
 
     /**
-     * The method that sends a fact after the commit: a helper's afterCommit($fact), or a fact's own afterCommit().
+     * The method that sends a fact after the commit: a dispatcher's afterCommit($fact), or a fact's own afterCommit().
      */
     private const string AFTER_COMMIT = 'afterCommit';
 
@@ -86,7 +86,7 @@ final readonly class EventCallScan implements FileScan
         $finder = new NodeFinder();
 
         foreach ($finder->findInstanceOf($file->statements, Expr\FuncCall::class) as $call) {
-            if (! $call->name instanceof Name || ! in_array($call->name->toLowerString(), self::HELPERS, true)) {
+            if (! $call->name instanceof Name || ! in_array($call->name->toLowerString(), self::FACT_FUNCTIONS, true)) {
                 continue;
             }
 

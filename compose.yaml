@@ -336,7 +336,7 @@ services:
         restart: unless-stopped
         image: ${AGENT_DAEMON_IMAGE:-docker:28-dind-rootless}
         runtime: ${AGENT_DAEMON_RUNTIME:-runc}
-        # A host that restricts unprivileged user namespaces loads .docker/helper/apparmor-agent-daemon and names it.
+        # A host that restricts unprivileged user namespaces loads .docker/agent/apparmor-agent-daemon and names it.
         security_opt:
             - seccomp=unconfined
             - apparmor=${AGENT_DAEMON_APPARMOR:-unconfined}

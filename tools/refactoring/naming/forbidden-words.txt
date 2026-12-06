@@ -210,3 +210,5 @@ name:narrow	vague verb (owner 53894): a filter filters; say filter, limit or res
 name:row	no name holds row (owner 54006): item for what a list shows, record or the model's own name for stored data
 name:rows	no name holds rows (owner 54006): items for what a list shows, records or the model's own name for stored data
 name:prop	says nothing (owner 53801): name the value for what it is, such as ChatWindowReader for a chat window's data
+helper	use subagent for a child agent and name other code for what it does (owner 50893)
+helpers	use subagents for child agents and name other code for what it does (owner 50893)

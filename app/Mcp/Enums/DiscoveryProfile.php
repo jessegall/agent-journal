@@ -12,8 +12,8 @@ use App\Profiles\BuiltInAuthorizations;
 enum DiscoveryProfile: string
 {
     case Agent = 'agent';
-    case WritingSubagent = 'writing-helper';
-    case ReadOnlySubagent = 'read-only-helper';
+    case WritingSubagent = 'writing-subagent';
+    case ReadOnlySubagent = 'read-only-subagent';
     case ScriptEditor = 'script-editor';
 
     /**

@@ -25,7 +25,7 @@ use Tests\Support\ScanCache\ParsedFile;
 final readonly class SilentMutationScan implements FileScan
 {
     /**
-     * The model's own helpers that write its row, besides Eloquent's writes.
+     * The model's own methods that write its row, besides Eloquent's writes.
      */
     private const array SELF_WRITES = ['saveAndAssert', 'deleteAndAssert', 'insertIfAbsent', 'saveOrFail'];
 

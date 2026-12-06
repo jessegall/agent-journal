@@ -16,7 +16,7 @@ only its hash, and prints the address and the owner's email. The first build tak
 descriptor that holds the password: `... | JOURNAL_OWNER_PASSWORD_FD=3 sh 3<"$password_file"`. A server names its own settings in the same line, such as
 `curl -fsSL .../install.sh | APP_URL=https://journal.example.com AGENT_DAEMON_RUNTIME=sysbox-runc sh`: the address,
 the Reverb and daemon settings and `AGENT_DAEMON_APPARMOR` are taken this way. Agents run in the journal's own Docker daemon (`AGENTS_ARRANGEMENT=contained`). On Ubuntu
-24.04 and later, load `.docker/helper/apparmor-agent-daemon` and set `AGENT_DAEMON_APPARMOR=journal-agent-daemon` first.
+24.04 and later, load `.docker/agent/apparmor-agent-daemon` and set `AGENT_DAEMON_APPARMOR=journal-agent-daemon` first.
 
 ## Terminal chats in a linked project
 
@@ -35,12 +35,12 @@ committed HEAD in `.journal/worktrees/<environment>/<agent>`. Worktrees are shar
 servers. **Workspace clone** creates a new folder in the linked project and checks out the requested revision.
 
 **Project push** clones a public HTTPS repository into a Journal server volume. Enter the absolute volume path and
-an SSH host you can already access, or leave the SSH host blank if the volume is mounted locally. The helper
+an SSH host you can already access, or leave the SSH host blank if the volume is mounted locally. The command
 publishes the clone as `project/` inside that volume.
 
 Claude Code adds `/journal-push`, `/journal-clone` and `/journal-worktree` to each chat. In current Codex, use
 `$journal-push`, `$journal-clone` or `$journal-worktree`. Older versions that support custom prompts can use
-`/prompts:journal-worktree` and its counterparts. Both clients use the same helpers as the menu.
+`/prompts:journal-worktree` and its counterparts. Both clients use the same commands as the menu.
 
 ## Updating automatically
 

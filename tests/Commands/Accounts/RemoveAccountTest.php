@@ -32,7 +32,7 @@ final class RemoveAccountTest extends TestCase
         parent::setUp();
 
         $this->useTemporaryFolderFor(RootFolder::Accounts);
-        $this->journal->owner()->idleAgent('Helper')->startSession('Helper', 'Helper');
+        $this->journal->owner()->idleAgent('Reader')->startSession('Reader', 'Reader');
         $this->journal->account('Work')->signInAccount('Work');
     }
 
@@ -50,7 +50,7 @@ final class RemoveAccountTest extends TestCase
     public function test_an_agent_is_refused_and_a_missing_account_is_not_found(): void
     {
         $work = $this->journal->accountCalled('Work');
-        $byAgent = fn () => $this->journal->runAs('Helper', new RemoveAccountCommand($work->id));
+        $byAgent = fn () => $this->journal->runAs('Reader', new RemoveAccountCommand($work->id));
         $unknownId = Str::lower((string) Str::ulid());
         $ofUnknown = fn () => $this->journal->asOwner(new RemoveAccountCommand($unknownId));
 

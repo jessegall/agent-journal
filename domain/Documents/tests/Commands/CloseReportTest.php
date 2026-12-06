@@ -92,7 +92,7 @@ final class CloseReportTest extends TestCase
 
     public function test_a_reviewer_closes_its_linked_and_commented_report_without_changing_the_results(): void
     {
-        $writer = $this->journal->signedStart('Writer', 'writing-helper');
+        $writer = $this->journal->signedStart('Writer', 'writing-subagent');
         $writer->startRequest($this->app);
         $bus = $this->app->make(CommandBus::class);
 
@@ -103,7 +103,7 @@ final class CloseReportTest extends TestCase
             TestProjects::local()->id,
         ));
 
-        $reviewer = $this->journal->signedStart('Reader', 'read-only-helper');
+        $reviewer = $this->journal->signedStart('Reader', 'read-only-subagent');
         $reviewer->startRequest($this->app);
         $results = str_pad('', 300 * 1024, 'Finding and evidence. ');
 

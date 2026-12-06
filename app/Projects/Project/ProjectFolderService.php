@@ -33,12 +33,12 @@ use Spatie\LaravelData\Data;
  */
 final readonly class ProjectFolderService
 {
-    public const string PROJECT_HELPER_IMAGE = 'journal-project-manager';
+    public const string PROJECT_IMAGE = 'journal-project-manager';
 
     /**
      * Where the manager's scripts are in its image.
      */
-    public const string PROJECT_HELPER_FOLDER = '/opt/project-manager';
+    public const string PROJECT_SCRIPT_FOLDER = '/opt/project-manager';
 
     private const string EXPORT = '/export';
 
@@ -82,7 +82,7 @@ final readonly class ProjectFolderService
         FolderOperation $operation,
     ): ProjectFolderReceiptData {
         $command = [
-            self::PROJECT_HELPER_FOLDER.'/prepare.php',
+            self::PROJECT_SCRIPT_FOLDER.'/prepare.php',
             $type->value,
             $operation->folderId,
             $operation->operationId,
@@ -91,7 +91,7 @@ final readonly class ProjectFolderService
 
         $operationId = $operation->operationId;
 
-        return $this->runProjectHelper($command, $source, self::EXPORT, $operationId, ProjectFolderReceiptData::class);
+        return $this->runProjectCommand($command, $source, self::EXPORT, $operationId, ProjectFolderReceiptData::class);
     }
 
     /**
@@ -108,13 +108,13 @@ final readonly class ProjectFolderService
         Closure $observe,
     ): ProjectCloneReceiptData {
         $command = [
-            self::PROJECT_HELPER_FOLDER.'/clone.php',
+            self::PROJECT_SCRIPT_FOLDER.'/clone.php',
             $operationId,
         ];
 
         $hosts = [AgentContainerService::JOURNAL_HOST => $this->journalAddress];
 
-        return $this->runProjectHelper(
+        return $this->runProjectCommand(
             $command,
             $source,
             self::EXPORT,
@@ -142,12 +142,12 @@ final readonly class ProjectFolderService
         $operationId = (string) Str::ulid();
 
         $command = [
-            self::PROJECT_HELPER_FOLDER.'/observe.php',
+            self::PROJECT_SCRIPT_FOLDER.'/observe.php',
             $operationId,
             $relativePath,
         ];
 
-        return $this->runProjectHelper(
+        return $this->runProjectCommand(
             $command,
             $export->daemonPath,
             $export->hostPath,
@@ -160,9 +160,9 @@ final readonly class ProjectFolderService
      * Builds the folder manager's image, so it is ready before a folder is first prepared; an unchanged image comes
      * from the build cache.
      */
-    public function buildProjectHelperImage(): void
+    public function buildProjectImage(): void
     {
-        $this->docker->buildImage(new DockerfileImage(self::PROJECT_HELPER_IMAGE, $this->dockerfile));
+        $this->docker->buildImage(new DockerfileImage(self::PROJECT_IMAGE, $this->dockerfile));
     }
 
     /**
@@ -180,7 +180,7 @@ final readonly class ProjectFolderService
      *
      * @throws ProjectFolderReceiptMissing when the manager printed no receipt
      */
-    public function runProjectHelper(
+    public function runProjectCommand(
         array $command,
         string $source,
         string $target,
@@ -190,12 +190,12 @@ final readonly class ProjectFolderService
         array $hosts = [],
         Closure|null $observe = null,
     ): Data {
-        $this->buildProjectHelperImage();
+        $this->buildProjectImage();
 
         $containerName = 'journal-project-manager-'.strtolower((string) Str::ulid());
 
         $start = new ContainerStart(
-            self::PROJECT_HELPER_IMAGE,
+            self::PROJECT_IMAGE,
             $containerName,
             $command,
             ['EXPORT_ROOT' => $target, ...$environment],

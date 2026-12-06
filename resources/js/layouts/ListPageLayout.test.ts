@@ -15,7 +15,7 @@ const { default: ListPage } = await import("./ListPageLayout.vue");
 
 const rows = [
     { key: "agent", label: "Agent", line: "Talks with you", href: "/profiles/agent", icon: "agents", mark: null, markLabel: null },
-    { key: "helper", label: "Helper", line: "Reads only", href: "/profiles/helper", icon: "agents", mark: "failed", markLabel: "Failed" },
+    { key: "subagent", label: "Subagent", line: "Reads only", href: "/profiles/subagent", icon: "agents", mark: "failed", markLabel: "Failed" },
 ] as const;
 
 const notices = {
@@ -28,7 +28,7 @@ describe("ListPageLayout", () => {
         const layout = listPageLayout({
             title: "Profiles",
             items: [...rows],
-            selectedKey: "helper",
+            selectedKey: "subagent",
             actions: {
                 primary: {
                     label: "Add profile",
@@ -50,7 +50,7 @@ describe("ListPageLayout", () => {
         const view = mount(ListPage, { attachTo: document.body, props: { layout } });
 
         const drawn = view.findAll("[data-list-page-row]");
-        expect(drawn.map((row) => row.attributes("href"))).toEqual(["/profiles/agent", "/profiles/helper"]);
+        expect(drawn.map((row) => row.attributes("href"))).toEqual(["/profiles/agent", "/profiles/subagent"]);
         expect(drawn[0]?.text()).toContain("Talks with you");
         expect(drawn[1]?.get("[data-row-mark]").attributes("aria-label")).toBe("Failed");
         expect(view.find("[data-reader-start]").exists()).toBe(true);

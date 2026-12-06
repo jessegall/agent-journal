@@ -101,7 +101,7 @@ final readonly class ProjectWorktreeService
         );
 
         $command = [
-            ProjectFolderService::PROJECT_HELPER_FOLDER.'/worktree.php',
+            ProjectFolderService::PROJECT_SCRIPT_FOLDER.'/worktree.php',
             $action,
             $folder->id,
             $tree->operation_id,
@@ -111,7 +111,7 @@ final readonly class ProjectWorktreeService
             ...$arguments,
         ];
 
-        return $this->folders->runProjectHelper(
+        return $this->folders->runProjectCommand(
             $command,
             $export->daemonPath,
             $export->hostPath,

@@ -24,7 +24,7 @@ final class FadeMemoriesTest extends TestCase
 
     public function test_each_memory_is_one_lighter_and_the_lightest_and_the_forgotten_are_removed(): void
     {
-        $this->journal->owner()->agent('Keeper', 'read-only-helper')->agent('Other', 'read-only-helper')->actAs('Keeper');
+        $this->journal->owner()->agent('Keeper', 'read-only-subagent')->agent('Other', 'read-only-subagent')->actAs('Keeper');
         $memories = $this->journal->fixtures(MemoryFixtures::class);
         $heavy = $memories->createMemory('Heavy', 'Keeper', 'The release is on Friday.', 6);
         $light = $memories->createMemory('Light', 'Keeper', 'A tab is open on the docs.', MemoryWeightLimit::Lightest->value);

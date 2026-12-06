@@ -32,8 +32,8 @@ final class WeighMemoriesTest extends TestCase
         parent::setUp();
 
         $this->journal->owner()
-            ->agent('Keeper', 'read-only-helper')
-            ->agent('Other', 'read-only-helper')
+            ->agent('Keeper', 'read-only-subagent')
+            ->agent('Other', 'read-only-subagent')
             ->actAs('Keeper');
 
         $memories = $this->journal->fixtures(MemoryFixtures::class);

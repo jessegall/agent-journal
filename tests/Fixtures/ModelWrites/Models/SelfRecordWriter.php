@@ -26,7 +26,7 @@ final class SelfRecordWriter extends Model
         return self::query()->create(['name' => $name]);
     }
 
-    public static function createThroughHelper(string $name): self
+    public static function createThroughMethod(string $name): self
     {
         $writer = self::draft($name);
         $writer->save();

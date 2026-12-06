@@ -54,7 +54,7 @@ final class ReassignPlanWorkTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->owner()->idleAgent('Builder', 'read-only-helper');
+        $this->journal->owner()->idleAgent('Builder', 'read-only-subagent');
         $this->builder = AssigneeIdentity::of($this->journal->agentCalled('Builder'));
 
         $tasks = $this->journal->fixtures(TaskFixtures::class)
@@ -82,7 +82,7 @@ final class ReassignPlanWorkTest extends TestCase
         $root = $this->assignWork($this->working->assignmentIdentity(), $this->builder)->outcomes[0]->current;
 
         $reviewer = AssigneeIdentity::of(
-            $this->journal->idleAgent('Reviewer', 'read-only-helper')->agentCalled('Reviewer'),
+            $this->journal->idleAgent('Reviewer', 'read-only-subagent')->agentCalled('Reviewer'),
         );
 
         $this->app->make(RequestKey::class)->set((string) Str::ulid());

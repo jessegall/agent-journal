@@ -168,16 +168,16 @@ final class ProjectWorktreeServiceTest extends DockerTestCase
 
     private function observed(): GitObservationReceiptData
     {
-        $command = [ProjectFolderService::PROJECT_HELPER_FOLDER.'/observe.php', 'operation-1', ''];
+        $command = [ProjectFolderService::PROJECT_SCRIPT_FOLDER.'/observe.php', 'operation-1', ''];
 
         return $this->app->make(ProjectFolderService::class)
-            ->runProjectHelper($command, $this->folder, self::MACHINE_PATH, 'operation-1', GitObservationReceiptData::class);
+            ->runProjectCommand($command, $this->folder, self::MACHINE_PATH, 'operation-1', GitObservationReceiptData::class);
     }
 
     private function worktree(string $branch, string $action = 'make', string ...$arguments): WorktreeReceiptData
     {
         $command = [
-            ProjectFolderService::PROJECT_HELPER_FOLDER.'/worktree.php',
+            ProjectFolderService::PROJECT_SCRIPT_FOLDER.'/worktree.php',
             $action,
             'folder-1',
             'operation-1',
@@ -188,7 +188,7 @@ final class ProjectWorktreeServiceTest extends DockerTestCase
         ];
 
         return $this->app->make(ProjectFolderService::class)
-            ->runProjectHelper($command, $this->folder, self::MACHINE_PATH, 'operation-1', WorktreeReceiptData::class);
+            ->runProjectCommand($command, $this->folder, self::MACHINE_PATH, 'operation-1', WorktreeReceiptData::class);
     }
 
     /**
@@ -223,7 +223,7 @@ final class ProjectWorktreeServiceTest extends DockerTestCase
     private function inExport(string $line): string
     {
         $container = $this->docker()->startContainer(new ContainerStart(
-            ProjectFolderService::PROJECT_HELPER_IMAGE,
+            ProjectFolderService::PROJECT_IMAGE,
             'journal-docker-test-'.Str::lower(Str::random(8)),
             ['-r', 'passthru('.var_export("HOME=/tmp {$line} 2>&1", true).');'],
             mounts: [new Mount($this->folder, self::MACHINE_PATH, false)],

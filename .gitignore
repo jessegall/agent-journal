@@ -63,7 +63,7 @@ frankenphp-worker.php
 secrets/*
 !secrets/README.md
 
-# The saved agent and runner images .docker/helper/build.sh writes for the agent daemon to load.
+# Saved agent and runner images for the agent daemon.
 /images/
 /.installed-commit
 /.failed-commit

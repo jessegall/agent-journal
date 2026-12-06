@@ -17,7 +17,7 @@ final class ProfilePolicyRefused extends InvalidArgumentException implements Com
     {
         return new self(
             sprintf(
-                'Profile %s is a read-only subagent that would change workspace files; a profile that changes the workspace must be a writing_helper.',
+                'Profile %s is a read-only subagent that would change workspace files; a profile that changes the workspace must be a writing-subagent.',
                 $key,
             ),
         );

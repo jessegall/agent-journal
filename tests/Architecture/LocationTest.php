@@ -8,7 +8,7 @@ use Tests\Architecture\Support\ToolFileScan;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * A free class (Data, Support helpers, exceptions, repositories, queries) lives in the subject that uses it when one subject alone
+ * A free class (Data, Support classes, exceptions, repositories, queries) lives in the subject that uses it when one subject alone
  * does, and a Laravel Data support class several subjects use lives in App\\Data\\<Kind>; placement.php --list prints the moves.
  */
 final class LocationTest extends TestCase

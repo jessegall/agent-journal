@@ -77,7 +77,7 @@ final class ProfileBase extends Data
     public static function readOnlySubagent(): self
     {
         return new self(
-            'read-only-helper',
+            'read-only-subagent',
             'Read-only subagent',
             'Reads, searches and runs commands in a container, and changes no file of the project.',
             ModelTier::General,
@@ -99,7 +99,7 @@ final class ProfileBase extends Data
     public static function writingSubagent(): self
     {
         return new self(
-            'writing-helper',
+            'writing-subagent',
             'Writing subagent',
             'Changes the project\'s files for one bounded job, in a container of its own.',
             ModelTier::General,

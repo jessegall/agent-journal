@@ -51,7 +51,7 @@ final class ImageInstructionsTest extends TestCase
             [
                 $this->isDriverFolderCopy($codex.'COPY --chmod=0444 hooks.json config.toml /etc/codex/'),
                 $this->isDriverFolderCopy($codex.'COPY ../claude-code/settings.json /etc/codex/'),
-                $this->isDriverFolderCopy('.docker/helper/Dockerfile:9:COPY config.toml /etc/codex/'),
+                $this->isDriverFolderCopy('.docker/agent/Dockerfile:9:COPY config.toml /etc/codex/'),
             ],
         );
     }

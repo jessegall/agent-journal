@@ -41,7 +41,7 @@ final class MemoryStateTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->owner()->agent('Keeper', 'read-only-helper');
+        $this->journal->owner()->agent('Keeper', 'read-only-subagent');
         $this->journal->fixtures(MemoryFixtures::class)->memory('Release', 'Keeper', self::MEMORY, 9);
     }
 

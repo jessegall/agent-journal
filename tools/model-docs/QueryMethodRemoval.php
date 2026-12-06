@@ -12,8 +12,8 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Leaves a model's query and scope methods out of the doc block written into the model: IDE Helper types them as a
- * builder or the model, which hides the builder Larastan reads from the code. The IDE-only helper file keeps them.
+ * Leaves a model's query and scope methods out of the doc block written into the model: The IDE generator types them as a
+ * builder or the model, which hides the builder Larastan reads from the code. The IDE-only stubs keeps them.
  */
 final class QueryMethodRemoval implements ModelHookInterface
 {

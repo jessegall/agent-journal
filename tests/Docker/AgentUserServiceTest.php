@@ -41,7 +41,7 @@ final class AgentUserServiceTest extends DockerTestCase
 
         $source = (string) config('journal.accounts.root')."/{$folder->relative}";
         $container = $this->docker()->startContainer(new ContainerStart(
-            ProjectFolderService::PROJECT_HELPER_IMAGE,
+            ProjectFolderService::PROJECT_IMAGE,
             'journal-docker-test-'.Str::lower(Str::random(8)),
             ['-r', 'file_put_contents("/login/token", "secret");'],
             mounts: [new Mount($source, '/login', false)],

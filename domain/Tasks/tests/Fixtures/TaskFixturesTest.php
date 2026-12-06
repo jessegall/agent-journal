@@ -28,7 +28,7 @@ final class TaskFixturesTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->owner()->agent('Ada')->agent('Grace', 'read-only-helper');
+        $this->journal->owner()->agent('Ada')->agent('Grace', 'read-only-subagent');
         $this->tasks = $this->journal->fixtures(TaskFixtures::class);
     }
 

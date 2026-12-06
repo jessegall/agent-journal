@@ -87,12 +87,12 @@ final class TestJournalScenariosTest extends TestCase
 
             public function freshNames(): array
             {
-                return ['Helper'];
+                return ['Reader'];
             }
 
             public function start(TestJournal $journal): never
             {
-                $journal->agent('Helper')->actAs('Helper');
+                $journal->agent('Reader')->actAs('Reader');
 
                 throw TestFailure::failedAfterTheStart();
             }

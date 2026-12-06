@@ -26,7 +26,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 #[MapName(SnakeCaseMapper::class)]
 final class ProfileStartPolicy extends Data
 {
-    public const string HELPER_IMAGE = 'journal-helper';
+    public const string DEFAULT_IMAGE = 'journal-agent';
 
     public const array FIELDS = [
         'preferredDriver',

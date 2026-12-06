@@ -60,7 +60,7 @@ final class FillAutoAssignmentTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->owner()->idleAgent('Worker', 'writing-helper')->startSession('Worker', 'Worker');
+        $this->journal->owner()->idleAgent('Worker', 'writing-subagent')->startSession('Worker', 'Worker');
         $this->worker = $this->journal->testStartCalled('Worker');
         $this->key = new AutoAssignmentKey(ActorReference::of($this->worker->agent), TaskType::linkType());
         $this->journal->actAs('Owner');
@@ -94,7 +94,7 @@ final class FillAutoAssignmentTest extends TestCase
     {
         $this->assertSame(AutoAssignmentOutcomeType::Off, $this->fill($this->key)->type);
         $this->journal->actAs('Owner');
-        $inactive = ActorReference::of($this->journal->idleAgent('Inactive', 'writing-helper')->agentCalled('Inactive'));
+        $inactive = ActorReference::of($this->journal->idleAgent('Inactive', 'writing-subagent')->agentCalled('Inactive'));
         $key = new AutoAssignmentKey($inactive, $this->key->assignableType);
         $this->enable($key);
         $this->enable($this->key);

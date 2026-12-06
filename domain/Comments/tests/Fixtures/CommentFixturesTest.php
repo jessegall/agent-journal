@@ -53,7 +53,7 @@ final class CommentFixturesTest extends TestCase
 
         $this->createNotesTables();
         $this->installNotesModule();
-        $this->journal->agent('Writer', 'read-only-helper')->owner();
+        $this->journal->agent('Writer', 'read-only-subagent')->owner();
     }
 
     protected function tearDown(): void

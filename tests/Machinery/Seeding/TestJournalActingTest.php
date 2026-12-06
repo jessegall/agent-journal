@@ -171,10 +171,10 @@ final class TestJournalActingTest extends TestCase
     {
         $this->journal->owner();
 
-        $start = $this->journal->signedStart('Writer', 'writing-helper');
+        $start = $this->journal->signedStart('Writer', 'writing-subagent');
 
         $this->assertSame(
-            [$this->journal->agentCalled('Writer')->id, $this->journal->sessionOf('Writer')->id, 'writing-helper'],
+            [$this->journal->agentCalled('Writer')->id, $this->journal->sessionOf('Writer')->id, 'writing-subagent'],
             [$start->agent->id, $start->session->id, $start->agent->profile_key],
         );
         $this->assertSame($start->token, $this->journal->startCalled('Writer')->token);

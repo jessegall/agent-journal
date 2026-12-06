@@ -54,7 +54,7 @@ final class AssignRecordTest extends TestCase
 
     private const string KEY = '01JD8X0G9M3QZ6V4K2CLIKEY001';
 
-    private TestStart $helper;
+    private TestStart $subagent;
 
     private Task $task;
 
@@ -99,7 +99,7 @@ final class AssignRecordTest extends TestCase
 
     public function test_an_actor_in_no_forwarding_inbox_keeps_the_task(): void
     {
-        $agent = $this->journal->idleAgent('Builder', 'read-only-helper')->agentCalled('Builder');
+        $agent = $this->journal->idleAgent('Builder', 'read-only-subagent')->agentCalled('Builder');
         $task = Task::factory()->create()->assignmentIdentity();
 
         $this->app->make(RequestKey::class)->set((string) Str::ulid());
@@ -112,7 +112,7 @@ final class AssignRecordTest extends TestCase
     public function test_a_task_given_to_an_agent_of_another_project_is_refused_and_stays_unassigned(): void
     {
         $this->journal->project('Shop');
-        $agent = $this->journal->idleAgent('Shopper', 'read-only-helper', 'Shop')->agentCalled('Shopper');
+        $agent = $this->journal->idleAgent('Shopper', 'read-only-subagent', 'Shop')->agentCalled('Shopper');
         $task = Task::factory()->create()->assignmentIdentity();
 
         $this->app->make(RequestKey::class)->set((string) Str::ulid());
@@ -129,8 +129,8 @@ final class AssignRecordTest extends TestCase
 
     public function test_a_changed_recipient_under_the_same_key_conflicts(): void
     {
-        $builder = $this->journal->idleAgent('Builder', 'read-only-helper')->agentCalled('Builder');
-        $reviewer = $this->journal->idleAgent('Reviewer', 'read-only-helper')->agentCalled('Reviewer');
+        $builder = $this->journal->idleAgent('Builder', 'read-only-subagent')->agentCalled('Builder');
+        $reviewer = $this->journal->idleAgent('Reviewer', 'read-only-subagent')->agentCalled('Reviewer');
         $task = Task::factory()->create()->assignmentIdentity();
         $bus = $this->app->make(CommandBus::class);
         $this->app->make(RequestKey::class)->set('assign-once');
@@ -147,16 +147,16 @@ final class AssignRecordTest extends TestCase
     public function test_the_admitted_user_assigns_as_itself_without_an_agent_session(): void
     {
         $this->owner = $this->journal->ownerUser();
-        $this->helper = $this->journal->signedStart('Helper', 'read-only-helper');
+        $this->subagent = $this->journal->signedStart('Reader', 'read-only-subagent');
         $ownedTask = $this->tasks()->createTask('Write the commands')->assignmentIdentity();
-        $helperTask = $this->tasks()->createTask('For an agent')->assignmentIdentity();
+        $subagentTask = $this->tasks()->createTask('For an agent')->assignmentIdentity();
         $sessions = AgentSession::query()->withoutGlobalScopes()->count();
 
         $this->journal->asOwner(new AssignRecordCommand($ownedTask, AssigneeIdentity::of($this->owner)));
-        $this->journal->asOwner(new AssignRecordCommand($helperTask, AssigneeIdentity::of($this->helper->agent)));
+        $this->journal->asOwner(new AssignRecordCommand($subagentTask, AssigneeIdentity::of($this->subagent->agent)));
 
         $this->assertTrue($this->holderOf($ownedTask)->isSameAs(AssigneeIdentity::of($this->owner)));
-        $this->assertTrue($this->holderOf($helperTask)->isSameAs(AssigneeIdentity::of($this->helper->agent)));
+        $this->assertTrue($this->holderOf($subagentTask)->isSameAs(AssigneeIdentity::of($this->subagent->agent)));
         $this->assertSame($sessions, AgentSession::query()->withoutGlobalScopes()->count());
     }
 

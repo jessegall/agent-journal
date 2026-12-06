@@ -24,7 +24,7 @@ final class RenameAccountTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->owner()->account('Work')->idleAgent('Helper')->startSession('Helper', 'Helper');
+        $this->journal->owner()->account('Work')->idleAgent('Reader')->startSession('Reader', 'Reader');
     }
 
     public function test_the_account_takes_the_new_label_and_a_new_name_revision(): void
@@ -42,7 +42,7 @@ final class RenameAccountTest extends TestCase
     public function test_an_agent_is_refused_and_the_label_stays(): void
     {
         $work = $this->journal->accountCalled('Work');
-        $byAgent = fn () => $this->journal->runAs('Helper', new RenameAccountCommand($work->id, self::LABEL));
+        $byAgent = fn () => $this->journal->runAs('Reader', new RenameAccountCommand($work->id, self::LABEL));
 
         $this->assertThrows($byAgent, CommandAdmissionRefused::class);
         $this->assertSame('Work', $work->refresh()->label);

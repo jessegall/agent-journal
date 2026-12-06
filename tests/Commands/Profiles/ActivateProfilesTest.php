@@ -52,10 +52,10 @@ final class ActivateProfilesTest extends TestCase
 
     public function test_an_agent_is_refused_activating_profiles(): void
     {
-        $this->journal->idleAgent('Helper')->startSession('Helper', 'Helper');
+        $this->journal->idleAgent('Reader')->startSession('Reader', 'Reader');
         $command = new ActivateProfilesCommand($this->proposal(['can_dispatch_subagents' => false]));
 
-        $this->assertThrows(fn () => $this->journal->runAs('Helper', $command), CommandAdmissionRefused::class);
+        $this->assertThrows(fn () => $this->journal->runAs('Reader', $command), CommandAdmissionRefused::class);
     }
 
     /**
