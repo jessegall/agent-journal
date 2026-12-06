@@ -10,17 +10,23 @@ use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
 use App\Resolvers\Messages\MessageResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 
 /**
  * Only the message's own sender may queue it again; anyone else is refused as if the message were not there.
  */
 final readonly class RetryDeliveryHandler implements CommandHandler
 {
+    /**
+     * @param  MessageResolver<mixed> & RecordResolver<Message>  $message
+     */
     public function __construct(
         private MessageParticipantSource $participants,
-        #[Resolver]
-        private MessageResolver $messageResolver,
+        #[Scoped([new IdScope(new EntryValue('command.messageId'))])]
+        private MessageResolver&RecordResolver $message,
     ) {}
 
     /**
@@ -28,7 +34,7 @@ final readonly class RetryDeliveryHandler implements CommandHandler
      */
     public function handle(RetryDeliveryCommand $command): void
     {
-        $message = $this->messageResolver->oneById($command->messageId)->resolve();
+        $message = $this->message->resolve();
         $sender = ActorReference::of($this->participants->sender($command->dispatchedBy()));
 
         if (! $message->sender->isSameAs($sender)) {

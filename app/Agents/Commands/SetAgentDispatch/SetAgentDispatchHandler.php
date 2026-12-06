@@ -12,14 +12,22 @@ use App\Agents\Support\AgentProfileProvider;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 
 final readonly class SetAgentDispatchHandler implements CommandHandler
 {
+    /**
+     * @param  AgentResolver<mixed> & RecordResolver<Agent>  $agent
+     */
     public function __construct(
         private AgentProfileProvider $profiles,
         private JournalAdmission $owners,
         #[Locked]
-        private AgentResolver $agentResolver,
+        #[Scoped([new IdScope(new EntryValue('command.agentId'))])]
+        private AgentResolver&RecordResolver $agent,
     ) {}
 
     /**
@@ -34,7 +42,7 @@ final readonly class SetAgentDispatchHandler implements CommandHandler
             throw ActorNotAllowed::asNonOwner();
         }
 
-        $agent = $this->agentResolver->oneById($command->agentId)->resolve();
+        $agent = $this->agent->resolve();
         $agent->setDispatch($command->setting, $command->isEnabled, $this->profiles->profileAuthorizationOf($agent));
     }
 }

@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace App\Messages\Commands\FailDeliveries;
 
+use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Models\Message;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Sessions\Enums\StartRefusalType;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use Carbon\CarbonImmutable;
 
 final readonly class FailDeliveriesHandler implements CommandHandler
@@ -19,16 +24,19 @@ final readonly class FailDeliveriesHandler implements CommandHandler
      */
     public const int MESSAGE_LIMIT = 100;
 
+    /**
+     * @param  AgentResolver<mixed> & RecordResolver<Agent>  $agent
+     */
     public function __construct(
         #[Resolver]
         private MessageResolver $messageResolver,
-        #[Resolver]
-        private AgentResolver $agentResolver,
+        #[Scoped([new IdScope(new EntryValue('command.agentId'))])]
+        private AgentResolver&RecordResolver $agent,
     ) {}
 
     public function handle(FailDeliveriesCommand $command): void
     {
-        $agent = $this->agentResolver->oneById($command->agentId)->resolve();
+        $agent = $this->agent->resolve();
         $reason = StartRefusalType::ContainerUnavailable->explanation();
         $at = CarbonImmutable::now();
 

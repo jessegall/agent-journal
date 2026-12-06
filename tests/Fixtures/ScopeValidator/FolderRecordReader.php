@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\ScopeCatalogue;
+namespace Tests\Fixtures\ScopeValidator;
 
 /**
- * Reads folder records: the catalogue checks each scope against the model it names.
+ * Reads folder records: the validator checks each scope against the model it names.
  */
 final class FolderRecordReader
 {

@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Domain\Questions\Commands\RecordQuestionAnswerNotice;
 
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Models\QuestionAnswerNotice;
@@ -17,16 +21,19 @@ use Domain\Questions\Resolvers\QuestionResolver;
  */
 final readonly class RecordQuestionAnswerNoticeHandler extends QuestionCommandHandler
 {
+    /**
+     * @param  QuestionResolver<mixed> & RecordResolver<Question>  $question
+     */
     public function __construct(
-        #[Resolver]
-        private QuestionResolver $questionResolver,
+        #[Scoped([new IdScope(new EntryValue('command.questionId'))])]
+        private QuestionResolver&RecordResolver $question,
         #[Resolver]
         private QuestionAnswerNoticeResolver $questionAnswerNoticeResolver,
     ) {}
 
     public function handle(RecordQuestionAnswerNoticeCommand $command): void
     {
-        $question = $this->questionResolver->oneById($command->questionId)->resolve();
+        $question = $this->question->resolve();
         $sender = $question->sender;
 
         $written = $this->questionAnswerNoticeResolver->forQuestion($question)->optional()->resolve();

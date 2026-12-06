@@ -7,8 +7,12 @@ namespace Domain\Chat\Commands\React;
 use App\Bus\Child;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Enums\MessagePurpose;
+use App\Messages\Models\Message;
 use App\Resolvers\Messages\MessageResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Exceptions\ReactionRefused;
 use Domain\Chat\Support\Emoji;
@@ -16,8 +20,13 @@ use Generator;
 
 final readonly class ReactHandler extends ChatCommandHandler
 {
-    public function __construct(#[Resolver]
-        private MessageResolver $messageResolver) {}
+    /**
+     * @param  MessageResolver<mixed> & RecordResolver<Message>  $message
+     */
+    public function __construct(
+        #[Scoped([new IdScope(new EntryValue('command.messageId'))])]
+        private MessageResolver&RecordResolver $message
+    ) {}
 
     /**
      * @return Generator<int, SendMessageCommand, string, string>
@@ -30,7 +39,7 @@ final readonly class ReactHandler extends ChatCommandHandler
             throw ReactionRefused::notOneEmoji();
         }
 
-        $message = $this->messageResolver->oneById($command->messageId)->resolve();
+        $message = $this->message->resolve();
 
         return (yield from Child::run(new SendMessageCommand(
             $message->inbox_id,

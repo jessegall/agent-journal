@@ -4,19 +4,26 @@ declare(strict_types=1);
 
 namespace App\Skills\Commands\RequestSkillRead;
 
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Skills\Data\RequestedSkillRead;
 use App\Skills\Exceptions\SkillReadRefused;
 use App\Skills\SkillReadRequester;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 
 final readonly class RequestSkillReadHandler implements CommandHandler
 {
+    /**
+     * @param  AgentSessionResolver<mixed> & RecordResolver<AgentSession>  $agentSession
+     */
     public function __construct(
         private SkillReadRequester $requests,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
+        #[Scoped([new IdScope(new EntryValue('command.sessionId'))])]
+        private AgentSessionResolver&RecordResolver $agentSession,
     ) {}
 
     /**
@@ -24,7 +31,7 @@ final readonly class RequestSkillReadHandler implements CommandHandler
      */
     public function handle(RequestSkillReadCommand $command): RequestedSkillRead
     {
-        $session = $this->agentSessionResolver->oneById($command->sessionId)->resolve();
+        $session = $this->agentSession->resolve();
 
         if (! $session->isActive()) {
             throw SkillReadRefused::sessionEnded($session->id);

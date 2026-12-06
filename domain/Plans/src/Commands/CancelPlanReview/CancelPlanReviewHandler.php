@@ -6,6 +6,10 @@ namespace Domain\Plans\Commands\CancelPlanReview;
 
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Exceptions\PlanReviewRefused;
@@ -15,9 +19,13 @@ use Domain\Plans\Resolvers\PlanReviewEditionResolver;
 
 final readonly class CancelPlanReviewHandler extends PlanCommandHandler
 {
+    /**
+     * @param  PlanResolver<mixed> & RecordResolver<Plan>  $plan
+     */
     public function __construct(
         #[Locked]
-        private PlanResolver $planResolver,
+        #[Scoped([new IdScope(new EntryValue('command.planId'))])]
+        private PlanResolver&RecordResolver $plan,
         #[Resolver]
         private PlanReviewEditionResolver $planReviewEditionResolver,
     ) {}
@@ -29,7 +37,7 @@ final readonly class CancelPlanReviewHandler extends PlanCommandHandler
      */
     public function handle(CancelPlanReviewCommand $command): void
     {
-        $plan = $this->planResolver->oneById($command->planId)->resolve();
+        $plan = $this->plan->resolve();
         $requested = $this->planReviewEditionResolver->requestedFor($plan->id)->optional()->resolve();
         $notReviewing = PlanReviewRefused::notReviewing($plan->number, $plan->status->value);
 

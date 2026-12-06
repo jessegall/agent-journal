@@ -23,16 +23,16 @@ Entity
 - The project guard checks every `ProjectTarget` command, and `ProjectTargetScope` keeps a handler's reads to the targeted project.
 - `tests/Architecture/CommandGroupTest.php` fails on a command that does not extend its domain's base command, on a base command outside its domain's entity, on a command that reaches another domain's entity other than through a target and on a command that carries a `projectId` without `ProjectTarget`. Commands written before the rule are in its baseline, which only shrinks: give a new command its interfaces when you write it, and take a command out of the baseline when you give it them.
 
-## The scope catalogue
+## The scopes
 
-- A read is restricted by scopes from `app/Support/Resolver/Scopes`, never by a scope class written for one read. Pick from the catalogue:
+- A read is restricted by scopes from `app/Support/Resolver/Scopes`, never by a scope class written for one read. Pick from these:
   - the four dimensions, each taking where its value comes from: `ActorScope`, `ProjectScope`, `AgentScope`, `SessionScope`;
   - the named combinations for what recurs: `AuthenticatedActor`, `AuthenticatedUser`, `AuthenticatedAgent` and `ProjectTargetScope`;
   - the value scopes: `IdScope`, `VersionScope`, `PageScope`, `NameScope`, `StatusScope`, `TypeScope`, `DeletedScope`.
 - A value of the running command, event, route or page is an `EntryValue` with its path, such as `new IdScope(new EntryValue('command.phaseId'))`. A one-off source is built in place; only a source many classes use gets a class.
 - A scope applies the model's own named Eloquent predicate, the same one its makers use, so one meaning has one query: `ActorScope` calls `ownedBy`, `ProjectScope` `inProject`, `StatusScope` `withStatus`, `MessageScope` `ofMessageId`. A resolver holds no restricting method of its own.
-- `ScopeCatalogue::checked($resolver, $scopes)` refuses with `ScopeRefused` a scope whose predicate the resolver's model does not declare (a `#[Scope]` method or a `scope<Name>` method) and a scope given by class name that takes arguments. A status or type of another model fails on the predicate's own parameter type.
-- A new scope needs a meaning no catalogue scope can express. Add it to the catalogue, not beside it.
+- `ScopeValidator::checked($resolver, $scopes)` refuses with `ScopeRefused` a scope whose predicate the resolver's model does not declare (a `#[Scope]` method or a `scope<Name>` method) and a scope given by class name that takes arguments. A status or type of another model fails on the predicate's own parameter type.
+- A new scope needs a meaning none of these scopes can express. Add it to the folder, not beside it.
 - A scope with a source (`ActorScope`, `ProjectScope`, `AgentScope`, `SessionScope`, `IdScope`, `VersionScope`, `PageScope`) implements `SourcedScope`, and says with `acceptsSourceOf()` which model a resolver source may read: an actor scope takes a resolver of an actor, such as `new ActorScope(new UserResolver(scopes: [...]))`; an id scope takes only entry values.
 - `ScopeSourceValidator::validate($scopes, $entries)` checks the sources before anything reads: each entry value path must name public typed properties of the entry's classes (`command.version.revision`), and each resolver source must read a model its scope accepts. It refuses with `EntryValueRefused`, naming the first word that does not fit.
 
@@ -64,7 +64,7 @@ Entity
 - One resolver parameter that needs other scopes states its full list, which replaces the class's for that parameter: `#[Scoped([AuthenticatedActor::class])]`, or `#[Scoped]` for none.
 - `ResolverContext` holds only the running entry's values by name, given by the entry: `command`, `event`, `page` (a `PageEntry`) and `authentication` when someone is signed in. It knows no type of its own and nothing switches on one.
 - A scope reads its value along a path of public properties and getters, such as `command.owner` or `page.selection.owner`, and takes exactly one type (`ProjectScope` a `ProjectOwner`, `ActorScope` an `ActorReference`, `IdScope` a string). A value is answered by the object that holds it; a source that gives an empty Option keeps no record, and a missing value refuses the read with `EntryValueRefused`.
-- Each catalogue scope applies itself with `restrict()`, through the model's named predicate.
+- Each scope applies itself with `restrict()`, through the model's named predicate.
 
 ## Pages and states
 

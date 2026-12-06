@@ -13,6 +13,10 @@ use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 
 /**
  * Settles this very turn when its container exits, never another: a later turn of the session is its own. A run killed
@@ -20,10 +24,13 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class WatchTurnHandler implements CommandHandler
 {
+    /**
+     * @param  SessionTurnResolver<mixed> & OptionResolver<SessionTurn>  $sessionTurn
+     */
     public function __construct(
         private DriverService $drivers,
-        #[Resolver]
-        private SessionTurnResolver $sessionTurnResolver,
+        #[Scoped([new IdScope(new EntryValue('command.turnId'))])]
+        private SessionTurnResolver&OptionResolver $sessionTurn,
         #[Resolver]
         private AgentRestartResolver $agentRestartResolver,
         #[Resolver]
@@ -32,7 +39,7 @@ final readonly class WatchTurnHandler implements CommandHandler
 
     public function handle(WatchTurnCommand $command): bool
     {
-        $found = $this->sessionTurnResolver->optionalById($command->turnId)->resolve();
+        $found = $this->sessionTurn->resolve();
 
         if ($found->isEmpty()) {
             return false;

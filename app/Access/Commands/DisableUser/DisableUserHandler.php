@@ -10,7 +10,11 @@ use App\Actors\ActorReference;
 use App\Bus\Attributes\AtomicChildren;
 use App\Inboxes\Commands\EndActorInboxParticipation\EndActorInboxParticipationCommand;
 use App\Resolvers\Access\UserResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use Carbon\CarbonImmutable;
 use Generator;
 
@@ -20,15 +24,21 @@ use Generator;
 #[AtomicChildren('Disabling the account includes leaving its inboxes.')]
 final readonly class DisableUserHandler extends AccessCommandHandler
 {
-    public function __construct(#[Resolver]
-        private UserResolver $userResolver) {}
+    /**
+     * @param  UserResolver<mixed> & RecordResolver<User>  $user
+     */
+    public function __construct(
+        #[Locked]
+        #[Scoped([new IdScope(new EntryValue('command.userId'))])]
+        private UserResolver&RecordResolver $user
+    ) {}
 
     /**
      * @return Generator<int, EndActorInboxParticipationCommand, null, null>
      */
     public function handle(DisableUserCommand $command): Generator
     {
-        $user = $this->userResolver->ofId($command->userId)->locked()->one()->resolve();
+        $user = $this->user->resolve();
         $user->disable(CarbonImmutable::now());
 
         yield new EndActorInboxParticipationCommand(ActorReference::of($user));

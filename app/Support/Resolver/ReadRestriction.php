@@ -7,6 +7,7 @@ namespace App\Support\Resolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\Scopes\IdScope;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -46,6 +47,22 @@ final readonly class ReadRestriction
     public function withScopes(array $scopes, ResolverContext $context): self
     {
         return new self($this->lock, $scopes, Some::create($context));
+    }
+
+    /**
+     * The id the scopes select one record by in the running entry, when one of them is an id scope.
+     *
+     * @return Option<string>
+     */
+    public function selectedId(): Option
+    {
+        foreach ($this->scopes as $scope) {
+            if ($scope instanceof IdScope) {
+                return $scope->idIn($this->context->get());
+            }
+        }
+
+        return None::create();
     }
 
     /**

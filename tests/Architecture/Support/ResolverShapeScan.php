@@ -44,9 +44,11 @@ final readonly class ResolverShapeScan implements FileScan
 
     private const array LOWERCASING = ['strtolower', 'mb_strtolower'];
 
+    private const array READS = ['resolve', 'resolveOrThrow', 'exists'];
+
     public function key(): string
     {
-        return 'resolver-shapes-1';
+        return 'resolver-shapes-2';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -137,7 +139,7 @@ final readonly class ResolverShapeScan implements FileScan
 
             $root = self::rootValueOf($call);
 
-            if ($root !== '') {
+            if ($root !== '' && ! self::isOnAReadResult($call)) {
                 $facts[] = ['fact' => 'call', 'class' => $class, 'line' => $call->getStartLine(), 'method' => $methodName, 'name' => $root, 'called' => $called, 'arguments' => count($call->getArgs()), 'isLowercased' => self::isLowercased($call->getArgs())];
             }
         }
@@ -240,6 +242,25 @@ final readonly class ResolverShapeScan implements FileScan
         }
 
         return $value instanceof Variable && is_string($value->name) && $value->name !== 'this' ? $value->name : '';
+    }
+
+    /**
+     * Whether a call is made on what a read gave, such as the getOrElse() in resolve()->getOrElse(): no call on a
+     * resolver any more.
+     */
+    private static function isOnAReadResult(MethodCall|NullsafeMethodCall $call): bool
+    {
+        $value = $call->var;
+
+        while ($value instanceof MethodCall || $value instanceof NullsafeMethodCall) {
+            if (in_array(self::identifierOf($value->name), self::READS, true)) {
+                return true;
+            }
+
+            $value = $value->var;
+        }
+
+        return false;
     }
 
     /**

@@ -57,7 +57,7 @@ final class ScopeSourceValidator
             throw EntryValueRefused::sourceOfOtherTarget($scope::class, $source::class);
         }
 
-        $sourceScopes = ScopeCatalogue::checked($source::class, $source->scopes);
+        $sourceScopes = ScopeValidator::validate($source::class, $source->scopes);
 
         return self::validate($sourceScopes, $entries);
     }

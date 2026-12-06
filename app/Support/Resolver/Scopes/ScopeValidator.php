@@ -11,11 +11,10 @@ use Illuminate\Database\Eloquent\Attributes\Scope as ScopeAttribute;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * The scopes a read may declare, checked against the target resolver that reads: a scope given by its class name is
- * made without arguments, the target implements the contract each scope names, and a status or type is one of the
- * target's own.
+ * Validates the scopes a read declares against the resolver that reads with them: a scope given by its class name is
+ * made without arguments, and the resolver's model declares the predicate each scope applies.
  */
-final class ScopeCatalogue
+final class ScopeValidator
 {
     /**
      * The scopes as objects, each checked against the resolver's model.
@@ -26,7 +25,7 @@ final class ScopeCatalogue
      *
      * @throws ScopeRefused
      */
-    public static function checked(string $target, array $scopes): array
+    public static function validate(string $target, array $scopes): array
     {
         $made = array_map(self::scopeOf(...), $scopes);
 
@@ -81,7 +80,7 @@ final class ScopeCatalogue
         }
 
         /**
-         * @var class-string<Model> $model a resolver of the catalogue reads one model
+         * @var class-string<Model> $model a resolver reads one model
          */
         $model = $resolver::modelClass();
 

@@ -18,6 +18,10 @@ use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Resolvers\Sessions\TurnOriginReceiptResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use Generator;
 
 #[AtomicChildren('A confirmed editor prompt acknowledges only the messages it carried.')]
@@ -25,9 +29,12 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
 {
     private const int EDITOR_MESSAGE_LIMIT = 20;
 
+    /**
+     * @param  SessionTurnResolver<mixed> & OptionResolver<SessionTurn>  $sessionTurn
+     */
     public function __construct(
-        #[Resolver]
-        private SessionTurnResolver $sessionTurnResolver,
+        #[Scoped([new IdScope(new EntryValue('command.turnId'))])]
+        private SessionTurnResolver&OptionResolver $sessionTurn,
         #[Resolver]
         private ScriptEditorBindingResolver $scriptEditorBindingResolver,
         #[Resolver]
@@ -43,7 +50,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
      */
     public function handle(AcceptTurnPromptCommand $command): Generator
     {
-        $foundTurn = $this->sessionTurnResolver->optionalById($command->turnId)->resolve();
+        $foundTurn = $this->sessionTurn->resolve();
 
         if ($foundTurn->isEmpty()) {
             return null;

@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Domain\Rules\Commands\DenyRule;
 
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use Domain\Rules\Commands\Support\RuleCommandHandler;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Resolvers\RuleResolver;
@@ -14,12 +18,18 @@ use Domain\Rules\Resolvers\RuleResolver;
  */
 final readonly class DenyRuleHandler extends RuleCommandHandler
 {
-    public function __construct(#[Locked]
-        private RuleResolver $ruleResolver) {}
+    /**
+     * @param  RuleResolver<mixed> & RecordResolver<Rule>  $rule
+     */
+    public function __construct(
+        #[Locked]
+        #[Scoped([new IdScope(new EntryValue('command.ruleId'))])]
+        private RuleResolver&RecordResolver $rule
+    ) {}
 
     public function handle(DenyRuleCommand $command): void
     {
-        $rule = $this->ruleResolver->oneById($command->ruleId)->resolve();
+        $rule = $this->rule->resolve();
         $rule->deny();
     }
 }

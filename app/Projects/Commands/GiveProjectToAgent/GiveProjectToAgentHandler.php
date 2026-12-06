@@ -12,6 +12,10 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use Generator;
 
 /**
@@ -21,10 +25,14 @@ use Generator;
 #[AtomicChildren('The new project and the restart that takes it commit together.')]
 final readonly class GiveProjectToAgentHandler implements CommandHandler
 {
+    /**
+     * @param  AgentResolver<mixed> & RecordResolver<Agent>  $agent
+     */
     public function __construct(
         private AgentProjectAssignment $assignment,
         #[Locked]
-        private AgentResolver $agentResolver,
+        #[Scoped([new IdScope(new EntryValue('command.agentId'))])]
+        private AgentResolver&RecordResolver $agent,
     ) {}
 
     /**
@@ -34,7 +42,7 @@ final readonly class GiveProjectToAgentHandler implements CommandHandler
      */
     public function handle(GiveProjectToAgentCommand $command): Generator
     {
-        $agent = $this->agentResolver->oneById($command->agentId)->resolve();
+        $agent = $this->agent->resolve();
 
         if ($this->assignment->give($agent, $command->projectId, $command->mode)) {
             yield new RestartAgentCommand($agent->id, [RestartSetting::Projects]);

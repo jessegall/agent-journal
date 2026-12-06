@@ -7,6 +7,7 @@ namespace App\Processes\Commands\ReadOutputTail;
 use App\Agents\Dtos\EvidenceRange;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Data\OutputTail;
+use App\Processes\Models\ProcessRun;
 use App\Processes\StoredOutput;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Processes\RunOutcomeResolver;
@@ -14,22 +15,29 @@ use App\Resolvers\Processes\SegmentRunResolver;
 use App\Shell\Enums\EvidenceSource;
 use App\Shell\Models\EvidenceRead;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 
 final readonly class ReadOutputTailHandler implements CommandHandler
 {
+    /**
+     * @param  ProcessRunResolver<mixed> & RecordResolver<ProcessRun>  $processRun
+     */
     public function __construct(
         private StoredOutput $output,
         #[Resolver]
         private RunOutcomeResolver $runOutcomeResolver,
-        #[Resolver]
-        private ProcessRunResolver $processRunResolver,
+        #[Scoped([new IdScope(new EntryValue('command.processRunId'))])]
+        private ProcessRunResolver&RecordResolver $processRun,
         #[Resolver]
         private SegmentRunResolver $segmentRunResolver,
     ) {}
 
     public function handle(ReadOutputTailCommand $command): OutputTail
     {
-        $run = $this->processRunResolver->oneById($command->processRunId)->resolve();
+        $run = $this->processRun->resolve();
         $attempt = $this->segmentRunResolver->latestAttemptAt($run->id, $command->segment)->one()->resolve();
         $tail = $this->output->tail($attempt, $command->stream, $command->lines);
 

@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\AddPhaseTasks;
 
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Resolvers\PhaseResolver;
@@ -17,16 +20,19 @@ use Domain\Tasks\Contracts\TaskVisibility;
  */
 final readonly class AddPhaseTasksHandler extends PlanCommandHandler
 {
+    /**
+     * @param  PhaseResolver<mixed> & RecordResolver<Phase>  $phase
+     */
     public function __construct(
         private TaskVisibility $tasks,
         private PlanStructureEditor $structure,
-        #[Resolver]
-        private PhaseResolver $phaseResolver,
+        #[Scoped([new IdScope(new EntryValue('command.phaseId'))])]
+        private PhaseResolver&RecordResolver $phase,
     ) {}
 
     public function handle(AddPhaseTasksCommand $command): void
     {
-        $phase = $this->phaseResolver->oneById($command->phaseId)->resolve();
+        $phase = $this->phase->resolve();
         $this->tasks->requireAllVisibleBeside($command->taskIds, $phase);
 
         $this->structure->addTasksAtRevision(

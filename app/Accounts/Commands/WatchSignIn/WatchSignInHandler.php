@@ -5,20 +5,29 @@ declare(strict_types=1);
 namespace App\Accounts\Commands\WatchSignIn;
 
 use App\Accounts\AccountSignInService;
+use App\Accounts\Models\SignInAttempt;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 
 final readonly class WatchSignInHandler implements CommandHandler
 {
+    /**
+     * @param  SignInAttemptResolver<mixed> & RecordResolver<SignInAttempt>  $signInAttempt
+     */
     public function __construct(
         private AccountSignInService $signIns,
         #[Locked]
-        private SignInAttemptResolver $signInAttemptResolver,
+        #[Scoped([new IdScope(new EntryValue('command.attemptId'))])]
+        private SignInAttemptResolver&RecordResolver $signInAttempt,
     ) {}
 
     public function handle(WatchSignInCommand $command): bool
     {
-        return $this->signIns->watch($this->signInAttemptResolver->oneById($command->attemptId)->resolve(), $command->containerId);
+        return $this->signIns->watch($this->signInAttempt->resolve(), $command->containerId);
     }
 }

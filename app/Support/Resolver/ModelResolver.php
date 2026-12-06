@@ -17,7 +17,7 @@ use App\Support\Resolver\Contracts\ScopeSource;
 use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\Exceptions\RecordSelectionRefused;
-use App\Support\Resolver\Scopes\ScopeCatalogue;
+use App\Support\Resolver\Scopes\ScopeValidator;
 use Closure;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
@@ -199,7 +199,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      */
     final protected static function restrictTo(JournalBuilder $query, array $scopes, ResolverContext $context): void
     {
-        foreach (ScopeCatalogue::checked(static::class, $scopes) as $scope) {
+        foreach (ScopeValidator::validate(static::class, $scopes) as $scope) {
             $scope->restrict($query, $context);
         }
     }

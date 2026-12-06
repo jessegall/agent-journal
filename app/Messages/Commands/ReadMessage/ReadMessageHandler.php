@@ -16,7 +16,12 @@ use App\Messages\ShownMessage;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Messages\MessageReadEntryResolver;
 use App\Resolvers\Messages\MessageResolver;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
 
@@ -27,6 +32,9 @@ use Generator;
 #[AtomicChildren('Reading work belongs to the read.')]
 final readonly class ReadMessageHandler implements CommandHandler
 {
+    /**
+     * @param  MessageResolver<mixed> & RecordResolver<Message>  $message
+     */
     public function __construct(
         private ServerClock $clock,
         private MessageParticipantSource $participants,
@@ -34,8 +42,9 @@ final readonly class ReadMessageHandler implements CommandHandler
         private MessageReadEntryResolver $messageReadEntryResolver,
         #[Resolver]
         private InboxMemberResolver $inboxMemberResolver,
-        #[Resolver]
-        private MessageResolver $messageResolver,
+        #[Locked]
+        #[Scoped([new IdScope(new EntryValue('command.messageId'))])]
+        private MessageResolver&RecordResolver $message,
     ) {}
 
     /**
@@ -46,7 +55,7 @@ final readonly class ReadMessageHandler implements CommandHandler
     public function handle(ReadMessageCommand $command): Generator
     {
         $reader = $this->participants->reader($command->dispatchedBy());
-        $message = $this->messageResolver->ofId($command->messageId)->locked()->one()->resolve();
+        $message = $this->message->resolve();
 
         if (! $this->inboxMemberResolver->isAttached($message->inbox_id, ActorReference::of($reader))->resolve()) {
             throw InboxUnavailable::forActor($message->inbox_id);

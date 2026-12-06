@@ -34,6 +34,8 @@ parameters:
         - tests/Fixtures/HandlerAnswerType/*
         # The raw reflection fixtures use native reflection on purpose; RawReflectionTest reads their syntax trees.
         - tests/Fixtures/RawReflection/*
+        # The resolver shape fixtures break each shape rule on purpose; ResolverShapeTest reads their syntax trees.
+        - tests/Fixtures/ResolverShapes/*
         # The static factory scan's fixture repeats calls and passes loose names on purpose; StaticFactoryScanTest reads it.
         - tests/Fixtures/StaticFactories/*
         # The journal call scan's fixture calls verbs on untyped objects on purpose; FixtureVerbsProvenTest reads it.
