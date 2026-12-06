@@ -14,17 +14,18 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 /**
- * Writes a model's subject resolver from the resolver stub: the abstract <Model>Resolver with every way of reading its
- * records, its result types and its four makers, ready for a subject's own rules to be added.
+ * Writes a model's subject resolver: the generated Generated/<Model>ResolverMakers trait with every standard maker,
+ * rewritten on each run, and the <Model>Resolver that uses it, written once and then left to its own makers.
  */
 final class MakeResolverCommand extends Command
 {
     private const string STUB = 'stubs/resolver.stub';
 
+    private const string MAKERS_STUB = 'stubs/resolver-makers.stub';
+
     private const string DOMAIN_PREFIX = 'Domain\\';
 
-    protected $signature = 'make:resolver {model : The model class, such as App\Access\Models\User}'
-        .' {--force : Write over a resolver that already exists}';
+    protected $signature = 'make:resolver {model : The model class, such as App\Access\Models\User}';
 
     protected $description = 'Write the subject resolver of a model';
 
@@ -38,29 +39,34 @@ final class MakeResolverCommand extends Command
             return self::FAILURE;
         }
 
+        $makersPath = FilePath::in(RootFolder::Project, $this->makersPathOf($model));
+        $files->makeFolder($makersPath->parent(), Permissions::Shared);
+        $files->write($makersPath, $this->fromStub($files, self::MAKERS_STUB, $model));
+        $this->info("Wrote {$this->makersPathOf($model)}.");
+
         $path = FilePath::in(RootFolder::Project, $this->pathOf($model));
 
-        if ($files->exists($path) && ! $this->option('force')) {
-            $this->error("{$this->pathOf($model)} already exists; --force writes over it.");
+        if ($files->exists($path)) {
+            $files->write($path, $this->withMakers($files->read($path), $model));
+            $this->info("Kept {$this->pathOf($model)}, using its makers.");
 
-            return self::FAILURE;
+            return self::SUCCESS;
         }
 
-        $files->makeFolder($path->parent(), Permissions::Shared);
-        $files->write($path, $this->resolverOf($files, $model));
+        $files->write($path, $this->fromStub($files, self::STUB, $model));
         $this->info("Wrote {$this->pathOf($model)}.");
 
         return self::SUCCESS;
     }
 
     /**
-     * The stub with the model's names in it.
+     * A stub with the model's names in it.
      *
      * @param  class-string  $model
      */
-    private function resolverOf(FileService $files, string $model): string
+    private function fromStub(FileService $files, string $stubPath, string $model): string
     {
-        $stub = $files->read(FilePath::in(RootFolder::Project, self::STUB));
+        $stub = $files->read(FilePath::in(RootFolder::Project, $stubPath));
 
         $names = [
             '{{ namespace }}' => $this->namespaceOf($model),
@@ -100,5 +106,35 @@ final class MakeResolverCommand extends Command
         $folder = str_replace('\\', '/', Str::after($namespace, 'App\\'));
 
         return "app/{$folder}/{$file}";
+    }
+
+    private function makersPathOf(string $model): string
+    {
+        $folder = Str::beforeLast($this->pathOf($model), '/');
+        $file = class_basename($model).'ResolverMakers.php';
+
+        return "{$folder}/Generated/{$file}";
+    }
+
+    /**
+     * The existing resolver with its generated makers trait in use; a resolver that already uses it is left as it is.
+     *
+     * @param  class-string  $model
+     */
+    private function withMakers(string $resolver, string $model): string
+    {
+        $trait = class_basename($model).'ResolverMakers';
+
+        if (str_contains($resolver, "use {$trait};")) {
+            return $resolver;
+        }
+
+        $import = "use {$this->namespaceOf($model)}\\Generated\\{$trait};";
+        $useLine = "    /**\n     * @use {$trait}<T>\n     */\n    use {$trait};\n";
+        $imported = Str::replaceFirst("\nuse ", "\n{$import}\nuse ", $resolver);
+        $opening = Str::after($imported, 'Resolver extends ModelResolver');
+        $braceAt = strlen($imported) - strlen($opening) + (int) strpos($opening, "{\n") + 2;
+
+        return substr($imported, 0, $braceAt).$useLine.substr($imported, $braceAt);
     }
 }

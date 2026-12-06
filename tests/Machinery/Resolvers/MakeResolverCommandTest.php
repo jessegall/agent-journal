@@ -13,8 +13,8 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**
- * make:resolver writes a model's subject resolver where its area keeps resolvers, refuses what is no model, and never
- * writes over a resolver unless told to.
+ * make:resolver writes a model's subject resolver and its generated makers trait where its area keeps resolvers,
+ * refuses what is no model, and on a second run rewrites only the trait, keeping the resolver's own makers.
  */
 #[TestsMachinery(MakeResolverCommand::class)]
 final class MakeResolverCommandTest extends TestCase
@@ -25,7 +25,11 @@ final class MakeResolverCommandTest extends TestCase
 
     private const string WRITTEN = 'app/Resolvers/Http/RequestLogEntryResolver.php';
 
+    private const string WRITTEN_MAKERS = 'app/Resolvers/Http/Generated/RequestLogEntryResolverMakers.php';
+
     private const string WRITTEN_FOLDER = 'app/Resolvers/Http';
+
+    private const string CUSTOM_MAKER = 'public static function newest(): void {}';
 
     protected function tearDown(): void
     {
@@ -49,16 +53,30 @@ final class MakeResolverCommandTest extends TestCase
         $this->assertSame(RequestLogEntry::class, (self::RESOLVER)::modelClass());
     }
 
-    public function test_it_keeps_an_existing_resolver_unless_forced(): void
+    public function test_a_second_run_rewrites_only_the_makers_and_keeps_the_resolvers_own(): void
     {
         $this->mockArtisan('make:resolver', ['model' => self::MODEL])->assertSuccessful();
-        file_put_contents(base_path(self::WRITTEN), 'kept');
+        $resolver = (string) file_get_contents(base_path(self::WRITTEN));
+        $withCustomMaker = str_replace("    use RequestLogEntryResolverMakers;\n", "    use RequestLogEntryResolverMakers;\n\n    ".self::CUSTOM_MAKER."\n", $resolver);
+        file_put_contents(base_path(self::WRITTEN), $withCustomMaker);
+        file_put_contents(base_path(self::WRITTEN_MAKERS), 'stale');
 
-        $this->mockArtisan('make:resolver', ['model' => self::MODEL])->assertFailed();
-        $this->assertSame('kept', file_get_contents(base_path(self::WRITTEN)));
+        $this->mockArtisan('make:resolver', ['model' => self::MODEL])->assertSuccessful();
 
-        $this->mockArtisan('make:resolver', ['model' => self::MODEL, '--force' => true])->assertSuccessful();
-        $this->assertNotSame('kept', file_get_contents(base_path(self::WRITTEN)));
+        $this->assertSame($withCustomMaker, file_get_contents(base_path(self::WRITTEN)));
+        $this->assertStringContainsString('trait RequestLogEntryResolverMakers', (string) file_get_contents(base_path(self::WRITTEN_MAKERS)));
+    }
+
+    public function test_an_existing_resolver_without_its_makers_gets_the_trait_and_nothing_else(): void
+    {
+        $this->mockArtisan('make:resolver', ['model' => self::MODEL])->assertSuccessful();
+        $resolver = (string) file_get_contents(base_path(self::WRITTEN));
+        $withoutTrait = str_replace(["    /**\n     * @use RequestLogEntryResolverMakers<T>\n     */\n    use RequestLogEntryResolverMakers;\n", "use App\\Resolvers\\Http\\Generated\\RequestLogEntryResolverMakers;\n"], '', $resolver);
+        file_put_contents(base_path(self::WRITTEN), $withoutTrait);
+
+        $this->mockArtisan('make:resolver', ['model' => self::MODEL])->assertSuccessful();
+
+        $this->assertStringContainsString('use RequestLogEntryResolverMakers;', (string) file_get_contents(base_path(self::WRITTEN)));
     }
 
     public function test_it_refuses_a_class_that_is_no_model(): void

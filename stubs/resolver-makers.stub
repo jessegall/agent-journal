@@ -1,0 +1,240 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }}\Generated;
+
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\RecordPage;
+use {{ modelClass }};
+use {{ namespace }}\{{ model }}Resolver;
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of {{ model }}Resolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type {{ model }}RecordResult {{ model }}Resolver<{{ model }}>&RecordResolver<{{ model }}>
+ * @phpstan-type {{ model }}OptionResult {{ model }}Resolver<Option<{{ model }}>>&OptionResolver<{{ model }}>
+ * @phpstan-type {{ model }}CollectionResult {{ model }}Resolver<Collection<int, {{ model }}>>&CollectionResolver<{{ model }}>
+ * @phpstan-type {{ model }}PaginatorResult {{ model }}Resolver<LengthAwarePaginator<int, {{ model }}>>&PaginatorResolver<{{ model }}>
+ */
+trait {{ model }}ResolverMakers
+{
+    /**
+     * @use ResolvesRecords<{{ model }}, {{ model }}RecordResult, {{ model }}OptionResult, {{ model }}CollectionResult, {{ model }}PaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return {{ model }}Resolver<{{ model }}> & RecordResolver<{{ model }}>
+     */
+    public static function oneById(string $id): {{ model }}Resolver & RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return {{ model }}Resolver<Option<{{ model }}>> & OptionResolver<{{ model }}>
+     */
+    public static function optionalById(string $id): {{ model }}Resolver & OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return {{ model }}Resolver<Collection<int, {{ model }}>> & CollectionResolver<{{ model }}>
+     */
+    public static function manyById(string ...$ids): {{ model }}Resolver & CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return {{ model }}Resolver<LengthAwarePaginator<int, {{ model }}>> & PaginatorResolver<{{ model }}>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): {{ model }}Resolver & PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<{{ model }}>): mixed) | RecordScope<{{ model }}>  $scope
+     * @return {{ model }}Resolver<{{ model }}> & RecordResolver<{{ model }}>
+     */
+    public static function oneInScope(callable | RecordScope $scope): {{ model }}Resolver & RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<{{ model }}>): mixed) | RecordScope<{{ model }}>  $scope
+     * @return {{ model }}Resolver<Option<{{ model }}>> & OptionResolver<{{ model }}>
+     */
+    public static function optionalInScope(callable | RecordScope $scope): {{ model }}Resolver & OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<{{ model }}>): mixed) | RecordScope<{{ model }}>  $scope
+     * @return {{ model }}Resolver<Collection<int, {{ model }}>> & CollectionResolver<{{ model }}>
+     */
+    public static function manyInScope(callable | RecordScope $scope): {{ model }}Resolver & CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<{{ model }}>): mixed) | RecordScope<{{ model }}>  $scope
+     * @return {{ model }}Resolver<LengthAwarePaginator<int, {{ model }}>> & PaginatorResolver<{{ model }}>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable | RecordScope $scope,
+    ): {{ model }}Resolver & PaginatorResolver
+    {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the {{ model }} records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<{{ model }}>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<{{ model }}>
+     */
+    public static function modelClass(): string
+    {
+        return {{ model }}::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for({{ model }}::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for({{ model }}::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<{{ model }}>): {{ model }}  $read
+     * @return {{ model }}Resolver<{{ model }}>&RecordResolver<{{ model }}>
+     */
+    protected static function makeRecord(Closure $read): {{ model }}Resolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends {{ model }}Resolver<{{ model }}>
+             *
+             * @implements RecordResolver<{{ model }}>
+             */
+            class($read) extends {{ model }}Resolver implements RecordResolver
+            {
+                final public function resolve(): {{ model }}
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<{{ model }}>): Option<{{ model }}>  $read
+     * @return {{ model }}Resolver<Option<{{ model }}>>&OptionResolver<{{ model }}>
+     */
+    protected static function makeOption(Closure $read): {{ model }}Resolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends {{ model }}Resolver<Option<{{ model }}>>
+             *
+             * @implements OptionResolver<{{ model }}>
+             */
+            class($read) extends {{ model }}Resolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<{{ model }}>): Collection<int, {{ model }}>  $read
+     * @return {{ model }}Resolver<Collection<int, {{ model }}>>&CollectionResolver<{{ model }}>
+     */
+    protected static function makeCollection(Closure $read): {{ model }}Resolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends {{ model }}Resolver<Collection<int, {{ model }}>>
+             *
+             * @implements CollectionResolver<{{ model }}>
+             */
+            class($read) extends {{ model }}Resolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<{{ model }}>): LengthAwarePaginator<int, {{ model }}>  $read
+     * @return {{ model }}Resolver<LengthAwarePaginator<int, {{ model }}>>&PaginatorResolver<{{ model }}>
+     */
+    protected static function makePaginator(Closure $read): {{ model }}Resolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends {{ model }}Resolver<LengthAwarePaginator<int, {{ model }}>>
+             *
+             * @implements PaginatorResolver<{{ model }}>
+             */
+            class($read) extends {{ model }}Resolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)({{ model }}::query());
+    }
+}
