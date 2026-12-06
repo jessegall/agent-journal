@@ -1,16 +1,19 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
+import { reactive } from "vue";
 import type { TaskPageTargetData, TaskWaitActionsData, TaskWaitsData } from "@generated/types/tasks";
 
+const followed = reactive({ task: "" });
 vi.mock("@inertiajs/vue3", () => ({
     router: { reload: vi.fn() },
+    usePage: () => ({ props: { viewer: { id: "reader" }, selectedProject: "project" } }),
+    useRemember: () => followed,
     Link: { template: "<a><slot /></a>" },
 }));
 vi.mock("@generated/routes/tasks", () => ({ task: { url: ({ task }: { task: string }) => `/tasks/${task}` } }));
 
 const { default: TaskWaitsTab } = await import("./TaskWaitsTab.vue");
-const { rememberFollowedWait } = await import("../../openedWaits");
 
 const waits = {
     waitsFor: [
@@ -62,7 +65,7 @@ describe("TaskWaitsTab", () => {
     });
 
     it("gives the followed link the focus again when the reader comes back", async () => {
-        rememberFollowedWait("31", "24");
+        followed.task = "24";
         const view = mount(TaskWaitsTab, {
             attachTo: document.body,
             props: { target: taskOf(waits), waitActions: NO_ACTIONS },
@@ -70,7 +73,17 @@ describe("TaskWaitsTab", () => {
         await flushPromises();
 
         expect(document.activeElement).toBe(view.get('a[data-task-number="24"]').element);
+        expect(followed.task).toBe("");
         view.unmount();
+
+        const later = mount(TaskWaitsTab, {
+            attachTo: document.body,
+            props: { target: taskOf(waits), waitActions: NO_ACTIONS },
+        });
+        await flushPromises();
+
+        expect(document.activeElement).not.toBe(later.get('a[data-task-number="24"]').element);
+        later.unmount();
     });
 });
 

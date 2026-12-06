@@ -5,7 +5,7 @@ import Icon from "@components/icon/Icon.vue";
 import StatusBanner from "@components/feedback/StatusBanner.vue";
 import { fillText } from "@shared/fillText";
 import type { FormData } from "@shared/CoreTypes";
-import { keyedPost } from "@shared/keyedPost";
+import { useKeyedForm } from "@shared/keyedPost";
 import { computed, ref } from "vue";
 import ScriptPlaySetup from "./ScriptPlaySetup.vue";
 import ScriptPlaybackPanel from "./ScriptPlaybackPanel.vue";
@@ -44,19 +44,21 @@ const isRunning = computed(
     () => !!run.value && !run.value.isCancelled && run.value.results.length < run.value.stepCount,
 );
 const notice = ref("");
-const isSubmitting = ref(false);
+const starting = useKeyedForm();
+const cancelling = useKeyedForm();
+const unconfirmed = computed(() => [starting, cancelling].find((change) => change.uncertain.value !== undefined));
 
 function runTest(scenario: ScriptScenario): void {
-    if (!props.canRun) return;
+    if (!props.canRun || starting.form.processing || unconfirmed.value) return;
 
     notice.value = "";
-    isSubmitting.value = true;
-    keyedPost(
+    starting.send(
         props.form.url,
         { workingVersion: props.workingVersion, scenario },
         crypto.randomUUID(),
         {
             onAccepted: (flash) => {
+                notice.value = "";
                 if (typeof flash.scriptTestRun === "string") {
                     runId.value = flash.scriptTestRun;
                     requestedRun.value = flash.scriptTestRun;
@@ -64,18 +66,20 @@ function runTest(scenario: ScriptScenario): void {
             },
             onRefused: (reason) => (notice.value = reason ?? say("testStartFailed")),
             onUncertain: () => (notice.value = say("noAnswer")),
-            onFinish: () => (isSubmitting.value = false),
         },
         ["tests"],
     );
 }
 
 function cancel(address: string): void {
-    keyedPost(
+    if (cancelling.form.processing || unconfirmed.value) return;
+
+    cancelling.send(
         address,
         {},
         crypto.randomUUID(),
         {
+            onAccepted: () => (notice.value = ""),
             onRefused: (reason) => (notice.value = reason ?? say("testCancelFailed")),
             onUncertain: () => (notice.value = say("noAnswer")),
         },
@@ -125,12 +129,18 @@ function receiptStatus(admitted: boolean, response: boolean | null): string {
                 :texts="texts"
                 :can-run="canRun"
                 :can-use-example="canUseExample"
-                :pending="isSubmitting"
+                :pending="starting.form.processing"
                 @play="runTest"
                 @use-example="emit('useExample', $event)"
             />
             <template v-if="notice">
-                <StatusBanner :title="notice" tone="danger" />
+                <StatusBanner :title="unconfirmed?.form.errors.command ?? notice" tone="danger">
+                    <template v-if="unconfirmed" #actions>
+                        <Button variant="bordered" :pending="unconfirmed.checkingReceipt.value" @click="unconfirmed.retry">
+                            Check test change
+                        </Button>
+                    </template>
+                </StatusBanner>
             </template>
         </header>
         <template v-if="run">
@@ -206,7 +216,7 @@ function receiptStatus(admitted: boolean, response: boolean | null): string {
                         size="sm"
                         variant="bordered"
                         :disabled="!canRun"
-                        :pending="isSubmitting"
+                        :pending="starting.form.processing"
                         @click="runTest(run.scenario)"
                         >{{ texts.runAgain }}</Button
                     >

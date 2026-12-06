@@ -2,9 +2,12 @@
 import Input from "@components/form/Input.vue";
 import Textarea from "@components/form/Textarea.vue";
 import { router, useForm } from "@inertiajs/vue3";
-import { onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { DraftEditorSectionData } from "@generated/types/documents";
+import { saveDraft, closeDraft } from "@generated/routes/documents";
 import { useRecordProps } from "@shared/useRecordQuery";
+import { useKeyedForm } from "@shared/keyedPost";
+import { newRequestId } from "@shared/requestId";
 import Button from "@components/button/Button.vue";
 import FormErrors from "@components/form/FormErrors.vue";
 import CopyButton from "@components/button/CopyButton.vue";
@@ -24,16 +27,20 @@ const form = useForm({
     body: props.draft.body,
 });
 
+const saving = useKeyedForm();
+const closing = useKeyedForm();
+const writes = [saving, closing];
+const unconfirmed = computed(() => writes.find((write) => write.uncertain.value !== undefined));
+const isBusy = computed(() => writes.some((write) => write.form.processing || write.checkingReceipt.value));
 const isConflicted = ref(false);
 const takesNextDraft = ref(false);
 const recordProps = useRecordProps();
-const base = `/documents/docs/${props.number}`;
 
 watch(
     () => props.draft,
     (draft) => {
         // A draft that arrives while this editor's own save is sending is that save's result, never a conflict.
-        if (draft.token !== form.token || !form.isDirty || form.processing || takesNextDraft.value) {
+        if (draft.token !== form.token || !form.isDirty || saving.form.processing || takesNextDraft.value) {
             form.defaults({
                 token: draft.token,
                 version: draft.version,
@@ -53,19 +60,20 @@ watch(
 );
 
 function save(): void {
-    form.post(`${base}/save`, {
-        preserveScroll: true,
-        onSuccess: () => form.defaults(),
-    });
+    if (isBusy.value || unconfirmed.value) return;
+
+    saving.send(saveDraft({ document: props.number }), form.data(), newRequestId(), {
+        onAccepted: () => form.defaults(),
+        onUncertain: () => undefined,
+    }, recordProps);
 }
 
 function close(): void {
-    router.post(
-        `${base}/close`,
-        { token: form.token, version: form.version },
-        // A refused close, such as Markdown that cannot be published, shows beside the text it is about.
-        { preserveScroll: true, onError: (errors) => form.setError(errors) },
-    );
+    if (isBusy.value || unconfirmed.value) return;
+
+    closing.send(closeDraft({ document: props.number }), { token: form.token, version: form.version }, newRequestId(), {
+        onUncertain: () => undefined,
+    });
 }
 
 function refresh(): void {
@@ -128,18 +136,20 @@ onBeforeUnmount(() => {
             <Button
                 type="submit"
                 variant="primary"
-                :pending="form.processing"
-                :disabled="form.processing || isConflicted"
+                :pending="saving.form.processing"
+                :disabled="isBusy || isConflicted || !!unconfirmed"
                 >Save</Button
             >
-            <Button :disabled="form.processing || form.isDirty" @click="close">Close</Button>
+            <Button :pending="closing.form.processing" :disabled="isBusy || form.isDirty || !!unconfirmed" @click="close">Close</Button>
+            <Button v-if="unconfirmed" :pending="unconfirmed.checkingReceipt.value" @click="unconfirmed.retry">Check draft change</Button>
         </div>
-        <template v-if="form.hasErrors || isConflicted">
+        <template v-if="saving.form.hasErrors || closing.form.hasErrors || isConflicted">
             <div class="flex gap-2">
                 <Button @click="refresh">Refresh</Button>
                 <CopyButton :text="form.body" label="Copy my text" caption="Copy my text" />
             </div>
         </template>
-        <FormErrors :errors="form.errors" />
+        <FormErrors :errors="saving.form.errors" />
+        <FormErrors :errors="closing.form.errors" />
     </form>
 </template>

@@ -1,22 +1,30 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
+import type { VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import FloatingWindow from "./FloatingWindow.vue";
 import type { WindowFrame } from "./FloatingWindow.vue";
 
 function mountWindow(frame: WindowFrame) {
-    return mount(FloatingWindow, {
+    let target: VueWrapper<InstanceType<typeof FloatingWindow>> | undefined;
+    const mounted = mount(FloatingWindow, {
         attachTo: document.body,
         props: {
             label: "Run 4",
             frame,
-            "onUpdate:frame": (next: WindowFrame) => floating?.setProps({ frame: next }),
+            "onUpdate:frame": (next: WindowFrame): void => {
+                void target?.setProps({ frame: next });
+            },
         },
         slots: { default: '<header data-window-handle><button type="button">Dock</button><span>Run 4</span></header><p>Output</p>' },
     });
+
+    target = mounted;
+
+    return mounted;
 }
 
-let floating: ReturnType<typeof mountWindow> | undefined;
+let floating: ReturnType<typeof mountWindow>;
 
 function windowElement(): HTMLElement {
     return document.querySelector("[data-floating-window]") as HTMLElement;

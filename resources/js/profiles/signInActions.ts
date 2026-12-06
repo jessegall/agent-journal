@@ -3,7 +3,7 @@ import { cancelSignIn, signInAgain, startSignIn, submitCode } from "@generated/r
 import { router, useForm, usePage } from "@inertiajs/vue3";
 import type { Ref } from "vue";
 import { onBeforeUnmount, ref, watch } from "vue";
-import { isLiveStatus, readChallenge } from "./signIn";
+import { challengeReadFor, isLiveStatus } from "./signIn";
 import type { ReceiptTarget } from "./signIn";
 import type { SignInChallenge } from "./signIn";
 
@@ -91,14 +91,19 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
      * Counts every begin, cancel and leave; a challenge read is shown only while its count and its attempt are still
      * the current ones, so a late answer for a cancelled or replaced attempt never shows.
      */
-    let generation = 0;
+    let readInProgress: ReturnType<typeof challengeReadFor> | undefined;
 
-    async function loadChallenge(attemptId: string, requested = generation): Promise<void> {
-        const read = await readChallenge(attemptId);
+    async function loadChallenge(attemptId: string): Promise<void> {
+        readInProgress?.clear();
+        const reading = challengeReadFor(attemptId);
+        readInProgress = reading;
+        const read = await reading.read();
 
-        if (requested !== generation || followed.value?.id !== attemptId) {
+        if (readInProgress !== reading || followed.value?.id !== attemptId) {
             return;
         }
+
+        readInProgress = undefined;
 
         if (read.status === "denied") {
             forget();
@@ -129,9 +134,14 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
         }
     }
 
-    function forget(): void {
-        generation++;
+    function forgetChallenge(): void {
+        readInProgress?.clear();
+        readInProgress = undefined;
         challenge.value = { address: null, code: null };
+    }
+
+    function forget(): void {
+        forgetChallenge();
         isReplyLost.value = false;
         challengeRead.value = "reading";
         reply.reset();
@@ -150,7 +160,12 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
                 return;
             }
 
-            if (status === "waiting") void loadChallenge(attemptId);
+            if (status === "waiting") {
+                void loadChallenge(attemptId);
+                return;
+            }
+
+            forgetChallenge();
         },
         { immediate: true },
     );
@@ -202,7 +217,7 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
      * Starts a new account's sign-in under its request key.
      */
     function begin(driver: string, method: SignInMethod): void {
-        generation++;
+        forgetChallenge();
         reconnected.value = null;
         start.clearErrors();
         const target = { driver };
@@ -215,7 +230,7 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
      * Signs an account in again under its request key; a second tab doing the same joins the attempt that runs.
      */
     function beginAgain(accountId: string): void {
-        generation++;
+        forgetChallenge();
         reconnected.value = null;
         const target = { account: accountId };
 

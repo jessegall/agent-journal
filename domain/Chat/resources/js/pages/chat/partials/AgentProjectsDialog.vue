@@ -10,7 +10,7 @@ import HintText from "@components/Text/HintText.vue";
 import ListSkeleton from "@components/list/ListSkeleton.vue";
 import type { AgentOptionData, AgentProjectsData } from "@generated/types/chat";
 import { changeProjects } from "@generated/routes/chat";
-import { keyedPost } from "@shared/keyedPost";
+import { useKeyedForm } from "@shared/keyedPost";
 import { newRequestId } from "@shared/requestId";
 import { computed, ref, watch } from "vue";
 import { useProjectChoices } from "../../../composables/useProjectChoices";
@@ -35,28 +35,30 @@ watch(
     },
     { immediate: true },
 );
-const isSending = ref(false);
+const { form: projectForm, send, retry, uncertain, checkingReceipt } = useKeyedForm();
 const localRefusal = ref("");
-const shownRefusal = computed(() => localRefusal.value || props.refusal);
-let requestId = newRequestId();
+const shownRefusal = computed(() => projectForm.errors.command ?? (localRefusal.value || props.refusal));
 
 function save(): void {
     const projects = props.projects;
 
-    if (projects === undefined || projects.isTerminal || isSending.value) {
+    if (projects === undefined || projects.isTerminal || projectForm.processing) {
         return;
     }
 
-    isSending.value = true;
+    if (uncertain.value !== undefined) {
+        void retry();
+        return;
+    }
+
     localRefusal.value = "";
-    keyedPost(
+    send(
         changeProjects.url(props.agent.id),
         { ...choices.body.value, readAtRevision: projects.revision },
-        requestId,
+        newRequestId(),
         {
             onAccepted: () => emit("close"),
             onRefused: (reason, field) => {
-                requestId = newRequestId();
                 localRefusal.value = reason ?? "The projects could not be changed.";
 
                 if (field === "readAtRevision") {
@@ -65,9 +67,8 @@ function save(): void {
             },
             onUncertain: () => {
                 localRefusal.value =
-                    "We could not confirm the change. Open the dialog again to see the current projects.";
+                    "The journal did not confirm the project change.";
             },
-            onFinish: () => (isSending.value = false),
         },
         ["chat"],
     );
@@ -92,13 +93,13 @@ function save(): void {
                 <HintText>A terminal chat keeps the folder it started in.</HintText>
             </template>
             <template v-else>
-                <ProjectChoices :projects="projects.choices" :choices="choices" :disabled="isSending" />
+                <ProjectChoices :projects="projects.choices" :choices="choices" :disabled="projectForm.processing" />
             </template>
         </div>
         <template #footer>
             <Button variant="ghost" @click="emit('close')">{{ projects?.isTerminal ? "Close" : "Cancel" }}</Button>
-            <Button v-if="projects && !projects.isTerminal" variant="primary" :pending="isSending" data-save-projects @click="save">
-                Save
+            <Button v-if="projects && !projects.isTerminal" variant="primary" :pending="projectForm.processing || checkingReceipt" data-save-projects @click="save">
+                {{ uncertain ? "Check change" : "Save" }}
             </Button>
         </template>
     </Dialog>

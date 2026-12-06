@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import TextLink from "@components/Text/TextLink.vue";
-import { InfiniteScroll, router, usePage, useProp } from "@inertiajs/vue3";
-import { computed, onMounted, onScopeDispose, ref, watch } from "vue";
+import { InfiniteScroll, router, usePage, useProp, useRemember } from "@inertiajs/vue3";
+import { computed, onMounted, onScopeDispose, ref, toRef, unref, watch } from "vue";
 import { undock as undockRoute } from "@generated/routes/chat";
 import type { ChatScrollScopeData, ScrollReadFailureData } from "@generated/types/chat";
 import type { DockPageData } from "@generated/types/chat";
@@ -17,7 +17,7 @@ import { provideDockFolds } from "../../../dock/dockFolds";
 
 /**
  * The sources docked in this conversation, newest first, as a stack of cards above the composer; with more than one it
- * folds to the newest, and Show all fans it out. Folds are kept by entry and part, so a refresh keeps them; a dock
+ * folds to the newest, and Show all fans it out. Folds are kept by history entry and part; a dock
  * whose grant may be gone empties at once. A popped-out card floats in its own window until it docks back.
  */
 const props = defineProps<{ scope: ChatScrollScopeData; refreshOn: object; hostProp: string }>();
@@ -25,12 +25,15 @@ const emit = defineEmits<{ refused: []; expired: [] }>();
 const page = usePage();
 const { value: dock } = useProp<DockPageData | ScrollReadFailureData>(props.scope.dock);
 
-const FOLDS = "chat-dock-folds";
 const WINDOWS = "chat-dock-windows";
 const FIRST_FRAME: WindowFrame = { left: 120, top: 120, width: 420, height: 320 };
 const STACK = `stack:${props.scope.inboxId}`;
 
-const folds = ref<Record<string, boolean>>({});
+const remembered = useRemember<Record<string, boolean>>(
+    {},
+    `dock:${page.props.viewer.id}:${page.props.selectedProject}:${props.scope.inboxId}:${props.scope.slot}`,
+);
+const folds = toRef(() => unref(remembered));
 const windows = ref<Record<string, WindowFrame>>({});
 const failed = ref(false);
 let reading = false;
@@ -84,10 +87,6 @@ function refresh(): void {
 }
 
 onMounted(() => {
-    folds.value =
-        readStoredJson("local", FOLDS, (decoded) =>
-            typeof decoded === "object" && decoded !== null ? (decoded as Record<string, boolean>) : null,
-        ) ?? {};
     windows.value =
         readStoredJson("local", WINDOWS, (decoded) =>
             typeof decoded === "object" && decoded !== null ? (decoded as Record<string, WindowFrame>) : null,
@@ -109,8 +108,7 @@ onScopeDispose(() => {
 });
 
 function fold(path: string, open: boolean): void {
-    folds.value = { ...folds.value, [path]: open };
-    keepStoredJson("local", FOLDS, folds.value);
+    folds.value[path] = open;
 }
 
 provideDockFolds({ folds, fold });

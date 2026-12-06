@@ -12,7 +12,8 @@ import { agent as agentPage } from "@/routes/agents";
 import DeleteAgentController from "@/actions/App/Http/Controllers/Agents/DeleteAgentController";
 import StopAgentController from "@/actions/App/Http/Controllers/Agents/StopAgentController";
 import type { AgentPageTargetData, AgentSheetData, PageComponentData } from "@/generated/types/core";
-import { sendPageAction } from "@shared/pageActions";
+import { useKeyedForm } from "@shared/keyedPost";
+import { newRequestId } from "@shared/requestId";
 
 /**
  * One agent beside the Agents list: its header and its tabs. Each tab is a page of its own at its own address, and the
@@ -26,8 +27,10 @@ const props = defineProps<{
     tabComponent: PageComponentData;
     sheet: AgentSheetData | null;
 }>();
-const deleting = ref(false);
-const stopping = ref(false);
+const deleting = useKeyedForm();
+const stopping = useKeyedForm();
+const refusal = ref("");
+const unconfirmed = computed(() => [deleting, stopping].find((change) => change.uncertain.value !== undefined));
 const tabView = computed(() => pageComponent(props.tabComponent));
 const closeRequested = ref(false);
 const lastSheet = shallowRef(props.sheet);
@@ -58,17 +61,25 @@ function clearSheet(): void {
 }
 
 function stopAgent(): void {
-    stopping.value = true;
-    const route = StopAgentController(props.target.id);
+    if (stopping.form.processing || unconfirmed.value) return;
 
-    sendPageAction(route, {}, { only: ["layout", "target"], onFinish: () => (stopping.value = false) });
+    refusal.value = "";
+    stopping.send(StopAgentController(props.target.id), {}, newRequestId(), {
+        onAccepted: () => (refusal.value = ""),
+        onRefused: (reason) => (refusal.value = reason ?? ""),
+        onUncertain: () => (refusal.value = "Could not confirm the change to the agent."),
+    }, ["layout", "target"]);
 }
 
 function deleteAgent(): void {
-    deleting.value = true;
-    const route = DeleteAgentController(props.target.id);
+    if (deleting.form.processing || unconfirmed.value) return;
 
-    sendPageAction(route, {}, { only: ["layout", "target"], onFinish: () => (deleting.value = false) });
+    refusal.value = "";
+    deleting.send(DeleteAgentController(props.target.id), {}, newRequestId(), {
+        onAccepted: () => (refusal.value = ""),
+        onRefused: (reason) => (refusal.value = reason ?? ""),
+        onUncertain: () => (refusal.value = "Could not confirm the change to the agent."),
+    }, ["layout", "target"]);
 }
 </script>
 
@@ -77,18 +88,22 @@ function deleteAgent(): void {
         <template #actions>
             <HeaderActions :actions="target.actions" />
             <template v-if="target.liveSessionId !== null">
-                <Button size="small" variant="bordered" :disabled="stopping" data-stop-agent @click="stopAgent">Stop</Button>
+                <Button size="small" variant="bordered" :disabled="stopping.form.processing" data-stop-agent @click="stopAgent">Stop</Button>
             </template>
             <span data-delete-agent>
                 <ConfirmAction
                     label="Delete agent"
                     :question="`Delete ${target.name}? It stops and leaves the list; its history stays.`"
                     confirm-label="Delete"
-                    :pending="deleting"
+                    :pending="deleting.form.processing"
                     @confirm="deleteAgent"
                 />
             </span>
         </template>
+        <p v-if="refusal" role="alert" class="text-small text-danger">{{ unconfirmed?.form.errors.command ?? refusal }}</p>
+        <Button v-if="unconfirmed" size="small" variant="bordered" :pending="unconfirmed.checkingReceipt.value" @click="unconfirmed.retry">
+            Check agent change
+        </Button>
         <Tabs :model-value="tab" :tabs="target.tabs" label="Agent">
             <template #[tab]>
                 <component :is="tabView" v-bind="{ ...$attrs, target }" />

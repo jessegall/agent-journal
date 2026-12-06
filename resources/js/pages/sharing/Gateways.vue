@@ -5,9 +5,8 @@ import ConfirmAction from "@components/dialog/ConfirmAction.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import PageHeader from "@components/reader/PageHeader.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
-import { keyedPost } from "@shared/keyedPost";
+import { useKeyedForm } from "@shared/keyedPost";
 import { newRequestId } from "@shared/requestId";
-import { router } from "@inertiajs/vue3";
 import { disableShareGateway, makeShareGatewayDefault } from "@generated/routes/sharing";
 import type { GatewaysPage } from "@shared/CoreTypes";
 import type { GatewayRevisionData } from "@generated/types/sharing";
@@ -25,24 +24,17 @@ defineProps<{
 }>();
 
 
-const pending = ref<string | null>(null);
+const change = useKeyedForm();
+const selected = ref<string>();
+const notice = ref("");
 
-function makeDefault(revision: GatewayRevisionData): void {
-    pending.value = revision.id;
-    keyedPost(makeShareGatewayDefault.url(revision.id), {}, newRequestId(), {
-        onAccepted: () => undefined,
-        onRefused: () => undefined,
-        onUncertain: () => undefined,
-        onFinish: () => (pending.value = null),
-    });
-}
+function submit(revision: GatewayRevisionData, route: ReturnType<typeof makeShareGatewayDefault> | ReturnType<typeof disableShareGateway>): void {
+    if (change.form.processing || change.uncertain.value !== undefined) return;
 
-function disable(revision: GatewayRevisionData): void {
-    pending.value = revision.id;
-    router.delete(disableShareGateway.url(revision.id), {
-        preserveScroll: true,
-        headers: { "Idempotency-Key": newRequestId() },
-        onFinish: () => (pending.value = null),
+    selected.value = revision.id;
+    notice.value = "";
+    change.send(route, {}, newRequestId(), {
+        onUncertain: () => (notice.value = "The journal did not confirm the gateway change."),
     });
 }
 
@@ -59,6 +51,10 @@ function disableQuestion(revision: GatewayRevisionData): string {
     <div class="h-full overflow-y-auto" scroll-region>
         <PageHeader title="Share gateways" />
         <div class="space-y-4 px-4 pb-4">
+            <p v-if="change.form.errors.command || notice" role="alert">{{ change.form.errors.command ?? notice }}</p>
+            <Button v-if="change.uncertain.value" variant="bordered" :pending="change.checkingReceipt.value" @click="change.retry">
+                Check gateway change
+            </Button>
             <template v-if="!isSharingRunning">
                 <p role="status" class="rounded-card border border-warn p-3">Offline: start the sharing service.</p>
             </template>
@@ -110,7 +106,7 @@ function disableQuestion(revision: GatewayRevisionData): string {
                     <template v-if="!revision.isDisabled">
                         <div class="flex gap-2">
                             <template v-if="!revision.isDefault">
-                                <Button size="small" :pending="pending === revision.id" @click="makeDefault(revision)"
+                                <Button size="small" :pending="change.form.processing && selected === revision.id" @click="submit(revision, makeShareGatewayDefault(revision.id))"
                                     >Make default</Button
                                 >
                             </template>
@@ -118,8 +114,8 @@ function disableQuestion(revision: GatewayRevisionData): string {
                                 label="Disable"
                                 :question="disableQuestion(revision)"
                                 confirm-label="Disable"
-                                :pending="pending === revision.id"
-                                @confirm="disable(revision)"
+                                :pending="change.form.processing && selected === revision.id"
+                                @confirm="submit(revision, disableShareGateway(revision.id))"
                             />
                         </div>
                     </template>

@@ -17,8 +17,11 @@ const pageProps = reactive({
     signInReceipt: undefined as Record<string, unknown> | null | undefined,
 });
 
+const postChallenge = vi.fn();
+
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: pageProps }),
+    useHttp: () => ({ cancel: vi.fn(), post: postChallenge, response: null }),
     useForm: (fields: Record<string, unknown>) => {
         let shape: () => Record<string, unknown> = () => ({ ...fields });
         const form = reactive({
@@ -74,7 +77,6 @@ vi.mock("@generated/routes/accounts", () => ({
         url: `/accounts/sign-ins/${attempt}/challenge`,
     }),
 }));
-vi.mock("@shared/xsrfToken", () => ({ xsrfToken: () => "token" }));
 
 import { declaredStyles } from "@shared/testing/driverStyles";
 
@@ -174,13 +176,8 @@ function button(view: ReturnType<typeof openWizard>, label: string) {
 
 beforeEach(() => {
     forms.length = 0;
-    vi.stubGlobal(
-        "fetch",
-        vi.fn(async () => ({
-            ok: true,
-            json: async () => ({ address: null, code: null }),
-        })),
-    );
+    postChallenge.mockReset();
+    postChallenge.mockResolvedValue({ address: null, code: null });
 });
 
 afterEach(() => {
@@ -194,9 +191,7 @@ describe("AddAccountWizard", () => {
         if (driver === "codex") {
             await button(view, "Codex").trigger("click");
         }
-        vi.mocked(fetch).mockResolvedValue(
-            new Response(JSON.stringify({ address: "https://example.test/sign-in", code: "CODE" })),
-        );
+        postChallenge.mockResolvedValue({ address: "https://example.test/sign-in", code: "CODE" });
 
         await view.findAll('[role="radio"]')
             .find((card) => card.text().includes("Sign in with Claude"))!
@@ -263,7 +258,7 @@ describe("AddAccountWizard", () => {
         await button(view, "Continue").trigger("click");
         await flushPromises();
 
-        expect(fetch).toHaveBeenCalledWith(expect.stringContaining("attempt-1"), expect.anything());
+        expect(postChallenge).toHaveBeenCalledWith(expect.stringContaining("attempt-1"), expect.anything());
     });
 
     it("refuses a key past its byte bound with a field error and sends nothing", async () => {
@@ -288,16 +283,7 @@ describe("AddAccountWizard", () => {
     });
 
     it("shows the whole sign-in link to select when the browser refuses the copy", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () => ({
-                ok: true,
-                json: async () => ({
-                    address: "https://claude.ai/oauth/authorize?state=1",
-                    code: null,
-                }),
-            })),
-        );
+        postChallenge.mockResolvedValue({ address: "https://claude.ai/oauth/authorize?state=1", code: null });
         Object.defineProperty(navigator, "clipboard", {
             configurable: true,
             value: {
@@ -566,23 +552,13 @@ describe("AddAccountWizard", () => {
     });
 
     it("offers Retry when the sign-in page cannot be read, and closes on a denial with nothing kept", async () => {
-        const statuses = [0, 200, 403];
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () => {
-                const status = statuses.shift();
-
-                if (status === 0) {
-                    throw new Error("offline");
-                }
-
-                return {
-                    ok: status === 200,
-                    status,
-                    json: async () => ({ address: null, code: null }),
-                };
-            }),
-        );
+        postChallenge
+            .mockRejectedValueOnce(new Error("offline"))
+            .mockResolvedValueOnce({ address: null, code: null })
+            .mockImplementationOnce(async (_url, options) => {
+                options.onHttpException({ status: 403 });
+                throw new Error("forbidden");
+            });
         const view = openWizard();
         await flushPromises();
 

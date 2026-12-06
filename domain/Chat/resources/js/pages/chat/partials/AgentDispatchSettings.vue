@@ -6,9 +6,9 @@ import MenuItem from "@components/menu/MenuItem.vue";
 import MenuItemSub from "@components/menu/MenuItemSub.vue";
 import { agentDispatch } from "@generated/routes/chat";
 import type { AgentOptionData } from "@generated/types/chat";
-import { router } from "@inertiajs/vue3";
+import { useKeyedForm } from "@shared/keyedPost";
 import { newRequestId } from "@shared/requestId";
-import { ref } from "vue";
+import { computed, ref } from "vue";
 
 /**
  * The agent's two dispatch rights in its menu, for the owner: journal subagents, and its driver's own, which is off
@@ -18,23 +18,21 @@ const props = defineProps<{ agent: AgentOptionData }>();
 
 type DispatchSetting = "journal" | "native";
 
-const pending = ref<DispatchSetting | null>(null);
-const refusal = ref<string | null>(null);
+const journal = useKeyedForm();
+const native = useKeyedForm();
+const notice = ref("");
+const unconfirmed = computed(() => [journal, native].find((change) => change.uncertain.value !== undefined));
+const refusal = computed(() => Object.values(journal.form.errors)[0] ?? Object.values(native.form.errors)[0] ?? notice.value);
 
 function toggle(setting: DispatchSetting, isEnabled: boolean): void {
-    pending.value = setting;
-    refusal.value = null;
-    router.post(
-        agentDispatch().url,
-        { agentId: props.agent.id, setting, isEnabled },
-        {
-            preserveScroll: true,
-            preserveState: true,
-            headers: { "Idempotency-Key": newRequestId() },
-            onError: (errors) => (refusal.value = Object.values(errors)[0] ?? null),
-            onFinish: () => (pending.value = null),
-        },
-    );
+    const change = setting === "journal" ? journal : native;
+    if (journal.form.processing || native.form.processing || unconfirmed.value) return;
+
+    notice.value = "";
+    change.send(agentDispatch(), { agentId: props.agent.id, setting, isEnabled }, newRequestId(), {
+        onAccepted: () => (notice.value = ""),
+        onUncertain: () => (notice.value = "Could not confirm the change to dispatch."),
+    });
 }
 </script>
 
@@ -44,7 +42,7 @@ function toggle(setting: DispatchSetting, isEnabled: boolean): void {
             <MenuItem
                 :checked="agent.canDispatch"
                 switch
-                :pending="pending === 'journal'"
+                :pending="journal.form.processing"
                 data-dispatch-journal
                 @click="toggle('journal', !agent.canDispatch)"
             >
@@ -54,7 +52,7 @@ function toggle(setting: DispatchSetting, isEnabled: boolean): void {
             <MenuItem
                 :checked="agent.canDispatchNative"
                 switch
-                :pending="pending === 'native'"
+                :pending="native.form.processing"
                 :disabled="!agent.canDispatch"
                 data-dispatch-native
                 @click="toggle('native', !agent.canDispatchNative)"
@@ -62,7 +60,10 @@ function toggle(setting: DispatchSetting, isEnabled: boolean): void {
                 Can use its driver's own subagents
                 <MenuItemSub>Only while it can dispatch subagents</MenuItemSub>
             </MenuItem>
-            <template v-if="refusal !== null">
+            <MenuItem v-if="unconfirmed" :pending="unconfirmed.checkingReceipt.value" @click="unconfirmed.retry">
+                Check dispatch change
+            </MenuItem>
+            <template v-if="refusal">
                 <FieldError>{{ refusal }}</FieldError>
             </template>
         </Stack>

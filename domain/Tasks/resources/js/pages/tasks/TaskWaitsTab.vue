@@ -3,15 +3,14 @@ import TitledSection from "@components/display/TitledSection.vue";
 import RetryNotice from "@components/feedback/RetryNotice.vue";
 import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import { dateTime } from "@shared/format";
-import { Link } from "@inertiajs/vue3";
-import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
+import { Link, usePage, useRemember } from "@inertiajs/vue3";
+import { computed, nextTick, onMounted, ref, unref, useTemplateRef, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { useRecordQuery } from "@shared/useRecordQuery";
 import { task as taskRoute } from "@generated/routes/tasks";
 import type { TaskWaitActionsData, TaskWaitItemData, TaskWaitsData, TaskPageTargetData } from "@generated/types/tasks";
 import TaskWaitDialog from "./partials/TaskWaitDialog.vue";
-import { rememberFollowedWait, takeFollowedWait } from "../../openedWaits";
 import { taskStateLook } from "../../taskStyles";
 import HintText from "@components/Text/HintText.vue";
 
@@ -22,6 +21,8 @@ import HintText from "@components/Text/HintText.vue";
  */
 defineOptions({ inheritAttrs: false });
 const props = defineProps<{ target: TaskPageTargetData; waitActions: TaskWaitActionsData }>();
+const page = usePage();
+const followed = useRemember({ task: "" }, `wait-focus:${page.props.viewer.id}:${page.props.selectedProject}:${props.target.number}`);
 const actions = computed(() => props.waitActions);
 
 const dialog = ref<{ change: "add" | "remove" | "skip"; prerequisite: string | undefined } | null>(null);
@@ -60,20 +61,24 @@ function request(): void {
     );
 }
 
-onMounted(async () => {
+onMounted(() => {
     if (shown.value === undefined) {
         request();
     }
+});
 
-    const followed = takeFollowedWait(props.target.number);
+watch(shown, async (waits) => {
+    const focus = unref(followed);
 
-    if (followed === undefined) {
-        return;
-    }
+    if (waits === undefined || focus.task === "") return;
 
     await nextTick();
-    list.value?.querySelector<HTMLElement>(`a[data-task-number="${followed}"]`)?.focus();
-});
+    const link = Array.from(list.value?.querySelectorAll<HTMLAnchorElement>("a[data-task-number]") ?? [])
+        .find((item) => item.dataset.taskNumber === focus.task);
+
+    focus.task = "";
+    link?.focus();
+}, { immediate: true });
 
 function stateText(item: TaskWaitItemData): string {
     return item.status === undefined ? "" : taskStateLook[item.status].label;
@@ -145,7 +150,7 @@ function spoken(direction: "waitsFor" | "holdsUp", item: TaskWaitItemData): stri
                                             :href="taskRoute.url({ task: item.number ?? '' })"
                                             :data-task-number="item.number"
                                             class="text-text underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text [overflow-wrap:anywhere]"
-                                            @click="rememberFollowedWait(target.number, item.number ?? '')"
+                                            @click="unref(followed).task = item.number ?? ''"
                                             >Task {{ item.number }} · {{ item.title }}</Link
                                         >
                                         <span class="text-text-3">{{ stateText(item) }}</span>

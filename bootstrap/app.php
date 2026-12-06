@@ -18,6 +18,7 @@ use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Routing\Middleware\ThrottleRequests;
+use Symfony\Component\HttpFoundation\Response;
 
 // The share-only listener runs this same entry with JOURNAL_LISTENER=sharing in its own process; no request picks it.
 if (($_SERVER['JOURNAL_LISTENER'] ?? getenv('JOURNAL_LISTENER')) === 'sharing') {
@@ -79,6 +80,15 @@ return Application::configure(basePath: dirname(__DIR__))
             'message' => $failure->getMessage(),
         ]);
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+            fn (Request $request) => $request->routeIs('accounts.challenge')
+                || $request->is('api/*')
+                || $request->expectsJson(),
         );
+        $exceptions->respond(function (Response $response, Throwable $failure, Request $request): Response {
+            if ($request->routeIs('accounts.challenge')) {
+                $response->headers->set('Cache-Control', 'no-store');
+            }
+
+            return $response;
+        });
     })->create();

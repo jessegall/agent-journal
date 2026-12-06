@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import IconButton from "@components/button/IconButton.vue";
-import { router } from "@inertiajs/vue3";
+import { useForm } from "@inertiajs/vue3";
 import { computed, nextTick, ref, useTemplateRef } from "vue";
 import Button from "@components/button/Button.vue";
 import DraftedBanner from "@components/feedback/DraftedBanner.vue";
@@ -26,13 +26,12 @@ const { project, isAsked: isProjectRequested, options: projectOptions } = projec
 
 const name = ref(props.name);
 const steps = ref([...props.steps]);
-const errors = ref<Record<string, string>>({});
-const isSaving = ref(false);
+const form = useForm<Record<string, string>>({});
 const root = useTemplateRef<HTMLElement>("root");
 const addWrap = useTemplateRef<HTMLElement>("addWrap");
 const dragging = ref<string | null>(null);
 
-const parsed = computed(() => errorsByStep(errors.value));
+const parsed = computed(() => errorsByStep(form.errors));
 
 function stepElement(id: string): HTMLElement | null {
     return root.value?.querySelector<HTMLElement>(`[data-step="${id}"]`) ?? null;
@@ -98,12 +97,9 @@ function startDrag(event: PointerEvent, id: string): void {
 }
 
 function save(): void {
-    isSaving.value = true;
-    errors.value = {};
+    if (form.processing) return;
 
-    router.visit(props.saveAddress, {
-        method: props.method === "PATCH" ? "patch" : "post",
-        data: projectChoice.withProject({
+    form.transform(() => projectChoice.withProject({
             name: name.value,
             version: props.version ?? null,
             // Keyed by each step's id, so a refused field comes back named by the step it belongs to.
@@ -113,12 +109,11 @@ function save(): void {
                     { id: step.id, title: step.title, runs_when: step.runsWhen, done_when: step.doneWhen },
                 ]),
             ),
-        }),
+    })).submit(props.method === "PATCH" ? "patch" : "post", props.saveAddress, {
+        errorBag: "sequence",
         preserveState: true,
         preserveScroll: true,
-        onError: (received) => (errors.value = received),
         onSuccess: () => void nextTick(() => document.querySelector<HTMLElement>("[data-edit-steps]")?.focus()),
-        onFinish: () => (isSaving.value = false),
     });
 }
 </script>
@@ -133,7 +128,7 @@ function save(): void {
         <template v-if="method !== 'PATCH' && isProjectRequested">
             <Select v-model="project" :options="projectOptions" placeholder="Choose a project" data-sequence-project />
         </template>
-        <Field v-model="name" label="Name" :error="errors.name" />
+        <Field v-model="name" label="Name" :error="form.errors.name" />
         <template v-if="steps.length === 0">
             <HintText>This sequence has no steps yet.</HintText>
         </template>
@@ -181,7 +176,7 @@ function save(): void {
         </ol>
         <div class="flex flex-wrap items-center gap-2">
             <span ref="addWrap"><Button variant="bordered" @click="add">Add a step</Button></span>
-            <Button type="submit" variant="primary" :pending="isSaving">Save</Button>
+            <Button type="submit" variant="primary" :pending="form.processing">Save</Button>
             <Button variant="ghost" :href="cancelAddress">Cancel</Button>
         </div>
     </form>

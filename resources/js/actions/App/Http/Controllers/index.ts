@@ -10,6 +10,7 @@ import Text from './Text'
 import Hooks from './Hooks'
 import Web from './Web'
 import Drafts from './Drafts'
+import Receipts from './Receipts'
 import Records from './Records'
 import Search from './Search'
 import Home from './Home'
@@ -59,6 +60,7 @@ const Controllers = {
     Hooks: Object.assign(Hooks, Hooks),
     Web: Object.assign(Web, Web),
     Drafts: Object.assign(Drafts, Drafts),
+    Receipts: Object.assign(Receipts, Receipts),
     Records: Object.assign(Records, Records),
     Search: Object.assign(Search, Search),
     Home: Object.assign(Home, Home),

@@ -109,8 +109,31 @@ vi.mock("@inertiajs/vue3", () => ({
     }),
 }));
 vi.mock("@shared/keyedPost", () => ({
-    keyedPost: (url: string, body: Record<string, unknown>, key: string, outcome: Outcome) =>
-        posts.push({ url, body, key, outcome }),
+    useKeyedForm: () => {
+        const uncertain = shallowRef<(typeof posts)[number]>();
+        const form = { processing: false, errors: {} };
+        return {
+            form,
+            uncertain,
+            checkingReceipt: shallowRef(false),
+            send: (url: string, body: Record<string, unknown>, key: string, outcome: Outcome) => {
+                const post = {
+                    url, body, key, outcome: {
+                        ...outcome,
+                        onUncertain: () => {
+                            uncertain.value = post;
+                            outcome.onUncertain();
+                        },
+                        onFinish: () => outcome.onFinish?.(),
+                    },
+                };
+                posts.push(post);
+            },
+            retry: () => {
+                if (uncertain.value !== undefined) posts.push(uncertain.value);
+            },
+        };
+    },
 }));
 vi.mock("@/routes/chat", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@/routes/chat")>()),

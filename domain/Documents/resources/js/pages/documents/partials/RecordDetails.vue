@@ -4,7 +4,7 @@ import Button from "@components/button/Button.vue";
 import FactItem from "@components/list/FactItem.vue";
 import FactList from "@components/list/FactList.vue";
 import Input from "@components/form/Input.vue";
-import { keyedPost } from "@shared/keyedPost";
+import { useKeyedForm } from "@shared/keyedPost";
 import { newRequestId } from "@shared/requestId";
 import type { AttentionStatus, SettlementCard } from "@generated/types/documents";
 import RecordShare from "../RecordShare.vue";
@@ -23,17 +23,25 @@ const props = defineProps<{
 }>();
 
 const reason = ref("");
-const pending = ref(false);
+const { form: settlementForm, send, retry, uncertain, checkingReceipt } = useKeyedForm();
 const refusal = ref<string | null>(null);
 
 function settle(): void {
-    pending.value = true;
+    if (settlementForm.processing) return;
+    if (uncertain.value !== undefined) {
+        void retry();
+
+        return;
+    }
+
     refusal.value = null;
-    keyedPost(props.settleUrl, { revision: props.revision, reason: reason.value }, newRequestId(), {
-        onAccepted: () => (reason.value = ""),
+    send(props.settleUrl, { revision: props.revision, reason: reason.value }, newRequestId(), {
+        onAccepted: () => {
+            reason.value = "";
+            refusal.value = null;
+        },
         onRefused: (words) => (refusal.value = words),
-        onUncertain: () => undefined,
-        onFinish: () => (pending.value = false),
+        onUncertain: () => (refusal.value = "Could not confirm the settlement."),
     });
 }
 </script>
@@ -60,10 +68,12 @@ function settle(): void {
         <template v-if="attention === 'active'">
             <form class="flex items-center gap-2" @submit.prevent="settle">
                 <Input v-model="reason" aria-label="Why it needs no action" placeholder="Reason" />
-                <Button type="submit" size="small" :pending="pending">Settle</Button>
+                <Button type="submit" size="small" :pending="settlementForm.processing || checkingReceipt">
+                    {{ uncertain ? "Check settlement" : "Settle" }}
+                </Button>
             </form>
-            <template v-if="refusal"
-                ><p role="alert" class="text-small text-danger">{{ refusal }}</p></template
+            <template v-if="refusal || settlementForm.errors.command"
+                ><p role="alert" class="text-small text-danger">{{ settlementForm.errors.command ?? refusal }}</p></template
             >
         </template>
         <RecordShare :reference="label" />
