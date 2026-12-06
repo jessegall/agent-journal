@@ -20,26 +20,28 @@ final readonly class RunningToolTracker implements RunningToolsContract
 
     public function started(StackTarget $target, ToolLine $line): void
     {
-        $tool = $this->agentRunningToolResolver->for($target->agentId)->optional()->resolve()->getOrElse(null);
+        $found = $this->agentRunningToolResolver->for($target->agentId)->optional()->resolve();
 
-        if ($tool === null) {
+        if ($found->isEmpty()) {
             AgentRunningTool::create($target->agentId, $line);
 
             return;
         }
+
+        $tool = $found->get();
 
         $tool->start($line);
     }
 
     public function finished(StackTarget $target): void
     {
-        $tool = $this->agentRunningToolResolver->for($target->agentId)->optional()->resolve()->getOrElse(null);
-        $tool?->finish();
+        $tool = $this->agentRunningToolResolver->for($target->agentId)->optional()->resolve();
+        $tool->forAll(static fn (AgentRunningTool $running) => $running->finish());
     }
 
     public function cleared(StackTarget $target): void
     {
-        $tool = $this->agentRunningToolResolver->for($target->agentId)->optional()->resolve()->getOrElse(null);
-        $tool?->clear();
+        $tool = $this->agentRunningToolResolver->for($target->agentId)->optional()->resolve();
+        $tool->forAll(static fn (AgentRunningTool $running) => $running->clear());
     }
 }

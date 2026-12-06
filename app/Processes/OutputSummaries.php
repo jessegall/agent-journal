@@ -64,9 +64,9 @@ final readonly class OutputSummaries
             return SegmentResult::recorded($receipt->get()->outcome->value, $receipt->get()->receiptId);
         }
 
-        $result = $this->outputAssessmentResolver->latestOf($segment)->optional()->resolve()->getOrElse(null);
+        $found = $this->outputAssessmentResolver->latestOf($segment)->optional()->resolve();
 
-        if ($result === null) {
+        if ($found->isEmpty()) {
             if ($this->assessments->pairOf($segment) !== []) {
                 return SegmentResult::reading();
             }
@@ -79,6 +79,8 @@ final readonly class OutputSummaries
 
             return SegmentResult::unread();
         }
+
+        $result = $found->get();
 
         $codes = array_map(fn (OutputProblem $problem) => $problem->code->value, $result->problems->items());
 

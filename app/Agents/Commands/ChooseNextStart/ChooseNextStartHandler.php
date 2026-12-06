@@ -18,13 +18,15 @@ final readonly class ChooseNextStartHandler implements CommandHandler
 
     public function handle(ChooseNextStartCommand $command): void
     {
-        $choice = $this->agentStartChoiceResolver->for($command->agentId)->optional()->resolve()->getOrElse(null);
+        $found = $this->agentStartChoiceResolver->for($command->agentId)->optional()->resolve();
 
-        if ($choice === null) {
+        if ($found->isEmpty()) {
             AgentStartChoice::create($command->agentId, $command->driver, $command->model, $command->account, null);
 
             return;
         }
+
+        $choice = $found->get();
 
         $choice->choose($command->driver, $command->model, $command->account);
     }

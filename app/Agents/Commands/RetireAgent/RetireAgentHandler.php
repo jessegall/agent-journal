@@ -22,6 +22,7 @@ use App\Inboxes\Commands\EndActorInboxParticipation\EndActorInboxParticipationCo
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionSwitchResolver;
 use App\Sessions\AgentSessionService;
+use App\Sessions\Models\SessionSwitch;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\Lifecycle\AgentLockService;
@@ -91,8 +92,8 @@ final readonly class RetireAgentHandler implements CommandHandler
 
         // Each session leaves as a stopped one does: its departure first, its container and live turn, then its row.
         foreach ($sessions->filter(fn (AgentSession $session) => $session->isActive()) as $session) {
-            $switch = $this->sessionSwitchResolver->for($session)->optional()->resolve()->getOrElse(null);
-            $switch?->delete();
+            $switch = $this->sessionSwitchResolver->for($session)->optional()->resolve();
+            $switch->forAll(static fn (SessionSwitch $pending) => $pending->delete());
             $locked = $this->agentSessionResolver->forUpdate($session->id)->one()->resolve();
             $this->stops->stop($locked);
         }

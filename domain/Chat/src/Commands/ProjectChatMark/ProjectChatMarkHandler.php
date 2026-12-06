@@ -76,9 +76,9 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
     private function locationCard(MarkChange $change): Generator
     {
         $chatId = $change->chatId();
-        $entry = $this->chatMessageResolver->forSourceKey($change->source->type, $change->source->id)->optional()->resolve()->getOrElse(null);
+        $found = $this->chatMessageResolver->forSourceKey($change->source->type, $change->source->id)->optional()->resolve();
 
-        if ($entry === null) {
+        if ($found->isEmpty()) {
             $source = DockIdentity::of($change->source);
 
             yield new DockProjectedSourceCommand($chatId, $source, $change->recipient());
@@ -87,6 +87,8 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
 
             return;
         }
+
+        $entry = $found->get();
 
         if ($entry->inbox_id === $chatId) {
             $entry->reload();
