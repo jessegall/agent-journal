@@ -137,7 +137,7 @@ final readonly class ShareGrants
         $configuration = $this->shareGatewayConfigurationResolver->usable($configurationId)->one()->resolve();
         $preview = $this->sharePreviewResolver->for($previewId)->locked()->one()->resolve();
         $candidates = $this->scope->discover($preview->root, ShareBudget::forPreview($this->meter));
-        $selection = $preview->consumeFor($owner->actorId(), $previewDigest, $candidates);
+        $selection = $preview->consumeFor($owner->actorId(), $previewDigest, $candidates, $configuration);
 
         return new ConsumedPreview($configuration, $preview->root, $selection, $candidates);
     }

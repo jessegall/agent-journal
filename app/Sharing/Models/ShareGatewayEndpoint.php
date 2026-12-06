@@ -123,14 +123,6 @@ final class ShareGatewayEndpoint extends JournalModel
 
     // ----------[ Answers ]----------
 
-    /**
-     * The key of the gateway this endpoint's configuration uses.
-     */
-    public function gatewayKey(): string
-    {
-        return ShareGatewayConfiguration::query()->findOrFail($this->share_gateway_configuration_id)->gateway_key;
-    }
-
     // ----------[ Accessors ]----------
 
     /**

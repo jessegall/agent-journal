@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support;
 
+use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Contracts\ShareGateway;
 use App\Sharing\Exceptions\ShareGatewayInvalid;
 use App\Sharing\Exceptions\UnknownShareGateway;
@@ -105,7 +106,9 @@ final class ShareGatewayRegistry
      */
     public function healthOf(ShareGatewayEndpoint $endpoint): GatewayHealth
     {
-        return $this->get($endpoint->gatewayKey())->health($endpoint->to_gateway_endpoint);
+        $gatewayKey = ShareGatewayConfigurationResolver::gatewayKeyOf($endpoint->share_gateway_configuration_id)->resolve();
+
+        return $this->get($gatewayKey)->health($endpoint->to_gateway_endpoint);
     }
 
     /**

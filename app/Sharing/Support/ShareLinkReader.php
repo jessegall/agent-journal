@@ -6,6 +6,7 @@ namespace App\Sharing\Support;
 
 use App\Access\Contracts\SharePolicy;
 use App\Actors\Contracts\Actor;
+use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Models\Share;
 use App\Support\Resolver\Attributes\Resolver;
@@ -29,6 +30,24 @@ final readonly class ShareLinkReader
             return None::create();
         }
 
-        return $this->shareResolver->grantedBy($resolver->actorId(), $shareId)->optional()->resolve()->flatMap(fn (Share $share) => $share->ownerUrl());
+        $share = $this->shareResolver->grantedBy($resolver->actorId(), $shareId)->optional()->resolve();
+
+        return $share->flatMap(self::ownerUrlOf(...));
+    }
+
+    /**
+     * The share's public address under its gateway configuration; none for a proposal, which has no gateway yet.
+     *
+     * @return Option<string>
+     */
+    private static function ownerUrlOf(Share $share): Option
+    {
+        if ($share->share_gateway_configuration_id === null) {
+            return None::create();
+        }
+
+        $configuration = ShareGatewayConfigurationResolver::oneById($share->share_gateway_configuration_id)->resolve();
+
+        return $share->ownerUrl($configuration);
     }
 }

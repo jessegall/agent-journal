@@ -89,14 +89,18 @@ final class SharePreview extends JournalModel
      *
      * @throws SharePreviewRefused
      */
-    public function consumeFor(string $ownerUserId, string $digest, ShareCandidates $current): array
-    {
+    public function consumeFor(
+        string $ownerUserId,
+        string $digest,
+        ShareCandidates $current,
+        ShareGatewayConfiguration $configuration,
+    ): array {
         $this->assertConsumableBy($ownerUserId);
 
         $records = array_map(fn (ShareSelectedTarget $target) => $target->record->id, $this->selection->items());
         $selection = $current->selection($records);
 
-        $this->assertUnchanged($ownerUserId, $digest, $selection);
+        $this->assertUnchanged($ownerUserId, $digest, $selection, $configuration);
 
         $this->consumed_at = CarbonImmutable::now();
         $this->saveAndAssert();
@@ -154,10 +158,12 @@ final class SharePreview extends JournalModel
      *
      * @throws SharePreviewRefused
      */
-    private function assertUnchanged(string $ownerUserId, string $digest, array $selection): void
-    {
-        $configuration = ShareGatewayConfiguration::query()->findOrFail($this->share_gateway_configuration_id);
-
+    private function assertUnchanged(
+        string $ownerUserId,
+        string $digest,
+        array $selection,
+        ShareGatewayConfiguration $configuration,
+    ): void {
         if ($digest !== $this->checksum
             || self::digestOf($ownerUserId, $this->root, $selection, $configuration) !== $this->checksum) {
             throw SharePreviewRefused::changed($this->id);

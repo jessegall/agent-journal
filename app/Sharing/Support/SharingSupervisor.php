@@ -8,6 +8,7 @@ use App\Bus\Contracts\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommands;
 use App\Bus\Transaction;
+use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Resolvers\Sharing\ShareGatewayEndpointResolver;
 use App\Sharing\Commands\ClaimGatewayOperation\ClaimGatewayOperationCommand;
 use App\Sharing\Commands\ExpireShares\ExpireSharesCommand;
@@ -133,7 +134,8 @@ final class SharingSupervisor
     public function stopAll(): void
     {
         foreach (array_values($this->shareGatewayEndpointResolver->openOfRun($this->runId)->many()->resolve()->all()) as $endpoint) {
-            $this->gateways->get($endpoint->gatewayKey())->close($endpoint->toGatewayEndpoint);
+            $gatewayKey = ShareGatewayConfigurationResolver::gatewayKeyOf($endpoint->share_gateway_configuration_id)->resolve();
+            $this->gateways->get($gatewayKey)->close($endpoint->toGatewayEndpoint);
         }
     }
 

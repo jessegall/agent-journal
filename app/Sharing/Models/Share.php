@@ -306,60 +306,20 @@ final class Share extends JournalModel implements Numbered, ProjectOwned
     }
 
     /**
-     * The newest endpoint still running for the share's gateway configuration; none for a proposal.
-     *
-     * @return Option<ShareGatewayEndpoint>
-     */
-    public function newestRunningEndpoint(): Option
-    {
-        if ($this->share_gateway_configuration_id === null) {
-            return None::create();
-        }
-
-        $shareGatewayConfiguration = ShareGatewayConfiguration::query()->findOrFail(
-            $this->share_gateway_configuration_id,
-        );
-
-        $endpoint = ShareGatewayEndpoint::query()
-            ->ofConfiguration($shareGatewayConfiguration->id)
-            ->stillRunning()
-            ->newestVersionFirst()
-            ->first();
-
-        return Option::fromValue($endpoint);
-    }
-
-    /**
      * The public address of the share while it is active and unexpired; nothing for a proposal or an ended share.
      *
      * @return Option<string>
      */
-    public function ownerUrl(): Option
+    public function ownerUrl(ShareGatewayConfiguration $configuration): Option
     {
-        if (! $this->isReadableNow()
-            || $this->token_ciphertext === null
-            || $this->share_gateway_configuration_id === null) {
+        if (! $this->isReadableNow() || $this->token_ciphertext === null) {
             return None::create();
         }
-
-        $configuration = ShareGatewayConfiguration::query()->findOrFail($this->share_gateway_configuration_id);
 
         return Option::fromValue($configuration->shareUrl($this->token_ciphertext));
     }
 
     // ----------[ Answers ]----------
-
-    /**
-     * The key of the gateway the share is served under; none for a proposal, which has no gateway yet.
-     */
-    public function gatewayKey(): string|null
-    {
-        if ($this->share_gateway_configuration_id === null) {
-            return null;
-        }
-
-        return ShareGatewayConfiguration::query()->findOrFail($this->share_gateway_configuration_id)->gateway_key;
-    }
 
     /**
      * The id of the gateway configuration the owner's grant is served under; reading it on a proposal, which has no

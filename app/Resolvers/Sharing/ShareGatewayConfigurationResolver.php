@@ -151,4 +151,22 @@ class ShareGatewayConfigurationResolver extends ModelResolver implements Resolve
     {
         return (int) $query->forGateway($gatewayKey)->max('configuration_version') + 1;
     }
+
+    /**
+     * The key of the gateway this configuration uses.
+     *
+     * @return ShareGatewayConfigurationResolver<string>
+     */
+    public static function gatewayKeyOf(string $configurationId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readGatewayKeyOf($query, $configurationId));
+    }
+
+    /**
+     * @param  JournalBuilder<ShareGatewayConfiguration>  $query
+     */
+    private static function readGatewayKeyOf(JournalBuilder $query, string $configurationId): string
+    {
+        return $query->findOrFail($configurationId)->gateway_key;
+    }
 }
