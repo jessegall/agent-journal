@@ -17,7 +17,7 @@ use Domain\Chat\Resolvers\NumberGroupResolver;
 use Domain\Chat\Resolvers\Scopes\NameScope;
 use Generator;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(NumberGroup::class, [new NameScope(NumberedName::Agent->value)])]
 

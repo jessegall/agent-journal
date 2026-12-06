@@ -16,7 +16,7 @@ use Domain\Problems\Resolvers\Scopes\ProblemSubjectScope;
 use Domain\Problems\Support\InstallationProblemScanner;
 use PhpOption\Option;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(Problem::class, [new ProblemSubjectScope()])]
 

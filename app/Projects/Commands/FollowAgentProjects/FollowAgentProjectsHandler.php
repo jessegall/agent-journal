@@ -23,7 +23,7 @@ use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\SessionScope;
 use Illuminate\Support\Collection;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(SessionRecord::class, new SessionScope())]
 

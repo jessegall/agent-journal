@@ -16,7 +16,7 @@ use Domain\Questions\Resolvers\QuestionResolver;
 use Domain\Questions\Resolvers\Scopes\QuestionScope;
 use PhpOption\Option;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(QuestionAnswerNotice::class, [new QuestionScope('questionId')])]
 

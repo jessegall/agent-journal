@@ -13,7 +13,7 @@ use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\SourcedPredicateScope;
 use PhpOption\Option;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(RoutineRun::class, [new SourcedPredicateScope('forSubject', new Bind('selection'), RoutineSubject::class)])]
 

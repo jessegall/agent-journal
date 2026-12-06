@@ -9,7 +9,7 @@ use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\InboxScope;
 use Domain\Chat\Models\Chat;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(Chat::class, new InboxScope())]
 

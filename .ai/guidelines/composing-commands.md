@@ -137,7 +137,7 @@ worked in. Its command names only the session, and the records it needs are that
 
 <!-- code: app/Projects/Commands/ReleaseSessionProjects/ReleaseSessionProjectsHandler.php -->
 ```php
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(SessionRecord::class, new SessionScope())]
 
