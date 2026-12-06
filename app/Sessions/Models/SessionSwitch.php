@@ -71,11 +71,6 @@ final class SessionSwitch extends JournalModel
 
     // ----------[ Queries ]----------
 
-    public static function findFor(AgentSession $session): self|null
-    {
-        return self::query()->ofSession($session->id)->first();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

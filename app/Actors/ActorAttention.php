@@ -12,7 +12,8 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Messages\Models\Message;
 use App\Profiles\Data\ProfileBase;
-use App\Profiles\Models\ScriptEditorBinding;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Events\TurnWorkArrived;
 use App\Sessions\Models\TurnDispatch;
@@ -73,7 +74,7 @@ final readonly class ActorAttention implements ActorAttentionContract
             return $this->texts->render($text);
         }
 
-        $binding = ScriptEditorBinding::findCurrentForAgent($session->agent_id);
+        $binding = ScriptEditorBindingResolver::currentForAgent($session->agent_id)->optional()->resolve()->getOrElse(null);
 
         if ($binding === null || ! $binding->belongsToInbox($message->inbox_id)) {
             return $this->texts->render('core.messages.attention');
@@ -95,7 +96,7 @@ final readonly class ActorAttention implements ActorAttentionContract
      */
     private static function resumableSession(string $agentId): AgentSession|null
     {
-        $session = AgentSession::findLiveOf($agentId) ?? AgentSession::findLatestOf($agentId);
+        $session = AgentSessionResolver::liveOf($agentId)->optional()->resolve()->getOrElse(null) ?? AgentSessionResolver::latestOf($agentId)->optional()->resolve()->getOrElse(null);
 
         $isAwake = Agent::findWithId($agentId)->map(fn (Agent $agent) => ! $agent->isRetired())->getOrElse(false);
 

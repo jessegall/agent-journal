@@ -130,14 +130,6 @@ final class AgentRunningTool extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * The agent's row, locked, if a tool call has been recorded.
-     */
-    public static function findLockedFor(string $agentId): self|null
-    {
-        return self::locked()->ofAgent($agentId)->first();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

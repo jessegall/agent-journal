@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Messages\Enums\ReaderAction;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageHandling;
+use App\Resolvers\Messages\MessageHandlingResolver;
 use App\Support\Time\Contracts\ServerClock;
 
 /**
@@ -29,7 +30,7 @@ final readonly class MessageWork
             return false;
         }
 
-        if (MessageHandling::findOfReader($message->id, $reader) !== null) {
+        if (MessageHandlingResolver::ofReader($message->id, $reader)->optional()->resolve()->getOrElse(null) !== null) {
             return true;
         }
 

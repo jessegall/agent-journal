@@ -11,6 +11,7 @@ use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\DriverService;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionTokenService;
@@ -25,7 +26,7 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
 
     public function handle(ReserveContainerStartCommand $command): void
     {
-        $turn = SessionTurn::findOfRequest($command->turnId)
+        $turn = SessionTurnResolver::ofRequest($command->turnId)->optional()->resolve()->getOrElse(null)
             ?? throw ModelMissing::for(SessionTurn::class, $command->turnId);
 
         $session = AgentSessionResolver::forUpdate($turn->session_id)->locked()->one()->resolve();

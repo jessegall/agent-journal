@@ -12,6 +12,7 @@ use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Enums\InboxPermission;
 use App\Messages\Exceptions\InboxUnavailable;
+use App\Resolvers\Inboxes\InboxResolver;
 
 /**
  * Core's inbox lookup: what the current actor reaches is checked against its attachment after the address resolves.
@@ -22,7 +23,7 @@ final readonly class InboxRepository implements InboxRepositoryContract
 
     public function addressedTo(InboxMembers $members): Inbox|null
     {
-        $inbox = Inbox::findAddressedTo($members);
+        $inbox = InboxResolver::addressedTo($members)->optional()->resolve()->getOrElse(null);
 
         if ($inbox === null || ! InboxMember::isAttached($inbox->id, $this->actors->actor())) {
             return null;
@@ -33,7 +34,7 @@ final readonly class InboxRepository implements InboxRepositoryContract
 
     public function oldestWithExactly(InboxMembers $members): Inbox|null
     {
-        return Inbox::findOldestLockedWithExactly($members);
+        return InboxResolver::oldestLockedWithExactly($members)->locked()->optional()->resolve()->getOrElse(null);
     }
 
     public function membersOf(string $inboxId): array

@@ -88,7 +88,7 @@ final class SessionTurn extends JournalModel
             $turn->raise(new SessionTurnRecorded($turn->id, $turn->session_id, SessionTurnStatus::Reserved));
         }
 
-        return self::findOfRequest($request->id);
+        return self::query()->whereKey($request->id)->first();
     }
 
     // ----------[ Mutations ]----------
@@ -264,11 +264,6 @@ final class SessionTurn extends JournalModel
         return self::query()->whereKey($turnId)->firstOrFail();
     }
 
-    public static function findLockedReservation(string $turnId): self|null
-    {
-        return self::locked()->whereKey($turnId)->reserved()->first();
-    }
-
     /**
      * @return list<string>
      */
@@ -278,27 +273,6 @@ final class SessionTurn extends JournalModel
         $ids = self::query()->unwatchedSince($before)->oldestFirst()->limit(100)->pluck('id');
 
         return array_values($ids->all());
-    }
-
-    public static function findOfRequest(string $requestId): self|null
-    {
-        return self::query()->whereKey($requestId)->first();
-    }
-
-    /**
-     * The turn of the request when it is a turn of this session, or null.
-     */
-    public static function findOfRequestIn(string $requestId, string $sessionId): self|null
-    {
-        return self::query()->whereKey($requestId)->ofSession($sessionId)->first();
-    }
-
-    /**
-     * The session's live turn, reserved or running, if it has one.
-     */
-    public static function findLiveOf(string $sessionId): self|null
-    {
-        return self::query()->liveOf($sessionId)->first();
     }
 
     /**

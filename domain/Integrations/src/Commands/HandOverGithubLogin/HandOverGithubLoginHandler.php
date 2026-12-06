@@ -8,7 +8,7 @@ use App\Bus\Attributes\AtomicChildren;
 use Domain\Integrations\Commands\HoldGithubCredential\HoldGithubCredentialCommand;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Exceptions\GithubHandoverRefused;
-use Domain\Integrations\Models\GithubHandover;
+use Domain\Integrations\Resolvers\GithubHandoverResolver;
 use Generator;
 
 #[AtomicChildren('the handover is spent only with the account holding its credential')]
@@ -21,7 +21,7 @@ final readonly class HandOverGithubLoginHandler extends IntegrationCommandHandle
      */
     public function handle(HandOverGithubLoginCommand $command): Generator
     {
-        $handover = GithubHandover::findWaitingByDigest($command->codeDigest)
+        $handover = GithubHandoverResolver::waitingByDigest($command->codeDigest)->locked()->optional()->resolve()->getOrElse(null)
             ?? throw GithubHandoverRefused::codeUnknown();
 
         $handover->handOver();

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Projects\Project;
 
-use App\Agents\Models\AgentSession;
 use App\Projects\Data\WorktreeReceiptData;
 use App\Projects\Enums\ProjectWorktreeStatus;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Jobs\RemoveProjectCheckout;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Models\ProjectWorktree;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Resolvers\Projects\ProjectWorktreeResolver;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -34,7 +34,7 @@ final readonly class ProjectWorktreeService
      */
     public function checkoutFor(ProjectFolder $folder, string $agentId, string $startCommit): ProjectWorktree
     {
-        $tree = ProjectWorktree::findLockedOfAgentIn($folder->project_id, $agentId)
+        $tree = ProjectWorktreeResolver::ofAgentIn($folder->project_id, $agentId)->locked()->optional()->resolve()->getOrElse(null)
             ?? ProjectWorktree::create($folder, $agentId);
 
         $tree->assertNotRemoving();
@@ -62,7 +62,7 @@ final readonly class ProjectWorktreeService
     {
         $tree = ProjectWorktreeResolver::all($treeId)->locked()->one()->resolve();
 
-        if (AgentSession::findLiveOf($tree->agent_id) !== null) {
+        if (AgentSessionResolver::liveOf($tree->agent_id)->optional()->resolve()->getOrElse(null) !== null) {
             throw ProjectFolderRefused::worktreeInUse($tree->id);
         }
 

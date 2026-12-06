@@ -8,7 +8,7 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Projects\Commands\ConnectProjectFolder\ConnectProjectFolderCommand;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Exceptions\GithubImportRefused;
-use Domain\Integrations\Models\GithubImport;
+use Domain\Integrations\Resolvers\GithubImportResolver;
 use Generator;
 
 #[AtomicChildren('the clone ends only with its folder connected as a project')]
@@ -21,7 +21,7 @@ final readonly class FinishGithubCloneHandler extends IntegrationCommandHandler
      */
     public function handle(FinishGithubCloneCommand $command): Generator
     {
-        $import = GithubImport::findLockedOfAnyone($command->importId)
+        $import = GithubImportResolver::ofAnyone($command->importId)->optional()->resolve()->getOrElse(null)
             ?? throw GithubImportRefused::ended($command->importId);
 
         $import->finish();

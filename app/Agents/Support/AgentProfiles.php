@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\Support;
 
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentSession;
 use App\Profiles\Data\ProfileAuthorization;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Contracts\ProfileRepository;
 
 /**
@@ -19,7 +19,7 @@ final readonly class AgentProfiles
 
     public function profileAuthorizationOf(Agent $agent): ProfileAuthorization
     {
-        $session = AgentSession::findLiveOf($agent->id);
+        $session = AgentSessionResolver::liveOf($agent->id)->optional()->resolve()->getOrElse(null);
 
         if ($session === null) {
             $key = $agent->profile_key;

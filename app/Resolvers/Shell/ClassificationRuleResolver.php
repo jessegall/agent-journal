@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Shell;
+
+use App\Projects\Models\Project;
+use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Shell\Generated\ClassificationRuleResolverMakers;
+use App\Shell\Data\ShellRule;
+use App\Shell\Models\ClassificationRule;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The ClassificationRule records a caller may read: every method reads within them. Its own makers go here; the standard
+ * ones are in ClassificationRuleResolverMakers, which make:resolver rewrites.
+ *
+ * @template T
+ *
+ * @extends ModelResolver<T>
+ *
+ * @implements ResolvesRecordsContract<ClassificationRule>
+ */
+class ClassificationRuleResolver extends ModelResolver implements ResolvesRecordsContract
+{
+    /**
+     * @use ClassificationRuleResolverMakers<T>
+     */
+    use ClassificationRuleResolverMakers;
+
+    /**
+     * The rule's classification in the project; none before its first.
+     *
+     * @return ScopedRecords<ClassificationRule, ClassificationRuleResolver<ClassificationRule> & RecordResolver<ClassificationRule>, ClassificationRuleResolver<Option<ClassificationRule>> & OptionResolver<ClassificationRule>, ClassificationRuleResolver<Collection<int, ClassificationRule>> & CollectionResolver<ClassificationRule>, ClassificationRuleResolver<LengthAwarePaginator<int, ClassificationRule>> & PaginatorResolver<ClassificationRule>>
+     */
+    public static function forRule(Project $project, ShellRule $rule): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->inProject($project->id)->ofRule($rule->scope, $rule->id));
+    }
+}

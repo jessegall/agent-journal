@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Resolvers;
+
+use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
+use Domain\Chat\Dtos\MarkChange;
+use Domain\Chat\Models\ActivityMark;
+use Domain\Chat\Resolvers\Generated\ActivityMarkResolverMakers;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The ActivityMark records a caller may read: every method reads within them. Its own makers go here; the standard
+ * ones are in ActivityMarkResolverMakers, which make:resolver rewrites.
+ *
+ * @template T
+ *
+ * @extends ModelResolver<T>
+ *
+ * @implements ResolvesRecordsContract<ActivityMark>
+ */
+class ActivityMarkResolver extends ModelResolver implements ResolvesRecordsContract
+{
+    /**
+     * @use ActivityMarkResolverMakers<T>
+     */
+    use ActivityMarkResolverMakers;
+
+    /**
+     * The mark already kept for the change's source in its chat, locked for this write; none before its first change.
+     *
+     * @return ScopedRecords<ActivityMark, ActivityMarkResolver<ActivityMark> & RecordResolver<ActivityMark>, ActivityMarkResolver<Option<ActivityMark>> & OptionResolver<ActivityMark>, ActivityMarkResolver<Collection<int, ActivityMark>> & CollectionResolver<ActivityMark>, ActivityMarkResolver<LengthAwarePaginator<int, ActivityMark>> & PaginatorResolver<ActivityMark>>
+     */
+    public static function forChange(MarkChange $change): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->inChat($change->chatId())->forSource($change->source));
+    }
+}

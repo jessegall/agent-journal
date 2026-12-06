@@ -8,6 +8,7 @@ use App\Agents\Commands\ChooseNextStart\ChooseNextStartCommand;
 use App\Agents\Dtos\ChosenAccount;
 use App\Agents\Models\AgentStartChoice;
 use App\Drivers\DriverKey;
+use App\Resolvers\Agents\AgentStartChoiceResolver;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -30,9 +31,9 @@ final class ChooseNextStartTest extends TestCase
         $agentId = $this->journal->owner()->idleAgent('Main', 'agent')->agentCalled('Main')->id;
 
         $this->journal->asOwner(new ChooseNextStartCommand($agentId, DriverKey::fromString('claude-code-headless'), 'opus', new ChosenAccount(self::FIRST_ACCOUNT, 1)));
-        $first = AgentStartChoice::findFor($agentId);
+        $first = AgentStartChoiceResolver::for($agentId)->optional()->resolve()->getOrElse(null);
         $this->journal->asOwner(new ChooseNextStartCommand($agentId, DriverKey::fromString('codex-headless'), 'gpt-6-luna', new ChosenAccount(self::LATER_ACCOUNT, 2)));
-        $later = AgentStartChoice::findFor($agentId);
+        $later = AgentStartChoiceResolver::for($agentId)->optional()->resolve()->getOrElse(null);
 
         $this->journal->assertResult(
             [['claude-code-headless', 'opus', self::FIRST_ACCOUNT], ['codex-headless', 'gpt-6-luna', self::LATER_ACCOUNT], 1],
@@ -59,6 +60,6 @@ final class ChooseNextStartTest extends TestCase
 
         $this->journal->asOwner($switch);
 
-        $this->journal->assertResult('medium', AgentStartChoice::findFor($agentId)?->effort);
+        $this->journal->assertResult('medium', AgentStartChoiceResolver::for($agentId)->optional()->resolve()->getOrElse(null)?->effort);
     }
 }

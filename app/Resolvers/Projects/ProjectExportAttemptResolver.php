@@ -44,4 +44,25 @@ class ProjectExportAttemptResolver extends ModelResolver implements ResolvesReco
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->open()->limit(50));
     }
+
+    /**
+     * The waiting request whose one-time code has this digest, whoever made it, locked for its report.
+     *
+     * @return ScopedRecords<ProjectExportAttempt, ProjectExportAttemptResolver<ProjectExportAttempt> & RecordResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> & CollectionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>> & PaginatorResolver<ProjectExportAttempt>>
+     */
+    public static function waitingByDigest(string $codeDigest): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()
+            ->waitingOn($codeDigest));
+    }
+
+    /**
+     * The acting owner's request with this id, when it belongs to that owner.
+     *
+     * @return ScopedRecords<ProjectExportAttempt, ProjectExportAttemptResolver<ProjectExportAttempt> & RecordResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> & CollectionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>> & PaginatorResolver<ProjectExportAttempt>>
+     */
+    public static function ofActor(string $attemptId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($attemptId));
+    }
 }

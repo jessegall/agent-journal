@@ -151,14 +151,6 @@ final class SkillGeneration extends JournalModel
         return self::query()->whereKey($id)->firstOrFail();
     }
 
-    /**
-     * The newest generation of any state, for status.
-     */
-    public static function findLatest(): self|null
-    {
-        return self::query()->newestFirst()->first();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

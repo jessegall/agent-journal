@@ -88,30 +88,6 @@ final class HostMachineFolder extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * The project's linked folder on another machine, locked for its removal; none for a project with no such folder.
-     */
-    public static function findLockedLinkedOfProject(string $projectId): self|null
-    {
-        return self::locked()->acrossActors()->linked()->ofProject($projectId)->first();
-    }
-
-    /**
-     * The linked folder whose folder key has the digest; none for an unknown key or a removed folder.
-     */
-    public static function findLinkedByKeyDigest(string $digest): self|null
-    {
-        return self::query()->acrossActors()->linked()->withKeyDigest($digest)->first();
-    }
-
-    /**
-     * The project's folder linked from another machine; none for a project with no such folder, or a removed one.
-     */
-    public static function findLinkedOfProject(string $projectId): self|null
-    {
-        return self::query()->acrossActors()->linked()->ofProject($projectId)->first();
-    }
-
     public function asResource(): HostMachineFolderResource
     {
         return HostMachineFolderResource::from($this);

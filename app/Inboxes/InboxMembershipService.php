@@ -11,6 +11,7 @@ use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Inboxes\Models\InboxMemberSet;
+use App\Resolvers\Inboxes\InboxMemberSetResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Time\Contracts\ServerClock;
 use Closure;
@@ -34,7 +35,7 @@ final readonly class InboxMembershipService
     public function open(InboxMembers $members, string|null $title): Inbox
     {
         $key = $members->key();
-        $address = InboxMemberSet::findLocked($key);
+        $address = InboxMemberSetResolver::all($key)->locked()->optional()->resolve()->getOrElse(null);
 
         if ($address !== null) {
             return InboxResolver::byId($address->inbox_id)->locked()->one()->resolve();

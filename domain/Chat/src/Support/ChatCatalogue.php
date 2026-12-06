@@ -16,6 +16,7 @@ use App\Inboxes\Models\InboxMember;
 use App\Messages\Enums\InboxPermission;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Profiles\Models\ScriptEditorBinding;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Eloquent\JournalBuilder;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Illuminate\Database\Eloquent\Builder;
@@ -44,7 +45,7 @@ final readonly class ChatCatalogue
      */
     public function existingOf(array $members): Inbox|null
     {
-        $inbox = Inbox::findAddressedTo(InboxMembers::of($members));
+        $inbox = InboxResolver::addressedTo(InboxMembers::of($members))->optional()->resolve()->getOrElse(null);
 
         if ($inbox !== null && ! ScriptEditorBinding::isEditorInbox($inbox->id)) {
             return $inbox;

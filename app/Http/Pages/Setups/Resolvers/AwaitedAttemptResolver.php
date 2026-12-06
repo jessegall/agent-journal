@@ -7,7 +7,7 @@ namespace App\Http\Pages\Setups\Resolvers;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Setups\SetupRequest;
 use App\Projects\Data\ProjectExportAttemptData;
-use App\Projects\Models\ProjectExportAttempt;
+use App\Resolvers\Projects\ProjectExportAttemptResolver;
 use App\Setups\Models\SetupRun;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -29,7 +29,7 @@ final class AwaitedAttemptResolver extends PageDataResolver
             return null;
         }
 
-        $attempt = ProjectExportAttempt::findOfActor($run->wait_id);
+        $attempt = ProjectExportAttemptResolver::ofActor($run->wait_id)->optional()->resolve()->getOrElse(null);
 
         if ($attempt === null) {
             return null;

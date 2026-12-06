@@ -117,14 +117,6 @@ final class MessageReadEntry extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * The reader's entry for the message; none before the first read.
-     */
-    public static function findOfReader(Message $message, MessageSender&MessageReceiver $reader): self|null
-    {
-        return self::query()->ofMessages([$message->id])->ofReader($reader)->first();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

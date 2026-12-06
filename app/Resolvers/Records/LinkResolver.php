@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Records;
+
+use App\Records\Models\Link;
+use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Records\Generated\LinkResolverMakers;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The Link records a caller may read: every method reads within them. Its own makers go here; the standard
+ * ones are in LinkResolverMakers, which make:resolver rewrites.
+ *
+ * @template T
+ *
+ * @extends ModelResolver<T>
+ *
+ * @implements ResolvesRecordsContract<Link>
+ */
+class LinkResolver extends ModelResolver implements ResolvesRecordsContract
+{
+    /**
+     * @use LinkResolverMakers<T>
+     */
+    use LinkResolverMakers;
+
+    /**
+     * The link between the two models; none before the first.
+     *
+     * @return ScopedRecords<Link, LinkResolver<Link> & RecordResolver<Link>, LinkResolver<Option<Link>> & OptionResolver<Link>, LinkResolver<Collection<int, Link>> & CollectionResolver<Link>, LinkResolver<LengthAwarePaginator<int, Link>> & PaginatorResolver<Link>>
+     */
+    public static function between(Model $source, Model $target): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->between($source, $target));
+    }
+
+    /**
+     * The link from the model to this keyed record; none before the first.
+     *
+     * @return ScopedRecords<Link, LinkResolver<Link> & RecordResolver<Link>, LinkResolver<Option<Link>> & OptionResolver<Link>, LinkResolver<Collection<int, Link>> & CollectionResolver<Link>, LinkResolver<LengthAwarePaginator<int, Link>> & PaginatorResolver<Link>>
+     */
+    public static function touchingKey(Model $source, string $targetType, string $targetId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->touching($source)->touchingKey($targetType, $targetId));
+    }
+}

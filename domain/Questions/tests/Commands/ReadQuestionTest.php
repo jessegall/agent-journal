@@ -8,7 +8,7 @@ use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\ReadQuestion\ReadQuestionCommand;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Models\Question;
-use Domain\Questions\Models\QuestionAnswerNotice;
+use Domain\Questions\Resolvers\QuestionAnswerNoticeResolver;
 use Domain\Questions\Tests\Fixtures\QuestionFixtures;
 use Domain\Questions\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
@@ -62,12 +62,12 @@ final class ReadQuestionTest extends TestCase
         $this->journal->run(new AnswerQuestionCommand($this->question->id, 'Postgres.'));
         $this->journal->run(new ReadQuestionCommand($this->question->id));
 
-        $this->assertNull(QuestionAnswerNotice::findOfQuestion($this->question)?->read_at);
+        $this->assertNull(QuestionAnswerNoticeResolver::ofQuestion($this->question)->optional()->resolve()->getOrElse(null)?->read_at);
 
         $this->journal->actAs('Planner');
         $this->journal->run(new ReadQuestionCommand($this->question->id));
 
-        $this->assertNotNull(QuestionAnswerNotice::findOfQuestion($this->question)?->read_at);
+        $this->assertNotNull(QuestionAnswerNoticeResolver::ofQuestion($this->question)->optional()->resolve()->getOrElse(null)?->read_at);
     }
 
     public function test_anyone_else_is_refused(): void

@@ -7,15 +7,15 @@ namespace Tests\Commands\Agents;
 use App\Agents\Commands\ClaimTurnStart\ClaimTurnStartCommand;
 use App\Agents\Commands\FailTurn\FailTurnCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
-use App\Agents\Models\AgentSession;
 use App\Agents\TurnStartService;
 use App\Bus\Enums\CommandEntry;
 use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
-use App\Sessions\Models\SessionTurn;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -38,7 +38,7 @@ final class ClaimTurnStartTest extends TestCase
         $claimed = $this->journal->asSystem(new ClaimTurnStartCommand($request->id));
 
         $this->assertFalse($claimed);
-        $this->assertNotSame(SessionTurnStatus::Running, SessionTurn::findOfRequest($request->id)?->status);
+        $this->assertNotSame(SessionTurnStatus::Running, SessionTurnResolver::ofRequest($request->id)->optional()->resolve()->getOrElse(null)?->status);
     }
 
     public function test_the_journal_claims_a_reserved_turn_under_its_entry_and_keeps_the_accounts_login_folder(): void
@@ -48,7 +48,7 @@ final class ClaimTurnStartTest extends TestCase
         $claim = new ClaimTurnStartCommand($request->id);
         $isClaimed = $this->journal->runAsJournal(CommandEntry::DriverWorker, TurnStartService::CLAIM_ENTRY, $claim);
 
-        $turn = SessionTurn::findOfRequest($request->id) ?? $this->fail('No turn.');
+        $turn = SessionTurnResolver::ofRequest($request->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('No turn.');
         $this->assertTrue($isClaimed);
         $this->assertNotNull($turn->launch_claimed_at);
         $this->assertNotSame('', (string) $turn->credential_folder);
@@ -61,7 +61,7 @@ final class ClaimTurnStartTest extends TestCase
 
         $this->assertFalse($this->journal->asSystem(new ClaimTurnStartCommand($request->id)));
 
-        $this->assertSame(SessionTurnStatus::Failed, SessionTurn::findOfRequest($request->id)?->status);
+        $this->assertSame(SessionTurnStatus::Failed, SessionTurnResolver::ofRequest($request->id)->optional()->resolve()->getOrElse(null)?->status);
     }
 
     public function test_the_journal_runs_no_turn_of_a_terminal_chat(): void
@@ -76,7 +76,7 @@ final class ClaimTurnStartTest extends TestCase
 
     private function admitted(string $agentId): TurnRequest
     {
-        $session = AgentSession::findLiveOf($agentId) ?? $this->fail('No session.');
+        $session = AgentSessionResolver::liveOf($agentId)->optional()->resolve()->getOrElse(null) ?? $this->fail('No session.');
         $request = TurnRequest::forSession($session, 'Go on.', []);
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
 

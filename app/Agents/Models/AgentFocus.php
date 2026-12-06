@@ -51,7 +51,7 @@ final class AgentFocus extends JournalModel
      */
     public static function create(string $agentId): self
     {
-        $focus = self::findLockedOfAgent($agentId);
+        $focus = self::locked()->ofAgent($agentId)->first();
 
         if ($focus instanceof self) {
             return $focus;
@@ -122,14 +122,6 @@ final class AgentFocus extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The agent's focus, locked; none before its first.
-     */
-    public static function findLockedOfAgent(string $agentId): self|null
-    {
-        return self::locked()->ofAgent($agentId)->first();
-    }
 
     // ----------[ Scopes ]----------
 

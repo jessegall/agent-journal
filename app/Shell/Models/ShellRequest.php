@@ -172,14 +172,6 @@ final class ShellRequest extends JournalModel implements ProjectOwned
     }
 
     /**
-     * The caller's open request of the operation, such as the one a run without a reader opened, if there is one.
-     */
-    public static function findOpenOfOperation(string $operation): self|null
-    {
-        return self::query()->withOperation($operation)->stillOpen()->newestFirst()->first();
-    }
-
-    /**
      * @param  Builder<self>  $query
      */
     #[Scope]

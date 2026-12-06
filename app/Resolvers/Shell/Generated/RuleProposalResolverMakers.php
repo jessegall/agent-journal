@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Shell\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Shell\RuleProposalResolver;
+use App\Shell\Models\RuleProposal;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of RuleProposalResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type RuleProposalRecordResult RuleProposalResolver<RuleProposal>&RecordResolver<RuleProposal>
+ * @phpstan-type RuleProposalOptionResult RuleProposalResolver<Option<RuleProposal>>&OptionResolver<RuleProposal>
+ * @phpstan-type RuleProposalCollectionResult RuleProposalResolver<Collection<int, RuleProposal>>&CollectionResolver<RuleProposal>
+ * @phpstan-type RuleProposalPaginatorResult RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>>&PaginatorResolver<RuleProposal>
+ */
+trait RuleProposalResolverMakers
+{
+    /**
+     * @use ResolvesRecords<RuleProposal, RuleProposalRecordResult, RuleProposalOptionResult, RuleProposalCollectionResult, RuleProposalPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return RuleProposalResolver<RuleProposal> & RecordResolver<RuleProposal>
+     */
+    public static function oneById(string $id): RuleProposalResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return RuleProposalResolver<Option<RuleProposal>> & OptionResolver<RuleProposal>
+     */
+    public static function optionalById(string $id): RuleProposalResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return RuleProposalResolver<Collection<int, RuleProposal>> & CollectionResolver<RuleProposal>
+     */
+    public static function manyById(string ...$ids): RuleProposalResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>> & PaginatorResolver<RuleProposal>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): RuleProposalResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<RuleProposal>): mixed) | RecordScope<RuleProposal>  $scope
+     * @return RuleProposalResolver<RuleProposal> & RecordResolver<RuleProposal>
+     */
+    public static function oneInScope(callable|RecordScope $scope): RuleProposalResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<RuleProposal>): mixed) | RecordScope<RuleProposal>  $scope
+     * @return RuleProposalResolver<Option<RuleProposal>> & OptionResolver<RuleProposal>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): RuleProposalResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<RuleProposal>): mixed) | RecordScope<RuleProposal>  $scope
+     * @return RuleProposalResolver<Collection<int, RuleProposal>> & CollectionResolver<RuleProposal>
+     */
+    public static function manyInScope(callable|RecordScope $scope): RuleProposalResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<RuleProposal>): mixed) | RecordScope<RuleProposal>  $scope
+     * @return RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>> & PaginatorResolver<RuleProposal>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): RuleProposalResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the RuleProposal records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<RuleProposal>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<RuleProposal>
+     */
+    public static function modelClass(): string
+    {
+        return RuleProposal::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(RuleProposal::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(RuleProposal::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<RuleProposal>): RuleProposal  $read
+     * @return RuleProposalResolver<RuleProposal>&RecordResolver<RuleProposal>
+     */
+    protected static function makeRecord(Closure $read): RuleProposalResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends RuleProposalResolver<RuleProposal>
+             *
+             * @implements RecordResolver<RuleProposal>
+             */
+            class($read) extends RuleProposalResolver implements RecordResolver
+            {
+                final public function resolve(): RuleProposal
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<RuleProposal>): Option<RuleProposal>  $read
+     * @return RuleProposalResolver<Option<RuleProposal>>&OptionResolver<RuleProposal>
+     */
+    protected static function makeOption(Closure $read): RuleProposalResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends RuleProposalResolver<Option<RuleProposal>>
+             *
+             * @implements OptionResolver<RuleProposal>
+             */
+            class($read) extends RuleProposalResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<RuleProposal>): Collection<int, RuleProposal>  $read
+     * @return RuleProposalResolver<Collection<int, RuleProposal>>&CollectionResolver<RuleProposal>
+     */
+    protected static function makeCollection(Closure $read): RuleProposalResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends RuleProposalResolver<Collection<int, RuleProposal>>
+             *
+             * @implements CollectionResolver<RuleProposal>
+             */
+            class($read) extends RuleProposalResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<RuleProposal>): LengthAwarePaginator<int, RuleProposal>  $read
+     * @return RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>>&PaginatorResolver<RuleProposal>
+     */
+    protected static function makePaginator(Closure $read): RuleProposalResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>>
+             *
+             * @implements PaginatorResolver<RuleProposal>
+             */
+            class($read) extends RuleProposalResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(RuleProposal::query());
+    }
+}

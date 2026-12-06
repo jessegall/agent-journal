@@ -45,4 +45,44 @@ class SessionTurnResolver extends ModelResolver implements ResolvesRecordsContra
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofSessions($ids)->oldestFirst()->limit($limit));
     }
+
+    /**
+     * The SessionTurn records named reservation.
+     *
+     * @return ScopedRecords<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>>
+     */
+    public static function reservation(string $turnId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($turnId)->reserved());
+    }
+
+    /**
+     * The SessionTurn records named ofRequest.
+     *
+     * @return ScopedRecords<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>>
+     */
+    public static function ofRequest(string $requestId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($requestId));
+    }
+
+    /**
+     * The turn of the request when it is a turn of this session, or null.
+     *
+     * @return ScopedRecords<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>>
+     */
+    public static function ofRequestIn(string $requestId, string $sessionId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($requestId)->ofSession($sessionId));
+    }
+
+    /**
+     * The session's live turn, reserved or running, if it has one.
+     *
+     * @return ScopedRecords<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>>
+     */
+    public static function liveOf(string $sessionId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->liveOf($sessionId));
+    }
 }

@@ -178,11 +178,6 @@ final class AgentRestart extends JournalModel implements AuthoredModel
         return self::locked()->findOrFail($id);
     }
 
-    public static function findOpenOfAgent(string $agentId): self|null
-    {
-        return self::locked()->ofAgent($agentId)->open()->first();
-    }
-
     /**
      * @param  list<string>  $ids
      * @return array<string, self>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Skills;
 
+use App\Resolvers\Skills\DisabledSkillResolver;
 use App\Skills\Commands\DisableSkill\DisableSkillCommand;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Exceptions\SkillAlwaysOn;
@@ -54,6 +55,6 @@ final class DisableSkillTest extends TestCase
     {
         $this->journal->asOwner(new DisableSkillCommand('journal-shell'));
 
-        $this->assertNotNull(DisabledSkill::findOf(SkillKey::fromString('journal-shell')));
+        $this->assertNotNull(DisabledSkillResolver::of(SkillKey::fromString('journal-shell'))->optional()->resolve()->getOrElse(null));
     }
 }

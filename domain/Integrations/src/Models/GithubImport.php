@@ -189,16 +189,6 @@ final class GithubImport extends JournalModel
 
     // ----------[ Queries ]----------
 
-    public static function findLatestOf(ActorReference $owner): self|null
-    {
-        return self::query()->ownedBy($owner)->newestFirst()->first();
-    }
-
-    public static function findLatestForRepository(ActorReference $owner, string $repositoryId): self|null
-    {
-        return self::query()->ownedBy($owner)->ofRepository($repositoryId)->newestFirst()->locked()->first();
-    }
-
     /**
      * @param  list<string>  $ids
      * @return list<string>
@@ -215,24 +205,6 @@ final class GithubImport extends JournalModel
     public static function findLockedOf(ActorReference $owner, string $importId): self
     {
         return self::query()->ownedBy($owner)->whereKey($importId)->locked()->firstOrFail();
-    }
-
-    public static function findLockedOfAnyone(string $importId): self|null
-    {
-        return self::query()->acrossActors()->whereKey($importId)->locked()->first();
-    }
-
-    public static function findOfAnyone(string $importId): self|null
-    {
-        return self::query()->acrossActors()->whereKey($importId)->first();
-    }
-
-    /**
-     * The clone running with the credential of this digest, whoever asked for it.
-     */
-    public static function findCloningByDigest(string $credentialDigest): self|null
-    {
-        return self::query()->acrossActors()->cloningWith($credentialDigest)->first();
     }
 
     // ----------[ Scopes ]----------

@@ -6,6 +6,7 @@ namespace App\Http\Middleware\Terminal;
 
 use App\Http\Handover\OneTimeCode;
 use App\Projects\Models\HostMachineFolder;
+use App\Resolvers\Projects\HostMachineFolderResolver;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -50,6 +51,6 @@ final readonly class AuthenticateHostMachineFolder
             return null;
         }
 
-        return HostMachineFolder::findLinkedByKeyDigest($this->codes->digestOf($key));
+        return HostMachineFolderResolver::linkedByKeyDigest($this->codes->digestOf($key))->optional()->resolve()->getOrElse(null);
     }
 }

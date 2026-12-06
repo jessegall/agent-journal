@@ -54,4 +54,54 @@ class ProjectFolderResolver extends ModelResolver implements ResolvesRecordsCont
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofProject($projectId));
     }
+
+    /**
+     * The folder of the export, whichever project holds it.
+     *
+     * @return ScopedRecords<ProjectFolder, ProjectFolderResolver<ProjectFolder> & RecordResolver<ProjectFolder>, ProjectFolderResolver<Option<ProjectFolder>> & OptionResolver<ProjectFolder>, ProjectFolderResolver<Collection<int, ProjectFolder>> & CollectionResolver<ProjectFolder>, ProjectFolderResolver<LengthAwarePaginator<int, ProjectFolder>> & PaginatorResolver<ProjectFolder>>
+     */
+    public static function ofExport(string $export): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofExport($export));
+    }
+
+    /**
+     * The project's folder, locked while an agent is given it, whatever its state; none for a project without one.
+     *
+     * @return ScopedRecords<ProjectFolder, ProjectFolderResolver<ProjectFolder> & RecordResolver<ProjectFolder>, ProjectFolderResolver<Option<ProjectFolder>> & OptionResolver<ProjectFolder>, ProjectFolderResolver<Collection<int, ProjectFolder>> & CollectionResolver<ProjectFolder>, ProjectFolderResolver<LengthAwarePaginator<int, ProjectFolder>> & PaginatorResolver<ProjectFolder>>
+     */
+    public static function destination(string $projectId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofProject($projectId));
+    }
+
+    /**
+     * The folder reserved for exactly this project and export, if they were reserved together.
+     *
+     * @return ScopedRecords<ProjectFolder, ProjectFolderResolver<ProjectFolder> & RecordResolver<ProjectFolder>, ProjectFolderResolver<Option<ProjectFolder>> & OptionResolver<ProjectFolder>, ProjectFolderResolver<Collection<int, ProjectFolder>> & CollectionResolver<ProjectFolder>, ProjectFolderResolver<LengthAwarePaginator<int, ProjectFolder>> & PaginatorResolver<ProjectFolder>>
+     */
+    public static function ofPair(string $projectId, string $export): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofProject($projectId)->ofExport($export));
+    }
+
+    /**
+     * The folder under its id when it is verified and ready.
+     *
+     * @return ScopedRecords<ProjectFolder, ProjectFolderResolver<ProjectFolder> & RecordResolver<ProjectFolder>, ProjectFolderResolver<Option<ProjectFolder>> & OptionResolver<ProjectFolder>, ProjectFolderResolver<Collection<int, ProjectFolder>> & CollectionResolver<ProjectFolder>, ProjectFolderResolver<LengthAwarePaginator<int, ProjectFolder>> & PaginatorResolver<ProjectFolder>>
+     */
+    public static function ready(string $id): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id)->ready());
+    }
+
+    /**
+     * The project's folder an agent may read now: verified and ready; none while it prepares, failed or was removed.
+     *
+     * @return ScopedRecords<ProjectFolder, ProjectFolderResolver<ProjectFolder> & RecordResolver<ProjectFolder>, ProjectFolderResolver<Option<ProjectFolder>> & OptionResolver<ProjectFolder>, ProjectFolderResolver<Collection<int, ProjectFolder>> & CollectionResolver<ProjectFolder>, ProjectFolderResolver<LengthAwarePaginator<int, ProjectFolder>> & PaginatorResolver<ProjectFolder>>
+     */
+    public static function readyOfProject(string $projectId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofProject($projectId)->ready());
+    }
 }

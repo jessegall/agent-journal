@@ -14,6 +14,7 @@ use App\Messages\Message\MessageParticipants;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageReadEntry;
 use App\Messages\ShownMessage;
+use App\Resolvers\Messages\MessageReadEntryResolver;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
 
@@ -40,7 +41,7 @@ final readonly class ReadMessageHandler implements CommandHandler
             throw InboxUnavailable::forActor($message->inbox_id);
         }
 
-        $entry = MessageReadEntry::findOfReader($message, $reader);
+        $entry = MessageReadEntryResolver::ofReader($message, $reader)->optional()->resolve()->getOrElse(null);
         $at = $this->clock->now();
 
         if ($entry !== null) {

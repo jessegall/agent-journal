@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Agents;
 
-use App\Agents\Models\AgentSession;
 use App\Http\Layouts\Agents\AgentsPageLayout;
+use App\Resolvers\Agents\AgentSessionResolver;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -23,7 +23,7 @@ final class AgentsControllerSubagentsGetTest extends GuardedRouteEntryTestCase
     {
         $this->journal->owner()->installProfiles()->installInboxes()->agent('Writer')->subagent('Writer', 'Reader');
         $writer = $this->journal->agentCalled('Writer');
-        $session = AgentSession::findLiveOf($writer->id);
+        $session = AgentSessionResolver::liveOf($writer->id)->optional()->resolve()->getOrElse(null);
 
         $address = route('agents.subagents', ['agent' => $writer->id]);
 

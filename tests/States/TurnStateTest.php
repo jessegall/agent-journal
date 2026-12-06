@@ -14,13 +14,13 @@ use App\Agents\Models\AgentStop;
 use App\Messages\Commands\ReadUnreadMessages\ReadUnreadMessagesCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
+use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnStatus;
 use App\Sessions\Events\SessionTurnPromptAccepted;
 use App\Sessions\Events\SessionTurnRecorded;
 use App\Sessions\Events\TerminalSessionRegistered;
 use App\Sessions\Events\TurnWorkArrived;
-use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnDispatch;
 use App\States\RestartState;
 use App\States\StartPayloads\RestartStart;
@@ -228,7 +228,7 @@ final class TurnStateTest extends TestCase
         $this->journal->stateOn('Chat', $this->turnState('Chat'), fn (StateHandle $turns) => $turns
             ->event(new TerminalSessionRegistered($session->id, 'folder'), fn (StateAssert $state) => $state->isLive())
             ->steps([SessionHook::prompt('Fix the build.')], fn (StateAssert $state) => $state->isLive()));
-        $turn = SessionTurn::findLiveOf($session->id);
+        $turn = SessionTurnResolver::liveOf($session->id)->optional()->resolve()->getOrElse(null);
 
         $this->journal->stateOn('Chat', $this->turnState('Chat'), fn (StateHandle $turns) => $turns
             ->steps([SessionHook::stop((string) $turn?->id)], fn (StateAssert $state) => $state->isLive()));
@@ -246,7 +246,7 @@ final class TurnStateTest extends TestCase
             ->event(new TerminalSessionRegistered($session->id, 'folder'), fn (StateAssert $state) => $state->isLive())
             ->event($work, fn (StateAssert $state) => $state->isLive())
             ->steps([SessionHook::prompt('Fix the build.')], fn (StateAssert $state) => $state->isLive()));
-        $turn = SessionTurn::findLiveOf($session->id);
+        $turn = SessionTurnResolver::liveOf($session->id)->optional()->resolve()->getOrElse(null);
 
         $this->journal->stateOn('Chat', $this->turnState('Chat'), fn (StateHandle $turns) => $turns
             ->steps([SessionHook::stop((string) $turn?->id)], fn (StateAssert $state) => $state->refuses($work->prompt))

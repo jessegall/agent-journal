@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Inboxes;
 
 use App\Assignments\Exceptions\AssigneeUnavailable;
+use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
@@ -68,5 +69,27 @@ class InboxResolver extends ModelResolver implements ResolvesRecordsContract
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->named()->whereKey($assignee->id))
             ->refusing(AssigneeUnavailable::forActor($assignee));
+    }
+
+    /**
+     * The inbox the member set's address names; none while no inbox holds it.
+     *
+     * @return ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>>
+     */
+    public static function addressedTo(InboxMembers $members): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->addressedTo($members));
+    }
+
+    /**
+     * The oldest inbox whose current members are exactly these, locked for update; none when no inbox has them.
+     *
+     * @return ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>>
+     */
+    public static function oldestLockedWithExactly(InboxMembers $members): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->withExactly($members)
+            ->oldestFirst());
     }
 }

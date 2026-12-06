@@ -71,7 +71,7 @@ final class ClassificationRule extends JournalModel implements ProjectOwned
      */
     public static function create(Project $project, ShellRule $rule): self
     {
-        $existing = self::findForRule($project, $rule);
+        $existing = self::query()->inProject($project->id)->ofRule($rule->scope, $rule->id)->first();
 
         if ($existing !== null) {
             return $existing;
@@ -222,14 +222,6 @@ final class ClassificationRule extends JournalModel implements ProjectOwned
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The rule's classification in the project; none before its first.
-     */
-    public static function findForRule(Project $project, ShellRule $rule): self|null
-    {
-        return self::query()->inProject($project->id)->ofRule($rule->scope, $rule->id)->first();
-    }
 
     // ----------[ Scopes ]----------
 

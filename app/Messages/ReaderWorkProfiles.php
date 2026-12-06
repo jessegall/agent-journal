@@ -6,10 +6,10 @@ namespace App\Messages;
 
 use App\Actors\ActorReference;
 use App\Actors\Enums\ActorAbility;
-use App\Agents\Models\AgentSession;
 use App\Messages\Enums\ReaderAction;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Profiles\ProfileResolver;
 
 /**
@@ -35,7 +35,7 @@ final class ReaderWorkProfiles
             return ReaderAction::Observe;
         }
 
-        $session = AgentSession::findLiveOf($reader->id) ?? AgentSession::findLatestOf($reader->id);
+        $session = AgentSessionResolver::liveOf($reader->id)->optional()->resolve()->getOrElse(null) ?? AgentSessionResolver::latestOf($reader->id)->optional()->resolve()->getOrElse(null);
 
         if ($session === null) {
             return ReaderAction::Participate;

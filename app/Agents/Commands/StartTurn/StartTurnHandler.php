@@ -6,9 +6,10 @@ namespace App\Agents\Commands\StartTurn;
 
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
-use App\Profiles\Models\ScriptEditorBinding;
 use App\Projects\Project\ProjectService;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Profiles\ScriptEditorBindingResolver;
+use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnAdmission;
@@ -28,7 +29,7 @@ final readonly class StartTurnHandler implements CommandHandler
         $request = $command->request;
         $session = AgentSessionResolver::forUpdate($request->sessionId)->locked()->one()->resolve();
 
-        if ($session->isDeparting() && ScriptEditorBinding::findCurrentForAgent($session->agent_id) !== null) {
+        if ($session->isDeparting() && ScriptEditorBindingResolver::currentForAgent($session->agent_id)->optional()->resolve()->getOrElse(null) !== null) {
             return TurnAdmission::Busy;
         }
 
@@ -41,7 +42,7 @@ final readonly class StartTurnHandler implements CommandHandler
 
     private function reserveTurn(TurnRequest $request, AgentSession $session): TurnAdmission
     {
-        $earlier = SessionTurn::findOfRequest($request->id);
+        $earlier = SessionTurnResolver::ofRequest($request->id)->optional()->resolve()->getOrElse(null);
         $turn = $earlier ?? SessionTurn::create($request);
 
         if ($turn === null) {

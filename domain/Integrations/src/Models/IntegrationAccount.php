@@ -99,14 +99,6 @@ final class IntegrationAccount extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * The owner's GitHub account, when one is connected.
-     */
-    public static function findGithubOf(ActorReference $owner): self|null
-    {
-        return self::query()->ownedBy($owner)->of(IntegrationProvider::Github)->first();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

@@ -136,14 +136,6 @@ final class TaskWait extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * The wait of the dependent on the prerequisite, if there is one.
-     */
-    public static function findBetween(string $dependentId, string $prerequisiteId): self|null
-    {
-        return self::query()->ofDependents([$dependentId])->onPrerequisite($prerequisiteId)->first();
-    }
-
-    /**
      * The ids of the tasks the given tasks wait on directly, at most limit of them.
      *
      * @param  list<string>  $dependentIds

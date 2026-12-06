@@ -341,11 +341,6 @@ final class Message extends JournalModel implements AuthoredModel
         return array_values($inboxes);
     }
 
-    public static function findGrantedReply(MessageParticipant $reader, string $inboxId, string $messageId): self|null
-    {
-        return self::query()->inInbox($inboxId)->grantedUnansweredBy($reader)->whereKey($messageId)->first();
-    }
-
     /**
      * @return list<self>
      */
@@ -707,6 +702,6 @@ final class Message extends JournalModel implements AuthoredModel
      */
     private static function driverKeyOf(ActorReference $from): DriverKey|null
     {
-        return AgentSession::findLiveOf($from->id)?->driver_key;
+        return AgentSession::query()->runningFor($from->id)->newestFirst()->first()?->driver_key;
     }
 }

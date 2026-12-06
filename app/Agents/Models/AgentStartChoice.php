@@ -105,14 +105,6 @@ final class AgentStartChoice extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * The choice the agent's next start runs on; none while nothing was chosen.
-     */
-    public static function findFor(string $agentId): self|null
-    {
-        return self::query()->ofAgent($agentId)->first();
-    }
-
-    /**
      * The choices the agents' next starts run on, by agent id; an agent nothing was chosen for has none.
      *
      * @param  array<int, int|string>  $ids

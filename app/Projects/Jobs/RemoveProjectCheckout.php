@@ -7,8 +7,8 @@ namespace App\Projects\Jobs;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
 use App\Projects\Commands\SettleWorktreeRemoval\SettleWorktreeRemovalCommand;
-use App\Projects\Models\ProjectWorktree;
 use App\Projects\Project\ProjectWorktreeService;
+use App\Resolvers\Projects\ProjectWorktreeResolver;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\Middleware\WithoutOverlapping;
@@ -32,7 +32,7 @@ final class RemoveProjectCheckout implements ShouldQueueAfterCommit
 
     public function handle(ProjectWorktreeService $worktrees, JournalCommands $commands): void
     {
-        $tree = ProjectWorktree::findRemoval($this->treeId, $this->operationId);
+        $tree = ProjectWorktreeResolver::removal($this->treeId, $this->operationId)->optional()->resolve()->getOrElse(null);
 
         if ($tree === null) {
             return;

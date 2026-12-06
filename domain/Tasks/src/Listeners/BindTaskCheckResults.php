@@ -11,7 +11,7 @@ use App\Bus\Enums\CommandEntry;
 use App\Processes\Data\SegmentProjection;
 use App\Processes\Events\RunChanged;
 use Domain\Tasks\Commands\BindTaskCheck\BindTaskCheckCommand;
-use Domain\Tasks\Models\TaskCheck;
+use Domain\Tasks\Resolvers\TaskCheckResolver;
 
 /**
  * Receives a process run's committed change and, when a segment of it has a current result receipt and the run is a task
@@ -29,7 +29,7 @@ final readonly class BindTaskCheckResults implements Listener
 
     public function handle(RunChanged $event): void
     {
-        $check = TaskCheck::findForProcessRun($event->runId);
+        $check = TaskCheckResolver::forProcessRun($event->runId)->optional()->resolve()->getOrElse(null);
 
         if ($check === null || $check->isBound()) {
             return;

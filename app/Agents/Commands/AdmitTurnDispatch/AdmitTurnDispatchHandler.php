@@ -7,9 +7,10 @@ namespace App\Agents\Commands\AdmitTurnDispatch;
 use App\Agents\Commands\PrepareAgentTurn\PrepareAgentTurnCommand;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Sessions\SessionTurnResolver;
+use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnAdmission;
-use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnDispatch;
 use Carbon\CarbonImmutable;
 use Generator;
@@ -27,13 +28,13 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
      */
     public function handle(AdmitTurnDispatchCommand $command): Generator
     {
-        $dispatch = TurnDispatch::findHeldLocked($command->id, $command->claim);
+        $dispatch = TurnDispatchResolver::heldLocked($command->id, $command->claim)->locked()->optional()->resolve()->getOrElse(null);
 
         if ($dispatch === null) {
             return false;
         }
 
-        $turn = SessionTurn::findOfRequest($dispatch->id);
+        $turn = SessionTurnResolver::ofRequest($dispatch->id)->optional()->resolve()->getOrElse(null);
 
         if ($turn?->status === SessionTurnStatus::Reserved) {
             return true;

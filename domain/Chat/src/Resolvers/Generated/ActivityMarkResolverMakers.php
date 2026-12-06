@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Resolvers\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Domain\Chat\Models\ActivityMark;
+use Domain\Chat\Resolvers\ActivityMarkResolver;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of ActivityMarkResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type ActivityMarkRecordResult ActivityMarkResolver<ActivityMark>&RecordResolver<ActivityMark>
+ * @phpstan-type ActivityMarkOptionResult ActivityMarkResolver<Option<ActivityMark>>&OptionResolver<ActivityMark>
+ * @phpstan-type ActivityMarkCollectionResult ActivityMarkResolver<Collection<int, ActivityMark>>&CollectionResolver<ActivityMark>
+ * @phpstan-type ActivityMarkPaginatorResult ActivityMarkResolver<LengthAwarePaginator<int, ActivityMark>>&PaginatorResolver<ActivityMark>
+ */
+trait ActivityMarkResolverMakers
+{
+    /**
+     * @use ResolvesRecords<ActivityMark, ActivityMarkRecordResult, ActivityMarkOptionResult, ActivityMarkCollectionResult, ActivityMarkPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return ActivityMarkResolver<ActivityMark> & RecordResolver<ActivityMark>
+     */
+    public static function oneById(string $id): ActivityMarkResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return ActivityMarkResolver<Option<ActivityMark>> & OptionResolver<ActivityMark>
+     */
+    public static function optionalById(string $id): ActivityMarkResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return ActivityMarkResolver<Collection<int, ActivityMark>> & CollectionResolver<ActivityMark>
+     */
+    public static function manyById(string ...$ids): ActivityMarkResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return ActivityMarkResolver<LengthAwarePaginator<int, ActivityMark>> & PaginatorResolver<ActivityMark>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): ActivityMarkResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ActivityMark>): mixed) | RecordScope<ActivityMark>  $scope
+     * @return ActivityMarkResolver<ActivityMark> & RecordResolver<ActivityMark>
+     */
+    public static function oneInScope(callable|RecordScope $scope): ActivityMarkResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ActivityMark>): mixed) | RecordScope<ActivityMark>  $scope
+     * @return ActivityMarkResolver<Option<ActivityMark>> & OptionResolver<ActivityMark>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): ActivityMarkResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ActivityMark>): mixed) | RecordScope<ActivityMark>  $scope
+     * @return ActivityMarkResolver<Collection<int, ActivityMark>> & CollectionResolver<ActivityMark>
+     */
+    public static function manyInScope(callable|RecordScope $scope): ActivityMarkResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ActivityMark>): mixed) | RecordScope<ActivityMark>  $scope
+     * @return ActivityMarkResolver<LengthAwarePaginator<int, ActivityMark>> & PaginatorResolver<ActivityMark>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): ActivityMarkResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the ActivityMark records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<ActivityMark>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<ActivityMark>
+     */
+    public static function modelClass(): string
+    {
+        return ActivityMark::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(ActivityMark::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(ActivityMark::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ActivityMark>): ActivityMark  $read
+     * @return ActivityMarkResolver<ActivityMark>&RecordResolver<ActivityMark>
+     */
+    protected static function makeRecord(Closure $read): ActivityMarkResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends ActivityMarkResolver<ActivityMark>
+             *
+             * @implements RecordResolver<ActivityMark>
+             */
+            class($read) extends ActivityMarkResolver implements RecordResolver
+            {
+                final public function resolve(): ActivityMark
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ActivityMark>): Option<ActivityMark>  $read
+     * @return ActivityMarkResolver<Option<ActivityMark>>&OptionResolver<ActivityMark>
+     */
+    protected static function makeOption(Closure $read): ActivityMarkResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends ActivityMarkResolver<Option<ActivityMark>>
+             *
+             * @implements OptionResolver<ActivityMark>
+             */
+            class($read) extends ActivityMarkResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ActivityMark>): Collection<int, ActivityMark>  $read
+     * @return ActivityMarkResolver<Collection<int, ActivityMark>>&CollectionResolver<ActivityMark>
+     */
+    protected static function makeCollection(Closure $read): ActivityMarkResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends ActivityMarkResolver<Collection<int, ActivityMark>>
+             *
+             * @implements CollectionResolver<ActivityMark>
+             */
+            class($read) extends ActivityMarkResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ActivityMark>): LengthAwarePaginator<int, ActivityMark>  $read
+     * @return ActivityMarkResolver<LengthAwarePaginator<int, ActivityMark>>&PaginatorResolver<ActivityMark>
+     */
+    protected static function makePaginator(Closure $read): ActivityMarkResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends ActivityMarkResolver<LengthAwarePaginator<int, ActivityMark>>
+             *
+             * @implements PaginatorResolver<ActivityMark>
+             */
+            class($read) extends ActivityMarkResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(ActivityMark::query());
+    }
+}

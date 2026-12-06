@@ -98,14 +98,6 @@ final class InboxMember extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * The actor's active membership of the inbox; none when it is not attached.
-     */
-    public static function findActive(string $inboxId, ActorReference $actor): self|null
-    {
-        return self::query()->active()->ofActor($actor)->ofInbox($inboxId)->first();
-    }
-
-    /**
      * Whether the actor is attached to the inbox now.
      */
     public static function isAttached(string $inboxId, ActorReference $actor): bool

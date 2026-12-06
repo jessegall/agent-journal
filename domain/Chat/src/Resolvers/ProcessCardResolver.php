@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Resolvers;
+
+use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
+use Domain\Chat\Models\ProcessCard;
+use Domain\Chat\Resolvers\Generated\ProcessCardResolverMakers;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The ProcessCard records a caller may read: every method reads within them. Its own makers go here; the standard
+ * ones are in ProcessCardResolverMakers, which make:resolver rewrites.
+ *
+ * @template T
+ *
+ * @extends ModelResolver<T>
+ *
+ * @implements ResolvesRecordsContract<ProcessCard>
+ */
+class ProcessCardResolver extends ModelResolver implements ResolvesRecordsContract
+{
+    /**
+     * @use ProcessCardResolverMakers<T>
+     */
+    use ProcessCardResolverMakers;
+
+    /**
+     * The ProcessCard records named forRun.
+     *
+     * @return ScopedRecords<ProcessCard, ProcessCardResolver<ProcessCard> & RecordResolver<ProcessCard>, ProcessCardResolver<Option<ProcessCard>> & OptionResolver<ProcessCard>, ProcessCardResolver<Collection<int, ProcessCard>> & CollectionResolver<ProcessCard>, ProcessCardResolver<LengthAwarePaginator<int, ProcessCard>> & PaginatorResolver<ProcessCard>>
+     */
+    public static function forRun(string $runId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($runId));
+    }
+}

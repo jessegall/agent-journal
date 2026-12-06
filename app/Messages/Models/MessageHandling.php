@@ -92,22 +92,6 @@ final class MessageHandling extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * The reader's grant of the message; none before one was made.
-     */
-    public static function findOfReader(string $messageId, ActorReference $reader): self|null
-    {
-        return self::query()->ofMessage($messageId)->ofReader($reader)->first();
-    }
-
-    /**
-     * The reader's grant of the message, locked for update until the transaction ends; none before one was made.
-     */
-    public static function findLockedOfReader(string $messageId, ActorReference $reader): self|null
-    {
-        return self::locked()->ofMessage($messageId)->ofReader($reader)->first();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

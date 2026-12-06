@@ -20,6 +20,7 @@ use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
 use App\Drivers\DriverService;
 use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionDriverLock;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -53,7 +54,7 @@ final readonly class TurnStartService
 
     public function startReserved(string $turnId): void
     {
-        $turn = SessionTurn::findOfRequest($turnId);
+        $turn = SessionTurnResolver::ofRequest($turnId)->optional()->resolve()->getOrElse(null);
 
         if ($turn !== null) {
             $this->locks->within($turn->session_id, fn () => $this->start($turn->id));

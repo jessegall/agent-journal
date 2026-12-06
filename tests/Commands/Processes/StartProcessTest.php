@@ -8,8 +8,8 @@ use App\Actors\Contracts\AgentTextRenderer;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
 use App\Processes\Enums\RunOrigin;
 use App\Processes\Exceptions\StartProcessRefused;
-use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
+use App\Resolvers\Processes\ProcessOutputResolver;
 use App\Shell\Data\ReaderDefinition;
 use App\Shell\Enums\ShellCommandGroup;
 use App\Shell\Models\ShellCommandClassification;
@@ -82,7 +82,7 @@ final class StartProcessTest extends TestCase
         $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', 'read the composer file', ShellCommandGroup::Tool))->output;
         $run = $this->journal->runOfOutput($number);
 
-        $this->assertTrue(ProcessOutput::findOfRun($run->id)?->hasMovedOn());
+        $this->assertTrue(ProcessOutputResolver::ofRun($run->id)->optional()->resolve()->getOrElse(null)?->hasMovedOn());
         $this->journal->stateOn('Builder', $this->outputState($run, $number), fn (StateHandle $output) => $output);
     }
 

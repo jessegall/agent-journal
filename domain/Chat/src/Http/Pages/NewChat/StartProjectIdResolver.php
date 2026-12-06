@@ -7,7 +7,7 @@ namespace Domain\Chat\Http\Pages\NewChat;
 use App\Http\Pages\PageDataResolver;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Enums\ProjectSelectionType;
-use App\Projects\Models\ProjectFolder;
+use App\Resolvers\Projects\ProjectFolderResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -27,7 +27,7 @@ final class StartProjectIdResolver extends PageDataResolver
         }
 
         $projectId = $selection->projectId();
-        $folder = ProjectFolder::findReadyOfProject($projectId);
+        $folder = ProjectFolderResolver::readyOfProject($projectId)->optional()->resolve()->getOrElse(null);
 
         return $folder?->project_id;
     }

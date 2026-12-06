@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Shell\Commands\WriteShellCommandReader;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Shell\ShellCommandClassificationResolver;
 use App\Shell\Exceptions\ShellCommandUnclassified;
-use App\Shell\Models\ShellCommandClassification;
 
 final readonly class WriteShellCommandReaderHandler implements CommandHandler
 {
@@ -17,7 +17,7 @@ final readonly class WriteShellCommandReaderHandler implements CommandHandler
      */
     public function handle(WriteShellCommandReaderCommand $command): string
     {
-        $classification = ShellCommandClassification::findOfProgram($command->program)
+        $classification = ShellCommandClassificationResolver::ofProgram($command->program)->optional()->resolve()->getOrElse(null)
             ?? throw ShellCommandUnclassified::program($command->program);
 
         $classification->writeReader($command->reader, $command->dispatchedBy());

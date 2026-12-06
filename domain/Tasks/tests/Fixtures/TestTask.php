@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Fixtures;
 
+use Domain\Tasks\Resolvers\TaskWaitResolver;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Models\TaskStartWait;
@@ -36,7 +37,7 @@ final readonly class TestTask
     {
         $before = $this->tasks->taskCalled($prerequisite);
 
-        $wait = TaskWait::findBetween($this->tasks->taskCalled($this->name)->id, $before->id)
+        $wait = TaskWaitResolver::between($this->tasks->taskCalled($this->name)->id, $before->id)->optional()->resolve()->getOrElse(null)
             ?? Assert::fail("{$this->name} does not wait on {$prerequisite}.");
 
         Assert::assertSame([$isSatisfied, $isSkipped], [$wait->isSatisfiedBy($before->status), $wait->isSkipped()]);

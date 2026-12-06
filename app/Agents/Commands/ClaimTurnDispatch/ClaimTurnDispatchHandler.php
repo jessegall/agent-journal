@@ -6,13 +6,13 @@ namespace App\Agents\Commands\ClaimTurnDispatch;
 
 use App\Agents\Data\TurnDispatchClaim;
 use App\Bus\Contracts\CommandHandler;
-use App\Sessions\Models\TurnDispatch;
+use App\Resolvers\Sessions\TurnDispatchResolver;
 
 final readonly class ClaimTurnDispatchHandler implements CommandHandler
 {
     public function handle(ClaimTurnDispatchCommand $command): TurnDispatchClaim|null
     {
-        $dispatch = TurnDispatch::findNextDueLocked();
+        $dispatch = TurnDispatchResolver::nextDueLocked()->optional()->resolve()->getOrElse(null);
 
         if ($dispatch === null) {
             return null;

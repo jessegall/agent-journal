@@ -65,4 +65,14 @@ class TaskWaitResolver extends ModelResolver implements ResolvesRecordsContract
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofDependents($dependentIds));
     }
+
+    /**
+     * The wait of the dependent on the prerequisite, if there is one.
+     *
+     * @return ScopedRecords<TaskWait, TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>, TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>, TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>, TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>>
+     */
+    public static function between(string $dependentId, string $prerequisiteId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofDependents([$dependentId])->onPrerequisite($prerequisiteId));
+    }
 }

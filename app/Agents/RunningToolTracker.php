@@ -7,6 +7,7 @@ namespace App\Agents;
 use App\Agents\Contracts\RunningToolTracker as RunningToolsContract;
 use App\Agents\Dtos\ToolLine;
 use App\Agents\Models\AgentRunningTool;
+use App\Resolvers\Agents\AgentRunningToolResolver;
 use App\States\Data\StackTarget;
 
 /**
@@ -16,7 +17,7 @@ final readonly class RunningToolTracker implements RunningToolsContract
 {
     public function started(StackTarget $target, ToolLine $line): void
     {
-        $tool = AgentRunningTool::findLockedFor($target->agentId);
+        $tool = AgentRunningToolResolver::for($target->agentId)->locked()->optional()->resolve()->getOrElse(null);
 
         if ($tool === null) {
             AgentRunningTool::create($target->agentId, $line);
@@ -29,13 +30,13 @@ final readonly class RunningToolTracker implements RunningToolsContract
 
     public function finished(StackTarget $target): void
     {
-        $tool = AgentRunningTool::findLockedFor($target->agentId);
+        $tool = AgentRunningToolResolver::for($target->agentId)->locked()->optional()->resolve()->getOrElse(null);
         $tool?->finish();
     }
 
     public function cleared(StackTarget $target): void
     {
-        $tool = AgentRunningTool::findLockedFor($target->agentId);
+        $tool = AgentRunningToolResolver::for($target->agentId)->locked()->optional()->resolve()->getOrElse(null);
         $tool?->clear();
     }
 }

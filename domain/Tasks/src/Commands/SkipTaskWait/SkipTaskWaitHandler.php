@@ -10,6 +10,7 @@ use Domain\Tasks\Exceptions\TaskWaitRefused;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskWait;
 use Domain\Tasks\Models\TaskWaitHistory;
+use Domain\Tasks\Resolvers\TaskWaitResolver;
 use Domain\Tasks\Support\TaskGraphLock;
 
 final readonly class SkipTaskWaitHandler extends TaskCommandHandler
@@ -29,7 +30,7 @@ final readonly class SkipTaskWaitHandler extends TaskCommandHandler
             throw TaskWaitRefused::dependentEnded($dependent->number, $dependent->status->value);
         }
 
-        $wait = TaskWait::findBetween($dependent->id, $command->prerequisiteTaskId);
+        $wait = TaskWaitResolver::between($dependent->id, $command->prerequisiteTaskId)->optional()->resolve()->getOrElse(null);
 
         if ($wait === null || $wait->isSkipped()) {
             $prerequisite = Task::resolveNumberOf($command->prerequisiteTaskId);

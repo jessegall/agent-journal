@@ -54,4 +54,14 @@ class ProjectResolver extends ModelResolver implements ResolvesRecordsContract
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->inIdOrder()->afterId($afterId)->limit($limit));
     }
+
+    /**
+     * The project under the key; none before it is made.
+     *
+     * @return ScopedRecords<Project, ProjectResolver<Project> & RecordResolver<Project>, ProjectResolver<Option<Project>> & OptionResolver<Project>, ProjectResolver<Collection<int, Project>> & CollectionResolver<Project>, ProjectResolver<LengthAwarePaginator<int, Project>> & PaginatorResolver<Project>>
+     */
+    public static function withKey(string $key): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->withKey($key));
+    }
 }

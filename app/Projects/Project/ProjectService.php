@@ -15,6 +15,7 @@ use App\Projects\Exceptions\ProjectInUse;
 use App\Projects\Exceptions\ProjectOccupancyUncertain;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
+use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Resolvers\Sessions\SessionProjectResolver;
 use App\Sessions\Models\SessionProject;
 use App\Sessions\Models\SessionTurn;
@@ -55,7 +56,7 @@ final readonly class ProjectService
      */
     private function mountsOfRecord(AgentSession $session, SessionProject $record): ProjectMountConfiguration
     {
-        $folder = ProjectFolder::findReadyOfProject($record->project_id)
+        $folder = ProjectFolderResolver::readyOfProject($record->project_id)->optional()->resolve()->getOrElse(null)
             ?? throw ProjectFolderRefused::notReady($record->project_id);
 
         // The start is recorded from the folder first, so a checkout is made at that commit even when the folder moved

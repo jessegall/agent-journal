@@ -70,7 +70,7 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
     public static function createForModels(Model $source, Model $target): self
     {
         $owner = self::ownerOfEnds($source, $target);
-        $existing = self::findBetween($source, $target);
+        $existing = self::query()->between($source, $target)->first();
 
         if ($existing !== null) {
             return $existing;
@@ -110,7 +110,7 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
      */
     public static function createForKey(Model $source, string $targetType, string $targetId): self
     {
-        $existing = self::findTouchingKey($source, $targetType, $targetId);
+        $existing = self::query()->touching($source)->touchingKey($targetType, $targetId)->first();
 
         if ($existing !== null) {
             return $existing;
@@ -258,22 +258,6 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
             ->selectRaw('target_id AS subject_id, source_type AS linked_type, source_id AS linked_id');
 
         return $targets->union($sources);
-    }
-
-    /**
-     * The link between the two models; none before the first.
-     */
-    public static function findBetween(Model $source, Model $target): self|null
-    {
-        return self::query()->between($source, $target)->first();
-    }
-
-    /**
-     * The link from the model to this keyed record; none before the first.
-     */
-    public static function findTouchingKey(Model $source, string $targetType, string $targetId): self|null
-    {
-        return self::query()->touching($source)->touchingKey($targetType, $targetId)->first();
     }
 
     // ----------[ Scopes ]----------

@@ -91,7 +91,7 @@ final class RuleProposal extends JournalModel implements ProjectOwned
         ProposedRule $proposed,
         ShellRequest|null $replies,
     ): self {
-        $existing = self::findRequestedBy($project, $author, $requestId);
+        $existing = self::query()->inProject($project->id)->requestedBy($author, $requestId)->first();
 
         if ($existing !== null) {
             $existing->assertSameRequest($proposed);
@@ -294,14 +294,6 @@ final class RuleProposal extends JournalModel implements ProjectOwned
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The proposal this author's request made in the project; none before it.
-     */
-    public static function findRequestedBy(Project $project, ActorReference $author, string $requestId): self|null
-    {
-        return self::query()->inProject($project->id)->requestedBy($author, $requestId)->first();
-    }
 
     // ----------[ Scopes ]----------
 

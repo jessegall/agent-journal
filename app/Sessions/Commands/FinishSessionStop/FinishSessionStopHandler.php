@@ -9,9 +9,9 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Project\ProjectService;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Sessions\SessionSwitchResolver;
+use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\AgentSessionService;
-use App\Sessions\Models\SessionSwitch;
-use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionTokenService;
 use App\Support\Lifecycle\AgentLockService;
 
@@ -42,7 +42,7 @@ final readonly class FinishSessionStopHandler implements CommandHandler
 
     private function finishDeparture(AgentSession $session): void
     {
-        $turn = SessionTurn::findLiveOf($session->id);
+        $turn = SessionTurnResolver::liveOf($session->id)->optional()->resolve()->getOrElse(null);
         $turn?->exit();
         $this->projects->release($session);
         $this->sessions->end($session);
@@ -54,7 +54,7 @@ final readonly class FinishSessionStopHandler implements CommandHandler
 
     private function startReplacement(Agent $agent, AgentSession $session): void
     {
-        $switch = SessionSwitch::findFor($session);
+        $switch = SessionSwitchResolver::for($session)->optional()->resolve()->getOrElse(null);
 
         if ($switch === null) {
             return;

@@ -12,8 +12,9 @@ use App\Bus\Contracts\CommandHandler;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Models\Message;
 use App\Messages\ShownMessage;
-use App\Profiles\Models\ScriptEditorBinding;
 use App\Resolvers\Messages\MessageResolver;
+use App\Resolvers\Profiles\ScriptEditorBindingResolver;
+use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnOriginReceipt;
 use Generator;
@@ -28,7 +29,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
      */
     public function handle(AcceptTurnPromptCommand $command): Generator
     {
-        $turn = SessionTurn::findOfRequest($command->turnId);
+        $turn = SessionTurnResolver::ofRequest($command->turnId)->optional()->resolve()->getOrElse(null);
 
         if ($turn === null || $turn->session_id !== $command->sessionId || $turn->prompt_accepted_at !== null) {
             return null;
@@ -49,7 +50,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
      */
     private function acknowledgeEditorMessages(SessionTurn $turn, ActorReference $actor): Generator
     {
-        $binding = ScriptEditorBinding::findCurrentForAgent($actor->id);
+        $binding = ScriptEditorBindingResolver::currentForAgent($actor->id)->optional()->resolve()->getOrElse(null);
 
         if ($binding === null) {
             return;

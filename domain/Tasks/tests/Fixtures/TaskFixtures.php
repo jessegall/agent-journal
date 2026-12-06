@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Fixtures;
 
+use Domain\Tasks\Resolvers\TaskRunResolver;
 use App\Actors\Contracts\Actor;
 use Closure;
 use Domain\Tasks\Commands\AddTaskWait\AddTaskWaitCommand;
@@ -139,7 +140,7 @@ final class TaskFixtures
 
     public function runOf(string $task, int $number): TaskRun
     {
-        return TaskRun::findForTask($this->taskCalled($task), $number) ?? Assert::fail("{$task} has no run {$number}.");
+        return TaskRunResolver::forTask($this->taskCalled($task), $number)->optional()->resolve()->getOrElse(null) ?? Assert::fail("{$task} has no run {$number}.");
     }
 
     public function currentRunOf(string $task): TaskRun

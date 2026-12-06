@@ -52,7 +52,7 @@ final class MessagePin extends JournalModel
         string $inboxId,
         string $messageId,
     ): self {
-        $existing = self::findOwnedOfMessage($owner, $inboxId, $messageId);
+        $existing = self::query()->ownedBy($owner)->ofMessage($inboxId, $messageId)->first();
 
         if ($existing !== null) {
             return $existing;
@@ -87,14 +87,6 @@ final class MessagePin extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The owner's pin of the message; none before it.
-     */
-    public static function findOwnedOfMessage(ActorReference $owner, string $inboxId, string $messageId): self|null
-    {
-        return self::query()->ownedBy($owner)->ofMessage($inboxId, $messageId)->first();
-    }
 
     // ----------[ Scopes ]----------
 

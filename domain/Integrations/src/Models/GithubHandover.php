@@ -86,14 +86,6 @@ final class GithubHandover extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * The live handover waiting on the code of this digest, whoever asked for it, locked for its handover.
-     */
-    public static function findWaitingByDigest(string $codeDigest): self|null
-    {
-        return self::locked()->acrossActors()->waitingOn($codeDigest)->first();
-    }
-
-    /**
      * Whether a live handover waits on the code of this digest, so its script may be served.
      */
     public static function isWaitingFor(string $codeDigest): bool

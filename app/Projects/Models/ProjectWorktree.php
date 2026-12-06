@@ -264,19 +264,6 @@ final class ProjectWorktree extends JournalModel
     }
 
     /**
-     * The agent's worktree of the project, locked for the change; none before it is reserved.
-     */
-    public static function findLockedOfAgentIn(string $projectId, string $agentId): self|null
-    {
-        return self::locked()->ofAgentIn($projectId, $agentId)->first();
-    }
-
-    public static function findRemoval(string $treeId, string $operationId): self|null
-    {
-        return self::query()->whereKey($treeId)->removing()->forOperation($operationId)->first();
-    }
-
-    /**
      * @return list<self>
      */
     public static function findPendingRemovals(): array

@@ -8,6 +8,7 @@ use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Contracts\GithubCredentialClient;
 use Domain\Integrations\Data\HeldCredentialData;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Resolvers\IntegrationAccountResolver;
 
 final readonly class HoldGithubCredentialHandler extends IntegrationCommandHandler
 {
@@ -15,7 +16,7 @@ final readonly class HoldGithubCredentialHandler extends IntegrationCommandHandl
 
     public function handle(HoldGithubCredentialCommand $command): string
     {
-        $account = IntegrationAccount::findGithubOf($command->owner);
+        $account = IntegrationAccountResolver::githubOf($command->owner)->optional()->resolve()->getOrElse(null);
 
         if ($account === null) {
             return IntegrationAccount::create($command->owner, $command->credential)->id;

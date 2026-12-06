@@ -12,6 +12,7 @@ use App\Messages\Commands\StoreUpload\StoreUploadCommand;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Jobs\StopIdleScriptEditor;
 use App\Profiles\Models\ScriptEditorBinding;
+use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Generator;
@@ -59,7 +60,7 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
 
     private function editorBindingOf(PostChatMessageCommand $command): ScriptEditorBinding|null
     {
-        $binding = ScriptEditorBinding::findLockedForInbox($command->inboxId);
+        $binding = ScriptEditorBindingResolver::forInbox($command->inboxId)->locked()->optional()->resolve()->getOrElse(null);
 
         if ($binding === null) {
             return null;

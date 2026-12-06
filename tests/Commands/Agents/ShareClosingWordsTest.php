@@ -6,10 +6,10 @@ namespace Tests\Commands\Agents;
 
 use App\Actors\ActorReference;
 use App\Agents\Commands\ShareClosingWords\ShareClosingWordsCommand;
-use App\Agents\Models\AgentSession;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Models\Message;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\States\Data\StackTarget;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -94,7 +94,7 @@ final class ShareClosingWordsTest extends TestCase
     private function sharing(string $agent, string $closingWords): ShareClosingWordsCommand
     {
         $agentId = $this->journal->agentCalled($agent)->id;
-        $session = AgentSession::findLatestOf($agentId);
+        $session = AgentSessionResolver::latestOf($agentId)->optional()->resolve()->getOrElse(null);
 
         return new ShareClosingWordsCommand(new StackTarget($agentId, $session->id), $closingWords);
     }

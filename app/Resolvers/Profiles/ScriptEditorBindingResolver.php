@@ -47,4 +47,34 @@ class ScriptEditorBindingResolver extends ModelResolver implements ResolvesRecor
         return self::withScope(static fn (JournalBuilder $query) => $query->current()->forProfile($profile)->ofAgent($actor->id))
             ->refusing(ProfileDraftRefused::scriptEditorNotBound());
     }
+
+    /**
+     * The ScriptEditorBinding records named currentFor.
+     *
+     * @return ScopedRecords<ScriptEditorBinding, ScriptEditorBindingResolver<ScriptEditorBinding> & RecordResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Option<ScriptEditorBinding>> & OptionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Collection<int, ScriptEditorBinding>> & CollectionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<LengthAwarePaginator<int, ScriptEditorBinding>> & PaginatorResolver<ScriptEditorBinding>>
+     */
+    public static function currentFor(ProfileKey $profile, string $owner): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->current()->forProfile($profile)->ofOwner($owner));
+    }
+
+    /**
+     * The ScriptEditorBinding records named currentForAgent.
+     *
+     * @return ScopedRecords<ScriptEditorBinding, ScriptEditorBindingResolver<ScriptEditorBinding> & RecordResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Option<ScriptEditorBinding>> & OptionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Collection<int, ScriptEditorBinding>> & CollectionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<LengthAwarePaginator<int, ScriptEditorBinding>> & PaginatorResolver<ScriptEditorBinding>>
+     */
+    public static function currentForAgent(string $agent): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->current()->ofAgent($agent));
+    }
+
+    /**
+     * The ScriptEditorBinding records named forInbox.
+     *
+     * @return ScopedRecords<ScriptEditorBinding, ScriptEditorBindingResolver<ScriptEditorBinding> & RecordResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Option<ScriptEditorBinding>> & OptionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Collection<int, ScriptEditorBinding>> & CollectionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<LengthAwarePaginator<int, ScriptEditorBinding>> & PaginatorResolver<ScriptEditorBinding>>
+     */
+    public static function forInbox(string $inbox): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofInbox($inbox));
+    }
 }

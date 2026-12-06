@@ -67,7 +67,7 @@ final class Project extends JournalModel
      */
     public static function createForLocal(string $label): self
     {
-        return self::findWithKey(self::localKey()) ?? self::create(self::localKey(), $label);
+        return self::query()->withKey(self::localKey())->first() ?? self::create(self::localKey(), $label);
     }
 
     // ----------[ Predicates ]----------
@@ -150,14 +150,6 @@ final class Project extends JournalModel
         return self::findForId($id)->container_folder;
     }
 
-    /**
-     * The project under the key; none before it is made.
-     */
-    public static function findWithKey(string $key): self|null
-    {
-        return self::query()->withKey($key)->first();
-    }
-
     public static function findForKey(string $key): self
     {
         return self::query()->withKey($key)->firstOrFail();
@@ -178,7 +170,7 @@ final class Project extends JournalModel
      */
     public static function findLocalWhenMade(): Option
     {
-        return Option::fromValue(self::findWithKey(self::localKey()));
+        return Option::fromValue(self::query()->withKey(self::localKey())->first());
     }
 
     /**

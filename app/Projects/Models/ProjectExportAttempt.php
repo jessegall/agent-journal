@@ -205,16 +205,6 @@ final class ProjectExportAttempt extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * The waiting request whose one-time code has this digest, whoever made it, locked for its report.
-     */
-    public static function findWaitingByDigest(string $codeDigest): self|null
-    {
-        return self::locked()->acrossActors()
-            ->waitingOn($codeDigest)
-            ->first();
-    }
-
-    /**
      * The requests whose ten minutes have passed by the time given.
      *
      * @param  Builder<self>  $query
@@ -303,22 +293,6 @@ final class ProjectExportAttempt extends JournalModel
     private static function reportStatusDigest(string $codeDigest): string
     {
         return hash('sha256', 'folder-report-status:'.$codeDigest);
-    }
-
-    /**
-     * The acting owner's request with this id, when it belongs to that owner.
-     */
-    public static function findOfActor(string $attemptId): self|null
-    {
-        return self::query()->whereKey($attemptId)->first();
-    }
-
-    /**
-     * The acting owner's request, locked for a change.
-     */
-    public static function findLockedOfActor(string $attemptId): self|null
-    {
-        return self::locked()->whereKey($attemptId)->first();
     }
 
     /**

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\PrepareAgentTurn\PrepareAgentTurnCommand;
-use App\Agents\Models\AgentSession;
 use App\Bus\Enums\CommandEntry;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\TurnAdmission;
 use App\Sessions\Enums\TurnStatus;
@@ -26,7 +26,7 @@ final class PrepareAgentTurnTest extends TestCase
     public function test_the_first_request_reserves_the_turn_and_the_next_waits(): void
     {
         $agent = $this->journal->owner()->createAgent('Main');
-        $session = AgentSession::findLiveOf($agent->id) ?? $this->fail('The agent runs no session.');
+        $session = AgentSessionResolver::liveOf($agent->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('The agent runs no session.');
 
         $first = $this->prepare(TurnRequest::forSession($session, 'Go on.', []));
         $second = $this->prepare(TurnRequest::forSession($session, 'And then.', []));

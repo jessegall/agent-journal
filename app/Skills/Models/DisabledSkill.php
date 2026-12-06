@@ -82,11 +82,6 @@ final class DisabledSkill extends JournalModel
 
     // ----------[ Queries ]----------
 
-    public static function findOf(SkillKey $key): self|null
-    {
-        return self::query()->ofSkill($key->key)->first();
-    }
-
     /**
      * The keys of every switched-off skill.
      *

@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Processes;
+
+use App\Processes\Models\ProcessEvent;
+use App\Processes\Models\ProcessRun;
+use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Processes\Generated\ProcessEventResolverMakers;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The ProcessEvent records a caller may read: every method reads within them. Its own makers go here; the standard
+ * ones are in ProcessEventResolverMakers, which make:resolver rewrites.
+ *
+ * @template T
+ *
+ * @extends ModelResolver<T>
+ *
+ * @implements ResolvesRecordsContract<ProcessEvent>
+ */
+class ProcessEventResolver extends ModelResolver implements ResolvesRecordsContract
+{
+    /**
+     * @use ProcessEventResolverMakers<T>
+     */
+    use ProcessEventResolverMakers;
+
+    /**
+     * The run's event at this sequence; none before it.
+     *
+     * @return ScopedRecords<ProcessEvent, ProcessEventResolver<ProcessEvent> & RecordResolver<ProcessEvent>, ProcessEventResolver<Option<ProcessEvent>> & OptionResolver<ProcessEvent>, ProcessEventResolver<Collection<int, ProcessEvent>> & CollectionResolver<ProcessEvent>, ProcessEventResolver<LengthAwarePaginator<int, ProcessEvent>> & PaginatorResolver<ProcessEvent>>
+     */
+    public static function atSequence(ProcessRun $run, int $sequence): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofRun($run)->atSequence($sequence));
+    }
+}

@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Shell\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Shell\ClassificationRuleResolver;
+use App\Shell\Models\ClassificationRule;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of ClassificationRuleResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type ClassificationRuleRecordResult ClassificationRuleResolver<ClassificationRule>&RecordResolver<ClassificationRule>
+ * @phpstan-type ClassificationRuleOptionResult ClassificationRuleResolver<Option<ClassificationRule>>&OptionResolver<ClassificationRule>
+ * @phpstan-type ClassificationRuleCollectionResult ClassificationRuleResolver<Collection<int, ClassificationRule>>&CollectionResolver<ClassificationRule>
+ * @phpstan-type ClassificationRulePaginatorResult ClassificationRuleResolver<LengthAwarePaginator<int, ClassificationRule>>&PaginatorResolver<ClassificationRule>
+ */
+trait ClassificationRuleResolverMakers
+{
+    /**
+     * @use ResolvesRecords<ClassificationRule, ClassificationRuleRecordResult, ClassificationRuleOptionResult, ClassificationRuleCollectionResult, ClassificationRulePaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return ClassificationRuleResolver<ClassificationRule> & RecordResolver<ClassificationRule>
+     */
+    public static function oneById(string $id): ClassificationRuleResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return ClassificationRuleResolver<Option<ClassificationRule>> & OptionResolver<ClassificationRule>
+     */
+    public static function optionalById(string $id): ClassificationRuleResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return ClassificationRuleResolver<Collection<int, ClassificationRule>> & CollectionResolver<ClassificationRule>
+     */
+    public static function manyById(string ...$ids): ClassificationRuleResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return ClassificationRuleResolver<LengthAwarePaginator<int, ClassificationRule>> & PaginatorResolver<ClassificationRule>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): ClassificationRuleResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ClassificationRule>): mixed) | RecordScope<ClassificationRule>  $scope
+     * @return ClassificationRuleResolver<ClassificationRule> & RecordResolver<ClassificationRule>
+     */
+    public static function oneInScope(callable|RecordScope $scope): ClassificationRuleResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ClassificationRule>): mixed) | RecordScope<ClassificationRule>  $scope
+     * @return ClassificationRuleResolver<Option<ClassificationRule>> & OptionResolver<ClassificationRule>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): ClassificationRuleResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ClassificationRule>): mixed) | RecordScope<ClassificationRule>  $scope
+     * @return ClassificationRuleResolver<Collection<int, ClassificationRule>> & CollectionResolver<ClassificationRule>
+     */
+    public static function manyInScope(callable|RecordScope $scope): ClassificationRuleResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ClassificationRule>): mixed) | RecordScope<ClassificationRule>  $scope
+     * @return ClassificationRuleResolver<LengthAwarePaginator<int, ClassificationRule>> & PaginatorResolver<ClassificationRule>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): ClassificationRuleResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the ClassificationRule records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<ClassificationRule>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<ClassificationRule>
+     */
+    public static function modelClass(): string
+    {
+        return ClassificationRule::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(ClassificationRule::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(ClassificationRule::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ClassificationRule>): ClassificationRule  $read
+     * @return ClassificationRuleResolver<ClassificationRule>&RecordResolver<ClassificationRule>
+     */
+    protected static function makeRecord(Closure $read): ClassificationRuleResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends ClassificationRuleResolver<ClassificationRule>
+             *
+             * @implements RecordResolver<ClassificationRule>
+             */
+            class($read) extends ClassificationRuleResolver implements RecordResolver
+            {
+                final public function resolve(): ClassificationRule
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ClassificationRule>): Option<ClassificationRule>  $read
+     * @return ClassificationRuleResolver<Option<ClassificationRule>>&OptionResolver<ClassificationRule>
+     */
+    protected static function makeOption(Closure $read): ClassificationRuleResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends ClassificationRuleResolver<Option<ClassificationRule>>
+             *
+             * @implements OptionResolver<ClassificationRule>
+             */
+            class($read) extends ClassificationRuleResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ClassificationRule>): Collection<int, ClassificationRule>  $read
+     * @return ClassificationRuleResolver<Collection<int, ClassificationRule>>&CollectionResolver<ClassificationRule>
+     */
+    protected static function makeCollection(Closure $read): ClassificationRuleResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends ClassificationRuleResolver<Collection<int, ClassificationRule>>
+             *
+             * @implements CollectionResolver<ClassificationRule>
+             */
+            class($read) extends ClassificationRuleResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ClassificationRule>): LengthAwarePaginator<int, ClassificationRule>  $read
+     * @return ClassificationRuleResolver<LengthAwarePaginator<int, ClassificationRule>>&PaginatorResolver<ClassificationRule>
+     */
+    protected static function makePaginator(Closure $read): ClassificationRuleResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends ClassificationRuleResolver<LengthAwarePaginator<int, ClassificationRule>>
+             *
+             * @implements PaginatorResolver<ClassificationRule>
+             */
+            class($read) extends ClassificationRuleResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(ClassificationRule::query());
+    }
+}

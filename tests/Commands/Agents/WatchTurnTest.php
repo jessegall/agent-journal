@@ -6,8 +6,8 @@ namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Commands\WatchTurn\WatchTurnCommand;
-use App\Agents\Models\AgentSession;
 use App\Bus\Enums\CommandEntry;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -24,7 +24,7 @@ final class WatchTurnTest extends TestCase
 
     public function test_a_turn_not_running_needs_no_watching(): void
     {
-        $session = AgentSession::findLiveOf($this->journal->owner()->createAgent('Main')->id) ?? $this->fail('No session.');
+        $session = AgentSessionResolver::liveOf($this->journal->owner()->createAgent('Main')->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('No session.');
         $request = TurnRequest::forSession($session, 'Go on.', []);
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
 

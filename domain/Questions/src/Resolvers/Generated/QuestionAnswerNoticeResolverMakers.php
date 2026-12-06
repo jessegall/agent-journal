@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Questions\Resolvers\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Domain\Questions\Models\QuestionAnswerNotice;
+use Domain\Questions\Resolvers\QuestionAnswerNoticeResolver;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of QuestionAnswerNoticeResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type QuestionAnswerNoticeRecordResult QuestionAnswerNoticeResolver<QuestionAnswerNotice>&RecordResolver<QuestionAnswerNotice>
+ * @phpstan-type QuestionAnswerNoticeOptionResult QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>>&OptionResolver<QuestionAnswerNotice>
+ * @phpstan-type QuestionAnswerNoticeCollectionResult QuestionAnswerNoticeResolver<Collection<int, QuestionAnswerNotice>>&CollectionResolver<QuestionAnswerNotice>
+ * @phpstan-type QuestionAnswerNoticePaginatorResult QuestionAnswerNoticeResolver<LengthAwarePaginator<int, QuestionAnswerNotice>>&PaginatorResolver<QuestionAnswerNotice>
+ */
+trait QuestionAnswerNoticeResolverMakers
+{
+    /**
+     * @use ResolvesRecords<QuestionAnswerNotice, QuestionAnswerNoticeRecordResult, QuestionAnswerNoticeOptionResult, QuestionAnswerNoticeCollectionResult, QuestionAnswerNoticePaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return QuestionAnswerNoticeResolver<QuestionAnswerNotice> & RecordResolver<QuestionAnswerNotice>
+     */
+    public static function oneById(string $id): QuestionAnswerNoticeResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>> & OptionResolver<QuestionAnswerNotice>
+     */
+    public static function optionalById(string $id): QuestionAnswerNoticeResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return QuestionAnswerNoticeResolver<Collection<int, QuestionAnswerNotice>> & CollectionResolver<QuestionAnswerNotice>
+     */
+    public static function manyById(string ...$ids): QuestionAnswerNoticeResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return QuestionAnswerNoticeResolver<LengthAwarePaginator<int, QuestionAnswerNotice>> & PaginatorResolver<QuestionAnswerNotice>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): QuestionAnswerNoticeResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<QuestionAnswerNotice>): mixed) | RecordScope<QuestionAnswerNotice>  $scope
+     * @return QuestionAnswerNoticeResolver<QuestionAnswerNotice> & RecordResolver<QuestionAnswerNotice>
+     */
+    public static function oneInScope(callable|RecordScope $scope): QuestionAnswerNoticeResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<QuestionAnswerNotice>): mixed) | RecordScope<QuestionAnswerNotice>  $scope
+     * @return QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>> & OptionResolver<QuestionAnswerNotice>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): QuestionAnswerNoticeResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<QuestionAnswerNotice>): mixed) | RecordScope<QuestionAnswerNotice>  $scope
+     * @return QuestionAnswerNoticeResolver<Collection<int, QuestionAnswerNotice>> & CollectionResolver<QuestionAnswerNotice>
+     */
+    public static function manyInScope(callable|RecordScope $scope): QuestionAnswerNoticeResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<QuestionAnswerNotice>): mixed) | RecordScope<QuestionAnswerNotice>  $scope
+     * @return QuestionAnswerNoticeResolver<LengthAwarePaginator<int, QuestionAnswerNotice>> & PaginatorResolver<QuestionAnswerNotice>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): QuestionAnswerNoticeResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the QuestionAnswerNotice records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<QuestionAnswerNotice>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<QuestionAnswerNotice>
+     */
+    public static function modelClass(): string
+    {
+        return QuestionAnswerNotice::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(QuestionAnswerNotice::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(QuestionAnswerNotice::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<QuestionAnswerNotice>): QuestionAnswerNotice  $read
+     * @return QuestionAnswerNoticeResolver<QuestionAnswerNotice>&RecordResolver<QuestionAnswerNotice>
+     */
+    protected static function makeRecord(Closure $read): QuestionAnswerNoticeResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends QuestionAnswerNoticeResolver<QuestionAnswerNotice>
+             *
+             * @implements RecordResolver<QuestionAnswerNotice>
+             */
+            class($read) extends QuestionAnswerNoticeResolver implements RecordResolver
+            {
+                final public function resolve(): QuestionAnswerNotice
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<QuestionAnswerNotice>): Option<QuestionAnswerNotice>  $read
+     * @return QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>>&OptionResolver<QuestionAnswerNotice>
+     */
+    protected static function makeOption(Closure $read): QuestionAnswerNoticeResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>>
+             *
+             * @implements OptionResolver<QuestionAnswerNotice>
+             */
+            class($read) extends QuestionAnswerNoticeResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<QuestionAnswerNotice>): Collection<int, QuestionAnswerNotice>  $read
+     * @return QuestionAnswerNoticeResolver<Collection<int, QuestionAnswerNotice>>&CollectionResolver<QuestionAnswerNotice>
+     */
+    protected static function makeCollection(Closure $read): QuestionAnswerNoticeResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends QuestionAnswerNoticeResolver<Collection<int, QuestionAnswerNotice>>
+             *
+             * @implements CollectionResolver<QuestionAnswerNotice>
+             */
+            class($read) extends QuestionAnswerNoticeResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<QuestionAnswerNotice>): LengthAwarePaginator<int, QuestionAnswerNotice>  $read
+     * @return QuestionAnswerNoticeResolver<LengthAwarePaginator<int, QuestionAnswerNotice>>&PaginatorResolver<QuestionAnswerNotice>
+     */
+    protected static function makePaginator(Closure $read): QuestionAnswerNoticeResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends QuestionAnswerNoticeResolver<LengthAwarePaginator<int, QuestionAnswerNotice>>
+             *
+             * @implements PaginatorResolver<QuestionAnswerNotice>
+             */
+            class($read) extends QuestionAnswerNoticeResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(QuestionAnswerNotice::query());
+    }
+}

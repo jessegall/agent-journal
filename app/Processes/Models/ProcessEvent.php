@@ -44,7 +44,7 @@ final class ProcessEvent extends JournalModel
 
     public static function create(ProcessRun $run, int $sequence, ProcessEventFacts $facts): self
     {
-        $existing = self::findAtSequence($run, $sequence);
+        $existing = self::query()->ofRun($run)->atSequence($sequence)->first();
 
         if ($existing === null) {
             return self::createAt($run, $sequence, $facts);
@@ -84,14 +84,6 @@ final class ProcessEvent extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The run's event at this sequence; none before it.
-     */
-    public static function findAtSequence(ProcessRun $run, int $sequence): self|null
-    {
-        return self::query()->ofRun($run)->atSequence($sequence)->first();
-    }
 
     /**
      * The sequence the run's next event takes: one past its newest.

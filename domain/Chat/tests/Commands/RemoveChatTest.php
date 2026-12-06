@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Commands;
 
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentSession;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Models\Message;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Sessions\Jobs\StopDepartingSession;
 use Domain\Chat\Commands\RemoveChat\RemoveChatCommand;
@@ -57,7 +57,7 @@ final class RemoveChatTest extends TestCase
         $this->assertFalse(Agent::query()->notDeleted()->whereKey($removal->agentIds)->exists());
 
         foreach (['Lead', 'Reader', 'Scout'] as $name) {
-            $this->assertNull(AgentSession::findLiveOf($this->journal->agentCalled($name)->id));
+            $this->assertNull(AgentSessionResolver::liveOf($this->journal->agentCalled($name)->id)->optional()->resolve()->getOrElse(null));
         }
     }
 

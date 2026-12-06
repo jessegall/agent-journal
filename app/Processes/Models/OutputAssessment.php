@@ -81,7 +81,7 @@ final class OutputAssessment extends JournalModel implements ProjectOwned
         ReplayedOutput $replayed,
         OutputValidation $validation,
     ): self {
-        $previous = self::findLatestOf($segment);
+        $previous = self::query()->ofSegment($segment)->first();
 
         $outputAssessment = new self();
         $outputAssessment->setAssessment($run, $segment, $declaration, $reader, $replayed, $validation, $previous);
@@ -159,14 +159,6 @@ final class OutputAssessment extends JournalModel implements ProjectOwned
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The newest assessment of that segment's output; none before its first.
-     */
-    public static function findLatestOf(SegmentRun $segment): self|null
-    {
-        return self::query()->ofSegment($segment)->first();
-    }
 
     // ----------[ Scopes ]----------
 

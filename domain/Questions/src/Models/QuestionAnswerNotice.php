@@ -51,7 +51,7 @@ final class QuestionAnswerNotice extends JournalModel
 
     public static function create(Question $question, ActorReference $recipient): self
     {
-        $existing = self::findOfQuestion($question);
+        $existing = self::query()->ofQuestion($question->id)->first();
 
         if ($existing !== null) {
             return $existing;
@@ -134,14 +134,6 @@ final class QuestionAnswerNotice extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The question's answer notice; none before it.
-     */
-    public static function findOfQuestion(Question $question): self|null
-    {
-        return self::query()->ofQuestion($question->id)->first();
-    }
 
     // ----------[ Scopes ]----------
 

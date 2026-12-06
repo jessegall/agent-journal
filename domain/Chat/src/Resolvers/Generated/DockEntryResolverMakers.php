@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Resolvers\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Domain\Chat\Models\DockEntry;
+use Domain\Chat\Resolvers\DockEntryResolver;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of DockEntryResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type DockEntryRecordResult DockEntryResolver<DockEntry>&RecordResolver<DockEntry>
+ * @phpstan-type DockEntryOptionResult DockEntryResolver<Option<DockEntry>>&OptionResolver<DockEntry>
+ * @phpstan-type DockEntryCollectionResult DockEntryResolver<Collection<int, DockEntry>>&CollectionResolver<DockEntry>
+ * @phpstan-type DockEntryPaginatorResult DockEntryResolver<LengthAwarePaginator<int, DockEntry>>&PaginatorResolver<DockEntry>
+ */
+trait DockEntryResolverMakers
+{
+    /**
+     * @use ResolvesRecords<DockEntry, DockEntryRecordResult, DockEntryOptionResult, DockEntryCollectionResult, DockEntryPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return DockEntryResolver<DockEntry> & RecordResolver<DockEntry>
+     */
+    public static function oneById(string $id): DockEntryResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>
+     */
+    public static function optionalById(string $id): DockEntryResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>
+     */
+    public static function manyById(string ...$ids): DockEntryResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): DockEntryResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<DockEntry>): mixed) | RecordScope<DockEntry>  $scope
+     * @return DockEntryResolver<DockEntry> & RecordResolver<DockEntry>
+     */
+    public static function oneInScope(callable|RecordScope $scope): DockEntryResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<DockEntry>): mixed) | RecordScope<DockEntry>  $scope
+     * @return DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): DockEntryResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<DockEntry>): mixed) | RecordScope<DockEntry>  $scope
+     * @return DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>
+     */
+    public static function manyInScope(callable|RecordScope $scope): DockEntryResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<DockEntry>): mixed) | RecordScope<DockEntry>  $scope
+     * @return DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): DockEntryResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the DockEntry records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<DockEntry>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<DockEntry>
+     */
+    public static function modelClass(): string
+    {
+        return DockEntry::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(DockEntry::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(DockEntry::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<DockEntry>): DockEntry  $read
+     * @return DockEntryResolver<DockEntry>&RecordResolver<DockEntry>
+     */
+    protected static function makeRecord(Closure $read): DockEntryResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends DockEntryResolver<DockEntry>
+             *
+             * @implements RecordResolver<DockEntry>
+             */
+            class($read) extends DockEntryResolver implements RecordResolver
+            {
+                final public function resolve(): DockEntry
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<DockEntry>): Option<DockEntry>  $read
+     * @return DockEntryResolver<Option<DockEntry>>&OptionResolver<DockEntry>
+     */
+    protected static function makeOption(Closure $read): DockEntryResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends DockEntryResolver<Option<DockEntry>>
+             *
+             * @implements OptionResolver<DockEntry>
+             */
+            class($read) extends DockEntryResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<DockEntry>): Collection<int, DockEntry>  $read
+     * @return DockEntryResolver<Collection<int, DockEntry>>&CollectionResolver<DockEntry>
+     */
+    protected static function makeCollection(Closure $read): DockEntryResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends DockEntryResolver<Collection<int, DockEntry>>
+             *
+             * @implements CollectionResolver<DockEntry>
+             */
+            class($read) extends DockEntryResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<DockEntry>): LengthAwarePaginator<int, DockEntry>  $read
+     * @return DockEntryResolver<LengthAwarePaginator<int, DockEntry>>&PaginatorResolver<DockEntry>
+     */
+    protected static function makePaginator(Closure $read): DockEntryResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends DockEntryResolver<LengthAwarePaginator<int, DockEntry>>
+             *
+             * @implements PaginatorResolver<DockEntry>
+             */
+            class($read) extends DockEntryResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(DockEntry::query());
+    }
+}

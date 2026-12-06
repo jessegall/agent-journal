@@ -7,6 +7,7 @@ namespace App\Processes;
 use App\Processes\Exceptions\OutputNumberUnknown;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
+use App\Resolvers\Processes\ProcessOutputResolver;
 
 /**
  * Finds the run behind an output number for the calling actor: a number that is unknown and one of a run the caller
@@ -19,7 +20,7 @@ final readonly class ProcessOutputAccess
      */
     public function runOf(int $number): ProcessRun
     {
-        $output = ProcessOutput::findByNumber($number);
+        $output = ProcessOutputResolver::byNumber($number)->optional()->resolve()->getOrElse(null);
         $run = $this->run($output);
 
         return $run ?? throw OutputNumberUnknown::number($number);

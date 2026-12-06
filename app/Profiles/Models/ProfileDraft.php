@@ -62,7 +62,7 @@ final class ProfileDraft extends JournalModel
      */
     public static function createForProfile(ProfileKey $profile): self
     {
-        $existing = self::findOfProfile($profile);
+        $existing = self::query()->with('currentRevision')->ofProfile($profile)->first();
 
         if ($existing !== null) {
             return $existing;
@@ -289,14 +289,6 @@ final class ProfileDraft extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The profile's draft with its current revision; none before the first.
-     */
-    public static function findOfProfile(ProfileKey $profile): self|null
-    {
-        return self::query()->with('currentRevision')->ofProfile($profile)->first();
-    }
 
     /**
      * The drafts of these profiles with their current revisions, locked, by profile key.

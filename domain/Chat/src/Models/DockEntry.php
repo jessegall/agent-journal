@@ -140,26 +140,6 @@ final class DockEntry extends JournalModel implements ProjectOwned
 
     // ----------[ Queries ]----------
 
-    /**
-     * The entry of the source in the chat, when it is docked there.
-     */
-    public static function findDocked(Inbox $inbox, DockIdentity $source): self|null
-    {
-        return self::locked()->inInbox($inbox)->ofSource($source)->first();
-    }
-
-    /**
-     * The entry of this id in the chat, when it still docks this source there.
-     */
-    public static function findMatching(Inbox $inbox, string $entryId, DockIdentity $source): self|null
-    {
-        return self::locked()
-            ->inInbox($inbox)
-            ->ofSource($source)
-            ->whereKey($entryId)
-            ->first();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

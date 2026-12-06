@@ -44,4 +44,24 @@ class TurnDispatchResolver extends ModelResolver implements ResolvesRecordsContr
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->claimed()->limit($limit));
     }
+
+    /**
+     * The dispatch due longest, locked for its claim; one another dispatcher holds locked is passed over.
+     *
+     * @return ScopedRecords<TurnDispatch, TurnDispatchResolver<TurnDispatch> & RecordResolver<TurnDispatch>, TurnDispatchResolver<Option<TurnDispatch>> & OptionResolver<TurnDispatch>, TurnDispatchResolver<Collection<int, TurnDispatch>> & CollectionResolver<TurnDispatch>, TurnDispatchResolver<LengthAwarePaginator<int, TurnDispatch>> & PaginatorResolver<TurnDispatch>>
+     */
+    public static function nextDueLocked(): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->due()->oldestDueFirst()->lock('for update skip locked'));
+    }
+
+    /**
+     * The dispatch while this claim still holds it, locked; none once another claim took it or it was settled.
+     *
+     * @return ScopedRecords<TurnDispatch, TurnDispatchResolver<TurnDispatch> & RecordResolver<TurnDispatch>, TurnDispatchResolver<Option<TurnDispatch>> & OptionResolver<TurnDispatch>, TurnDispatchResolver<Collection<int, TurnDispatch>> & CollectionResolver<TurnDispatch>, TurnDispatchResolver<LengthAwarePaginator<int, TurnDispatch>> & PaginatorResolver<TurnDispatch>>
+     */
+    public static function heldLocked(string $id, string $claim): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id)->heldBy($claim));
+    }
 }

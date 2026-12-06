@@ -54,7 +54,7 @@ final class InboxMemberSet extends JournalModel
      */
     public static function detach(Inbox $inbox): void
     {
-        $address = self::findForInbox($inbox->id);
+        $address = self::query()->ofInbox($inbox->id)->first();
 
         if ($address !== null) {
             $address->deleteAndAssert();
@@ -84,23 +84,6 @@ final class InboxMemberSet extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The address the inbox holds; none when it holds none.
-     */
-    public static function findForInbox(string $inboxId): self|null
-    {
-        return self::query()->ofInbox($inboxId)->first();
-    }
-
-    /**
-     * The address of the member set with this key, locked for update until the transaction ends; none when no inbox
-     * holds it.
-     */
-    public static function findLocked(string $memberKey): self|null
-    {
-        return self::locked()->whereKey($memberKey)->first();
-    }
 
     /**
      * Whether some inbox holds the address of the member set with this key.

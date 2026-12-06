@@ -44,4 +44,14 @@ class AgentRestartResolver extends ModelResolver implements ResolvesRecordsContr
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id));
     }
+
+    /**
+     * The AgentRestart records named openOfAgent.
+     *
+     * @return ScopedRecords<AgentRestart, AgentRestartResolver<AgentRestart> & RecordResolver<AgentRestart>, AgentRestartResolver<Option<AgentRestart>> & OptionResolver<AgentRestart>, AgentRestartResolver<Collection<int, AgentRestart>> & CollectionResolver<AgentRestart>, AgentRestartResolver<LengthAwarePaginator<int, AgentRestart>> & PaginatorResolver<AgentRestart>>
+     */
+    public static function openOfAgent(string $agentId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofAgent($agentId)->open());
+    }
 }

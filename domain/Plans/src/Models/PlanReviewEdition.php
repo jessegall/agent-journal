@@ -151,48 +151,6 @@ final class PlanReviewEdition extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * The plan's edition still asked for, if any.
-     */
-    public static function findRequestedOf(string $planId): self|null
-    {
-        return self::query()->ofPlan($planId)->inState(PlanReviewStatus::Requested)->newestNumberFirst()->first();
-    }
-
-    /**
-     * The plan's edition with this number, if any.
-     */
-    public static function findNumberedIn(string $planId, int $number): self|null
-    {
-        return self::query()->ofPlan($planId)->numbered($number)->first();
-    }
-
-    /**
-     * The plan's latest edition, whatever its state, if any.
-     */
-    public static function findLatestOf(string $planId): self|null
-    {
-        return self::query()->ofPlan($planId)->newestNumberFirst()->first();
-    }
-
-    /**
-     * The plan's latest approved edition, current or historical, if any.
-     */
-    public static function findLatestApprovalOf(string $planId): self|null
-    {
-        return self::query()->ofPlan($planId)->inState(PlanReviewStatus::Approved)->newestNumberFirst()->first();
-    }
-
-    /**
-     * The plan's latest approved edition that still matches the plan, if any.
-     */
-    public static function findCurrentApprovalOf(string $planId): self|null
-    {
-        return self::query()->ofPlan($planId)->inState(PlanReviewStatus::Approved)->current()
-            ->newestNumberFirst()
-            ->first();
-    }
-
-    /**
      * The number the plan's next review edition takes: one past its newest.
      */
     public static function resolveNextNumber(Plan $plan): int

@@ -8,6 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Projects\CurrentProject;
 use App\Projects\Models\Project;
 use App\Projects\SelectedProject;
+use App\Resolvers\Shell\ShellCommandClassificationResolver;
 use App\Shell\Models\ShellCommandClassification;
 
 final readonly class ClassifyShellCommandHandler implements CommandHandler
@@ -21,7 +22,7 @@ final readonly class ClassifyShellCommandHandler implements CommandHandler
     public function handle(ClassifyShellCommandCommand $command): string
     {
         $dispatcher = $command->dispatchedBy();
-        $earlier = ShellCommandClassification::findOfProgram($command->program);
+        $earlier = ShellCommandClassificationResolver::ofProgram($command->program)->optional()->resolve()->getOrElse(null);
 
         if ($earlier !== null) {
             $earlier->moveTo($command->group, $dispatcher);

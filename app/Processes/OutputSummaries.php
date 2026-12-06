@@ -7,12 +7,12 @@ namespace App\Processes;
 use App\Bus\Contracts\ResultReceipts;
 use App\Processes\Data\OutputProblem;
 use App\Processes\Dtos\SegmentSummary;
-use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\Run\SegmentResult;
+use App\Resolvers\Processes\OutputAssessmentResolver;
+use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\ActiveRules;
-use App\Shell\Models\ShellRequest;
 
 /**
  * Describes each segment of a run: how it ended and its result as the one receipt gate answers it, never a pass read
@@ -59,14 +59,14 @@ final readonly class OutputSummaries
             return SegmentResult::recorded($receipt->get()->outcome->value, $receipt->get()->receiptId);
         }
 
-        $result = OutputAssessment::findLatestOf($segment);
+        $result = OutputAssessmentResolver::latestOf($segment)->optional()->resolve()->getOrElse(null);
 
         if ($result === null) {
             if ($this->assessments->pairOf($segment) !== []) {
                 return SegmentResult::reading();
             }
 
-            $request = ShellRequest::findOpenOfOperation($segment->operation);
+            $request = ShellRequestResolver::openOfOperation($segment->operation)->optional()->resolve()->getOrElse(null);
 
             if ($this->rules->registry()->needsReader($segment->operation) && $request !== null) {
                 return SegmentResult::noReader($request->id);

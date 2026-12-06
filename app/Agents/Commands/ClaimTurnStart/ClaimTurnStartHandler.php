@@ -11,6 +11,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
 use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Skills\SessionSkillService;
 
@@ -20,7 +21,7 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
 
     public function handle(ClaimTurnStartCommand $command): bool
     {
-        $turn = SessionTurn::findOfRequest($command->turnId);
+        $turn = SessionTurnResolver::ofRequest($command->turnId)->optional()->resolve()->getOrElse(null);
 
         if ($turn === null) {
             return false;
@@ -28,7 +29,7 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
 
         $session = AgentSessionResolver::forUpdate($turn->session_id)->locked()->one()->resolve();
 
-        $locked = SessionTurn::findLockedReservation($turn->id);
+        $locked = SessionTurnResolver::reservation($turn->id)->locked()->optional()->resolve()->getOrElse(null);
 
         if ($locked === null || ! $session->isTakingTurns()) {
             return false;

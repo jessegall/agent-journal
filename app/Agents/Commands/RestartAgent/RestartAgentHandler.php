@@ -10,7 +10,9 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
-use App\Sessions\Models\SessionTurn;
+use App\Resolvers\Agents\AgentRestartResolver;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Sessions\SessionTurnResolver;
 use Generator;
 
 #[AtomicChildren('A restart of an idle session is applied with it.')]
@@ -27,7 +29,7 @@ final readonly class RestartAgentHandler implements CommandHandler
             return null;
         }
 
-        $open = AgentRestart::findOpenOfAgent($command->agentId);
+        $open = AgentRestartResolver::openOfAgent($command->agentId)->locked()->optional()->resolve()->getOrElse(null);
 
         if ($open !== null) {
             $open->widen($command->projectChange, ...$command->settings);
@@ -35,7 +37,7 @@ final readonly class RestartAgentHandler implements CommandHandler
             return $open->id;
         }
 
-        $turn = SessionTurn::findLiveOf($session->id);
+        $turn = SessionTurnResolver::liveOf($session->id)->optional()->resolve()->getOrElse(null);
         $restart = AgentRestart::create($session, $turn, $command->projectChange, ...$command->settings);
 
         if ($turn === null) {
@@ -49,6 +51,6 @@ final readonly class RestartAgentHandler implements CommandHandler
     {
         AgentResolver::forFolderChange($agentId)->locked()->one()->resolve();
 
-        return AgentSession::findLiveOf($agentId);
+        return AgentSessionResolver::liveOf($agentId)->optional()->resolve()->getOrElse(null);
     }
 }

@@ -12,7 +12,6 @@ use App\Agents\AgentProjectAssignment;
 use App\Agents\Dtos\AgentStart;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentSession;
 use App\Agents\Support\AgentProfiles;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
@@ -21,6 +20,7 @@ use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\DriverService;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\AgentSessionService;
 use App\Sessions\Contracts\ProfileRepository;
 use Generator;
@@ -71,7 +71,7 @@ final readonly class StartAgentHandler implements CommandHandler
         }
 
         $starter = $this->actors->actor();
-        $session = AgentSession::findLiveOf($starter->id) ?? throw StartRefused::notRunning($starter->id);
+        $session = AgentSessionResolver::liveOf($starter->id)->optional()->resolve()->getOrElse(null) ?? throw StartRefused::notRunning($starter->id);
 
         if ($session->account_id !== $start->accountId || ! $session->driver_key->equals($driver->key())) {
             throw StartRefused::accountOfAnotherOwner($start->accountId);

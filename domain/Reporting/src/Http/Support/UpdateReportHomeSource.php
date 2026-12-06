@@ -11,7 +11,7 @@ use App\Processes\Enums\Tone;
 use Domain\Documents\Contracts\Reports\ReportRepository;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Enums\AttentionStatus;
-use Domain\Reporting\Models\ReporterRun;
+use Domain\Reporting\Resolvers\ReporterRunResolver;
 
 /**
  * Home's card for the newest update report the reporter filed, while that report is still open: Read opens it in a
@@ -28,7 +28,7 @@ final readonly class UpdateReportHomeSource implements HomeSource
 
     public function needs(): array
     {
-        $run = ReporterRun::findNewestFiled();
+        $run = ReporterRunResolver::newestFiled()->optional()->resolve()->getOrElse(null);
 
         if ($run === null) {
             return [];

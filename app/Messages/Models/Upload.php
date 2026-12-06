@@ -110,14 +110,6 @@ final class Upload extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * An upload of any actor a message carries, for a reader of that message's inbox to download.
-     */
-    public static function findSent(string $uploadId): self|null
-    {
-        return self::query()->acrossActors()->whereKey($uploadId)->sent()->with('message')->first();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

@@ -90,14 +90,6 @@ final class SkillRequest extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * The actor's earlier write under this request id, or null when it sent none.
-     */
-    public static function findEarlier(ActorReference $actor, string $requestId): self|null
-    {
-        return self::query()->byActor($actor)->ofRequest($requestId)->first();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

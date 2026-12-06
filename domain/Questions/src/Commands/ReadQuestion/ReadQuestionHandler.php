@@ -8,7 +8,7 @@ use Carbon\CarbonImmutable;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Models\Question;
-use Domain\Questions\Models\QuestionAnswerNotice;
+use Domain\Questions\Resolvers\QuestionAnswerNoticeResolver;
 use Domain\Questions\Support\ShownQuestion;
 
 /**
@@ -29,7 +29,7 @@ final readonly class ReadQuestionHandler extends QuestionCommandHandler
         }
 
         // Only the asker's own read of the answered question counts as the answer reaching it.
-        $notice = QuestionAnswerNotice::findOfQuestion($question);
+        $notice = QuestionAnswerNoticeResolver::ofQuestion($question)->optional()->resolve()->getOrElse(null);
 
         if ($notice !== null && $question->sender->isSameAs($reader) && $question->answered_at !== null) {
             $notice->markRead(CarbonImmutable::now());

@@ -21,6 +21,7 @@ use App\Drivers\Contracts\ContainerSignIn;
 use App\Drivers\Contracts\PastedSignIn;
 use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
+use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
@@ -99,10 +100,10 @@ final readonly class AccountSignInService
     private function liveAttempt(DriverKey $driver, SignInMethod $method, string|null $accountId): SignInAttempt|null
     {
         if ($accountId === null) {
-            return SignInAttempt::findLiveFor($driver, $method, null);
+            return SignInAttemptResolver::liveFor($driver, $method, null)->optional()->resolve()->getOrElse(null);
         }
 
-        return SignInAttempt::findLiveOfAccount($accountId);
+        return SignInAttemptResolver::liveOfAccount($accountId)->optional()->resolve()->getOrElse(null);
     }
 
     /**

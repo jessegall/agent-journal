@@ -12,6 +12,7 @@ use App\Processes\Exceptions\OutputNumberUnknown;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
 use App\Processes\ProcessOutputAccess;
+use App\Resolvers\Processes\ProcessOutputResolver;
 use App\States\AgentState;
 use App\States\Contracts\StateBuilder;
 use App\States\StartPayloads\OutputStart;
@@ -84,7 +85,7 @@ final class MoveOutputTest extends TestCase
         $number = ProcessOutput::create($journal->createProcessRun('Read', 'cat composer.json'))->number;
         $access = $this->app->make(ProcessOutputAccess::class);
 
-        $this->assertSame($number, ProcessOutput::findOfRun($access->runOf($number)->id)?->number);
+        $this->assertSame($number, ProcessOutputResolver::ofRun($access->runOf($number)->id)->optional()->resolve()->getOrElse(null)?->number);
 
         $journal->actAs('Peer');
 

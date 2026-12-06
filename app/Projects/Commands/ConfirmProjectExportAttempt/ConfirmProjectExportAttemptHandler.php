@@ -12,6 +12,8 @@ use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Projects\Project\ProjectExportCatalogue;
+use App\Resolvers\Projects\HostMachineFolderResolver;
+use App\Resolvers\Projects\ProjectExportAttemptResolver;
 use Generator;
 
 #[AtomicChildren('The folder is asked for in the transaction that confirms its request.')]
@@ -26,7 +28,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
      */
     public function handle(ConfirmProjectExportAttemptCommand $command): Generator
     {
-        $attempt = ProjectExportAttempt::findLockedOfActor($command->attemptId)
+        $attempt = ProjectExportAttemptResolver::ofActor($command->attemptId)->locked()->optional()->resolve()->getOrElse(null)
             ?? throw ProjectFolderRefused::attemptEnded();
 
         if ($attempt->isFromHostMachine()) {
@@ -55,7 +57,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
         $path = (string) $attempt->reported_path;
 
         if ($attempt->folder_key_digest !== null) {
-            $folder = HostMachineFolder::findLinkedByKeyDigest($attempt->folder_key_digest);
+            $folder = HostMachineFolderResolver::linkedByKeyDigest($attempt->folder_key_digest)->optional()->resolve()->getOrElse(null);
 
             if ($folder !== null) {
                 $this->assertMatchesLink($attempt, $folder);

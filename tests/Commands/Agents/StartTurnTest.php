@@ -8,10 +8,11 @@ use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Models\AgentSession;
 use App\Bus\Enums\CommandEntry;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\TurnAdmission;
 use App\Sessions\Enums\TurnStatus;
-use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnOriginReceipt;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -34,7 +35,7 @@ final class StartTurnTest extends TestCase
         $first = $this->admit($request);
         $again = $this->admit($request);
 
-        $turn = SessionTurn::findOfRequest($request->id) ?? $this->fail('No turn was reserved.');
+        $turn = SessionTurnResolver::ofRequest($request->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('No turn was reserved.');
         $this->assertSame([TurnAdmission::Admitted, TurnAdmission::Admitted], [$first, $again]);
         $this->assertSame(['message:1'], TurnOriginReceipt::query()->where('turn_id', $turn->id)->orderBy('id')->pluck('origin_key')->all());
         $this->assertSame(TurnStatus::Starting, $session->refresh()->turn_status);
@@ -59,7 +60,7 @@ final class StartTurnTest extends TestCase
 
     private function sessionOf(string $agentId): AgentSession
     {
-        return AgentSession::findLiveOf($agentId) ?? $this->fail('The agent runs no session.');
+        return AgentSessionResolver::liveOf($agentId)->optional()->resolve()->getOrElse(null) ?? $this->fail('The agent runs no session.');
     }
 
     private function admit(TurnRequest $request): TurnAdmission

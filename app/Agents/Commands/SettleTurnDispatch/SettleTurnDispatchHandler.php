@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Agents\Commands\SettleTurnDispatch;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Sessions\SessionTurnResolver;
+use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Enums\SessionTurnStatus;
-use App\Sessions\Models\SessionTurn;
-use App\Sessions\Models\TurnDispatch;
 use Carbon\CarbonImmutable;
 
 final readonly class SettleTurnDispatchHandler implements CommandHandler
@@ -19,13 +19,13 @@ final readonly class SettleTurnDispatchHandler implements CommandHandler
 
     public function handle(SettleTurnDispatchCommand $command): void
     {
-        $dispatch = TurnDispatch::findHeldLocked($command->id, $command->claim);
+        $dispatch = TurnDispatchResolver::heldLocked($command->id, $command->claim)->locked()->optional()->resolve()->getOrElse(null);
 
         if ($dispatch === null) {
             return;
         }
 
-        $turn = SessionTurn::findOfRequest($dispatch->id);
+        $turn = SessionTurnResolver::ofRequest($dispatch->id)->optional()->resolve()->getOrElse(null);
 
         if ($turn?->status === SessionTurnStatus::Reserved) {
             $dispatch->waitUntil(CarbonImmutable::now()->addSeconds(self::SECONDS_BEFORE_RETRY));

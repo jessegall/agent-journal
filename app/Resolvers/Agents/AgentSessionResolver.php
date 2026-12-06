@@ -77,4 +77,24 @@ class AgentSessionResolver extends ModelResolver implements ResolvesRecordsContr
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($sessionId));
     }
+
+    /**
+     * The agent's most recent running session, or null when none runs.
+     *
+     * @return ScopedRecords<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>>
+     */
+    public static function liveOf(string $agentId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->runningFor($agentId)->newestFirst());
+    }
+
+    /**
+     * The agent's most recent session, or null when it never started.
+     *
+     * @return ScopedRecords<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>>
+     */
+    public static function latestOf(string $agentId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofAgents([$agentId])->newestFirst());
+    }
 }

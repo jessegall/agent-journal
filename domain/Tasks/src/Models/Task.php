@@ -333,7 +333,7 @@ final class Task extends JournalModel implements
             return null;
         }
 
-        return TaskRun::findForTask($this, $this->run_number);
+        return TaskRun::query()->ofRun($this->id, $this->run_number)->first();
     }
 
     // ----------[ Accessors ]----------

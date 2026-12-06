@@ -9,6 +9,7 @@ use Domain\Plans\Exceptions\PlanReviewRefused;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Models\PlanReviewEdition;
 use Domain\Plans\Resolvers\PlanResolver;
+use Domain\Plans\Resolvers\PlanReviewEditionResolver;
 
 /**
  * The checks every review decision passes, in order: the plan's structure lock first, then the review the decider
@@ -25,7 +26,7 @@ final readonly class PlanReviewChecks
     public function certified(string $planId, int $editionNumber): array
     {
         $plan = PlanResolver::structure($planId)->locked()->one()->resolve();
-        $edition = PlanReviewEdition::findNumberedIn($plan->id, $editionNumber);
+        $edition = PlanReviewEditionResolver::numberedIn($plan->id, $editionNumber)->optional()->resolve()->getOrElse(null);
 
         if ($edition === null) {
             throw PlanReviewRefused::notReviewing($plan->number, $plan->status->value);
@@ -46,7 +47,7 @@ final readonly class PlanReviewChecks
      */
     public function retireCurrentOf(Plan $plan): void
     {
-        $approval = PlanReviewEdition::findCurrentApprovalOf($plan->id);
+        $approval = PlanReviewEditionResolver::currentApprovalOf($plan->id)->optional()->resolve()->getOrElse(null);
 
         if ($approval === null) {
             return;

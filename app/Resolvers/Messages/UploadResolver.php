@@ -45,4 +45,14 @@ class UploadResolver extends ModelResolver implements ResolvesRecordsContract
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->unsent());
     }
+
+    /**
+     * An upload of any actor a message carries, for a reader of that message's inbox to download.
+     *
+     * @return ScopedRecords<Upload, UploadResolver<Upload> & RecordResolver<Upload>, UploadResolver<Option<Upload>> & OptionResolver<Upload>, UploadResolver<Collection<int, Upload>> & CollectionResolver<Upload>, UploadResolver<LengthAwarePaginator<int, Upload>> & PaginatorResolver<Upload>>
+     */
+    public static function sent(string $uploadId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->whereKey($uploadId)->sent()->with('message'));
+    }
 }

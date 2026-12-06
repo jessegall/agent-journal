@@ -10,10 +10,10 @@ use App\Http\Requests\Processes\RunPageRequest;
 use App\Processes\Data\ProblemData;
 use App\Processes\Data\RunWindowData;
 use App\Processes\Data\SegmentOutputData;
-use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\StoredOutput;
+use App\Resolvers\Processes\OutputAssessmentResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Collection;
 use Spatie\LaravelData\Optional;
@@ -96,7 +96,7 @@ final class RunWindowResolver extends PageDataResolver
      */
     private function problemsOf(SegmentRun $segment): array
     {
-        $result = OutputAssessment::findLatestOf($segment);
+        $result = OutputAssessmentResolver::latestOf($segment)->optional()->resolve()->getOrElse(null);
 
         if ($result === null) {
             return [];

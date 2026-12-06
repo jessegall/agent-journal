@@ -9,6 +9,7 @@ use App\Inboxes\Models\InboxMember;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\ChatData;
 use Domain\Chat\Data\ScriptEditorChatData;
@@ -29,7 +30,7 @@ final readonly class ScriptEditorChat
     public function currentBinding(ProfileKey $profile): ScriptEditorBinding|null
     {
         $owner = $this->actors->actor();
-        $binding = ScriptEditorBinding::findCurrentFor($profile, $owner->id);
+        $binding = ScriptEditorBindingResolver::currentFor($profile, $owner->id)->optional()->resolve()->getOrElse(null);
 
         if ($binding === null || ! InboxMember::isAttached($binding->inbox_id, $owner)) {
             return null;

@@ -8,6 +8,7 @@ use App\Agents\Models\AgentRestart;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
+use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
 
@@ -21,7 +22,7 @@ final readonly class WatchTurnHandler implements CommandHandler
 
     public function handle(WatchTurnCommand $command): bool
     {
-        $turn = SessionTurn::findOfRequest($command->turnId);
+        $turn = SessionTurnResolver::ofRequest($command->turnId)->optional()->resolve()->getOrElse(null);
 
         if ($turn === null || $turn->status !== SessionTurnStatus::Running || $turn->container_id === null) {
             return false;

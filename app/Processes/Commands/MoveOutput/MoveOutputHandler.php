@@ -8,6 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Exceptions\MoveRefused;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
+use App\Resolvers\Processes\ProcessOutputResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
 use Carbon\CarbonImmutable;
 
@@ -28,7 +29,7 @@ final readonly class MoveOutputHandler implements CommandHandler
             throw MoveRefused::ofAnotherActor($run->id);
         }
 
-        $numbered = ProcessOutput::findOfRun($run->id);
+        $numbered = ProcessOutputResolver::ofRun($run->id)->optional()->resolve()->getOrElse(null);
 
         if ($numbered !== null && $numbered->hasMovedOn()) {
             return $numbered->number;

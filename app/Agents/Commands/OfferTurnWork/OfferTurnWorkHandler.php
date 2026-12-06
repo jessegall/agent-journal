@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\OfferTurnWork;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Sessions\Models\SessionTurn;
+use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\TurnOriginReceipt;
 
 final readonly class OfferTurnWorkHandler implements CommandHandler
@@ -15,7 +15,7 @@ final readonly class OfferTurnWorkHandler implements CommandHandler
      */
     public function handle(OfferTurnWorkCommand $command): void
     {
-        $turn = SessionTurn::findOfRequestIn($command->turnId, $command->sessionId);
+        $turn = SessionTurnResolver::ofRequestIn($command->turnId, $command->sessionId)->optional()->resolve()->getOrElse(null);
 
         if ($turn === null) {
             return;

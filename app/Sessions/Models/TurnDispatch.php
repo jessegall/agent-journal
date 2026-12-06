@@ -117,22 +117,6 @@ final class TurnDispatch extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * The dispatch due longest, locked for its claim; one another dispatcher holds locked is passed over.
-     */
-    public static function findNextDueLocked(): self|null
-    {
-        return self::query()->due()->oldestDueFirst()->lock('for update skip locked')->first();
-    }
-
-    /**
-     * The dispatch while this claim still holds it, locked; none once another claim took it or it was settled.
-     */
-    public static function findHeldLocked(string $id, string $claim): self|null
-    {
-        return self::locked()->whereKey($id)->heldBy($claim)->first();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

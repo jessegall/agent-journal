@@ -54,4 +54,24 @@ class HostMachineFolderResolver extends ModelResolver implements ResolvesRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->linked()->whereKey($id));
     }
+
+    /**
+     * The project's linked folder on another machine, locked for its removal; none for a project with no such folder.
+     *
+     * @return ScopedRecords<HostMachineFolder, HostMachineFolderResolver<HostMachineFolder> & RecordResolver<HostMachineFolder>, HostMachineFolderResolver<Option<HostMachineFolder>> & OptionResolver<HostMachineFolder>, HostMachineFolderResolver<Collection<int, HostMachineFolder>> & CollectionResolver<HostMachineFolder>, HostMachineFolderResolver<LengthAwarePaginator<int, HostMachineFolder>> & PaginatorResolver<HostMachineFolder>>
+     */
+    public static function linkedOfProject(string $projectId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->linked()->ofProject($projectId));
+    }
+
+    /**
+     * The linked folder whose folder key has the digest; none for an unknown key or a removed folder.
+     *
+     * @return ScopedRecords<HostMachineFolder, HostMachineFolderResolver<HostMachineFolder> & RecordResolver<HostMachineFolder>, HostMachineFolderResolver<Option<HostMachineFolder>> & OptionResolver<HostMachineFolder>, HostMachineFolderResolver<Collection<int, HostMachineFolder>> & CollectionResolver<HostMachineFolder>, HostMachineFolderResolver<LengthAwarePaginator<int, HostMachineFolder>> & PaginatorResolver<HostMachineFolder>>
+     */
+    public static function linkedByKeyDigest(string $digest): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->linked()->withKeyDigest($digest));
+    }
 }

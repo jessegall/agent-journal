@@ -153,14 +153,6 @@ final class TaskCheck extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * The check bound to the process run, if any.
-     */
-    public static function findForProcessRun(string $runId): self|null
-    {
-        return self::query()->ofRun($runId)->first();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

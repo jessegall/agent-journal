@@ -185,13 +185,13 @@ final class ScriptEditorBinding extends JournalModel
             throw ProfileDraftRefused::savePermissionExpired();
         }
 
-        $session = AgentSession::findLiveOf($this->agent_id);
+        $session = AgentSession::query()->runningFor($this->agent_id)->newestFirst()->first();
 
         if ($session === null) {
             throw ProfileDraftRefused::savePermissionExpired();
         }
 
-        $turn = SessionTurn::findLiveOf($session->id);
+        $turn = SessionTurn::query()->liveOf($session->id)->first();
         $actor = ActorReference::forAgent($this->agent_id);
         $origin = AttentionOrigin::message($messageId)->keyFor($actor);
 
@@ -205,26 +205,6 @@ final class ScriptEditorBinding extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    public static function findCurrentFor(ProfileKey $profile, string $owner): self|null
-    {
-        return self::query()->current()->forProfile($profile)->ofOwner($owner)->first();
-    }
-
-    public static function findCurrentForAgent(string $agent): self|null
-    {
-        return self::query()->current()->ofAgent($agent)->first();
-    }
-
-    public static function findLockedCurrentFor(ProfileKey $profile, string $owner): self|null
-    {
-        return self::locked()->current()->forProfile($profile)->ofOwner($owner)->first();
-    }
-
-    public static function findLockedForInbox(string $inbox): self|null
-    {
-        return self::locked()->ofInbox($inbox)->first();
-    }
 
     public static function isEditorInbox(string $inbox): bool
     {

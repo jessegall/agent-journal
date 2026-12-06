@@ -228,14 +228,6 @@ final class Problem extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * The subject's active occurrence, locked for update; none when the subject has no open problem.
-     */
-    public static function findLockedActive(ProblemSubject $subject): self|null
-    {
-        return self::locked()->activeFor($subject)->first();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

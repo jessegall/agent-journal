@@ -11,6 +11,7 @@ use App\Messages\Contracts\MessageWorkGranted;
 use App\Messages\Data\ReplyRecoveryCursor;
 use App\Messages\Events\MessageSent;
 use App\Messages\Models\Message;
+use App\Resolvers\Messages\MessageResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Events\SessionOpened;
 use App\Sessions\Events\SessionTurnRecorded;
@@ -81,7 +82,7 @@ final class MessageRootState extends SessionRootState
     private function recoverGranted(string $inboxId, string $messageId): Generator
     {
         $agent = Agent::findExisting($this->target->agentId);
-        $read = Message::findGrantedReply($agent, $inboxId, $messageId);
+        $read = MessageResolver::grantedReply($agent, $inboxId, $messageId)->optional()->resolve()->getOrElse(null);
 
         if ($read !== null) {
             yield $this->states->make(new ReplyMessageStart($read, $agent->id));

@@ -15,12 +15,12 @@ use App\Drivers\Codex\CodexKeySignIn;
 use App\Http\Agents\TerminalWake;
 use App\Http\Handover\OneTimeCode;
 use App\Inboxes\Dtos\InboxMembers;
-use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Projects\Commands\CancelProjectExportAttempt\CancelProjectExportAttemptCommand;
 use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Sessions\SessionTokenService;
 use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
 use Closure;
@@ -495,7 +495,7 @@ final class FolderReportScriptTest extends TestCase
         $session = AgentSession::findById($registration['session']);
         $agent = Agent::findExisting($session->agent_id);
         $members = InboxMembers::of([ActorReference::of($agent), ActorReference::of($this->journal->ownerUser())]);
-        $inbox = Inbox::findAddressedTo($members);
+        $inbox = InboxResolver::addressedTo($members)->optional()->resolve()->getOrElse(null);
         $this->assertNotNull($inbox);
 
         return [$headers, $agent->id, $inbox->id];

@@ -11,6 +11,7 @@ use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Exceptions\TaskWaitRefused;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskWait;
+use Domain\Tasks\Resolvers\TaskWaitResolver;
 
 /**
  * The rules every change of a wait follows, whether one wait changes or several at once, and the walk that refuses a
@@ -56,7 +57,7 @@ final readonly class TaskWaitGuard
             throw TaskWaitRefused::dependentStarted($dependent->number);
         }
 
-        if (TaskWait::findBetween($dependent->id, $prerequisite->id) !== null) {
+        if (TaskWaitResolver::between($dependent->id, $prerequisite->id)->optional()->resolve()->getOrElse(null) !== null) {
             throw TaskWaitRefused::alreadyWaits($dependent->number, $prerequisite->number);
         }
 
@@ -74,7 +75,7 @@ final readonly class TaskWaitGuard
             throw TaskWaitRefused::dependentEnded($dependent->number, $dependent->status->value);
         }
 
-        $wait = TaskWait::findBetween($dependent->id, $prerequisiteId);
+        $wait = TaskWaitResolver::between($dependent->id, $prerequisiteId)->optional()->resolve()->getOrElse(null);
 
         if ($wait === null) {
             throw TaskWaitRefused::noWait($dependent->number, Task::resolveNumberOf($prerequisiteId));

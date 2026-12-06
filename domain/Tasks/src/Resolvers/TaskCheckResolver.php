@@ -44,4 +44,14 @@ class TaskCheckResolver extends ModelResolver implements ResolvesRecordsContract
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofTask($taskId)->olderThan($afterId)->newestFirst()->limit($limit));
     }
+
+    /**
+     * The check bound to the process run, if any.
+     *
+     * @return ScopedRecords<TaskCheck, TaskCheckResolver<TaskCheck> & RecordResolver<TaskCheck>, TaskCheckResolver<Option<TaskCheck>> & OptionResolver<TaskCheck>, TaskCheckResolver<Collection<int, TaskCheck>> & CollectionResolver<TaskCheck>, TaskCheckResolver<LengthAwarePaginator<int, TaskCheck>> & PaginatorResolver<TaskCheck>>
+     */
+    public static function forProcessRun(string $runId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofRun($runId));
+    }
 }

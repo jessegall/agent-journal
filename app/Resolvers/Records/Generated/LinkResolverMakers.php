@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Records\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Records\Models\Link;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Records\LinkResolver;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of LinkResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type LinkRecordResult LinkResolver<Link>&RecordResolver<Link>
+ * @phpstan-type LinkOptionResult LinkResolver<Option<Link>>&OptionResolver<Link>
+ * @phpstan-type LinkCollectionResult LinkResolver<Collection<int, Link>>&CollectionResolver<Link>
+ * @phpstan-type LinkPaginatorResult LinkResolver<LengthAwarePaginator<int, Link>>&PaginatorResolver<Link>
+ */
+trait LinkResolverMakers
+{
+    /**
+     * @use ResolvesRecords<Link, LinkRecordResult, LinkOptionResult, LinkCollectionResult, LinkPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return LinkResolver<Link> & RecordResolver<Link>
+     */
+    public static function oneById(string $id): LinkResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return LinkResolver<Option<Link>> & OptionResolver<Link>
+     */
+    public static function optionalById(string $id): LinkResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return LinkResolver<Collection<int, Link>> & CollectionResolver<Link>
+     */
+    public static function manyById(string ...$ids): LinkResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return LinkResolver<LengthAwarePaginator<int, Link>> & PaginatorResolver<Link>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): LinkResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Link>): mixed) | RecordScope<Link>  $scope
+     * @return LinkResolver<Link> & RecordResolver<Link>
+     */
+    public static function oneInScope(callable|RecordScope $scope): LinkResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Link>): mixed) | RecordScope<Link>  $scope
+     * @return LinkResolver<Option<Link>> & OptionResolver<Link>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): LinkResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Link>): mixed) | RecordScope<Link>  $scope
+     * @return LinkResolver<Collection<int, Link>> & CollectionResolver<Link>
+     */
+    public static function manyInScope(callable|RecordScope $scope): LinkResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Link>): mixed) | RecordScope<Link>  $scope
+     * @return LinkResolver<LengthAwarePaginator<int, Link>> & PaginatorResolver<Link>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): LinkResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the Link records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<Link>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<Link>
+     */
+    public static function modelClass(): string
+    {
+        return Link::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(Link::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(Link::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Link>): Link  $read
+     * @return LinkResolver<Link>&RecordResolver<Link>
+     */
+    protected static function makeRecord(Closure $read): LinkResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends LinkResolver<Link>
+             *
+             * @implements RecordResolver<Link>
+             */
+            class($read) extends LinkResolver implements RecordResolver
+            {
+                final public function resolve(): Link
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Link>): Option<Link>  $read
+     * @return LinkResolver<Option<Link>>&OptionResolver<Link>
+     */
+    protected static function makeOption(Closure $read): LinkResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends LinkResolver<Option<Link>>
+             *
+             * @implements OptionResolver<Link>
+             */
+            class($read) extends LinkResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Link>): Collection<int, Link>  $read
+     * @return LinkResolver<Collection<int, Link>>&CollectionResolver<Link>
+     */
+    protected static function makeCollection(Closure $read): LinkResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends LinkResolver<Collection<int, Link>>
+             *
+             * @implements CollectionResolver<Link>
+             */
+            class($read) extends LinkResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Link>): LengthAwarePaginator<int, Link>  $read
+     * @return LinkResolver<LengthAwarePaginator<int, Link>>&PaginatorResolver<Link>
+     */
+    protected static function makePaginator(Closure $read): LinkResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends LinkResolver<LengthAwarePaginator<int, Link>>
+             *
+             * @implements PaginatorResolver<Link>
+             */
+            class($read) extends LinkResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(Link::query());
+    }
+}

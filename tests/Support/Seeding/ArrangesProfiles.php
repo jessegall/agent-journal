@@ -12,6 +12,7 @@ use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\ProfileKey;
 use App\Profiles\ProfileProposal;
+use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Scripts\Data\ScriptSource;
 use PHPUnit\Framework\Assert;
@@ -60,7 +61,7 @@ trait ArrangesProfiles
 
     public function profileDraftOf(ProfileKey $key): ProfileDraft
     {
-        return ProfileDraft::findOfProfile($key) ?? throw FixtureRefused::missingAlias(
+        return ProfileDraftResolver::ofProfile($key)->optional()->resolve()->getOrElse(null) ?? throw FixtureRefused::missingAlias(
             'profile draft',
             $key->key,
             self::OWNER,

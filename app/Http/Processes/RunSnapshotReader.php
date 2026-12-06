@@ -8,10 +8,10 @@ use App\Bus\Contracts\ResultReceipts;
 use App\Processes\Data\RunSnapshotData;
 use App\Processes\Data\SegmentSnapshotData;
 use App\Processes\Enums\PositionPurpose;
-use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ReaderPosition;
 use App\Processes\Models\SegmentRun;
+use App\Resolvers\Processes\OutputAssessmentResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -67,7 +67,7 @@ final readonly class RunSnapshotReader
             ->withPurpose(PositionPurpose::Live)
             ->first();
 
-        $result = OutputAssessment::findLatestOf($segment);
+        $result = OutputAssessmentResolver::latestOf($segment)->optional()->resolve()->getOrElse(null);
         $receipt = $this->receipts->forSegment($segment->id);
         $receipt = $receipt->isDefined() ? $receipt->get()->receiptId : null;
 

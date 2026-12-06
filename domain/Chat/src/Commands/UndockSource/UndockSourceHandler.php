@@ -7,7 +7,7 @@ namespace Domain\Chat\Commands\UndockSource;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
-use Domain\Chat\Models\DockEntry;
+use Domain\Chat\Resolvers\DockEntryResolver;
 use Domain\Chat\Support\DockRequests;
 
 final readonly class UndockSourceHandler extends ChatCommandHandler
@@ -23,7 +23,7 @@ final readonly class UndockSourceHandler extends ChatCommandHandler
         $inbox = $this->requests->lockedInbox($command->chat);
         $source = $command->source;
         $this->requests->assertReadable($source);
-        $entry = DockEntry::findMatching($inbox, $command->entryId, $source);
+        $entry = DockEntryResolver::matching($inbox, $command->entryId, $source)->locked()->optional()->resolve()->getOrElse(null);
 
         if ($entry === null) {
             return DockResult::unavailable();

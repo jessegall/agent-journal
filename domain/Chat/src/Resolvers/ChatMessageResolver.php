@@ -1,0 +1,101 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Resolvers;
+
+use App\Messages\Models\Message;
+use App\Records\Contracts\AuthoredModel;
+use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
+use Domain\Chat\Enums\ChatMessageType;
+use Domain\Chat\Models\ChatMessage;
+use Domain\Chat\Resolvers\Generated\ChatMessageResolverMakers;
+use Domain\Questions\Dtos\QuestionNotificationKeys;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The ChatMessage records a caller may read: every method reads within them. Its own makers go here; the standard
+ * ones are in ChatMessageResolverMakers, which make:resolver rewrites.
+ *
+ * @template T
+ *
+ * @extends ModelResolver<T>
+ *
+ * @implements ResolvesRecordsContract<ChatMessage>
+ */
+class ChatMessageResolver extends ModelResolver implements ResolvesRecordsContract
+{
+    /**
+     * @use ChatMessageResolverMakers<T>
+     */
+    use ChatMessageResolverMakers;
+
+    /**
+     * The entry that shows the source, or none while it is not recorded yet.
+     *
+     * @return ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>>
+     */
+    public static function forSource(AuthoredModel $source): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->forSource($source));
+    }
+
+    /**
+     * The entry that shows the record of this type and id, or none while it is not recorded yet.
+     *
+     * @return ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>>
+     */
+    public static function forSourceKey(string $sourceType, string $sourceId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->forSourceKey($sourceType, $sourceId));
+    }
+
+    /**
+     * The entry that shows the message, or none while it is not recorded yet.
+     *
+     * @return ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>>
+     */
+    public static function forMessage(string $messageId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->forSourceKey(Message::linkType(), $messageId));
+    }
+
+    /**
+     * The card that shows the question, or none while it is not recorded yet.
+     *
+     * @return ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>>
+     */
+    public static function forQuestion(string $questionId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->forSourceKey(QuestionNotificationKeys::target(), $questionId));
+    }
+
+    /**
+     * The event that shows the record, or none while it is not recorded yet.
+     *
+     * @return ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>>
+     */
+    public static function forEvent(AuthoredModel $record): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->forSource($record)->ofType(ChatMessageType::Event));
+    }
+
+    /**
+     * The inbox's newest entry, locked so the next entry's group is worked out from it alone; none in an empty inbox.
+     *
+     * @return ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>>
+     */
+    public static function newestInInbox(string $inboxId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->newestInInbox($inboxId));
+    }
+}

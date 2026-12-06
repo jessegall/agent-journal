@@ -16,7 +16,6 @@ use Carbon\CarbonImmutable;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Events\ChatMessageChanged;
 use Domain\Chat\Resources\ChatMessageResource;
-use Domain\Questions\Dtos\QuestionNotificationKeys;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -74,7 +73,7 @@ final class ChatMessage extends JournalModel
         ChatMessageType $type,
         CarbonImmutable $at,
     ): self {
-        $existing = self::findForSource($source);
+        $existing = self::query()->forSource($source)->first();
 
         if ($existing !== null) {
             $existing->assertInInbox($inboxId);
@@ -155,7 +154,7 @@ final class ChatMessage extends JournalModel
         CarbonImmutable $at,
     ): self {
         $author = $source->author();
-        $latest = self::findLockedNewestInInbox($inboxId);
+        $latest = self::locked()->newestInInbox($inboxId)->first();
 
         $entry = new self();
         $entry->inbox_id = $inboxId;
@@ -213,54 +212,6 @@ final class ChatMessage extends JournalModel
     public function isOrdinaryMessage(): bool
     {
         return $this->type === ChatMessageType::Message;
-    }
-
-    /**
-     * The entry that shows the source, or none while it is not recorded yet.
-     */
-    public static function findForSource(AuthoredModel $source): self|null
-    {
-        return self::query()->forSource($source)->first();
-    }
-
-    /**
-     * The entry that shows the record of this type and id, or none while it is not recorded yet.
-     */
-    public static function findForSourceKey(string $sourceType, string $sourceId): self|null
-    {
-        return self::query()->forSourceKey($sourceType, $sourceId)->first();
-    }
-
-    /**
-     * The entry that shows the message, or none while it is not recorded yet.
-     */
-    public static function findForMessage(string $messageId): self|null
-    {
-        return self::query()->forSourceKey(Message::linkType(), $messageId)->first();
-    }
-
-    /**
-     * The card that shows the question, or none while it is not recorded yet.
-     */
-    public static function findForQuestion(string $questionId): self|null
-    {
-        return self::query()->forSourceKey(QuestionNotificationKeys::target(), $questionId)->first();
-    }
-
-    /**
-     * The event that shows the record, or none while it is not recorded yet.
-     */
-    public static function findForEvent(AuthoredModel $record): self|null
-    {
-        return self::query()->forSource($record)->ofType(ChatMessageType::Event)->first();
-    }
-
-    /**
-     * The inbox's newest entry, locked so the next entry's group is worked out from it alone; none in an empty inbox.
-     */
-    public static function findLockedNewestInInbox(string $inboxId): self|null
-    {
-        return self::locked()->newestInInbox($inboxId)->first();
     }
 
     // ----------[ Scopes ]----------

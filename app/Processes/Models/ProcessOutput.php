@@ -121,32 +121,11 @@ final class ProcessOutput extends JournalModel implements ProjectOwned
     }
 
     /**
-     * The number the run was already given, so a move asked again answers the same one.
-     */
-    public static function findOfRun(string $runId): self|null
-    {
-        return self::query()->ofRun($runId)->first();
-    }
-
-    /**
      * Whether the run went on in the background under its number.
      */
     public static function hasMovedOnFor(string $runId): bool
     {
         return self::query()->ofRun($runId)->movedOn()->exists();
-    }
-
-    /**
-     * The actor's newest numbered output, in whichever project it ran.
-     */
-    public static function findNewestOfActor(string $actorId): self|null
-    {
-        return self::query()->acrossProjects()->ofActor($actorId)->newestNumberFirst()->first();
-    }
-
-    public static function findByNumber(int $number): self|null
-    {
-        return self::query()->numbered($number)->first();
     }
 
     /**

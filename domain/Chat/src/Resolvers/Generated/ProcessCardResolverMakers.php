@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Resolvers\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Domain\Chat\Models\ProcessCard;
+use Domain\Chat\Resolvers\ProcessCardResolver;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of ProcessCardResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type ProcessCardRecordResult ProcessCardResolver<ProcessCard>&RecordResolver<ProcessCard>
+ * @phpstan-type ProcessCardOptionResult ProcessCardResolver<Option<ProcessCard>>&OptionResolver<ProcessCard>
+ * @phpstan-type ProcessCardCollectionResult ProcessCardResolver<Collection<int, ProcessCard>>&CollectionResolver<ProcessCard>
+ * @phpstan-type ProcessCardPaginatorResult ProcessCardResolver<LengthAwarePaginator<int, ProcessCard>>&PaginatorResolver<ProcessCard>
+ */
+trait ProcessCardResolverMakers
+{
+    /**
+     * @use ResolvesRecords<ProcessCard, ProcessCardRecordResult, ProcessCardOptionResult, ProcessCardCollectionResult, ProcessCardPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return ProcessCardResolver<ProcessCard> & RecordResolver<ProcessCard>
+     */
+    public static function oneById(string $id): ProcessCardResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return ProcessCardResolver<Option<ProcessCard>> & OptionResolver<ProcessCard>
+     */
+    public static function optionalById(string $id): ProcessCardResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return ProcessCardResolver<Collection<int, ProcessCard>> & CollectionResolver<ProcessCard>
+     */
+    public static function manyById(string ...$ids): ProcessCardResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return ProcessCardResolver<LengthAwarePaginator<int, ProcessCard>> & PaginatorResolver<ProcessCard>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): ProcessCardResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProcessCard>): mixed) | RecordScope<ProcessCard>  $scope
+     * @return ProcessCardResolver<ProcessCard> & RecordResolver<ProcessCard>
+     */
+    public static function oneInScope(callable|RecordScope $scope): ProcessCardResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProcessCard>): mixed) | RecordScope<ProcessCard>  $scope
+     * @return ProcessCardResolver<Option<ProcessCard>> & OptionResolver<ProcessCard>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): ProcessCardResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProcessCard>): mixed) | RecordScope<ProcessCard>  $scope
+     * @return ProcessCardResolver<Collection<int, ProcessCard>> & CollectionResolver<ProcessCard>
+     */
+    public static function manyInScope(callable|RecordScope $scope): ProcessCardResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProcessCard>): mixed) | RecordScope<ProcessCard>  $scope
+     * @return ProcessCardResolver<LengthAwarePaginator<int, ProcessCard>> & PaginatorResolver<ProcessCard>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): ProcessCardResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the ProcessCard records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<ProcessCard>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<ProcessCard>
+     */
+    public static function modelClass(): string
+    {
+        return ProcessCard::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(ProcessCard::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(ProcessCard::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProcessCard>): ProcessCard  $read
+     * @return ProcessCardResolver<ProcessCard>&RecordResolver<ProcessCard>
+     */
+    protected static function makeRecord(Closure $read): ProcessCardResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends ProcessCardResolver<ProcessCard>
+             *
+             * @implements RecordResolver<ProcessCard>
+             */
+            class($read) extends ProcessCardResolver implements RecordResolver
+            {
+                final public function resolve(): ProcessCard
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProcessCard>): Option<ProcessCard>  $read
+     * @return ProcessCardResolver<Option<ProcessCard>>&OptionResolver<ProcessCard>
+     */
+    protected static function makeOption(Closure $read): ProcessCardResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends ProcessCardResolver<Option<ProcessCard>>
+             *
+             * @implements OptionResolver<ProcessCard>
+             */
+            class($read) extends ProcessCardResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProcessCard>): Collection<int, ProcessCard>  $read
+     * @return ProcessCardResolver<Collection<int, ProcessCard>>&CollectionResolver<ProcessCard>
+     */
+    protected static function makeCollection(Closure $read): ProcessCardResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends ProcessCardResolver<Collection<int, ProcessCard>>
+             *
+             * @implements CollectionResolver<ProcessCard>
+             */
+            class($read) extends ProcessCardResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProcessCard>): LengthAwarePaginator<int, ProcessCard>  $read
+     * @return ProcessCardResolver<LengthAwarePaginator<int, ProcessCard>>&PaginatorResolver<ProcessCard>
+     */
+    protected static function makePaginator(Closure $read): ProcessCardResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends ProcessCardResolver<LengthAwarePaginator<int, ProcessCard>>
+             *
+             * @implements PaginatorResolver<ProcessCard>
+             */
+            class($read) extends ProcessCardResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(ProcessCard::query());
+    }
+}

@@ -17,6 +17,7 @@ use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\Watched\WatchedProcessService;
+use App\Resolvers\Processes\ProcessOutputResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Process\PendingProcess;
@@ -209,7 +210,7 @@ trait ArrangesProcessRuns
 
     public function runOfOutput(int $number): ProcessRun
     {
-        $output = ProcessOutput::findByNumber($number) ?? throw FixtureRefused::missingAlias('numbered output', (string) $number, self::OWNER);
+        $output = ProcessOutputResolver::byNumber($number)->optional()->resolve()->getOrElse(null) ?? throw FixtureRefused::missingAlias('numbered output', (string) $number, self::OWNER);
 
         return ProcessRunResolver::forAnyActor($output->process_run_id)->one()->resolve();
     }

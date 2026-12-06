@@ -222,22 +222,9 @@ final class SignInAttempt extends JournalModel implements EventSource
         return self::query()->whereKey($attemptId)->firstOrFail();
     }
 
-    /**
-     * The sign-in of the driver by the method, for the account or a new one, that still runs; none when there is none.
-     */
-    public static function findLiveFor(DriverKey $driver, SignInMethod $method, string|null $accountId): self|null
-    {
-        return self::query()->live()->ofSignIn($driver, $method, $accountId)->newestFirst()->first();
-    }
-
     public static function findLocked(string $attemptId): self
     {
         return self::locked()->whereKey($attemptId)->firstOrFail();
-    }
-
-    public static function findLiveOfAccount(string $accountId): self|null
-    {
-        return self::query()->live()->ofAccount($accountId)->newestFirst()->first();
     }
 
     /**

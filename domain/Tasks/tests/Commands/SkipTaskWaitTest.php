@@ -8,7 +8,7 @@ use Domain\Tasks\Commands\AddTaskWait\AddTaskWaitCommand;
 use Domain\Tasks\Commands\SkipTaskWait\SkipTaskWaitCommand;
 use Domain\Tasks\Contracts\TaskWaitRepository;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Models\TaskWait;
+use Domain\Tasks\Resolvers\TaskWaitResolver;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Domain\Tasks\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
@@ -65,7 +65,7 @@ final class SkipTaskWaitTest extends TestCase
 
         $this->runCommand(new SkipTaskWaitCommand($this->second->id, $this->first->id, $skipReason));
 
-        $wait = TaskWait::findBetween($this->second->id, $this->first->id);
+        $wait = TaskWaitResolver::between($this->second->id, $this->first->id)->optional()->resolve()->getOrElse(null);
         $this->assertNotNull($wait?->skipped_at);
 
         $this->assertSame([

@@ -18,6 +18,7 @@ use Domain\Problems\Exceptions\ProblemRefused;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Models\ProblemChange;
 use Domain\Problems\Models\ProblemIgnore;
+use Domain\Problems\Resolvers\ProblemResolver;
 use Domain\Problems\Tests\TestCase;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -104,8 +105,8 @@ final class ProblemModelsTest extends TestCase
 
         [$byId, $active, $none] = DB::transaction(fn () => [
             Problem::locked()->findOrFail($problem->id),
-            Problem::findLockedActive($subject),
-            Problem::findLockedActive(new ProblemSubject(ProblemType::InstallationService, '01JHOST0000000000000000002')),
+            ProblemResolver::active($subject)->locked()->optional()->resolve()->getOrElse(null),
+            ProblemResolver::active(new ProblemSubject(ProblemType::InstallationService, '01JHOST0000000000000000002'))->locked()->optional()->resolve()->getOrElse(null),
         ]);
 
         $this->assertSame([$problem->id, $problem->id, null], [$byId->id, $active?->id, $none]);

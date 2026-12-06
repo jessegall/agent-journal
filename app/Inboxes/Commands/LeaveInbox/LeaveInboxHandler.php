@@ -6,7 +6,7 @@ namespace App\Inboxes\Commands\LeaveInbox;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\InboxMembershipService;
-use App\Inboxes\Models\InboxMember;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Support\Time\Contracts\ServerClock;
 
 /**
@@ -21,7 +21,7 @@ final readonly class LeaveInboxHandler implements CommandHandler
     {
         $this->addresses->changeMembers($command->inboxId, function () use ($command): void {
             foreach ($command->actors as $actor) {
-                $member = InboxMember::findActive($command->inboxId, $actor);
+                $member = InboxMemberResolver::active($command->inboxId, $actor)->optional()->resolve()->getOrElse(null);
 
                 if ($member !== null) {
                     $member->leave($this->clock->now());

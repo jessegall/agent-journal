@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Resolvers;
+
+use App\Actors\ActorReference;
+use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
+use Domain\Chat\Models\MessagePin;
+use Domain\Chat\Resolvers\Generated\MessagePinResolverMakers;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The MessagePin records a caller may read: every method reads within them. Its own makers go here; the standard
+ * ones are in MessagePinResolverMakers, which make:resolver rewrites.
+ *
+ * @template T
+ *
+ * @extends ModelResolver<T>
+ *
+ * @implements ResolvesRecordsContract<MessagePin>
+ */
+class MessagePinResolver extends ModelResolver implements ResolvesRecordsContract
+{
+    /**
+     * @use MessagePinResolverMakers<T>
+     */
+    use MessagePinResolverMakers;
+
+    /**
+     * The owner's pin of the message; none before it.
+     *
+     * @return ScopedRecords<MessagePin, MessagePinResolver<MessagePin> & RecordResolver<MessagePin>, MessagePinResolver<Option<MessagePin>> & OptionResolver<MessagePin>, MessagePinResolver<Collection<int, MessagePin>> & CollectionResolver<MessagePin>, MessagePinResolver<LengthAwarePaginator<int, MessagePin>> & PaginatorResolver<MessagePin>>
+     */
+    public static function ownedOfMessage(ActorReference $owner, string $inboxId, string $messageId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($owner)->ofMessage($inboxId, $messageId));
+    }
+}

@@ -8,7 +8,7 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
 use App\Resolvers\Agents\AgentRestartResolver;
-use App\Sessions\Models\SessionTurn;
+use App\Resolvers\Sessions\SessionTurnResolver;
 
 final readonly class KillAgentRunHandler implements CommandHandler
 {
@@ -21,7 +21,7 @@ final readonly class KillAgentRunHandler implements CommandHandler
     public function handle(KillAgentRunCommand $command): void
     {
         $restart = AgentRestartResolver::all($command->restartId)->locked()->one()->resolve();
-        $turn = SessionTurn::findOfRequest((string) $restart->turn_id);
+        $turn = SessionTurnResolver::ofRequest((string) $restart->turn_id)->optional()->resolve()->getOrElse(null);
 
         if (! $restart->stage->isOpen() || $turn === null || ! $turn->status->isLive()) {
             return;

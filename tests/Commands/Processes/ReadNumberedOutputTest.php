@@ -11,7 +11,7 @@ use App\Processes\Data\OutputTail;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Exceptions\OutputNumberUnknown;
-use App\Processes\Models\ProcessOutput;
+use App\Resolvers\Processes\ProcessOutputResolver;
 use App\Shell\Enums\EvidenceSource;
 use App\Shell\Models\EvidenceRead;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -37,7 +37,7 @@ final class ReadNumberedOutputTest extends TestCase
             ->processRunCalled('Build');
         $bus = $this->app->make(CommandBus::class);
         $bus->run(new RecordRunChunkCommand($run->id, 2, 1, 'cat', OutputStream::Stdout, 0, base64_encode("second\n")));
-        $number = ProcessOutput::findOfRun($run->id)?->number;
+        $number = ProcessOutputResolver::ofRun($run->id)->optional()->resolve()->getOrElse(null)?->number;
 
         $read = $bus->run(new ReadNumberedOutputCommand((int) $number, OutputStream::Stdout, 5));
 
@@ -50,7 +50,7 @@ final class ReadNumberedOutputTest extends TestCase
             ->processRun('Build', 'cat composer.json')
             ->outputNumbered('Build')
             ->processRunCalled('Build');
-        $number = (int) ProcessOutput::findOfRun($run->id)?->number;
+        $number = (int) ProcessOutputResolver::ofRun($run->id)->optional()->resolve()->getOrElse(null)?->number;
 
         $read = $this->app->make(CommandBus::class)->run(new ReadNumberedOutputCommand($number, OutputStream::Stdout, 5));
 
@@ -67,7 +67,7 @@ final class ReadNumberedOutputTest extends TestCase
         $bus = $this->app->make(CommandBus::class);
         $bus->run(new RecordRunChunkCommand($run->id, 1, 1, 'cat', OutputStream::Stdout, 0, base64_encode("first\n")));
 
-        $bus->run(new ReadNumberedOutputCommand((int) ProcessOutput::findOfRun($run->id)?->number, OutputStream::Stdout, 5));
+        $bus->run(new ReadNumberedOutputCommand((int) ProcessOutputResolver::ofRun($run->id)->optional()->resolve()->getOrElse(null)?->number, OutputStream::Stdout, 5));
 
         $sources = EvidenceRead::query()->where('process_run_id', $run->id)->pluck('source')->all();
         $this->assertEqualsCanonicalizing([EvidenceSource::Message, EvidenceSource::of(OutputStream::Stdout)], $sources);

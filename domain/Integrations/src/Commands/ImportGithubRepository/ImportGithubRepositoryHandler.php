@@ -11,6 +11,7 @@ use Domain\Integrations\Enums\GithubImportStatus;
 use Domain\Integrations\Exceptions\IntegrationNotConnected;
 use Domain\Integrations\Jobs\CloneGithubRepository;
 use Domain\Integrations\Models\GithubImport;
+use Domain\Integrations\Resolvers\GithubImportResolver;
 use Domain\Integrations\Support\GithubRepositories;
 use Generator;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -29,7 +30,7 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
     {
         $owner = $command->dispatchedBy();
         $this->repositories->connectedAccountOf($owner);
-        $previous = GithubImport::findLatestForRepository($owner, $command->repositoryId);
+        $previous = GithubImportResolver::latestForRepository($owner, $command->repositoryId)->optional()->resolve()->getOrElse(null);
 
         if ($previous?->status === GithubImportStatus::Failed && $previous->failure === 'github_refused') {
             $exportId = $previous->export_id;

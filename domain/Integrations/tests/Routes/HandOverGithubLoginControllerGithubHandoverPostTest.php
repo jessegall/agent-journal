@@ -9,7 +9,7 @@ use Domain\Integrations\Commands\HandOverGithubLogin\HandOverGithubLoginCommand;
 use Domain\Integrations\Enums\CredentialSource;
 use Domain\Integrations\Exceptions\GithubHandoverRefused;
 use Domain\Integrations\IntegrationsDomain;
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Resolvers\IntegrationAccountResolver;
 use Domain\Integrations\Support\GithubRepositories;
 use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
 use Illuminate\Support\Facades\Http;
@@ -56,7 +56,7 @@ final class HandOverGithubLoginControllerGithubHandoverPostTest extends RouteEnt
 
         $this->handOver(IntegrationFixtures::HANDOVER_CODE)->assertUnprocessable();
 
-        $this->assertNull(IntegrationAccount::findGithubOf($journal->actorCalled('Owner')));
+        $this->assertNull(IntegrationAccountResolver::githubOf($journal->actorCalled('Owner'))->optional()->resolve()->getOrElse(null));
     }
 
     public function test_a_code_no_handover_waits_on_is_refused_before_github_is_requested(): void

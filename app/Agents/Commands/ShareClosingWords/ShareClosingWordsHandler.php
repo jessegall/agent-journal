@@ -11,7 +11,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
 use App\Profiles\Jobs\StopIdleScriptEditor;
-use App\Profiles\Models\ScriptEditorBinding;
+use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -50,7 +50,7 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
      */
     private function replyWith(TaggedReply $reply, Agent $agent): Generator
     {
-        $binding = ScriptEditorBinding::findLockedForInbox($reply->inboxId);
+        $binding = ScriptEditorBindingResolver::forInbox($reply->inboxId)->locked()->optional()->resolve()->getOrElse(null);
 
         if ($binding !== null && ($binding->agent_id !== $agent->id || $binding->removed_at !== null)) {
             return;

@@ -8,7 +8,7 @@ use Domain\Integrations\Commands\DisconnectGithubAccount\DisconnectGithubAccount
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Exceptions\CredentialUnreadable;
 use Domain\Integrations\Exceptions\IntegrationNotConnected;
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Resolvers\IntegrationAccountResolver;
 use Domain\Integrations\Support\IntegrationCredentialStore;
 use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
 use Domain\Integrations\Tests\TestCase;
@@ -28,7 +28,7 @@ final class DisconnectGithubAccountTest extends TestCase
 
         $this->journal->run(new DisconnectGithubAccountCommand());
 
-        $this->assertNull(IntegrationAccount::findGithubOf($owner));
+        $this->assertNull(IntegrationAccountResolver::githubOf($owner)->optional()->resolve()->getOrElse(null));
         $store = $this->journal->service(IntegrationCredentialStore::class);
         $this->assertThrows(fn () => $store->open($reference, $owner, IntegrationProvider::Github), CredentialUnreadable::class);
     }

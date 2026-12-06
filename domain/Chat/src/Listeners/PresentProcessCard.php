@@ -15,6 +15,7 @@ use App\Processes\Events\RunOutcomeRecorded;
 use App\Resolvers\Processes\ProcessRunResolver;
 use Domain\Chat\Enums\RunPresentation;
 use Domain\Chat\Models\ProcessCard;
+use Domain\Chat\Resolvers\ProcessCardResolver;
 
 #[InCommandTransaction]
 final readonly class PresentProcessCard implements Listener
@@ -38,7 +39,7 @@ final readonly class PresentProcessCard implements Listener
 
     public function handleHeartbeat(ProcessRunHeartbeatRecorded $event): void
     {
-        $card = ProcessCard::findLockedForRun($event->runId);
+        $card = ProcessCardResolver::forRun($event->runId)->locked()->optional()->resolve()->getOrElse(null);
 
         if ($card === null || $card->hasShown()) {
             return;
@@ -65,7 +66,7 @@ final readonly class PresentProcessCard implements Listener
 
     private function present(string $runId, RunPresentation $next): void
     {
-        $card = ProcessCard::findLockedForRun($runId);
+        $card = ProcessCardResolver::forRun($runId)->locked()->optional()->resolve()->getOrElse(null);
 
         if ($card !== null) {
             $this->presentRun($card, $next);
@@ -74,7 +75,7 @@ final readonly class PresentProcessCard implements Listener
 
     private function presentIfShown(string $runId, RunPresentation $next): void
     {
-        $card = ProcessCard::findLockedForRun($runId);
+        $card = ProcessCardResolver::forRun($runId)->locked()->optional()->resolve()->getOrElse(null);
 
         if ($card !== null && $card->hasShown()) {
             $this->presentRun($card, $next);

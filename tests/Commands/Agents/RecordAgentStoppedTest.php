@@ -8,10 +8,10 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\AgentTextRenderer as AgentTextRendererContract;
 use App\Agents\Commands\RecordAgentStopped\RecordAgentStoppedCommand;
 use App\Agents\Data\AgentText;
-use App\Agents\Models\AgentSession;
 use App\Messages\Commands\ReadUnreadMessages\ReadUnreadMessagesCommand;
 use App\Messages\Models\Message;
-use App\Messages\Models\MessageHandling;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Messages\MessageHandlingResolver;
 use App\States\Data\StackTarget;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -58,7 +58,7 @@ final class RecordAgentStoppedTest extends TestCase
         $this->journal->runAs('Lead', new ReadUnreadMessagesCommand());
 
         $parent = ActorReference::of($this->journal->agentCalled('Lead'));
-        $this->assertNull(MessageHandling::findOfReader($this->parentNotices()[0]->id, $parent));
+        $this->assertNull(MessageHandlingResolver::ofReader($this->parentNotices()[0]->id, $parent)->optional()->resolve()->getOrElse(null));
     }
 
     public function test_a_second_stop_notifies_the_parent_again(): void
@@ -81,7 +81,7 @@ final class RecordAgentStoppedTest extends TestCase
 
     private function stopOf(string $agentId, string $turn): RecordAgentStoppedCommand
     {
-        $session = AgentSession::findLatestOf($agentId);
+        $session = AgentSessionResolver::latestOf($agentId)->optional()->resolve()->getOrElse(null);
         $seed = "{$agentId}-{$turn}";
         $turnId = substr(md5($seed), 0, 26);
 

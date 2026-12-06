@@ -114,8 +114,4 @@ final class ProcessCard extends JournalModel
 
     // ----------[ Queries ]----------
 
-    public static function findLockedForRun(string $runId): self|null
-    {
-        return self::locked()->whereKey($runId)->first();
-    }
 }

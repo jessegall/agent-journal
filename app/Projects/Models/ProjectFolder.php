@@ -84,7 +84,7 @@ final class ProjectFolder extends JournalModel
         $folder->status = ProjectFolderStatus::Preparing;
         $folder->insertIfAbsent();
 
-        return self::findOfPair($project->id, $export);
+        return self::query()->ofProject($project->id)->ofExport($export)->first();
     }
 
     // ----------[ Mutations ]----------
@@ -262,14 +262,6 @@ final class ProjectFolder extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * The folder of the export, whichever project holds it.
-     */
-    public static function findOfExport(string $export): self|null
-    {
-        return self::query()->ofExport($export)->first();
-    }
-
-    /**
      * The folders of these exports, by export id; an export no project holds is left out.
      *
      * @param  list<string>  $exports
@@ -289,22 +281,6 @@ final class ProjectFolder extends JournalModel
     }
 
     /**
-     * The project's folder, locked while an agent is given it, whatever its state; none for a project without one.
-     */
-    public static function findLockedDestination(string $projectId): self|null
-    {
-        return self::locked()->ofProject($projectId)->first();
-    }
-
-    /**
-     * The folder reserved for exactly this project and export, if they were reserved together.
-     */
-    public static function findOfPair(string $projectId, string $export): self|null
-    {
-        return self::query()->ofProject($projectId)->ofExport($export)->first();
-    }
-
-    /**
      * The folder as a workspace an agent works in, directly or in its own linked worktree.
      */
     public function resolveWorkspace(WorkspaceMode $mode): ProjectWorkspace
@@ -313,27 +289,11 @@ final class ProjectFolder extends JournalModel
     }
 
     /**
-     * The folder under its id when it is verified and ready.
-     */
-    public static function findReady(string $id): self|null
-    {
-        return self::query()->whereKey($id)->ready()->first();
-    }
-
-    /**
      * Whether the project's ready folder lets agents work in linked worktrees of their own.
      */
     public static function hasWorktreesIn(string $projectId): bool
     {
         return self::query()->ofProject($projectId)->ready()->allowingWorktrees()->exists();
-    }
-
-    /**
-     * The project's folder an agent may read now: verified and ready; none while it prepares, failed or was removed.
-     */
-    public static function findReadyOfProject(string $projectId): self|null
-    {
-        return self::query()->ofProject($projectId)->ready()->first();
     }
 
     /**

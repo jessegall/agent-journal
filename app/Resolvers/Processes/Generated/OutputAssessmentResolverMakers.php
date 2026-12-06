@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Processes\Generated;
+
+use App\Processes\Models\OutputAssessment;
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Processes\OutputAssessmentResolver;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of OutputAssessmentResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type OutputAssessmentRecordResult OutputAssessmentResolver<OutputAssessment>&RecordResolver<OutputAssessment>
+ * @phpstan-type OutputAssessmentOptionResult OutputAssessmentResolver<Option<OutputAssessment>>&OptionResolver<OutputAssessment>
+ * @phpstan-type OutputAssessmentCollectionResult OutputAssessmentResolver<Collection<int, OutputAssessment>>&CollectionResolver<OutputAssessment>
+ * @phpstan-type OutputAssessmentPaginatorResult OutputAssessmentResolver<LengthAwarePaginator<int, OutputAssessment>>&PaginatorResolver<OutputAssessment>
+ */
+trait OutputAssessmentResolverMakers
+{
+    /**
+     * @use ResolvesRecords<OutputAssessment, OutputAssessmentRecordResult, OutputAssessmentOptionResult, OutputAssessmentCollectionResult, OutputAssessmentPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return OutputAssessmentResolver<OutputAssessment> & RecordResolver<OutputAssessment>
+     */
+    public static function oneById(string $id): OutputAssessmentResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return OutputAssessmentResolver<Option<OutputAssessment>> & OptionResolver<OutputAssessment>
+     */
+    public static function optionalById(string $id): OutputAssessmentResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return OutputAssessmentResolver<Collection<int, OutputAssessment>> & CollectionResolver<OutputAssessment>
+     */
+    public static function manyById(string ...$ids): OutputAssessmentResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return OutputAssessmentResolver<LengthAwarePaginator<int, OutputAssessment>> & PaginatorResolver<OutputAssessment>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): OutputAssessmentResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<OutputAssessment>): mixed) | RecordScope<OutputAssessment>  $scope
+     * @return OutputAssessmentResolver<OutputAssessment> & RecordResolver<OutputAssessment>
+     */
+    public static function oneInScope(callable|RecordScope $scope): OutputAssessmentResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<OutputAssessment>): mixed) | RecordScope<OutputAssessment>  $scope
+     * @return OutputAssessmentResolver<Option<OutputAssessment>> & OptionResolver<OutputAssessment>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): OutputAssessmentResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<OutputAssessment>): mixed) | RecordScope<OutputAssessment>  $scope
+     * @return OutputAssessmentResolver<Collection<int, OutputAssessment>> & CollectionResolver<OutputAssessment>
+     */
+    public static function manyInScope(callable|RecordScope $scope): OutputAssessmentResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<OutputAssessment>): mixed) | RecordScope<OutputAssessment>  $scope
+     * @return OutputAssessmentResolver<LengthAwarePaginator<int, OutputAssessment>> & PaginatorResolver<OutputAssessment>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): OutputAssessmentResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the OutputAssessment records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<OutputAssessment>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<OutputAssessment>
+     */
+    public static function modelClass(): string
+    {
+        return OutputAssessment::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(OutputAssessment::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(OutputAssessment::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<OutputAssessment>): OutputAssessment  $read
+     * @return OutputAssessmentResolver<OutputAssessment>&RecordResolver<OutputAssessment>
+     */
+    protected static function makeRecord(Closure $read): OutputAssessmentResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends OutputAssessmentResolver<OutputAssessment>
+             *
+             * @implements RecordResolver<OutputAssessment>
+             */
+            class($read) extends OutputAssessmentResolver implements RecordResolver
+            {
+                final public function resolve(): OutputAssessment
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<OutputAssessment>): Option<OutputAssessment>  $read
+     * @return OutputAssessmentResolver<Option<OutputAssessment>>&OptionResolver<OutputAssessment>
+     */
+    protected static function makeOption(Closure $read): OutputAssessmentResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends OutputAssessmentResolver<Option<OutputAssessment>>
+             *
+             * @implements OptionResolver<OutputAssessment>
+             */
+            class($read) extends OutputAssessmentResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<OutputAssessment>): Collection<int, OutputAssessment>  $read
+     * @return OutputAssessmentResolver<Collection<int, OutputAssessment>>&CollectionResolver<OutputAssessment>
+     */
+    protected static function makeCollection(Closure $read): OutputAssessmentResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends OutputAssessmentResolver<Collection<int, OutputAssessment>>
+             *
+             * @implements CollectionResolver<OutputAssessment>
+             */
+            class($read) extends OutputAssessmentResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<OutputAssessment>): LengthAwarePaginator<int, OutputAssessment>  $read
+     * @return OutputAssessmentResolver<LengthAwarePaginator<int, OutputAssessment>>&PaginatorResolver<OutputAssessment>
+     */
+    protected static function makePaginator(Closure $read): OutputAssessmentResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends OutputAssessmentResolver<LengthAwarePaginator<int, OutputAssessment>>
+             *
+             * @implements PaginatorResolver<OutputAssessment>
+             */
+            class($read) extends OutputAssessmentResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(OutputAssessment::query());
+    }
+}

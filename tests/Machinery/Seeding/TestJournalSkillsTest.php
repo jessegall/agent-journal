@@ -6,7 +6,7 @@ namespace Tests\Machinery\Seeding;
 
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Processes\Dtos\SegmentKey;
-use App\Processes\Models\ProcessOutput;
+use App\Resolvers\Processes\ProcessOutputResolver;
 use App\Resolvers\Skills\Scopes\ReadyGenerationScope;
 use App\Resolvers\Skills\SkillGenerationResolver;
 use App\Skills\Dtos\SectionDraft;
@@ -105,7 +105,7 @@ final class TestJournalSkillsTest extends TestCase
 
         $this->assertSame(
             $this->journal->processRunCalled('Read')->id,
-            ProcessOutput::findOfRun($this->journal->processRunCalled('Read')->id)?->process_run_id,
+            ProcessOutputResolver::ofRun($this->journal->processRunCalled('Read')->id)->optional()->resolve()->getOrElse(null)?->process_run_id,
         );
     }
 }

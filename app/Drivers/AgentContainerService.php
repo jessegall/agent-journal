@@ -20,6 +20,7 @@ use App\Drivers\Dtos\RunExit;
 use App\Projects\Dtos\ProjectMountConfiguration;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Project\ProjectService;
+use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionTokenService;
@@ -138,7 +139,7 @@ final readonly class AgentContainerService
      */
     public function stop(AgentSession $session): void
     {
-        $turn = SessionTurn::findLiveOf($session->id);
+        $turn = SessionTurnResolver::liveOf($session->id)->optional()->resolve()->getOrElse(null);
 
         if ($turn !== null && $turn->launch_claimed_at !== null && $turn->container_id === null) {
             $found = $this->docker->inspectNamed($turn->container_name);

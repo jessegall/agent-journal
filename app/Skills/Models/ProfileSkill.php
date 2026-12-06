@@ -106,11 +106,6 @@ final class ProfileSkill extends JournalModel
 
     // ----------[ Queries ]----------
 
-    public static function findOf(Profile $profile, SkillKey $key): self|null
-    {
-        return self::query()->ofProfile($profile->id)->ofSkill($key->key)->first();
-    }
-
     /**
      * Each skill whose access differs from the default for the profile, by skill key in key order.
      *

@@ -14,7 +14,8 @@ use App\Projects\Data\RepositoryPageData;
 use App\Projects\Data\RepositoryPageInput;
 use Domain\Integrations\Commands\ImportGithubRepository\ImportGithubRepositoryCommand;
 use Domain\Integrations\Models\GithubImport;
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Resolvers\GithubImportResolver;
+use Domain\Integrations\Resolvers\IntegrationAccountResolver;
 use Domain\Integrations\Resources\GithubImportResource;
 use Spatie\LaravelData\Optional;
 
@@ -32,7 +33,7 @@ final readonly class GithubRepositoryAccounts implements RepositoryAccounts
 
     public function github(ActorReference $owner): RepositoryAccountData
     {
-        $account = IntegrationAccount::findGithubOf($owner);
+        $account = IntegrationAccountResolver::githubOf($owner)->optional()->resolve()->getOrElse(null);
         $connectHref = route('integrations.list', absolute: false);
 
         if ($account === null) {
@@ -44,7 +45,7 @@ final readonly class GithubRepositoryAccounts implements RepositoryAccounts
 
         $importAddress = route('integrations.github-imports', absolute: false);
 
-        $import = GithubImport::findLatestOf($owner);
+        $import = GithubImportResolver::latestOf($owner)->optional()->resolve()->getOrElse(null);
 
         $latest = Optional::create();
 
@@ -58,7 +59,7 @@ final readonly class GithubRepositoryAccounts implements RepositoryAccounts
 
     public function githubRepositories(ActorReference $owner, RepositoryPageInput $input): RepositoryPageData
     {
-        if (IntegrationAccount::findGithubOf($owner) === null) {
+        if (IntegrationAccountResolver::githubOf($owner)->optional()->resolve()->getOrElse(null) === null) {
             return RepositoryPageData::none($input->page, $input->words);
         }
 

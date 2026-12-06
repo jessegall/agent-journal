@@ -6,7 +6,7 @@ namespace App\Projects\Commands\RecordProjectExportPath;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Exceptions\FolderReportRefused;
-use App\Projects\Models\ProjectExportAttempt;
+use App\Resolvers\Projects\ProjectExportAttemptResolver;
 
 final readonly class RecordProjectExportPathHandler implements CommandHandler
 {
@@ -15,7 +15,7 @@ final readonly class RecordProjectExportPathHandler implements CommandHandler
      */
     public function handle(RecordProjectExportPathCommand $command): void
     {
-        $attempt = ProjectExportAttempt::findWaitingByDigest($command->codeDigest);
+        $attempt = ProjectExportAttemptResolver::waitingByDigest($command->codeDigest)->locked()->optional()->resolve()->getOrElse(null);
 
         if ($attempt === null) {
             throw FolderReportRefused::codeUnknown();

@@ -10,7 +10,7 @@ use App\Processes\Data\NumberedOutputRead;
 use App\Processes\Data\OutputTail;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
-use App\Processes\Models\ProcessOutput;
+use App\Resolvers\Processes\ProcessOutputResolver;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
 use Tests\Support\Entries\ToolCall;
@@ -30,7 +30,7 @@ final class OutputsReadToolTest extends McpToolEntryTestCase
             ->runningSegment('Read', new SegmentKey(1, 1, 'cat'))
             ->outputNumbered('Read')
             ->processRunCalled('Read');
-        $number = ProcessOutput::findOfRun($run->id)?->number;
+        $number = ProcessOutputResolver::ofRun($run->id)->optional()->resolve()->getOrElse(null)?->number;
 
         return ToolCall::by($start)
             ->arguments(['output' => $number, 'stream' => 'stdout', 'request_key' => 'read-1'])

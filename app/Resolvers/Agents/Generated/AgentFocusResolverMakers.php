@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Agents\Generated;
+
+use App\Agents\Models\AgentFocus;
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Agents\AgentFocusResolver;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of AgentFocusResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type AgentFocusRecordResult AgentFocusResolver<AgentFocus>&RecordResolver<AgentFocus>
+ * @phpstan-type AgentFocusOptionResult AgentFocusResolver<Option<AgentFocus>>&OptionResolver<AgentFocus>
+ * @phpstan-type AgentFocusCollectionResult AgentFocusResolver<Collection<int, AgentFocus>>&CollectionResolver<AgentFocus>
+ * @phpstan-type AgentFocusPaginatorResult AgentFocusResolver<LengthAwarePaginator<int, AgentFocus>>&PaginatorResolver<AgentFocus>
+ */
+trait AgentFocusResolverMakers
+{
+    /**
+     * @use ResolvesRecords<AgentFocus, AgentFocusRecordResult, AgentFocusOptionResult, AgentFocusCollectionResult, AgentFocusPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return AgentFocusResolver<AgentFocus> & RecordResolver<AgentFocus>
+     */
+    public static function oneById(string $id): AgentFocusResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return AgentFocusResolver<Option<AgentFocus>> & OptionResolver<AgentFocus>
+     */
+    public static function optionalById(string $id): AgentFocusResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return AgentFocusResolver<Collection<int, AgentFocus>> & CollectionResolver<AgentFocus>
+     */
+    public static function manyById(string ...$ids): AgentFocusResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return AgentFocusResolver<LengthAwarePaginator<int, AgentFocus>> & PaginatorResolver<AgentFocus>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): AgentFocusResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<AgentFocus>): mixed) | RecordScope<AgentFocus>  $scope
+     * @return AgentFocusResolver<AgentFocus> & RecordResolver<AgentFocus>
+     */
+    public static function oneInScope(callable|RecordScope $scope): AgentFocusResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<AgentFocus>): mixed) | RecordScope<AgentFocus>  $scope
+     * @return AgentFocusResolver<Option<AgentFocus>> & OptionResolver<AgentFocus>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): AgentFocusResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<AgentFocus>): mixed) | RecordScope<AgentFocus>  $scope
+     * @return AgentFocusResolver<Collection<int, AgentFocus>> & CollectionResolver<AgentFocus>
+     */
+    public static function manyInScope(callable|RecordScope $scope): AgentFocusResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<AgentFocus>): mixed) | RecordScope<AgentFocus>  $scope
+     * @return AgentFocusResolver<LengthAwarePaginator<int, AgentFocus>> & PaginatorResolver<AgentFocus>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): AgentFocusResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the AgentFocus records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<AgentFocus>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<AgentFocus>
+     */
+    public static function modelClass(): string
+    {
+        return AgentFocus::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(AgentFocus::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(AgentFocus::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<AgentFocus>): AgentFocus  $read
+     * @return AgentFocusResolver<AgentFocus>&RecordResolver<AgentFocus>
+     */
+    protected static function makeRecord(Closure $read): AgentFocusResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends AgentFocusResolver<AgentFocus>
+             *
+             * @implements RecordResolver<AgentFocus>
+             */
+            class($read) extends AgentFocusResolver implements RecordResolver
+            {
+                final public function resolve(): AgentFocus
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<AgentFocus>): Option<AgentFocus>  $read
+     * @return AgentFocusResolver<Option<AgentFocus>>&OptionResolver<AgentFocus>
+     */
+    protected static function makeOption(Closure $read): AgentFocusResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends AgentFocusResolver<Option<AgentFocus>>
+             *
+             * @implements OptionResolver<AgentFocus>
+             */
+            class($read) extends AgentFocusResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<AgentFocus>): Collection<int, AgentFocus>  $read
+     * @return AgentFocusResolver<Collection<int, AgentFocus>>&CollectionResolver<AgentFocus>
+     */
+    protected static function makeCollection(Closure $read): AgentFocusResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends AgentFocusResolver<Collection<int, AgentFocus>>
+             *
+             * @implements CollectionResolver<AgentFocus>
+             */
+            class($read) extends AgentFocusResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<AgentFocus>): LengthAwarePaginator<int, AgentFocus>  $read
+     * @return AgentFocusResolver<LengthAwarePaginator<int, AgentFocus>>&PaginatorResolver<AgentFocus>
+     */
+    protected static function makePaginator(Closure $read): AgentFocusResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends AgentFocusResolver<LengthAwarePaginator<int, AgentFocus>>
+             *
+             * @implements PaginatorResolver<AgentFocus>
+             */
+            class($read) extends AgentFocusResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(AgentFocus::query());
+    }
+}

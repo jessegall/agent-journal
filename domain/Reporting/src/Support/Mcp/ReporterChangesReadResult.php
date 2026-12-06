@@ -12,6 +12,7 @@ use App\Mcp\Support\ToolArguments;
 use App\Records\Contracts\ChangeFeed;
 use Domain\Reporting\Exceptions\ReporterRunMissing;
 use Domain\Reporting\Models\ReporterRun;
+use Domain\Reporting\Resolvers\ReporterRunResolver;
 
 /**
  * The changes in the window of the caller's running update report, a page at a time.
@@ -34,7 +35,7 @@ final readonly class ReporterChangesReadResult
     public function read(ToolArguments $arguments): ToolResult
     {
         $reporter = $this->actor->actor();
-        $run = ReporterRun::findRunningOf($reporter);
+        $run = ReporterRunResolver::runningOf($reporter)->optional()->resolve()->getOrElse(null);
 
         if ($run === null) {
             throw ReporterRunMissing::forActor($reporter);

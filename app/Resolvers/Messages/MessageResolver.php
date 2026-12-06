@@ -68,4 +68,14 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
         return self::withScope(static fn (JournalBuilder $query) => $query->inInbox($inboxId)->unreadBy($reader)->whereKey($ids)
             ->reorder('id'));
     }
+
+    /**
+     * The Message records named grantedReply.
+     *
+     * @return ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>>
+     */
+    public static function grantedReply(MessageParticipant $reader, string $inboxId, string $messageId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->inInbox($inboxId)->grantedUnansweredBy($reader)->whereKey($messageId));
+    }
 }

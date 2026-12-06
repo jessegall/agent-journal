@@ -8,6 +8,7 @@ use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Models\DockEntry;
+use Domain\Chat\Resolvers\DockEntryResolver;
 use Domain\Chat\Support\DockRequests;
 
 final readonly class DockSourceHandler extends ChatCommandHandler
@@ -23,7 +24,7 @@ final readonly class DockSourceHandler extends ChatCommandHandler
         $inbox = $this->requests->lockedInbox($command->chat);
         $source = $command->source;
         $this->requests->assertReadable($source, $command->presentation);
-        $existing = DockEntry::findDocked($inbox, $source);
+        $existing = DockEntryResolver::docked($inbox, $source)->locked()->optional()->resolve()->getOrElse(null);
 
         if ($existing !== null) {
             return DockResult::of(DockOutcome::Present, $existing->id);

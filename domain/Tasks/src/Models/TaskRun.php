@@ -59,7 +59,7 @@ final class TaskRun extends JournalModel
      */
     public static function create(Task $task, ActorReference $starter): self
     {
-        $current = self::findForTask($task, $task->run_number);
+        $current = self::query()->ofRun($task->id, $task->run_number)->first();
 
         if ($current !== null) {
             return $current;
@@ -162,14 +162,6 @@ final class TaskRun extends JournalModel
             ->ofAnyPair($pairs)
             ->limit(count($pairs))
             ->get();
-    }
-
-    /**
-     * The task's run of this number, when it was started.
-     */
-    public static function findForTask(Task $task, int $number): self|null
-    {
-        return self::query()->ofRun($task->id, $number)->first();
     }
 
     // ----------[ Scopes ]----------

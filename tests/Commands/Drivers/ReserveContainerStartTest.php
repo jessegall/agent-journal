@@ -6,11 +6,11 @@ namespace Tests\Commands\Drivers;
 
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Exceptions\StartRefused;
-use App\Agents\Models\AgentSession;
 use App\Bus\Enums\CommandEntry;
 use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\TurnRequest;
-use App\Sessions\Models\SessionTurn;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -23,14 +23,14 @@ final class ReserveContainerStartTest extends TestCase
     public function test_a_reserved_turn_keeps_its_first_start_descriptor(): void
     {
         $agent = $this->journal->owner()->createAgent('Writer');
-        $session = AgentSession::findLiveOf($agent->id) ?? $this->fail('The agent runs no session.');
+        $session = AgentSessionResolver::liveOf($agent->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('The agent runs no session.');
         $request = TurnRequest::forSession($session, 'Review the draft.', []);
 
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
         $command = new ReserveContainerStartCommand($request->id);
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'container start reservation', $command);
 
-        $turn = SessionTurn::findOfRequest($request->id) ?? $this->fail('No turn was reserved.');
+        $turn = SessionTurnResolver::ofRequest($request->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('No turn was reserved.');
         $digest = $turn->container_start_digest;
         $this->assertIsString($digest);
         $this->assertSame(64, strlen($digest));

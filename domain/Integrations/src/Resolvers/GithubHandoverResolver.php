@@ -44,4 +44,14 @@ class GithubHandoverResolver extends ModelResolver implements ResolvesRecordsCon
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->waitingOn($codeDigest));
     }
+
+    /**
+     * The live handover waiting on the code of this digest, whoever asked for it, locked for its handover.
+     *
+     * @return ScopedRecords<GithubHandover, GithubHandoverResolver<GithubHandover> & RecordResolver<GithubHandover>, GithubHandoverResolver<Option<GithubHandover>> & OptionResolver<GithubHandover>, GithubHandoverResolver<Collection<int, GithubHandover>> & CollectionResolver<GithubHandover>, GithubHandoverResolver<LengthAwarePaginator<int, GithubHandover>> & PaginatorResolver<GithubHandover>>
+     */
+    public static function waitingByDigest(string $codeDigest): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->waitingOn($codeDigest));
+    }
 }

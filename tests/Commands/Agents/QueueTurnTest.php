@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\QueueTurn\QueueTurnCommand;
-use App\Agents\Models\AgentSession;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Models\TurnDispatch;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -41,6 +41,6 @@ final class QueueTurnTest extends TestCase
         $this->journal->asOwner(new QueueTurnCommand(TurnRequest::forSession($session, 'Go on.', [])));
 
         $this->assertSame(0, TurnDispatch::query()->count());
-        $this->assertNotNull(AgentSession::findLiveOf($session->agent_id));
+        $this->assertNotNull(AgentSessionResolver::liveOf($session->agent_id)->optional()->resolve()->getOrElse(null));
     }
 }

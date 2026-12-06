@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Shell\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Shell\ShellCommandClassificationResolver;
+use App\Shell\Models\ShellCommandClassification;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of ShellCommandClassificationResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type ShellCommandClassificationRecordResult ShellCommandClassificationResolver<ShellCommandClassification>&RecordResolver<ShellCommandClassification>
+ * @phpstan-type ShellCommandClassificationOptionResult ShellCommandClassificationResolver<Option<ShellCommandClassification>>&OptionResolver<ShellCommandClassification>
+ * @phpstan-type ShellCommandClassificationCollectionResult ShellCommandClassificationResolver<Collection<int, ShellCommandClassification>>&CollectionResolver<ShellCommandClassification>
+ * @phpstan-type ShellCommandClassificationPaginatorResult ShellCommandClassificationResolver<LengthAwarePaginator<int, ShellCommandClassification>>&PaginatorResolver<ShellCommandClassification>
+ */
+trait ShellCommandClassificationResolverMakers
+{
+    /**
+     * @use ResolvesRecords<ShellCommandClassification, ShellCommandClassificationRecordResult, ShellCommandClassificationOptionResult, ShellCommandClassificationCollectionResult, ShellCommandClassificationPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return ShellCommandClassificationResolver<ShellCommandClassification> & RecordResolver<ShellCommandClassification>
+     */
+    public static function oneById(string $id): ShellCommandClassificationResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return ShellCommandClassificationResolver<Option<ShellCommandClassification>> & OptionResolver<ShellCommandClassification>
+     */
+    public static function optionalById(string $id): ShellCommandClassificationResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return ShellCommandClassificationResolver<Collection<int, ShellCommandClassification>> & CollectionResolver<ShellCommandClassification>
+     */
+    public static function manyById(string ...$ids): ShellCommandClassificationResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return ShellCommandClassificationResolver<LengthAwarePaginator<int, ShellCommandClassification>> & PaginatorResolver<ShellCommandClassification>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): ShellCommandClassificationResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ShellCommandClassification>): mixed) | RecordScope<ShellCommandClassification>  $scope
+     * @return ShellCommandClassificationResolver<ShellCommandClassification> & RecordResolver<ShellCommandClassification>
+     */
+    public static function oneInScope(callable|RecordScope $scope): ShellCommandClassificationResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ShellCommandClassification>): mixed) | RecordScope<ShellCommandClassification>  $scope
+     * @return ShellCommandClassificationResolver<Option<ShellCommandClassification>> & OptionResolver<ShellCommandClassification>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): ShellCommandClassificationResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ShellCommandClassification>): mixed) | RecordScope<ShellCommandClassification>  $scope
+     * @return ShellCommandClassificationResolver<Collection<int, ShellCommandClassification>> & CollectionResolver<ShellCommandClassification>
+     */
+    public static function manyInScope(callable|RecordScope $scope): ShellCommandClassificationResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ShellCommandClassification>): mixed) | RecordScope<ShellCommandClassification>  $scope
+     * @return ShellCommandClassificationResolver<LengthAwarePaginator<int, ShellCommandClassification>> & PaginatorResolver<ShellCommandClassification>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): ShellCommandClassificationResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the ShellCommandClassification records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<ShellCommandClassification>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<ShellCommandClassification>
+     */
+    public static function modelClass(): string
+    {
+        return ShellCommandClassification::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(ShellCommandClassification::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(ShellCommandClassification::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ShellCommandClassification>): ShellCommandClassification  $read
+     * @return ShellCommandClassificationResolver<ShellCommandClassification>&RecordResolver<ShellCommandClassification>
+     */
+    protected static function makeRecord(Closure $read): ShellCommandClassificationResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends ShellCommandClassificationResolver<ShellCommandClassification>
+             *
+             * @implements RecordResolver<ShellCommandClassification>
+             */
+            class($read) extends ShellCommandClassificationResolver implements RecordResolver
+            {
+                final public function resolve(): ShellCommandClassification
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ShellCommandClassification>): Option<ShellCommandClassification>  $read
+     * @return ShellCommandClassificationResolver<Option<ShellCommandClassification>>&OptionResolver<ShellCommandClassification>
+     */
+    protected static function makeOption(Closure $read): ShellCommandClassificationResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends ShellCommandClassificationResolver<Option<ShellCommandClassification>>
+             *
+             * @implements OptionResolver<ShellCommandClassification>
+             */
+            class($read) extends ShellCommandClassificationResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ShellCommandClassification>): Collection<int, ShellCommandClassification>  $read
+     * @return ShellCommandClassificationResolver<Collection<int, ShellCommandClassification>>&CollectionResolver<ShellCommandClassification>
+     */
+    protected static function makeCollection(Closure $read): ShellCommandClassificationResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends ShellCommandClassificationResolver<Collection<int, ShellCommandClassification>>
+             *
+             * @implements CollectionResolver<ShellCommandClassification>
+             */
+            class($read) extends ShellCommandClassificationResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ShellCommandClassification>): LengthAwarePaginator<int, ShellCommandClassification>  $read
+     * @return ShellCommandClassificationResolver<LengthAwarePaginator<int, ShellCommandClassification>>&PaginatorResolver<ShellCommandClassification>
+     */
+    protected static function makePaginator(Closure $read): ShellCommandClassificationResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends ShellCommandClassificationResolver<LengthAwarePaginator<int, ShellCommandClassification>>
+             *
+             * @implements PaginatorResolver<ShellCommandClassification>
+             */
+            class($read) extends ShellCommandClassificationResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(ShellCommandClassification::query());
+    }
+}

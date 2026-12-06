@@ -45,4 +45,14 @@ class InboxMemberResolver extends ModelResolver implements ResolvesRecordsContra
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->active()->ofInbox($inboxId)->ofActor($actor));
     }
+
+    /**
+     * The actor's active membership of the inbox; none when it is not attached.
+     *
+     * @return ScopedRecords<InboxMember, InboxMemberResolver<InboxMember> & RecordResolver<InboxMember>, InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>, InboxMemberResolver<Collection<int, InboxMember>> & CollectionResolver<InboxMember>, InboxMemberResolver<LengthAwarePaginator<int, InboxMember>> & PaginatorResolver<InboxMember>>
+     */
+    public static function active(string $inboxId, ActorReference $actor): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->active()->ofActor($actor)->ofInbox($inboxId));
+    }
 }

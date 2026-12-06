@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Commands\Scripts;
 
 use App\Profiles\Exceptions\ProfileDraftRefused;
-use App\Profiles\Models\ProfileDraft;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Scripts\Commands\LoadScriptTemplate\LoadScriptTemplateCommand;
 use App\Scripts\Data\ScriptSource;
 use App\Scripts\Dtos\ScriptTemplateLoad;
@@ -39,7 +39,7 @@ final class LoadScriptTemplateTest extends ScriptTemplateTestCase
 
         $this->assertSame($newText, $replaced->source);
         $this->assertSame(['review'], array_column($replaced->commands, 'key'));
-        $this->assertSame($oldText, ProfileDraft::findOfProfile($profile)?->sourceAt(1)->text);
+        $this->assertSame($oldText, ProfileDraftResolver::ofProfile($profile)->optional()->resolve()->getOrElse(null)?->sourceAt(1)->text);
     }
 
     public function test_loading_refuses_a_stale_working_copy_and_conflicting_named_commands(): void
@@ -62,7 +62,7 @@ final class LoadScriptTemplateTest extends ScriptTemplateTestCase
             fn () => $this->journal->run(new LoadScriptTemplateCommand($profile, $conflict)),
         );
 
-        $this->assertSame($oldText, ProfileDraft::findOfProfile($profile)?->workingSource()->text);
+        $this->assertSame($oldText, ProfileDraftResolver::ofProfile($profile)->optional()->resolve()->getOrElse(null)?->workingSource()->text);
     }
 
     private function sourceWithCommand(string $key, string $text, string $executable = '/bin/echo'): ScriptSource

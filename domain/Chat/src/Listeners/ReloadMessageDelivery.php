@@ -7,7 +7,7 @@ namespace Domain\Chat\Listeners;
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
 use App\Messages\Events\MessageDeliveryChanged;
-use Domain\Chat\Models\ChatMessage;
+use Domain\Chat\Resolvers\ChatMessageResolver;
 
 /**
  * Once a message's delivery moves, arriving, failing or queued again, its chat entry is read again with its ticks; it
@@ -18,7 +18,7 @@ final readonly class ReloadMessageDelivery implements Listener
 {
     public function handle(MessageDeliveryChanged $event): void
     {
-        $entry = ChatMessage::findForMessage($event->messageId);
+        $entry = ChatMessageResolver::forMessage($event->messageId)->optional()->resolve()->getOrElse(null);
         $entry?->reload();
     }
 }

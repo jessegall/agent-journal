@@ -7,7 +7,7 @@ namespace Domain\Chat\Support\Menus;
 use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
 use App\Support\Resolver\AbstractResolver;
 use Domain\Chat\Exceptions\ChatUnavailable;
-use Domain\Chat\Models\ChatMessage;
+use Domain\Chat\Resolvers\ChatMessageResolver;
 use Domain\Chat\Support\ChatCatalogue;
 use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -32,7 +32,7 @@ final class ChatMenuSubjectResolver extends AbstractResolver
      */
     protected function resolveValue(): ChatMenuSubject
     {
-        $record = ChatMessage::findForMessage($this->target->id);
+        $record = ChatMessageResolver::forMessage($this->target->id)->optional()->resolve()->getOrElse(null);
 
         if ($record === null || ! $record->isOrdinaryMessage()) {
             throw new NotFoundHttpException();

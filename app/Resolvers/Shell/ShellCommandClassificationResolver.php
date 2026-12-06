@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Shell;
+
+use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Shell\Generated\ShellCommandClassificationResolverMakers;
+use App\Shell\Models\ShellCommandClassification;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The ShellCommandClassification records a caller may read: every method reads within them. Its own makers go here; the standard
+ * ones are in ShellCommandClassificationResolverMakers, which make:resolver rewrites.
+ *
+ * @template T
+ *
+ * @extends ModelResolver<T>
+ *
+ * @implements ResolvesRecordsContract<ShellCommandClassification>
+ */
+class ShellCommandClassificationResolver extends ModelResolver implements ResolvesRecordsContract
+{
+    /**
+     * @use ShellCommandClassificationResolverMakers<T>
+     */
+    use ShellCommandClassificationResolverMakers;
+
+    /**
+     * The current project's classification of the program, or none.
+     *
+     * @return ScopedRecords<ShellCommandClassification, ShellCommandClassificationResolver<ShellCommandClassification> & RecordResolver<ShellCommandClassification>, ShellCommandClassificationResolver<Option<ShellCommandClassification>> & OptionResolver<ShellCommandClassification>, ShellCommandClassificationResolver<Collection<int, ShellCommandClassification>> & CollectionResolver<ShellCommandClassification>, ShellCommandClassificationResolver<LengthAwarePaginator<int, ShellCommandClassification>> & PaginatorResolver<ShellCommandClassification>>
+     */
+    public static function ofProgram(string $program): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofProgram($program));
+    }
+}

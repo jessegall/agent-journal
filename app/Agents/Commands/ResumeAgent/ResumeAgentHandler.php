@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\Commands\ResumeAgent;
 
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\AgentSessionService;
 use App\Sessions\Data\TurnRequest;
 
@@ -21,13 +21,13 @@ final readonly class ResumeAgentHandler implements CommandHandler
     public function handle(ResumeAgentCommand $command): TurnRequest
     {
         $request = $command->request;
-        $live = AgentSession::findLiveOf($request->agentId);
+        $live = AgentSessionResolver::liveOf($request->agentId)->optional()->resolve()->getOrElse(null);
 
         if ($live !== null) {
             return $request->inSession($live);
         }
 
-        $latest = AgentSession::findLatestOf($request->agentId);
+        $latest = AgentSessionResolver::latestOf($request->agentId)->optional()->resolve()->getOrElse(null);
         $agent = Agent::findRequired($request->agentId);
 
         if ($latest === null || $agent->isRetired()) {

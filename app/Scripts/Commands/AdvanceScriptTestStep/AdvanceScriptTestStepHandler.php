@@ -9,7 +9,7 @@ use App\Actors\Enums\ActorAbility;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\ScriptTest\ScriptTestDriver;
 use App\Profiles\Models\ProfileRevisionRetirement;
-use App\Profiles\Models\ScriptEditorBinding;
+use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Scripts\Models\ScriptTestRun;
 use App\Scripts\Models\ScriptTestStep;
 
@@ -47,7 +47,7 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
             return false;
         }
 
-        $binding = ScriptEditorBinding::findCurrentForAgent($author->id);
+        $binding = ScriptEditorBindingResolver::currentForAgent($author->id)->optional()->resolve()->getOrElse(null);
 
         return $binding === null || $binding->profile_key !== $run->profile_key;
     }

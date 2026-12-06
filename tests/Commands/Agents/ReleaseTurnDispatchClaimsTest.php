@@ -6,8 +6,8 @@ namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\ClaimTurnDispatch\ClaimTurnDispatchCommand;
 use App\Agents\Commands\ReleaseTurnDispatchClaims\ReleaseTurnDispatchClaimsCommand;
-use App\Agents\Models\AgentSession;
 use App\Bus\Enums\CommandEntry;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Models\TurnDispatch;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -25,7 +25,7 @@ final class ReleaseTurnDispatchClaimsTest extends TestCase
     public function test_a_turn_a_killed_dispatcher_held_is_due_again_at_once(): void
     {
         $agent = $this->journal->owner()->createAgent('Main');
-        $session = AgentSession::findLiveOf($agent->id) ?? $this->fail('No session.');
+        $session = AgentSessionResolver::liveOf($agent->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('No session.');
         $request = TurnRequest::forSession($session, 'Go on.', []);
         TurnDispatch::create($request);
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn dispatch claim', new ClaimTurnDispatchCommand());

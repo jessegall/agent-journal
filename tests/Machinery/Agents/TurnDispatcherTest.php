@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Agents;
 
-use App\Agents\Models\AgentSession;
 use App\Agents\TurnDispatcher;
 use App\Agents\TurnDispatchSettings;
 use App\Bus\Contracts\JournalCommands;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Models\TurnDispatch;
 use App\Support\WorkerHeartbeat;
@@ -71,7 +71,7 @@ final class TurnDispatcherTest extends TestCase
     private function requested(): TurnRequest
     {
         $agent = $this->journal->owner()->createAgent('Main');
-        $session = AgentSession::findLiveOf($agent->id) ?? $this->fail('No session.');
+        $session = AgentSessionResolver::liveOf($agent->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('No session.');
         $request = TurnRequest::forSession($session, 'Go on.', []);
         TurnDispatch::create($request);
 

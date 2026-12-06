@@ -17,6 +17,7 @@ use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Models\PlanReviewEdition;
+use Domain\Plans\Resolvers\PlanReviewEditionResolver;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -39,9 +40,9 @@ final readonly class PlanReviewView
 
         $canEdit = $this->authorizer->isAuthorized($plan, AccessType::Edit);
         $canDecide = $this->authorizer->isAuthorized($plan, AccessType::Admin);
-        $requested = PlanReviewEdition::findRequestedOf($plan->id);
-        $latest = PlanReviewEdition::findLatestOf($plan->id);
-        $approval = PlanReviewEdition::findLatestApprovalOf($plan->id);
+        $requested = PlanReviewEditionResolver::requestedOf($plan->id)->optional()->resolve()->getOrElse(null);
+        $latest = PlanReviewEditionResolver::latestOf($plan->id)->optional()->resolve()->getOrElse(null);
+        $approval = PlanReviewEditionResolver::latestApprovalOf($plan->id)->optional()->resolve()->getOrElse(null);
 
         return PlanReviewData::from([
             'canRequest' => $canEdit && $plan->status === PlanStatus::Planned,

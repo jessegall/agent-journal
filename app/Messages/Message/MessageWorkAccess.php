@@ -9,7 +9,7 @@ use App\Inboxes\Models\InboxMember;
 use App\Messages\Contracts\MessageReaderPolicy;
 use App\Messages\Enums\ReaderAction;
 use App\Messages\Models\Message;
-use App\Messages\Models\MessageReadEntry;
+use App\Resolvers\Messages\MessageReadEntryResolver;
 
 /**
  * Whether an actor may take a message's work this way: the message expects a reply, the actor is attached to its
@@ -25,7 +25,7 @@ final readonly class MessageWorkAccess
 
         return $message->expectsReply()
             && InboxMember::isAttached($message->inbox_id, $actor)
-            && MessageReadEntry::findOfReader($message, $reader) !== null
+            && MessageReadEntryResolver::ofReader($message, $reader)->optional()->resolve()->getOrElse(null) !== null
             && $this->policy->actionFor($actor) === $action;
     }
 }

@@ -6,7 +6,7 @@ namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentSession;
+use App\Resolvers\Agents\AgentSessionResolver;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -31,7 +31,7 @@ final class DeleteAgentTest extends TestCase
         $deleted = Agent::findWithId($writer->id)->get();
         $this->assertTrue($deleted->isRetired());
         $this->assertTrue($deleted->isDeleted());
-        $this->assertNull(AgentSession::findLiveOf($writer->id));
+        $this->assertNull(AgentSessionResolver::liveOf($writer->id)->optional()->resolve()->getOrElse(null));
         $this->assertFalse(Agent::query()->notDeleted()->whereKey($writer->id)->exists());
     }
 

@@ -14,13 +14,13 @@ use App\Agents\Enums\AccessType;
 use App\Agents\Enums\DispatchSetting;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentSession;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Models\Message;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Dtos\RefusedGrant;
+use App\Resolvers\Agents\AgentSessionResolver;
 use Tests\Fixtures\Profiles\TestProposals;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -47,7 +47,7 @@ final class DispatchSubagentTest extends TestCase
 
         $this->journal->owner()->installProfiles()->installInboxes()->agent('Lead');
         $lead = $this->journal->agentCalled('Lead');
-        $this->accountId = AgentSession::findLatestOf($lead->id)->account_id;
+        $this->accountId = AgentSessionResolver::latestOf($lead->id)->optional()->resolve()->account_id;
     }
 
     public function test_a_child_starts_under_its_parent_with_the_brief_in_their_shared_inbox(): void

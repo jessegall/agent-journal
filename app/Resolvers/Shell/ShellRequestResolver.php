@@ -44,4 +44,14 @@ class ShellRequestResolver extends ModelResolver implements ResolvesRecordsContr
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->with('project')->whereKey($id));
     }
+
+    /**
+     * The caller's open request of the operation, such as the one a run without a reader opened, if there is one.
+     *
+     * @return ScopedRecords<ShellRequest, ShellRequestResolver<ShellRequest> & RecordResolver<ShellRequest>, ShellRequestResolver<Option<ShellRequest>> & OptionResolver<ShellRequest>, ShellRequestResolver<Collection<int, ShellRequest>> & CollectionResolver<ShellRequest>, ShellRequestResolver<LengthAwarePaginator<int, ShellRequest>> & PaginatorResolver<ShellRequest>>
+     */
+    public static function openOfOperation(string $operation): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->withOperation($operation)->stillOpen()->newestFirst());
+    }
 }

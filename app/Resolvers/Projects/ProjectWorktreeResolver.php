@@ -54,4 +54,14 @@ class ProjectWorktreeResolver extends ModelResolver implements ResolvesRecordsCo
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofAgentIn($projectId, $agentId));
     }
+
+    /**
+     * The ProjectWorktree records named removal.
+     *
+     * @return ScopedRecords<ProjectWorktree, ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree>, ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree>, ProjectWorktreeResolver<Collection<int, ProjectWorktree>> & CollectionResolver<ProjectWorktree>, ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> & PaginatorResolver<ProjectWorktree>>
+     */
+    public static function removal(string $treeId, string $operationId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($treeId)->removing()->forOperation($operationId));
+    }
 }

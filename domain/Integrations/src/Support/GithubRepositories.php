@@ -17,6 +17,7 @@ use Domain\Integrations\Exceptions\CredentialUnreadable;
 use Domain\Integrations\Exceptions\GithubTokenRefused;
 use Domain\Integrations\Exceptions\IntegrationNotConnected;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Resolvers\IntegrationAccountResolver;
 use Illuminate\Http\Client\Response;
 
 /**
@@ -166,7 +167,7 @@ final readonly class GithubRepositories
      */
     public function connectedAccountOf(ActorReference $owner): IntegrationAccount
     {
-        return IntegrationAccount::findGithubOf($owner) ?? throw IntegrationNotConnected::of(IntegrationProvider::Github);
+        return IntegrationAccountResolver::githubOf($owner)->optional()->resolve()->getOrElse(null) ?? throw IntegrationNotConnected::of(IntegrationProvider::Github);
     }
 
     private function heldOf(ActorReference $owner): HeldCredentialData

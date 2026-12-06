@@ -8,6 +8,7 @@ use Domain\Problems\Commands\Support\ProblemCommandHandler;
 use Domain\Problems\Enums\ProblemCheckType;
 use Domain\Problems\Enums\ProblemStatus;
 use Domain\Problems\Models\Problem;
+use Domain\Problems\Resolvers\ProblemResolver;
 use Domain\Problems\Support\InstallationProblemScanner;
 
 /**
@@ -22,7 +23,7 @@ final readonly class ReconcileProblemHandler extends ProblemCommandHandler
     public function handle(ReconcileProblemCommand $command): void
     {
         $check = $this->installation->lockSubject($command->subject, $command->scan);
-        $problem = Problem::findLockedActive($command->subject);
+        $problem = ProblemResolver::active($command->subject)->locked()->optional()->resolve()->getOrElse(null);
 
         if ($check->type === ProblemCheckType::Unavailable) {
             return;

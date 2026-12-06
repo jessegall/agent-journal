@@ -160,14 +160,6 @@ final class ActivityMark extends JournalModel implements AuthoredModel
     // ----------[ Queries ]----------
 
     /**
-     * The mark already kept for the change's source in its chat, locked for this write; none before its first change.
-     */
-    public static function findLockedForChange(MarkChange $change): self|null
-    {
-        return self::locked()->inChat($change->chatId())->forSource($change->source)->first();
-    }
-
-    /**
      * The agent that did what the mark says.
      */
     public function author(): ActorReference

@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Agents;
+
+use App\Agents\Models\AgentStartChoice;
+use App\Resolvers\Agents\Generated\AgentStartChoiceResolverMakers;
+use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The AgentStartChoice records a caller may read: every method reads within them. Its own makers go here; the standard
+ * ones are in AgentStartChoiceResolverMakers, which make:resolver rewrites.
+ *
+ * @template T
+ *
+ * @extends ModelResolver<T>
+ *
+ * @implements ResolvesRecordsContract<AgentStartChoice>
+ */
+class AgentStartChoiceResolver extends ModelResolver implements ResolvesRecordsContract
+{
+    /**
+     * @use AgentStartChoiceResolverMakers<T>
+     */
+    use AgentStartChoiceResolverMakers;
+
+    /**
+     * The choice the agent's next start runs on; none while nothing was chosen.
+     *
+     * @return ScopedRecords<AgentStartChoice, AgentStartChoiceResolver<AgentStartChoice> & RecordResolver<AgentStartChoice>, AgentStartChoiceResolver<Option<AgentStartChoice>> & OptionResolver<AgentStartChoice>, AgentStartChoiceResolver<Collection<int, AgentStartChoice>> & CollectionResolver<AgentStartChoice>, AgentStartChoiceResolver<LengthAwarePaginator<int, AgentStartChoice>> & PaginatorResolver<AgentStartChoice>>
+     */
+    public static function for(string $agentId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofAgent($agentId));
+    }
+}

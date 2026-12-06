@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Shell;
+
+use App\Actors\ActorReference;
+use App\Projects\Models\Project;
+use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Shell\Generated\RuleProposalResolverMakers;
+use App\Shell\Models\RuleProposal;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The RuleProposal records a caller may read: every method reads within them. Its own makers go here; the standard
+ * ones are in RuleProposalResolverMakers, which make:resolver rewrites.
+ *
+ * @template T
+ *
+ * @extends ModelResolver<T>
+ *
+ * @implements ResolvesRecordsContract<RuleProposal>
+ */
+class RuleProposalResolver extends ModelResolver implements ResolvesRecordsContract
+{
+    /**
+     * @use RuleProposalResolverMakers<T>
+     */
+    use RuleProposalResolverMakers;
+
+    /**
+     * The proposal this author's request made in the project; none before it.
+     *
+     * @return ScopedRecords<RuleProposal, RuleProposalResolver<RuleProposal> & RecordResolver<RuleProposal>, RuleProposalResolver<Option<RuleProposal>> & OptionResolver<RuleProposal>, RuleProposalResolver<Collection<int, RuleProposal>> & CollectionResolver<RuleProposal>, RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>> & PaginatorResolver<RuleProposal>>
+     */
+    public static function requestedBy(Project $project, ActorReference $author, string $requestId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->inProject($project->id)->requestedBy($author, $requestId));
+    }
+}

@@ -6,9 +6,9 @@ namespace Domain\Chat\Http\Loaders;
 
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentProject;
-use App\Agents\Models\AgentSession;
 use App\Http\Pages\Projects\Resolvers\ProjectChoicesResolver;
 use App\Resolvers\Agents\AgentProjectResolver;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\HostMachineFolderResolver;
 use App\Sessions\Contracts\AgentCatalogue;
 use Domain\Chat\Data\AgentInput;
@@ -26,7 +26,7 @@ final readonly class AgentProjectsLoader
     {
         $this->agents->visibleAgent($input->agentId);
         $agent = Agent::findExisting($input->agentId);
-        $session = AgentSession::findLatestOf($agent->id);
+        $session = AgentSessionResolver::latestOf($agent->id)->optional()->resolve()->getOrElse(null);
         $folderId = $session?->host_machine_folder_id;
         $assigned = array_values(AgentProjectResolver::ofAgent($agent->id)->many()->resolve()->all());
         $folder = null;

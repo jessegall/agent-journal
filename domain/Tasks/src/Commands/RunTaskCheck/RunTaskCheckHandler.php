@@ -13,6 +13,7 @@ use Domain\Tasks\Exceptions\TaskRunMissing;
 use Domain\Tasks\Exceptions\TaskRunOfAnotherActor;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskCheck;
+use Domain\Tasks\Resolvers\TaskCheckResolver;
 use Domain\Tasks\Resolvers\TaskRunResolver;
 
 final readonly class RunTaskCheckHandler extends TaskCommandHandler
@@ -38,7 +39,7 @@ final readonly class RunTaskCheckHandler extends TaskCommandHandler
             ->filter(fn (ActorReference $opener) => $opener->isSameAs($caller))
             ->getOrThrow(ProcessRunOfAnotherActor::forRun($command->processRunId));
 
-        if (TaskCheck::findForProcessRun($command->processRunId) !== null) {
+        if (TaskCheckResolver::forProcessRun($command->processRunId)->optional()->resolve()->getOrElse(null) !== null) {
             throw TaskCheckRefused::alreadyRegistered($command->processRunId);
         }
 

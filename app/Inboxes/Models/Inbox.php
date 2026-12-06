@@ -134,25 +134,6 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox
 
     // ----------[ Queries ]----------
 
-    /**
-     * The inbox the member set's address names; none while no inbox holds it.
-     */
-    public static function findAddressedTo(InboxMembers $members): self|null
-    {
-        return self::query()->addressedTo($members)->first();
-    }
-
-    /**
-     * The oldest inbox whose current members are exactly these, locked for update; none when no inbox has them.
-     */
-    public static function findOldestLockedWithExactly(InboxMembers $members): self|null
-    {
-        return self::locked()
-            ->withExactly($members)
-            ->oldestFirst()
-            ->first();
-    }
-
     public function inboxId(): string
     {
         return $this->id;

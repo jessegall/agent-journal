@@ -497,19 +497,11 @@ final class AgentSession extends JournalModel
     }
 
     /**
-     * The agent's most recent running session, or null when none runs.
-     */
-    public static function findLiveOf(string $agentId): self|null
-    {
-        return self::query()->runningFor($agentId)->newestFirst()->first();
-    }
-
-    /**
      * The resource of the agent's newest running session; none when it runs none.
      */
     public static function resolveLiveResourceOf(string $agentId): AgentSessionResource|null
     {
-        $session = self::findLiveOf($agentId);
+        $session = self::query()->runningFor($agentId)->newestFirst()->first();
 
         if ($session === null) {
             return null;
@@ -523,21 +515,13 @@ final class AgentSession extends JournalModel
      */
     public static function findLiveSession(string $agentId, string $sessionId): self|null
     {
-        $live = self::findLiveOf($agentId);
+        $live = self::query()->runningFor($agentId)->newestFirst()->first();
 
         if ($live?->id === $sessionId) {
             return $live;
         }
 
         return null;
-    }
-
-    /**
-     * The agent's most recent session, or null when it never started.
-     */
-    public static function findLatestOf(string $agentId): self|null
-    {
-        return self::query()->ofAgents([$agentId])->newestFirst()->first();
     }
 
     /**

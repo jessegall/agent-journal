@@ -8,6 +8,7 @@ use Domain\Integrations\Enums\GitBodyEncoding;
 use Domain\Integrations\Enums\GitRead;
 use Domain\Integrations\Exceptions\GitRelayRefused;
 use Domain\Integrations\Models\GithubImport;
+use Domain\Integrations\Resolvers\GithubImportResolver;
 use Domain\Integrations\Support\GithubRepositories;
 use Domain\Integrations\Support\GitResponseStream;
 use Illuminate\Http\Request;
@@ -79,7 +80,7 @@ final readonly class GithubCloneRelay
     private function cloningImport(Request $request, string $importId): GithubImport
     {
         $digest = hash('sha256', (string) $request->bearerToken());
-        $import = GithubImport::findCloningByDigest($digest);
+        $import = GithubImportResolver::cloningByDigest($digest)->optional()->resolve()->getOrElse(null);
 
         if ($import === null || $import->id !== $importId) {
             throw GitRelayRefused::notCloning();

@@ -90,30 +90,6 @@ final class ReporterRun extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * The run the agent works on now; none when the agent runs no report.
-     */
-    public static function findRunningOf(ActorReference $reporter): self|null
-    {
-        return self::query()->ofReporter($reporter)->running()->first();
-    }
-
-    /**
-     * The run the agent works on now, locked for its end; none when the agent runs no report.
-     */
-    public static function findLockedRunningOf(ActorReference $reporter): self|null
-    {
-        return self::locked()->ofReporter($reporter)->running()->first();
-    }
-
-    /**
-     * The newest run that filed its report; none when no report was filed yet.
-     */
-    public static function findNewestFiled(): self|null
-    {
-        return self::query()->filed()->newestWindowFirst()->first();
-    }
-
-    /**
      * Whether any run started at or after the moment.
      */
     public static function hasStartedSince(CarbonImmutable $moment): bool

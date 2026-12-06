@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Notifications\Commands\MarkNotificationRead\MarkNotificationReadCommand;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use PHPUnit\Framework\AssertionFailedError;
 use Tests\Support\CommitsHookRecords;
@@ -93,7 +94,7 @@ final class TestJournalInboxesTest extends TestCase
 
         $this->journal->assignMainAgent($agent);
 
-        $this->assertNotNull(InboxMember::findActive(InboxResolver::named(Inbox::MAIN)->optional()->resolve()->get()->id, ActorReference::of($agent)));
+        $this->assertNotNull(InboxMemberResolver::active(InboxResolver::named(Inbox::MAIN)->optional()->resolve()->get()->id, ActorReference::of($agent))->optional()->resolve());
     }
 
     public function test_an_actors_inbox_is_made_once_and_found_again(): void

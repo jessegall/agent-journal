@@ -10,12 +10,12 @@ use App\Agents\Data\AgentProjectSetData;
 use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentProject;
-use App\Agents\Models\AgentSession;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Agents\AgentProjectResolver;
 use App\Resolvers\Agents\AgentResolver;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Projects\ProjectFolderResolver;
 
 /**
  * The one way an agent's projects change: the agent works in exactly the set given from its next start, each project
@@ -57,7 +57,7 @@ final readonly class AgentProjectAssignment
      */
     public function change(Agent $agent, AgentProjectSetData $projects): bool
     {
-        $session = AgentSession::findLatestOf($agent->id);
+        $session = AgentSessionResolver::latestOf($agent->id)->optional()->resolve()->getOrElse(null);
 
         if ($session !== null && $session->host_machine_folder_id !== null) {
             throw AgentProjectChangeRefused::terminalFolderIsFixed();
@@ -110,7 +110,7 @@ final readonly class AgentProjectAssignment
      */
     private function assertUsable(AgentProjectChoiceData $choice): void
     {
-        $folder = ProjectFolder::findLockedDestination($choice->projectId)
+        $folder = ProjectFolderResolver::destination($choice->projectId)->locked()->optional()->resolve()->getOrElse(null)
             ?? throw ProjectFolderRefused::notReady($choice->projectId);
 
         $folder->assertUsableIn($choice->mode);

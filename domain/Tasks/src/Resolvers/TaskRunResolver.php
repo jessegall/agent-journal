@@ -47,4 +47,14 @@ class TaskRunResolver extends ModelResolver implements ResolvesRecordsContract
         return self::withScope(static fn (JournalBuilder $query) => $query->ofRun($task->id, $number))
             ->refusing(TaskRunMissing::forRun($task->number, $number));
     }
+
+    /**
+     * The task's run of this number, when it was started.
+     *
+     * @return ScopedRecords<TaskRun, TaskRunResolver<TaskRun> & RecordResolver<TaskRun>, TaskRunResolver<Option<TaskRun>> & OptionResolver<TaskRun>, TaskRunResolver<Collection<int, TaskRun>> & CollectionResolver<TaskRun>, TaskRunResolver<LengthAwarePaginator<int, TaskRun>> & PaginatorResolver<TaskRun>>
+     */
+    public static function forTask(Task $task, int $number): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofRun($task->id, $number));
+    }
 }

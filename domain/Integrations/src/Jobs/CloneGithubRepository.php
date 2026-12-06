@@ -23,6 +23,7 @@ use Domain\Integrations\Exceptions\GithubImportRefused;
 use Domain\Integrations\Exceptions\GithubTokenRefused;
 use Domain\Integrations\Exceptions\IntegrationNotConnected;
 use Domain\Integrations\Models\GithubImport;
+use Domain\Integrations\Resolvers\GithubImportResolver;
 use Domain\Integrations\Support\GithubRepositories;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
@@ -53,7 +54,7 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
         GithubRepositories $repositories,
         JournalCommands $commands,
     ): void {
-        $import = GithubImport::findOfAnyone($this->importId);
+        $import = GithubImportResolver::ofAnyone($this->importId)->optional()->resolve()->getOrElse(null);
 
         if ($import === null || $import->status !== GithubImportStatus::Waiting) {
             return;
@@ -126,7 +127,7 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
 
     private function observe(JournalCommands $commands, string $output): bool
     {
-        $import = GithubImport::findOfAnyone($this->importId);
+        $import = GithubImportResolver::ofAnyone($this->importId)->optional()->resolve()->getOrElse(null);
 
         if ($import === null || $import->status !== GithubImportStatus::Cloning) {
             return false;

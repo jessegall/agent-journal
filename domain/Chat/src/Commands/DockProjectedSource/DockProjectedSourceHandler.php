@@ -11,6 +11,7 @@ use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
 use Domain\Chat\Models\DockEntry;
+use Domain\Chat\Resolvers\DockEntryResolver;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
@@ -22,7 +23,7 @@ final readonly class DockProjectedSourceHandler extends ChatCommandHandler
     public function handle(DockProjectedSourceCommand $command): string
     {
         $inbox = InboxResolver::byId($command->chatId)->locked()->one()->resolve();
-        $existing = DockEntry::findDocked($inbox, $command->source);
+        $existing = DockEntryResolver::docked($inbox, $command->source)->locked()->optional()->resolve()->getOrElse(null);
 
         if ($existing !== null) {
             return $existing->id;

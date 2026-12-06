@@ -9,11 +9,11 @@ use App\Processes\Dtos\ApprovedPair;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\RunMode;
 use App\Processes\Exceptions\ReplayRefused;
-use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\ProcessAdministration;
 use App\Processes\SegmentAssessments;
+use App\Resolvers\Processes\OutputAssessmentResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\Models\RuleRevision;
 
@@ -53,7 +53,7 @@ final readonly class ReplayResultHandler implements CommandHandler
      */
     private function assertSameContract(SegmentRun $segment, ApprovedPair $pair): void
     {
-        $previous = OutputAssessment::findLatestOf($segment);
+        $previous = OutputAssessmentResolver::latestOf($segment)->optional()->resolve()->getOrElse(null);
 
         if ($previous === null) {
             return;

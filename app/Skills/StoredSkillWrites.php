@@ -6,6 +6,7 @@ namespace App\Skills;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
+use App\Resolvers\Skills\SkillRequestResolver;
 use App\Resolvers\Skills\SkillResolver;
 use App\Resolvers\Skills\SkillRevisionResolver;
 use App\Skills\Contracts\SkillCondition;
@@ -47,7 +48,7 @@ final readonly class StoredSkillWrites
     public function once(string $requestId, string $inputDigest, Closure $write): SkillRevisionResult
     {
         $author = $this->author();
-        $earlier = SkillRequest::findEarlier($author, $requestId);
+        $earlier = SkillRequestResolver::earlier($author, $requestId)->optional()->resolve()->getOrElse(null);
 
         if ($earlier !== null) {
             if ($earlier->hasInputDigest($inputDigest)) {

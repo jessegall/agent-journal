@@ -14,7 +14,8 @@ use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Dtos\MarkChange;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\ActivityMark;
-use Domain\Chat\Models\ChatMessage;
+use Domain\Chat\Resolvers\ActivityMarkResolver;
+use Domain\Chat\Resolvers\ChatMessageResolver;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Generator;
 
@@ -36,7 +37,7 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
             return null;
         }
 
-        $mark = ActivityMark::findLockedForChange($change) ?? ActivityMark::createForChange($change);
+        $mark = ActivityMarkResolver::forChange($change)->locked()->optional()->resolve()->getOrElse(null) ?? ActivityMark::createForChange($change);
 
         if (! $mark->show($change)) {
             return null;
@@ -62,7 +63,7 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
     private function locationCard(MarkChange $change): Generator
     {
         $chatId = $change->chatId();
-        $entry = ChatMessage::findForSourceKey($change->source->type, $change->source->id);
+        $entry = ChatMessageResolver::forSourceKey($change->source->type, $change->source->id)->optional()->resolve()->getOrElse(null);
 
         if ($entry === null) {
             $source = DockIdentity::of($change->source);

@@ -7,7 +7,7 @@ namespace Domain\Tasks\Commands\BindTaskCheck;
 use App\Bus\Contracts\ResultReceipts;
 use App\Processes\Enums\ResultOutcome;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
-use Domain\Tasks\Models\TaskCheck;
+use Domain\Tasks\Resolvers\TaskCheckResolver;
 
 final readonly class BindTaskCheckHandler extends TaskCommandHandler
 {
@@ -21,7 +21,7 @@ final readonly class BindTaskCheckHandler extends TaskCommandHandler
             return;
         }
 
-        $check = TaskCheck::findForProcessRun($result->runId);
+        $check = TaskCheckResolver::forProcessRun($result->runId)->optional()->resolve()->getOrElse(null);
 
         if ($check === null) {
             return;

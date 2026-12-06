@@ -131,14 +131,6 @@ final class ShellCommandClassification extends JournalModel implements EventSour
     // ----------[ Queries ]----------
 
     /**
-     * The current project's classification of the program, or none.
-     */
-    public static function findOfProgram(string $program): self|null
-    {
-        return self::query()->ofProgram($program)->first();
-    }
-
-    /**
      * Those of the programs the current project has classified.
      *
      * @param  list<string>  $programs

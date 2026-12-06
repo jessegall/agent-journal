@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Accounts;
 
+use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Models\SignInAttempt;
+use App\Drivers\DriverKey;
 use App\Resolvers\Accounts\Generated\SignInAttemptResolverMakers;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Support\Eloquent\JournalBuilder;
@@ -44,5 +46,25 @@ class SignInAttemptResolver extends ModelResolver implements ResolvesRecordsCont
     public static function shown(): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->shown(CarbonImmutable::now())->newestFirst()->limit(50));
+    }
+
+    /**
+     * The sign-in of the driver by the method, for the account or a new one, that still runs; none when there is none.
+     *
+     * @return ScopedRecords<SignInAttempt, SignInAttemptResolver<SignInAttempt> & RecordResolver<SignInAttempt>, SignInAttemptResolver<Option<SignInAttempt>> & OptionResolver<SignInAttempt>, SignInAttemptResolver<Collection<int, SignInAttempt>> & CollectionResolver<SignInAttempt>, SignInAttemptResolver<LengthAwarePaginator<int, SignInAttempt>> & PaginatorResolver<SignInAttempt>>
+     */
+    public static function liveFor(DriverKey $driver, SignInMethod $method, string|null $accountId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->live()->ofSignIn($driver, $method, $accountId)->newestFirst());
+    }
+
+    /**
+     * The SignInAttempt records named liveOfAccount.
+     *
+     * @return ScopedRecords<SignInAttempt, SignInAttemptResolver<SignInAttempt> & RecordResolver<SignInAttempt>, SignInAttemptResolver<Option<SignInAttempt>> & OptionResolver<SignInAttempt>, SignInAttemptResolver<Collection<int, SignInAttempt>> & CollectionResolver<SignInAttempt>, SignInAttemptResolver<LengthAwarePaginator<int, SignInAttempt>> & PaginatorResolver<SignInAttempt>>
+     */
+    public static function liveOfAccount(string $accountId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->live()->ofAccount($accountId)->newestFirst());
     }
 }

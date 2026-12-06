@@ -44,4 +44,14 @@ class AgentRunningToolResolver extends ModelResolver implements ResolvesRecordsC
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofAgent($agentId));
     }
+
+    /**
+     * The agent's row, locked, if a tool call has been recorded.
+     *
+     * @return ScopedRecords<AgentRunningTool, AgentRunningToolResolver<AgentRunningTool> & RecordResolver<AgentRunningTool>, AgentRunningToolResolver<Option<AgentRunningTool>> & OptionResolver<AgentRunningTool>, AgentRunningToolResolver<Collection<int, AgentRunningTool>> & CollectionResolver<AgentRunningTool>, AgentRunningToolResolver<LengthAwarePaginator<int, AgentRunningTool>> & PaginatorResolver<AgentRunningTool>>
+     */
+    public static function for(string $agentId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofAgent($agentId));
+    }
 }
