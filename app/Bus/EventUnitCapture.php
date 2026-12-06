@@ -26,7 +26,12 @@ final readonly class EventUnitCapture implements RecordCapture
 
     public function persisted(Model&EventSource $record): void
     {
-        $this->units->activeFor($record->getConnection())->forAll(fn (EventUnit $unit) => $unit->openSlot($record));
+        $this->units->activeFor($record->getConnection())->forAll(fn (EventUnit $unit) => $unit->recordSave($record));
+    }
+
+    public function deleted(Model&EventSource $record): void
+    {
+        $this->units->activeFor($record->getConnection())->forAll(fn (EventUnit $unit) => $unit->recordDelete($record));
     }
 
     /**

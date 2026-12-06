@@ -12,11 +12,13 @@ use App\Bus\Middleware\CheckEntry;
 use App\Bus\Middleware\CheckJobGrant;
 use App\Bus\Middleware\GuardCommandOrigin;
 use App\Bus\Middleware\GuardCommandProject;
+use App\Bus\Middleware\LinkCreatedRecords;
 use App\Bus\Middleware\LogCommand;
 use App\Bus\Middleware\RecordReceipt;
 use App\Bus\Middleware\RecordRefusalReceipt;
 use App\Bus\Middleware\RefuseMissingModel;
 use App\Bus\Middleware\RefuseWriteDuringRead;
+use App\Bus\Middleware\RemoveDeletedRecordLinks;
 use App\Bus\Middleware\RunInTransaction;
 use App\Bus\Middleware\ValidateCommand;
 
@@ -59,5 +61,7 @@ final class CommandFrame
         CheckJobGrant::class,
         AuthorizeCommand::class,
         RecordReceipt::class,
+        LinkCreatedRecords::class,
+        RemoveDeletedRecordLinks::class,
     ];
 }

@@ -162,6 +162,13 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
         ];
     }
 
+    public static function canLink(Model $source, Model $target): bool
+    {
+        $sourceOwner = self::ownerOf($source);
+
+        return $sourceOwner->isGlobal() || $sourceOwner->canJoin(self::ownerOf($target));
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -267,6 +274,42 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
     protected function between(Builder $query, Model $first, Model $second): void
     {
         $query->where(fn (Builder $either) => $either->betweenEitherWay($first, $second));
+    }
+
+    /** @param Builder<self> $query
+     *  @param array<string, Model> $records
+     */
+    #[Scope]
+    protected function betweenRecords(Builder $query, array $records): void
+    {
+        $groups = self::groupEndpoints($records);
+        $query->acrossProjects()->fromSources($groups)->toTargets($groups);
+    }
+
+    /** @param Builder<self> $query
+     *  @param array<string, Model> $records
+     */
+    #[Scope]
+    protected function touchingRecords(Builder $query, array $records): void
+    {
+        $groups = self::groupEndpoints($records);
+        $query->acrossProjects()->where(
+            fn (Builder $either) => $either->fromSources($groups)->orWhere->toTargets($groups),
+        );
+    }
+
+    /**
+     * @param array<string, Model> $records
+     * @return array<string, list<RecordIdentity>>
+     */
+    private static function groupEndpoints(array $records): array
+    {
+        $endpoints = array_map(fn (Model $record) => new RecordIdentity(
+            $record->getMorphClass(),
+            (string) $record->getKey(),
+        ), $records);
+
+        return RecordIdentity::groupedByType(array_values($endpoints));
     }
 
     /**
