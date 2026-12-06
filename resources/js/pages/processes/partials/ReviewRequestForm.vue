@@ -7,7 +7,7 @@ import type { RequestPayload } from "@inertiajs/core";
 import { computed, nextTick, ref, useTemplateRef } from "vue";
 import { approveProposal, approveSample as approveSampleRoute, refuseProposal } from "@generated/routes/processes";
 import { useHostKey } from "@shared/hostKey";
-import { keyedPost } from "@shared/keyedPost";
+import { useKeyedForm } from "@shared/keyedPost";
 
 /**
  * The owner's actions on one request: approve one evidence sample, approve the proposal with its proven reader, or
@@ -23,10 +23,9 @@ const reason = ref("");
 const readerRevision = ref("");
 const proof = ref("");
 const host = useHostKey();
-const pending = ref(false);
-const failure = ref<string | null>(null);
+const { form, send, retry, uncertain, checkingReceipt } = useKeyedForm();
+const failure = computed(() => Object.values(form.errors)[0]);
 const alert = useTemplateRef<HTMLElement>("alert");
-let lastRequest: { fingerprint: string; id: string } | undefined;
 const state = computed(() => props.data.request.state);
 const isCheck = computed(() => props.proposal.revisions[0]?.contract.length > 0);
 const canApprove = computed(
@@ -34,38 +33,12 @@ const canApprove = computed(
 );
 
 function post(path: string, body: RequestPayload): void {
-    if (pending.value) {
-        return;
-    }
+    if (form.processing || uncertain.value !== undefined) return;
 
-    const fingerprint = JSON.stringify([path, body]);
-
-    if (lastRequest?.fingerprint !== fingerprint) {
-        lastRequest = { fingerprint, id: crypto.randomUUID() };
-    }
-
-    pending.value = true;
-    keyedPost(
-        path,
-        body,
-        lastRequest.id,
-        {
-            onAccepted: () => {
-                lastRequest = undefined;
-                failure.value = null;
-            },
-            onRefused: (reason) => {
-                lastRequest = undefined;
-                failure.value = reason;
-                void nextTick(() => alert.value?.focus());
-            },
-            onUncertain: () => {},
-            onFinish: () => {
-                pending.value = false;
-            },
-        },
-        [host],
-    );
+    send(path, body, crypto.randomUUID(), {
+        onRefused: () => void nextTick(() => alert.value?.focus()),
+        onUncertain: () => undefined,
+    }, [host]);
 }
 
 function approveSample(): void {
@@ -94,11 +67,15 @@ function refuse(): void {
 
 <template>
     <form class="flex flex-col gap-2" aria-label="Review this proposal" @submit.prevent="approve">
-        <template v-if="failure !== null">
+        <template v-if="failure">
             <p ref="alert" tabindex="-1" role="alert">{{ failure }}</p>
         </template>
+        <p v-if="uncertain" role="status">
+            The journal did not confirm the review.
+            <Button variant="bordered" :pending="checkingReceipt" @click="retry">Check review</Button>
+        </p>
         <template v-if="state === 'awaiting_sample_approval' || state === 'awaiting_proof'">
-            <Button variant="bordered" @click="approveSample"> Allow one sample run of this exact line </Button>
+            <Button variant="bordered" :disabled="form.processing || !!uncertain" @click="approveSample"> Allow one sample run of this exact line </Button>
         </template>
         <template v-if="isCheck">
             <label class="flex flex-col">
@@ -115,10 +92,10 @@ function refuse(): void {
             <Textarea v-model="reason" :rows="2" />
         </label>
         <div class="flex gap-2">
-            <Button variant="primary" type="submit" :disabled="!canApprove" :pending="pending">
+            <Button variant="primary" type="submit" :disabled="!canApprove || !!uncertain" :pending="form.processing">
                 Approve revision {{ proposal.currentRevision }}
             </Button>
-            <Button variant="bordered" @click="refuse">Reject</Button>
+            <Button variant="bordered" :disabled="form.processing || !!uncertain" @click="refuse">Reject</Button>
         </div>
         <template v-if="!canApprove">
             <p>You can approve once the request is ready for review; a check first needs a checked reader.</p>

@@ -1,3 +1,4 @@
+import { ListPagePagerData } from '../core';
 export type AdmissionRefusalCode = 'syntax-invalid' | 'syntax-unsupported' | 'analysis-limit' | 'command-unknown' | 'option-unknown' | 'unresolved-executable' | 'pending-review' | 'class-denied' | 'command-denied' | 'output-hidden' | 'phase-timing' | 'rule-conflict' | 'rule-revision-changed' | 'classification-unavailable' | 'runner-unavailable';
 export type AdmissionStatus = 'to_run' | 'already_started';
 export type AnalysisLimit = 65536 | 1024 | 32 | 100;
@@ -122,8 +123,7 @@ export type RedirectType = 'input' | 'output' | 'append' | 'clobber' | 'read_wri
 export type RequestList = {
 readonly items: RequestListItemData[],
 readonly total: number,
-readonly page: number,
-readonly lastPage: number,
+readonly pager: ListPagePagerData,
 readonly hasRequests: boolean,
 readonly statuses: RequestStatus[],
 };

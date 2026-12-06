@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Connections\RecordProjectExportPathController::__invoke
-* @see Http/Controllers/Connections/RecordProjectExportPathController.php:22
+* @see app/Http/Controllers/Connections/RecordProjectExportPathController.php:22
 * @route '/connections/projects/folder-reports'
 */
 const RecordProjectExportPathController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RecordProjectExportPathController.definition = {
 
 /**
 * @see \App\Http\Controllers\Connections\RecordProjectExportPathController::__invoke
-* @see Http/Controllers/Connections/RecordProjectExportPathController.php:22
+* @see app/Http/Controllers/Connections/RecordProjectExportPathController.php:22
 * @route '/connections/projects/folder-reports'
 */
 RecordProjectExportPathController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ RecordProjectExportPathController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Connections\RecordProjectExportPathController::__invoke
-* @see Http/Controllers/Connections/RecordProjectExportPathController.php:22
+* @see app/Http/Controllers/Connections/RecordProjectExportPathController.php:22
 * @route '/connections/projects/folder-reports'
 */
 RecordProjectExportPathController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ RecordProjectExportPathController.post = (options?: RouteQueryOptions): RouteDef
 
 /**
 * @see \App\Http\Controllers\Connections\RecordProjectExportPathController::__invoke
-* @see Http/Controllers/Connections/RecordProjectExportPathController.php:22
+* @see app/Http/Controllers/Connections/RecordProjectExportPathController.php:22
 * @route '/connections/projects/folder-reports'
 */
 const RecordProjectExportPathControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const RecordProjectExportPathControllerForm = (options?: RouteQueryOptions): Rou
 
 /**
 * @see \App\Http\Controllers\Connections\RecordProjectExportPathController::__invoke
-* @see Http/Controllers/Connections/RecordProjectExportPathController.php:22
+* @see app/Http/Controllers/Connections/RecordProjectExportPathController.php:22
 * @route '/connections/projects/folder-reports'
 */
 RecordProjectExportPathControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

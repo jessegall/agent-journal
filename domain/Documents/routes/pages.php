@@ -6,9 +6,11 @@ use App\Http\Navigation\DeclaredPages;
 use Domain\Documents\Http\Controllers\CloseDraftPageController;
 use Domain\Documents\Http\Controllers\CreateDocumentPageController;
 use Domain\Documents\Http\Controllers\CreateReportPageController;
+use Domain\Documents\Http\Controllers\DocumentPanelController;
 use Domain\Documents\Http\Controllers\DocumentsController;
 use Domain\Documents\Http\Controllers\OpenDocumentPageController;
 use Domain\Documents\Http\Controllers\RecoverDocumentPageController;
+use Domain\Documents\Http\Controllers\ReportPanelController;
 use Domain\Documents\Http\Controllers\RequestDocumentFeedbackPageController;
 use Domain\Documents\Http\Controllers\SaveDraftPageController;
 use Domain\Documents\Http\Controllers\SettleDocumentPageController;
@@ -16,6 +18,10 @@ use Domain\Documents\Http\Controllers\SettleReportPageController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Documents'])->group(function (): void {
+    Route::get('documents/{recordKey}/panel', DocumentPanelController::class)->name('documents.panel');
+
+    Route::get('reports/{recordKey}/panel', ReportPanelController::class)->name('reports.panel');
+
     Route::get('documents', [DocumentsController::class, 'index'])
         ->name('documents.library')
         ->defaults(DeclaredPages::PAGE_MARK, true);

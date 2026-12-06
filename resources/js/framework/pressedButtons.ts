@@ -108,6 +108,8 @@ export class PressedButtons {
 
         router.on("before", (event) => {
             const visit = event.detail.visit;
+            if (visit.errorBag) return;
+
             const mark = {};
             (visit as MarkedVisit)[VISIT_MARK] = mark;
             const hold = this.hold(visit.method === "get" ? SPINNER_AFTER_MS : 0);

@@ -34,7 +34,7 @@ final class PlansControllerPlanGetTest extends GuardedRouteEntryTestCase
                 ->where('target.card.number', (string) $plan->number)
                 ->where('tab', 'tasks')
                 ->where('target.tabs.1.href', route('plans.plan-graph', ['plan' => $plan->number], false))
-                ->has('outline.outline')
+                ->has('phaseHeadings.phases')
                 ->missing('graph')
                 ->etc());
     }

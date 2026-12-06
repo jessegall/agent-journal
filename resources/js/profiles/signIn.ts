@@ -1,7 +1,8 @@
 import type { SignInAttemptData, SignInMethod, SignInReceiptData } from "@generated/types/accounts";
 import { challenge } from "@generated/routes/accounts";
 import type { DriverLook } from "@shared/appContext";
-import { xsrfToken } from "@shared/xsrfToken";
+import { useHttp } from "@inertiajs/vue3";
+import { effectScope } from "vue";
 
 export type SignInChallenge = { address: string | null; code: string | null };
 
@@ -120,38 +121,52 @@ export type ChallengeRead =
     | { status: "denied" }
     | { status: "failed" };
 
-/**
- * Reads the sign-in's challenge over its own no-store request; it is never part of the page, so no page prop and no
- * browser history entry ever holds it.
- */
-export async function readChallenge(attemptId: string): Promise<ChallengeRead> {
-    const response = await fetch(challenge({ attempt: attemptId }).url, {
-        method: "POST",
-        credentials: "same-origin",
-        cache: "no-store",
-        headers: {
-            Accept: "application/json",
-            "X-Requested-With": "XMLHttpRequest",
-            "X-XSRF-TOKEN": xsrfToken(),
-        },
-    }).catch(() => null);
+/** Reads one attempt's private challenge without placing it in the page or history. */
+export function challengeReadFor(attemptId: string) {
+    const scope = effectScope();
+    const request = scope.run(() => useHttp<Record<string, never>>({}))!;
 
-    if (response === null) {
+    function clear(): void {
+        request.cancel();
+        request.response = null;
+        scope.stop();
+    }
+
+    async function read(): Promise<ChallengeRead> {
+        let denied = false;
+
+        try {
+            const response = await request.post(challenge({ attempt: attemptId }).url, {
+                onHttpException: ({ status }) => {
+                    denied = [401, 403, 404, 419].includes(status);
+
+                    return false;
+                },
+            });
+
+            if (isChallenge(response)) {
+                return { status: "read", challenge: response };
+            }
+        } catch {
+            return { status: denied ? "denied" : "failed" };
+        } finally {
+            request.response = null;
+            scope.stop();
+        }
+
         return { status: "failed" };
     }
 
-    if ([401, 403, 404, 419].includes(response.status)) {
-        return { status: "denied" };
-    }
+    return { read, clear };
+}
 
-    if (!response.ok) {
-        return { status: "failed" };
-    }
-
-    return {
-        status: "read",
-        challenge: (await response.json()) as SignInChallenge,
-    };
+function isChallenge(response: unknown): response is SignInChallenge {
+    return typeof response === "object"
+        && response !== null
+        && "address" in response
+        && "code" in response
+        && (response.address === null || typeof response.address === "string")
+        && (response.code === null || typeof response.code === "string");
 }
 
 /**

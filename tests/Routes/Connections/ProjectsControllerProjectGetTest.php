@@ -33,6 +33,9 @@ final class ProjectsControllerProjectGetTest extends GuardedRouteEntryTestCase
                 ->where('layout.actions.primary.dialog', 'add-project')
                 ->where('layout.selectedKey', $shop->id)
                 ->where('target.project.id', $shop->id)
+                ->where('target.assigned.pager.page', 1)
+                ->where('target.others.pager.page', 1)
+                ->where('target.worktrees.pager.page', 1)
                 ->where('target.assigned.agents.0.name', 'Reader')
                 ->where('target.assigned.agents.0.line', ProjectAgentItem::SCRATCH_LINE)
                 ->etc(),

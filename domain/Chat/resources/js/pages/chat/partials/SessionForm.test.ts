@@ -44,10 +44,24 @@ function accountsOf(family: string) {
 vi.mock("@inertiajs/vue3", () => ({
     Link: { template: "<a><slot /></a>" },
     usePage: () => shownPage,
+    useForm: () => {
+        let body = () => ({});
+        const form = {
+            processing: false,
+            errors: {},
+            clearErrors: () => form,
+            transform: (fields: () => Record<string, unknown>) => {
+                body = fields;
+                return form;
+            },
+            submit: ({ url }: { url: string }) => posted.push({ url, body: body() }),
+        };
+
+        return form;
+    },
     router: {
         reload: () => undefined,
         on: () => () => undefined,
-        post: (url: string, body: Record<string, unknown>) => posted.push({ url, body }),
     },
 }));
 vi.mock("@components/dialog/Dialog.vue", () => ({

@@ -19,7 +19,7 @@ import { keepsBrowserMenu, surfaceOf, useContextMenu, type ContextSurface } from
  * page for its dialog, a copy item copies the record's text, and an item with a question asks it first.
  */
 const menuPanel = useTemplateRef<InstanceType<typeof Menu>>("menuPanel");
-const { surface, status, menu, read } = useContextMenu();
+const { surface, status, menu, read, close } = useContextMenu();
 const asking = ref<LayoutMenuItemData | null>(null);
 
 function openOn(opened: ContextSurface, left: number, top: number): void {
@@ -101,7 +101,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <Menu ref="menuPanel" external keeps-open-without-items :label="menu?.label ?? 'Actions'" data-context-menu-panel>
+    <Menu ref="menuPanel" external keeps-open-without-items :label="menu?.label ?? 'Actions'" data-context-menu-panel @closed="close">
         <template v-if="asking !== null && asking.confirmation !== undefined">
             <p class="px-2 py-1.5 text-small text-text-2" data-context-question>{{ asking.confirmation.question }}</p>
             <MenuItem @click="asking = null">Cancel</MenuItem>

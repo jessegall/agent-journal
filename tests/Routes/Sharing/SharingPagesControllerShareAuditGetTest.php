@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Routes\Sharing;
+
+use App\Actors\ActorReference;
+use App\Http\Pages\Share\ShareAuditPage;
+use App\Sharing\Enums\ShareAuditType;
+use App\Sharing\Models\ShareAudit;
+use App\Sharing\Models\ShareGatewayConfiguration;
+use Inertia\Testing\AssertableInertia;
+use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Support\Entries\Caller;
+use Tests\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Support\Entries\RouteCall;
+use Tests\Support\Seeding\TestJournal;
+use Tests\Support\Sharing\FakeShareGateway;
+use Tests\Support\TestActors;
+
+#[TestsRoute('GET', 'sharing.share-audit')]
+final class SharingPagesControllerShareAuditGetTest extends GuardedRouteEntryTestCase
+{
+    public function test_the_audit_reads_older_entries_without_loading_the_share_again(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $share = $journal->shareForADay('Binder', TestActors::record('binders.binder', 1), $configuration)
+            ->shareCalled('Binder');
+        $older = ShareAudit::create($share, ShareAuditType::ReadAllowed, ActorReference::system(), null);
+        $newer = ShareAudit::create($share, ShareAuditType::ReadRefused, ActorReference::system(), null);
+        $this->actingAs($journal->ownerUser());
+
+        $this->get(route('sharing.share-audit', ['share' => $share->id]))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(ShareAuditPage::COMPONENT)
+                ->where('audit.entries.0.id', $newer->id)
+                ->etc(),
+        );
+
+        $this->get(route('sharing.share-audit', ['share' => $share->id, 'auditAfter' => $newer->id]))->assertInertia(
+            fn (AssertableInertia $page) => $page->reloadOnly(
+                'audit',
+                fn (AssertableInertia $later) => $later->has('audit.entries', 1)
+                    ->where('audit.entries.0.id', $older->id)
+                    ->missing('target')
+                    ->etc(),
+            )->etc(),
+        );
+    }
+
+    protected function arrange(TestJournal $journal): RouteCall
+    {
+        $journal->owner()->installProfiles();
+        $configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $share = $journal->shareForADay('Binder', TestActors::record('binders.binder', 1), $configuration)
+            ->shareCalled('Binder');
+
+        return RouteCall::as(Caller::User)->parameters(['share' => $share->id]);
+    }
+}

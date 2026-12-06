@@ -24,7 +24,7 @@ final class ReportingDomain extends Domain implements McpToolProvider, PolicyPro
 
     public function description(): string
     {
-        return 'An agent that reads what changed in the journal on a schedule and files an update report.';
+        return 'Scheduled journal reports';
     }
 
     /**

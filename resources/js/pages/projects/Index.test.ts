@@ -51,16 +51,14 @@ const reader: ProjectPageTargetData = {
     project: shop,
     assigned: {
         agents: [{ id: "a-reader", name: "Reader", line: "Works in its own worktree", worksHere: true, mode: "worktree", isMain: true }],
-        page: 1,
-        lastPage: 1,
+        pager: listPageLayout().pager,
     },
     others: {
         agents: [
             { id: "a-writer", name: "Writer", line: "Works in scratch", worksHere: false, mode: null, isMain: false },
             { id: "a-mover", name: "Mover", line: "Works in another project", worksHere: false, mode: null, isMain: false },
         ],
-        page: 1,
-        lastPage: 1,
+        pager: listPageLayout().pager,
     },
     hasReadyFolder: false,
     isDisconnectable: false,
@@ -72,8 +70,7 @@ const reader: ProjectPageTargetData = {
             { id: "t-1", agentName: "Writer", branch: "journal/e/w", baseCommit: "abcdef123", path: ".journal/worktrees/e/w", status: "ready", diagnostic: null },
             { id: "t-2", agentName: "Mover", branch: "journal/e/m", baseCommit: null, path: ".journal/worktrees/e/m", status: "removed", diagnostic: null },
         ],
-        page: 1,
-        lastPage: 1,
+        pager: listPageLayout().pager,
     },
 };
 

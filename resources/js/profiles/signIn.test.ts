@@ -6,9 +6,12 @@ vi.mock("@generated/routes/accounts", () => ({
         url: `/accounts/sign-ins/${attempt}/challenge`,
     }),
 }));
-vi.mock("@shared/xsrfToken", () => ({ xsrfToken: () => "token" }));
+const post = vi.fn();
+const cancel = vi.fn();
+const request = { post, cancel, response: null };
+vi.mock("@inertiajs/vue3", () => ({ useHttp: () => request }));
 
-const { rejoinableAttempt, codeDirection, isLive } = await import("./signIn");
+const { challengeReadFor, rejoinableAttempt, codeDirection, isLive } = await import("./signIn");
 
 function attempt(fields: Record<string, unknown>) {
     return {
@@ -43,5 +46,26 @@ describe("rejoinableAttempt", () => {
         expect(rejoinableAttempt(attempts, "claude-code", "acc-1")?.id).toBe("other-account");
         expect(rejoinableAttempt(attempts, "codex", null)).toBeUndefined();
         expect(isLive(attempt({ status: "complete" }))).toBe(false);
+    });
+});
+
+
+describe("reading a challenge", () => {
+    it.each([401, 403, 404, 419])("clears the hook's response after status %s", async (status) => {
+        post.mockImplementationOnce(async (_url, options) => {
+            options.onHttpException({ status });
+            throw new Error("denied");
+        });
+        expect(await challengeReadFor("attempt").read()).toEqual({ status: "denied" });
+        expect(request.response).toBeNull();
+    });
+
+    it("accepts an ended attempt and rejects a malformed reply", async () => {
+        post.mockResolvedValueOnce({ address: null, code: null }).mockResolvedValueOnce({ code: 123 });
+        expect(await challengeReadFor("attempt").read()).toEqual({
+            status: "read",
+            challenge: { address: null, code: null },
+        });
+        expect(await challengeReadFor("attempt").read()).toEqual({ status: "failed" });
     });
 });

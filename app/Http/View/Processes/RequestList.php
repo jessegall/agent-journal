@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\View\Processes;
 
+use App\Http\Pages\ListPage\Data\ListPagePagerData;
 use App\Processes\Data\RequestListItemData;
 use App\Shell\Enums\RequestStatus;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -25,8 +26,7 @@ final class RequestList extends Data
         #[DataCollectionOf(RequestListItemData::class)]
         public readonly array $items,
         public readonly int $total,
-        public readonly int $page,
-        public readonly int $lastPage,
+        public readonly ListPagePagerData $pager,
         public readonly bool $hasRequests,
         public readonly array $statuses,
     ) {}

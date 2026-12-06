@@ -34,10 +34,33 @@ final class PlansControllerPhaseGetTest extends GuardedRouteEntryTestCase
                 ->has('layout.items', 1)
                 ->where('target.title', 'Design')
                 ->where('target.totalTasks', 0)
-                ->has('target.tasks.records', 0)
+                ->has('phaseTasks.phase'.$call->parameters['phase'].'.records', 0)
                 ->missing('target.checkReceipt')
                 ->missing('tab')
                 ->etc());
+    }
+
+    public function test_a_stale_phase_revision_replaces_the_requested_task_page(): void
+    {
+        $call = $this->arrangedCall();
+        $this->journal->installProfiles();
+        $number = $call->parameters['phase'];
+        $path = 'phaseTasks.phase'.$number;
+        $address = route($this->entry()->name, [
+            ...$call->parameters,
+            'phase_'.$number.'_after' => 50,
+            'revision' => 999,
+        ]);
+
+        $this->actingAs($this->journal->ownerUser())->get($address)->assertInertia(
+            fn (AssertableInertia $page) => $page->reloadOnly(
+                $path,
+                fn (AssertableInertia $later) => $later->where($path.'.isRevisionChanged', true)
+                    ->where($path.'.after', '0')
+                    ->missing('target')
+                    ->etc(),
+            )->etc(),
+        );
     }
 
     protected static function bootedDomains(): array

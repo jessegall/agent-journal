@@ -8,7 +8,7 @@ import Dialog from "@components/dialog/Dialog.vue";
 import Textarea from "@components/form/Textarea.vue";
 import type { DraftQuestionData } from "@/generated/types/core";
 import type { DraftedRecordData } from "@/generated/types/all";
-import { draftFrom, readQuestions } from "./draftRequests";
+import { useDraftRequests } from "./draftRequests";
 import { useGuidedCreation } from "./guidedCreation";
 import HintText from "@components/Text/HintText.vue";
 
@@ -18,6 +18,7 @@ import HintText from "@components/Text/HintText.vue";
  * saved here.
  */
 const { request, end } = useGuidedCreation();
+const { cancel, readQuestions, draftFrom } = useDraftRequests();
 const stage = ref<"loading" | "asking" | "drafting" | "failed" | "ready">("loading");
 const questions = ref<DraftQuestionData[]>([]);
 const replies = ref<string[]>([]);
@@ -30,6 +31,8 @@ const step = computed(() => replies.value.length);
 const question = computed(() => questions.value[step.value]);
 
 watch(request, async (requested) => {
+    cancel();
+    questions.value = [];
     replies.value = [];
     typed.value = "";
     draft.value = null;
@@ -41,10 +44,13 @@ watch(request, async (requested) => {
     stage.value = "loading";
 
     try {
-        questions.value = (await readQuestions(requested.noun)).questions;
+        const answer = await readQuestions(requested.noun);
+
+        if (request.value !== requested) return;
+        questions.value = answer.questions;
         stage.value = "asking";
     } catch {
-        stage.value = "failed";
+        if (request.value === requested) stage.value = "failed";
     }
 });
 
@@ -91,12 +97,15 @@ async function makeDraft(): Promise<void> {
     document.querySelector<HTMLElement>('[role="dialog"]')?.focus();
 
     try {
-        draft.value = await draftFrom(requested.noun, replies.value);
+        const answer = await draftFrom(requested.noun, replies.value);
+
+        if (request.value !== requested) return;
+        draft.value = answer;
         stage.value = "ready";
         await nextTick();
         document.querySelector<HTMLElement>("[data-open-draft]")?.focus();
     } catch {
-        stage.value = "failed";
+        if (request.value === requested) stage.value = "failed";
     }
 }
 

@@ -10,14 +10,11 @@ use App\Accounts\AccountList;
 use App\Accounts\Data\EligibleAccountsData;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
-use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\Data\DriverLookData;
 use App\Drivers\DriverService;
 use App\Http\Actors\CurrentUser;
-use App\Http\AppContextFreshness;
 use App\Http\Attributes\Resolver;
 use App\Http\ContextLazy;
-use App\Http\Contracts\LivePageProps;
 use App\Http\Data\InstallationData;
 use App\Http\Data\InstallationUpdateNoticeData;
 use App\Http\Data\ViewerData;
@@ -69,8 +66,7 @@ final class AppContextData extends Data
     public Lazy|InstallationUpdateNoticeData|Optional $update;
 
     /**
-     * The newest of the viewer's notifications and how many are unread, sent with every page and partial reload, so
-     * the bell never reads them itself.
+     * The newest of the viewer's notifications and how many are unread.
      */
     public Lazy|NotificationPage|Optional $notifications;
 
@@ -86,29 +82,20 @@ final class AppContextData extends Data
      */
     public Lazy|array $startAccounts;
 
-    // The stable code of the refusal the last form was answered with, when it was refused.
-    public string|Optional $refusalCode;
-
     public Lazy|NavigationData|Optional $navigation;
 
     public Lazy|NavigationCountsData|Optional $navigationCounts;
 
     /**
-     * @var list<ProjectData>
+     * @var Lazy|list<ProjectData>
      */
     #[DataCollectionOf(ProjectData::class)]
-    public array $projects;
+    public Lazy|array $projects;
 
     // The chosen project's id; null while All projects are shown.
-    public string|Optional|null $selectedProject;
+    public Lazy|string|Optional|null $selectedProject;
 
     private ViewerType $type;
-
-    // What rarely changes is sent with the first page and kept by the browser, sent again once a route changed it.
-    private bool $isStale;
-
-    // Each viewer keeps its own copy: a sign-in or a sign-out never shows the one kept for another.
-    private string $viewerKey;
 
     /**
      * @param  Option<CurrentUser>  $user
@@ -135,8 +122,6 @@ final class AppContextData extends Data
         public readonly SharePolicy $sharing,
         #[Hidden, FromContainer(AppContext::class)]
         public readonly AppContext $context,
-        #[Hidden, FromContainer(LivePageProps::class)]
-        public readonly LivePageProps $live,
         #[Hidden, FromContainer(InstallationUpdates::class)]
         public readonly InstallationUpdates $updates,
         #[Hidden, FromContainer(DriverService::class)]
@@ -147,17 +132,10 @@ final class AppContextData extends Data
         public readonly ProjectChoices $projectChoices,
         #[Hidden, FromContainer(CurrentProject::class)]
         public readonly CurrentProject $selection,
-        #[Hidden, FromContainer(AppContextFreshness::class)]
-        public readonly AppContextFreshness $freshness,
         #[Hidden, FromContainer(NotificationFeed::class)]
         public readonly NotificationFeed $notificationFeed,
     ) {
         $this->type = $this->resolveViewerType();
-        $this->isStale = $this->freshness->isStale($this->request);
-
-        $this->viewerKey = $this->user
-            ->map(fn (CurrentUser $signedIn) => "{$this->type->value}.{$signedIn->id}")
-            ->getOrElse('guest');
 
         $this->setViewerProps();
         $this->setNavigationProps();
@@ -236,7 +214,7 @@ final class AppContextData extends Data
             return Optional::create();
         }
 
-        return ContextLazy::always($this->resolveNotifications(...));
+        return ContextLazy::value($this->resolveNotifications(...));
     }
 
     /**
@@ -275,17 +253,6 @@ final class AppContextData extends Data
         return array_map(DriverLookData::fromDriver(...), $this->driverService->all());
     }
 
-    private function resolveRefusalCode(): string|Optional
-    {
-        $code = $this->request->session()->get(CommandRefusal::CODE_FLASH_KEY);
-
-        if (is_string($code)) {
-            return $code;
-        }
-
-        return Optional::create();
-    }
-
     private function resolveNavigation(): Lazy|Optional
     {
         return $this->user
@@ -317,12 +284,8 @@ final class AppContextData extends Data
         return $this->projectChoices->listed();
     }
 
-    private function resolveSelectedProject(): string|Optional|null
+    private function resolveSelectedProject(): string|null
     {
-        if ($this->type !== ViewerType::Owner) {
-            return Optional::create();
-        }
-
         $selection = $this->selection->selection();
 
         if ($selection->type === ProjectSelectionType::Project) {
@@ -375,9 +338,7 @@ final class AppContextData extends Data
     {
         $listeners = LiveListeners::pageChanges($signedIn->id);
 
-        $key = "navigationCounts.{$this->viewerKey}";
-
-        return ContextLazy::onceLive($this->navigationRecords->counts(...), $this->isStale, $key, $listeners);
+        return ContextLazy::live($this->navigationRecords->counts(...), $listeners);
     }
 
     private function liveStartAccounts(CurrentUser $signedIn): ContextLazy
@@ -389,16 +350,12 @@ final class AppContextData extends Data
 
     private function setViewerProps(): void
     {
-        $this->installation = ContextLazy::once(
-            fn () => $this->resolveInstallation(),
-            $this->isStale,
-            "installation.{$this->viewerKey}",
-        );
+        $this->installation = ContextLazy::value($this->resolveInstallation(...));
 
         $this->viewer = ContextLazy::always(fn () => $this->resolveViewer());
 
         $this->shell = $this->user
-            ->map(fn () => ContextLazy::once($this->resolveShell(...), $this->isStale, "shell.{$this->viewerKey}"))
+            ->map(fn () => ContextLazy::once($this->resolveShell(...), 'shell'))
             ->getOrElse(Optional::create());
 
         $this->update = $this->user
@@ -407,21 +364,18 @@ final class AppContextData extends Data
 
         $this->notifications = $this->notificationsOfViewer();
 
-        $this->drivers = ContextLazy::once(
-            fn () => $this->resolveDrivers(),
-            $this->isStale,
-            "drivers.{$this->viewerKey}",
-        );
+        $this->drivers = ContextLazy::value($this->resolveDrivers(...));
 
         $this->startAccounts = $this->resolveStartAccounts();
     }
 
     private function setNavigationProps(): void
     {
-        $this->refusalCode = $this->resolveRefusalCode();
         $this->navigation = $this->resolveNavigation();
         $this->navigationCounts = $this->resolveNavigationCounts();
-        $this->projects = $this->resolveProjects();
-        $this->selectedProject = $this->resolveSelectedProject();
+        $this->projects = ContextLazy::value($this->resolveProjects(...));
+        $this->selectedProject = $this->ownerUser()
+            ->map(fn () => ContextLazy::always($this->resolveSelectedProject(...)))
+            ->getOrElse(Optional::create());
     }
 }

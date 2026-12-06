@@ -90,7 +90,7 @@ final class PlansDomain extends Domain implements
 
     public function description(): string
     {
-        return 'A goal with phases and the tasks in each phase.';
+        return 'Plans, phases and tasks';
     }
 
     public function draftBuilders(): array

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\FactoryResetController;
+use App\Http\Controllers\RequestLogEntryPageController;
 use App\Http\Controllers\ResetSettingsPageController;
 use App\Http\Controllers\SaveSettingsPageController;
 use App\Http\Controllers\SettingsController;
@@ -41,6 +42,13 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->defaults('section', 'request-log')
         ->middleware('journal.check:'.SettingsOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
+
+    Route::get('settings/request-log/{entry}', RequestLogEntryPageController::class)
+        ->name('settings.request-entry')
+        ->middleware('journal.check:'.SettingsOwnerCheck::class)
+        ->defaults('section', 'request-log')
+        ->defaults(DeclaredPages::PAGE_MARK, true)
+        ->whereUlid('entry');
     Route::get('settings/system', SettingsController::class)
         ->name('settings.system')
         ->defaults('section', 'system')

@@ -9,6 +9,7 @@ type Options = { onError?: () => void; onSuccess?: () => void };
 
 const challengeAnswers: Array<(read: ChallengeRead) => void> = [];
 const sent: Options[] = [];
+const cancellations = vi.fn();
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: {} }),
@@ -38,7 +39,10 @@ vi.mock("@generated/routes/accounts", () => ({
 }));
 vi.mock("./signIn", async (importOriginal) => ({
     ...(await importOriginal<typeof import("./signIn")>()),
-    readChallenge: () => new Promise((resolve) => challengeAnswers.push(resolve)),
+    challengeReadFor: () => ({
+        read: () => new Promise((resolve) => challengeAnswers.push(resolve)),
+        clear: cancellations,
+    }),
 }));
 
 const { signInActions } = await import("./signInActions");
@@ -69,6 +73,7 @@ describe("signInActions", () => {
 
         followed.value = { id: "attempt-2", status: "waiting" } as SignInAttemptData;
         await flushPromises();
+        expect(cancellations).toHaveBeenCalledOnce();
         challengeAnswers[0]({
             status: "read",
             challenge: { address: "https://old.example", code: "OLD" },

@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests\Log\Data;
+
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+#[TypeScript]
+final class OlderRequestsData extends Data
+{
+    /** @param list<RequestLogListItemData> $items */
+    public function __construct(
+        #[DataCollectionOf(RequestLogListItemData::class)]
+        public readonly array $items,
+        public readonly string|null $nextBeforeId,
+    ) {}
+}

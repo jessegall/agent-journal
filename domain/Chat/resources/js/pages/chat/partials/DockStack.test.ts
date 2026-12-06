@@ -9,11 +9,12 @@ import DockStack from "./DockStack.vue";
 const fetchNext = vi.hoisted(() => vi.fn());
 const read = vi.hoisted(() => vi.fn());
 const answer = ref<DockPageData>();
-const page = reactive({ scrollProps: { dockCards_test: {} } });
+const page = reactive({ props: { viewer: { id: "viewer" }, selectedProject: "project" }, scrollProps: { dockCards_test: {} } });
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => page,
     useProp: () => ({ value: answer }),
+    useRemember: (initial: object) => ref(initial),
     router: { reload: read, on: () => () => undefined },
     InfiniteScroll: {
         setup: () => ({ fetchNext }),

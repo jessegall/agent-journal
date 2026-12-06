@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Fixtures\ResolverProps;
 
 use App\Http\Attributes\Resolver;
-use App\Http\Responses\DeepMergeValue;
 use Inertia\AlwaysProp;
 use Inertia\DeferProp;
+use Inertia\LiveProp;
 use Inertia\MergeProp;
 use Inertia\OnceProp;
 use Inertia\OptionalProp;
@@ -39,10 +39,14 @@ final class NotePage extends Data
         public readonly OnceProp|string $onceTitle,
         #[Resolver(NoteTitleResolver::class)]
         public readonly MergeProp|string $mergeTitle,
-        #[Resolver(NoteTitleResolver::class)]
-        public readonly DeepMergeValue|string $deepMergeTitle,
+        #[Resolver(NoteTitleResolver::class, deepMerge: true)]
+        public readonly MergeProp|string $deepMergeTitle,
         #[Resolver(NoteTitleResolver::class)]
         public readonly AlwaysProp|string $alwaysTitle,
+        #[Resolver(NoteTitleResolver::class)]
+        public readonly LiveProp|string $liveTitle,
+        #[Resolver(NoteTitleResolver::class, deepMerge: true)]
+        public readonly DeferProp|string $deferredMergeTitle,
         /** @var ScrollProp<array{lines: list<string>, next: string}>|array{lines: list<string>, next: string} */
         #[Resolver(NoteLinesResolver::class)]
         public readonly ScrollProp|array $lines,

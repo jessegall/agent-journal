@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Shares\Resolvers;
 
+use App\Http\Contracts\ScrollPages;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Sharing\ShareListRequest;
 use App\Http\View\Sharing\ShareList;
@@ -11,15 +12,18 @@ use App\Sharing\Data\ShareListItemData;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use Illuminate\Container\Attributes\Scoped;
+use Inertia\ScrollMetadata;
 
 /**
  * The owner's shares and proposals the Shares page's filters find, newest first, a page at a time, with their
  * gateways; no address is ever read for the list.
  *
  * @extends PageDataResolver<ShareList>
+ *
+ * @implements ScrollPages<ShareList>
  */
 #[Scoped]
-final class ShareListResolver extends PageDataResolver
+final class ShareListResolver extends PageDataResolver implements ScrollPages
 {
     private const int ITEMS = 25;
 
@@ -40,6 +44,20 @@ final class ShareListResolver extends PageDataResolver
             'items' => array_map(fn (Share $share) => ShareListItemData::fromShare($share, $gatewayKeys), $items),
             'after' => $last instanceof Share && count($found) > self::ITEMS ? $last->id : null,
         ]);
+    }
+
+    public function itemsField(): string
+    {
+        return 'items';
+    }
+
+    public function pagesAround(mixed $page): ScrollMetadata
+    {
+        return new ScrollMetadata(
+            'after',
+            nextPage: $page->after,
+            currentPage: $this->request->toData()->after ?? 1,
+        );
     }
 
     /**

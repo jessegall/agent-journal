@@ -8,7 +8,7 @@ use App\Http\Requests\Concerns\ReadsOptionalInput;
 use Domain\Plans\Http\Support\OutlinePageRequest;
 
 /**
- * The outline pages a plan reader asks for in its request: phases_after, and phase with tasks_after and revision.
+ * The phase headings and the separate task page of the phase the reader selects.
  */
 trait ReadsOutlinePages
 {
@@ -30,7 +30,7 @@ trait ReadsOutlinePages
                 'integer',
                 'min:1',
             ],
-            'tasks_after' => [
+            $this->phaseCursorName() => [
                 'nullable',
                 'integer',
                 'min:0',
@@ -47,9 +47,19 @@ trait ReadsOutlinePages
     {
         return new OutlinePageRequest(
             phasesAfter: $this->integer('phases_after'),
-            phase: $this->optionalInteger('phase'),
-            tasksAfter: $this->integer('tasks_after'),
+            phase: $this->outlinePhase(),
+            tasksAfter: $this->integer($this->phaseCursorName()),
             revision: $this->integer('revision'),
         );
+    }
+
+    protected function outlinePhase(): int|null
+    {
+        return $this->optionalInteger('phase');
+    }
+
+    private function phaseCursorName(): string
+    {
+        return OutlinePageRequest::phaseCursor($this->outlinePhase() ?? 0);
     }
 }

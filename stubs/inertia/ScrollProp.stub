@@ -1,0 +1,23 @@
+<?php
+
+namespace Inertia;
+
+use Closure;
+
+interface ProvidesScrollMetadata {}
+
+/**
+ * @template T
+ */
+class ScrollProp
+{
+    /**
+     * @param  T|Closure(): T  $value
+     * @param  ProvidesScrollMetadata|callable(T): ProvidesScrollMetadata|null  $metadata
+     */
+    public function __construct(
+        mixed $value,
+        string $wrapper = 'data',
+        ProvidesScrollMetadata|callable|null $metadata = null,
+    ) {}
+}

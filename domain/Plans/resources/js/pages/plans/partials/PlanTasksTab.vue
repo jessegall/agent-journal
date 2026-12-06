@@ -4,7 +4,7 @@ import CountedProgress from "./CountedProgress.vue";
 import Icon from "@components/icon/Icon.vue";
 import Reader from "@components/reader/Reader.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
-import type { PlanTasksTabData } from "@generated/types/plans";
+import type { PlanOutlineData, PlanTasksTabData } from "@generated/types/plans";
 import { currentPhaseRule, planHeading, planName, progressText, stateLook, typeIcon } from "../../../planStyles";
 import PhaseOutline from "./PhaseOutline.vue";
 import PlanReviewPanel from "./PlanReviewPanel.vue";
@@ -15,7 +15,7 @@ import StartPlanForm from "./StartPlanForm.vue";
  * its progress and its phases, or No phases yet. Start, when offered, is the visible primary action.
  */
 defineOptions({ inheritAttrs: false });
-const props = defineProps<{ outline: PlanTasksTabData }>();
+const props = defineProps<{ outline: PlanTasksTabData; phaseHeadings?: PlanOutlineData }>();
 const card = computed(() => props.outline.card);
 const holder = computed(() => card.value.holder);
 
@@ -82,7 +82,7 @@ const paragraphs = computed(() =>
                     <p class="text-small font-medium text-text-2">Ready to finish</p>
                 </template>
             </div>
-            <PhaseOutline :outline="outline.outline" />
+            <PhaseOutline v-if="phaseHeadings" :outline="phaseHeadings" />
         </template>
     </Reader>
 </template>

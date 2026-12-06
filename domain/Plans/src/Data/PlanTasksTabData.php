@@ -23,7 +23,6 @@ final class PlanTasksTabData extends Data
         public readonly PlanCardData $card,
         public readonly bool $isInsideResults,
         public readonly string $brief,
-        public readonly PlanOutlineData $outline,
         public readonly PlanReviewData|Optional $review = new Optional(),
     ) {
         $this->reader = ReaderPage::forRecord($this->card->title);
@@ -35,14 +34,12 @@ final class PlanTasksTabData extends Data
     public static function forPlan(
         PlanCard $card,
         string $brief,
-        PlanOutlineData $outline,
         PlanReviewData $review,
     ): self {
         return self::from([
             'card' => PlanCardData::fromPlanCard($card),
             'isInsideResults' => true,
             'brief' => $brief,
-            'outline' => $outline,
             'review' => $review,
         ]);
     }

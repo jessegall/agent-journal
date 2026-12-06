@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\View\Projects;
 
 use App\Agents\Models\Agent;
+use App\Http\Pages\ListPage\Data\ListPagePagerData;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
@@ -22,8 +23,7 @@ final class ProjectAgentList extends Data
     public function __construct(
         #[DataCollectionOf(ProjectAgentItem::class)]
         public readonly array $agents,
-        public readonly int $page,
-        public readonly int $lastPage,
+        public readonly ListPagePagerData $pager,
     ) {}
 
     /**
@@ -36,7 +36,7 @@ final class ProjectAgentList extends Data
         $agents = array_values($page->items());
         $items = array_map(fn (Agent $agent) => ProjectAgentItem::inProject($agent, $projectId), $agents);
 
-        return new self($items, $page->currentPage(), $page->lastPage());
+        return self::from(['agents' => $items, 'pager' => ListPagePagerData::fromPaginator($page)]);
     }
 
     /**
@@ -49,6 +49,6 @@ final class ProjectAgentList extends Data
         $agents = array_values($page->items());
         $items = array_map(ProjectAgentItem::outsideProject(...), $agents);
 
-        return new self($items, $page->currentPage(), $page->lastPage());
+        return self::from(['agents' => $items, 'pager' => ListPagePagerData::fromPaginator($page)]);
     }
 }

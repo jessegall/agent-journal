@@ -10,7 +10,6 @@ use App\Http\Contracts\ScrollPages;
 use App\Http\Enums\PageData;
 use App\Http\Pages\Attributes\Exceptions\ResolverRefused;
 use App\Http\Pages\PageDataResolver;
-use App\Http\Responses\DeepMergeValue;
 use App\Http\Responses\ScrolledList;
 use App\Support\Reflection\Reflector;
 use Attribute;
@@ -49,7 +48,6 @@ final readonly class Resolver implements InjectsPropertyValue
         OptionalProp::class,
         DeferProp::class,
         OnceProp::class,
-        DeepMergeValue::class,
         MergeProp::class,
         AlwaysProp::class,
         LiveProp::class,
@@ -63,6 +61,7 @@ final readonly class Resolver implements InjectsPropertyValue
         public string $resolver,
         public array $live = [],
         public string|null $scrollIdentity = null,
+        public bool $deepMerge = false,
     ) {}
 
     /**
@@ -164,19 +163,15 @@ final readonly class Resolver implements InjectsPropertyValue
 
         $events = $this->liveEvents();
 
-        if ($valueType === LiveProp::class && $events === []) {
-            return $this->read();
-        }
-
-        if ($valueType === LiveProp::class) {
-            return $live->on($this->read(...), $events);
-        }
-
         if ($valueType === ScrollProp::class) {
             return $this->scrolled();
         }
 
         $inertiaValue = new $valueType($this->read(...));
+
+        if ($this->deepMerge && ($inertiaValue instanceof MergeProp || $inertiaValue instanceof DeferProp)) {
+            $inertiaValue->deepMerge();
+        }
 
         if ($events === [] || ! $inertiaValue instanceof SupportsLiveUpdates) {
             return $inertiaValue;
@@ -198,11 +193,7 @@ final readonly class Resolver implements InjectsPropertyValue
             throw ResolverRefused::notScrolled($this->resolver);
         }
 
-        if ($this->scrollIdentity !== null) {
-            return ScrolledList::make($resolver, $this->scrollIdentity);
-        }
-
-        return new ScrollProp($resolver->resolve(...), $resolver->itemsField(), $resolver->pagesAround(...));
+        return new ScrolledList($resolver, $this->scrollIdentity);
     }
 
     /**

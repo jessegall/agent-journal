@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Machinery\Web;
 
 use App\Http\Attributes\Resolver;
-use App\Http\Responses\DeepMergeValue;
 use Inertia\AlwaysProp;
 use Inertia\DeferProp;
+use Inertia\LiveProp;
 use Inertia\MergeProp;
 use Inertia\OnceProp;
 use Inertia\OptionalProp;
@@ -46,11 +46,26 @@ final class ResolverPropsTest extends TestCase
         $this->assertInstanceOf(OptionalProp::class, $page->optionalTitle);
         $this->assertInstanceOf(DeferProp::class, $page->deferValueTitle);
         $this->assertInstanceOf(OnceProp::class, $page->onceTitle);
-        $this->assertInstanceOf(DeepMergeValue::class, $page->deepMergeTitle);
+        $this->assertInstanceOf(MergeProp::class, $page->deepMergeTitle);
         $this->assertTrue($page->deepMergeTitle->shouldDeepMerge());
         $this->assertInstanceOf(MergeProp::class, $page->mergeTitle);
         $this->assertFalse($page->mergeTitle->shouldDeepMerge());
         $this->assertInstanceOf(AlwaysProp::class, $page->alwaysTitle);
+    }
+
+    public function test_a_deferred_merge_and_an_unsubscribed_live_prop_are_both_lazy(): void
+    {
+        $page = NotePage::from([]);
+
+        $this->assertSame(1, $this->resolverCount());
+        $this->assertInstanceOf(DeferProp::class, $page->deferredMergeTitle);
+        $this->assertTrue($page->deferredMergeTitle->shouldDeepMerge());
+        $this->assertInstanceOf(LiveProp::class, $page->liveTitle);
+
+        $this->assertSame('Groceries', ($page->deferredMergeTitle)());
+        $this->assertSame(2, $this->resolverCount());
+        $this->assertSame('Groceries', ($page->liveTitle)());
+        $this->assertSame(3, $this->resolverCount());
     }
 
     public function test_a_lazy_value_makes_its_resolver_only_when_it_is_sent(): void
@@ -86,6 +101,7 @@ final class ResolverPropsTest extends TestCase
         $page = NotePage::from([]);
 
         $this->assertInstanceOf(ScrollProp::class, $page->lines);
+        $this->assertSame(['lines' => ['Milk', 'Bread'], 'next' => 'Bread'], ($page->lines)());
         $this->assertSame(
             ['pageName' => NoteLinesResolver::PAGE_NAME, 'previousPage' => null, 'nextPage' => 'Bread', 'currentPage' => 1],
             $page->lines->metadata(),

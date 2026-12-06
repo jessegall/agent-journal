@@ -58,7 +58,7 @@ provideHostKey("target");
             </template>
             <template v-else>Check receipt: None yet</template>
         </p>
-        <div class="mt-4"><PhaseTasks :number="phase.number" :tasks="phase.tasks" /></div>
+        <div class="mt-4"><PhaseTasks :key="phase.number" :number="phase.number" /></div>
         <template v-if="phase.totalTasks === 0">
             <IconButton icon="back" :href="planUrl" label="Back to its plan" class="mt-3" />
         </template>

@@ -3,7 +3,8 @@ import Button from "@components/button/Button.vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import { remove as removeChat } from "@generated/routes/chat";
 import { useAppContext } from "@shared/appContext";
-import { router } from "@inertiajs/vue3";
+import { useKeyedForm } from "@shared/keyedPost";
+import { newRequestId } from "@shared/requestId";
 import { ref } from "vue";
 import { useMessageDrafts } from "../../../composables/useMessageDrafts";
 import { useOpenChats } from "../../../composables/useOpenChats";
@@ -16,34 +17,37 @@ const props = defineProps<{ inboxId: string; agentIds: string[] }>();
 const emit = defineEmits<{ close: [] }>();
 const { viewer } = useAppContext();
 const drafts = useMessageDrafts();
-const isPending = ref(false);
+const { form, send, retry, uncertain, checkingReceipt } = useKeyedForm();
+let requestKey = newRequestId();
 const refusal = ref<string>();
 
 function remove(): void {
-    if (isPending.value) {
+    if (form.processing) {
         return;
     }
 
-    isPending.value = true;
     refusal.value = undefined;
+    if (uncertain.value !== undefined) {
+        void retry();
+
+        return;
+    }
+
     const inboxId = props.inboxId;
     const agentIds = props.agentIds;
 
-    router.visit(removeChat(), {
-        data: { inboxId },
-        onSuccess: () => {
+    send(removeChat(), { inboxId }, requestKey, {
+        onAccepted: () => {
             drafts.purgeChat(inboxId);
             useOpenChats(viewer.value.id ?? "guest").discard(agentIds);
             emit("close");
         },
-        onError: (errors) => {
-            refusal.value = Object.values(errors)[0];
+        onRefused: (reason) => {
+            refusal.value = reason ?? undefined;
+            requestKey = newRequestId();
         },
-        onNetworkError: () => {
-            refusal.value = "Could not request chat removal. Try again.";
-        },
-        onFinish: () => {
-            isPending.value = false;
+        onUncertain: () => {
+            refusal.value = "The journal did not confirm the chat removal.";
         },
     });
 }
@@ -55,20 +59,20 @@ function remove(): void {
         title="Remove chat?"
         size="sm"
         initial-focus="[data-cancel-chat-removal]"
-        @close="!isPending && emit('close')"
+        @close="!form.processing && emit('close')"
     >
         <p class="text-body text-text">
             This permanently removes the chat, its messages and their private chats, and stops anything still running in
             it.
         </p>
-        <template v-if="refusal">
-            <p class="text-small text-danger" role="alert">{{ refusal }}</p>
+        <template v-if="form.errors.command || refusal">
+            <p class="text-small text-danger" role="alert">{{ form.errors.command ?? refusal }}</p>
         </template>
         <template #footer>
-            <Button variant="ghost" :disabled="isPending" data-cancel-chat-removal @click="emit('close')"
+            <Button variant="ghost" :disabled="form.processing" data-cancel-chat-removal @click="emit('close')"
                 >Cancel</Button
             >
-            <Button variant="danger" :pending="isPending" data-confirm-chat-removal @click="remove">Remove chat</Button>
+            <Button variant="danger" :pending="form.processing || checkingReceipt" data-confirm-chat-removal @click="remove">{{ uncertain ? "Check removal" : "Remove chat" }}</Button>
         </template>
     </Dialog>
 </template>

@@ -25,7 +25,7 @@ final class RemindersDomain extends Domain implements
 {
     public function description(): string
     {
-        return 'Something to do at a time.';
+        return 'Scheduled reminders';
     }
 
     public function navigation(): array

@@ -15,9 +15,4 @@ final class ClientKeyRepeated extends ClientDeclarationError
     {
         return new self("{$owner} declares the {$type} key '{$key}' twice.");
     }
-
-    public static function replyKey(string $replyKey, string $first, string $second): self
-    {
-        return new self("{$first} and {$second} both come out as the browser key {$replyKey}; rename one of them.");
-    }
 }

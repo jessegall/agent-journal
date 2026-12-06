@@ -21,7 +21,7 @@ import type {
 } from "@generated/types/core";
 import type { EditableCopy } from "@shared/editableCopy";
 import { fillText } from "@shared/fillText";
-import { keyedPost } from "@shared/keyedPost";
+import { useKeyedForm } from "@shared/keyedPost";
 import { computed, ref, watch } from "vue";
 import ProfileDriverSettings from "./ProfileDriverSettings.vue";
 import ProfileGrantSettings from "./ProfileGrantSettings.vue";
@@ -53,8 +53,11 @@ const form = ref(draftOf(props.editor));
 const rendered = ref(props.editor);
 const notice = ref("");
 const applied = ref<number>();
-const isSaving = ref(false);
-const isApplying = ref(false);
+const stageForm = useKeyedForm();
+const isSaving = computed(() => stageForm.form.processing);
+const applyForm = useKeyedForm();
+const isApplying = computed(() => applyForm.form.processing);
+const unconfirmed = computed(() => [stageForm, applyForm].find((change) => change.uncertain.value !== undefined));
 const review = ref(false);
 
 const staged = computed(() => props.editor.baseActiveRevision !== null);
@@ -193,9 +196,9 @@ function uncertain(): void {
 
 function stage(then?: () => void): void {
     const current = version();
-    isSaving.value = true;
+    if (isSaving.value || unconfirmed.value) return;
     notice.value = "";
-    keyedPost(
+    stageForm.send(
         rendered.value.save.url,
         { version: current, settings: form.value },
         crypto.randomUUID(),
@@ -207,16 +210,15 @@ function stage(then?: () => void): void {
             },
             onRefused: refused,
             onUncertain: uncertain,
-            onFinish: () => (isSaving.value = false),
         },
         ["shown", "editor", "skills"],
     );
 }
 
 function applyStaged(): void {
-    isApplying.value = true;
+    if (isApplying.value || unconfirmed.value) return;
     notice.value = "";
-    keyedPost(
+    applyForm.send(
         rendered.value.apply.url,
         version(),
         crypto.randomUUID(),
@@ -229,7 +231,6 @@ function applyStaged(): void {
             },
             onRefused: refused,
             onUncertain: uncertain,
-            onFinish: () => (isApplying.value = false),
         },
         ["shown", "editor", "skills"],
     );
@@ -244,13 +245,14 @@ function apply(): void {
     applyStaged();
 }
 
-const isBusy = computed(() => isSaving.value || isApplying.value);
+const isBusy = computed(() => isSaving.value || isApplying.value || stageForm.checkingReceipt.value || applyForm.checkingReceipt.value);
 const cannotApply = computed(
-    () => isBusy.value || hasBadChoice.value || stale.value || (!staged.value && !dirty.value),
+    () => isBusy.value || unconfirmed.value !== undefined || hasBadChoice.value || stale.value || (!staged.value && !dirty.value),
 );
 const cannotSave = computed(
     () =>
         isBusy.value ||
+        unconfirmed.value !== undefined ||
         hasBadChoice.value ||
         review.value ||
         rendered.value.activeRevision !== props.editor.activeRevision ||
@@ -268,6 +270,9 @@ const changed = (field: keyof Settings) =>
         <template #actions>
             <template v-if="editing">
                 <Button size="sm" :disabled="isBusy" @click="cancel">{{ texts.cancel }}</Button>
+                <Button v-if="unconfirmed" size="sm" variant="bordered" :pending="unconfirmed.checkingReceipt.value" @click="unconfirmed.retry">
+                    Check profile change
+                </Button>
                 <Button size="sm" variant="bordered" :disabled="cannotSave" :pending="isSaving" @click="stage()">{{
                     texts.saveDraft
                 }}</Button>
@@ -284,7 +289,7 @@ const changed = (field: keyof Settings) =>
         <template v-if="editing && (stale || notice || hasBadChoice)">
             <StatusBanner
                 :title="stale ? texts.conflict : texts.notApplied"
-                :detail="stale ? texts.conflictDetail : notice || texts.invalid"
+                :detail="stale ? texts.conflictDetail : unconfirmed?.form.errors.command ?? (notice || texts.invalid)"
                 :tone="stale ? 'warning' : 'danger'"
             >
                 <template v-if="stale" #actions>

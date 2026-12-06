@@ -2,7 +2,7 @@ import { GatewayOperationType, GatewayOutcome, ShareAuditType, ShareStatus, Gate
 import { RequestPauseReason, RequestStatus, ClassificationStatus, EvidenceSource, ProposalStatus, ResultOutcome, OutputStream, PositionPurpose, InterpretationStatus, RunLogicalResult, RunResultSource, LifecycleStatus, SegmentEndType, CaptureStatus, RunMode, ShellDialect, RunRequestIntent, RunOutcomeSummaryData, RequestWindowData, RequestSort, RequestList, ClassificationRuleListItemData, BundleListSectionData, RunListItemData, RunWindowData } from '../processes';
 import { RepositoryImportData } from '../connections';
 import { SignInMethod, SignInStatus, SignInReceiptData, AccountSummaryData, AccountListData, CommandFolder } from '../accounts';
-import { StringChoiceOptionData, ServiceGroup, ServicesPageData, RequestLogPageData, RequestLogPageInput, RequestLogEntryData } from '../settings';
+import { RequestLogListItemData, StringChoiceOptionData, ServiceGroup, ServiceLogData, ServicesPageData, RequestLogPageData, RequestLogPageInput, RequestLogEntryData } from '../settings';
 import { RecordMenuTargetData } from '../shell';
 import { SetupOptionData } from '../setups';
 import { ProfileScriptData, FlowGraphData, ProfileRunStatus, StepStatus } from '../scripts';
@@ -550,7 +550,10 @@ readonly forms: FormData[],
 export type ListPagePagerData = {
 readonly page: number,
 readonly lastPage: number,
-readonly parameter: string,
+readonly first_page_url: string | null,
+readonly prev_page_url: string | null,
+readonly next_page_url: string | null,
+readonly last_page_url: string | null,
 };
 export type ListPageSearchData = {
 readonly label: string | null,
@@ -704,6 +707,10 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type OfflineReplyMode = 'neutral' | 'refuse';
+export type OlderRequestsData = {
+readonly items: RequestLogListItemData[],
+readonly nextBeforeId: string | null,
+};
 export type OutputAssessmentResource = {
 readonly id: string,
 readonly projectId: string | null,
@@ -1066,8 +1073,7 @@ readonly isMain: boolean,
 };
 export type ProjectAgentList = {
 readonly agents: ProjectAgentItem[],
-readonly page: number,
-readonly lastPage: number,
+readonly pager: ListPagePagerData,
 };
 export type ProjectChoiceData = {
 readonly id: string,
@@ -1171,8 +1177,7 @@ readonly diagnostic: string | null,
 };
 export type ProjectWorktreeList = {
 readonly worktrees: ProjectWorktreeItem[],
-readonly page: number,
-readonly lastPage: number,
+readonly pager: ListPagePagerData,
 };
 export type ProjectWorktreeResource = {
 readonly id: string,
@@ -1444,10 +1449,8 @@ readonly name: string,
 readonly description: string,
 };
 export type ScriptTemplateChoices = {
-readonly saved: ScriptTemplateChoice[],
+readonly saved: { data: ScriptTemplateChoice[]; meta: { prev_page_url: string | null; next_page_url: string | null }; links: unknown[] },
 readonly examples: ScriptTemplateChoice[],
-readonly page: number,
-readonly hasMore: boolean,
 };
 export type ScriptTemplatePageTargetData = {
 readonly key: string,
@@ -1623,6 +1626,7 @@ readonly isOn: boolean,
 readonly items: SettingItemView[],
 };
 export type SettingsPage = {
+openedRequestId: string | null,
 unavailableLabel: string,
 saveForm: FormData,
 switchForm: FormData,
@@ -1631,13 +1635,14 @@ serviceLabels: ServiceListLabels,
 readonly section: string,
 readonly serviceGroup: ServiceGroup,
 readonly service: string,
+readonly serviceLog?: ServiceLogData | null,
 readonly isSetupRequired: boolean,
 readonly groups: SettingsGroupView[],
 readonly serviceReports: ServicesPageData[] | null,
 readonly requestLog: RequestLogPageData | null,
 readonly requestLogFilters: RequestLogPageInput | null,
-readonly olderRequests?: RequestLogPageData | null,
-readonly openedRequest: RequestLogEntryData | null,
+readonly olderRequests: OlderRequestsData | null,
+readonly openedRequest?: RequestLogEntryData | null,
 layout: ListPageLayoutData,
 title?: string | null,
 };

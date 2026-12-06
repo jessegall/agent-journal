@@ -10,7 +10,7 @@ import StatusBanner from "@components/feedback/StatusBanner.vue";
 import Icon from "@components/icon/Icon.vue";
 import { router, usePage } from "@inertiajs/vue3";
 import type { ScriptEditorChatData } from "@generated/types/chat";
-import { keyedPost } from "@shared/keyedPost";
+import { useKeyedForm } from "@shared/keyedPost";
 import { computed, onMounted, onScopeDispose, ref, watch } from "vue";
 import ChatPane from "../pages/chat/ChatPane.vue";
 
@@ -51,7 +51,7 @@ const emit = defineEmits<{ showTests: [] }>();
 const page = usePage<{ scriptEditorChat?: ScriptEditorChatData | null }>();
 const loadedFor = ref<string | undefined>();
 const editor = computed(() => loadedFor.value === props.recordKey ? page.props.scriptEditorChat : undefined);
-const isSubmitting = ref(false);
+const edit = useKeyedForm();
 const readFailed = ref(false);
 const notice = ref("");
 const agent = computed(() => editor.value?.chat?.selectedAgents.find(({ id }) => id === editor.value?.chat?.selectedAgentId));
@@ -87,16 +87,18 @@ onScopeDispose(stopLive);
 
 function change(address: string): void {
     notice.value = "";
-    isSubmitting.value = true;
-    keyedPost(
+    if (edit.form.processing || edit.uncertain.value !== undefined) return;
+    edit.send(
         address,
         {},
         crypto.randomUUID(),
         {
             onRefused: (reason) => (notice.value = reason ?? words.refused),
             onUncertain: () => (notice.value = props.texts?.noAnswer ?? words.noAnswer),
-            onAccepted: load,
-            onFinish: () => (isSubmitting.value = false),
+            onAccepted: () => {
+                notice.value = "";
+                load();
+            },
         },
         ["scriptEditorChat"],
     );
@@ -107,8 +109,11 @@ function change(address: string): void {
 <template>
     <template v-if="editor">
         <div class="flex min-h-full flex-col">
-            <template v-if="notice">
-                <StatusBanner :title="notice" tone="danger" class="mx-4 mb-2" />
+            <Button v-if="edit.uncertain.value" size="sm" :pending="edit.checkingReceipt.value" @click="edit.retry">
+                Check agent change
+            </Button>
+            <template v-if="notice || edit.form.errors.command">
+                <StatusBanner :title="edit.form.errors.command ?? notice" tone="danger" class="mx-4 mb-2" />
             </template>
             <template v-if="editor.chat">
                 <header class="flex flex-wrap items-center gap-2 border-b border-line px-4 pb-2.5">
@@ -125,7 +130,7 @@ function change(address: string): void {
                         <Button
                             size="sm"
                             variant="bordered"
-                            :disabled="isSubmitting"
+                            :disabled="edit.form.processing || !!edit.uncertain.value"
                             @click="change(editor.replaceAddress)"
                         >
                             {{ words.newChat }}
@@ -135,7 +140,7 @@ function change(address: string): void {
                         <Button
                             size="sm"
                             variant="bordered"
-                            :disabled="isSubmitting"
+                            :disabled="edit.form.processing || !!edit.uncertain.value"
                             @click="change(editor.removeAddress)"
                         >
                             {{ words.remove }}
@@ -184,7 +189,7 @@ function change(address: string): void {
                         </div>
                     </SettingGroup>
                     <div class="flex justify-end">
-                        <Button variant="primary" :pending="isSubmitting" @click="change(editor.startAddress)">{{
+                        <Button variant="primary" :pending="edit.form.processing || !!edit.uncertain.value" @click="change(editor.startAddress)">{{
                             words.start
                         }}</Button>
                     </div>

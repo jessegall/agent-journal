@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
-import { ref } from "vue";
+import { useForm } from "@inertiajs/vue3";
 import Button from "@components/button/Button.vue";
 import Card from "@components/layout/Card.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -20,25 +19,21 @@ const props = defineProps<{
     conversationProp: string;
 }>();
 
-const reply = ref("");
-const isSending = ref(false);
+const form = useForm({ questionId: props.question.id, answer: "" });
 
-function send(text: string): void {
-    if (text.trim() === "" || isSending.value) {
+function send(answer: string): void {
+    if (answer.trim() === "" || form.processing) {
         return;
     }
 
-    isSending.value = true;
-    router.post(
-        answerRoute().url,
-        { questionId: props.question.id, answer: text },
-        {
-            preserveScroll: true,
-            preserveState: true,
-            only: [props.conversationProp],
-            onFinish: () => (isSending.value = false),
-        },
-    );
+    form.questionId = props.question.id;
+    form.answer = answer;
+    form.submit(answerRoute(), {
+        errorBag: `question:${form.questionId}`,
+        preserveScroll: true,
+        preserveState: true,
+        only: [props.conversationProp],
+    });
 }
 </script>
 
@@ -63,21 +58,21 @@ function send(text: string): void {
         <template v-else-if="question.canAnswer && question.type === 'choice'">
             <div class="flex flex-wrap gap-1.5" role="group" aria-label="Choices">
                 <template v-for="option in question.options" :key="option">
-                    <Button size="small" variant="bordered" :disabled="isSending" @click="send(option)">
+                    <Button size="small" variant="bordered" :disabled="form.processing" @click="send(option)">
                         {{ option }}
                     </Button>
                 </template>
             </div>
         </template>
         <template v-else-if="question.canAnswer">
-            <form class="flex flex-col gap-1.5" @submit.prevent="send(reply)">
-                <Textarea v-model="reply" :rows="2" aria-label="Your answer" />
+            <form class="flex flex-col gap-1.5" @submit.prevent="send(form.answer)">
+                <Textarea v-model="form.answer" :rows="2" aria-label="Your answer" />
                 <Button
                     size="small"
                     variant="bordered"
                     type="submit"
                     class="self-end"
-                    :disabled="isSending || reply.trim() === ''"
+                    :disabled="form.processing || form.answer.trim() === ''"
                 >
                     Answer
                 </Button>
@@ -86,5 +81,8 @@ function send(text: string): void {
         <template v-else>
             <span class="text-small text-text-3">Waiting for an answer</span>
         </template>
+        <p v-if="question.canAnswer && question.answer === null && form.errors.answer" role="alert" class="text-small text-danger">
+            {{ form.errors.answer }}
+        </p>
     </Card>
 </template>

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setups\ConfirmSetupFolderController::__invoke
-* @see Http/Controllers/Setups/ConfirmSetupFolderController.php:20
+* @see app/Http/Controllers/Setups/ConfirmSetupFolderController.php:20
 * @route '/setups/{run}/folder'
 */
 const ConfirmSetupFolderController = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ConfirmSetupFolderController.definition = {
 
 /**
 * @see \App\Http\Controllers\Setups\ConfirmSetupFolderController::__invoke
-* @see Http/Controllers/Setups/ConfirmSetupFolderController.php:20
+* @see app/Http/Controllers/Setups/ConfirmSetupFolderController.php:20
 * @route '/setups/{run}/folder'
 */
 ConfirmSetupFolderController.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ConfirmSetupFolderController.url = (args: { run: string | number } | [run: strin
 
 /**
 * @see \App\Http\Controllers\Setups\ConfirmSetupFolderController::__invoke
-* @see Http/Controllers/Setups/ConfirmSetupFolderController.php:20
+* @see app/Http/Controllers/Setups/ConfirmSetupFolderController.php:20
 * @route '/setups/{run}/folder'
 */
 ConfirmSetupFolderController.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ ConfirmSetupFolderController.post = (args: { run: string | number } | [run: stri
 
 /**
 * @see \App\Http\Controllers\Setups\ConfirmSetupFolderController::__invoke
-* @see Http/Controllers/Setups/ConfirmSetupFolderController.php:20
+* @see app/Http/Controllers/Setups/ConfirmSetupFolderController.php:20
 * @route '/setups/{run}/folder'
 */
 const ConfirmSetupFolderControllerForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const ConfirmSetupFolderControllerForm = (args: { run: string | number } | [run:
 
 /**
 * @see \App\Http\Controllers\Setups\ConfirmSetupFolderController::__invoke
-* @see Http/Controllers/Setups/ConfirmSetupFolderController.php:20
+* @see app/Http/Controllers/Setups/ConfirmSetupFolderController.php:20
 * @route '/setups/{run}/folder'
 */
 ConfirmSetupFolderControllerForm.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

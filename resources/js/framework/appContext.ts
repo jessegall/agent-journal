@@ -54,7 +54,7 @@ export function useAppContext(): AppContext {
         driverLabel: (driver) => labelOf(lookOf(page.props.drivers, driver)),
         navigation: computed(() => page.props.navigation),
         navigationCounts: computed(() => page.props.navigationCounts),
-        refusalCode: computed(() => page.props.refusalCode),
+        refusalCode: computed(() => page.flash.refusal_code),
         startAccounts: computed(() => page.props.startAccounts),
     };
 }

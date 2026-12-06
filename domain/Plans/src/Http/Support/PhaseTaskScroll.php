@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plans\Http\Support;
+
+use App\Http\Contracts\ScrollPages;
+use Domain\Plans\Data\PhaseTaskPageData;
+use Inertia\ScrollMetadata;
+
+/**
+ * @implements ScrollPages<PhaseTaskPageData>
+ */
+final readonly class PhaseTaskScroll implements ScrollPages
+{
+    public function __construct(private PhaseTaskPageData $page) {}
+
+    public function resolve(): PhaseTaskPageData
+    {
+        return $this->page;
+    }
+
+    public function itemsField(): string
+    {
+        return 'records';
+    }
+
+    public function pagesAround(mixed $page): ScrollMetadata
+    {
+        return new ScrollMetadata(
+            OutlinePageRequest::phaseCursor((int) $page->phase),
+            nextPage: is_string($page->nextAfter) ? $page->nextAfter : null,
+            currentPage: $page->after,
+        );
+    }
+}

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AccountsController::index
-* @see Http/Controllers/AccountsController.php:18
+* @see app/Http/Controllers/AccountsController.php:18
 * @route '/accounts'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\AccountsController::index
-* @see Http/Controllers/AccountsController.php:18
+* @see app/Http/Controllers/AccountsController.php:18
 * @route '/accounts'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AccountsController::index
-* @see Http/Controllers/AccountsController.php:18
+* @see app/Http/Controllers/AccountsController.php:18
 * @route '/accounts'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\AccountsController::index
-* @see Http/Controllers/AccountsController.php:18
+* @see app/Http/Controllers/AccountsController.php:18
 * @route '/accounts'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\AccountsController::index
-* @see Http/Controllers/AccountsController.php:18
+* @see app/Http/Controllers/AccountsController.php:18
 * @route '/accounts'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\AccountsController::index
-* @see Http/Controllers/AccountsController.php:18
+* @see app/Http/Controllers/AccountsController.php:18
 * @route '/accounts'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\AccountsController::index
-* @see Http/Controllers/AccountsController.php:18
+* @see app/Http/Controllers/AccountsController.php:18
 * @route '/accounts'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\AccountsController::newMethod
-* @see Http/Controllers/AccountsController.php:23
+* @see app/Http/Controllers/AccountsController.php:23
 * @route '/accounts/new'
 */
 export const newMethod = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ newMethod.definition = {
 
 /**
 * @see \App\Http\Controllers\AccountsController::newMethod
-* @see Http/Controllers/AccountsController.php:23
+* @see app/Http/Controllers/AccountsController.php:23
 * @route '/accounts/new'
 */
 newMethod.url = (options?: RouteQueryOptions) => {
@@ -106,7 +106,7 @@ newMethod.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AccountsController::newMethod
-* @see Http/Controllers/AccountsController.php:23
+* @see app/Http/Controllers/AccountsController.php:23
 * @route '/accounts/new'
 */
 newMethod.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -116,7 +116,7 @@ newMethod.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\AccountsController::newMethod
-* @see Http/Controllers/AccountsController.php:23
+* @see app/Http/Controllers/AccountsController.php:23
 * @route '/accounts/new'
 */
 newMethod.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -126,7 +126,7 @@ newMethod.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\AccountsController::newMethod
-* @see Http/Controllers/AccountsController.php:23
+* @see app/Http/Controllers/AccountsController.php:23
 * @route '/accounts/new'
 */
 const newMethodForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -136,7 +136,7 @@ const newMethodForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> 
 
 /**
 * @see \App\Http\Controllers\AccountsController::newMethod
-* @see Http/Controllers/AccountsController.php:23
+* @see app/Http/Controllers/AccountsController.php:23
 * @route '/accounts/new'
 */
 newMethodForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -146,7 +146,7 @@ newMethodForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =>
 
 /**
 * @see \App\Http\Controllers\AccountsController::newMethod
-* @see Http/Controllers/AccountsController.php:23
+* @see app/Http/Controllers/AccountsController.php:23
 * @route '/accounts/new'
 */
 newMethodForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -163,7 +163,7 @@ newMethod.form = newMethodForm
 
 /**
 * @see \App\Http\Controllers\AccountsController::renewal
-* @see Http/Controllers/AccountsController.php:28
+* @see app/Http/Controllers/AccountsController.php:28
 * @route '/accounts/{account}/sign-in-again'
 */
 export const renewal = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -178,7 +178,7 @@ renewal.definition = {
 
 /**
 * @see \App\Http\Controllers\AccountsController::renewal
-* @see Http/Controllers/AccountsController.php:28
+* @see app/Http/Controllers/AccountsController.php:28
 * @route '/accounts/{account}/sign-in-again'
 */
 renewal.url = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -205,7 +205,7 @@ renewal.url = (args: { account: string | number } | [account: string | number ] 
 
 /**
 * @see \App\Http\Controllers\AccountsController::renewal
-* @see Http/Controllers/AccountsController.php:28
+* @see app/Http/Controllers/AccountsController.php:28
 * @route '/accounts/{account}/sign-in-again'
 */
 renewal.get = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -215,7 +215,7 @@ renewal.get = (args: { account: string | number } | [account: string | number ] 
 
 /**
 * @see \App\Http\Controllers\AccountsController::renewal
-* @see Http/Controllers/AccountsController.php:28
+* @see app/Http/Controllers/AccountsController.php:28
 * @route '/accounts/{account}/sign-in-again'
 */
 renewal.head = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -225,7 +225,7 @@ renewal.head = (args: { account: string | number } | [account: string | number ]
 
 /**
 * @see \App\Http\Controllers\AccountsController::renewal
-* @see Http/Controllers/AccountsController.php:28
+* @see app/Http/Controllers/AccountsController.php:28
 * @route '/accounts/{account}/sign-in-again'
 */
 const renewalForm = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -235,7 +235,7 @@ const renewalForm = (args: { account: string | number } | [account: string | num
 
 /**
 * @see \App\Http\Controllers\AccountsController::renewal
-* @see Http/Controllers/AccountsController.php:28
+* @see app/Http/Controllers/AccountsController.php:28
 * @route '/accounts/{account}/sign-in-again'
 */
 renewalForm.get = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -245,7 +245,7 @@ renewalForm.get = (args: { account: string | number } | [account: string | numbe
 
 /**
 * @see \App\Http\Controllers\AccountsController::renewal
-* @see Http/Controllers/AccountsController.php:28
+* @see app/Http/Controllers/AccountsController.php:28
 * @route '/accounts/{account}/sign-in-again'
 */
 renewalForm.head = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -262,7 +262,7 @@ renewal.form = renewalForm
 
 /**
 * @see \App\Http\Controllers\AccountsController::account
-* @see Http/Controllers/AccountsController.php:33
+* @see app/Http/Controllers/AccountsController.php:33
 * @route '/accounts/{account}'
 */
 export const account = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -277,7 +277,7 @@ account.definition = {
 
 /**
 * @see \App\Http\Controllers\AccountsController::account
-* @see Http/Controllers/AccountsController.php:33
+* @see app/Http/Controllers/AccountsController.php:33
 * @route '/accounts/{account}'
 */
 account.url = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -304,7 +304,7 @@ account.url = (args: { account: string | number } | [account: string | number ] 
 
 /**
 * @see \App\Http\Controllers\AccountsController::account
-* @see Http/Controllers/AccountsController.php:33
+* @see app/Http/Controllers/AccountsController.php:33
 * @route '/accounts/{account}'
 */
 account.get = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -314,7 +314,7 @@ account.get = (args: { account: string | number } | [account: string | number ] 
 
 /**
 * @see \App\Http\Controllers\AccountsController::account
-* @see Http/Controllers/AccountsController.php:33
+* @see app/Http/Controllers/AccountsController.php:33
 * @route '/accounts/{account}'
 */
 account.head = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -324,7 +324,7 @@ account.head = (args: { account: string | number } | [account: string | number ]
 
 /**
 * @see \App\Http\Controllers\AccountsController::account
-* @see Http/Controllers/AccountsController.php:33
+* @see app/Http/Controllers/AccountsController.php:33
 * @route '/accounts/{account}'
 */
 const accountForm = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -334,7 +334,7 @@ const accountForm = (args: { account: string | number } | [account: string | num
 
 /**
 * @see \App\Http\Controllers\AccountsController::account
-* @see Http/Controllers/AccountsController.php:33
+* @see app/Http/Controllers/AccountsController.php:33
 * @route '/accounts/{account}'
 */
 accountForm.get = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -344,7 +344,7 @@ accountForm.get = (args: { account: string | number } | [account: string | numbe
 
 /**
 * @see \App\Http\Controllers\AccountsController::account
-* @see Http/Controllers/AccountsController.php:33
+* @see app/Http/Controllers/AccountsController.php:33
 * @route '/accounts/{account}'
 */
 accountForm.head = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

@@ -21,7 +21,7 @@ final class IntegrationsDomain extends Domain implements NavigationProvider, Pol
 {
     public function description(): string
     {
-        return 'Connected accounts of other services, such as GitHub.';
+        return 'Connected accounts and services';
     }
 
     public function navigation(): array

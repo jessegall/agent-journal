@@ -8,7 +8,7 @@ import Input from "@components/form/Input.vue";
 import Select from "@components/form/Select.vue";
 import { useAppContext } from "@shared/appContext";
 import type { NewChatPage } from "@generated/types/chat";
-import { keyedPost } from "@shared/keyedPost";
+import { useKeyedForm } from "@shared/keyedPost";
 import { newRequestId } from "@shared/requestId";
 import { startAgent } from "@/routes/chat";
 import { accountsPage } from "@shared/sessionStarts";
@@ -63,9 +63,9 @@ if (props.startProjectId !== null && readyProjects.value.some((project) => proje
     projects.setMode(props.startProjectId, "direct");
 }
 const profileOptions = computed(() => props.profiles.map((profile) => ({ value: profile.key, label: profile.label })));
-const isStarting = ref(false);
+const starting = useKeyedForm();
+const isStarting = computed(() => starting.form.processing || starting.checkingReceipt.value);
 const refusal = ref<string | null>(null);
-let requestId = newRequestId();
 
 /**
  * Why Start cannot run yet, the one guard Start, every shortcut and its tooltip read; none when it can.
@@ -79,6 +79,7 @@ const notReady = computed<string | null>(() => {
 });
 const startLabel = computed(() => {
     if (isStarting.value) return "Starting…";
+    if (starting.uncertain.value !== undefined) return "Check start";
     if (refusal.value) return "Start again";
 
     return "Start";
@@ -86,7 +87,6 @@ const startLabel = computed(() => {
 
 function refuse(reason: string): void {
     refusal.value = reason;
-    requestId = newRequestId();
 }
 
 /**
@@ -104,16 +104,20 @@ function changeDefaults(): void {
 }
 
 function start(): void {
+    if (starting.uncertain.value !== undefined) {
+        void starting.retry();
+
+        return;
+    }
+
     const chosen = choice.choice();
 
     if (chosen === null || notReady.value !== null || isStarting.value) {
         return;
     }
 
-    const key = requestId;
-    isStarting.value = true;
     refusal.value = null;
-    keyedPost(
+    starting.send(
         startAgent.url(),
         {
             name: title.value.trim() || props.agentName,
@@ -124,14 +128,13 @@ function start(): void {
             effort: chosen.effort,
             ...projects.body.value,
         },
-        key,
+        newRequestId(),
         {
             // A refusal's reason is a whole sentence, ending in its own stop.
             onRefused: (reason) => refuse(`${reason ?? "The chat could not be started."} Nothing was made.`),
             // The same key and body are kept, so starting again looks the start up by its key before anything new is made.
             onUncertain: () =>
-                (refusal.value = "We could not confirm the chat started; Start again finds it if it did."),
-            onFinish: () => (isStarting.value = false),
+                (refusal.value = "The journal did not confirm the new chat."),
         },
     );
 }
@@ -188,7 +191,7 @@ function startFromAnywhere(event: KeyboardEvent): void {
                     role="alert"
                     data-new-chat-refusal
                 >
-                    <Icon name="alert" :size="14" />{{ refusal }}
+                    <Icon name="alert" :size="14" />{{ starting.form.errors.command ?? refusal }}
                 </p>
             </template>
             <div class="mt-4 flex" data-new-chat-actions>
@@ -196,7 +199,7 @@ function startFromAnywhere(event: KeyboardEvent): void {
                     variant="primary"
                     type="submit"
                     :pending="isStarting"
-                    :disabled="notReady !== null"
+                    :disabled="notReady !== null && starting.uncertain.value === undefined"
                     :title="notReady ?? undefined"
                     data-new-chat-start
                 >{{ startLabel }}</Button>

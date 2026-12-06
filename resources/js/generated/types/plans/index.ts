@@ -89,7 +89,6 @@ export type PlanOutlineData = {
 readonly phases: PhaseHeadingData[],
 readonly phasesAfter: string,
 readonly nextPhasesAfter?: string,
-readonly phaseTasks?: PhaseTaskPageData,
 };
 export type PlanPageTargetData = {
 readonly card: PlanCardData,
@@ -97,6 +96,7 @@ readonly tabs: ChildPageTabData[],
 };
 export type PlanPhasePage = {
 target: PlanPhasePageTargetData,
+phaseTasks: Record<string, PhaseTaskPageData>,
 layout: ListPageLayoutData,
 title?: string | null,
 };
@@ -110,7 +110,6 @@ readonly cancelledTasks: number,
 readonly totalTasks: number,
 readonly isCurrent: boolean,
 readonly canRunChecks: boolean,
-readonly tasks: PhaseTaskPageData,
 readonly checkReceipt?: PhaseCheckData,
 };
 export type PlanResource = {
@@ -191,6 +190,8 @@ readonly status: TaskStatus,
 };
 export type PlanTasksPage = {
 outline: PlanTasksTabData,
+phaseHeadings: PlanOutlineData,
+phaseTasks: Record<string, PhaseTaskPageData>,
 target: PlanPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
@@ -202,7 +203,6 @@ reader: ReaderPage,
 readonly card: PlanCardData,
 readonly isInsideResults: boolean,
 readonly brief: string,
-readonly outline: PlanOutlineData,
 readonly review?: PlanReviewData,
 };
 export type PlanTextLimit = 240 | 20000 | 8000;

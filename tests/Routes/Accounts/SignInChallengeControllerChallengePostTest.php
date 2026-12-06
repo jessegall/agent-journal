@@ -30,6 +30,14 @@ final class SignInChallengeControllerChallengePostTest extends GuardedRouteEntry
         $this->assertStringContainsString('no-store', (string) $read->headers->get('Cache-Control'));
     }
 
+    public function test_a_guest_gets_a_json_denial_no_cache_keeps(): void
+    {
+        $response = $this->post(route('accounts.challenge', ['attempt' => strtolower((string) Str::ulid())]));
+
+        $response->assertUnauthorized()->assertJsonStructure(['message']);
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+    }
+
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner()->user('Member');

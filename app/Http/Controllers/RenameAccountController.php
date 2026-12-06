@@ -7,7 +7,6 @@ namespace App\Http\Controllers;
 use App\Accounts\Commands\RenameAccount\RenameAccountCommand;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Attributes\RefreshesAppContext;
 use App\Http\Requests\Profiles\RenameAccountRequest;
 use App\Http\Responses\PageActionResponses;
 use Illuminate\Http\RedirectResponse;
@@ -15,7 +14,6 @@ use Illuminate\Http\RedirectResponse;
 /**
  * Renames the account through the bus and returns to the Accounts page.
  */
-#[RefreshesAppContext]
 final readonly class RenameAccountController
 {
     #[Dispatches(RenameAccountCommand::class)]

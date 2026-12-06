@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import ChipButton from "@components/button/ChipButton.vue";
-import { router } from "@inertiajs/vue3";
-import { ref, watch } from "vue";
+import { InfiniteScroll } from "@inertiajs/vue3";
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import Input from "@components/form/Input.vue";
@@ -21,12 +20,6 @@ const { visit } = useListQuery();
 
 
 const STATES = ["proposed", "pending", "active", "failed", "revoked", "expired"];
-const shown = ref<ShareListItemData[]>([...props.shares.items]);
-watch(
-    () => props.shares,
-    (shares) => (shown.value = props.filters.after === null ? [...shares.items] : [...shown.value, ...shares.items]),
-);
-
 const isFiltered = () =>
     props.filters.status !== undefined ||
     props.filters.rootType !== null ||
@@ -37,10 +30,6 @@ function detailOf(item: ShareListItemData): string {
     return [item.rootType, item.gatewayKey, `expires ${item.expiresAt.slice(0, 10)}`].filter(Boolean).join(" · ");
 }
 
-function showMore(): void {
-    if (props.shares.after !== null)
-        router.reload({ data: { after: props.shares.after }, only: ["shares", "filters"] });
-}
 </script>
 
 <template>
@@ -84,7 +73,7 @@ function showMore(): void {
                 "
             />
         </div>
-        <template v-if="shown.length === 0 && isFiltered()">
+        <template v-if="shares.items.length === 0 && isFiltered()">
             <EmptyState title="No share matches these filters.">
                 <Button
                     size="small"
@@ -93,21 +82,23 @@ function showMore(): void {
                 >
             </EmptyState>
         </template>
-        <template v-else-if="shown.length === 0">
+        <template v-else-if="shares.items.length === 0">
             <EmptyState title="No shares yet." />
         </template>
         <template v-else>
-            <ul role="list" data-shares>
-                <template v-for="row in shown" :key="row.id">
-                    <LinkedListItem :href="shareRoute.url(row.id)" :status="row.status">
-                        <template #title>{{ row.isProposal ? "Proposal" : "Share" }} {{ row.number }}</template>
-                        <template #subline>{{ detailOf(row) }}</template>
+            <InfiniteScroll data="shares" manual only-next preserve-url as="ul" role="list" data-shares>
+                <template v-for="item in shares.items" :key="item.id">
+                    <LinkedListItem :href="shareRoute.url(item.id)" :status="item.status">
+                        <template #title>{{ item.isProposal ? "Proposal" : "Share" }} {{ item.number }}</template>
+                        <template #subline>{{ detailOf(item) }}</template>
                     </LinkedListItem>
                 </template>
-            </ul>
-            <template v-if="shares.after !== null">
-                <div class="px-4 py-3"><Button size="small" @click="showMore">Show more</Button></div>
-            </template>
+                <template #next="{ fetch, hasMore, loading }">
+                    <li v-if="hasMore" class="px-4 py-3">
+                        <Button size="small" :disabled="loading" @click="fetch">Show more</Button>
+                    </li>
+                </template>
+            </InfiniteScroll>
         </template>
     </div>
 </template>

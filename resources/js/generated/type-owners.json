@@ -1170,6 +1170,12 @@
         "module": "generated/types/shell/index.ts"
     },
     {
+        "class": "App\\Http\\Requests\\Log\\Data\\OlderRequestsData",
+        "owner": "core",
+        "symbol": "OlderRequestsData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Http\\Requests\\Log\\Data\\RequestHeaderData",
         "owner": "settings",
         "symbol": "RequestHeaderData",
@@ -4953,6 +4959,12 @@
         "class": "Domain\\Tasks\\Data\\AgentTasksInput",
         "owner": "tasks",
         "symbol": "AgentTasksInput",
+        "module": "generated/types/tasks/index.ts"
+    },
+    {
+        "class": "Domain\\Tasks\\Data\\SelectedTaskLogData",
+        "owner": "tasks",
+        "symbol": "SelectedTaskLogData",
         "module": "generated/types/tasks/index.ts"
     },
     {

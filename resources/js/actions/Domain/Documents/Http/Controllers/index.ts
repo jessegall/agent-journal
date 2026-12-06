@@ -1,3 +1,5 @@
+import DocumentPanelController from './DocumentPanelController'
+import ReportPanelController from './ReportPanelController'
 import DocumentsController from './DocumentsController'
 import CreateDocumentPageController from './CreateDocumentPageController'
 import CreateReportPageController from './CreateReportPageController'
@@ -10,6 +12,8 @@ import RequestDocumentFeedbackPageController from './RequestDocumentFeedbackPage
 import SettleReportPageController from './SettleReportPageController'
 
 const Controllers = {
+    DocumentPanelController: Object.assign(DocumentPanelController, DocumentPanelController),
+    ReportPanelController: Object.assign(ReportPanelController, ReportPanelController),
     DocumentsController: Object.assign(DocumentsController, DocumentsController),
     CreateDocumentPageController: Object.assign(CreateDocumentPageController, CreateDocumentPageController),
     CreateReportPageController: Object.assign(CreateReportPageController, CreateReportPageController),

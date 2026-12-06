@@ -3,7 +3,6 @@ import { computed } from "vue";
 import PageHeader from "@components/reader/PageHeader.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import Tabs from "@components/tabs/Tabs.vue";
-import { provideRecordQuery } from "@shared/useRecordQuery";
 import type { ShareAuditPage, ShareDetailsPage, SharePageTargetData } from "@shared/CoreTypes";
 import AuditSection from "./partials/AuditSection.vue";
 import RuntimeSection from "./partials/RuntimeSection.vue";
@@ -23,7 +22,6 @@ const props = defineProps<{
     audit?: ShareAuditPage["audit"];
 }>();
 const title = computed(() => `${props.target.isProposal ? "Proposal" : "Share"} ${props.target.number}`);
-provideRecordQuery(["audit"]);
 
 </script>
 

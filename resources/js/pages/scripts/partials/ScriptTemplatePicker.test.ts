@@ -25,13 +25,15 @@ const texts = {
 };
 
 const choices = {
-    saved: [{ key: "saved-review", name: "My review", description: "A saved script" }],
+    saved: {
+        data: [{ key: "saved-review", name: "My review", description: "A saved script" }],
+        meta: { prev_page_url: null, next_page_url: "/scripts?template_page=2" },
+        links: [],
+    },
     examples: [
         { key: "review-tree", name: "Review a working tree", description: "Beginner" },
         { key: "incident", name: "Work through an incident", description: "Expert" },
     ],
-    page: 1,
-    hasMore: false,
 };
 
 function picker() {
@@ -62,6 +64,7 @@ describe("ScriptTemplatePicker", () => {
 
         expect(reload).toHaveBeenCalledWith(expect.objectContaining({ only: ["templates"] }));
         expect(option("My review")).toBeDefined();
+        expect(document.querySelector('a[href="/scripts?template_page=2"]')).not.toBeNull();
         expect(option("Review a working tree")).toBeDefined();
         expect(option("Work through an incident")).toBeDefined();
     });

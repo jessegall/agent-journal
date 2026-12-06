@@ -20,18 +20,12 @@ use App\Http\Drafts\Data\DraftRepliesInput;
 use App\Http\Enums\InstallationUpdateStep;
 use App\Http\Enums\LoaderStatus;
 use App\Http\Enums\ViewerType;
-use App\Http\Loaders\Agents\AgentToolCallLoader;
-use App\Http\Loaders\Agents\AgentToolCallsLoader;
-use App\Http\Loaders\Drafts\DraftQuestionsLoader;
-use App\Http\Loaders\Drafts\DraftRecordLoader;
-use App\Http\Navigation\Contracts\LoaderProvider;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Data\NavigationCountsData;
 use App\Http\Navigation\Data\NavigationData;
 use App\Http\Navigation\Data\NavigationGroupData;
 use App\Http\Navigation\Data\NavigationItemData;
 use App\Http\Navigation\Declarations\DomainClient;
-use App\Http\Navigation\Declarations\Loader;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\AppContext\AppContextData;
@@ -49,7 +43,7 @@ use App\Records\Contracts\TypeProvider;
  * /web/runtimes, with the owner's recovery actions; Home, first in the sidebar; and the sidebar groups Work and Agents
  * that any domain may join.
  */
-final class WebPages implements LoaderProvider, NavigationProvider, TypeProvider
+final class WebPages implements NavigationProvider, TypeProvider
 {
     /**
      * The data classes and enums these pages own, generated in the web module.
@@ -85,16 +79,6 @@ final class WebPages implements LoaderProvider, NavigationProvider, TypeProvider
             StartReceiptInput::class,
             ViewerData::class,
             ViewerType::class,
-        ];
-    }
-
-    public function loaders(): array
-    {
-        return [
-            Loader::make('draft-questions', DraftQuestionsLoader::class),
-            Loader::make('draft-record', DraftRecordLoader::class),
-            Loader::make('agent-tool-calls', AgentToolCallsLoader::class),
-            Loader::make('agent-tool-call', AgentToolCallLoader::class),
         ];
     }
 

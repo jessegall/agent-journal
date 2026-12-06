@@ -12,7 +12,7 @@ export function listPageLayout(given: Partial<ListPageLayoutData> = {}): ListPag
         actions: { secondary: [], menu: [], menuLabel: "More actions" },
         views: [],
         filters: [],
-        pager: { page: 1, lastPage: 1, parameter: "page" },
+        pager: { page: 1, lastPage: 1, first_page_url: null, prev_page_url: null, next_page_url: null, last_page_url: null },
         note: null,
         empty: { icon: "document", title: "No rows yet", text: "Rows show here." },
         forms: [],

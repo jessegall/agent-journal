@@ -50,7 +50,7 @@ final readonly class AgentChoiceProps
             return ScrollReadFailureData::from(['status' => ScrollReadStatus::Expired, 'requestId' => $requestId]);
         }
 
-        return ScrolledList::make(new AgentChoicesResolver(
+        return new ScrolledList(new AgentChoicesResolver(
             $this->listing,
             $this->encryption,
             $scope,

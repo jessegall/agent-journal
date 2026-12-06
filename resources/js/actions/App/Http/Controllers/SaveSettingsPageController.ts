@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\SaveSettingsPageController::__invoke
-* @see Http/Controllers/SaveSettingsPageController.php:23
+* @see app/Http/Controllers/SaveSettingsPageController.php:21
 * @route '/settings/save'
 */
 const SaveSettingsPageController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ SaveSettingsPageController.definition = {
 
 /**
 * @see \App\Http\Controllers\SaveSettingsPageController::__invoke
-* @see Http/Controllers/SaveSettingsPageController.php:23
+* @see app/Http/Controllers/SaveSettingsPageController.php:21
 * @route '/settings/save'
 */
 SaveSettingsPageController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ SaveSettingsPageController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\SaveSettingsPageController::__invoke
-* @see Http/Controllers/SaveSettingsPageController.php:23
+* @see app/Http/Controllers/SaveSettingsPageController.php:21
 * @route '/settings/save'
 */
 SaveSettingsPageController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ SaveSettingsPageController.post = (options?: RouteQueryOptions): RouteDefinition
 
 /**
 * @see \App\Http\Controllers\SaveSettingsPageController::__invoke
-* @see Http/Controllers/SaveSettingsPageController.php:23
+* @see app/Http/Controllers/SaveSettingsPageController.php:21
 * @route '/settings/save'
 */
 const SaveSettingsPageControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const SaveSettingsPageControllerForm = (options?: RouteQueryOptions): RouteFormD
 
 /**
 * @see \App\Http\Controllers\SaveSettingsPageController::__invoke
-* @see Http/Controllers/SaveSettingsPageController.php:23
+* @see app/Http/Controllers/SaveSettingsPageController.php:21
 * @route '/settings/save'
 */
 SaveSettingsPageControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

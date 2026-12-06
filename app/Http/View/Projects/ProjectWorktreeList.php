@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\View\Projects;
 
+use App\Http\Pages\ListPage\Data\ListPagePagerData;
 use App\Projects\Models\ProjectWorktree;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -22,8 +23,7 @@ final class ProjectWorktreeList extends Data
     public function __construct(
         #[DataCollectionOf(ProjectWorktreeItem::class)]
         public readonly array $worktrees,
-        public readonly int $page,
-        public readonly int $lastPage,
+        public readonly ListPagePagerData $pager,
     ) {}
 
     /**
@@ -33,8 +33,7 @@ final class ProjectWorktreeList extends Data
     {
         return self::from([
             'worktrees' => array_values($page->items()),
-            'page' => $page->currentPage(),
-            'lastPage' => $page->lastPage(),
+            'pager' => ListPagePagerData::fromPaginator($page),
         ]);
     }
 }

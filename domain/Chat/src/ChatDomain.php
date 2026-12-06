@@ -8,10 +8,8 @@ use App\Access\Contracts\PolicyProvider;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Domains\Domain;
-use App\Http\Navigation\Contracts\LoaderProvider;
 use App\Http\Navigation\Contracts\MenuProvider;
 use App\Http\Navigation\Contracts\NavigationProvider;
-use App\Http\Navigation\Declarations\Loader;
 use App\Http\Navigation\Declarations\Menu;
 use App\Http\Navigation\Declarations\MenuItem;
 use App\Http\Navigation\Declarations\NavigationItem;
@@ -19,7 +17,6 @@ use App\Http\Navigation\Enums\Icon;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Messages\MessageSearchAccess;
 use App\Messages\Models\Message;
-use App\Projects\ConnectionsOwnerCheck;
 use App\Search\Contracts\MessageSearch;
 use App\Skills\Contracts\SkillProvider;
 use App\Support\Exports;
@@ -27,11 +24,6 @@ use App\Support\SearchSource;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Events\ChatMessageChanged;
 use Domain\Chat\Events\DockChanged;
-use Domain\Chat\Http\Loaders\AgentProjectsLoader;
-use Domain\Chat\Http\Loaders\ChatCandidatesLoader;
-use Domain\Chat\Http\Loaders\FoldedChatsLoader;
-use Domain\Chat\Http\Loaders\SubagentChatLoader;
-use Domain\Chat\Http\Loaders\SubagentsLoader;
 use Domain\Chat\Policies\DockEntryPolicy;
 use Domain\Chat\Policies\MessagePinPolicy;
 use Domain\Chat\Support\Menus\ChatMenuSubject;
@@ -46,7 +38,6 @@ use Domain\Questions\QuestionsDomain;
 use Domain\Sequences\SequencesDomain;
 
 final class ChatDomain extends Domain implements
-    LoaderProvider,
     McpToolProvider,
     MenuProvider,
     NavigationProvider,
@@ -60,7 +51,7 @@ final class ChatDomain extends Domain implements
 
     public function description(): string
     {
-        return 'The conversation product: the chat window, composer, chosen agent and the sources docked in a conversation, built on Core messaging.';
+        return 'Conversations and chat tools';
     }
 
     /**
@@ -125,17 +116,6 @@ final class ChatDomain extends Domain implements
                 DockEntryPolicy::class,
                 [AccessType::Edit],
             ),
-        ];
-    }
-
-    public function loaders(): array
-    {
-        return [
-            Loader::make('candidates', ChatCandidatesLoader::class),
-            Loader::make('folded-chats', FoldedChatsLoader::class),
-            Loader::make('subagents', SubagentsLoader::class),
-            Loader::make('subagent-chat', SubagentChatLoader::class),
-            Loader::make('agent-projects', AgentProjectsLoader::class)->visibleWhen(ConnectionsOwnerCheck::class),
         ];
     }
 

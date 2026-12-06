@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleVersionController::__invoke
-* @see Http/Controllers/Terminal/TerminalBundleVersionController.php:15
+* @see app/Http/Controllers/Terminal/TerminalBundleVersionController.php:15
 * @route '/terminal/bundle'
 */
 const TerminalBundleVersionController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ TerminalBundleVersionController.definition = {
 
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleVersionController::__invoke
-* @see Http/Controllers/Terminal/TerminalBundleVersionController.php:15
+* @see app/Http/Controllers/Terminal/TerminalBundleVersionController.php:15
 * @route '/terminal/bundle'
 */
 TerminalBundleVersionController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ TerminalBundleVersionController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleVersionController::__invoke
-* @see Http/Controllers/Terminal/TerminalBundleVersionController.php:15
+* @see app/Http/Controllers/Terminal/TerminalBundleVersionController.php:15
 * @route '/terminal/bundle'
 */
 TerminalBundleVersionController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ TerminalBundleVersionController.get = (options?: RouteQueryOptions): RouteDefini
 
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleVersionController::__invoke
-* @see Http/Controllers/Terminal/TerminalBundleVersionController.php:15
+* @see app/Http/Controllers/Terminal/TerminalBundleVersionController.php:15
 * @route '/terminal/bundle'
 */
 TerminalBundleVersionController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ TerminalBundleVersionController.head = (options?: RouteQueryOptions): RouteDefin
 
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleVersionController::__invoke
-* @see Http/Controllers/Terminal/TerminalBundleVersionController.php:15
+* @see app/Http/Controllers/Terminal/TerminalBundleVersionController.php:15
 * @route '/terminal/bundle'
 */
 const TerminalBundleVersionControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const TerminalBundleVersionControllerForm = (options?: RouteQueryOptions): Route
 
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleVersionController::__invoke
-* @see Http/Controllers/Terminal/TerminalBundleVersionController.php:15
+* @see app/Http/Controllers/Terminal/TerminalBundleVersionController.php:15
 * @route '/terminal/bundle'
 */
 TerminalBundleVersionControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ TerminalBundleVersionControllerForm.get = (options?: RouteQueryOptions): RouteFo
 
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleVersionController::__invoke
-* @see Http/Controllers/Terminal/TerminalBundleVersionController.php:15
+* @see app/Http/Controllers/Terminal/TerminalBundleVersionController.php:15
 * @route '/terminal/bundle'
 */
 TerminalBundleVersionControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

@@ -66,7 +66,7 @@ final class MemoryDomain extends Domain implements
 
     public function description(): string
     {
-        return 'The weighted memories each agent keeps past its context window.';
+        return 'What agents remember';
     }
 
     /**

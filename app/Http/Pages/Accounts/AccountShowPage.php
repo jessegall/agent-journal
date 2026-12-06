@@ -11,6 +11,8 @@ use App\Http\Pages\Accounts\Resolvers\AccountPageTargetResolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use App\Http\View\Accounts\AccountPageTargetData;
 use Inertia\LiveProp;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -24,6 +26,9 @@ final class AccountShowPage extends AccountsPageLayout
     #[Resolver(AccountPageTargetResolver::class, live: LiveEvents::PAGE_CHANGES)]
     public LiveProp|AccountPageTargetData $target;
 
+    #[Hidden, FromContainer(AccountPageTargetResolver::class)]
+    public AccountPageTargetResolver $targetReader;
+
     protected function slotComponent(): PageComponentData
     {
         return new PageComponentData(null, 'pages/accounts/partials/AccountReader');
@@ -31,6 +36,6 @@ final class AccountShowPage extends AccountsPageLayout
 
     protected function selectedKey(): string
     {
-        return $this->valueOf($this->target)->account->id;
+        return $this->targetReader->resolve()->account->id;
     }
 }

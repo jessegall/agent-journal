@@ -3,7 +3,7 @@ import SettingItem from "@components/display/SettingItem.vue";
 import Avatar from "./Avatar.vue";
 import Button from "@components/button/Button.vue";
 import Dialog from "@components/dialog/Dialog.vue";
-import { keyedPost } from "@shared/keyedPost";
+import { useKeyedForm } from "@shared/keyedPost";
 import { newRequestId } from "@shared/requestId";
 import { switchAgent } from "@shared/sessionStarts";
 import { computed, ref, watch } from "vue";
@@ -25,8 +25,7 @@ const currentFamily = driverOf(props.agent);
 const picker = useDriverChoice(() => ({ family: currentFamily ?? undefined, model: props.agent.sessionModel ?? undefined }));
 const noteAfterChoice = ref<string | null>(null);
 const refusal = ref<string | null>(null);
-const isSending = ref(false);
-let requestId = newRequestId();
+const { form: switchForm, send, retry, uncertain, checkingReceipt } = useKeyedForm();
 
 // The choice as the dialog first showed it, so Switch stays off until something differs from it.
 const shownFirst = ref<DriverChoice | null>(null);
@@ -66,19 +65,22 @@ const differs = computed(() => {
 const switchLabel = computed(() => (isSameDriver.value ? "Switch" : `Switch to ${picker.driverLabel.value}`));
 
 function submit(): void {
-    const choice = picker.choice.value;
-
-    if (choice === null || !differs.value || isSending.value) {
+    if (uncertain.value !== undefined) {
+        void retry();
         return;
     }
 
-    const key = requestId;
+    const choice = picker.choice.value;
+
+    if (choice === null || !differs.value || switchForm.processing) {
+        return;
+    }
+
     refusal.value = null;
-    isSending.value = true;
-    keyedPost(
+    send(
         switchAgent.url(props.agent.id),
         { driver: choice.family, accountId: choice.accountId, model: choice.model },
-        key,
+        newRequestId(),
         {
             onAccepted: () => {
                 if (hasSession.value) {
@@ -91,10 +93,8 @@ function submit(): void {
             },
             onRefused: (reason) => {
                 refusal.value = reason;
-                requestId = newRequestId();
             },
-            onUncertain: () => (refusal.value = "We could not confirm the switch; open the dialog again."),
-            onFinish: () => (isSending.value = false),
+            onUncertain: () => (refusal.value = "The journal did not confirm the switch."),
         },
     );
 }
@@ -131,19 +131,19 @@ function submit(): void {
             <template v-if="noteAfterChoice">
                 <p class="text-small text-text-2" role="status">{{ noteAfterChoice }}</p>
             </template>
-            <template v-if="refusal">
-                <p class="text-small text-danger" role="alert">{{ refusal }}</p>
+            <template v-if="switchForm.errors.command || refusal">
+                <p class="text-small text-danger" role="alert">{{ switchForm.errors.command ?? refusal }}</p>
             </template>
         </form>
         <template #footer>
             <Button variant="ghost" @click="emit('close')">Cancel</Button>
             <Button
                 variant="primary"
-                :disabled="!differs || isSending"
-                :pending="isSending"
+                :disabled="(!differs && !uncertain) || switchForm.processing"
+                :pending="switchForm.processing || checkingReceipt"
                 data-switch
                 @click="submit"
-                >{{ switchLabel }}</Button
+                >{{ uncertain ? "Check switch" : switchLabel }}</Button
             >
         </template>
     </Dialog>

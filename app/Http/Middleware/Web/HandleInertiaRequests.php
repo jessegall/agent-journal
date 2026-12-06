@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware\Web;
 
-use App\Http\AppContextFreshness;
 use App\Http\Pages\AppContext\AppContextData;
 use App\Http\Pages\Resolvers\UserResolver;
-use App\Http\Responses\LoaderProps;
+use App\Http\Sharing\PanelReadProps;
 use App\Http\Sharing\ShellValueSources;
 use Closure;
 use Illuminate\Http\Request;
@@ -30,11 +29,10 @@ class HandleInertiaRequests extends Middleware
     protected $rootView = 'app';
 
     public function __construct(
-        private readonly LoaderProps $loaders,
+        private readonly PanelReadProps $panelReads,
         private readonly ShellValueSources $shellProps,
         private readonly UserResolver $users,
         private readonly ResponseFactory $inertia,
-        private readonly AppContextFreshness $freshness,
     ) {}
 
     /**
@@ -45,10 +43,9 @@ class HandleInertiaRequests extends Middleware
     public function handle(Request $request, Closure $next): Response
     {
         $this->inertia->encryptHistory($this->users->resolve()->isDefined());
-        $this->freshness->noteChange($request);
         $response = parent::handle($request, $next);
 
-        if (LoaderProps::isCall($request)) {
+        if ($this->panelReads->hasRequest()) {
             $response->headers->set('Cache-Control', 'no-store, private');
         }
 
@@ -82,7 +79,6 @@ class HandleInertiaRequests extends Middleware
             ...$shared,
             ...$context,
             ...$shellProps,
-            ...$this->loaders->of($request),
         ];
     }
 }

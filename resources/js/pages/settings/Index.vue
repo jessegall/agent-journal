@@ -27,6 +27,7 @@ const props = defineProps<{
     section: SettingsPage["section"];
     serviceGroup: SettingsPage["serviceGroup"];
     service: SettingsPage["service"];
+    serviceLog?: SettingsPage["serviceLog"];
     layout: NonNullable<SettingsPage["layout"]>;
     groups: NonNullable<SettingsPage["groups"]>;
     isSetupRequired: SettingsPage["isSetupRequired"];
@@ -37,7 +38,9 @@ const props = defineProps<{
     serviceLabels: SettingsPage["serviceLabels"];
     serviceReports: SettingsPage["serviceReports"];
     requestLog: SettingsPage["requestLog"];
-    openedRequest: SettingsPage["openedRequest"];
+    olderRequests?: SettingsPage["olderRequests"];
+    openedRequest?: SettingsPage["openedRequest"];
+    openedRequestId?: SettingsPage["openedRequestId"];
     requestLogFilters: SettingsPage["requestLogFilters"];
 }>();
 
@@ -128,10 +131,10 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
         <template #reader>
             <template v-if="isServices">
                 <ServicesReader :reports="reports" :engine-items="engineItems" :is-updating="isUpdating"
-                    :requested-group="serviceGroup" :requested-service="requestedService" :last-observed="lastObserved" @refresh="readServices" />
+                    :requested-group="serviceGroup" :requested-service="requestedService" :service-log="serviceLog" :last-observed="lastObserved" @refresh="readServices" />
             </template>
             <template v-else-if="isSystem"><SystemSection /></template>
-            <template v-else-if="isRequestLog"><RequestLogReader :request-log="requestLog" :opened-request="openedRequest" :filters="requestLogFilters" /></template>
+            <template v-else-if="isRequestLog"><RequestLogReader :request-log="requestLog" :older-requests="olderRequests" :opened-request="openedRequest" :opened-request-id="openedRequestId" :filters="requestLogFilters" /></template>
             <template v-else-if="chosen">
                 <section class="space-y-3 p-4" :data-setting-reader="chosen.key">
                     <ReaderHeader :title="chosen.label" :description="chosen.description">

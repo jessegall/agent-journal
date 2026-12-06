@@ -24,38 +24,4 @@ final class ClientResolverInvalid extends ClientDeclarationError
             ),
         );
     }
-
-    public static function loaderNotOwned(string $declaration, string $reader): self
-    {
-        return new self(
-            sprintf(
-                '%s names the loader reader %s, which is not an invokable class of the declaring domain.',
-                $declaration,
-                $reader,
-            ),
-        );
-    }
-
-    public static function loaderShape(string $declaration, string $reader): self
-    {
-        return new self(
-            sprintf(
-                '%s names the loader reader %s, whose __invoke must take exactly one Spatie value and return a Data or a Resource.',
-                $declaration,
-                $reader,
-            ),
-        );
-    }
-
-    public static function loaderTypeNotOwned(string $declaration, string $dataClass, string $owner): self
-    {
-        return new self(
-            sprintf(
-                '%s reads or answers %s, which is not among the types %s declares.',
-                $declaration,
-                $dataClass,
-                $owner,
-            ),
-        );
-    }
 }

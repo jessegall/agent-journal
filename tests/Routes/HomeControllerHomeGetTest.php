@@ -36,6 +36,21 @@ final class HomeControllerHomeGetTest extends GuardedRouteEntryTestCase
         );
     }
 
+    public function test_a_selected_prop_leaves_unrelated_shared_values_out(): void
+    {
+        $journal = $this->journal->owner()->installProfiles()->setupsSetAside();
+
+        $this->actingAs($journal->ownerUser())->get(route('home'))->assertInertia(
+            fn (AssertableInertia $page) => $page->hasAll(['projects', 'drivers', 'navigation', 'notifications'])
+                ->reloadOnly('projects', fn (AssertableInertia $partial) => $partial
+                    ->where('viewer.type', 'owner')
+                    ->where('selectedProject', null)
+                    ->missingAll(['drivers', 'navigation', 'notifications', 'installation', 'shell'])
+                    ->etc())
+                ->etc(),
+        );
+    }
+
     public function test_the_owners_page_is_kept_encrypted_in_the_history(): void
     {
         $this->journal->owner()->installProfiles()->setupsSetAside();
@@ -43,6 +58,22 @@ final class HomeControllerHomeGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($this->journal->ownerUser())->get(route('home'))->assertInertia(
             fn (AssertableInertia $page) => $this->assertArrayHasKey('encryptHistory', $page->toArray()),
         );
+    }
+
+    public function test_a_panel_read_only_sends_its_selected_prop(): void
+    {
+        $journal = $this->journal->owner()->installProfiles()->setupsSetAside();
+        $token = '8d467cee-a99b-4bb5-8dae-0315750cb158';
+        $prop = 'notificationPage.'.$token;
+
+        $this->actingAs($journal->ownerUser())
+            ->get(route('home', ['panelRead' => $token]))
+            ->assertInertia(fn (AssertableInertia $page) => $page->missing($prop)
+                ->reloadOnly($prop, fn (AssertableInertia $partial) => $partial->where($prop.'.status', 'ok')
+                    ->missing('headline')
+                    ->missing('notificationChanges')
+                    ->etc())
+                ->etc());
     }
 
     protected function arrange(TestJournal $journal): RouteCall

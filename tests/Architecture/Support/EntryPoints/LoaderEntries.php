@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support\EntryPoints;
 
 use App\Http\Pages\AppContext\AppContextData;
-use App\Support\ClientDeclarations;
-use App\Support\Declarations\RegisteredLoader;
 
 /**
  * Every read a test is written for: the reader of each declared loader and each class of READ_ENTRIES, which builds
@@ -23,14 +21,12 @@ final readonly class LoaderEntries
         AppContextData::class,
     ];
 
-    public function __construct(private ClientDeclarations $declarations) {}
-
     /**
      * @return list<EntryPoint>
      */
     public function entries(): array
     {
-        return array_map(self::entryOf(...), $this->readClasses());
+        return array_map(self::entryOf(...), self::READ_ENTRIES);
     }
 
     /**
@@ -41,18 +37,5 @@ final readonly class LoaderEntries
     public static function entryOf(string $class): EntryPoint
     {
         return new EntryPoint(EntryType::Read, $class, EntryPoint::folderOf($class, EntryType::Read));
-    }
-
-    /**
-     * The classes of every read: each declared loader's reader and the listed ones.
-     *
-     * @return list<class-string>
-     */
-    private function readClasses(): array
-    {
-        return array_values(array_unique([
-            ...array_map(fn (RegisteredLoader $loader) => $loader->reader, $this->declarations->loaders()),
-            ...self::READ_ENTRIES,
-        ]));
     }
 }

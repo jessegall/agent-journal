@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onUpdated, ref, useId, useTemplateRef } from "vue";
+import { nextTick, onUpdated, ref, useId, useTemplateRef, watch } from "vue";
 import { positionNearAnchor } from "@/composables/fixedPosition";
 import { useDropdown } from "@/composables/useDropdown";
 import { useMenuKeys } from "@/composables/useMenuKeys";
@@ -30,9 +30,10 @@ const props = withDefaults(
     },
 );
 
-const emit = defineEmits<{ opened: [] }>();
+const emit = defineEmits<{ opened: []; closed: [] }>();
 
 const { isOpen, toggle, close } = useDropdown("root");
+watch(isOpen, (open) => { if (!open) emit("closed"); });
 const trigger = useTemplateRef<HTMLButtonElement>("trigger");
 const panel = useTemplateRef<HTMLElement>("panel");
 const panelId = useId();

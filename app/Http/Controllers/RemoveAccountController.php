@@ -7,14 +7,12 @@ namespace App\Http\Controllers;
 use App\Accounts\Commands\RemoveAccount\RemoveAccountCommand;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Attributes\RefreshesAppContext;
 use App\Http\Responses\PageActionResponses;
 use Illuminate\Http\RedirectResponse;
 
 /**
  * Removes a saved account once the owner confirmed it, and returns to the accounts page.
  */
-#[RefreshesAppContext]
 final readonly class RemoveAccountController
 {
     #[Dispatches(RemoveAccountCommand::class)]

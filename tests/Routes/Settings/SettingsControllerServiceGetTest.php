@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Routes\Settings;
 
 use App\Http\Pages\Settings\SettingsPage;
+use App\Http\Requests\Services\ServiceLogs;
+use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -21,12 +23,18 @@ final class SettingsControllerServiceGetTest extends GuardedRouteEntryTestCase
     public function test_the_address_opens_its_services_section(): void
     {
         $journal = $this->journal->owner()->installProfiles();
+        Http::fake(['*' => Http::failedConnection()]);
 
         $this->actingAs($journal->ownerUser())->get(route('settings.service', ['group' => 'engine', 'service' => 'scheduler']))->assertInertia(
             fn (AssertableInertia $page) => $page->component(SettingsPage::COMPONENT)
                 ->where('section', 'services')
                 ->where('serviceGroup', 'engine')
                 ->where('service', 'scheduler')
+                ->missing('serviceLog')
+                ->reloadOnly('serviceLog', fn (AssertableInertia $partial) => $partial
+                    ->where('serviceLog.lineLimit', ServiceLogs::LINE_LIMIT)
+                    ->missing('serviceReports')
+                    ->etc())
                 ->etc(),
         );
     }
@@ -34,6 +42,7 @@ final class SettingsControllerServiceGetTest extends GuardedRouteEntryTestCase
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner()->installProfiles();
+        Http::fake(['*' => Http::failedConnection()]);
 
         return RouteCall::as(Caller::User)->parameters(['group' => 'engine', 'service' => 'scheduler']);
     }

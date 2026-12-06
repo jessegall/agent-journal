@@ -6,9 +6,7 @@ namespace Tests\Routes\Settings;
 
 use App\Http\Enums\PageData;
 use App\Http\Events\PageDataChanged;
-use App\Http\Models\RequestLogEntry;
 use App\Http\Pages\Settings\SettingsPage;
-use App\Http\Requests\Log\RequestMask;
 use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\CommitsHookRecords;
@@ -40,17 +38,28 @@ final class SettingsControllerRequestLogGetTest extends GuardedRouteEntryTestCas
         );
     }
 
-    public function test_the_address_sends_the_log_and_the_request_it_opens(): void
+    public function test_older_requests_scroll_independently_of_the_newest_requests(): void
     {
         $journal = $this->journal->owner()->installProfiles();
         $this->get('/login');
-        $id = RequestLogEntry::query()->sole()->id;
-        $address = route('settings.request-log', ['entry' => $id]);
+        $this->get('/no-such-page');
+        $this->actingAs($journal->ownerUser());
 
-        $this->actingAs($journal->ownerUser())->get($address)->assertInertia(
-            fn (AssertableInertia $page) => $page->has('requestLog.items')
-                ->where('openedRequest.item.path', '/login')
-                ->where('openedRequest.maskedMark', RequestMask::MASKED)
+        $initial = $this->get(route('settings.request-log'))->assertInertia(
+            fn (AssertableInertia $page) => $page->has('requestLog.items', 2)
+                ->has('olderRequests.items', 0)
+                ->etc(),
+        );
+        $newest = $initial->inertiaProps('requestLog.items.0.id');
+        $address = route('settings.request-log', ['beforeId' => $newest]);
+
+        $this->get($address)->assertInertia(
+            fn (AssertableInertia $page) => $page->has('requestLog.items', 3)
+                ->has('olderRequests.items', 1)
+                ->reloadOnly('olderRequests', fn (AssertableInertia $later) => $later
+                    ->where('olderRequests.items.0.path', '/login')
+                    ->missing('requestLog')
+                    ->etc())
                 ->etc(),
         );
     }
@@ -60,7 +69,7 @@ final class SettingsControllerRequestLogGetTest extends GuardedRouteEntryTestCas
         $journal = $this->journal->owner()->installProfiles();
 
         $this->actingAs($journal->ownerUser())->get(route('settings.settings'))->assertInertia(
-            fn (AssertableInertia $page) => $page->where('requestLog', null)->where('openedRequest', null)->etc(),
+            fn (AssertableInertia $page) => $page->where('requestLog', null)->where('olderRequests', null)->missing('openedRequest')->etc(),
         );
     }
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { InfiniteScroll } from "@inertiajs/vue3";
 import HistoryEntry from "./partials/HistoryEntry.vue";
 import Stack from "@components/layout/Stack.vue";
 import MetaLine from "./partials/MetaLine.vue";
@@ -8,7 +9,7 @@ import { dateTime } from "@shared/format";
 import { computed, onMounted } from "vue";
 import Button from "@components/button/Button.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
-import type { TaskLogsData, TaskStreamEntryData } from "@generated/types/tasks";
+import type { SelectedTaskLogData, TaskLogsData, TaskStreamEntryData, TaskStreamPageData } from "@generated/types/tasks";
 import TaskLogFoundLine from "./partials/TaskLogFoundLine.vue";
 import { taskStateLook } from "../../taskStyles";
 import { useTaskLogs } from "../../useTaskLogs";
@@ -19,10 +20,18 @@ import { useTaskLogs } from "../../useTaskLogs";
  * search opened stands first or is noticed as gone.
  */
 defineOptions({ inheritAttrs: false });
-const props = defineProps<{ logs: TaskLogsData | undefined }>();
-const found = computed(() => props.logs?.selected);
+const props = defineProps<{
+    logs: TaskLogsData | undefined;
+    olderLogs?: TaskStreamPageData;
+    selectedLog?: SelectedTaskLogData | null;
+}>();
+const found = computed(() => props.selectedLog?.entry);
 
-const { logs, open, showOlder, revealWaiting, retry } = useTaskLogs(() => props.logs);
+const { logs, entries, open, revealWaiting, retry, failed, refused } = useTaskLogs(
+    () => props.logs,
+    () => props.olderLogs,
+);
+const scrollRequest = { onNetworkError: failed, onHttpException: refused };
 
 onMounted(open);
 
@@ -44,10 +53,10 @@ function changeText(entry: TaskStreamEntryData): string {
         <p role="status" class="sr-only">
             {{ logs.waiting.length > 0 ? `${logs.waiting.length} new log entries` : "" }}
         </p>
-        <template v-if="props.logs?.isSelectedGone === true">
+        <template v-if="props.selectedLog?.entry === null">
             <p role="status" class="text-small text-text-3">That log line is no longer available.</p>
         </template>
-        <template v-if="found !== undefined">
+        <template v-if="found">
             <TaskLogFoundLine :run="runText(found)" :entry="found" />
         </template>
         <SwitchCase :value="logs.status">
@@ -57,7 +66,7 @@ function changeText(entry: TaskStreamEntryData): string {
             <template #failed>
                 <RetryNotice>
                     {{
-                        logs.entries.length > 0
+                        entries.length > 0
                             ? "Showing the entries read before the connection was lost."
                             : "The logs could not be read."
                     }}
@@ -67,25 +76,23 @@ function changeText(entry: TaskStreamEntryData): string {
                 </RetryNotice>
             </template>
         </SwitchCase>
-        <template v-if="logs.status === 'loading' && logs.entries.length === 0">
+        <template v-if="logs.status === 'loading' && entries.length === 0">
             <TaskHistorySkeleton label="Loading the logs" />
         </template>
-        <template v-else-if="logs.status === 'shown' && logs.entries.length === 0">
+        <template v-else-if="logs.status === 'shown' && entries.length === 0">
             <p class="text-body text-text-3">No log entries yet</p>
         </template>
-        <template v-if="logs.entries.length > 0">
-            <template v-if="logs.olderBefore !== undefined">
-                <div>
-                    <Button size="small" variant="bordered" :pending="logs.status === 'loading'" @click="showOlder"
-                        >Show older</Button
-                    >
-                </div>
-            </template>
-            <template v-else>
-                <p class="text-small text-text-4">Start of the history</p>
-            </template>
+        <template v-if="entries.length > 0">
+            <InfiniteScroll v-if="olderLogs" data="olderLogs" :params="scrollRequest" manual only-previous preserve-url>
+                <template #previous="{ fetch, hasMore, loading }">
+                    <div v-if="hasMore">
+                        <Button size="small" variant="bordered" :pending="loading" @click="fetch">Show older</Button>
+                    </div>
+                    <p v-else class="text-small text-text-4">Start of the history</p>
+                </template>
+            </InfiniteScroll>
             <ol class="flex flex-col gap-2" aria-label="Log entries">
-                <template v-for="entry in logs.entries" :key="entry.id">
+                <template v-for="entry in entries" :key="entry.id">
                     <HistoryEntry>
                         <MetaLine>
                             <time :datetime="entry.at">{{ dateTime(entry.at) }}</time>

@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Declarations;
 
-use App\Http\Navigation\Contracts\LoaderProvider;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
-use App\Http\Pages\Settings\SettingsPage;
 use App\Http\Requests\Log\Data\RequestHeaderData;
 use App\Http\Requests\Log\Data\RequestLogEntryData;
 use App\Http\Requests\Log\Data\RequestLogListItemData;
@@ -53,7 +51,7 @@ use App\Settings\Enums\SettingType;
  * The page Core's Settings declares, for the owner alone, at /settings: every owner's settings as groups, with saving a
  * group's edited values, resetting its changed ones and switching a group on or off.
  */
-final class SettingsPages implements LoaderProvider, NavigationProvider, TypeProvider
+final class SettingsPages implements NavigationProvider, TypeProvider
 {
     public function navigation(): array
     {
@@ -106,14 +104,6 @@ final class SettingsPages implements LoaderProvider, NavigationProvider, TypePro
             ServiceListItemData::class,
             ServicesPageData::class,
         ];
-    }
-
-    /**
-     * The request log's reads, for the owner alone, as the Settings page's Diagnostics section shows them.
-     */
-    public function loaders(): array
-    {
-        return SettingsPage::loaders();
     }
 
     /**

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::index
-* @see Http/Controllers/Skills/SkillsController.php:17
+* @see app/Http/Controllers/Skills/SkillsController.php:17
 * @route '/skills'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::index
-* @see Http/Controllers/Skills/SkillsController.php:17
+* @see app/Http/Controllers/Skills/SkillsController.php:17
 * @route '/skills'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::index
-* @see Http/Controllers/Skills/SkillsController.php:17
+* @see app/Http/Controllers/Skills/SkillsController.php:17
 * @route '/skills'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::index
-* @see Http/Controllers/Skills/SkillsController.php:17
+* @see app/Http/Controllers/Skills/SkillsController.php:17
 * @route '/skills'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::index
-* @see Http/Controllers/Skills/SkillsController.php:17
+* @see app/Http/Controllers/Skills/SkillsController.php:17
 * @route '/skills'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::index
-* @see Http/Controllers/Skills/SkillsController.php:17
+* @see app/Http/Controllers/Skills/SkillsController.php:17
 * @route '/skills'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::index
-* @see Http/Controllers/Skills/SkillsController.php:17
+* @see app/Http/Controllers/Skills/SkillsController.php:17
 * @route '/skills'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::skill
-* @see Http/Controllers/Skills/SkillsController.php:22
+* @see app/Http/Controllers/Skills/SkillsController.php:22
 * @route '/skills/{skill}'
 */
 export const skill = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ skill.definition = {
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::skill
-* @see Http/Controllers/Skills/SkillsController.php:22
+* @see app/Http/Controllers/Skills/SkillsController.php:22
 * @route '/skills/{skill}'
 */
 skill.url = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -124,7 +124,7 @@ skill.url = (args: { skill: string | number } | [skill: string | number ] | stri
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::skill
-* @see Http/Controllers/Skills/SkillsController.php:22
+* @see app/Http/Controllers/Skills/SkillsController.php:22
 * @route '/skills/{skill}'
 */
 skill.get = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -134,7 +134,7 @@ skill.get = (args: { skill: string | number } | [skill: string | number ] | stri
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::skill
-* @see Http/Controllers/Skills/SkillsController.php:22
+* @see app/Http/Controllers/Skills/SkillsController.php:22
 * @route '/skills/{skill}'
 */
 skill.head = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -144,7 +144,7 @@ skill.head = (args: { skill: string | number } | [skill: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::skill
-* @see Http/Controllers/Skills/SkillsController.php:22
+* @see app/Http/Controllers/Skills/SkillsController.php:22
 * @route '/skills/{skill}'
 */
 const skillForm = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -154,7 +154,7 @@ const skillForm = (args: { skill: string | number } | [skill: string | number ] 
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::skill
-* @see Http/Controllers/Skills/SkillsController.php:22
+* @see app/Http/Controllers/Skills/SkillsController.php:22
 * @route '/skills/{skill}'
 */
 skillForm.get = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -164,7 +164,7 @@ skillForm.get = (args: { skill: string | number } | [skill: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::skill
-* @see Http/Controllers/Skills/SkillsController.php:22
+* @see app/Http/Controllers/Skills/SkillsController.php:22
 * @route '/skills/{skill}'
 */
 skillForm.head = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

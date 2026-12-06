@@ -1,30 +1,46 @@
-import { ref, watch, type Ref } from "vue";
-import { load, type Loader } from "@shared/loaders";
+import { currentProjectHeaders } from "@/composables/useProject";
+import { useHttp } from "@inertiajs/vue3";
+import { onPurge, protectedViewGeneration } from "@shared/protectedView";
+import { onScopeDispose, ref, shallowRef, watch } from "vue";
 
 /**
- * The record a side panel shows, read through its loader whenever the panel's record key changes: shown once it
- * arrives, failed when it could not be read.
+ * One side panel's current record, discarded when its key changes or the panel closes.
  */
-export function usePanelRecord<O>(
-    loader: Loader<{ recordKey: string }, O>,
-    recordKey: () => string,
-): { shown: Ref<O | null>; failed: Ref<boolean> } {
-    const shown = ref<O | null>(null) as Ref<O | null>;
+export function usePanelRecord<T>(address: (record: string) => string, recordKey: () => string) {
+    const reading = useHttp<Record<string, never>, T>({});
+    const shown = shallowRef<T | null>(null);
     const failed = ref(false);
 
-    function read(key: string): void {
+    watch(recordKey, async (key, _, onCleanup) => {
+        let active = true;
+        const scope = protectedViewGeneration.value;
+        const isCurrent = () => active && scope === protectedViewGeneration.value;
+        onCleanup(() => {
+            active = false;
+            reading.cancel();
+            reading.response = null;
+        });
         shown.value = null;
         failed.value = false;
-        load(loader, { recordKey: key }).then(
-            (reply) => {
-                if (reply.status === "ok") shown.value = reply.value;
-                else failed.value = true;
-            },
-            () => (failed.value = true),
-        );
-    }
 
-    watch(recordKey, read, { immediate: true });
+        try {
+            const answer = await reading.get(address(key), { headers: currentProjectHeaders() });
+
+            if (isCurrent()) {
+                shown.value = answer ?? null;
+                failed.value = answer === undefined;
+            }
+        } catch {
+            if (isCurrent()) failed.value = true;
+        }
+    }, { immediate: true });
+
+    const stop = onPurge(() => {
+        reading.cancel();
+        shown.value = null;
+        reading.response = null;
+    });
+    onScopeDispose(stop);
 
     return { shown, failed };
 }

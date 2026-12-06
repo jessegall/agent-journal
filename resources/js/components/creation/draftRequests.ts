@@ -1,48 +1,27 @@
-import type { DraftedRecordData, DraftQuestionsData } from "@/generated/types/all";
-import { webDraftQuestions, webDraftRecord } from "@/generated/loaders";
-import { load } from "@/framework/loaders";
-import type { Loader } from "@/framework/loaders";
+import { currentProjectHeaders } from "@/composables/useProject";
+import { useHttp } from "@inertiajs/vue3";
+import { onScopeDispose } from "vue";
+import type { DraftedRecordData, DraftQuestionsInput, DraftQuestionsData, DraftRepliesInput } from "@/generated/types/all";
+import { preview, questions } from "@/routes/drafts";
 
-/**
- * Why a guided draft request did not give its answer: the server refused it, or no answer came.
- */
-export class DraftRequestFailed extends Error {
-    /** No answer came from the journal. */
-    static unanswered(cause: Error): DraftRequestFailed {
-        return new DraftRequestFailed(cause.message, { cause });
+export function useDraftRequests() {
+    const asking = useHttp<DraftQuestionsInput, DraftQuestionsData>({ noun: "" });
+    const drafting = useHttp<DraftRepliesInput, DraftedRecordData>({ noun: "", replies: [] });
+
+    function cancel(): void {
+        asking.cancel();
+        drafting.cancel();
     }
 
-    /** The journal answered with something other than the draft. */
-    static answered(status: string): DraftRequestFailed {
-        return new DraftRequestFailed(`The draft request was answered ${status}.`);
-    }
-}
+    onScopeDispose(cancel);
 
-/**
- * The answer of a draft loader; any other end, invalid, unavailable or no answer at all, is a failed request.
- */
-async function read<I, O>(loader: Loader<I, O>, input: I): Promise<O> {
-    const reply = await load(loader, input).catch((failure: Error) => {
-        throw DraftRequestFailed.unanswered(failure);
-    });
-
-    if (reply.status !== "ok") {
-        throw DraftRequestFailed.answered(reply.status);
+    function readQuestions(noun: string): Promise<DraftQuestionsData> {
+        return asking.transform(() => ({ noun })).post(questions().url, { headers: currentProjectHeaders() });
     }
 
-    return reply.value;
-}
+    function draftFrom(noun: string, replies: string[]): Promise<DraftedRecordData> {
+        return drafting.transform(() => ({ noun, replies })).post(preview().url, { headers: currentProjectHeaders() });
+    }
 
-/**
- * The questions the draft producer of a noun asks.
- */
-export function readQuestions(noun: string): Promise<DraftQuestionsData> {
-    return read(webDraftQuestions, { noun });
-}
-
-/**
- * The record the draft producer of a noun makes from the answers; nothing is saved.
- */
-export function draftFrom(noun: string, replies: string[]): Promise<DraftedRecordData> {
-    return read(webDraftRecord, { noun, replies });
+    return { cancel, readQuestions, draftFrom };
 }

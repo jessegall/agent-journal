@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\ShellRequests\Resolvers;
 
+use App\Http\Pages\ListPage\Data\ListPagePagerData;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Processes\ShellRequestsRequest;
 use App\Http\View\Processes\RequestList;
@@ -27,20 +28,20 @@ final class ShellRequestsResolver extends PageDataResolver
     {
         $matching = $this->matchingRequests();
         $total = (clone $matching)->count();
-        $lastPage = min(ShellRequestsRequest::LAST_PAGE, max(1, (int) ceil($total / self::PAGE_SIZE)));
+        $browsable = min($total, ShellRequestsRequest::LAST_PAGE * self::PAGE_SIZE);
+        $lastPage = max(1, (int) ceil($browsable / self::PAGE_SIZE));
         $page = min($this->request->page(), $lastPage);
 
-        $items = $matching->forPage($page, self::PAGE_SIZE)->get()->map(
-            fn (ShellRequest $request) => self::itemOf($request),
-        );
+        $pages = $matching->paginate(self::PAGE_SIZE, page: $page, total: $browsable);
+        $pages->appends($this->request->pagerQuery());
+        $items = $pages->getCollection()->map(self::itemOf(...));
 
         $requestItems = array_values($items->all());
 
         return new RequestList(
             $requestItems,
             $total,
-            $page,
-            $lastPage,
+            ListPagePagerData::fromPaginator($pages),
             $total > 0 || ShellRequest::query()->exists(),
             RequestStatus::cases(),
         );

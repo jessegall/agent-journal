@@ -118,19 +118,18 @@ describe("protected views", () => {
         stop();
     });
 
-    it("keeps a loader call's answer when a later loader call asks for the same failure prop", async () => {
+    it("keeps the answer to an independent panel read", async () => {
         protectVisitResponses();
-        const only = ["load_shell_search", "loaderFailure"];
+        const only = ["recordPanel.first"];
         const search = activeVisit({
             id: "search-call",
             only,
             onBeforeUpdate: () => {},
-            headers: { "X-Journal-Loader": "shell.search" },
         });
         const response = {} as HttpResponse;
         fire("start", search);
 
-        visit(["load_shell_search_sources", "loaderFailure"]);
+        visit(["recordPanel.second"]);
 
         await expect(interceptors.processResponse(search, response)).resolves.toBe(response);
     });

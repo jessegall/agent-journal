@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
+use App\Domains\DomainRegistry;
 use App\Http\Attributes\Resolver;
 use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\ListPage\ItemQuery;
-use App\Http\Loaders\Settings\ServiceLogLoader;
-use App\Http\Navigation\Declarations\Loader;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\FormData;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
@@ -18,6 +17,7 @@ use App\Http\Pages\Settings\Resolvers\OlderRequestsResolver;
 use App\Http\Pages\Settings\Resolvers\OpenedRequestResolver;
 use App\Http\Pages\Settings\Resolvers\RequestLogFiltersResolver;
 use App\Http\Pages\Settings\Resolvers\RequestLogResolver;
+use App\Http\Pages\Settings\Resolvers\ServiceLogResolver;
 use App\Http\Pages\Settings\Resolvers\ServiceReportsResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsGroupsResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsSectionResolver;
@@ -25,12 +25,14 @@ use App\Http\Pages\Settings\Resolvers\SettingsServiceGroupResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsServiceResolver;
 use App\Http\Pages\Settings\Resolvers\SetupRequiredResolver;
 use App\Http\Pages\Setups\SetupsPage;
+use App\Http\Requests\Log\Data\OlderRequestsData;
 use App\Http\Requests\Log\Data\RequestLogEntryData;
 use App\Http\Requests\Log\Data\RequestLogPageData;
 use App\Http\Requests\Log\Data\RequestLogPageInput;
+use App\Http\Requests\Services\Data\ServiceLogData;
 use App\Http\Requests\Services\Data\ServicesPageData;
 use App\Http\Requests\Services\Enums\ServiceGroup;
-use App\Http\Settings\SettingsOwnerCheck;
+use App\Http\Requests\Settings\SettingsRequest;
 use App\Http\View\Settings\ServiceListLabels;
 use App\Http\View\Settings\SettingItemView;
 use App\Http\View\Settings\SettingsGroupView;
@@ -38,6 +40,7 @@ use App\Settings\Setting\SettingRegistry;
 use Illuminate\Support\Collection;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
+use Inertia\ScrollProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -69,6 +72,7 @@ final class SettingsPage extends ListPageLayout
         self::GROUP_ROUTE,
         'settings.services',
         'settings.request-log',
+        'settings.request-entry',
         'settings.service-group',
         'settings.service',
     ];
@@ -76,6 +80,11 @@ final class SettingsPage extends ListPageLayout
     public const string TITLE = 'Settings';
 
     private const string DOMAIN_SWITCH = 'domain_';
+
+    #[Computed]
+    public string|null $openedRequestId {
+        get => $this->request->openedRequestId();
+    }
 
     #[Computed]
     public string $unavailableLabel {
@@ -104,6 +113,7 @@ final class SettingsPage extends ListPageLayout
 
     /**
      * @param  ClosureLazy|list<SettingsGroupView>  $groups
+     * @param  ScrollProp<OlderRequestsData|null>|OlderRequestsData|null  $olderRequests
      * @param  LiveProp|list<ServicesPageData>|null  $serviceReports  every group of services while their section is
      *                                                                open
      */
@@ -114,6 +124,8 @@ final class SettingsPage extends ListPageLayout
         public readonly ClosureLazy|ServiceGroup $serviceGroup,
         #[Resolver(SettingsServiceResolver::class)]
         public readonly string $service,
+        #[Resolver(ServiceLogResolver::class)]
+        public readonly OptionalProp|ServiceLogData|null $serviceLog,
         #[Resolver(SetupRequiredResolver::class)]
         public readonly bool $isSetupRequired,
         #[DataCollectionOf(SettingsGroupView::class), Resolver(SettingsGroupsResolver::class)]
@@ -124,24 +136,17 @@ final class SettingsPage extends ListPageLayout
         public readonly LiveProp|RequestLogPageData|null $requestLog,
         #[Resolver(RequestLogFiltersResolver::class)]
         public readonly ClosureLazy|RequestLogPageInput|null $requestLogFilters,
-        #[Resolver(OlderRequestsResolver::class)]
-        public readonly OptionalProp|RequestLogPageData|null $olderRequests,
+        #[Resolver(OlderRequestsResolver::class, scrollIdentity: 'id')]
+        public readonly ScrollProp|OlderRequestsData|null $olderRequests,
         #[Resolver(OpenedRequestResolver::class)]
-        public readonly ClosureLazy|RequestLogEntryData|null $openedRequest,
+        public readonly OptionalProp|RequestLogEntryData|null $openedRequest,
+        #[Hidden, FromContainer(SettingsRequest::class)]
+        public readonly SettingsRequest $request,
         #[Hidden, FromContainer(SettingsGroupsResolver::class)]
         public readonly SettingsGroupsResolver $groupReader,
+        #[Hidden, FromContainer(DomainRegistry::class)]
+        public readonly DomainRegistry $domains,
     ) {}
-
-    /**
-     * @return list<Loader>
-     */
-    public static function loaders(): array
-    {
-        return [
-            Loader::make('service-log', ServiceLogLoader::class)
-                ->visibleWhen(SettingsOwnerCheck::class)->onPage(...self::ROUTES),
-        ];
-    }
 
     public function title(): string
     {
@@ -175,7 +180,11 @@ final class SettingsPage extends ListPageLayout
     private function listItems(): array
     {
         $groups = $this->groupReader->resolve();
-        $records = array_map($this->itemOf(...), $groups);
+        $descriptions = $this->domains->switchDescriptions();
+        $records = array_map(
+            fn (SettingsGroupView $group) => $this->itemOf($group, $descriptions[$group->key] ?? null),
+            $groups,
+        );
 
         if ($groups !== []) {
             $requestLog = route('settings.request-log', absolute: false);
@@ -217,10 +226,10 @@ final class SettingsPage extends ListPageLayout
         return new PageNoticeData(Icon::Settings, 'No settings', 'There are no settings available.');
     }
 
-    private function itemOf(SettingsGroupView $group): ListPageItemData
+    private function itemOf(SettingsGroupView $group, string|null $description): ListPageItemData
     {
         $name = array_find($group->items, fn (SettingItemView $item) => $item->key === 'display_name');
-        $line = $group->isSwitched ? null : ($name->text ?? $group->description);
+        $line = $group->isSwitched ? $description : ($name->text ?? $group->description);
 
         $heading = $group->owner === SettingRegistry::CORE && ! str_starts_with($group->key, self::DOMAIN_SWITCH)
             ? 'This journal'

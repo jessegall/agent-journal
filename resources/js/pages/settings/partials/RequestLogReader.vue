@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import SearchField from "@components/form/SearchField.vue";
-import { router } from "@inertiajs/vue3";
+import { InfiniteScroll, router } from "@inertiajs/vue3";
+import { requestEntry, requestLog as requestLogRoute } from "@generated/routes/settings";
 import TableSkeleton from "./TableSkeleton.vue";
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import Select from "@components/form/Select.vue";
+import type { OlderRequestsData } from "@generated/types/core";
 import type { RequestLogEntryData, RequestLogPageData, RequestLogPageInput, RequestLogListItemData } from "@generated/types/settings";
-import { computed, reactive, ref, useTemplateRef, watch } from "vue";
+import { computed, onMounted, onScopeDispose, reactive, ref, useTemplateRef, watch } from "vue";
 import RequestLogDetail from "./RequestLogDetail.vue";
 import { count, milliseconds, timeOfDayToTheSecond } from "@shared/format";
 import { actorLabel, statusTone } from "./requestLog";
@@ -33,8 +35,9 @@ const ACTORS = [
 
 const props = defineProps<{
     requestLog: RequestLogPageData | null;
-    olderRequests?: RequestLogPageData | null;
-    openedRequest: RequestLogEntryData | null;
+    olderRequests?: OlderRequestsData | null;
+    openedRequest?: RequestLogEntryData | null;
+    openedRequestId?: string | null;
     filters?: RequestLogPageInput | null;
 }>();
 
@@ -52,16 +55,18 @@ function filtersOf(input: RequestLogPageInput | null | undefined) {
 const filters = reactive(filtersOf(props.filters));
 const page = ref<RequestLogPageData | null>(null);
 const waiting = ref<RequestLogPageData | null>(null);
-const older = ref<RequestLogListItemData[]>([]);
-const olderNext = ref<string | null>(null);
 const isUnreadable = ref(false);
 const isPaused = ref(false);
 const opened = ref<RequestLogEntryData | null>(null);
+let cancelDetail: (() => void) | undefined;
 const body = useTemplateRef<HTMLElement>("body");
 
-const items = computed(() => [...(page.value?.items ?? []), ...older.value]);
-// The request the next older page starts before: the newest page's until an older page came, then that page's.
-const nextBeforeId = computed(() => (older.value.length === 0 ? (page.value?.nextBeforeId ?? null) : olderNext.value));
+const items = computed(() => {
+    const newest = page.value?.items ?? [];
+    const ids = new Set(newest.map((item) => item.id));
+
+    return [...newest, ...(props.olderRequests?.items ?? []).filter((item) => !ids.has(item.id))];
+});
 const isFiltered = computed(
     () => filters.statusClass !== "all" || filters.method !== null || filters.search !== "" || filters.actorType !== null || filters.isSlowOnly,
 );
@@ -93,14 +98,20 @@ function filterQuery(): Record<string, string | number | null> {
 function readAnew(): void {
     page.value = null;
     waiting.value = null;
-    older.value = [];
     isUnreadable.value = false;
-    router.reload({ only: ["requestLog"], data: filterQuery() });
+    router.reload({
+        only: ["requestLog", "olderRequests"],
+        reset: ["olderRequests"],
+        data: filterQuery(),
+        onNetworkError: () => (isUnreadable.value = true),
+        onHttpException: () => (isUnreadable.value = true),
+    });
 }
 
 // A newer first page waits behind the button while a row is open or the list is scrolled down.
 function takeNewer(reply: RequestLogPageData): void {
-    const isReading = opened.value !== null || (body.value !== null && body.value.scrollTop > 0);
+    const isReading = opened.value !== null || (body.value !== null && body.value.scrollTop > 0)
+        || Boolean(props.olderRequests?.items.length);
 
     if (isReading && reply.items[0]?.id !== page.value?.items[0]?.id) {
         waiting.value = reply;
@@ -120,34 +131,40 @@ function takeLatest(): void {
 function showNew(): void {
     page.value = waiting.value;
     waiting.value = null;
-    older.value = [];
+    router.reload({ only: ["olderRequests"], reset: ["olderRequests"], preserveErrors: true });
     body.value?.scrollTo({ top: 0 });
 }
 
-// The older page comes as its own prop under the same filters; preserveUrl keeps beforeId out of the address.
-function readOlder(): void {
-    const beforeId = nextBeforeId.value;
-
-    if (beforeId === null) return;
-    router.reload({
-        only: ["olderRequests"],
-        data: { ...filterQuery(), beforeId },
-        preserveUrl: true,
+function readEntry(id: string): void {
+    cancelDetail?.();
+    opened.value = null;
+    router.visit(requestEntry({ entry: id }).url, {
+        only: ["openedRequest", "openedRequestId"],
+        data: filterQuery(),
+        preserveState: true,
+        preserveScroll: true,
         preserveErrors: true,
-        onSuccess: (visited) => takeOlder(visited.props.olderRequests as RequestLogPageData | null),
-        onError: () => (isUnreadable.value = true),
+        onCancelToken: (token) => (cancelDetail = token.cancel),
+        onFinish: () => (cancelDetail = undefined),
     });
 }
 
-function takeOlder(reply: RequestLogPageData | null): void {
-    if (reply === null) return;
-    older.value = [...older.value, ...reply.items];
-    olderNext.value = reply.nextBeforeId;
+function closeEntry(): void {
+    cancelDetail?.();
+    opened.value = null;
+    router.visit(requestLogRoute().url, {
+        only: ["openedRequest", "openedRequestId"],
+        data: filterQuery(),
+        preserveState: true,
+        preserveScroll: true,
+        preserveErrors: true,
+    });
 }
 
-function open(item: RequestLogListItemData): void {
-    router.reload({ only: ["openedRequest"], data: { entry: item.id } });
-}
+onMounted(() => {
+    if (props.openedRequestId && props.openedRequest === undefined) readEntry(props.openedRequestId);
+});
+onScopeDispose(() => cancelDetail?.());
 
 function clearFilters(): void {
     Object.assign(filters, { statusClass: "all", method: null, search: "", actorType: null, isSlowOnly: false });
@@ -156,7 +173,9 @@ function clearFilters(): void {
 watch(filters, readAnew, { deep: true });
 watch(() => props.requestLog, takeLatest, { immediate: true });
 watch(isPaused, takeLatest);
-watch(() => props.openedRequest, (entry) => (opened.value = entry), { immediate: true });
+watch(() => [props.openedRequest, props.openedRequestId] as const, ([entry, id]) => {
+    opened.value = entry && (id === undefined || entry.item.id === id) ? entry : null;
+}, { immediate: true });
 </script>
 
 <template>
@@ -246,7 +265,7 @@ watch(() => props.openedRequest, (entry) => (opened.value = entry), { immediate:
                             <template v-for="row in items" :key="row.id">
                                 <tr
                                     :class="['cursor-pointer border-t border-line hover:bg-hover', opened?.item.id === row.id ? 'bg-sel' : '']"
-                                    @click="open(row)"
+                                    @click="readEntry(row.id)"
                                 >
                                     <td class="px-3 py-2 font-mono whitespace-nowrap text-text-2 tabular-nums">{{ timeOfDayToTheSecond(row.createdAt) }}</td>
                                     <td class="px-2 py-2 font-mono whitespace-nowrap">{{ row.method }}</td>
@@ -268,12 +287,16 @@ watch(() => props.openedRequest, (entry) => (opened.value = entry), { immediate:
                         </tbody>
                     </table>
                 </template>
-                <template v-if="nextBeforeId !== null">
-                    <div class="flex justify-center p-3"><Button variant="bordered" size="sm" @click="readOlder">Older requests</Button></div>
-                </template>
+                <InfiniteScroll v-if="olderRequests" data="olderRequests" manual only-next preserve-url>
+                    <template #next="{ fetch, hasMore, loading }">
+                        <div v-if="hasMore" class="flex justify-center p-3">
+                            <Button variant="bordered" size="sm" :disabled="loading" @click="fetch">Older requests</Button>
+                        </div>
+                    </template>
+                </InfiniteScroll>
             </div>
             <template v-if="opened && page">
-                <RequestLogDetail :entry="opened" :slow-ms="page.slowMs" @close="opened = null" />
+                <RequestLogDetail :entry="opened" :slow-ms="page.slowMs" @close="closeEntry" />
             </template>
         </div>
     </section>

@@ -4,8 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Accounts;
 
+use App\Accounts\Commands\CancelSignIn\CancelSignInCommand;
+use App\Accounts\Commands\StartSignIn\StartSignInCommand;
 use App\Accounts\Commands\SubmitSignInCode\SubmitSignInCodeCommand;
+use App\Accounts\Enums\SignInMethod;
+use App\Bus\Contracts\CommandRefusal;
+use App\Http\Responses\PageActionResponses;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
@@ -31,6 +37,30 @@ final class SubmitSignInCodeControllerSubmitCodePostTest extends GuardedRouteEnt
             ->assertSessionHasErrors('code')
             ->assertSessionMissing('_old_input.code');
         $this->journal->assertNothingDispatched();
+    }
+
+    public function test_a_command_refusal_redirects_with_a_one_visit_notice_and_field_errors(): void
+    {
+        $this->journal->owner()->installProfiles()->setupsSetAside();
+        $attempt = $this->journal->asOwner(new StartSignInCommand('claude', SignInMethod::ProviderToken));
+        $this->journal->asOwner(new CancelSignInCommand($attempt));
+
+        $this->actingAs($this->journal->ownerUser())
+            ->from(route('home'))
+            ->post(route('accounts.submit-code', ['attempt' => $attempt]), ['code' => 'unused-code'])
+            ->assertStatus(303)
+            ->assertRedirect(route('home'))
+            ->assertSessionHasErrors('command')
+            ->assertInertiaFlash(CommandRefusal::CODE_FLASH_KEY, 'sign-in-refused')
+            ->assertInertiaFlash(PageActionResponses::NOTICE);
+
+        $this->get(route('home'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->hasFlash(CommandRefusal::CODE_FLASH_KEY, 'sign-in-refused')
+            ->missing('refusalCode')
+            ->reloadOnly('viewer', fn (AssertableInertia $reload) => $reload
+                ->missingFlash(CommandRefusal::CODE_FLASH_KEY)
+                ->etc())
+            ->etc());
     }
 
     protected function arrange(TestJournal $journal): RouteCall

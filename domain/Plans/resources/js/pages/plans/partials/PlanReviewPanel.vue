@@ -5,7 +5,7 @@ import { dateTime } from "@shared/format";
 import Textarea from "@components/form/Textarea.vue";
 import { computed, nextTick, ref, useTemplateRef } from "vue";
 import Button from "@components/button/Button.vue";
-import { keyedPost } from "@shared/keyedPost";
+import { useKeyedForm } from "@shared/keyedPost";
 import { approveReview, requestChanges, requestReview, cancelReview } from "@generated/routes/plans";
 import type { PlanReviewData, PlanStatus } from "@generated/types/plans";
 import PlanEndDialog from "./PlanEndDialog.vue";
@@ -36,38 +36,17 @@ const pane = useHostKey();
 const reasonField = useTemplateRef<InstanceType<typeof Textarea>>("reasonField");
 const reason = ref("");
 const refusal = ref("");
-const pending = ref(false);
-const lost = ref<{ url: string; data: Record<string, string>; key: string } | null>(null);
+const { form, send, retry, uncertain, checkingReceipt } = useKeyedForm();
 
-function post(url: string, data: Record<string, string>, key: string = crypto.randomUUID()): void {
-    if (pending.value) {
-        return;
-    }
+function post(url: string, data: Record<string, string>): void {
+    if (form.processing || uncertain.value !== undefined) return;
 
-    pending.value = true;
     refusal.value = "";
-    keyedPost(
-        url,
-        data,
-        key,
-        {
-            onAccepted: () => {
-                lost.value = null;
-                reason.value = "";
-            },
-            onRefused: (message) => {
-                lost.value = null;
-                refusal.value = message ?? "This was refused.";
-            },
-            onUncertain: () => {
-                lost.value = { url, data, key };
-            },
-            onFinish: () => {
-                pending.value = false;
-            },
-        },
-        [pane],
-    );
+    send(url, data, crypto.randomUUID(), {
+        onAccepted: () => (reason.value = ""),
+        onRefused: (message) => (refusal.value = message ?? "This was refused."),
+        onUncertain: () => undefined,
+    }, [pane]);
 }
 
 async function requestForChanges(reviewNumber: number): Promise<void> {
@@ -115,14 +94,14 @@ function decidedText(decidedById: string, decidedByType: string, decidedAt: stri
                 Review {{ review.reviewNumber }} is open. The plan can't change until it is decided or withdrawn.
             </p>
         </template>
-        <template v-if="refusal !== ''">
-            <p role="alert" class="text-small text-danger">{{ refusal }}</p>
+        <template v-if="refusal !== '' || form.errors.command">
+            <p role="alert" class="text-small text-danger">{{ form.errors.command ?? refusal }}</p>
         </template>
-        <template v-if="lost">
+        <template v-if="uncertain">
             <RetryNotice role="status">
                 Outcome unknown: the review may or may not have changed.
                 <template #action>
-                    <Button size="small" variant="bordered" @click="post(lost.url, lost.data, lost.key)">Check plan</Button>
+                    <Button size="small" variant="bordered" :pending="checkingReceipt" @click="retry">Check plan</Button>
                 </template>
             </RetryNotice>
         </template>
@@ -145,13 +124,13 @@ function decidedText(decidedById: string, decidedByType: string, decidedAt: stri
                 <Button
                     size="small"
                     variant="bordered"
-                    :pending="pending"
+                    :pending="form.processing" :disabled="!!uncertain"
                     @click="post(requestReview.url({ plan: number }), {})"
                     >Request review</Button
                 >
             </template>
             <template v-if="review.canCancelReview">
-                <Button size="small" :pending="pending" @click="post(cancelReview.url({ plan: number }), {})"
+                <Button size="small" :pending="form.processing" :disabled="!!uncertain" @click="post(cancelReview.url({ plan: number }), {})"
                     >Withdraw review</Button
                 >
             </template>
@@ -159,7 +138,7 @@ function decidedText(decidedById: string, decidedByType: string, decidedAt: stri
                 <Button
                     size="small"
                     variant="primary"
-                    :pending="pending"
+                    :pending="form.processing" :disabled="!!uncertain"
                     @click="post(approveReview.url({ plan: number }), { edition: String(review.reviewNumber) })"
                     >Approve</Button
                 >
@@ -170,7 +149,7 @@ function decidedText(decidedById: string, decidedByType: string, decidedAt: stri
                 <Textarea :id="id" :aria-describedby="describedBy" :invalid="invalid" ref="reasonField" v-model="reason" :rows="2" />
             </Field>
             <div>
-                <Button size="small" :pending="pending" @click="requestForChanges(review.reviewNumber)"
+                <Button size="small" :pending="form.processing" :disabled="!!uncertain" @click="requestForChanges(review.reviewNumber)"
                     >Request changes</Button
                 >
             </div>

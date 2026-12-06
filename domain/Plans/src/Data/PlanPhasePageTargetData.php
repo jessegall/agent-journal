@@ -26,7 +26,6 @@ final class PlanPhasePageTargetData extends Data
         public readonly int $totalTasks,
         public readonly bool $isCurrent,
         public readonly bool $canRunChecks,
-        public readonly PhaseTaskPageData $tasks,
         public readonly PhaseCheckData|Optional $checkReceipt = new Optional(),
     ) {}
 }

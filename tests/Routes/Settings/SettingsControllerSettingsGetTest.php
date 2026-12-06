@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Settings;
 
+use App\Domains\DomainRegistry;
 use App\Http\Pages\Settings\SettingsPage;
+use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -18,6 +20,11 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'settings.settings')]
 final class SettingsControllerSettingsGetTest extends GuardedRouteEntryTestCase
 {
+    protected static function bootedDomains(): array
+    {
+        return DomainRegistry::installedClasses(dirname(__DIR__, 3));
+    }
+
     public function test_settings_sends_every_group_in_order_with_no_section_chosen(): void
     {
         $journal = $this->journal->owner()->installProfiles();
@@ -27,8 +34,17 @@ final class SettingsControllerSettingsGetTest extends GuardedRouteEntryTestCase
                 ->where('section', '')
                 ->where('groups.0.key', 'general')
                 ->where('groups.0.items', fn ($records) => collect($records)->contains('key', 'display_name'))
+                ->where('layout.items', $this->domainDescriptionsAreSent(...))
                 ->etc(),
         );
+    }
+
+    private function domainDescriptionsAreSent(Collection $items): bool
+    {
+        $descriptions = $this->app->make(DomainRegistry::class)->switchDescriptions();
+        $lines = $items->pluck('line', 'key')->all();
+
+        return $descriptions !== [] && array_intersect_key($lines, $descriptions) == $descriptions;
     }
 
     protected function arrange(TestJournal $journal): RouteCall

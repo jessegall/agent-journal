@@ -25,7 +25,7 @@ import ScriptTemplatePicker from "./ScriptTemplatePicker.vue";
 import { scriptEditorKeys } from "./scriptEditorKeys";
 import SaveScriptTemplateDialog from "./SaveScriptTemplateDialog.vue";
 import { fillText } from "@shared/fillText";
-import { keyedPost } from "@shared/keyedPost";
+import { keyedPost, useKeyedForm } from "@shared/keyedPost";
 import { useIsStale } from "@shared/windowFreshness";
 import { panelContentOf } from "@shared/panelContents";
 import type { FormData, PagePanelData } from "@shared/CoreTypes";
@@ -58,7 +58,12 @@ const initial = props.script.draft;
 const draft = ref<ProfileDraftData>(initial);
 const working = shallowRef(initial);
 const revision = computed(() => working.value.revision);
-const isWriting = ref(false);
+const editing = useKeyedForm();
+const loadingTemplate = useKeyedForm();
+const saving = useKeyedForm();
+const writes = [editing, loadingTemplate, saving];
+const isWriting = computed(() => writes.some((write) => write.form.processing || write.checkingReceipt.value));
+const unanswered = computed(() => writes.find((write) => write.uncertain.value !== undefined));
 const hasConflict = ref(false);
 let editTimer: ReturnType<typeof setTimeout> | undefined;
 let isApplying = false;
@@ -72,7 +77,7 @@ let pendingEdit:
 let pendingSave: { key: string; workingVersion: number; savedRevision: number } | undefined;
 const notice = ref("");
 const saved = ref<number>();
-const isSaving = ref(false);
+const isSaving = computed(() => saving.form.processing);
 const isChecking = ref(false);
 const checkFailed = ref(false);
 const languageChanged = ref(false);
@@ -358,7 +363,7 @@ function persist(onSaved: () => void = afterNothing): void {
         editWaits = true;
         return;
     }
-    if (hasConflict.value || isStale.value || languageChanged.value) {
+    if (unanswered.value !== undefined || hasConflict.value || isStale.value || languageChanged.value) {
         saveRequested = false;
         return;
     }
@@ -378,9 +383,8 @@ function persist(onSaved: () => void = afterNothing): void {
         body: { working_version: current.workingVersion, start: change.byteStart, before: change.before, after: change.after },
     };
     pendingEdit = intent;
-    isWriting.value = true;
     let accepted = false;
-    keyedPost(
+    editing.send(
         props.editForm.url,
         intent.body,
         intent.key,
@@ -406,7 +410,6 @@ function persist(onSaved: () => void = afterNothing): void {
             },
             onUncertain: () => (notice.value = say("noAnswer")),
             onFinish: () => {
-                isWriting.value = false;
                 if (!accepted || hasConflict.value) {
                     saveRequested = false;
                     return;
@@ -496,8 +499,7 @@ function insertTemplate(template: string, insertion: TemplateInsertion): void {
 function requestTemplate(template: string, insertion: TemplateInsertion): void {
     const before = text();
     templateError.value = "";
-    isWriting.value = true;
-    keyedPost(
+    loadingTemplate.send(
         props.loadTemplateForm.url,
         {
             template,
@@ -526,7 +528,6 @@ function requestTemplate(template: string, insertion: TemplateInsertion): void {
                 templateError.value = say("templateFailed");
             },
             onFinish: () => {
-                isWriting.value = false;
             },
         },
         ["script"],
@@ -545,15 +546,13 @@ function save(): void {
     saveRequested = true;
     persist(() => {
         saveRequested = false;
-        isSaving.value = true;
-        isWriting.value = true;
-        notice.value = "";
+            notice.value = "";
         const workingVersion = working.value.workingVersion;
         const savedRevision = revision.value;
         if (pendingSave?.workingVersion !== workingVersion || pendingSave.savedRevision !== savedRevision) {
             pendingSave = { key: crypto.randomUUID(), workingVersion, savedRevision };
         }
-        keyedPost(
+        saving.send(
             props.saveForm.url,
             { workingVersion, savedRevision },
             pendingSave.key,
@@ -574,9 +573,7 @@ function save(): void {
                 },
                 onUncertain: () => (notice.value = say("noAnswer")),
                 onFinish: () => {
-                    isSaving.value = false;
-                    isWriting.value = false;
-                    receiveSharedDraft();
+                        receiveSharedDraft();
                     if (text() !== working.value.source) {
                         scheduleEdit();
                     }
@@ -703,6 +700,10 @@ onBeforeUnmount(() => {
         </template>
     </PageHeader>
 
+    <Button v-if="unanswered" size="sm" variant="bordered" :pending="unanswered.checkingReceipt.value" @click="unanswered.retry">
+        Check script change
+    </Button>
+    <p v-if="unanswered?.form.errors.command" role="alert">{{ unanswered.form.errors.command }}</p>
     <template v-if="readFailed || hasConflict || languageChanged || notice">
         <div class="px-4 pt-3">
             <template v-if="readFailed">

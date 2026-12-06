@@ -26,6 +26,7 @@ use BackedEnum;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\Computed;
@@ -198,8 +199,7 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
      */
     protected function keepingListQuery(string $href): string
     {
-        $listQuery = $this->layoutRequest->only([self::SEARCH_PARAMETER, self::FILTER_PARAMETER]);
-        $kept = array_filter($listQuery, $this->isGiven(...));
+        $kept = $this->listQuery();
 
         if ($kept === []) {
             return $href;
@@ -224,10 +224,18 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
         $total = (clone $matching)->count();
         $lastPage = max(1, (int) ceil($total / self::PAGE_SIZE));
         $page = min(max(1, $this->layoutRequest->integer(self::PAGE_PARAMETER, 1)), $lastPage);
-        /**
-         * @var Collection<int, TItem> $records
-         */
-        $records = $matching->forPage($page, self::PAGE_SIZE)->get();
+        $pages = $matching instanceof ItemQuery
+            ? new LengthAwarePaginator(
+                $matching->forPage($page, self::PAGE_SIZE)->get(),
+                $total,
+                self::PAGE_SIZE,
+                $page,
+                ['path' => $this->layoutRequest->url(), 'pageName' => self::PAGE_PARAMETER],
+            )
+            : $matching->paginate(self::PAGE_SIZE, pageName: self::PAGE_PARAMETER, page: $page, total: $total);
+        $pages->appends($this->listQuery());
+        /** @var Collection<int, TItem> $records */
+        $records = $pages->getCollection();
         $items = $this->itemsOf($records);
 
         return new ListPageLayoutData(
@@ -241,7 +249,7 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
             views: $this->views(),
             filters: $this->filters(),
             search: $this->search(),
-            pager: new ListPagePagerData($page, $lastPage, self::PAGE_PARAMETER),
+            pager: ListPagePagerData::fromPaginator($pages),
             note: $this->note(),
             empty: $this->emptyNotice(),
             start: $this->startNotice(),
@@ -389,6 +397,14 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
         $separator = $query === [] ? '' : '?';
 
         return $this->layoutRequest->url().$separator.http_build_query($query);
+    }
+
+    /** @return array<string, mixed> */
+    private function listQuery(): array
+    {
+        $input = $this->layoutRequest->only([self::SEARCH_PARAMETER, self::FILTER_PARAMETER]);
+
+        return array_filter($input, $this->isGiven(...));
     }
 
     private function isGiven(mixed $value): bool

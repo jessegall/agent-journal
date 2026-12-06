@@ -1,56 +1,66 @@
 <script setup lang="ts">
 import Stack from "@components/layout/Stack.vue";
-import RetryNotice from "@components/feedback/RetryNotice.vue";
-import { Link } from "@inertiajs/vue3";
+import { InfiniteScroll, Link } from "@inertiajs/vue3";
 import { nextTick, ref, useTemplateRef, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
-import type { PhasePages } from "../../../usePhasePages";
+import type { ReloadOptions } from "@inertiajs/core";
+import type { PhaseTaskPageData } from "@generated/types/plans";
 import HintText from "@components/Text/HintText.vue";
 
 /**
  * A phase's tasks in order, a page at a time, each link opening its task on the task's own page; a waiting task also
  * offers View prerequisites. Load more appends the next page and focuses its first row, and a failed page offers Retry.
  */
-const props = defineProps<{ pages: PhasePages; phaseName: string }>();
-const emit = defineEmits<{ loadMore: []; retry: []; ended: [] }>();
-
+const props = defineProps<{
+    page: PhaseTaskPageData;
+    phaseName: string;
+    path: string;
+    parameters: ReloadOptions;
+}>();
+const emit = defineEmits<{ ended: [] }>();
 const items = useTemplateRef<HTMLElement[]>("items");
-const isWaitingForMore = ref(false);
-function requestMore(): void {
-    isWaitingForMore.value = true;
-    emit("loadMore");
+const firstNewItem = ref<number>();
+
+function requestMore(fetch: () => void): void {
+    firstNewItem.value = props.page.records.length;
+    fetch();
 }
 
-watch(
-    () => [props.pages.status, props.pages.records.length] as const,
-    async ([status]) => {
-        if (!isWaitingForMore.value || status !== "shown") {
-            return;
-        }
+watch(() => props.page, async () => {
+    const index = firstNewItem.value;
 
-        isWaitingForMore.value = false;
-        await nextTick();
-        const first = items.value?.[props.pages.firstNewRow]?.querySelector<HTMLElement>("a") ?? null;
+    if (index === undefined) return;
+    firstNewItem.value = undefined;
+    await nextTick();
+    const first = items.value?.[index]?.querySelector<HTMLElement>("a");
 
-        if (first === null) {
-            emit("ended");
+    if (first === undefined || first === null) {
+        emit("ended");
 
-            return;
-        }
+        return;
+    }
 
-        first.focus();
-    },
-);
+    first.focus();
+});
 </script>
 
 <template>
     <Stack gap="tight">
-        <template v-if="pages.records.length === 0 && pages.status === 'shown'">
+        <template v-if="page.records.length === 0">
             <HintText>This phase has no tasks yet.</HintText>
         </template>
-        <ol class="flex flex-col gap-1" :aria-label="`Tasks of ${phaseName}`">
-            <template v-for="task in pages.records" :key="task.number">
+        <InfiniteScroll
+            :data="path"
+            :params="parameters"
+            as="ol"
+            class="flex flex-col gap-1"
+            :aria-label="`Tasks of ${phaseName}`"
+            manual
+            only-next
+            preserve-url
+        >
+            <template v-for="task in page.records" :key="task.number">
                 <li ref="items" class="flex flex-wrap items-center gap-2 px-1 py-0.5">
                     <Link
                         :href="task.url"
@@ -68,21 +78,13 @@ watch(
                     </template>
                 </li>
             </template>
-        </ol>
-        <template v-if="pages.status === 'failed'">
-            <RetryNotice>
-                These tasks could not be read.
-                <template #action>
-                    <Button size="small" variant="bordered" @click="emit('retry')">Retry</Button>
-                </template>
-            </RetryNotice>
-        </template>
-        <template v-else-if="pages.nextAfter !== undefined">
-            <div>
-                <Button size="small" variant="bordered" :pending="pages.status === 'loading'" @click="requestMore"
-                    >Load more</Button
-                >
-            </div>
-        </template>
+            <template #next="{ fetch, hasMore, loading }">
+                <li v-if="hasMore">
+                    <Button size="small" variant="bordered" :pending="loading" @click="requestMore(fetch)">
+                        Load more
+                    </Button>
+                </li>
+            </template>
+        </InfiniteScroll>
     </Stack>
 </template>

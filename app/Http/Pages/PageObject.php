@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Pages;
 
-use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Lazy;
@@ -37,22 +36,5 @@ abstract class PageObject extends Data
     protected function tabTitle(): string|null
     {
         return null;
-    }
-
-    /**
-     * A property's value, read through its live prop when it is one, as the page builds what it shows from it.
-     *
-     * @template TValue
-     *
-     * @param  LiveProp|TValue  $property
-     * @return TValue
-     */
-    protected function valueOf(mixed $property): mixed
-    {
-        if ($property instanceof LiveProp) {
-            return $property();
-        }
-
-        return $property;
     }
 }

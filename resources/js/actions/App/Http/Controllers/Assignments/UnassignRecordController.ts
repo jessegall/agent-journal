@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Assignments\UnassignRecordController::__invoke
-* @see Http/Controllers/Assignments/UnassignRecordController.php:22
+* @see app/Http/Controllers/Assignments/UnassignRecordController.php:22
 * @route '/assignments/unassign'
 */
 const UnassignRecordController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ UnassignRecordController.definition = {
 
 /**
 * @see \App\Http\Controllers\Assignments\UnassignRecordController::__invoke
-* @see Http/Controllers/Assignments/UnassignRecordController.php:22
+* @see app/Http/Controllers/Assignments/UnassignRecordController.php:22
 * @route '/assignments/unassign'
 */
 UnassignRecordController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ UnassignRecordController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Assignments\UnassignRecordController::__invoke
-* @see Http/Controllers/Assignments/UnassignRecordController.php:22
+* @see app/Http/Controllers/Assignments/UnassignRecordController.php:22
 * @route '/assignments/unassign'
 */
 UnassignRecordController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ UnassignRecordController.post = (options?: RouteQueryOptions): RouteDefinition<'
 
 /**
 * @see \App\Http\Controllers\Assignments\UnassignRecordController::__invoke
-* @see Http/Controllers/Assignments/UnassignRecordController.php:22
+* @see app/Http/Controllers/Assignments/UnassignRecordController.php:22
 * @route '/assignments/unassign'
 */
 const UnassignRecordControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const UnassignRecordControllerForm = (options?: RouteQueryOptions): RouteFormDef
 
 /**
 * @see \App\Http\Controllers\Assignments\UnassignRecordController::__invoke
-* @see Http/Controllers/Assignments/UnassignRecordController.php:22
+* @see app/Http/Controllers/Assignments/UnassignRecordController.php:22
 * @route '/assignments/unassign'
 */
 UnassignRecordControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
