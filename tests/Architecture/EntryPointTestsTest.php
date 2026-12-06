@@ -7,7 +7,6 @@ namespace Tests\Architecture;
 use App\Drivers\Contracts\DriverAdapterRegistry;
 use App\Mcp\Support\McpCatalogue;
 use App\States\Contracts\StateTypes;
-use App\Support\ClientDeclarations;
 use App\Support\CommandRegistry;
 use Illuminate\Routing\Router;
 use SimpleXMLElement;
@@ -185,7 +184,7 @@ final class EntryPointTestsTest extends TestCase
             ...new McpToolEntries($this->app->make(McpCatalogue::class))->entries(),
             ...$this->hooks()->entries(),
             ...new MiddlewareEntries($this->app->make(CommandRegistry::class))->entries(),
-            ...new LoaderEntries($this->app->make(ClientDeclarations::class))->entries(),
+            ...new LoaderEntries()->entries(),
         ];
     }
 

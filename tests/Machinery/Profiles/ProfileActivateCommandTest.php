@@ -26,9 +26,9 @@ final class ProfileActivateCommandTest extends TestCase
     {
         Profile::query()->delete();
 
-        $this->artisan('profile:activate')->assertSuccessful();
+        $this->mockArtisan('profile:activate')->assertSuccessful();
         $revisions = ProfileRevision::query()->count();
-        $this->artisan('profile:activate')->assertSuccessful();
+        $this->mockArtisan('profile:activate')->assertSuccessful();
 
         $this->assertTrue(Profile::query()->where('key', self::BUILT_IN)->exists());
         $this->assertSame($revisions, ProfileRevision::query()->count());
