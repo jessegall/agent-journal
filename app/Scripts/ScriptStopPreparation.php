@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Scripts;
 
 use App\Actors\Contracts\AgentTextRenderer;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Processes\Contracts\StopPlanner;
 use App\Processes\Dtos\StopPreparation;
 use App\Processes\Dtos\StopPreparationRequest;

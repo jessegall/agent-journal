@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Processes\Contracts\ProgramClassifier as ProgramClassifierContract;
-use App\Processes\Data\Word;
 use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Dtos\ProgramIdentity;
+use App\Processes\Dtos\Word;
 use App\Shell\Dtos\SegmentClassification;
 use App\Shell\Dtos\UnresolvedFact;
 use App\Shell\Enums\ShellType;

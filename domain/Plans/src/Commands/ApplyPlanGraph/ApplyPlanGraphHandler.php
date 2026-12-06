@@ -30,17 +30,17 @@ use Generator;
  * the inverse change so the planner can undo it.
  */
 #[AtomicChildren('The change of the waits is the apply.')]
+#[Scoped(Plan::class, [new IdScope(new EntryValue('command.planId'))])]
 final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
 {
     /**
-     * @param  PlanResolver<mixed> & RecordResolver<Plan>  $plan
+     * @param  PlanResolver<Plan> & RecordResolver<Plan>  $plan
      */
     public function __construct(
         private PlanGraphCache $changes,
         private TaskGraphQuery $graphs,
         private PlanGraphEditor $editor,
         #[Locked]
-        #[Scoped([new IdScope(new EntryValue('command.planId'))])]
         private PlanResolver&RecordResolver $plan,
         #[Resolver]
         private PhaseTaskResolver $phaseTaskResolver,

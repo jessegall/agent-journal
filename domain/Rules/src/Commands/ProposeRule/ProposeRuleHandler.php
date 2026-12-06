@@ -4,25 +4,33 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Commands\ProposeRule;
 
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use Domain\Rules\Commands\Support\RuleCommandHandler;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Resolvers\RuleResolver;
+use PhpOption\Option;
 
+#[Scoped(Rule::class, [new IdScope(new EntryValue('command.replacedRuleId'))])]
 final readonly class ProposeRuleHandler extends RuleCommandHandler
 {
-    public function __construct(#[Resolver]
-        private RuleResolver $ruleResolver) {}
+    /**
+     * @param  RuleResolver<Option<Rule>> & OptionResolver<Rule>  $replacedRule
+     */
+    public function __construct(
+        private RuleResolver&OptionResolver $replacedRule,
+    ) {}
 
     /**
      * @throws RuleMissing when the rule it would replace does not exist
      */
     public function handle(ProposeRuleCommand $command): string
     {
-        if ($command->replacesRuleId !== null) {
-            $missing = RuleMissing::withId($command->replacesRuleId);
-            $this->ruleResolver->ofId($command->replacesRuleId)->refusing($missing)->one()->resolve();
+        if ($command->replacesRuleId !== null && ! $this->replacedRule->exists()) {
+            throw RuleMissing::withId($command->replacesRuleId);
         }
 
         return Rule::create(

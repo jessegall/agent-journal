@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access\Dtos;
 
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Profiles\Enums\AccessRuleType;
 use Spatie\LaravelData\Dto;
 

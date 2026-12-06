@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Pipes;
 
-use App\Http\Data\Redirect;
+use App\Http\Dtos\Redirect;
 use App\Processes\Grammar\CompoundProgress;
 use App\Processes\Grammar\Pipelines\ReadRedirectPipeline;
 use App\Processes\Grammar\Unparsed\UnparsedRedirect;

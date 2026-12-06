@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Shell\Data;
 
-use App\Agents\Data\AgentText;
-use App\Processes\Data\Word;
+use App\Agents\Dtos\AgentText;
+use App\Processes\Dtos\Word;
 use App\Shell\Dtos\UnresolvedFact;
 use App\Shell\Enums\OperandType;
 use App\Shell\Enums\UnresolvedType;

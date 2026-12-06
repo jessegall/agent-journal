@@ -18,15 +18,15 @@ use Domain\Tasks\Contracts\TaskVisibility;
  * Adds the tasks once Tasks confirmed, in one read, that every one exists for the actor and is of the phase's project;
  * one missing or of another project refuses all.
  */
+#[Scoped(Phase::class, [new IdScope(new EntryValue('command.phaseId'))])]
 final readonly class AddPhaseTasksHandler extends PlanCommandHandler
 {
     /**
-     * @param  PhaseResolver<mixed> & RecordResolver<Phase>  $phase
+     * @param  PhaseResolver<Phase> & RecordResolver<Phase>  $phase
      */
     public function __construct(
         private TaskVisibility $tasks,
         private PlanStructureEditor $structure,
-        #[Scoped([new IdScope(new EntryValue('command.phaseId'))])]
         private PhaseResolver&RecordResolver $phase,
     ) {}
 

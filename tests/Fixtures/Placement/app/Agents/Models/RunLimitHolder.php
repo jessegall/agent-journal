@@ -8,9 +8,9 @@ use App\Agents\Casts\TrimmedCast;
 use App\Processes\Data\RunLimit;
 
 /**
- * An agent, the one user of RunLimit: the placement check names RunLimit as misplaced.
+ * A model of the agents subject, the one user of RunLimit: the placement check names RunLimit as misplaced.
  */
-final class Agent
+final class RunLimitHolder
 {
     public function limit(): RunLimit
     {

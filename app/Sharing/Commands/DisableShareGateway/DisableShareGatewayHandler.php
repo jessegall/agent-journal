@@ -32,10 +32,11 @@ use App\Support\Resolver\Scopes\IdScope;
  * configuration's waiting opens, requests a close when an endpoint still runs, disables the configuration and audits
  * the change, all in one transaction.
  */
+#[Scoped(ShareGatewayConfiguration::class, [new IdScope(new EntryValue('command.configurationId'))])]
 final readonly class DisableShareGatewayHandler extends SharingCommandHandler
 {
     /**
-     * @param  ShareGatewayConfigurationResolver<mixed> & RecordResolver<ShareGatewayConfiguration>  $shareGatewayConfiguration
+     * @param  ShareGatewayConfigurationResolver<ShareGatewayConfiguration> & RecordResolver<ShareGatewayConfiguration>  $shareGatewayConfiguration
      */
     public function __construct(
         private SharePolicy $policy,
@@ -47,7 +48,6 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
         #[Locked]
         private ShareResolver $shareResolver,
         #[Locked]
-        #[Scoped([new IdScope(new EntryValue('command.configurationId'))])]
         private ShareGatewayConfigurationResolver&RecordResolver $shareGatewayConfiguration,
     ) {}
 

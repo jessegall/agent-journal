@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Child;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;

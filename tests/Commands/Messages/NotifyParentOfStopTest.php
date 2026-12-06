@@ -6,7 +6,7 @@ namespace Tests\Commands\Messages;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\AgentTextRenderer;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Bus\Enums\CommandEntry;
 use App\Messages\Commands\NotifyParentOfStop\NotifyParentOfStopCommand;
 use App\Messages\Models\Message;

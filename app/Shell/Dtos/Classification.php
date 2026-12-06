@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Shell\Dtos;
 
 use App\Access\Dtos\ClassFact;
-use App\Processes\Data\ShellTree;
-use App\Processes\Data\Word;
+use App\Processes\Dtos\ShellTree;
 use App\Processes\Dtos\WaitDecision;
+use App\Processes\Dtos\Word;
 use App\Shell\Data\ClassificationSummaryData;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Enums\ShellClass;

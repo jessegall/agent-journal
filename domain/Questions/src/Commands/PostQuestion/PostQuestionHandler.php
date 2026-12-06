@@ -4,31 +4,43 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\PostQuestion;
 
-use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorRepository;
 use App\Actors\Contracts\RecipientActor;
 use App\Bus\Attributes\AtomicChildren;
+use App\Inboxes\Models\InboxMember;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Resolvers\Inboxes\InboxMemberResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Scopes\ActorScope;
+use App\Support\Resolver\Scopes\AuthenticatedActor;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\InboxScope;
 use Domain\Questions\Commands\NotifyQuestionTarget\NotifyQuestionTargetCommand;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Enums\QuestionType;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Models\Question;
 use Generator;
+use PhpOption\Option;
 
 /**
  * The sender and the target are both attached to the inbox, the target can answer questions, and the options fit the
  * question's type; the target is notified in the same transaction.
  */
 #[AtomicChildren('The notice to the target must agree with the question.')]
+#[Scoped(InboxMember::class, [AuthenticatedActor::class, new InboxScope(new EntryValue('command.inboxId'))])]
 final readonly class PostQuestionHandler extends QuestionCommandHandler
 {
+    /**
+     * @param  InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>  $senderMembership
+     * @param  InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>  $targetMembership
+     */
     public function __construct(
         private ActorRepository $actors,
-        #[Resolver]
-        private InboxMemberResolver $inboxMemberResolver,
+        private InboxMemberResolver&OptionResolver $senderMembership,
+        #[Scoped([new ActorScope(new EntryValue('command.target')), new InboxScope(new EntryValue('command.inboxId'))])]
+        private InboxMemberResolver&OptionResolver $targetMembership,
     ) {}
 
     /**
@@ -41,7 +53,7 @@ final readonly class PostQuestionHandler extends QuestionCommandHandler
     {
         $sender = $command->dispatchedBy();
 
-        $this->assertParticipants($command, $sender);
+        $this->assertParticipants($command);
 
         $options = $this->optionsFor($command);
 
@@ -60,9 +72,9 @@ final readonly class PostQuestionHandler extends QuestionCommandHandler
         return $questionId;
     }
 
-    private function assertParticipants(PostQuestionCommand $command, ActorReference $sender): void
+    private function assertParticipants(PostQuestionCommand $command): void
     {
-        if (! $this->inboxMemberResolver->isAttached($command->inboxId, $sender)->resolve()) {
+        if (! $this->senderMembership->active()->exists()) {
             throw InboxUnavailable::forActor($command->inboxId);
         }
 
@@ -70,7 +82,7 @@ final readonly class PostQuestionHandler extends QuestionCommandHandler
             throw QuestionRefused::targetCannotAnswer($command->target);
         }
 
-        if (! $this->inboxMemberResolver->isAttached($command->inboxId, $command->target)->resolve()) {
+        if (! $this->targetMembership->active()->exists()) {
             throw QuestionRefused::targetNotInInbox($command->target);
         }
     }

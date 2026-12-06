@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Exceptions;
 
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Shell\Data\ShellRule;
 use LogicException;
 

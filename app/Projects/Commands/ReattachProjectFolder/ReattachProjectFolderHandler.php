@@ -21,7 +21,7 @@ use Illuminate\Contracts\Bus\Dispatcher;
 final readonly class ReattachProjectFolderHandler implements CommandHandler
 {
     /**
-     * @param  ProjectFolderResolver<mixed> & RecordResolver<ProjectFolder>  $folder
+     * @param  ProjectFolderResolver<ProjectFolder> & RecordResolver<ProjectFolder>  $folder
      */
     public function __construct(
         private Dispatcher $jobs,

@@ -7,7 +7,7 @@ namespace Tests\Unit;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Actors\Exceptions\AgentTextUnknown;
 use App\Actors\Exceptions\AgentTextValuesMismatch;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use Tests\Support\RegisteredAgentTextList;
 use Tests\TestCase;
 

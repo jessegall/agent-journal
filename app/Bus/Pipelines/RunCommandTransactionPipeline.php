@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Bus\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
-use App\Bus\Data\CommandOutcome;
+use App\Bus\Dtos\CommandOutcome;
 use App\Bus\Dtos\CommandTransactionRun;
 use App\Bus\Effects\RolledBackConflict;
 use App\Bus\Exceptions\CommandRetryExhausted;

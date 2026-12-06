@@ -7,7 +7,7 @@ namespace App\States;
 use App\Agents\Commands\ApplyAgentRestart\ApplyAgentRestartCommand;
 use App\Agents\Commands\FailAgentRestart\FailAgentRestartCommand;
 use App\Agents\Commands\KillAgentRun\KillAgentRunCommand;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Agents\Enums\RestartFailure;
 use App\Agents\Events\AgentRestartApplied;
 use App\Agents\Events\AgentRestartFailed;

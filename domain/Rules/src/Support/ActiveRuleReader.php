@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Support;
 
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Resolvers\RuleResolver;

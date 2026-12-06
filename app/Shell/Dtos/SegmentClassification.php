@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Shell\Dtos;
 
-use App\Access\Data\ShellNode;
 use App\Access\Dtos\ClassFact;
-use App\Processes\Data\ShellTree;
+use App\Access\Dtos\ShellNode;
 use App\Processes\Declarations\Data\VerificationContract;
 use App\Processes\Dtos\ProgramIdentity;
+use App\Processes\Dtos\ShellTree;
 use App\Shell\Data\SegmentSummaryData;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Enums\OutputRequirement;

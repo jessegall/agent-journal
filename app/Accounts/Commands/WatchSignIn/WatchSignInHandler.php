@@ -14,15 +14,15 @@ use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
+#[Scoped(SignInAttempt::class, [new IdScope(new EntryValue('command.attemptId'))])]
 final readonly class WatchSignInHandler implements CommandHandler
 {
     /**
-     * @param  SignInAttemptResolver<mixed> & RecordResolver<SignInAttempt>  $signInAttempt
+     * @param  SignInAttemptResolver<SignInAttempt> & RecordResolver<SignInAttempt>  $signInAttempt
      */
     public function __construct(
         private AccountSignInService $signIns,
         #[Locked]
-        #[Scoped([new IdScope(new EntryValue('command.attemptId'))])]
         private SignInAttemptResolver&RecordResolver $signInAttempt,
     ) {}
 

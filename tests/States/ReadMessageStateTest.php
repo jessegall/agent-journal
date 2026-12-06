@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\States;
 
 use App\Actors\Contracts\AgentTextRenderer;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Resolvers\Skills\Scopes\NewestSessionReadsScope;

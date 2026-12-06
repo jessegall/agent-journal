@@ -425,7 +425,7 @@ final class Message extends JournalModel implements AuthoredModel
     #[Scope]
     protected function inInboxesOf(Builder $query, ActorReference $actor): void
     {
-        $query->whereHas('inbox.members', fn (Builder $member) => $member->active()->ofActor($actor));
+        $query->whereHas('inbox.members', fn (Builder $member) => $member->active()->ownedBy($actor));
     }
 
     /**

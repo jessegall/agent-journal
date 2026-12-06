@@ -10,7 +10,7 @@ use App\Access\Dtos\AccessDecision;
 use App\Access\Dtos\ReadEntitlement;
 use App\Access\Dtos\StartProfileAuthority;
 use App\Actors\Contracts\CurrentActor;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Enums\AccessRuleType;

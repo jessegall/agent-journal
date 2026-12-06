@@ -14,15 +14,16 @@ use Domain\Chat\Models\MessagePin;
 use Domain\Chat\Repositories\Support\MessagePinReader;
 use Domain\Chat\Resolvers\MessagePinResolver;
 use Domain\Chat\Support\Exceptions\MessageMissing;
+use PhpOption\Option;
 
+#[Scoped(MessagePin::class, [AuthenticatedActor::class, new MessageScope(new EntryValue('command.messageId'))])]
 final readonly class PinMessageHandler extends ChatCommandHandler
 {
     /**
-     * @param  MessagePinResolver<mixed> & OptionResolver<MessagePin>  $pin
+     * @param  MessagePinResolver<Option<MessagePin>> & OptionResolver<MessagePin>  $pin
      */
     public function __construct(
         private MessagePinReader $pinnable,
-        #[Scoped([AuthenticatedActor::class, new MessageScope(new EntryValue('command.messageId'))])]
         private MessagePinResolver&OptionResolver $pin,
     ) {}
 

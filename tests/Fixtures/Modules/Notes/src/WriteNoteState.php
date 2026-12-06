@@ -10,7 +10,7 @@ use App\States\Attributes\StateType;
 use App\States\Contracts\Work\DurableState;
 use App\States\Decisions\StateReplyDecision;
 use App\Agents\Inputs\StopRequested;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use Generator;
 use Tests\Fixtures\Modules\Notes\Events\NoteAudited;
 use Tests\Fixtures\Modules\Notes\Events\NotePublished;

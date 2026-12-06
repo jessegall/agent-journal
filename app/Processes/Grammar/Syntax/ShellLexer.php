@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Syntax;
 
 use App\Processes\Enums\ShellDialect;
-use App\Processes\Grammar\Data\TreeDiagnostic;
+use App\Processes\Grammar\Dtos\TreeDiagnostic;
 use App\Processes\Grammar\Exceptions\ShellLineUnreadable;
 use App\Shell\Enums\AnalysisLimit;
 use App\Shell\Enums\ParseOutcome;

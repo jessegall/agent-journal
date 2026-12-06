@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Skills;
 
 use App\Access\Contracts\FileAccessPolicy as FileAccessPolicyContract;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Support\Files\Enums\FileAccess;
 use PhpOption\None;
 use PhpOption\Option;

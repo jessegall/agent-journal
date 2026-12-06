@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\States;
 
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\States\AgentState;
 use App\States\Data\StackTarget;
 use App\States\StartPayloads\SessionStart;

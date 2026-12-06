@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Exceptions;
 
-use App\Agents\Data\AgentText;
-use App\Processes\Grammar\Data\TreeDiagnostic;
+use App\Agents\Dtos\AgentText;
+use App\Processes\Grammar\Dtos\TreeDiagnostic;
 use App\Processes\Grammar\Syntax\LexedLine;
 use App\Shell\Enums\AnalysisLimit;
 use App\Shell\Enums\ParseOutcome;

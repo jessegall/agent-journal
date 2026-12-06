@@ -30,10 +30,11 @@ use Generator;
  * reads of one reader at once raise one MessageRead.
  */
 #[AtomicChildren('Reading work belongs to the read.')]
+#[Scoped(Message::class, [new IdScope(new EntryValue('command.messageId'))])]
 final readonly class ReadMessageHandler implements CommandHandler
 {
     /**
-     * @param  MessageResolver<mixed> & RecordResolver<Message>  $message
+     * @param  MessageResolver<Message> & RecordResolver<Message>  $message
      */
     public function __construct(
         private ServerClock $clock,
@@ -43,7 +44,6 @@ final readonly class ReadMessageHandler implements CommandHandler
         #[Resolver]
         private InboxMemberResolver $inboxMemberResolver,
         #[Locked]
-        #[Scoped([new IdScope(new EntryValue('command.messageId'))])]
         private MessageResolver&RecordResolver $message,
     ) {}
 

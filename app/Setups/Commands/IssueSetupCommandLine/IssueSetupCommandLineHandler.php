@@ -18,14 +18,14 @@ use App\Support\Resolver\Scopes\IdScope;
 use Generator;
 
 #[AtomicChildren('The run waits on the folder request in the transaction that makes it.')]
+#[Scoped(SetupRun::class, [new IdScope(new EntryValue('command.runId'))])]
 final readonly class IssueSetupCommandLineHandler implements CommandHandler
 {
     /**
-     * @param  SetupRunResolver<mixed> & RecordResolver<SetupRun>  $setupRun
+     * @param  SetupRunResolver<SetupRun> & RecordResolver<SetupRun>  $setupRun
      */
     public function __construct(
         #[Locked]
-        #[Scoped([new IdScope(new EntryValue('command.runId'))])]
         private SetupRunResolver&RecordResolver $setupRun
     ) {}
 

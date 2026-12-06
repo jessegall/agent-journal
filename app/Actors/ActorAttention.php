@@ -7,7 +7,7 @@ namespace App\Actors;
 use App\Actors\Contracts\ActorAttention as ActorAttentionContract;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Actors\Enums\ActorAbility;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Profiles\Data\ProfileBase;

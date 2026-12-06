@@ -9,7 +9,7 @@ use App\Access\Contracts\ReadAdmission;
 use App\Access\Dtos\AccessDecision;
 use App\Access\ReadGrant;
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
 use App\Bus\CommandMiddleware\CheckJobGrant;
 use App\Profiles\Enums\AccessRuleType;

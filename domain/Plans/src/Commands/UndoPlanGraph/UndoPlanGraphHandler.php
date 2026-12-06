@@ -25,15 +25,15 @@ use Generator;
  * the undo and keeps the newer waits.
  */
 #[AtomicChildren('The change of the waits is the undo.')]
+#[Scoped(Plan::class, [new IdScope(new EntryValue('command.planId'))])]
 final readonly class UndoPlanGraphHandler extends PlanCommandHandler
 {
     /**
-     * @param  PlanResolver<mixed> & RecordResolver<Plan>  $plan
+     * @param  PlanResolver<Plan> & RecordResolver<Plan>  $plan
      */
     public function __construct(
         private PlanGraphCache $changes,
         #[Locked]
-        #[Scoped([new IdScope(new EntryValue('command.planId'))])]
         private PlanResolver&RecordResolver $plan,
         #[Resolver]
         private PhaseTaskResolver $phaseTaskResolver,

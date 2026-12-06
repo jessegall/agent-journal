@@ -14,14 +14,14 @@ use Domain\Sequences\Exceptions\SequenceChangedMeanwhile;
 use Domain\Sequences\Models\Sequence;
 use Domain\Sequences\Resolvers\SequenceResolver;
 
+#[Scoped(Sequence::class, [new IdScope(new EntryValue('command.sequenceId'))])]
 final readonly class ChangeSequenceHandler extends SequenceCommandHandler
 {
     /**
-     * @param  SequenceResolver<mixed> & RecordResolver<Sequence>  $sequence
+     * @param  SequenceResolver<Sequence> & RecordResolver<Sequence>  $sequence
      */
     public function __construct(
         #[Locked]
-        #[Scoped([new IdScope(new EntryValue('command.sequenceId'))])]
         private SequenceResolver&RecordResolver $sequence
     ) {}
 

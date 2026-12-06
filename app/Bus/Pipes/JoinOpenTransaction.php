@@ -6,7 +6,7 @@ namespace App\Bus\Pipes;
 
 use App\Bus\Contracts\Pipe;
 use App\Bus\CurrentTransaction;
-use App\Bus\Data\CommandOutcome;
+use App\Bus\Dtos\CommandOutcome;
 use App\Bus\Dtos\CommandTransactionRun;
 use App\Bus\Enums\TransactionIsolation;
 use App\Bus\EventUnitLifecycle;

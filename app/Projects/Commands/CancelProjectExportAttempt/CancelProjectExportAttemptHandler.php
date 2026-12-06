@@ -12,15 +12,16 @@ use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
+use PhpOption\Option;
 
+#[Scoped(ProjectExportAttempt::class, [new IdScope(new EntryValue('command.attemptId'))])]
 final readonly class CancelProjectExportAttemptHandler implements CommandHandler
 {
     /**
-     * @param  ProjectExportAttemptResolver<mixed> & OptionResolver<ProjectExportAttempt>  $projectExportAttempt
+     * @param  ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt>  $projectExportAttempt
      */
     public function __construct(
         #[Locked]
-        #[Scoped([new IdScope(new EntryValue('command.attemptId'))])]
         private ProjectExportAttemptResolver&OptionResolver $projectExportAttempt,
     ) {}
 

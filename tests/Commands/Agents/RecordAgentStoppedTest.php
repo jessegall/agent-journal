@@ -7,7 +7,7 @@ namespace Tests\Commands\Agents;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\AgentTextRenderer as AgentTextRendererContract;
 use App\Agents\Commands\RecordAgentStopped\RecordAgentStoppedCommand;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Messages\Commands\ReadUnreadMessages\ReadUnreadMessagesCommand;
 use App\Messages\Models\Message;
 use App\Resolvers\Agents\AgentSessionResolver;

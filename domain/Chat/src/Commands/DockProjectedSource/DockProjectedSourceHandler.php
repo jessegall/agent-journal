@@ -21,14 +21,14 @@ use Domain\Chat\Resolvers\DockEntryResolver;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
+#[Scoped(Inbox::class, [new IdScope(new EntryValue('command.chatId'))])]
 final readonly class DockProjectedSourceHandler extends ChatCommandHandler
 {
     /**
-     * @param  InboxResolver<mixed> & RecordResolver<Inbox>  $inbox
+     * @param  InboxResolver<Inbox> & RecordResolver<Inbox>  $inbox
      */
     public function __construct(
         #[Locked]
-        #[Scoped([new IdScope(new EntryValue('command.chatId'))])]
         private InboxResolver&RecordResolver $inbox,
         #[Locked]
         private DockEntryResolver $dockEntryResolver,

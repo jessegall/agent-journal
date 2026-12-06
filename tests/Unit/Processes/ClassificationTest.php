@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Processes;
 
 use App\Access\Dtos\ClassFact;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Bus\Dtos\RuleOrigin;
 use App\Bus\Dtos\SyntaxOrigin;
 use App\Shell\Data\ShellClassSet;

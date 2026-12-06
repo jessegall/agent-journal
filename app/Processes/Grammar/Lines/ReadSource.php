@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Lines;
 
-use App\Processes\Data\ShellTree;
+use App\Processes\Dtos\ShellTree;
 
 /**
  * A source read into the draft: the Sequence node that holds everything it contains.

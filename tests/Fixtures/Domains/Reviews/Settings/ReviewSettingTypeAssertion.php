@@ -11,7 +11,7 @@ use function PHPStan\Testing\assertType;
  */
 final class ReviewSettingTypeAssertion
 {
-    public function enumSettingsKeepTheirEnum(ReviewSettings $settings): void
+    public function enumSettingsKeepTheirEnum(ReviewSetting $settings): void
     {
         assertType(
             'App\\Settings\\Declarations\\EnumSetting<Tests\\Fixtures\\Domains\\Reviews\\Enums\\ReviewMode>',

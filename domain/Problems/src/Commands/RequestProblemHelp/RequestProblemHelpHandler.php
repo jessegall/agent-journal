@@ -13,7 +13,11 @@ use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
 use App\Records\Commands\LinkRecords\LinkRecordsCommand;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Resolvers\ProblemResolver;
@@ -26,14 +30,18 @@ use Generator;
  * acting on the same version, gets the conversation it already went to.
  */
 #[AtomicChildren('The note and its problem link commit with the handoff.')]
+#[Scoped(Problem::class, [new IdScope(new EntryValue('command.problem.id'))])]
 final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
 {
+    /**
+     * @param  ProblemResolver<Problem> & RecordResolver<Problem>  $problem
+     */
     public function __construct(
         private ProblemHelp $help,
         private ProblemHandoff $handoff,
         private RequestKey $keys,
-        #[Resolver]
-        private ProblemResolver $problemResolver,
+        #[Locked]
+        private ProblemResolver&RecordResolver $problem,
     ) {}
 
     /**
@@ -43,7 +51,7 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
     {
         $this->handoff->assertAvailable();
         $key = $this->keys->requireFor(RequestProblemHelpCommand::class);
-        $problem = $this->problemResolver->ofId($command->problem->id)->locked()->one()->resolve();
+        $problem = $this->problem->resolve();
         $handedTo = $problem->handoffInboxFor($key, $command->problem->version);
 
         if ($handedTo !== null) {

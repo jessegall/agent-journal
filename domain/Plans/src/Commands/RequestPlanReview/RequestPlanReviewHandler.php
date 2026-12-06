@@ -17,14 +17,14 @@ use Domain\Plans\Models\PlanReviewEdition;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Resolvers\PlanReviewEditionResolver;
 
+#[Scoped(Plan::class, [new IdScope(new EntryValue('command.planId'))])]
 final readonly class RequestPlanReviewHandler extends PlanCommandHandler
 {
     /**
-     * @param  PlanResolver<mixed> & RecordResolver<Plan>  $plan
+     * @param  PlanResolver<Plan> & RecordResolver<Plan>  $plan
      */
     public function __construct(
         #[Locked]
-        #[Scoped([new IdScope(new EntryValue('command.planId'))])]
         private PlanResolver&RecordResolver $plan,
         #[Resolver]
         private PlanReviewEditionResolver $planReviewEditionResolver,

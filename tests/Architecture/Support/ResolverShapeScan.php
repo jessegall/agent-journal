@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Support\Resolver\Attributes\Scoped;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\NullsafeMethodCall;
@@ -26,17 +28,18 @@ use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * What a file's classes say about resolvers, for the resolver shape rules to judge: each typed parameter and property,
- * each call made on one, each static call, each scope call and each method a class declares. The scan names every class
- * it meets; which of them is a model resolver is decided where the rules are judged.
+ * What a file's classes say about resolvers, for the resolver shape rules to judge: each typed value, each call on
+ * one, each static and scope call, each model a class declares scopes for and each method. Which class is a model
+ * resolver is decided where the rules are judged.
  *
  * @phpstan-type TypedValue array{fact: 'typed', class: string, line: int, method: string, name: string, place: string, types: list<string>, isIntersection: bool, attributes: list<string>}
  * @phpstan-type CallOnValue array{fact: 'call', class: string, line: int, method: string, name: string, called: string, arguments: int, isLowercased: bool}
  * @phpstan-type StaticCallOn array{fact: 'static', class: string, line: int, target: string, called: string, isLowercased: bool}
  * @phpstan-type ScopeCall array{fact: 'scope', class: string, line: int, called: string}
+ * @phpstan-type ClassScope array{fact: 'classScope', class: string, line: int, model: string}
  * @phpstan-type DeclaredMethod array{fact: 'method', class: string, line: int, name: string, isPublic: bool, isStatic: bool, parameters: list<array{name: string, types: list<string>}>}
  *
- * @implements FileScan<TypedValue|CallOnValue|StaticCallOn|ScopeCall|DeclaredMethod>
+ * @implements FileScan<TypedValue|CallOnValue|StaticCallOn|ScopeCall|ClassScope|DeclaredMethod>
  */
 final readonly class ResolverShapeScan implements FileScan
 {
@@ -48,7 +51,7 @@ final readonly class ResolverShapeScan implements FileScan
 
     public function key(): string
     {
-        return 'resolver-shapes-2';
+        return 'resolver-shapes-3';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -63,12 +66,16 @@ final readonly class ResolverShapeScan implements FileScan
     }
 
     /**
-     * @return list<TypedValue|CallOnValue|StaticCallOn|ScopeCall|DeclaredMethod>
+     * @return list<TypedValue|CallOnValue|StaticCallOn|ScopeCall|ClassScope|DeclaredMethod>
      */
     private function factsOf(Class_ $class): array
     {
         $name = $class->namespacedName?->toString() ?? '';
         $facts = [];
+
+        foreach (self::scopedModelsOf($class) as $model) {
+            $facts[] = ['fact' => 'classScope', 'class' => $name, 'line' => $class->getStartLine(), 'model' => $model];
+        }
 
         foreach ($class->getProperties() as $property) {
             array_push($facts, ...$this->propertyFacts($name, $property));
@@ -81,6 +88,29 @@ final readonly class ResolverShapeScan implements FileScan
         }
 
         return $facts;
+    }
+
+    /**
+     * The models a class declares scopes for with #[Scoped(Model::class, [...])].
+     *
+     * @return list<string>
+     */
+    private static function scopedModelsOf(Class_ $class): array
+    {
+        $models = [];
+
+        foreach ($class->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                $first = $attribute->args[0]->value ?? null;
+                $isScoped = $attribute->name->toString() === Scoped::class;
+
+                if ($isScoped && $first instanceof ClassConstFetch && $first->class instanceof Name) {
+                    $models[] = $first->class->toString();
+                }
+            }
+        }
+
+        return $models;
     }
 
     /**

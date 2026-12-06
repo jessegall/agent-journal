@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Bus\Pipes;
 
 use App\Bus\Contracts\Pipe;
-use App\Bus\Data\CommandOutcome;
+use App\Bus\Dtos\CommandOutcome;
 use App\Bus\Dtos\CommandTransactionRun;
 
 /**

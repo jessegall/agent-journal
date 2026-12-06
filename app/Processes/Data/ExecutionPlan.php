@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
+use App\Processes\Dtos\ShellTree;
 use App\Processes\Exceptions\StartProcessRefused;
 use App\Shell\Enums\StepType;
 use Spatie\LaravelData\Attributes\MapName;

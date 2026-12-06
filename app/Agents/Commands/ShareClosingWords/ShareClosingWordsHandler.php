@@ -18,13 +18,21 @@ use App\Resolvers\Messages\MessageResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 #[AtomicChildren('The closing words are sent in the stop hook\'s own unit, so a refused send fails the share with it.')]
+#[Scoped(Agent::class, [new IdScope(new EntryValue('command.stack.agentId'))])]
 final readonly class ShareClosingWordsHandler implements CommandHandler
 {
+    /**
+     * @param  AgentResolver<Agent> & RecordResolver<Agent>  $agent
+     */
     public function __construct(
         private ServerClock $clock,
         private Dispatcher $jobs,
@@ -32,8 +40,7 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
         private ScriptEditorBindingResolver $scriptEditorBindingResolver,
         #[Resolver]
         private MessageResolver $messageResolver,
-        #[Resolver]
-        private AgentResolver $agentResolver,
+        private AgentResolver&RecordResolver $agent,
         #[Resolver]
         private InboxResolver $inboxResolver,
     ) {}
@@ -43,7 +50,7 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
      */
     public function handle(ShareClosingWordsCommand $command): Generator
     {
-        $agent = $this->agentResolver->oneById($command->stack->agentId)->resolve();
+        $agent = $this->agent->resolve();
 
         if (TaggedReply::isWrittenIn($command->closingWords)) {
             $reply = TaggedReply::readFrom($command->closingWords);

@@ -7,6 +7,7 @@ namespace Tests\Architecture;
 use App\Domains\DomainRegistry;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Reflection\Reflector;
+use Tests\Architecture\Support\Baseline;
 use Tests\Architecture\Support\ToolFileScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
@@ -46,6 +47,34 @@ abstract class TestCase extends BaseTestCase
             ARRAY_FILTER_USE_BOTH,
         );
         $this->assertSame([], $kept, $message);
+    }
+
+    /**
+     * The faults a baseline file still allows.
+     *
+     * @param  string  $path  the file's path from the project
+     * @return array<array-key, mixed>
+     */
+    protected static function baselineAt(string $path): array
+    {
+        return new Baseline($path)->remaining();
+    }
+
+    /**
+     * Fails on an entry the baseline file allows more often than the last commit allowed it.
+     *
+     * @param  string  $path  the file's path from the project
+     */
+    protected function assertBaselineOnlyShrinks(string $path, string $message): void
+    {
+        $baseline = new Baseline($path);
+        $committed = $baseline->committed();
+
+        if ($committed->isEmpty()) {
+            $this->markTestSkipped('The baseline has no committed version yet.');
+        }
+
+        $this->assertNoResults($baseline->addedSince($committed->get()), $message);
     }
 
     /**

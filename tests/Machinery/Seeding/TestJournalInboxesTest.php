@@ -96,7 +96,7 @@ final class TestJournalInboxesTest extends TestCase
 
         $mainInboxId = InboxResolver::named(Inbox::MAIN)->optional()->resolve()->get()->id;
 
-        $this->assertTrue(InboxMemberResolver::active($mainInboxId, ActorReference::of($agent))->optional()->resolve()->isDefined());
+        $this->assertTrue(InboxMemberResolver::activeFor($mainInboxId, ActorReference::of($agent))->optional()->resolve()->isDefined());
     }
 
     public function test_an_actors_inbox_is_made_once_and_found_again(): void

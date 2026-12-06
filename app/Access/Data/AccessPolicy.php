@@ -6,7 +6,7 @@ namespace App\Access\Data;
 
 use App\Access\Dtos\AccessDecision;
 use App\Access\Dtos\AccessOperationDeclaration;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Profiles\Data\HostAccess;
 use App\Profiles\Enums\AccessRuleType;
 use App\Profiles\Enums\ResourceType;

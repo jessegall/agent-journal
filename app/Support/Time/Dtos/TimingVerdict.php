@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Time\Dtos;
 
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use Spatie\LaravelData\Dto;
 
 /**

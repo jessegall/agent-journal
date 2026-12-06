@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Commands;
 
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Agents\Models\Agent;
 use App\Bus\Exceptions\CommandInputInvalid;
 use Domain\Rules\Commands\ProposeRule\ProposeRuleCommand;

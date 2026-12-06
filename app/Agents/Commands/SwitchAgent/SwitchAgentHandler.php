@@ -31,10 +31,11 @@ use App\Support\Resolver\Scopes\IdScope;
 use Generator;
 
 #[AtomicChildren('The switch and its model change commit together.')]
+#[Scoped(Account::class, [new IdScope(new EntryValue('command.accountId'))])]
 final readonly class SwitchAgentHandler implements CommandHandler
 {
     /**
-     * @param  AccountResolver<mixed> & RecordResolver<Account>  $account
+     * @param  AccountResolver<Account> & RecordResolver<Account>  $account
      */
     public function __construct(
         private DriverService $drivers,
@@ -47,7 +48,6 @@ final readonly class SwitchAgentHandler implements CommandHandler
         private AgentSessionResolver $lockedAgentSessionResolver,
         #[Resolver]
         private SessionSwitchResolver $sessionSwitchResolver,
-        #[Scoped([new IdScope(new EntryValue('command.accountId'))])]
         private AccountResolver&RecordResolver $account,
     ) {}
 

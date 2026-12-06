@@ -12,13 +12,13 @@ use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
+#[Scoped(Account::class, [new IdScope(new EntryValue('command.accountId'))])]
 final readonly class RenameAccountHandler implements CommandHandler
 {
     /**
-     * @param  AccountResolver<mixed> & RecordResolver<Account>  $account
+     * @param  AccountResolver<Account> & RecordResolver<Account>  $account
      */
     public function __construct(
-        #[Scoped([new IdScope(new EntryValue('command.accountId'))])]
         private AccountResolver&RecordResolver $account
     ) {}
 

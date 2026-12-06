@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Support\Syntax;
 
-use App\Processes\Data\Word;
-use App\Processes\Grammar\Data\SourceRange;
-use App\Processes\Grammar\Data\WordSegment;
+use App\Processes\Dtos\Word;
+use App\Processes\Grammar\Dtos\SourceRange;
+use App\Processes\Grammar\Dtos\WordSegment;
 use App\Shell\Enums\WordSegmentType;
 
 /**

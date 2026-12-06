@@ -50,6 +50,14 @@ final readonly class ReadRestriction
     }
 
     /**
+     * The same options with one more scope the records must also be in.
+     */
+    public function withScope(Scope $scope): self
+    {
+        return new self($this->lock, [...$this->scopes, $scope], $this->context);
+    }
+
+    /**
      * The id the scopes select one record by in the running entry, when one of them is an id scope.
      *
      * @return Option<string>

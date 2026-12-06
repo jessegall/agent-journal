@@ -17,14 +17,14 @@ use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Generator;
 
+#[Scoped(ClassificationRule::class, [new IdScope(new EntryValue('command.classificationRuleId'))])]
 final readonly class RetireShellRuleHandler implements CommandHandler
 {
     /**
-     * @param  ClassificationRuleResolver<mixed> & RecordResolver<ClassificationRule>  $classificationRule
+     * @param  ClassificationRuleResolver<ClassificationRule> & RecordResolver<ClassificationRule>  $classificationRule
      */
     public function __construct(
         #[Locked]
-        #[Scoped([new IdScope(new EntryValue('command.classificationRuleId'))])]
         private ClassificationRuleResolver&RecordResolver $classificationRule
     ) {}
 

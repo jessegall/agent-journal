@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace App\Processes\Data;
+namespace App\Processes\Dtos;
 
-use App\Processes\Grammar\Data\SourceRange;
-use Spatie\LaravelData\Data;
+use App\Processes\Grammar\Dtos\SourceRange;
+use Spatie\LaravelData\Dto;
 
 /**
  * A here-document: its delimiter, whether the delimiter was quoted (no expansion in the body), whether <<- strips
  * leading tabs, and where its body sits in the source.
  */
-final class HereDocument extends Data
+final class HereDocument extends Dto
 {
     public function __construct(
         public readonly string $delimiter,

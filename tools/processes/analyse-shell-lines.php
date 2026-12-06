@@ -10,7 +10,7 @@ declare(strict_types=1);
  *   php tools/processes/analyse-shell-lines.php < input.jsonl > results.jsonl
  */
 
-use App\Access\Data\ShellNode;
+use App\Access\Dtos\ShellNode;
 use App\Bus\Contracts\CommandClassifier;
 use App\Processes\Contracts\AliasReader;
 use App\Processes\Dtos\ExecutionContext;

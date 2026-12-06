@@ -6,7 +6,7 @@ namespace App\States;
 
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Contracts\HookInput;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Contracts\HookResponder;
 use App\Drivers\Hooks\Enums\ReplyType;

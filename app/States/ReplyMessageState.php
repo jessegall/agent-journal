@@ -6,7 +6,7 @@ namespace App\States;
 
 use App\Actors\ActorReference;
 use App\Agents\Commands\ShareClosingWords\ShareClosingWordsCommand;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Agents\Dtos\TaggedReply;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\Inputs\ToolFinished;

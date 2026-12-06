@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace App\Access\Data;
+namespace App\Access\Dtos;
 
-use App\Http\Data\Redirect;
-use App\Processes\Data\Word;
-use App\Processes\Grammar\Data\SourceRange;
+use App\Http\Dtos\Redirect;
+use App\Processes\Dtos\Word;
+use App\Processes\Grammar\Dtos\SourceRange;
 use App\Shell\Enums\NodeType;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Dto;
 
 /**
  * One node of a shell syntax tree: its id within the tree, what it is, where it sits in the source, its parent and its
  * children in order. The root has no parent and says so with isRoot; a simple command keeps its words and redirects.
  */
-final class ShellNode extends Data
+final class ShellNode extends Dto
 {
     /**
      * @param  list<int>  $children

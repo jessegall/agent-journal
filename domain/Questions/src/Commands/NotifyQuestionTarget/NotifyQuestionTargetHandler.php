@@ -19,14 +19,14 @@ use Domain\Questions\Resolvers\QuestionResolver;
 /**
  * The question becomes one notification for its target alone.
  */
+#[Scoped(Question::class, [new IdScope(new EntryValue('command.questionId'))])]
 final readonly class NotifyQuestionTargetHandler extends QuestionCommandHandler
 {
     /**
-     * @param  QuestionResolver<mixed> & RecordResolver<Question>  $question
+     * @param  QuestionResolver<Question> & RecordResolver<Question>  $question
      */
     public function __construct(
         private NotificationDelivery $delivery,
-        #[Scoped([new IdScope(new EntryValue('command.questionId'))])]
         private QuestionResolver&RecordResolver $question,
     ) {}
 

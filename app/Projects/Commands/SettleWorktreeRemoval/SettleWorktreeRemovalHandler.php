@@ -13,14 +13,14 @@ use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
+#[Scoped(ProjectWorktree::class, [new IdScope(new EntryValue('command.treeId'))])]
 final readonly class SettleWorktreeRemovalHandler implements CommandHandler
 {
     /**
-     * @param  ProjectWorktreeResolver<mixed> & RecordResolver<ProjectWorktree>  $projectWorktree
+     * @param  ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree>  $projectWorktree
      */
     public function __construct(
         #[Locked]
-        #[Scoped([new IdScope(new EntryValue('command.treeId'))])]
         private ProjectWorktreeResolver&RecordResolver $projectWorktree
     ) {}
 

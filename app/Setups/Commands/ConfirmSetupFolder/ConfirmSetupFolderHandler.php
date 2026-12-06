@@ -18,15 +18,15 @@ use App\Support\Resolver\Scopes\IdScope;
 use Generator;
 
 #[AtomicChildren('The folder becomes a project in the transaction that moves the run on.')]
+#[Scoped(SetupRun::class, [new IdScope(new EntryValue('command.runId'))])]
 final readonly class ConfirmSetupFolderHandler implements CommandHandler
 {
     /**
-     * @param  SetupRunResolver<mixed> & RecordResolver<SetupRun>  $setupRun
+     * @param  SetupRunResolver<SetupRun> & RecordResolver<SetupRun>  $setupRun
      */
     public function __construct(
         private SetupCatalogue $setups,
         #[Locked]
-        #[Scoped([new IdScope(new EntryValue('command.runId'))])]
         private SetupRunResolver&RecordResolver $setupRun,
     ) {}
 

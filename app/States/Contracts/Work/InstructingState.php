@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Contracts\Work;
 
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 
 /**
  * A state with an instruction the agent is shown while it is the top live state that waits on the agent: a state

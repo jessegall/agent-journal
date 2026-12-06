@@ -17,6 +17,7 @@ use App\Support\Resolver\Contracts\ScopeSource;
 use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\Exceptions\RecordSelectionRefused;
+use App\Support\Resolver\Exceptions\ScopeRefused;
 use App\Support\Resolver\Scopes\ScopeTargetValidator;
 use Closure;
 use Exception;
@@ -102,6 +103,19 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     final public function carrying(ReadRestriction $options): static
     {
         return clone ($this, ['options' => $options]);
+    }
+
+    /**
+     * This reader narrowed to the records the scope also keeps, in the same shape and under the same lock: what a
+     * target's own narrowing, such as removed(), is made of.
+     *
+     * @throws ScopeRefused when the target's model does not declare the scope's predicate
+     */
+    final protected function within(Scope $scope): static
+    {
+        $valid = new ScopeTargetValidator(static::class)->validate([$scope]);
+
+        return $this->carrying($this->options->withScope($valid[0]));
     }
 
     /**

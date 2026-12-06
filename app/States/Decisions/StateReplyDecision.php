@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Decisions;
 
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\Contracts\Reply;
 use App\States\Decisions\Contracts\ReplyPiece;
