@@ -37,6 +37,11 @@ final class ResolverInjectionRefused extends LogicException
         return new self('A chain of resolver factories ends with a resolver class.');
     }
 
+    public static function unknownRelationship(string $model, string $relationship): self
+    {
+        return new self(class_basename($model)." declares no relationship {$relationship} to load.");
+    }
+
     public static function noParameterTakes(string $class, string $valueType): self
     {
         return new self(class_basename($class)." has no constructor parameter that takes a {$valueType}.");

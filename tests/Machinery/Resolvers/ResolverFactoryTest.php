@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Resolvers;
 
+use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
+use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
+use Illuminate\Support\Facades\DB;
+use Tests\Fixtures\Resolvers\AgentPick;
 use Tests\Fixtures\Resolvers\BoundUserReader;
 use Tests\Fixtures\Resolvers\EveryUserReader;
+use Tests\Fixtures\Resolvers\LoadedAgentReader;
+use Tests\Fixtures\Resolvers\MisloadedAgentReader;
 use Tests\Fixtures\Resolvers\PickedUserReader;
 use Tests\Fixtures\Resolvers\UserPick;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -66,6 +72,28 @@ final class ResolverFactoryTest extends TestCase
         );
     }
 
+    public function test_a_loaded_relationship_is_read_with_its_record_under_the_records_lock(): void
+    {
+        $this->journal->owner()->agent('Main');
+        $entry = ResolverContext::of(['command' => new AgentPick($this->journal->agentCalled('Main')->id)]);
+        DB::enableQueryLog();
+
+        $reader = ResolverFactory::build(LoadedAgentReader::class, $entry);
+
+        $this->assertTrue($reader->areRestartsLoaded());
+        $restartReads = array_filter(array_column(DB::getQueryLog(), 'query'), self::readsRestarts(...));
+        $this->assertCount(1, $restartReads);
+        $this->assertStringEndsWith(ReadLock::Update->value, array_values($restartReads)[0]);
+    }
+
+    public function test_a_relationship_the_model_does_not_declare_is_refused_when_the_class_is_checked(): void
+    {
+        $this->assertThrows(
+            fn () => ResolverFactory::checkScopes(MisloadedAgentReader::class, ['command' => AgentPick::class]),
+            ResolverInjectionRefused::class,
+        );
+    }
+
     public function test_a_scope_whose_entry_value_is_missing_refuses_the_read(): void
     {
         $this->journal->createUser('Ada');
@@ -83,5 +111,10 @@ final class ResolverFactoryTest extends TestCase
             fn () => ResolverFactory::checkScopes(PickedUserReader::class, ['command' => UserPick::class]),
             EntryValueRefused::class,
         );
+    }
+
+    private static function readsRestarts(string $statement): bool
+    {
+        return str_contains($statement, 'agent_restarts');
     }
 }

@@ -74,13 +74,15 @@ final readonly class WatchTurnHandler implements CommandHandler
         $turn->exit();
         $run = $exit->get();
 
+        $session = AgentSessionResolver::one($turn->session_id)->resolve();
+
         if ($run->failure === null || $this->restart->isKilledTurn($turn->id)->resolve()) {
-            AgentSessionResolver::one($turn->session_id)->resolve()->endTurn(true);
+            $session->endTurn(true);
 
             return false;
         }
 
-        AgentSessionResolver::one($turn->session_id)->resolve()->failTurn($run->failure);
+        $session->failTurn($run->failure);
 
         return false;
     }

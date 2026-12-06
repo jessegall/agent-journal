@@ -62,6 +62,16 @@ class JournalBuilder extends Builder
     }
 
     /**
+     * The lock this query reads its records under, none while it locks nothing.
+     *
+     * @return Option<ReadLock>
+     */
+    public function readLock(): Option
+    {
+        return $this->readLock;
+    }
+
+    /**
      * The records made from the rows, each remembering the lock it was read under, so that what is read through its
      * relationships is locked the same way.
      *

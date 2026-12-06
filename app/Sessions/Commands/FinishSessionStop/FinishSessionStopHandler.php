@@ -38,7 +38,6 @@ final readonly class FinishSessionStopHandler implements CommandHandler
 {
     /**
      * @param  AgentSessionResolver<AgentSession>  $session
-     * @param  AgentSessionResolver<AgentSession>  $latestSession
      * @param  SessionTurnResolver<Option<SessionTurn>>  $turn
      * @param  SessionSwitchResolver<Option<SessionSwitch>>  $switch
      */
@@ -48,9 +47,6 @@ final readonly class FinishSessionStopHandler implements CommandHandler
 
         #[Bind, Lock]
         private AgentSessionResolver $session,
-
-        #[Bind('sessionId'), Lock]
-        private AgentSessionResolver $latestSession,
 
         #[Resolve(Resolve::OPTIONAL)]
         private SessionTurnResolver $turn,
@@ -69,10 +65,9 @@ final readonly class FinishSessionStopHandler implements CommandHandler
 
     public function handle(FinishSessionStopCommand $command): void
     {
-        $subject = $this->session->resolve();
-        $agent = $this->lifecycle->lockExclusive($subject->agent_id);
+        $session = $this->session->resolve();
+        $agent = $this->lifecycle->lockExclusive($session->agent_id);
         $this->sessions->holdChangeLock($agent->id);
-        $session = $this->latestSession->resolve();
 
         if (! $session->isDeparting()) {
             return;

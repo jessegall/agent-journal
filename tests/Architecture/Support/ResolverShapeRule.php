@@ -125,7 +125,7 @@ final class ResolverShapeRule
     }
 
     /**
-     * Rules 1 to 5, 15 and 16: where a model resolver is injected, what it resolves as and where its scopes stand.
+     * Shapes 1 to 5, 15 and 16: where a model resolver is injected, what it resolves as and where its scopes stand.
      *
      * @param  array<string, mixed>  $fact
      * @param  array<string, list<string>>  $scopedModels
@@ -142,7 +142,7 @@ final class ResolverShapeRule
         $name = '$'.$fact['name'];
 
         if ($resolver === '') {
-            return in_array(Lock::class, $attributes, true) ? ["rule 5: #[Lock] on {$name}, which is no model resolver"] : [];
+            return in_array(Lock::class, $attributes, true) ? ["shape 5: #[Lock] on {$name}, which is no model resolver"] : [];
         }
 
         $short = class_basename($resolver);
@@ -154,30 +154,30 @@ final class ResolverShapeRule
         $expected = self::documentedTypeOf($resolver, $delegate);
 
         if ($expected === '') {
-            $faults[] = "rule 1: {$short} {$name} is a target for makers";
+            $faults[] = "shape 1: {$short} {$name} is a target for makers";
         }
 
         if ($expected !== '' && $fact['documentedType'] !== $expected) {
-            $faults[] = "rule 16: {$short} {$name} is not documented as {$expected}";
+            $faults[] = "shape 16: {$short} {$name} is not documented as {$expected}";
         }
 
         if (in_array(ResolverAttribute::class, $attributes, true)) {
-            $faults[] = "rule 2: #[Resolver] on {$short} {$name}";
+            $faults[] = "shape 2: #[Resolver] on {$short} {$name}";
         }
 
         if (str_ends_with($fact['class'], 'Handler') && $fact['place'] !== 'promoted') {
-            $faults[] = "rule 3: {$short} {$name} is no promoted constructor property";
+            $faults[] = "shape 3: {$short} {$name} is no promoted constructor property";
         }
 
         if (str_ends_with(strtolower($fact['name']), 'resolver')) {
-            $faults[] = "rule 4: {$short} {$name} ends in Resolver";
+            $faults[] = "shape 4: {$short} {$name} ends in Resolver";
         }
 
         $model = Str::beforeLast($short, 'Resolver');
         $isClassScoped = in_array($model, $scopedModels[$fact['class']] ?? [], true);
 
         if (in_array(Scoped::class, $attributes, true) && ! $isClassScoped) {
-            $faults[] = "rule 15: #[Scoped] on {$short} {$name} replaces no class list";
+            $faults[] = "shape 15: #[Scoped] on {$short} {$name} replaces no class list";
         }
 
         return $faults;
@@ -200,7 +200,7 @@ final class ResolverShapeRule
     }
 
     /**
-     * Rules 6 and 9: a call on an injected resolver.
+     * Shapes 6 and 9: a call on an injected resolver.
      *
      * @param  array<string, mixed>  $fact
      * @param  array<string, list<string>>  $typed
@@ -224,18 +224,18 @@ final class ResolverShapeRule
         $isRead = in_array($fact['called'], self::READS, true);
 
         if (! $isRead && ! self::isNarrowingOfResolver($resolver, $fact['called'], $fact['arguments'])) {
-            $faults[] = "rule 6: {$short}->{$fact['called']}() is a maker";
+            $faults[] = "shape 6: {$short}->{$fact['called']}() is a maker";
         }
 
         if ($fact['isLowercased']) {
-            $faults[] = "rule 9: {$short}->{$fact['called']}() reads an id the caller lowered";
+            $faults[] = "shape 9: {$short}->{$fact['called']}() reads an id the caller lowered";
         }
 
         return $faults;
     }
 
     /**
-     * Rule 17: an option read that throws at once, where the resolver should resolve as one record.
+     * Shape 17: an option read that throws at once, where the resolver should resolve as one record.
      *
      * @param  array<string, mixed>  $fact
      * @param  list<array<string, mixed>>  $facts
@@ -247,7 +247,7 @@ final class ResolverShapeRule
             $isValue = $typed['fact'] === 'typed' && $typed['class'] === $fact['class'] && 'this.'.$typed['name'] === $fact['name'];
 
             if ($isValue && $typed['resolvesAs'] === ModelResolver::OPTION) {
-                return ["rule 17: \${$typed['name']} resolves as an option and throws at once: resolve it as one record"];
+                return ["shape 17: \${$typed['name']} resolves as an option and throws at once: resolve it as one record"];
             }
         }
 
@@ -255,7 +255,7 @@ final class ResolverShapeRule
     }
 
     /**
-     * Rules 8 and 9: a static call on a model resolver outside resolvers, other than a read by id.
+     * Shapes 8 and 9: a static call on a model resolver outside resolvers, other than a read by id.
      *
      * @param  array<string, mixed>  $fact
      * @return list<string>
@@ -269,17 +269,17 @@ final class ResolverShapeRule
         }
 
         $short = class_basename($fact['target']);
-        $faults = in_array($fact['called'], self::READS_BY_ID, true) ? [] : ["rule 8: {$short}::{$fact['called']}()"];
+        $faults = in_array($fact['called'], self::READS_BY_ID, true) ? [] : ["shape 8: {$short}::{$fact['called']}()"];
 
         if ($fact['isLowercased']) {
-            $faults[] = "rule 9: {$short}::{$fact['called']}() reads an id the caller lowered";
+            $faults[] = "shape 9: {$short}::{$fact['called']}() reads an id the caller lowered";
         }
 
         return $faults;
     }
 
     /**
-     * Rules 7 and 10: a hand-written scope, or a scope left out.
+     * Shapes 7 and 10: a hand-written scope, or a scope left out.
      *
      * @param  array<string, mixed>  $fact
      * @return list<string>
@@ -287,14 +287,14 @@ final class ResolverShapeRule
     private static function scopeFaults(array $fact): array
     {
         if ($fact['called'] === 'withoutScope') {
-            return ['rule 10: withoutScope()'];
+            return ['shape 10: withoutScope()'];
         }
 
-        return self::isResolverClass($fact['class']) ? [] : ['rule 7: withScope()'];
+        return self::isResolverClass($fact['class']) ? [] : ['shape 7: withScope()'];
     }
 
     /**
-     * Rules 11 to 14: a public method a model resolver declares.
+     * Shapes 11 to 14: a public method a model resolver declares.
      *
      * @param  array<string, mixed>  $fact
      * @return list<string>
@@ -309,19 +309,19 @@ final class ResolverShapeRule
         $faults = [];
 
         if (array_filter($fact['parameters'], self::isContextParameter(...)) !== []) {
-            $faults[] = "rule 11: {$name}() takes a context a scope gives";
+            $faults[] = "shape 11: {$name}() takes a context a scope gives";
         }
 
         if (! $fact['isStatic'] && $fact['parameters'] !== []) {
-            $faults[] = "rule 12: narrowing {$name}() takes an argument";
+            $faults[] = "shape 12: narrowing {$name}() takes an argument";
         }
 
         if (preg_match(self::LOCK_OR_PURPOSE_WORD, $name) === 1) {
-            $faults[] = "rule 13: {$name}() names a lock, a purpose or of";
+            $faults[] = "shape 13: {$name}() names a lock, a purpose or of";
         }
 
         if (str_starts_with($name, 'restrict')) {
-            $faults[] = "rule 14: {$name}() restricts";
+            $faults[] = "shape 14: {$name}() restricts";
         }
 
         return $faults;
