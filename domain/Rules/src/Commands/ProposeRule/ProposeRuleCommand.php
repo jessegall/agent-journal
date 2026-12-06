@@ -37,7 +37,7 @@ final readonly class ProposeRuleCommand extends RuleCommand implements ProjectTa
 
     public function owner(): ProjectOwner
     {
-        return ProjectOwner::ofProject($this->projectId);
+        return ProjectOwner::forProject($this->projectId);
     }
 
     /**

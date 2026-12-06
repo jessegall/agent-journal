@@ -30,7 +30,7 @@ final readonly class SkipTaskWaitHandler extends TaskCommandHandler
             throw TaskWaitRefused::dependentEnded($dependent->number, $dependent->status->value);
         }
 
-        $wait = $this->unskippedWait($dependent, $command->prerequisiteTaskId, $prerequisite?->number ?? 0);
+        $wait = $this->unskippedWait($dependent, $command->prerequisiteTaskId, $prerequisite->number ?? 0);
         $actor = $command->actor();
         $wait->skipWait($actor, $command->reason);
         TaskWaitHistory::create($wait, TaskWaitChange::Skipped, $actor, $command->reason, null);

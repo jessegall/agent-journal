@@ -108,7 +108,7 @@ final class AddPhaseTasksTest extends TestCase
             'Elsewhere',
             'Shop work.',
             $this->journal->ownerUser(),
-            ProjectOwner::ofProject($this->journal->projectCalled('Shop')->id),
+            ProjectOwner::forProject($this->journal->projectCalled('Shop')->id),
         );
 
         $this->journal->assertRefused(

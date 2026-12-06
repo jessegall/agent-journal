@@ -289,7 +289,7 @@ final class ProjectFolder extends JournalModel implements RootModel
      * @param  list<string>  $ids
      */
     #[Scope]
-    protected function ofProjects(Builder $query, array $ids): void
+    protected function forProjects(Builder $query, array $ids): void
     {
         $query->whereIn('project_id', $ids);
     }
@@ -342,7 +342,7 @@ final class ProjectFolder extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofProject(Builder $query, string $projectId): void
+    protected function forProject(Builder $query, string $projectId): void
     {
         $query->where('project_id', $projectId);
     }

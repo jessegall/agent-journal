@@ -737,7 +737,7 @@ function deadFrontendFiles(string $root, array $scanned): array
     }
 
     if (is_file($manifest)) {
-        return FrontendLayout::ofProject($root)->unimportedFiles(array_keys($registered));
+        return FrontendLayout::forProject($root)->unimportedFiles(array_keys($registered));
     }
 
     return new FrontendLayout($root, [], ['@/' => 'resources/js/'])->unimportedFiles(array_keys($registered));

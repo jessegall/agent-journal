@@ -6,7 +6,6 @@ namespace Domain\Tasks\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
-use App\Processes\Models\ResultReceipt;
 use App\Processes\Dtos\PublishedResult;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
@@ -18,7 +17,6 @@ use Domain\Tasks\Resources\TaskCheckResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property string $id
@@ -119,16 +117,6 @@ final class TaskCheck extends JournalModel
     protected function proof(): Attribute
     {
         return Accessor::get(fn () => $this->taskProof());
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * @return HasMany<ResultReceipt, $this>
-     */
-    public function resultReceipts(): HasMany
-    {
-        return $this->hasMany(ResultReceipt::class, 'process_run_id', 'process_run_id');
     }
 
     // ----------[ Internals ]----------

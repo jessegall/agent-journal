@@ -20,7 +20,7 @@ final class ReadsProjectTargetTest extends TestCase
     public function test_a_command_reads_the_record_of_its_target_and_a_global_target_names_none(): void
     {
         $project = $this->journal->createProject('Orchard');
-        $inProject = new OwnedWrite(ProjectOwner::ofProject($project->id));
+        $inProject = new OwnedWrite(ProjectOwner::forProject($project->id));
         $inGlobal = new OwnedWrite(ProjectOwner::global());
 
         $this->assertSame($project->id, $inProject->targetOf(ProjectTarget::class)->get()->getKey());

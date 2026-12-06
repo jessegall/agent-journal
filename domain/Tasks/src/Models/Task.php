@@ -55,8 +55,9 @@ use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 use PhpOption\None;
 use PhpOption\Option;
@@ -78,7 +79,7 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property string $project_id
- * @property-read \Illuminate\Database\Eloquent\Collection<int, TaskRun> $runs
+ * @property-read Collection<int, TaskRun> $runs
  * @property-read mixed $state_text
  * @property-read mixed $summary
  *
@@ -540,15 +541,6 @@ final class Task extends JournalModel implements
     protected function checkedByProcessRun(Builder $query, string $processRunId): void
     {
         $query->whereHas('checks', static fn (Builder $checks) => $checks->ofRun($processRunId));
-    }
-
-    /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function checkedByReceipt(Builder $query, string $receiptId): void
-    {
-        $query->whereHas('checks.resultReceipts', static fn (Builder $receipts) => $receipts->whereKey($receiptId));
     }
 
     /**

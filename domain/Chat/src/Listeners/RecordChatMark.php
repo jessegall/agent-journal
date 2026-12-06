@@ -8,7 +8,7 @@ use App\Bus\Attributes\Listeners\Durable;
 use App\Bus\Contracts\Events\DurableListener;
 use App\Skills\Events\SkillRead;
 use App\States\Contracts\Events\RecordedChange;
-use Domain\Chat\Commands\ShowChatMark\ShowChatMarkCommand;
+use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
 use Domain\Chat\Events\RunPresentationChanged;
 use Domain\Chat\Listeners\Marks\ProcessMarkFactory;
 use Domain\Chat\Listeners\Marks\SkillReadMarkFactory;
@@ -43,7 +43,7 @@ final readonly class RecordChatMark implements DurableListener
     }
 
     /**
-     * @return Generator<int, ShowChatMarkCommand, mixed, void>
+     * @return Generator<int, UpdateChatMarkCommand, mixed, void>
      */
     public function handle(RecordedChange $event): Generator
     {
@@ -54,7 +54,7 @@ final readonly class RecordChatMark implements DurableListener
         }
 
         foreach ($this->container->make($factoryClass)->make($event)->changes() as $change) {
-            yield new ShowChatMarkCommand($change);
+            yield new UpdateChatMarkCommand($change);
         }
     }
 }

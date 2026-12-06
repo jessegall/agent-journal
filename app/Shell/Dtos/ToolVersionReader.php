@@ -20,7 +20,7 @@ final class ToolVersionReader extends Dto
      */
     public function __construct(private readonly array $versions) {}
 
-    public static function ofProject(string $root): self
+    public static function forProject(string $root): self
     {
         $versions = [];
         $composer = self::lockOf("{$root}/composer.lock");

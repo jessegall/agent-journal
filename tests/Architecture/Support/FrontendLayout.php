@@ -31,7 +31,7 @@ final readonly class FrontendLayout
     /**
      * The project's layout, its owners read from the roots file the client manifest writes.
      */
-    public static function ofProject(string $project): self
+    public static function forProject(string $project): self
     {
         /** @var array{owners: array<string, string>} $written */
         $written = json_decode(

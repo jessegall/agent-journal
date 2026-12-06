@@ -27,18 +27,13 @@ final readonly class AutoDockSourceHandler extends ChatCommandHandler
     /**
      * Docks the source in the locked chat, or answers the entry it has there already, kept as it was.
      */
-    public function handle(AutoDockSourceCommand $command): string
+    public function handle(AutoDockSourceCommand $command): DockEntry
     {
         $source = $command->source;
         $chat = $this->chat->resolve();
-        $docked = $chat->dockEntryOf($source);
 
-        if ($docked->isDefined()) {
-            return $docked->get()->id;
-        }
-
-        $entry = DockEntry::create($chat, $source, $command->assignedBy);
-
-        return $entry->id;
+        return $chat->dockEntryOf($source)->getOrCall(
+            static fn (): DockEntry => DockEntry::create($chat, $source, $command->assignedBy),
+        );
     }
 }

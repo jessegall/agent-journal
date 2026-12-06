@@ -66,7 +66,7 @@ class HostMachineFolderResolver extends ModelResolver
      */
     protected static function scopeLinkedForProject(string $projectId): ScopedRecordSelection
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->linked()->ofProject($projectId));
+        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->linked()->forProject($projectId));
     }
 
     /**

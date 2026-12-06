@@ -31,7 +31,7 @@ final class PageOwnersTest extends TestCase
 
     public function test_every_page_file_is_registered_or_imported(): void
     {
-        $unowned = FrontendLayout::ofProject(base_path())->unownedPageFiles($this->registeredFiles());
+        $unowned = FrontendLayout::forProject(base_path())->unownedPageFiles($this->registeredFiles());
 
         $this->assertNoResults($unowned, implode("\n", $unowned));
     }

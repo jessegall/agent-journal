@@ -36,8 +36,8 @@ final class AutoDockSourceTest extends TestCase
         $again = $this->journal->run($command)->get();
 
         $entry = DockEntry::query()->where('chat_id', $chat)->sole();
-        $this->assertSame($first, $again);
-        $this->assertSame($entry->id, $first);
+        $this->assertEquals($first, $again);
+        $this->assertSame($entry->id, $first->id);
         $this->assertSame(ProcessRun::linkType(), $entry->dockable_type);
     }
 }

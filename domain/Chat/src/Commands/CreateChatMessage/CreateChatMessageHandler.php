@@ -49,16 +49,16 @@ final readonly class CreateChatMessageHandler extends ChatCommandHandler
     /**
      * @throws InboxUnavailable
      */
-    public function handle(CreateChatMessageCommand $command): string
+    public function handle(CreateChatMessageCommand $command): ChatMessage
     {
         $recorded = $this->message->resolve();
 
         if ($recorded->isDefined()) {
             $recorded->get()->assertInInbox($command->inboxId);
 
-            return $recorded->get()->id;
+            return $recorded->get();
         }
 
-        return ChatMessage::create($command, $this->clock->now(), $this->latestMessage->resolve())->id;
+        return ChatMessage::create($command, $this->clock->now(), $this->latestMessage->resolve());
     }
 }

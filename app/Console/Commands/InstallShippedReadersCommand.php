@@ -35,7 +35,7 @@ final class InstallShippedReadersCommand extends Command
     {
         $project = $this->project();
 
-        $installed = $installer->install(ToolVersionReader::ofProject(base_path()), base_path(), $project);
+        $installed = $installer->install(ToolVersionReader::forProject(base_path()), base_path(), $project);
 
         if ($installed === []) {
             $this->line('No installed tool matches a shipped reader.');

@@ -48,7 +48,7 @@ class ProjectFolderResolver extends ModelResolver
      */
     protected static function scopeForProject(string $projectId): ScopedRecordSelection
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofProject($projectId));
+        return self::withScope(static fn (JournalBuilder $query) => $query->forProject($projectId));
     }
 
     /**
@@ -68,7 +68,7 @@ class ProjectFolderResolver extends ModelResolver
      */
     protected static function scopeReadyForProject(string $projectId): ScopedRecordSelection
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofProject($projectId)->ready());
+        return self::withScope(static fn (JournalBuilder $query) => $query->forProject($projectId)->ready());
     }
 
     /**
@@ -107,7 +107,7 @@ class ProjectFolderResolver extends ModelResolver
      */
     private static function readHasWorktreesIn(JournalBuilder $query, string $projectId): bool
     {
-        return $query->ofProject($projectId)->ready()->allowingWorktrees()->exists();
+        return $query->forProject($projectId)->ready()->allowingWorktrees()->exists();
     }
 
     /**
@@ -128,6 +128,6 @@ class ProjectFolderResolver extends ModelResolver
      */
     private static function readReadyForProjects(JournalBuilder $query, array $ids): array
     {
-        return $query->ofProjects($ids)->ready()->limit(count($ids))->get()->keyBy('project_id')->all();
+        return $query->forProjects($ids)->ready()->limit(count($ids))->get()->keyBy('project_id')->all();
     }
 }

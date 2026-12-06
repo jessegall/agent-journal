@@ -24,7 +24,7 @@ final class ProjectItemLabelTest extends TestCase
         $shop = $this->journal->owner()->createProject('Shop');
         $this->journal->selectProject('Shop');
 
-        $line = $this->labels()->lineFor(ProjectOwner::ofProject($shop->id), 'Open');
+        $line = $this->labels()->lineFor(ProjectOwner::forProject($shop->id), 'Open');
 
         $this->assertSame('Open', $line);
     }
@@ -34,7 +34,7 @@ final class ProjectItemLabelTest extends TestCase
         $shop = $this->journal->owner()->createProject('Shop');
         $this->journal->inAllProjects();
 
-        $line = $this->labels()->lineFor(ProjectOwner::ofProject($shop->id), 'Open');
+        $line = $this->labels()->lineFor(ProjectOwner::forProject($shop->id), 'Open');
 
         $this->assertStringStartsWith('Shop', $line);
         $this->assertStringEndsWith('Open', $line);
@@ -55,7 +55,7 @@ final class ProjectItemLabelTest extends TestCase
         $shop = $this->journal->owner()->createProject('Shop');
         $this->journal->selectProject('Shop');
 
-        $this->assertSame('', $this->labels()->lineFor(ProjectOwner::ofProject($shop->id), ''));
+        $this->assertSame('', $this->labels()->lineFor(ProjectOwner::forProject($shop->id), ''));
     }
 
     private function labels(): ProjectItemLabel
