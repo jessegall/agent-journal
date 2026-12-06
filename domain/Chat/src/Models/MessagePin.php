@@ -9,6 +9,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
+use Domain\Chat\Models\Concerns\BelongsToChat;
 use Domain\Chat\Resources\MessagePinResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -17,7 +18,6 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $id
  * @property string $actor_type
  * @property string $actor_id
- * @property string $chat_id
  * @property string $message_id
  * @property CarbonImmutable $pinned_at
  * @property CarbonImmutable|null $created_at
@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Builder;
  */
 final class MessagePin extends JournalModel
 {
+    use BelongsToChat;
     use BelongsToOneActor;
     use Linkable;
 
@@ -83,7 +84,7 @@ final class MessagePin extends JournalModel
 
     private function setMessage(ActorReference $owner, string $inboxId, string $messageId): void
     {
-        $this->chat_id = $inboxId;
+        $this->belongToChat($inboxId);
         $this->message_id = $messageId;
         $this->pinned_at = CarbonImmutable::now();
 
@@ -100,7 +101,7 @@ final class MessagePin extends JournalModel
     #[Scope]
     protected function ofMessage(Builder $query, string $inboxId, string $messageId): void
     {
-        $query->where('chat_id', $inboxId)->where('message_id', $messageId);
+        $query->inChat($inboxId)->where('message_id', $messageId);
     }
 
     /**

@@ -291,7 +291,7 @@ export type DockCardEnvelope = {version: 1; entryId: string; source: {type: stri
 export type DockEntryResource = {
 readonly id: string,
 readonly projectId: string | null,
-readonly inboxId: string,
+readonly chatId: string,
 readonly dockableType: string,
 readonly dockableId: string,
 readonly presentation: string,
