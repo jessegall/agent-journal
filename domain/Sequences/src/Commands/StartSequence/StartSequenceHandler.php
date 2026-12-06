@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Sequences\Commands\StartSequence;
 
 use App\Agents\Models\AgentSession;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\States\Exceptions\StackTargetRefused;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
@@ -22,6 +23,8 @@ final readonly class StartSequenceHandler extends SequenceCommandHandler
         private Dispatcher $events,
         #[Resolver]
         private SequenceRunResolver $sequenceRunResolver,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
     ) {}
 
     /**
@@ -29,11 +32,10 @@ final readonly class StartSequenceHandler extends SequenceCommandHandler
      */
     public function handle(StartSequenceCommand $command): void
     {
-        $session = AgentSession::query()->find($command->sessionId);
-
-        if ($session === null || ! $session->isActive()) {
-            throw StackTargetRefused::forTarget("session {$command->sessionId}");
-        }
+        $found = $this->agentSessionResolver->optionalById($command->sessionId)->resolve();
+        $active = $found->filter(static fn (AgentSession $session) => $session->isActive());
+        $refused = StackTargetRefused::forTarget("session {$command->sessionId}");
+        $session = $active->getOrThrow($refused);
 
         $target = $session->target;
 

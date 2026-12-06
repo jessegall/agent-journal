@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Resolvers;
 
+use App\Actors\ActorReference;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CollectionResolver;
@@ -46,5 +47,23 @@ class ProblemResolver extends ModelResolver implements ResolvesRecordsContract
     protected static function scopeActive(ProblemSubject $subject): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->activeFor($subject));
+    }
+
+    /**
+     * Whether the message is a problem handoff sent to the reader.
+     *
+     * @return ProblemResolver<bool>
+     */
+    public static function isHandoffMessage(ActorReference $reader, string $messageId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readIsHandoffMessage($query, $reader, $messageId));
+    }
+
+    /**
+     * @param  JournalBuilder<Problem>  $query
+     */
+    private static function readIsHandoffMessage(JournalBuilder $query, ActorReference $reader, string $messageId): bool
+    {
+        return $query->handedTo($reader)->withMessage($messageId)->exists();
     }
 }

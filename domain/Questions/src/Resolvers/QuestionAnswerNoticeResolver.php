@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Resolvers;
 
+use App\Actors\ActorReference;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CollectionResolver;
@@ -30,6 +31,7 @@ use PhpOption\Option;
  * @implements ResolvesRecordsContract<QuestionAnswerNotice>
  *
  * @method static ScopedRecords<QuestionAnswerNotice, QuestionAnswerNoticeResolver<QuestionAnswerNotice> & RecordResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>> & OptionResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<Collection<int, QuestionAnswerNotice>> & CollectionResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<LengthAwarePaginator<int, QuestionAnswerNotice>> & PaginatorResolver<QuestionAnswerNotice>> ofQuestion(Question $question)
+ * @method static ScopedRecords<QuestionAnswerNotice, QuestionAnswerNoticeResolver<QuestionAnswerNotice> & RecordResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>> & OptionResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<Collection<int, QuestionAnswerNotice>> & CollectionResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<LengthAwarePaginator<int, QuestionAnswerNotice>> & PaginatorResolver<QuestionAnswerNotice>> undeliveredFor(ActorReference $recipient, int $limit)
  */
 class QuestionAnswerNoticeResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -46,5 +48,15 @@ class QuestionAnswerNoticeResolver extends ModelResolver implements ResolvesReco
     protected static function scopeOfQuestion(Question $question): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofQuestion($question->id));
+    }
+
+    /**
+     * The answer notices not yet delivered to the recipient, at most the limit.
+     *
+     * @return ScopedRecords<QuestionAnswerNotice, QuestionAnswerNoticeResolver<QuestionAnswerNotice> & RecordResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>> & OptionResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<Collection<int, QuestionAnswerNotice>> & CollectionResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<LengthAwarePaginator<int, QuestionAnswerNotice>> & PaginatorResolver<QuestionAnswerNotice>>
+     */
+    protected static function scopeUndeliveredFor(ActorReference $recipient, int $limit): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->undeliveredFor($recipient)->limit($limit));
     }
 }

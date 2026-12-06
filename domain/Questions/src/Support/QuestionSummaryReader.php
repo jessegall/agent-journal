@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Support;
 
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Questions\Contracts\QuestionSummaryReader as QuestionSummaryReaderContract;
 use Domain\Questions\Models\Question;
+use Domain\Questions\Resolvers\QuestionResolver;
 
 /**
  * Reads question rows as summaries.
  */
 final readonly class QuestionSummaryReader implements QuestionSummaryReaderContract
 {
+    public function __construct(#[Resolver] private QuestionResolver $questionResolver) {}
+
     public function byIds(array $ids): array
     {
         return array_map(fn (Question $question) => $question->summary, $this->questionsOf($ids));
@@ -19,7 +23,7 @@ final readonly class QuestionSummaryReader implements QuestionSummaryReaderContr
 
     public function unanswered(int $limit): array
     {
-        $questions = Question::query()->unansweredNewestFirst()->limit($limit)->get()->all();
+        $questions = $this->questionResolver->unansweredNewestFirst($limit)->many()->resolve()->all();
 
         $items = array_values($questions);
 
@@ -37,6 +41,6 @@ final readonly class QuestionSummaryReader implements QuestionSummaryReaderContr
      */
     private function questionsOf(array $ids): array
     {
-        return array_values(Question::query()->whereKey($ids)->limit(count($ids))->get()->all());
+        return array_values($this->questionResolver->manyById(...$ids)->resolve()->all());
     }
 }

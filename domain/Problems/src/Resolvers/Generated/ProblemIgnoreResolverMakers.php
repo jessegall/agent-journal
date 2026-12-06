@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Problems\Resolvers\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Domain\Problems\Models\ProblemIgnore;
+use Domain\Problems\Resolvers\ProblemIgnoreResolver;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of ProblemIgnoreResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type ProblemIgnoreRecordResult ProblemIgnoreResolver<ProblemIgnore>&RecordResolver<ProblemIgnore>
+ * @phpstan-type ProblemIgnoreOptionResult ProblemIgnoreResolver<Option<ProblemIgnore>>&OptionResolver<ProblemIgnore>
+ * @phpstan-type ProblemIgnoreCollectionResult ProblemIgnoreResolver<Collection<int, ProblemIgnore>>&CollectionResolver<ProblemIgnore>
+ * @phpstan-type ProblemIgnorePaginatorResult ProblemIgnoreResolver<LengthAwarePaginator<int, ProblemIgnore>>&PaginatorResolver<ProblemIgnore>
+ */
+trait ProblemIgnoreResolverMakers
+{
+    /**
+     * @use ResolvesRecords<ProblemIgnore, ProblemIgnoreRecordResult, ProblemIgnoreOptionResult, ProblemIgnoreCollectionResult, ProblemIgnorePaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return ProblemIgnoreResolver<ProblemIgnore> & RecordResolver<ProblemIgnore>
+     */
+    public static function oneById(string $id): ProblemIgnoreResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return ProblemIgnoreResolver<Option<ProblemIgnore>> & OptionResolver<ProblemIgnore>
+     */
+    public static function optionalById(string $id): ProblemIgnoreResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return ProblemIgnoreResolver<Collection<int, ProblemIgnore>> & CollectionResolver<ProblemIgnore>
+     */
+    public static function manyById(string ...$ids): ProblemIgnoreResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return ProblemIgnoreResolver<LengthAwarePaginator<int, ProblemIgnore>> & PaginatorResolver<ProblemIgnore>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): ProblemIgnoreResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProblemIgnore>): mixed) | RecordScope<ProblemIgnore>  $scope
+     * @return ProblemIgnoreResolver<ProblemIgnore> & RecordResolver<ProblemIgnore>
+     */
+    public static function oneInScope(callable|RecordScope $scope): ProblemIgnoreResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProblemIgnore>): mixed) | RecordScope<ProblemIgnore>  $scope
+     * @return ProblemIgnoreResolver<Option<ProblemIgnore>> & OptionResolver<ProblemIgnore>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): ProblemIgnoreResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProblemIgnore>): mixed) | RecordScope<ProblemIgnore>  $scope
+     * @return ProblemIgnoreResolver<Collection<int, ProblemIgnore>> & CollectionResolver<ProblemIgnore>
+     */
+    public static function manyInScope(callable|RecordScope $scope): ProblemIgnoreResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProblemIgnore>): mixed) | RecordScope<ProblemIgnore>  $scope
+     * @return ProblemIgnoreResolver<LengthAwarePaginator<int, ProblemIgnore>> & PaginatorResolver<ProblemIgnore>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): ProblemIgnoreResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the ProblemIgnore records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<ProblemIgnore>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<ProblemIgnore>
+     */
+    public static function modelClass(): string
+    {
+        return ProblemIgnore::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(ProblemIgnore::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(ProblemIgnore::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProblemIgnore>): ProblemIgnore  $read
+     * @return ProblemIgnoreResolver<ProblemIgnore>&RecordResolver<ProblemIgnore>
+     */
+    protected static function makeRecord(Closure $read): ProblemIgnoreResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends ProblemIgnoreResolver<ProblemIgnore>
+             *
+             * @implements RecordResolver<ProblemIgnore>
+             */
+            class($read) extends ProblemIgnoreResolver implements RecordResolver
+            {
+                final public function resolve(): ProblemIgnore
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProblemIgnore>): Option<ProblemIgnore>  $read
+     * @return ProblemIgnoreResolver<Option<ProblemIgnore>>&OptionResolver<ProblemIgnore>
+     */
+    protected static function makeOption(Closure $read): ProblemIgnoreResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends ProblemIgnoreResolver<Option<ProblemIgnore>>
+             *
+             * @implements OptionResolver<ProblemIgnore>
+             */
+            class($read) extends ProblemIgnoreResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProblemIgnore>): Collection<int, ProblemIgnore>  $read
+     * @return ProblemIgnoreResolver<Collection<int, ProblemIgnore>>&CollectionResolver<ProblemIgnore>
+     */
+    protected static function makeCollection(Closure $read): ProblemIgnoreResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends ProblemIgnoreResolver<Collection<int, ProblemIgnore>>
+             *
+             * @implements CollectionResolver<ProblemIgnore>
+             */
+            class($read) extends ProblemIgnoreResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProblemIgnore>): LengthAwarePaginator<int, ProblemIgnore>  $read
+     * @return ProblemIgnoreResolver<LengthAwarePaginator<int, ProblemIgnore>>&PaginatorResolver<ProblemIgnore>
+     */
+    protected static function makePaginator(Closure $read): ProblemIgnoreResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends ProblemIgnoreResolver<LengthAwarePaginator<int, ProblemIgnore>>
+             *
+             * @implements PaginatorResolver<ProblemIgnore>
+             */
+            class($read) extends ProblemIgnoreResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(ProblemIgnore::query());
+    }
+}

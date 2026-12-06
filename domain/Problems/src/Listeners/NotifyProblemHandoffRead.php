@@ -6,8 +6,10 @@ namespace Domain\Problems\Listeners;
 
 use App\Bus\Contracts\Events\Listener;
 use App\Messages\Events\MessageRead;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Problems\Events\ProblemHandoffRead;
 use Domain\Problems\Models\Problem;
+use Domain\Problems\Resolvers\ProblemResolver;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
@@ -16,11 +18,11 @@ use Illuminate\Contracts\Events\Dispatcher;
  */
 final readonly class NotifyProblemHandoffRead implements Listener
 {
-    public function __construct(private Dispatcher $events) {}
+    public function __construct(private Dispatcher $events, #[Resolver] private ProblemResolver $problemResolver) {}
 
     public function handle(MessageRead $event): void
     {
-        if (Problem::query()->handedTo($event->reader)->withMessage($event->messageId)->exists()) {
+        if ($this->problemResolver->isHandoffMessage($event->reader, $event->messageId)->resolve()) {
             $this->events->dispatch(new ProblemHandoffRead());
         }
     }

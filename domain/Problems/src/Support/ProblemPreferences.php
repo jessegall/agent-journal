@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Domain\Problems\Support;
 
 use App\Actors\ActorReference;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Problems\Dtos\ProblemVersion;
 use Domain\Problems\Exceptions\ProblemRefused;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Models\ProblemIgnore;
+use Domain\Problems\Resolvers\ProblemIgnoreResolver;
 use Domain\Problems\Resolvers\ProblemResolver;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -21,6 +23,13 @@ final readonly class ProblemPreferences
 {
     private const int CHUNK_LIMIT = 100;
 
+    public function __construct(
+        #[Resolver]
+        private ProblemIgnoreResolver $problemIgnoreResolver,
+        #[Resolver]
+        private ProblemResolver $problemResolver,
+    ) {}
+
     /**
      * Hides the problem the owner saw, at its current fingerprint.
      *
@@ -29,15 +38,15 @@ final readonly class ProblemPreferences
     public function ignore(ActorReference $owner, ProblemVersion $shown): void
     {
         $problem = $this->current($shown);
-        $ignore = ProblemIgnore::query()->byActor($owner)->forProblem($problem)->first();
+        $ignore = $this->problemIgnoreResolver->ofOwnerForProblem($owner, $problem)->optional()->resolve();
 
-        if ($ignore === null) {
+        if ($ignore->isEmpty()) {
             ProblemIgnore::create($problem, $owner);
 
             return;
         }
 
-        $ignore->accept($problem);
+        $ignore->get()->accept($problem);
     }
 
     /**
@@ -48,11 +57,8 @@ final readonly class ProblemPreferences
     public function show(ActorReference $owner, ProblemVersion $shown): void
     {
         $problem = $this->current($shown);
-        $ignore = ProblemIgnore::query()->byActor($owner)->forProblem($problem)->first();
-
-        if ($ignore !== null) {
-            $ignore->show();
-        }
+        $ignore = $this->problemIgnoreResolver->ofOwnerForProblem($owner, $problem)->optional()->resolve();
+        $ignore->forAll(static fn (ProblemIgnore $kept) => $kept->show());
     }
 
     /**
@@ -85,7 +91,7 @@ final readonly class ProblemPreferences
      */
     private function current(ProblemVersion $shown): Problem
     {
-        $problem = ProblemResolver::ofId($shown->id)->locked()->one()->resolve();
+        $problem = $this->problemResolver->ofId($shown->id)->locked()->one()->resolve();
         $problem->assertCurrent($shown->version);
 
         return $problem;
