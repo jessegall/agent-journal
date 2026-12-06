@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Profiles\Resources;
 
 use App\Profiles\Enums\ProfileRunStatus;
+use App\Profiles\ProfileKey;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
@@ -23,7 +24,7 @@ final class ProfileRunResource extends Resource
         #[Ulid]
         public readonly string $actorId,
         public readonly string $work,
-        public readonly string $profileKey,
+        public readonly ProfileKey $profileKey,
         public readonly int $profileRevision,
         public readonly string $triggerReference,
         public readonly ProfileRunStatus $status,

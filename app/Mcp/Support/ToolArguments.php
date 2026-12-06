@@ -7,7 +7,7 @@ namespace App\Mcp\Support;
 use App\Mcp\Exceptions\ContinuationInvalid;
 use App\Mcp\Exceptions\ToolArgumentInvalid;
 use App\Mcp\Exceptions\ToolArgumentUnknown;
-use App\Profiles\Data\ProfileKey;
+use App\Profiles\ProfileKey;
 use App\Support\RecordReference;
 use BackedEnum;
 use Illuminate\Contracts\Support\Arrayable;

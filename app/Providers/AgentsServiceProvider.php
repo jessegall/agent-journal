@@ -25,11 +25,9 @@ use App\Agents\AgentActors;
 use App\Agents\AgentAssignees;
 use App\Agents\AgentCatalogue;
 use App\Agents\AgentContext;
-use App\Agents\AgentDrivers;
 use App\Agents\AgentSessionCounter;
 use App\Agents\AgentStopService;
 use App\Agents\AgentVisibility;
-use App\Agents\Contracts\AgentDrivers as AgentDriversContract;
 use App\Agents\Contracts\RunningTools as RunningToolsContract;
 use App\Agents\Enums\AccessType;
 use App\Agents\Models\Agent;
@@ -166,7 +164,6 @@ final class AgentsServiceProvider extends ServiceProvider
     {
         $this->app->bind(AgentCatalogueContract::class, AgentCatalogue::class);
         $this->app->bind(ActivityLogContract::class, ActivityLog::class);
-        $this->app->bind(AgentDriversContract::class, AgentDrivers::class);
         $this->app->bind(ReadGrantContract::class, ReadGrant::class);
         $this->app->bind(AgentRepositoryContract::class, AgentRepository::class);
         $this->app->bind(RunningToolsContract::class, RunningTools::class);

@@ -8,7 +8,6 @@ use App\Agents\Contracts\HookInput;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandAdmission;
 use App\Drivers\Hooks\NativeHookObservation;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Enums\ScriptOperandType;
 use App\Scripts\Contracts\ProfileScripts;
 use App\Scripts\Data\CompiledScript;
@@ -46,7 +45,7 @@ final readonly class ScriptMomentExecution
             return CompiledScript::none();
         }
 
-        return $this->scripts->scriptAt(ProfileKey::fromString($policy->profileKey), $policy->profileRevision)->compiled;
+        return $this->scripts->scriptAt($policy->profileKey, $policy->profileRevision)->compiled;
     }
 
     /**

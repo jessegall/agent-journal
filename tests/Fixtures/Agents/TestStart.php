@@ -74,6 +74,6 @@ final readonly class TestStart
      */
     public function pin(): StartProfilePin
     {
-        return new StartProfilePin((string) $this->session->profile_key, (int) $this->session->profile_revision);
+        return new StartProfilePin($this->session->profile_key, (int) $this->session->profile_revision);
     }
 }

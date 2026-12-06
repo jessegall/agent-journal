@@ -97022,9 +97022,9 @@
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "f2222f976769b32044cad9902d0bebe1b464ff14",
         "old_path": "app/Drivers/Data/DriverKey.php",
-        "old_class": "App\\Drivers\\Data\\DriverKey",
+        "old_class": "App\\Drivers\\DriverKey",
         "final_path": "app/Drivers/Data/DriverKey.php",
-        "final_class": "App\\Drivers\\Data\\DriverKey",
+        "final_class": "App\\Drivers\\DriverKey",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -99188,9 +99188,9 @@
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "93544002667785a512153dd442a3327c24f183fc",
         "old_path": "app/Profiles/Data/ProfileKey.php",
-        "old_class": "App\\Profiles\\Data\\ProfileKey",
+        "old_class": "App\\Profiles\\ProfileKey",
         "final_path": "app/Profiles/Data/ProfileKey.php",
-        "final_class": "App\\Profiles\\Data\\ProfileKey",
+        "final_class": "App\\Profiles\\ProfileKey",
         "status": "stay",
         "kind": "class",
         "generator": {

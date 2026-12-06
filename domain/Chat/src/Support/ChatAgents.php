@@ -12,8 +12,8 @@ use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStartChoice;
 use App\Drivers\DriverService;
 use App\Profiles\Data\ProfileAuthorization;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSnapshot;
+use App\Profiles\ProfileKey;
 use App\Sessions\Contracts\AgentCatalogue;
 use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Enums\SessionActivityStatus;
@@ -207,7 +207,7 @@ final readonly class ChatAgents
      */
     private function profileOf(Agent $agent, AgentSession|null $session, array &$read): ProfileAuthorization
     {
-        $key = ProfileKey::fromString($session->profile_key ?? $agent->profile_key);
+        $key = $session->profile_key ?? $agent->profile_key;
         $revision = $session?->profile_revision;
         $readKey = "{$key}@{$revision}";
 

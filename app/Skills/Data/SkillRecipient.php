@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Skills\Data;
 
 use App\Actors\ActorReference;
-use App\Drivers\Data\DriverKey;
+use App\Drivers\DriverKey;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 

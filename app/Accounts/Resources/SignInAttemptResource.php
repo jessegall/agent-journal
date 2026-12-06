@@ -6,6 +6,7 @@ namespace App\Accounts\Resources;
 
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Enums\SignInStatus;
+use App\Drivers\DriverKey;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
@@ -20,7 +21,7 @@ final class SignInAttemptResource extends Resource
     public function __construct(
         #[Ulid]
         public readonly string $id,
-        public readonly string $driver,
+        public readonly DriverKey $driver,
         public readonly SignInMethod $method,
         #[Ulid]
         public readonly string|null $accountId,

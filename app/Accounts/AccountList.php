@@ -14,6 +14,7 @@ use App\Accounts\Models\Account;
 use App\Accounts\Models\SignInAttempt;
 use App\Agents\Models\AgentSession;
 use App\Drivers\Contracts\ContainerDriver;
+use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
 use App\Sessions\Enums\StartUnavailableReason;
 use App\Support\Files\Contracts\Files;
@@ -66,11 +67,11 @@ final readonly class AccountList
      * The account new starts of the driver run on: its default, or with none chosen the first signed-in account by
      * label, as a start lists them; none when no account of the driver is signed in.
      */
-    public function startAccountOf(string $driver): Account|null
+    public function startAccountOf(DriverKey $driver): Account|null
     {
         $signedIn = array_filter(
             Account::findListed(),
-            fn (Account $account) => $account->driver === $driver && $this->hasLogin($account),
+            fn (Account $account) => $account->driver->equals($driver) && $this->hasLogin($account),
         );
 
         $signedInAccounts = array_values($signedIn);
@@ -185,7 +186,8 @@ final readonly class AccountList
     private function eligibleAccountsFor(ContainerDriver $driver, array $accounts): EligibleAccountsData
     {
         $driverKey = $driver->key();
-        $signedInAccounts = array_values(array_filter($accounts, fn (Account $account) => $account->driver === $driverKey));
+        $driverAccounts = array_filter($accounts, fn (Account $account) => $account->driver->equals($driverKey));
+        $signedInAccounts = array_values($driverAccounts);
 
         return EligibleAccountsData::from([
             'driver' => $driver->key(),

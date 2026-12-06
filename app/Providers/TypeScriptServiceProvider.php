@@ -6,6 +6,8 @@ namespace App\Providers;
 
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
+use App\Drivers\DriverKey;
+use App\Profiles\ProfileKey;
 use App\Support\ClientDeclarations;
 use App\Support\Reflection\SourceNodeAttributes;
 use App\Support\Types\DomainTypeWriter;
@@ -42,6 +44,8 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
                 DataClassTransformer::class,
                 new HiddenAwareDataTransformer(new SourceNodeAttributes()),
             )
+            ->replaceType(DriverKey::class, 'string')
+            ->replaceType(ProfileKey::class, 'string')
             ->transformer(EnumTransformer::class)
             ->transformDirectories(...$this->sourceFolders($registry))
             ->outputDirectory(resource_path('js'))

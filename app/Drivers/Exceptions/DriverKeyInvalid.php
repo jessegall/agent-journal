@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Exceptions;
 
-use App\Drivers\Data\DriverKey;
+use App\Drivers\DriverKey;
 use InvalidArgumentException;
 
 final class DriverKeyInvalid extends InvalidArgumentException

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Messages;
 
 use App\Actors\ActorReference;
+use App\Actors\Enums\ActorAbility;
 use App\Agents\Models\AgentSession;
 use App\Messages\Enums\ReaderAction;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;
 
@@ -30,7 +30,7 @@ final class ReaderWorkProfiles
 
     private function readActionFor(ActorReference $reader): ReaderAction
     {
-        if (! $reader->isAgent()) {
+        if (! ActorAbility::WorksInSessions->isHeldBy($reader)) {
             return ReaderAction::Observe;
         }
 
@@ -40,7 +40,7 @@ final class ReaderWorkProfiles
             return ReaderAction::Participate;
         }
 
-        $profile = Profile::findByKey(ProfileKey::fromString($session->profile_key));
+        $profile = Profile::findByKey($session->profile_key);
 
         return ProfileRevision::findNumbered($profile, $session->profile_revision)->message_work
             ?? ReaderAction::Participate;

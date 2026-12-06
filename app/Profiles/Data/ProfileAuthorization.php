@@ -21,6 +21,7 @@ use App\Profiles\Enums\AccessRuleType;
 use App\Profiles\Enums\AuthorizationType;
 use App\Profiles\Exceptions\GrantNotRefused;
 use App\Profiles\Exceptions\ProfilePolicyRefused;
+use App\Profiles\ProfileKey;
 use App\Shell\Dtos\AllowedNames;
 use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Attributes\DataCollectionOf;

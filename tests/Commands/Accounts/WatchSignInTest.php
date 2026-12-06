@@ -9,6 +9,7 @@ use App\Accounts\Commands\StartSignIn\StartSignInCommand;
 use App\Accounts\Commands\WatchSignIn\WatchSignInCommand;
 use App\Accounts\Enums\SignInMethod;
 use App\Bus\Enums\CommandEntry;
+use App\Drivers\DriverKey;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -37,14 +38,14 @@ final class WatchSignInTest extends TestCase
 
     public function test_a_pasted_sign_in_needs_no_watching(): void
     {
-        $attemptId = $this->journal->asOwner(new StartSignInCommand('claude', SignInMethod::ProviderToken));
+        $attemptId = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('claude'), SignInMethod::ProviderToken));
 
         $this->assertFalse($this->watch($attemptId));
     }
 
     public function test_an_ended_sign_in_needs_no_watching(): void
     {
-        $attemptId = $this->journal->asOwner(new StartSignInCommand('codex', SignInMethod::OAuth));
+        $attemptId = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('codex'), SignInMethod::OAuth));
         $this->journal->asOwner(new CancelSignInCommand($attemptId));
 
         $this->assertFalse($this->watch($attemptId));

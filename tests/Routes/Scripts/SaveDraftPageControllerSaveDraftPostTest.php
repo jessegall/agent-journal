@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Scripts;
 
 use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
-use App\Profiles\Data\ProfileKey;
+use App\Profiles\ProfileKey;
 use App\Scripts\Data\ScriptSource;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;

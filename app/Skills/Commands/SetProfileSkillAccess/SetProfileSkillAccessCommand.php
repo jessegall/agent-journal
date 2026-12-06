@@ -7,6 +7,7 @@ namespace App\Skills\Commands\SetProfileSkillAccess;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
+use App\Profiles\ProfileKey;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Policies\SkillPolicy;
 
@@ -20,7 +21,7 @@ use App\Skills\Policies\SkillPolicy;
 final readonly class SetProfileSkillAccessCommand extends Command
 {
     public function __construct(
-        public string $profile,
+        public ProfileKey $profile,
         public string $skill,
         public SkillAccess $access,
     ) {}

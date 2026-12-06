@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\HandBuiltRequestValues;
 
+use App\Profiles\ProfileKey;
+use App\Drivers\DriverKey;
 use App\Agents\Dtos\AgentStart;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -15,7 +17,7 @@ final class StartRequest extends FormRequest
 {
     public function startByHand(): AgentStart
     {
-        return new AgentStart('Writer', 'claude', 'account', 'haiku', 'low', 'agent');
+        return new AgentStart('Writer', DriverKey::fromString('claude'), 'account', 'haiku', 'low', ProfileKey::fromString('agent'));
     }
 
     public function startFromTheForm(): AgentStart

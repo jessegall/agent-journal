@@ -8,7 +8,7 @@ use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Scripts\RunScriptTestRequest;
 use App\Http\Responses\PageActionResponses;
-use App\Profiles\Data\ProfileKey;
+use App\Profiles\ProfileKey;
 use App\Scripts\Commands\RunScriptTest\RunScriptTestCommand;
 use Illuminate\Http\RedirectResponse;
 

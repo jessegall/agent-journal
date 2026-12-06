@@ -11,13 +11,13 @@ use App\Profiles\Concerns\PreventsRevisionUpdates;
 use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileDriverDefaults;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Data\ProfileStartPolicy;
 use App\Profiles\Dtos\ProfileDefinition;
 use App\Profiles\Dtos\ProfileScript;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\Exceptions\ProfileMissing;
+use App\Profiles\ProfileKey;
 use App\Profiles\ProfileSnapshotFactory;
 use App\Profiles\Resources\ProfileRevisionResource;
 use App\Profiles\Support\Casts\ProfileBaseCast;
@@ -176,7 +176,7 @@ final class ProfileRevision extends JournalModel
         return self::query()
             ->ofProfile($profile)
             ->whereKey($profile->current_revision_id)
-            ->firstOr(ProfileMissing::throwing()->for(ProfileKey::fromString($profile->key)));
+            ->firstOr(ProfileMissing::throwing()->for($profile->key));
     }
 
     /**

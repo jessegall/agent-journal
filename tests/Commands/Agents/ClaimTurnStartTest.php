@@ -12,7 +12,7 @@ use App\Agents\TurnStartService;
 use App\Bus\Enums\CommandEntry;
 use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
-use App\Profiles\Data\ProfileKey;
+use App\Profiles\ProfileKey;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;

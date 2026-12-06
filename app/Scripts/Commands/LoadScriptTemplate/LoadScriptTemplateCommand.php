@@ -9,7 +9,7 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command;
 use App\Profiles\Data\ProfileDraftData;
-use App\Profiles\Data\ProfileKey;
+use App\Profiles\ProfileKey;
 use App\Scripts\Dtos\ScriptTemplateLoad;
 use App\Scripts\Policies\ScriptTemplatePolicy;
 

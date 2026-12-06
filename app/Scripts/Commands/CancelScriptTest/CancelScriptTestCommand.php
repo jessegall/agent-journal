@@ -8,8 +8,8 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Policies\ProfilePolicy;
+use App\Profiles\ProfileKey;
 
 /**
  * @extends Command<null>

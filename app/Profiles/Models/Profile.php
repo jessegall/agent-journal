@@ -7,10 +7,11 @@ namespace App\Profiles\Models;
 use App\Accounts\Events\ProfileRetired;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileBase;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\Policies\ProfilePolicy;
+use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileResource;
+use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -20,7 +21,7 @@ use Illuminate\Database\Eloquent\Collection;
 
 /**
  * @property string $id
- * @property string $key
+ * @property ProfileKey $key
  * @property string $label
  * @property string $description
  * @property string|null $current_revision_id
@@ -41,6 +42,7 @@ final class Profile extends JournalModel
     protected function casts(): array
     {
         return [
+            'key' => StringValueCast::class.':'.ProfileKey::class,
             'retired_at' => 'immutable_datetime',
         ];
     }
@@ -53,7 +55,7 @@ final class Profile extends JournalModel
     public static function create(ProfileKey $key, string $label, string $description): self
     {
         $profile = new self();
-        $profile->key = $key->key;
+        $profile->key = $key;
         $profile->name($label, $description);
         $profile->saveAndAssert();
 
@@ -225,7 +227,9 @@ final class Profile extends JournalModel
     #[Scope]
     protected function listed(Builder $query): void
     {
-        $query->whereNotIn('key', ProfileBase::systemKeys());
+        $systemKeys = array_map(strval(...), ProfileBase::systemKeys());
+
+        $query->whereNotIn('key', $systemKeys);
     }
 
     /**

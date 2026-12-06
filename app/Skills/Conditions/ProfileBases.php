@@ -44,7 +44,7 @@ final readonly class ProfileBases implements SkillCondition
         return [
             'type' => self::TYPE,
             'version' => self::VERSION,
-            'keys' => array_map(fn (ProfileBase $base) => $base->key, $this->bases),
+            'keys' => array_map(fn (ProfileBase $base) => $base->key->key, $this->bases),
         ];
     }
 }

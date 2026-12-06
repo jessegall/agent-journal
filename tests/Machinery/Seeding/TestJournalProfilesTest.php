@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Seeding;
 
 use App\Profiles\Data\ProfileBase;
-use App\Profiles\Data\ProfileKey;
+use App\Profiles\ProfileKey;
 use App\Records\Models\SettingsRecord;
 use App\Scripts\Data\ScriptSource;
 use App\Settings\CoreSettings;
@@ -59,7 +59,7 @@ final class TestJournalProfilesTest extends TestCase
 
         $this->assertSame(2, $this->journal->profileDraftOf($draft)->revision);
         $this->assertSame($second->text, $this->journal->profileDraftOf($draft)->currentRevision?->script_source->text);
-        $this->assertSame($reviewer->key->key, $this->journal->profileCalled($reviewer->key)->key);
+        $this->assertSame($reviewer->key->key, $this->journal->profileCalled($reviewer->key)->key->key);
     }
 
     public function test_a_setting_changes_through_its_command_and_a_broken_record_fails_its_read(): void

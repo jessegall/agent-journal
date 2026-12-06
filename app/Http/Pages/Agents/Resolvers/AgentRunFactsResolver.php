@@ -6,6 +6,7 @@ namespace App\Http\Pages\Agents\Resolvers;
 
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
+use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
 use App\Http\Pages\Agents\Data\AgentRunFacts;
 use App\Http\Pages\PageDataResolver;
@@ -52,7 +53,7 @@ final class AgentRunFactsResolver extends PageDataResolver
         );
     }
 
-    private function driverLabelOf(string|null $driverKey): string|null
+    private function driverLabelOf(DriverKey|null $driverKey): string|null
     {
         if ($driverKey === null) {
             return null;

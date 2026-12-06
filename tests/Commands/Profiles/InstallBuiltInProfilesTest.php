@@ -6,8 +6,8 @@ namespace Tests\Commands\Profiles;
 
 use App\Bus\Enums\CommandEntry;
 use App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\Profile;
+use App\Profiles\ProfileKey;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

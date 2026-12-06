@@ -8,8 +8,10 @@ use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Dtos\AgentStart;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
+use App\Drivers\DriverKey;
 use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Profiles\Data\ProfileBase;
+use App\Profiles\ProfileKey;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -31,7 +33,7 @@ final class StartAgentTest extends TestCase
 
         $agentId = $this->journal->asOwner($this->start($account->id, ProfileBase::agent()->key));
 
-        $this->assertSame(ProfileBase::agent()->key, Agent::findWithId($agentId)->get()->profile_key);
+        $this->assertTrue(ProfileBase::agent()->key->equals(Agent::findWithId($agentId)->get()->profile_key));
     }
 
     public function test_a_profile_that_runs_only_as_a_subagent_is_refused(): void
@@ -46,15 +48,15 @@ final class StartAgentTest extends TestCase
     public function test_an_agent_of_a_terminal_driver_is_refused_before_anything_is_made(): void
     {
         $account = $this->journal->owner()->installProfiles()->createAccount('Work');
-        $start = new AgentStart('Writer', 'terminal-claude', $account->id, 'haiku', 'low', ProfileBase::agent()->key);
+        $start = new AgentStart('Writer', DriverKey::fromString('terminal-claude'), $account->id, 'haiku', 'low', ProfileBase::agent()->key);
 
         $this->assertThrows(fn () => $this->journal->asOwner(new StartAgentCommand($start)), TerminalStartRefused::class);
 
         $this->assertDatabaseMissing('agents', ['name' => 'Writer']);
     }
 
-    private function start(string $accountId, string $profileKey): StartAgentCommand
+    private function start(string $accountId, ProfileKey $profileKey): StartAgentCommand
     {
-        return new StartAgentCommand(new AgentStart('Writer', 'claude', $accountId, 'haiku', 'low', $profileKey));
+        return new StartAgentCommand(new AgentStart('Writer', DriverKey::fromString('claude'), $accountId, 'haiku', 'low', $profileKey));
     }
 }

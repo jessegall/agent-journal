@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Scripts\EditScriptDraftRequest;
 use App\Http\Responses\PageActionResponses;
 use App\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
-use App\Profiles\Data\ProfileKey;
+use App\Profiles\ProfileKey;
 use Illuminate\Http\RedirectResponse;
 
 final readonly class EditDraftPageController

@@ -31,7 +31,7 @@ final readonly class SaveDraftPageController
         PageActionResponses $responses,
     ): RedirectResponse {
         $revision = $commands->run(new SaveProfileDraftCommand(
-            $call->profileKey(),
+            $call->profile,
             $call->expectedRevision,
             $call->scriptSource(),
         ));

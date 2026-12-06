@@ -8,6 +8,7 @@ use App\Agents\Dtos\ChosenAccount;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
+use App\Drivers\DriverKey;
 use App\Profiles\Policies\ProfilePolicy;
 
 /**
@@ -21,7 +22,7 @@ final readonly class ChooseNextStartCommand extends Command
 {
     public function __construct(
         public string $agentId,
-        public string $driver,
+        public DriverKey $driver,
         public string $model,
         public ChosenAccount $account,
     ) {}

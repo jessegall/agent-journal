@@ -10,7 +10,6 @@ use App\Access\Dtos\StartProfileAuthority;
 use App\Agents\Models\Agent;
 use App\Profiles\BuiltInAuthorizations;
 use App\Profiles\Data\ProfileBase;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Enums\ModelTier;
 use App\Sessions\Contracts\ProfileRepository;
@@ -29,16 +28,19 @@ final class TestStartAuthority
      */
     public static function forAgent(string $agentId): StartProfileAuthority
     {
-        $profileKey = Agent::query()->whereKey($agentId)->value('profile_key');
+        $key = Agent::query()->whereKey($agentId)->first()?->profile_key;
 
-        $base = array_find(ProfileBase::every(), fn (ProfileBase $base) => $base->key === $profileKey);
+        if ($key === null) {
+            return self::of(ProfileBase::agent());
+        }
 
-        if ($base !== null || ! is_string($profileKey)) {
-            return self::of($base ?? ProfileBase::agent());
+        $base = array_find(ProfileBase::every(), fn (ProfileBase $base) => $base->key->equals($key));
+
+        if ($base !== null) {
+            return self::of($base);
         }
 
         // A profile the test activated itself acts under its own active revision and grants, as a real start pins it.
-        $key = ProfileKey::fromString($profileKey);
         $profiles = Container::getInstance()->make(ProfileRepository::class);
 
         if (! $profiles->has($key)) {
@@ -65,7 +67,7 @@ final class TestStartAuthority
     {
 
         return new StartProfileAuthority(ProfileSnapshot::from([
-            'key' => ProfileKey::fromString($type->key),
+            'key' => $type->key,
             'revision' => 1,
             'base' => $type,
             'instructions' => 'Work as the test asks.',

@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace App\Drivers\Data;
+namespace App\Drivers;
 
 use App\Drivers\Exceptions\DriverKeyInvalid;
-use Spatie\LaravelData\Data;
+use App\Support\Values\StringValue;
 
 /**
  * The stable name of an agent driver, such as claude-code or codex, as its registration gives it; a third-party driver
  * names its vendor first, such as acme/reader.
  */
-final class DriverKey extends Data
+final readonly class DriverKey implements StringValue
 {
     public const int CHARACTER_LIMIT = 128;
 
     private const string PATTERN = '~^[a-z0-9]+(-[a-z0-9]+)*(/[a-z0-9]+(-[a-z0-9]+)*)?$~D';
 
     private function __construct(
-        public readonly string $key,
+        public string $key,
     ) {}
 
     public static function fromString(string $text): self
@@ -40,6 +40,14 @@ final class DriverKey extends Data
     }
 
     public function isSameAs(self $other): bool
+    {
+        return $this->key === $other->key;
+    }
+
+    /**
+     * Whether the other key holds the same text.
+     */
+    public function equals(self $other): bool
     {
         return $this->key === $other->key;
     }

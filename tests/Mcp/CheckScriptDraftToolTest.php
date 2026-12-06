@@ -7,6 +7,7 @@ namespace Tests\Mcp;
 use App\Mcp\Tools\CheckScriptDraftTool;
 use App\Profiles\Commands\CheckScriptDraft\CheckScriptDraftCommand;
 use App\Profiles\Data\ProfileDraftData;
+use App\Profiles\ProfileKey;
 use App\Scripts\Data\ScriptSource;
 use App\Scripts\Dtos\ScriptCheck;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
@@ -23,7 +24,7 @@ final class CheckScriptDraftToolTest extends McpToolEntryTestCase
 
         return ToolCall::by($start)
             ->arguments(['profile' => 'agent', 'request_key' => 'script-one', 'working_version' => 1])
-            ->reply(CheckScriptDraftCommand::class, ProfileDraftData::fromCheck('agent', 0, ScriptSource::none(), new ScriptCheck([], [], null, '', ''), 1))
+            ->reply(CheckScriptDraftCommand::class, ProfileDraftData::fromCheck(ProfileKey::fromString('agent'), 0, ScriptSource::none(), new ScriptCheck([], [], null, '', ''), 1))
             ->expects(CheckScriptDraftCommand::class);
     }
 }

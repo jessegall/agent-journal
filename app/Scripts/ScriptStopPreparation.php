@@ -9,7 +9,6 @@ use App\Agents\Data\AgentText;
 use App\Processes\Contracts\StopPlanner;
 use App\Processes\Dtos\StopPreparation;
 use App\Processes\Dtos\StopPreparationRequest;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Dtos\ProfileScript;
 use App\Profiles\Enums\ProfileRunStatus;
 use App\Profiles\Models\ProfileRun;
@@ -53,7 +52,7 @@ final readonly class ScriptStopPreparation implements StopPlanner
 
     public function prepare(StopPreparationRequest $request): StopPreparation
     {
-        $profile = ProfileKey::fromString($request->profileKey);
+        $profile = $request->profileKey;
         $script = $this->profiles->scriptAt($profile, $request->profileRevision);
 
         if (! $script->handles(self::TRIGGER)) {
@@ -220,7 +219,7 @@ final readonly class ScriptStopPreparation implements StopPlanner
         return new ScriptContext(
             $request->actor,
             $request->work,
-            new ProfileRevisionReference(ProfileKey::fromString($run->profile_key), $run->profile_revision),
+            new ProfileRevisionReference($run->profile_key, $run->profile_revision),
             $run->trigger_reference,
             new WorkspaceReadReference("{$run->id}:{$read}"),
         );

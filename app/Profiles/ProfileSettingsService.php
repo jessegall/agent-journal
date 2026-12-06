@@ -8,7 +8,6 @@ use App\Access\Contracts\PolicyCatalogue;
 use App\Drivers\DriverService;
 use App\Http\Pages\ListPage\Data\FormData;
 use App\Profiles\Data\PolicyGrant;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSettingsData;
 use App\Profiles\Data\ProfileSettingsEditorData;
 use App\Profiles\Data\ProfileSnapshot;
@@ -35,7 +34,7 @@ final readonly class ProfileSettingsService
     public function editorFor(Profile $profile): ProfileSettingsEditorData
     {
         $resource = $profile->asResource();
-        $key = ProfileKey::fromString($resource->key);
+        $key = $resource->key;
         $draft = ProfileDraft::createForProfile($key);
         $draftResource = $draft->asResource();
         $active = $this->activeSnapshot($profile);
@@ -64,7 +63,7 @@ final readonly class ProfileSettingsService
 
     private function activeSnapshot(Profile $profile): ProfileSnapshot
     {
-        $key = ProfileKey::fromString($profile->key);
+        $key = $profile->key;
         $revision = ProfileRevisionResolver::withScope(new CurrentProfileRevisionScope($profile))->one()->resolve();
 
         return $revision->snapshot($key);

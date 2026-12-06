@@ -7,7 +7,6 @@ namespace App\Agents\Support;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Profiles\Data\ProfileAuthorization;
-use App\Profiles\Data\ProfileKey;
 use App\Sessions\Contracts\ProfileRepository;
 
 /**
@@ -23,12 +22,12 @@ final readonly class AgentProfiles
         $session = AgentSession::findLiveOf($agent->id);
 
         if ($session === null) {
-            $key = ProfileKey::fromString($agent->profile_key);
+            $key = $agent->profile_key;
 
             return $this->profiles->snapshotFor($key)->authorization;
         }
 
-        $key = ProfileKey::fromString($session->profile_key);
+        $key = $session->profile_key;
 
         return $this->profiles->admittedPin($key, $session->profile_revision)->authorization;
     }

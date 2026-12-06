@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Resolvers\Skills\Factories;
 
 use App\Agents\Models\AgentSession;
-use App\Profiles\Data\ProfileKey;
 use App\Resolvers\Skills\ProfileSkillAvailabilityResolver;
 
 /**
@@ -16,7 +15,7 @@ final readonly class FromSessionSkillAvailability
 {
     public function __invoke(AgentSession $session): ProfileSkillAvailabilityResolver
     {
-        $key = ProfileKey::fromString($session->profile_key);
+        $key = $session->profile_key;
 
         return ProfileSkillAvailabilityResolver::forProfile($key);
     }

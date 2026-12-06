@@ -17,6 +17,7 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Domains\DomainRegistry;
+use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
 use App\Http\Handover\OneTimeCode;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
@@ -26,6 +27,7 @@ use App\Inboxes\Models\InboxMember;
 use App\Installation\Contracts\AppContext;
 use App\Messages\Models\Message;
 use App\Profiles\Models\Profile;
+use App\Profiles\ProfileKey;
 use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
 use App\Projects\Commands\RecordProjectExportPath\RecordProjectExportPathCommand;
@@ -375,7 +377,8 @@ final class TestJournal
         $this->assertNameFree($name);
         // An agent always has its profile, as an installation always holds the built-in ones.
         $this->installProfiles();
-        $agent = Agent::create($name, $profile, $this->recordProjectOf($project));
+        $profileKey = ProfileKey::fromString($profile);
+        $agent = Agent::create($name, $profileKey, $this->recordProjectOf($project));
         $this->inboxes->defaultOf(ActorReference::of($agent));
         $this->agents[$name] = $agent;
         $this->startNames[$name] = [];
@@ -409,7 +412,7 @@ final class TestJournal
         $this->installProfiles();
         $account = $this->testAccountOf($driver);
         $started = $this->requests->during(static fn () => null, function () use ($model, $driver, $account) {
-            $session = $this->app->make(AgentSessions::class)->reserve($model, $driver, $account->id, 'haiku', 'low');
+            $session = $this->app->make(AgentSessions::class)->reserve($model, DriverKey::fromString($driver), $account->id, 'haiku', 'low');
 
             return new StartedSession($session, $this->app->make(SessionTokenService::class)->newTokenFor($session));
         });
@@ -429,7 +432,8 @@ final class TestJournal
             throw FixtureRefused::occupiedAlias($label, 'account');
         }
 
-        $this->accounts[$label] = Account::create($driver, $label, SignInMethod::ApiKey);
+        $driverKey = DriverKey::fromString($driver);
+        $this->accounts[$label] = Account::create($driverKey, $label, SignInMethod::ApiKey);
 
         return $this;
     }
@@ -474,7 +478,9 @@ final class TestJournal
      */
     private function testAccountOf(string $driver): Account
     {
-        return $this->testAccounts[$driver] ??= Account::create($driver, "Test {$driver} account", SignInMethod::ApiKey);
+        $driverKey = DriverKey::fromString($driver);
+
+        return $this->testAccounts[$driver] ??= Account::create($driverKey, "Test {$driver} account", SignInMethod::ApiKey);
     }
 
     /**

@@ -7,8 +7,8 @@ namespace App\Profiles\Commands\SaveProfileDraft;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Policies\ProfilePolicy;
+use App\Profiles\ProfileKey;
 use App\Scripts\Data\ScriptSource;
 
 /**

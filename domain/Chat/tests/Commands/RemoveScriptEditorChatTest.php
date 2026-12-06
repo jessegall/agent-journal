@@ -6,8 +6,8 @@ namespace Domain\Chat\Tests\Commands;
 
 use App\Actors\ActorReference;
 use App\Inboxes\Models\InboxMember;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\ScriptEditorBinding;
+use App\Profiles\ProfileKey;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\RemoveScriptEditorChat\RemoveScriptEditorChatCommand;
 use Domain\Chat\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;

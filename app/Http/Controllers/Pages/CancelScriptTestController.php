@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Pages;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponses;
-use App\Profiles\Data\ProfileKey;
+use App\Profiles\ProfileKey;
 use App\Scripts\Commands\CancelScriptTest\CancelScriptTestCommand;
 use Illuminate\Http\RedirectResponse;
 

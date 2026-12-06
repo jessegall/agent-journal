@@ -58,7 +58,7 @@ final readonly class AgentClientSettings
         return [
             self::JOURNAL_URL => $this->journalUrl,
             self::START_TOKEN => $this->token,
-            self::PROFILE => $this->profile->key,
+            self::PROFILE => $this->profile->key->key,
             self::PROFILE_REVISION => (string) $this->profile->revision,
         ];
     }

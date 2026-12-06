@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Profiles\ApplyProfileSettingsRequest;
 use App\Http\Responses\PageActionResponses;
 use App\Profiles\Commands\ApplyProfileSettings\ApplyProfileSettingsCommand;
-use App\Profiles\Data\ProfileKey;
+use App\Profiles\ProfileKey;
 use Illuminate\Http\RedirectResponse;
 
 final readonly class ApplyProfileSettingsController

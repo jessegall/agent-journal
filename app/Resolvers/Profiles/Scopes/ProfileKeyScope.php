@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Profiles\Scopes;
 
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\Models\Profile;
+use App\Profiles\ProfileKey;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\RefusingScope;
 use Exception;

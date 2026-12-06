@@ -10,6 +10,7 @@ use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Models\Account;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
+use App\Drivers\DriverKey;
 use App\Drivers\Scenario\ScenarioDriver;
 use Generator;
 
@@ -26,11 +27,13 @@ final readonly class EnsureScenarioAccountHandler implements CommandHandler
      */
     public function handle(EnsureScenarioAccountCommand $command): Generator
     {
-        if (Account::hasAnyOf(ScenarioDriver::KEY)) {
+        $scenarioDriver = DriverKey::fromString(ScenarioDriver::KEY);
+
+        if (Account::hasAnyOf($scenarioDriver)) {
             return;
         }
 
-        $attemptId = yield new StartSignInCommand(ScenarioDriver::KEY, SignInMethod::ApiKey);
+        $attemptId = yield new StartSignInCommand($scenarioDriver, SignInMethod::ApiKey);
 
         yield new SubmitSignInCodeCommand($attemptId, self::PASTED_WORD);
     }

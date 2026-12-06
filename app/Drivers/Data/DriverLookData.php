@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Data;
 
 use App\Drivers\Contracts\AgentDriver;
+use App\Drivers\DriverKey;
 use App\Drivers\Enums\MarkTone;
 use App\Drivers\Enums\SignInCodeDirection;
 use Spatie\LaravelData\Data;
@@ -23,7 +24,7 @@ final class DriverLookData extends Data
      * @param  list<string>  $efforts
      */
     public function __construct(
-        public readonly string $family,
+        public readonly DriverKey $family,
         public readonly string $label,
         public readonly array $aliases,
         public readonly string $markUrl,

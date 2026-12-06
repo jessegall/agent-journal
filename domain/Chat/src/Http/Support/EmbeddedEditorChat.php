@@ -6,9 +6,9 @@ namespace Domain\Chat\Http\Support;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Accounts\AccountOwnerCheck;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ScriptEditorBinding;
+use App\Profiles\ProfileKey;
 use Domain\Chat\Data\ScriptEditorChatData;
 
 final readonly class EmbeddedEditorChat
@@ -64,6 +64,6 @@ final readonly class EmbeddedEditorChat
             return null;
         }
 
-        return ProfileKey::fromString($profile->key);
+        return $profile->key;
     }
 }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Scripts;
 
 use App\Http\Requests\Web\Concerns\ReadsRouteValue;
-use App\Profiles\Data\ProfileKey;
+use App\Profiles\ProfileKey;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 

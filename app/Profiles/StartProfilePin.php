@@ -9,5 +9,5 @@ namespace App\Profiles;
  */
 final readonly class StartProfilePin
 {
-    public function __construct(public string $key, public int $revision) {}
+    public function __construct(public ProfileKey $key, public int $revision) {}
 }

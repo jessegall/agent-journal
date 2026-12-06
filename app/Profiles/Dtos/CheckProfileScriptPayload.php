@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Dtos;
 
+use App\Profiles\ProfileKey;
 use App\Scripts\Data\ScriptSource;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Sometimes;
@@ -16,7 +17,7 @@ final class CheckProfileScriptPayload extends Dto
      */
     public function __construct(
         #[Max(64)]
-        public readonly string $profile,
+        public readonly ProfileKey $profile,
         #[Max(ScriptSource::BYTE_LIMIT)]
         public readonly string $source,
         // A profile with no commands sends none, so a form leaves the field out.

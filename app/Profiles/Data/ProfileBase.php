@@ -10,6 +10,7 @@ use App\Agents\Enums\ExecutionModeType;
 use App\Processes\Data\ExecutionBudgets;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\Exceptions\BuiltInProfileMissing;
+use App\Profiles\ProfileKey;
 use App\Scripts\Data\StopCondition;
 use App\Sessions\Data\ProcessGrants;
 use App\Sessions\Enums\OfflineReplyMode;
@@ -28,7 +29,7 @@ final class ProfileBase extends Data
      * @param  list<StopCondition>  $stopConditions
      */
     private function __construct(
-        public readonly string $key,
+        public readonly ProfileKey $key,
         public readonly string $label,
         public readonly string $description,
         public readonly ModelTier $tier,
@@ -55,7 +56,7 @@ final class ProfileBase extends Data
     public static function agent(): self
     {
         return new self(
-            'agent',
+            ProfileKey::fromString('agent'),
             'Main agent',
             'Reads, changes and runs anything in its project, and talks with you.',
             ModelTier::Inventive,
@@ -77,7 +78,7 @@ final class ProfileBase extends Data
     public static function readOnlySubagent(): self
     {
         return new self(
-            'read-only-subagent',
+            ProfileKey::fromString('read-only-subagent'),
             'Read-only subagent',
             'Reads, searches and runs commands in a container, and changes no file of the project.',
             ModelTier::General,
@@ -99,7 +100,7 @@ final class ProfileBase extends Data
     public static function writingSubagent(): self
     {
         return new self(
-            'writing-subagent',
+            ProfileKey::fromString('writing-subagent'),
             'Writing subagent',
             'Changes the project\'s files for one bounded job, in a container of its own.',
             ModelTier::General,
@@ -132,7 +133,7 @@ final class ProfileBase extends Data
     public static function scriptEditor(): self
     {
         return new self(
-            'script-editor',
+            ProfileKey::fromString('script-editor'),
             'Script editor',
             'Edits and rehearses the working script of the profile you opened.',
             ModelTier::General,
@@ -156,7 +157,7 @@ final class ProfileBase extends Data
     public static function reporter(): self
     {
         return new self(
-            'reporter',
+            ProfileKey::fromString('reporter'),
             'Reporter',
             'Reads what changed in the journal and files an update report on a schedule.',
             ModelTier::General,
@@ -176,7 +177,7 @@ final class ProfileBase extends Data
     /**
      * The keys of the built-in profiles only the journal runs, which no page or picker lists.
      *
-     * @return list<string>
+     * @return list<ProfileKey>
      */
     public static function systemKeys(): array
     {
@@ -199,10 +200,10 @@ final class ProfileBase extends Data
     /**
      * @throws BuiltInProfileMissing when no built-in profile has the key
      */
-    public static function of(string $key): self
+    public static function of(ProfileKey $key): self
     {
         foreach (self::every() as $base) {
-            if ($base->key === $key) {
+            if ($base->key->equals($key)) {
                 return $base;
             }
         }
@@ -212,7 +213,7 @@ final class ProfileBase extends Data
 
     public function is(self $other): bool
     {
-        return $this->key === $other->key;
+        return $this->key->equals($other->key);
     }
 
     /**

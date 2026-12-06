@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node\Expr\NullsafePropertyFetch;
+use PhpParser\Node\Expr\PropertyFetch;
+use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * Every X::fromString($object->property) call: what StringValueWrapTest reads to find a property that should hold its
+ * value object through a cast instead of being wrapped where it is read.
+ *
+ * @implements FileScan<array{line: int, class: string}>
+ */
+final readonly class StringValueWrapScan implements FileScan
+{
+    public function key(): string
+    {
+        return 'string-value-wraps-2';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        $calls = new NodeFinder()->findInstanceOf($file->statements, StaticCall::class);
+        $wraps = array_filter($calls, self::wrapsProperty(...));
+
+        return array_values(array_map(self::findingOf(...), $wraps));
+    }
+
+    private static function wrapsProperty(StaticCall $call): bool
+    {
+        if ($call->isFirstClassCallable()) {
+            return false;
+        }
+
+        $isFromString = $call->name instanceof Identifier && $call->name->toString() === 'fromString';
+        $argument = $call->getArgs()[0]->value ?? null;
+        $isProperty = $argument instanceof PropertyFetch || $argument instanceof NullsafePropertyFetch;
+
+        return $isFromString && $isProperty && $call->class instanceof Name;
+    }
+
+    /**
+     * @return array{line: int, class: string}
+     */
+    private static function findingOf(StaticCall $call): array
+    {
+        $class = $call->class instanceof Name ? $call->class->toString() : '';
+
+        return ['line' => $call->getStartLine(), 'class' => $class];
+    }
+}

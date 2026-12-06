@@ -10,8 +10,10 @@ use App\Accounts\Enums\SignInType;
 use App\Accounts\Events\SignInAttemptChanged;
 use App\Accounts\Exceptions\SignInRefused;
 use App\Accounts\Resources\SignInAttemptResource;
+use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -24,7 +26,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * its challenge until it ends, a pasted login waits for its secret.
  *
  * @property string $id
- * @property string $driver
+ * @property DriverKey $driver
  * @property SignInMethod $method
  * @property string|null $account_id
  * @property string|null $result_account_id
@@ -54,6 +56,7 @@ final class SignInAttempt extends JournalModel implements EventSource
     protected function casts(): array
     {
         return [
+            'driver' => StringValueCast::class.':'.DriverKey::class,
             'method' => SignInMethod::class,
             'status' => SignInStatus::class,
             'expires_at' => 'immutable_datetime',
@@ -68,7 +71,7 @@ final class SignInAttempt extends JournalModel implements EventSource
      * A sign-in of the driver by the method, for the saved account or a new one; a pasted login waits for its secret at
      * once, a login run in a container starts first.
      */
-    public static function create(string $driver, SignInMethod $method, string|null $accountId): self
+    public static function create(DriverKey $driver, SignInMethod $method, string|null $accountId): self
     {
         $attempt = new self();
         $attempt->prepare($driver, $method, $accountId);
@@ -203,7 +206,7 @@ final class SignInAttempt extends JournalModel implements EventSource
 
     // ----------[ Internals ]----------
 
-    private function prepare(string $driver, SignInMethod $method, string|null $accountId): void
+    private function prepare(DriverKey $driver, SignInMethod $method, string|null $accountId): void
     {
         $this->driver = $driver;
         $this->method = $method;
@@ -232,7 +235,7 @@ final class SignInAttempt extends JournalModel implements EventSource
     /**
      * The sign-in of the driver by the method, for the account or a new one, that still runs; none when there is none.
      */
-    public static function findLiveFor(string $driver, SignInMethod $method, string|null $accountId): self|null
+    public static function findLiveFor(DriverKey $driver, SignInMethod $method, string|null $accountId): self|null
     {
         return self::query()->live()->ofSignIn($driver, $method, $accountId)->newestFirst()->first();
     }
@@ -339,9 +342,9 @@ final class SignInAttempt extends JournalModel implements EventSource
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofSignIn(Builder $query, string $driver, SignInMethod $method, string|null $accountId): void
+    protected function ofSignIn(Builder $query, DriverKey $driver, SignInMethod $method, string|null $accountId): void
     {
-        $query->where('driver', $driver)->where('method', $method)->where('account_id', $accountId);
+        $query->where('driver', $driver->key)->where('method', $method)->where('account_id', $accountId);
     }
 
     /**

@@ -6,6 +6,7 @@ namespace App\Actors;
 
 use App\Actors\Contracts\ActorAttention as ActorAttentionContract;
 use App\Actors\Contracts\AgentTextRenderer;
+use App\Actors\Enums\ActorAbility;
 use App\Agents\Data\AgentText;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
@@ -28,7 +29,7 @@ final readonly class ActorAttention implements ActorAttentionContract
 
     public function request(ActorReference $actor, AttentionOrigin $origin): AttentionOutcome
     {
-        if (! $actor->isAgent()) {
+        if (! ActorAbility::WorksInSessions->isHeldBy($actor)) {
             return AttentionOutcome::noRuntime();
         }
 
@@ -60,7 +61,7 @@ final readonly class ActorAttention implements ActorAttentionContract
 
         $isTerminal = $session->terminal_name !== null;
 
-        if (! $isTerminal && $session->profile_key !== ProfileBase::scriptEditor()->key) {
+        if (! $isTerminal && ! $session->profile_key->equals(ProfileBase::scriptEditor()->key)) {
             return $this->texts->render('core.messages.attention');
         }
 
@@ -79,7 +80,7 @@ final readonly class ActorAttention implements ActorAttentionContract
         }
 
         $request = AgentText::of('core.scripts.owner_request', [
-            'profile' => $binding->profile_key,
+            'profile' => $binding->profile_key->key,
             'inbox' => $message->inbox_id,
             'number' => $message->number,
             'body' => $message->body,

@@ -7,6 +7,7 @@ namespace App\Http\Requests\Profiles;
 use App\Accounts\Enums\SignInMethod;
 use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\Contracts\SignInProtocol;
+use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
 use Closure;
 use Illuminate\Container\Attributes\Scoped;
@@ -54,9 +55,9 @@ final class StartSignInRequest extends FormRequest
         return [fn (Validator $validator) => $this->validateSignIn($validator, $drivers)];
     }
 
-    public function driver(): string
+    public function driver(): DriverKey
     {
-        return $this->string('driver')->toString();
+        return DriverKey::fromString($this->string('driver')->toString());
     }
 
     public function signInMethod(): SignInMethod

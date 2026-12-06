@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Profiles\Dtos;
 
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSettingsData;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Data\ProfileStartPolicy;
+use App\Profiles\ProfileKey;
 use Spatie\LaravelData\Dto;
 
 final class ProfileSettingsAmendment extends Dto

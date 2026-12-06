@@ -7,6 +7,7 @@ namespace Tests\Commands\Agents;
 use App\Agents\Commands\ChooseNextStart\ChooseNextStartCommand;
 use App\Agents\Dtos\ChosenAccount;
 use App\Agents\Models\AgentStartChoice;
+use App\Drivers\DriverKey;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -28,16 +29,16 @@ final class ChooseNextStartTest extends TestCase
     {
         $agentId = $this->journal->owner()->idleAgent('Main', 'agent')->agentCalled('Main')->id;
 
-        $this->journal->asOwner(new ChooseNextStartCommand($agentId, 'claude-code-headless', 'opus', new ChosenAccount(self::FIRST_ACCOUNT, 1)));
+        $this->journal->asOwner(new ChooseNextStartCommand($agentId, DriverKey::fromString('claude-code-headless'), 'opus', new ChosenAccount(self::FIRST_ACCOUNT, 1)));
         $first = AgentStartChoice::findFor($agentId);
-        $this->journal->asOwner(new ChooseNextStartCommand($agentId, 'codex-headless', 'gpt-6-luna', new ChosenAccount(self::LATER_ACCOUNT, 2)));
+        $this->journal->asOwner(new ChooseNextStartCommand($agentId, DriverKey::fromString('codex-headless'), 'gpt-6-luna', new ChosenAccount(self::LATER_ACCOUNT, 2)));
         $later = AgentStartChoice::findFor($agentId);
 
         $this->journal->assertResult(
             [['claude-code-headless', 'opus', self::FIRST_ACCOUNT], ['codex-headless', 'gpt-6-luna', self::LATER_ACCOUNT], 1],
             [
-                [$first?->driver, $first?->model, $first?->account_id],
-                [$later?->driver, $later?->model, $later?->account_id],
+                [$first?->driver->key, $first?->model, $first?->account_id],
+                [$later?->driver->key, $later?->model, $later?->account_id],
                 AgentStartChoice::query()->count(),
             ],
         );
@@ -51,7 +52,7 @@ final class ChooseNextStartTest extends TestCase
             ->agentCalled('Main')->id;
         $switch = new ChooseNextStartCommand(
             $agentId,
-            'claude-code-headless',
+            DriverKey::fromString('claude-code-headless'),
             'opus',
             new ChosenAccount(self::FIRST_ACCOUNT, 1),
         );

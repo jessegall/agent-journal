@@ -7,6 +7,7 @@ namespace App\Drivers\Claude;
 use App\Docker\Concerns\NamesItsDockerfile;
 use App\Drivers\Concerns\RunsInContainers;
 use App\Drivers\Contracts\ContainerDriver;
+use App\Drivers\DriverKey;
 use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Enums\MarkTone;
 use App\Drivers\Enums\SignInCodeDirection;
@@ -30,9 +31,9 @@ final readonly class ClaudeDriver implements ContainerDriver
      */
     public const string API_KEY_FILE = 'api-key';
 
-    public function key(): string
+    public function key(): DriverKey
     {
-        return 'claude';
+        return DriverKey::fromString('claude');
     }
 
     public function label(): string

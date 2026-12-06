@@ -7,6 +7,7 @@ namespace Domain\Chat\Data;
 use App\Agents\Enums\AgentAction;
 use App\Agents\Enums\AgentPresence;
 use App\Agents\Enums\RestartSetting;
+use App\Profiles\ProfileKey;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Dtos\Support\ChatAgent;
 use Domain\Chat\Support\AgentChatSummary;
@@ -29,7 +30,7 @@ final class AgentOptionData extends Data
         #[Ulid]
         public readonly string $id,
         public readonly string $name,
-        public readonly string $profileKey,
+        public readonly ProfileKey $profileKey,
         public readonly bool $isRetired,
         public readonly AgentPresence $presence,
         public readonly string $presenceLabel,

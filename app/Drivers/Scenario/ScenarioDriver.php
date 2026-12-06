@@ -7,6 +7,7 @@ namespace App\Drivers\Scenario;
 use App\Docker\Concerns\NamesItsDockerfile;
 use App\Drivers\Concerns\RunsInContainers;
 use App\Drivers\Contracts\ContainerDriver;
+use App\Drivers\DriverKey;
 use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Enums\MarkTone;
 use App\Drivers\Enums\SignInCodeDirection;
@@ -23,9 +24,9 @@ final readonly class ScenarioDriver implements ContainerDriver
 
     public const string CREDENTIALS_FILE = 'scenario.json';
 
-    public function key(): string
+    public function key(): DriverKey
     {
-        return self::KEY;
+        return DriverKey::fromString(self::KEY);
     }
 
     public function label(): string

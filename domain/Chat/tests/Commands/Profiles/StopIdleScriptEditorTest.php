@@ -6,8 +6,8 @@ namespace Domain\Chat\Tests\Commands\Profiles;
 
 use App\Bus\Enums\CommandEntry;
 use App\Profiles\Commands\StopIdleScriptEditor\StopIdleScriptEditorCommand;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\ScriptEditorBinding;
+use App\Profiles\ProfileKey;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Tests\Support\CommitsHookRecords;

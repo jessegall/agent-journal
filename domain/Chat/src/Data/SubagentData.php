@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Drivers\DriverKey;
 use Domain\Chat\Dtos\Support\ChatAgent;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
@@ -21,7 +22,7 @@ final class SubagentData extends Data
         public readonly string $id,
         public readonly string $name,
         public readonly AgentStatusData $status,
-        public readonly string|null $sessionDriver,
+        public readonly DriverKey|null $sessionDriver,
         public readonly int $childCount,
     ) {}
 

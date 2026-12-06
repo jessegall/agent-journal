@@ -46,7 +46,7 @@ final class StartUpdateReportTest extends TestCase
         $run = $this->start();
 
         $agent = Agent::query()->whereKey($run->actor_id)->sole();
-        $this->assertSame('reporter', $agent->profile_key);
+        $this->assertSame('reporter', $agent->profile_key->key);
         $this->assertSame(ReporterRunStatus::Running, $run->status);
         $this->assertSame($this->now->subHours(4)->toIso8601String(), $run->window_from->toIso8601String());
         $this->assertSame($this->now->toIso8601String(), $run->window_until->toIso8601String());

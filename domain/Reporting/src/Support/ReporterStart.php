@@ -7,6 +7,7 @@ namespace Domain\Reporting\Support;
 use App\Accounts\AccountList;
 use App\Accounts\Models\Account;
 use App\Agents\Dtos\AgentStart;
+use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
 use App\Profiles\Data\ProfileBase;
 use App\Settings\Contracts\SettingsRepository;
@@ -65,7 +66,7 @@ final readonly class ReporterStart
         $group = $this->enabled();
         $provider = $this->providerOf($group);
         $account = $this->accountOn($group) ?? throw ReporterUnavailable::noAccount($provider);
-        $model = $group->string($this->settings->modelByProvider[$provider]);
+        $model = $group->string($this->settings->modelByProvider[$provider->key]);
         $driver = $this->drivers->containerDriver($provider);
 
         return new AgentStart(
@@ -92,9 +93,11 @@ final readonly class ReporterStart
         return $group;
     }
 
-    private function providerOf(EnabledSettingsGroup $group): string
+    private function providerOf(EnabledSettingsGroup $group): DriverKey
     {
-        return (string) $group->choice($this->settings->provider);
+        $provider = (string) $group->choice($this->settings->provider);
+
+        return DriverKey::fromString($provider);
     }
 
     private function accountOn(EnabledSettingsGroup $group): Account|null

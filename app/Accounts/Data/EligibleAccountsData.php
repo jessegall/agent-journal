@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Data;
 
+use App\Drivers\DriverKey;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -19,12 +20,12 @@ final class EligibleAccountsData extends Data
      * @param  list<EligibleAccountData>  $accounts
      */
     public function __construct(
-        public readonly string $driver,
+        public readonly DriverKey $driver,
         #[DataCollectionOf(EligibleAccountData::class)]
         public readonly array $accounts,
         // The model a start runs when none is chosen: the family's model at the profile's preferred tier.
         public readonly string|null $defaultModel = null,
         // The driver family the profile prefers, which the Start dialog preselects; none when it prefers none.
-        public readonly string|null $preferredDriver = null,
+        public readonly DriverKey|null $preferredDriver = null,
     ) {}
 }

@@ -6,6 +6,7 @@ namespace App\Profiles\Support\Casts;
 
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Exceptions\BuiltInProfileMissing;
+use App\Profiles\ProfileKey;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;
 
@@ -23,7 +24,7 @@ final class ProfileBaseCast implements CastsAttributes
      */
     public function get(Model $model, string $key, mixed $value, array $attributes): ProfileBase
     {
-        return ProfileBase::of((string) $value);
+        return ProfileBase::of(ProfileKey::fromString((string) $value));
     }
 
     /**
@@ -32,6 +33,6 @@ final class ProfileBaseCast implements CastsAttributes
      */
     public function set(Model $model, string $key, mixed $value, array $attributes): string
     {
-        return $value->key;
+        return $value->key->key;
     }
 }

@@ -10,7 +10,6 @@ use App\Agents\Enums\DispatchSetting;
 use App\Agents\Exceptions\DispatchSettingRefused;
 use App\Agents\Models\Agent;
 use App\Profiles\Data\ProfileAuthorization;
-use App\Profiles\Data\ProfileKey;
 use App\Sessions\Contracts\ProfileRepository;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Str;
@@ -100,7 +99,7 @@ final class SetAgentDispatchTest extends TestCase
 
     private function profileOf(Agent $agent): ProfileAuthorization
     {
-        $key = ProfileKey::fromString($agent->profile_key);
+        $key = $agent->profile_key;
 
         return $this->app->make(ProfileRepository::class)->snapshotFor($key)->authorization;
     }

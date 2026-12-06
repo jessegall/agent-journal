@@ -168,7 +168,9 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
 
         $policy = $this->policies->policyFor($this->sessionId);
 
-        if ($policy->profileKey === $event->key->key && $policy->profileRevision === $event->revision) {
+        $isRevokedRevision = $policy->profileKey?->equals($event->key) === true;
+
+        if ($isRevokedRevision && $policy->profileRevision === $event->revision) {
             $this->isRevoked = true;
         }
     }

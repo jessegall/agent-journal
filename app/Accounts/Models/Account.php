@@ -14,8 +14,10 @@ use App\Accounts\Events\AccountSignedIn;
 use App\Accounts\Events\AccountStartDefaultsChanged;
 use App\Accounts\Resources\AccountResource;
 use App\Drivers\Contracts\TerminalDriver;
+use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -29,7 +31,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
  * mounted read-only into its agents' containers.
  *
  * @property string $id
- * @property string $driver
+ * @property DriverKey $driver
  * @property string $label
  * @property int $name_revision
  * @property SignInMethod $sign_in_method
@@ -55,6 +57,7 @@ final class Account extends JournalModel implements EventSource
     protected function casts(): array
     {
         return [
+            'driver' => StringValueCast::class.':'.DriverKey::class,
             'sign_in_method' => SignInMethod::class,
             'is_start_default' => 'boolean',
         ];
@@ -65,7 +68,7 @@ final class Account extends JournalModel implements EventSource
     /**
      * A new account of the driver, signed in by the method, under the label it is first given.
      */
-    public static function create(string $driver, string $label, SignInMethod $method): self
+    public static function create(DriverKey $driver, string $label, SignInMethod $method): self
     {
         $account = new self();
         $account->driver = $driver;
@@ -178,7 +181,7 @@ final class Account extends JournalModel implements EventSource
      *
      * @return list<self>
      */
-    public static function findDefaultsOf(string $driver): array
+    public static function findDefaultsOf(DriverKey $driver): array
     {
         return array_values(self::query()->ofDriver($driver)->startDefault()->limit(10)->get()->all());
     }
@@ -206,7 +209,7 @@ final class Account extends JournalModel implements EventSource
     /**
      * Whether the driver has an account, asked by the journal's own seeding, which acts for nobody.
      */
-    public static function hasAnyOf(string $driver): bool
+    public static function hasAnyOf(DriverKey $driver): bool
     {
         return self::query()->withoutGlobalScope(AccountOwnerScope::class)->ofDriver($driver)->exists();
     }
@@ -255,9 +258,9 @@ final class Account extends JournalModel implements EventSource
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofDriver(Builder $query, string $driver): void
+    protected function ofDriver(Builder $query, DriverKey $driver): void
     {
-        $query->where('driver', $driver);
+        $query->where('driver', $driver->key);
     }
 
     /**

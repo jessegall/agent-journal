@@ -8,8 +8,10 @@ use App\Access\Data\AccessPolicy;
 use App\Access\Dtos\AccessDecision;
 use App\Access\Dtos\Operation;
 use App\Agents\Enums\ExecutionModeType;
+use App\Drivers\DriverKey;
 use App\Processes\Data\ExecutionBudgets;
 use App\Profiles\Enums\PolicyOriginType;
+use App\Profiles\ProfileKey;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Data\StopConditions;
 use App\Sessions\Dtos\StartPolicy;
@@ -36,10 +38,10 @@ final class ProfileStartPolicy extends Data
     ];
 
     /**
-     * @param  string|null  $preferredDriver  the driver family a start preselects; any start may choose another
+     * @param  DriverKey|null  $preferredDriver  the driver family a start preselects; any start may choose another
      */
     public function __construct(
-        public readonly string|null $preferredDriver,
+        public readonly DriverKey|null $preferredDriver,
         public readonly AccessPolicy $access,
         public readonly StopConditions $stopConditions,
         public readonly ExecutionPolicy $execution,
@@ -52,7 +54,7 @@ final class ProfileStartPolicy extends Data
      */
     public static function defaultsFor(
         ProfileBase $type,
-        string|null $preferredDriver,
+        DriverKey|null $preferredDriver,
         string $configurationDigest,
         AgentImage $image,
     ): self {
@@ -88,7 +90,7 @@ final class ProfileStartPolicy extends Data
         return new ExecutionPolicy($mode, $reference, ExecutionBudgets::defaults(), []);
     }
 
-    public function withPreferredDriver(string|null $driver): self
+    public function withPreferredDriver(DriverKey|null $driver): self
     {
         return self::from([
             'preferred_driver' => $driver,
@@ -117,7 +119,7 @@ final class ProfileStartPolicy extends Data
         return $this->access->decide($operation);
     }
 
-    public function startPolicyOf(string|null $profileKey, int|null $revision): StartPolicy
+    public function startPolicyOf(ProfileKey|null $profileKey, int|null $revision): StartPolicy
     {
         return new StartPolicy(
             $this->access,

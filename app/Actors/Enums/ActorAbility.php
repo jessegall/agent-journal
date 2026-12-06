@@ -22,11 +22,17 @@ enum ActorAbility
      */
     case ReadsEveryMessage;
 
+    /**
+     * Works in agent sessions, which can be woken and whose profile decides how it reads.
+     */
+    case WorksInSessions;
+
     public function isHeldBy(ActorReference $actor): bool
     {
         return match ($this) {
             self::EditsScriptsThroughBinding => $actor->isAgent(),
             self::ReadsEveryMessage => ! $actor->isAgent(),
+            self::WorksInSessions => $actor->isAgent(),
         };
     }
 }

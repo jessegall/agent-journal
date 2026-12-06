@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
+use App\Drivers\DriverKey;
+use App\Profiles\ProfileKey;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\States\Engine\Enums\RefusalCode;
 use App\Support\Exceptions\Concerns\ThrowsLater;
@@ -55,7 +57,7 @@ final class StartRefused extends RuntimeException implements CodedRefusal, Comma
         return new self('Only an agent dispatches a subagent: it becomes the child of the agent that asks.');
     }
 
-    public static function profileOnlyForSubagents(string $profileKey): self
+    public static function profileOnlyForSubagents(ProfileKey $profileKey): self
     {
         return new self("The profile {$profileKey} runs only as a subagent, so the owner cannot start it.");
     }
@@ -65,7 +67,7 @@ final class StartRefused extends RuntimeException implements CodedRefusal, Comma
         return new self("The account {$account} is not an account of {$driver}.");
     }
 
-    public static function retiredProfileRevision(string $profile, int $revision): self
+    public static function retiredProfileRevision(ProfileKey $profile, int $revision): self
     {
         return new self("Revision {$revision} of the profile {$profile} was retired, so it starts no session.");
     }
@@ -109,7 +111,7 @@ final class StartRefused extends RuntimeException implements CodedRefusal, Comma
         return new self("The start of session {$sessionId} opened no runtime.");
     }
 
-    public static function withoutHooks(string $driver): self
+    public static function withoutHooks(DriverKey $driver): self
     {
         return new self("No domain supplies hooks for {$driver}, so it cannot be started under the journal.");
     }
@@ -119,17 +121,17 @@ final class StartRefused extends RuntimeException implements CodedRefusal, Comma
         return new self("No start of session {$sessionId} of this agent can be continued.");
     }
 
-    public static function withoutAccountSettings(string $driver): self
+    public static function withoutAccountSettings(DriverKey $driver): self
     {
         return new self("No adapter prepares an account start of {$driver}, so it is not claimed.");
     }
 
-    public static function withoutSignInMethod(string $driver): self
+    public static function withoutSignInMethod(DriverKey $driver): self
     {
         return new self("No sign-in method is named for this account start of {$driver}, so it is not claimed.");
     }
 
-    public static function skillsUnsupported(string $driver): self
+    public static function skillsUnsupported(DriverKey $driver): self
     {
         return new self("The journal cannot deliver skills to {$driver}, so it is not started.");
     }

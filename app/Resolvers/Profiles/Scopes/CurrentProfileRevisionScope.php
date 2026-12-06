@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Profiles\Scopes;
 
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;
@@ -37,6 +36,6 @@ final readonly class CurrentProfileRevisionScope implements RefusingScope
 
     public function missing(): Exception
     {
-        return ProfileMissing::for(ProfileKey::fromString($this->profile->key));
+        return ProfileMissing::for($this->profile->key);
     }
 }

@@ -6,6 +6,7 @@ namespace App\Processes\Dtos;
 
 use App\Access\Data\AccessPolicy;
 use App\Actors\ActorReference;
+use App\Profiles\ProfileKey;
 use App\States\Dtos\WorkReference;
 use Spatie\LaravelData\Dto;
 
@@ -18,7 +19,7 @@ final class StopPreparationRequest extends Dto
     public function __construct(
         public readonly ActorReference $actor,
         public readonly WorkReference $work,
-        public readonly string $profileKey,
+        public readonly ProfileKey $profileKey,
         public readonly int $profileRevision,
         public readonly AccessPolicy $access,
         public readonly string $trigger,

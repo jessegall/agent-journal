@@ -7,7 +7,9 @@ namespace App\Agents\Models;
 use App\Actors\PresenceWindow;
 use App\Agents\Events\SessionDepartureRequested;
 use App\Agents\Resources\AgentSessionResource;
+use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
+use App\Profiles\ProfileKey;
 use App\Profiles\StartProfilePin;
 use App\Sessions\Enums\SessionStatus;
 use App\Sessions\Enums\TurnStatus;
@@ -25,6 +27,7 @@ use App\Skills\Models\SkillGeneration;
 use App\States\Data\StackTarget;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -38,11 +41,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 /**
  * @property string $id
  * @property string $agent_id
- * @property string $driver_key
+ * @property DriverKey $driver_key
  * @property string $account_id
  * @property string $model
  * @property string $effort
- * @property string $profile_key
+ * @property ProfileKey $profile_key
  * @property int $profile_revision
  * @property string|null $turn_failure
  * @property string|null $skill_generation_id
@@ -97,6 +100,8 @@ final class AgentSession extends JournalModel
             'ended_at' => 'immutable_datetime',
             'departure_requested_at' => 'immutable_datetime',
             'last_heartbeat_at' => 'immutable_datetime',
+            'profile_key' => StringValueCast::class.':'.ProfileKey::class,
+            'driver_key' => StringValueCast::class.':'.DriverKey::class,
             'profile_revision' => 'integer',
             'skill_keys' => 'array',
             'turn_status' => TurnStatus::class,
@@ -167,7 +172,7 @@ final class AgentSession extends JournalModel
      */
     public static function create(
         Agent $agent,
-        string $driver,
+        DriverKey $driver,
         string $accountId,
         string $model,
         string $effort,
@@ -379,7 +384,7 @@ final class AgentSession extends JournalModel
 
     private function setOpening(
         Agent $agent,
-        string $driver,
+        DriverKey $driver,
         string $accountId,
         string $model,
         string $effort,
@@ -600,7 +605,7 @@ final class AgentSession extends JournalModel
      *
      * @return list<self>
      */
-    public static function findRunningFromRevision(string $key, int $revision, int $limit): array
+    public static function findRunningFromRevision(ProfileKey $key, int $revision, int $limit): array
     {
         $sessions = self::query()
             ->running()
@@ -812,9 +817,9 @@ final class AgentSession extends JournalModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function fromProfileRevision(Builder $query, string $key, int $revision): void
+    protected function fromProfileRevision(Builder $query, ProfileKey $key, int $revision): void
     {
-        $query->where('profile_key', $key)->where('profile_revision', $revision);
+        $query->where('profile_key', $key->key)->where('profile_revision', $revision);
     }
 
     /**

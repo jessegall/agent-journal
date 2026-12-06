@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Skills;
 
-use App\Drivers\Data\DriverKey;
+use App\Drivers\DriverKey;
 use App\Skills\Conditions\Conditions;
 use App\Skills\Data\ProviderKey;
 use App\Skills\Data\SkillAvailability;

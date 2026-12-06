@@ -10,9 +10,11 @@ use App\Agents\Dtos\AgentStart;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentProject;
+use App\Drivers\DriverKey;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Profiles\Data\ProfileBase;
+use App\Profiles\ProfileKey;
 use App\Projects\Enums\WorkspaceMode;
 use Domain\Chat\Commands\StartAgentChat\StartAgentChatCommand;
 use Domain\Chat\Tests\TestCase;
@@ -58,7 +60,7 @@ final class StartAgentChatTest extends TestCase
             new AgentProjectChoiceData($other->project_id, WorkspaceMode::Worktree),
             new AgentProjectChoiceData($main->project_id, WorkspaceMode::Direct),
         ];
-        $start = new AgentStart('Writer', 'claude', $account->id, 'haiku', 'low', $profile->key, $projects, $main->project_id);
+        $start = new AgentStart('Writer', DriverKey::fromString('claude'), $account->id, 'haiku', 'low', $profile->key, $projects, $main->project_id);
         $command = new StartAgentChatCommand($start);
 
         $this->journal->asOwner($command);
@@ -83,8 +85,8 @@ final class StartAgentChatTest extends TestCase
         $this->assertSame(0, Agent::query()->where('name', 'Writer')->count());
     }
 
-    private function start(string $accountId, string $profileKey): StartAgentChatCommand
+    private function start(string $accountId, ProfileKey $profileKey): StartAgentChatCommand
     {
-        return new StartAgentChatCommand(new AgentStart('Writer', 'claude', $accountId, 'haiku', 'low', $profileKey));
+        return new StartAgentChatCommand(new AgentStart('Writer', DriverKey::fromString('claude'), $accountId, 'haiku', 'low', $profileKey));
     }
 }

@@ -8,7 +8,6 @@ use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorLabels;
 use App\Actors\Contracts\CurrentActor;
-use App\Agents\Contracts\AgentDrivers;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRunningTool;
 use App\Http\Data\RunningCommandData;
@@ -35,6 +34,7 @@ use Domain\Chat\Dtos\Support\ChatAgent;
 use Domain\Chat\Enums\AuthorType;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Enums\DeliveryStatus;
+use Domain\Chat\Http\Resolvers\AgentDriversResolver;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Docking\DockPageReader;
@@ -55,7 +55,6 @@ final readonly class ChatWindowReader
     public function __construct(
         private CurrentActor $actors,
         private ActorLabels $labels,
-        private AgentDrivers $agentDrivers,
         private DockPageReader $dock,
         private InboxEligibility $eligibility,
         private MessageParticipants $participants,
@@ -451,7 +450,7 @@ final readonly class ChatWindowReader
     private function participantsFor(array $members): array
     {
         $names = $this->labels->labelsFor($members);
-        $drivers = $this->agentDrivers->driversOf($members);
+        $drivers = AgentDriversResolver::forActors($members)->resolve();
 
         return array_map(fn (ActorReference $member) => ParticipantData::from([
             'actor' => $member->text(),

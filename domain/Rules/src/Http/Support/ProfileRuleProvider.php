@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Rules\Http\Support;
 
 use App\Http\Pages\Profiles\Contracts\ProfileRules;
-use App\Profiles\Data\ProfileKey;
+use App\Profiles\ProfileKey;
 use App\Sessions\Data\ProfileRule;
 use App\Sessions\Data\ProfileRuleGroup;
 use App\Sessions\Data\ProfileRuleGroups;

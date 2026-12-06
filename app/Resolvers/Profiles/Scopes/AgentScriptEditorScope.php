@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Resolvers\Profiles\Scopes;
 
 use App\Actors\ActorReference;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ScriptEditorBinding;
+use App\Profiles\ProfileKey;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\RefusingScope;
 use Exception;

@@ -6,9 +6,9 @@ namespace App\Skills\Conditions;
 
 use App\Agents\Enums\AccessType;
 use App\Assignments\Policies\AssignmentPolicy;
-use App\Drivers\Data\DriverKey;
+use App\Drivers\DriverKey;
 use App\Profiles\Data\ProfileBase;
-use App\Profiles\Data\ProfileKey;
+use App\Profiles\ProfileKey;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Data\ProviderKey;
 use App\Skills\Dtos\AccessRequirement;

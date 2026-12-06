@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Domains\Bootstrappers\ScriptDefinitionsBootstrapper;
 use App\Domains\Contracts\DomainAvailability;
 use App\Domains\DomainEntry;
-use App\Profiles\Data\ProfileKey;
+use App\Profiles\ProfileKey;
 use App\Scripts\Dtos\ProfileRevisionReference;
 use App\Scripts\Dtos\ScriptContext;
 use App\Scripts\Dtos\WorkspaceReadReference;

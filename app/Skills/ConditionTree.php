@@ -8,9 +8,9 @@ use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Dtos\PolicyDefinition;
 use App\Access\StoredPolicyGrant;
 use App\Agents\Enums\AccessType;
-use App\Drivers\Data\DriverKey;
+use App\Drivers\DriverKey;
 use App\Profiles\Data\ProfileBase;
-use App\Profiles\Data\ProfileKey;
+use App\Profiles\ProfileKey;
 use App\Shell\Attributes\DecodesAnyJson;
 use App\Skills\Conditions\AllOf;
 use App\Skills\Conditions\AnyOf;
@@ -160,7 +160,7 @@ final readonly class ConditionTree
                 array_map(ProfileKey::fromString(...), $keys),
             )),
             ProfileBases::TYPE => $this->keyed($node, ProfileBases::VERSION, fn (array $keys) => new ProfileBases(
-                array_map(ProfileBase::of(...), $keys),
+                array_map($this->baseOf(...), $keys),
             )),
             Drivers::TYPE => $this->keyed($node, Drivers::VERSION, fn (array $keys) => new Drivers(
                 array_map(DriverKey::fromString(...), $keys),
@@ -396,5 +396,12 @@ final readonly class ConditionTree
         return new Grants(
             array_map(fn (string $key) => $this->requirementOf($key, $node), $keys),
         );
+    }
+
+    private function baseOf(string $key): ProfileBase
+    {
+        $profileKey = ProfileKey::fromString($key);
+
+        return ProfileBase::of($profileKey);
     }
 }

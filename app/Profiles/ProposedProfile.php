@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Profiles;
 
 use App\Agents\Enums\ExecutionModeType;
+use App\Drivers\DriverKey;
 use App\Profiles\Data\ProfileBase;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Dtos\RefusedGrant;
 use App\Profiles\Enums\ModelTier;
 use App\Scripts\Data\StopCondition;
@@ -29,7 +29,7 @@ final readonly class ProposedProfile
         public ProfileBase $base,
         public string $instructions,
         public ModelTier $tier,
-        public string|null $preferredDriver,
+        public DriverKey|null $preferredDriver,
         public ExecutionModeType|null $container,
         public PolicyOverride $override,
         public array $stopConditions,

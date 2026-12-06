@@ -10,6 +10,8 @@ use App\Bus\Support\Validation\ValidationOnRead;
 use App\Data\Attributes\Rules\ChosenFrom;
 use App\Data\Attributes\Rules\DistinctList;
 use App\Data\Casts\LowercaseCast;
+use App\Drivers\DriverKey;
+use App\Profiles\ProfileKey;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Required;
@@ -37,7 +39,7 @@ final class AgentStart extends Dto
         #[Required, Max(self::NAME_CHARACTER_LIMIT)]
         public readonly string $name,
         #[Required, Max(64)]
-        public readonly string $driver,
+        public readonly DriverKey $driver,
         #[Required, Ulid, WithCast(LowercaseCast::class)]
         public readonly string $accountId,
         #[Required, Max(128)]
@@ -45,7 +47,7 @@ final class AgentStart extends Dto
         #[Required, Max(32)]
         public readonly string $effort,
         #[Required, Max(100)]
-        public readonly string $profileKey,
+        public readonly ProfileKey $profileKey,
         #[DataCollectionOf(AgentProjectChoiceData::class), Max(20), DistinctList('projectId')]
         public readonly array $projects = [],
         #[Ulid, WithCast(LowercaseCast::class), RequiredWith('projects'), ChosenFrom('projects', 'projectId')]

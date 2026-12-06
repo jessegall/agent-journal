@@ -10,6 +10,7 @@ use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Exceptions\SignInRefused;
 use App\Accounts\Jobs\WatchSignIn;
 use App\Accounts\Models\SignInAttempt;
+use App\Drivers\DriverKey;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -34,7 +35,7 @@ final class StartSignInTest extends TestCase
 
     public function test_a_pasted_sign_in_waits_for_its_secret_and_is_not_watched(): void
     {
-        $attemptId = $this->journal->asOwner(new StartSignInCommand('claude', SignInMethod::ProviderToken));
+        $attemptId = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('claude'), SignInMethod::ProviderToken));
 
         $attempt = SignInAttempt::findById($attemptId);
         $this->assertSame(SignInStatus::Waiting, $attempt->status);
@@ -44,7 +45,7 @@ final class StartSignInTest extends TestCase
 
     public function test_a_browser_sign_in_starts_and_is_watched(): void
     {
-        $attemptId = $this->journal->asOwner(new StartSignInCommand('codex', SignInMethod::OAuth));
+        $attemptId = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('codex'), SignInMethod::OAuth));
 
         $this->assertSame(SignInStatus::Starting, SignInAttempt::findById($attemptId)->status);
         Queue::assertPushed(WatchSignIn::class);
@@ -52,9 +53,9 @@ final class StartSignInTest extends TestCase
 
     public function test_a_second_start_of_the_same_sign_in_joins_the_one_that_runs(): void
     {
-        $first = $this->journal->asOwner(new StartSignInCommand('codex', SignInMethod::OAuth));
+        $first = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('codex'), SignInMethod::OAuth));
 
-        $this->assertSame($first, $this->journal->asOwner(new StartSignInCommand('codex', SignInMethod::OAuth)));
+        $this->assertSame($first, $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('codex'), SignInMethod::OAuth)));
         Queue::assertPushed(WatchSignIn::class, 1);
     }
 
@@ -62,6 +63,6 @@ final class StartSignInTest extends TestCase
     {
         $this->expectException(SignInRefused::class);
 
-        $this->journal->asOwner(new StartSignInCommand('codex', SignInMethod::ProviderToken));
+        $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('codex'), SignInMethod::ProviderToken));
     }
 }

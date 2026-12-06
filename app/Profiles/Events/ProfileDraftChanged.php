@@ -6,10 +6,11 @@ namespace App\Profiles\Events;
 
 use App\Bus\Results\DefersUntilCommit;
 use App\Http\Navigation\Contracts\ClientUpdate;
+use App\Profiles\ProfileKey;
 
 final readonly class ProfileDraftChanged implements ClientUpdate, ProfileEvent
 {
     use DefersUntilCommit;
 
-    public function __construct(public string $profileKey, public int $workingVersion, public int $savedRevision) {}
+    public function __construct(public ProfileKey $profileKey, public int $workingVersion, public int $savedRevision) {}
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Exceptions;
 
-use App\Profiles\Data\ProfileKey;
+use App\Profiles\ProfileKey;
 use RuntimeException;
 
 final class ProfileRetired extends RuntimeException

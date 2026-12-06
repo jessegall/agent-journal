@@ -8,9 +8,9 @@ use App\Access\Data\AccessPolicy;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileAuthorization;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Models\ProfileDraft;
+use App\Profiles\ProfileKey;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\ScriptScenario;
 use App\Scripts\Data\ScriptSource;
@@ -19,6 +19,7 @@ use App\Scripts\Data\ScriptTestResult;
 use App\Scripts\Events\ScriptTestProgressed;
 use App\Scripts\Events\ScriptTestQueued;
 use App\Scripts\Resources\ScriptTestRunResource;
+use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\JournalModel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,7 +28,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property string $id
- * @property string $profile_key
+ * @property ProfileKey $profile_key
  * @property int $profile_revision
  * @property int $working_version
  * @property ScriptSource $script_source
@@ -49,6 +50,7 @@ final class ScriptTestRun extends JournalModel
     protected function casts(): array
     {
         return [
+            'profile_key' => StringValueCast::class.':'.ProfileKey::class,
             'profile_revision' => 'integer',
             'working_version' => 'integer',
             'script_source' => ScriptSource::class,
@@ -127,7 +129,7 @@ final class ScriptTestRun extends JournalModel
         string $catalogueDigest,
         ScriptSource $source,
     ): void {
-        $this->profile_key = $profile->key->key;
+        $this->profile_key = $profile->key;
         $this->profile_revision = $profile->revision;
         $this->working_version = $draft->working_version;
         $this->script_source = $source;

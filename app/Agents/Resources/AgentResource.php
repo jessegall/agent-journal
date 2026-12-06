@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Resources;
 
+use App\Profiles\ProfileKey;
 use App\Projects\Enums\WorkspaceMode;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -22,7 +23,7 @@ final class AgentResource extends Resource
         public readonly string $name,
         #[Ulid]
         public readonly string|null $projectId,
-        public readonly string $profileKey,
+        public readonly ProfileKey $profileKey,
         public readonly WorkspaceMode|null $workspaceMode,
         public readonly int $workspaceRevision,
         public readonly int $projectRevision,

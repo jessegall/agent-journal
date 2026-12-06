@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Accounts\Data;
 
 use App\Drivers\Contracts\AgentDriver;
+use App\Drivers\DriverKey;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -19,7 +20,7 @@ final class DriverMethodsData extends Data
      * @param  list<SignInMethodData>  $methods
      */
     public function __construct(
-        public readonly string $driver,
+        public readonly DriverKey $driver,
         #[DataCollectionOf(SignInMethodData::class)]
         public readonly array $methods,
     ) {}

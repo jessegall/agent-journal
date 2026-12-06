@@ -7,6 +7,7 @@ namespace App\Sessions\Dtos;
 use App\Access\Data\AccessPolicy;
 use App\Agents\Enums\ExecutionModeType;
 use App\Processes\Data\ExecutionBudgets;
+use App\Profiles\ProfileKey;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Data\ProcessGrants;
 use App\Sessions\Data\StopConditions;
@@ -23,7 +24,7 @@ final class StartPolicy extends Dto
         public readonly AccessPolicy $access,
         public readonly StopConditions $stopConditions,
         public readonly ExecutionPolicy $execution,
-        public readonly string|null $profileKey,
+        public readonly ProfileKey|null $profileKey,
         public readonly int|null $profileRevision,
         public readonly string|null $configurationDigest,
     ) {}

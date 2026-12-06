@@ -16,6 +16,7 @@ use App\Http\Pages\Projects\Resolvers\ProjectChoicesResolver;
 use App\Http\Pages\Resolvers\DefaultProfileKeyResolver;
 use App\Http\Pages\Resolvers\ProfilesResolver;
 use App\Http\Projects\ProjectDialogProps;
+use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileResource;
 use App\Projects\Data\ProjectChoiceData;
 use Domain\Chat\Data\ChatData;
@@ -57,7 +58,7 @@ final class NewChatPage extends PageObject
         #[DataCollectionOf(ProfileResource::class), Resolver(ProfilesResolver::class)]
         public readonly ClosureLazy|Collection $profiles,
         #[Resolver(DefaultProfileKeyResolver::class)]
-        public readonly string $defaultProfileKey,
+        public readonly ClosureLazy|ProfileKey $defaultProfileKey,
         #[DataCollectionOf(ProjectChoiceData::class), Resolver(ProjectChoicesResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
         public readonly LiveProp|array $projectChoices,
         #[Ulid, Resolver(StartProjectIdResolver::class)]

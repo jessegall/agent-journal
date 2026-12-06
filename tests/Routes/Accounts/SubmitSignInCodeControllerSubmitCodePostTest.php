@@ -9,6 +9,7 @@ use App\Accounts\Commands\StartSignIn\StartSignInCommand;
 use App\Accounts\Commands\SubmitSignInCode\SubmitSignInCodeCommand;
 use App\Accounts\Enums\SignInMethod;
 use App\Bus\Contracts\CommandRefusal;
+use App\Drivers\DriverKey;
 use App\Http\Responses\PageActionResponses;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
@@ -42,7 +43,7 @@ final class SubmitSignInCodeControllerSubmitCodePostTest extends GuardedRouteEnt
     public function test_a_command_refusal_redirects_with_a_one_visit_notice_and_field_errors(): void
     {
         $this->journal->owner()->installProfiles()->setupsSetAside();
-        $attempt = $this->journal->asOwner(new StartSignInCommand('claude', SignInMethod::ProviderToken));
+        $attempt = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('claude'), SignInMethod::ProviderToken));
         $this->journal->asOwner(new CancelSignInCommand($attempt));
 
         $this->actingAs($this->journal->ownerUser())

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Data;
 
 use App\Agents\Models\AgentSession;
+use App\Drivers\DriverKey;
 use App\Profiles\Models\Profile;
 use App\Profiles\Resources\ProfileResource;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -26,7 +27,7 @@ final class DispatchOptionsData extends Data
     public function __construct(
         #[DataCollectionOf(ProfileResource::class)]
         public readonly array $profiles,
-        public readonly string $driver,
+        public readonly DriverKey $driver,
         #[Ulid]
         public readonly string $accountId,
         public readonly string $model,

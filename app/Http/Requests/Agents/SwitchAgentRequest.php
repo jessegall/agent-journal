@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Agents;
 
 use App\Agents\Commands\SwitchAgent\SwitchAgentCommand;
+use App\Drivers\DriverKey;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -41,7 +42,7 @@ final class SwitchAgentRequest extends FormRequest
     {
         return new SwitchAgentCommand(
             $agentId,
-            $this->string('driver')->toString(),
+            DriverKey::fromString($this->string('driver')->toString()),
             $this->string('accountId')->lower()->toString(),
             $this->string('model')->toString(),
         );

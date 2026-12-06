@@ -6,6 +6,7 @@ namespace App\Profiles\Dtos;
 
 use App\Profiles\BaseOverride;
 use App\Profiles\Data\ProfileBase;
+use App\Profiles\ProfileKey;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Dto;
@@ -44,6 +45,8 @@ final class ProfileConfiguration extends Dto
 
     private function baseOverrideOf(string $base): BaseOverride
     {
-        return new BaseOverride(ProfileBase::of($base), $this->baseOverrides[$base]->toPolicyOverride());
+        $profileBase = ProfileBase::of(ProfileKey::fromString($base));
+
+        return new BaseOverride($profileBase, $this->baseOverrides[$base]->toPolicyOverride());
     }
 }

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\Profile;
+use App\Profiles\ProfileKey;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\Scopes\ProfileKeyScope;
 use App\Skills\Data\SkillAvailability;

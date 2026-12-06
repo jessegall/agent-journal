@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;
+use App\Profiles\ProfileKey;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Models\ProfileSkill;
 use Illuminate\Console\Command;

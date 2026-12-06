@@ -7,6 +7,7 @@ namespace App\Sessions\Commands\StopRevokedSessions;
 use App\Bus\Attributes\Entry;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
+use App\Profiles\ProfileKey;
 
 /**
  * The journal stops every running session started from a profile revision that was retired: each records its
@@ -18,7 +19,7 @@ use App\Bus\Enums\CommandEntry;
 final readonly class StopRevokedSessionsCommand extends Command
 {
     public function __construct(
-        public string $profileKey,
+        public ProfileKey $profileKey,
         public int $revision,
     ) {}
 }

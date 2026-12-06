@@ -6,7 +6,6 @@ namespace App\Http\Controllers\Pages;
 
 use App\Http\Responses\PageActionResponses;
 use App\Processes\Readers\ProfileDraftReader;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Dtos\CheckProfileScriptPayload;
 use App\Profiles\Models\ProfileDraft;
 use Illuminate\Http\RedirectResponse;
@@ -27,7 +26,7 @@ final readonly class CheckDraftPageController
         ProfileDraftReader $drafts,
         PageActionResponses $responses,
     ): RedirectResponse {
-        $revision = ProfileDraft::createForProfile(ProfileKey::fromString($call->profile))->revision;
+        $revision = ProfileDraft::createForProfile($call->profile)->revision;
 
         $checked = $drafts->checked($call->profile, $revision, $call->scriptSource());
 

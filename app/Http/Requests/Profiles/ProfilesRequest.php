@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Profiles;
 
 use App\Http\Requests\Web\TargetFormRequest;
-use App\Profiles\Data\ProfileKey;
+use App\Profiles\ProfileKey;
 use Illuminate\Container\Attributes\Scoped;
 
 /**

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Profiles;
 
 use App\Profiles\Data\ProfileBase;
-use App\Profiles\Data\ProfileKey;
 
 /**
  * The journal's own profiles, one per type of agent: every start without a profile of its own is pinned to its
@@ -25,12 +24,12 @@ final class BuiltInProfiles
 
     public static function keyFor(ProfileBase $base): ProfileKey
     {
-        return ProfileKey::fromString($base->key);
+        return $base->key;
     }
 
     private static function profile(ProfileBase $base): ProposedProfile
     {
-        $profileKey = ProfileKey::fromString($base->key);
+        $profileKey = $base->key;
 
         return new ProposedProfile(
             $profileKey,

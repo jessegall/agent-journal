@@ -7,12 +7,14 @@ namespace App\Sessions\Models;
 use App\Access\Data\AccessPolicy;
 use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
+use App\Profiles\ProfileKey;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Data\StopConditions;
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Exceptions\SessionPolicyFrozen;
 use App\Sessions\Resources\SessionPolicyResource;
 use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -23,7 +25,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 /**
  * @property string $id
  * @property string $session_id
- * @property string|null $profile_key
+ * @property ProfileKey|null $profile_key
  * @property int|null $profile_revision
  * @property string|null $configuration_hash
  * @property AccessPolicy $access_policy
@@ -48,6 +50,7 @@ final class SessionPolicy extends JournalModel
     protected function casts(): array
     {
         return [
+            'profile_key' => StringValueCast::class.':'.ProfileKey::class,
             'access_policy' => AccessPolicy::class,
             'stop_conditions' => StopConditions::class,
             'execution_policy' => ExecutionPolicy::class,

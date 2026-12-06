@@ -8,6 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
+use App\Drivers\DriverKey;
 
 /**
  * The owner moves an agent to another driver, account or model: another model keeps its session, another account or
@@ -20,7 +21,7 @@ final readonly class SwitchAgentCommand extends Command
 {
     public function __construct(
         public string $agentId,
-        public string $driver,
+        public DriverKey $driver,
         public string $accountId,
         public string $model,
     ) {}

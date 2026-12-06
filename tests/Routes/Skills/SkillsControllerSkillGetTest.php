@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Skills;
 
 use App\Http\Layouts\Skills\SkillsPageLayout;
+use App\Profiles\ProfileKey;
 use App\Skills\Commands\DisableSkill\DisableSkillCommand;
 use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use App\Skills\Enums\SkillAccess;
@@ -24,7 +25,7 @@ final class SkillsControllerSkillGetTest extends GuardedRouteEntryTestCase
     public function test_the_skill_named_is_read_with_each_profile_s_access(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $journal->asOwner(new SetProfileSkillAccessCommand('agent', 'journal-shell', SkillAccess::Mandatory));
+        $journal->asOwner(new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), 'journal-shell', SkillAccess::Mandatory));
         $journal->asOwner(new DisableSkillCommand('journal-shell'));
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.skill', ['skill' => 'journal-shell']))->assertInertia(

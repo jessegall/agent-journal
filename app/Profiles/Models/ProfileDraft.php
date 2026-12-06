@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Profiles\Models;
 
 use App\Mcp\Concerns\Linkable;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSettingsData;
 use App\Profiles\Dtos\DraftReplacement;
 use App\Profiles\Events\ProfileDraftChanged;
 use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileDraftResource;
 use App\Scripts\Data\ScriptSource;
+use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -22,7 +23,7 @@ use Illuminate\Support\Str;
 
 /**
  * @property string $id
- * @property string $profile_key
+ * @property ProfileKey $profile_key
  * @property int $revision
  * @property int $working_version
  * @property int $settings_version
@@ -44,6 +45,7 @@ final class ProfileDraft extends JournalModel
     protected function casts(): array
     {
         return [
+            'profile_key' => StringValueCast::class.':'.ProfileKey::class,
             'revision' => 'integer',
             'working_version' => 'integer',
             'settings_version' => 'integer',
@@ -259,7 +261,7 @@ final class ProfileDraft extends JournalModel
     private function assertAtRevision(int $expected): void
     {
         if ($expected !== $this->revision) {
-            throw ProfileDraftRefused::stale(ProfileKey::fromString($this->profile_key), $expected, $this->revision);
+            throw ProfileDraftRefused::stale($this->profile_key, $expected, $this->revision);
         }
     }
 
@@ -267,7 +269,7 @@ final class ProfileDraft extends JournalModel
 
     private function setEmptyDraft(ProfileKey $profile): void
     {
-        $this->profile_key = $profile->key;
+        $this->profile_key = $profile;
         $this->revision = 0;
         $this->working_version = 0;
         $this->settings_version = 0;

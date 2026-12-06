@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Resources;
 
+use App\Drivers\DriverKey;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 
@@ -19,7 +20,7 @@ final class SessionSwitchResource extends Resource
         public readonly string $sessionId,
         #[Ulid]
         public readonly string $accountId,
-        public readonly string $driver,
+        public readonly DriverKey $driver,
         public readonly string $model,
         public readonly string $effort,
     ) {}

@@ -7,7 +7,7 @@ namespace App\Console\Commands;
 use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
 use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
-use App\Profiles\Data\ProfileKey;
+use App\Profiles\ProfileKey;
 use Illuminate\Console\Command;
 
 /**

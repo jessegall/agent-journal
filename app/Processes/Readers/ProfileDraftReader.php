@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Processes\Readers;
 
 use App\Profiles\Data\ProfileDraftData;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\ProfileDraft;
+use App\Profiles\ProfileKey;
 use App\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use App\Scripts\Data\ScriptSource;
 
@@ -35,7 +35,7 @@ final readonly class ProfileDraftReader
     /**
      * Checks source that may not be saved yet, as the draft at the given revision would hold it.
      */
-    public function checked(string $profile, int $revision, ScriptSource $source): ProfileDraftData
+    public function checked(ProfileKey $profile, int $revision, ScriptSource $source): ProfileDraftData
     {
         return ProfileDraftData::fromCheck($profile, $revision, $source, $this->checks->check($source));
     }

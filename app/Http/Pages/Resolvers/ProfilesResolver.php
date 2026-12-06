@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Pages\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\Profile;
 use App\Profiles\Resources\ProfileResource;
 use App\Sessions\Contracts\ProfileRepository;
@@ -30,7 +29,7 @@ final class ProfilesResolver extends PageDataResolver
 
     private function startable(Profile $profile): ProfileResource|null
     {
-        $snapshot = $this->profiles->snapshotFor(ProfileKey::fromString($profile->key));
+        $snapshot = $this->profiles->snapshotFor($profile->key);
 
         if (! $snapshot->isAttachable() || $snapshot->base->isScriptEditor()) {
             return null;

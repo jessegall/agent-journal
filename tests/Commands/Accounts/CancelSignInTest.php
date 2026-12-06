@@ -10,6 +10,7 @@ use App\Accounts\Commands\SubmitSignInCode\SubmitSignInCodeCommand;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Models\SignInAttempt;
+use App\Drivers\DriverKey;
 use App\Support\Files\Enums\RootFolder;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Files\UsesTemporaryRootFolders;
@@ -35,7 +36,7 @@ final class CancelSignInTest extends TestCase
 
     public function test_a_waiting_sign_in_is_cancelled(): void
     {
-        $attemptId = $this->journal->asOwner(new StartSignInCommand('claude', SignInMethod::ProviderToken));
+        $attemptId = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('claude'), SignInMethod::ProviderToken));
 
         $this->journal->asOwner(new CancelSignInCommand($attemptId));
 
@@ -44,7 +45,7 @@ final class CancelSignInTest extends TestCase
 
     public function test_a_finished_sign_in_stays_finished(): void
     {
-        $attemptId = $this->journal->asOwner(new StartSignInCommand('claude', SignInMethod::ProviderToken));
+        $attemptId = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('claude'), SignInMethod::ProviderToken));
         $this->journal->asOwner(new SubmitSignInCodeCommand($attemptId, 'fake-setup-token'));
 
         $this->journal->asOwner(new CancelSignInCommand($attemptId));

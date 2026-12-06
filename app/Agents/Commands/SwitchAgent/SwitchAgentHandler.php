@@ -51,7 +51,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
         $session = $this->changeableSession($agent);
 
         if ($session !== null && ! $session->isDeparting()
-            && $session->driver_key === $driver->key() && $session->account_id === $account->id) {
+            && $session->driver_key->equals($driver->key()) && $session->account_id === $account->id) {
             yield new ChangeAgentModelCommand($agent->id, $session->id, $command->model);
 
             return;
@@ -78,7 +78,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
     {
         $account = Account::query()->findOrFail($command->accountId);
 
-        if ($account->driver !== $driver->key()) {
+        if (! $account->driver->equals($driver->key())) {
             throw StartRefused::accountOfOtherDriver($account->label, $driver->label());
         }
 

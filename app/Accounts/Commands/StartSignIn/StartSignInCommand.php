@@ -10,6 +10,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use App\Bus\Contracts\TargetedCommand;
+use App\Drivers\DriverKey;
 
 /**
  * The owner starts signing a new account of the driver in by the method; the answer is the sign-in.
@@ -19,7 +20,7 @@ use App\Bus\Contracts\TargetedCommand;
 #[Authorize(AccountPolicy::class, AccessType::Create)]
 final readonly class StartSignInCommand extends Command implements TargetedCommand
 {
-    public function __construct(public string $driver, public SignInMethod $method) {}
+    public function __construct(public DriverKey $driver, public SignInMethod $method) {}
 
     /**
      * The receipt is for the driver whose new account it signs in.
@@ -31,6 +32,6 @@ final readonly class StartSignInCommand extends Command implements TargetedComma
 
     public function receiptTarget(): string
     {
-        return self::targetOf($this->driver);
+        return self::targetOf($this->driver->key);
     }
 }

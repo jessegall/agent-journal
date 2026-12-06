@@ -7,6 +7,7 @@ namespace App\Drivers\Contracts;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandRefusal;
+use App\Drivers\DriverKey;
 use App\Drivers\Dtos\RunExit;
 use App\Drivers\Enums\MarkTone;
 use App\Drivers\Enums\SignInCodeDirection;
@@ -24,7 +25,7 @@ interface AgentDriver
     /**
      * The driver's key, such as claude, which accounts and agents record it by.
      */
-    public function key(): string;
+    public function key(): DriverKey;
 
     /**
      * The driver's name as the owner reads it.

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Commands\Profiles;
 
 use App\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Dtos\DraftReplacement;
 use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Profiles\ProfileKey;
 use App\Scripts\Data\ScriptSource;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;

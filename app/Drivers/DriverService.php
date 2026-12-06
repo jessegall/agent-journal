@@ -68,9 +68,9 @@ final readonly class DriverService
     /**
      * Whether a container driver has the key, as one that runs only in local development may not.
      */
-    public function hasContainerDriver(string $key): bool
+    public function hasContainerDriver(DriverKey $key): bool
     {
-        return array_any($this->containerDrivers(), fn (ContainerDriver $driver) => $driver->key() === $key);
+        return array_any($this->containerDrivers(), fn (ContainerDriver $driver) => $driver->key()->equals($key));
     }
 
     /**
@@ -78,29 +78,29 @@ final readonly class DriverService
      *
      * @throws DriverUnknown when no container driver has the key
      */
-    public function containerDriver(string $key): ContainerDriver
+    public function containerDriver(DriverKey $key): ContainerDriver
     {
         foreach ($this->containerDrivers() as $driver) {
-            if ($driver->key() === $key) {
+            if ($driver->key()->equals($key)) {
                 return $driver;
             }
         }
 
-        throw DriverUnknown::forKey($key);
+        throw DriverUnknown::forKey($key->key);
     }
 
     /**
      * @throws DriverUnknown
      */
-    public function get(string $key): AgentDriver
+    public function get(DriverKey $key): AgentDriver
     {
         foreach ($this->all() as $driver) {
-            if ($driver->key() === $key) {
+            if ($driver->key()->equals($key)) {
                 return $driver;
             }
         }
 
-        throw DriverUnknown::forKey($key);
+        throw DriverUnknown::forKey($key->key);
     }
 
     /**
@@ -125,7 +125,7 @@ final readonly class DriverService
      * @throws DriverUnknown
      * @throws SignInRefused
      */
-    public function signInProtocolOf(string $key, SignInMethod $method): SignInProtocol
+    public function signInProtocolOf(DriverKey $key, SignInMethod $method): SignInProtocol
     {
         $driver = $this->containerDriver($key);
 

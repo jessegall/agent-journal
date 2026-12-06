@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Profiles\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
-use App\Profiles\Data\ProfileKey;
+use App\Profiles\ProfileKey;
 use App\Sharing\Concerns\RendersRefusal;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\States\Engine\Enums\RefusalCode;

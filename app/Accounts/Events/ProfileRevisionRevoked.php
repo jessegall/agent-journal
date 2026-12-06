@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Accounts\Events;
 
 use App\Bus\Results\DefersUntilCommit;
-use App\Profiles\Data\ProfileKey;
+use App\Profiles\ProfileKey;
 
 /**
  * A profile's revision was retired exactly: its sessions are refused new turns. Raised once by the retirement's own

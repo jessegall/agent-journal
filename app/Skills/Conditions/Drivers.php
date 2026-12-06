@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Conditions;
 
-use App\Drivers\Data\DriverKey;
+use App\Drivers\DriverKey;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Data\SkillRecipient;
 use App\Skills\Dtos\ConditionResult;

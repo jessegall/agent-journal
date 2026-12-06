@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Resources;
 
+use App\Drivers\DriverKey;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
@@ -20,7 +21,7 @@ final class AgentStartChoiceResource extends Resource
         public readonly string $id,
         #[Ulid]
         public readonly string $agentId,
-        public readonly string $driver,
+        public readonly DriverKey $driver,
         public readonly string $model,
         #[Ulid]
         public readonly string|null $accountId,

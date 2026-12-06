@@ -7,10 +7,10 @@ namespace App\Profiles\Dtos;
 use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileDriverDefaults;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Data\ProfileStartPolicy;
 use App\Profiles\Enums\ModelTier;
+use App\Profiles\ProfileKey;
 use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Dto;
 

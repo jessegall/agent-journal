@@ -12,13 +12,14 @@ use App\Accounts\Events\AccountStartDefaultsChanged;
 use App\Accounts\Events\ProfileRetired;
 use App\Accounts\Events\ProfileRevisionRevoked;
 use App\Accounts\Events\SignInAttemptChanged;
-use App\Profiles\Data\ProfileKey;
+use App\Drivers\DriverKey;
 use App\Profiles\Enums\ProfileRunStatus;
 use App\Profiles\Events\ProfileDraftChanged;
 use App\Profiles\Events\ProfileRunFinished;
 use App\Profiles\Events\ProfileRunStarted;
 use App\Profiles\Events\ProfileRunSuspended;
 use App\Profiles\Events\ScriptEditorBindingChanged;
+use App\Profiles\ProfileKey;
 use App\Scripts\Events\ScriptTemplateChanged;
 use App\Scripts\Events\ScriptTestProgressed;
 use App\Scripts\Events\ScriptTestQueued;
@@ -62,21 +63,21 @@ return [
         ],
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new ProfileDraftChanged('agent', 1, 0),
+        'sample' => fn () => new ProfileDraftChanged(ProfileKey::fromString('agent'), 1, 0),
     ],
     AccountAdded::class => [
         'role' => EventRole::RecordFact,
         'owner' => 'Account::create',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new AccountAdded('account', 'claude'),
+        'sample' => fn () => new AccountAdded('account', DriverKey::fromString('claude')),
     ],
     AccountRenamed::class => [
         'role' => EventRole::RecordFact,
         'owner' => 'Account::rename',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new AccountRenamed('claude-code', 'account'),
+        'sample' => fn () => new AccountRenamed('claude-code', DriverKey::fromString('claude')),
     ],
     AccountsChanged::class => [
         'role' => EventRole::Projection,
@@ -90,14 +91,14 @@ return [
         'owner' => 'Account::signInAgain',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new AccountSignedIn('account', 'claude'),
+        'sample' => fn () => new AccountSignedIn('account', DriverKey::fromString('claude')),
     ],
     AccountStartDefaultsChanged::class => [
         'role' => EventRole::RecordFact,
         'owner' => 'Account::setStartDefaults',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new AccountStartDefaultsChanged('account', 'claude'),
+        'sample' => fn () => new AccountStartDefaultsChanged('account', DriverKey::fromString('claude')),
     ],
     SignInAttemptChanged::class => [
         'role' => EventRole::RecordFact,
@@ -113,7 +114,7 @@ return [
         ],
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new SignInAttemptChanged('attempt', 'claude', SignInStatus::Waiting),
+        'sample' => fn () => new SignInAttemptChanged('attempt', DriverKey::fromString('claude'), SignInStatus::Waiting),
     ],
     ProfileRevisionRevoked::class => [
         'role' => EventRole::RecordFact,
@@ -127,7 +128,7 @@ return [
         'owner' => 'Account::remove',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new AccountRemoved('claude-code', 'account'),
+        'sample' => fn () => new AccountRemoved('claude-code', DriverKey::fromString('claude')),
     ],
     ProfileRetired::class => [
         'role' => EventRole::RecordFact,
@@ -162,6 +163,6 @@ return [
         'owner' => 'ScriptEditorBinding::saveChange',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new ScriptEditorBindingChanged('binding', 'agent'),
+        'sample' => fn () => new ScriptEditorBindingChanged('binding', ProfileKey::fromString('agent')),
     ],
 ];

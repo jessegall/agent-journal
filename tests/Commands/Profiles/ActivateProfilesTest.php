@@ -6,10 +6,10 @@ namespace Tests\Commands\Profiles;
 
 use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Exceptions\ProfilePolicyRefused;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;
+use App\Profiles\ProfileKey;
 use App\Profiles\ProfileProposal;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;

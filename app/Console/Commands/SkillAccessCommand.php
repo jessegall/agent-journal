@@ -6,6 +6,7 @@ namespace App\Console\Commands;
 
 use App\Bus\Contracts\CommandBus;
 use App\Console\Concerns\PrintsSkillRefusals;
+use App\Profiles\ProfileKey;
 use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\SkillAuthoringService;
@@ -26,7 +27,7 @@ final class SkillAccessCommand extends Command
     {
         return $this->printRefusals($console, function () use ($commands) {
             $skill = (string) $this->argument('skill');
-            $profile = (string) $this->argument('profile');
+            $profile = ProfileKey::fromString((string) $this->argument('profile'));
             $access = SkillAccess::from((string) $this->argument('access'));
             $commands->run(new SetProfileSkillAccessCommand($profile, $skill, $access));
 

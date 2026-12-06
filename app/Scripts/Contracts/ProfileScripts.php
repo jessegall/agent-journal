@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Scripts\Contracts;
 
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Dtos\ProfileScript;
 use App\Profiles\Exceptions\ProfileMissing;
+use App\Profiles\ProfileKey;
 
 /**
  * Reads the script a profile revision runs, for the Core areas that run it.

@@ -9,12 +9,13 @@ use App\Actors\AttentionOrigin;
 use App\Actors\Enums\ActorAbility;
 use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Events\ScriptEditorBindingChanged;
 use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ScriptEditorBindingResource;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnOriginReceipt;
+use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -22,7 +23,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * @property string $id
- * @property string $profile_key
+ * @property ProfileKey $profile_key
  * @property string $owner_id
  * @property string $agent_id
  * @property string $inbox_id
@@ -44,6 +45,7 @@ final class ScriptEditorBinding extends JournalModel
     protected function casts(): array
     {
         return [
+            'profile_key' => StringValueCast::class.':'.ProfileKey::class,
             'generation' => 'integer',
             'due_at' => 'immutable_datetime',
             'stopped_at' => 'immutable_datetime',
@@ -62,7 +64,7 @@ final class ScriptEditorBinding extends JournalModel
         CarbonImmutable $now,
     ): self {
         $binding = new self();
-        $binding->profile_key = $profile->key;
+        $binding->profile_key = $profile;
         $binding->owner_id = $owner->id;
         $binding->agent_id = $agent;
         $binding->inbox_id = $inbox;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Scripts;
 
-use App\Profiles\Data\ProfileKey;
+use App\Profiles\ProfileKey;
 use App\Scripts\Commands\CancelScriptTest\CancelScriptTestCommand;
 use App\Scripts\Commands\RunScriptTest\RunScriptTestCommand;
 use App\Scripts\Data\ScriptScenario;

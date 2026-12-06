@@ -12,6 +12,7 @@ use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Exceptions\SignInRefused;
 use App\Accounts\Models\Account;
 use App\Accounts\Models\SignInAttempt;
+use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
@@ -41,7 +42,7 @@ final class SubmitSignInCodeTest extends TestCase
 
     public function test_a_pasted_secret_adds_a_signed_in_account_with_its_login(): void
     {
-        $attemptId = $this->journal->asOwner(new StartSignInCommand('claude', SignInMethod::ProviderToken));
+        $attemptId = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('claude'), SignInMethod::ProviderToken));
 
         $this->journal->asOwner(new SubmitSignInCodeCommand($attemptId, 'fake-setup-token'));
 
@@ -66,7 +67,7 @@ final class SubmitSignInCodeTest extends TestCase
 
     public function test_an_reply_to_a_sign_in_that_no_longer_waits_is_refused(): void
     {
-        $attemptId = $this->journal->asOwner(new StartSignInCommand('claude', SignInMethod::ProviderToken));
+        $attemptId = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('claude'), SignInMethod::ProviderToken));
         $this->journal->asOwner(new SubmitSignInCodeCommand($attemptId, 'fake-setup-token'));
 
         $this->expectException(SignInRefused::class);

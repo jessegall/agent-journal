@@ -6,6 +6,8 @@ namespace Domain\Chat\Dtos\Support;
 
 use App\Agents\Enums\AgentAction;
 use App\Agents\Enums\AgentPresence;
+use App\Drivers\DriverKey;
+use App\Profiles\ProfileKey;
 use App\Support\AgentStatus;
 use App\Support\Assign\AssigneeIdentity;
 
@@ -21,14 +23,14 @@ final readonly class ChatAgent
     public function __construct(
         public string $agentId,
         public string $name,
-        public string $profileKey,
+        public ProfileKey $profileKey,
         public AssigneeIdentity $assignee,
         public bool $isRetired,
         public AgentPresence $presence,
         public string|null $sessionId,
         public array $actions,
         public AgentStatus $status,
-        public string|null $sessionDriver = null,
+        public DriverKey|null $sessionDriver = null,
         public string|null $sessionDriverLabel = null,
         public string|null $sessionModel = null,
         public string|null $sessionEffort = null,

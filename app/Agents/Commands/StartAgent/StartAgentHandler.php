@@ -19,8 +19,8 @@ use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\DriverService;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSnapshot;
+use App\Profiles\ProfileKey;
 use App\Sessions\AgentSessions;
 use App\Sessions\Contracts\ProfileRepository;
 use Generator;
@@ -73,7 +73,7 @@ final readonly class StartAgentHandler implements CommandHandler
         $starter = $this->actors->actor();
         $session = AgentSession::findLiveOf($starter->id) ?? throw StartRefused::notRunning($starter->id);
 
-        if ($session->account_id !== $start->accountId || $session->driver_key !== $driver->key()) {
+        if ($session->account_id !== $start->accountId || ! $session->driver_key->equals($driver->key())) {
             throw StartRefused::accountOfAnotherOwner($start->accountId);
         }
 
@@ -91,13 +91,15 @@ final readonly class StartAgentHandler implements CommandHandler
     {
         $account = Account::query()->findOrFail($accountId);
 
-        if ($account->driver !== $driver->key()) {
+        if (! $account->driver->equals($driver->key())) {
             throw StartRefused::accountOfOtherDriver($account->label, $driver->label());
         }
     }
 
-    /** @param Option<Agent> $parent */
-    private function agentStartedBy(Option $parent, string $name, string $profileKey): Agent
+    /**
+     * @param  Option<Agent>  $parent
+     */
+    private function agentStartedBy(Option $parent, string $name, ProfileKey $profileKey): Agent
     {
         if ($parent->isDefined()) {
             return Agent::createForParent($parent->get(), $name, $profileKey);
@@ -117,7 +119,7 @@ final readonly class StartAgentHandler implements CommandHandler
     /** @param Option<Agent> $parent */
     private function startableProfile(AgentStart $start, Option $parent): ProfileSnapshot
     {
-        $key = ProfileKey::fromString($start->profileKey);
+        $key = $start->profileKey;
         $profile = $this->profiles->snapshotFor($key);
 
         if ($parent->isEmpty() && ! $profile->isAttachable()) {
@@ -131,7 +133,7 @@ final readonly class StartAgentHandler implements CommandHandler
     private function startInProjects(AgentStart $start, Option $parent, ProfileSnapshot $profile): Agent
     {
         $projects = $start->projectSet();
-        $agent = $this->agentStartedBy($parent, $start->name, $profile->key->key);
+        $agent = $this->agentStartedBy($parent, $start->name, $profile->key);
 
         if ($projects->projects !== []) {
             $this->projects->change($agent, $projects);

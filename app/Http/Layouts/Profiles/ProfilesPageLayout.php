@@ -66,6 +66,8 @@ abstract class ProfilesPageLayout extends ListPageLayout
         $resource = $profile->asResource();
         $href = route('accounts.profile', ['profile' => $resource->key], false);
 
-        return ListPageItemData::link($resource->key, $resource->label, $resource->description, $href, Icon::Profiles);
+        $itemKey = $resource->key->key;
+
+        return ListPageItemData::link($itemKey, $resource->label, $resource->description, $href, Icon::Profiles);
     }
 }

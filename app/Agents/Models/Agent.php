@@ -28,6 +28,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Profiles\Data\ProfileAuthorization;
+use App\Profiles\ProfileKey;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Dtos\ProjectSelection;
@@ -41,6 +42,7 @@ use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\OrdersByCreation;
 use App\Support\Concerns\OrdersById;
 use App\Support\Concerns\ParticipatesInMessages;
+use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectScope;
@@ -62,7 +64,7 @@ use PhpOption\Some;
  * @property string $id
  * @property string $name
  * @property string|null $project_id
- * @property string $profile_key
+ * @property ProfileKey $profile_key
  * @property int $workspace_revision
  * @property string|null $parent_agent_id
  * @property-read int $children_count
@@ -124,6 +126,7 @@ final class Agent extends JournalModel implements
     protected function casts(): array
     {
         return [
+            'profile_key' => StringValueCast::class.':'.ProfileKey::class,
             'retired_at' => 'datetime',
             'deleted_at' => 'datetime',
             'project_revision' => 'integer',
@@ -139,7 +142,7 @@ final class Agent extends JournalModel implements
      * A new agent on the profile it uses by default, working in scratch until it is given a folder; its records belong
      * to the project given, as the local project's do, or to none.
      */
-    public static function create(string $name, string $profileKey, Project|null $recordProject = null): self
+    public static function create(string $name, ProfileKey $profileKey, Project|null $recordProject = null): self
     {
         $agent = new self();
         $agent->name = $name;
@@ -155,7 +158,7 @@ final class Agent extends JournalModel implements
     /**
      * A new agent the parent agent starts as its child.
      */
-    public static function createForParent(self $parent, string $name, string $profileKey): self
+    public static function createForParent(self $parent, string $name, ProfileKey $profileKey): self
     {
         $agent = new self();
         $agent->name = $name;

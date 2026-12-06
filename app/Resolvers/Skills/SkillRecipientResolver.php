@@ -7,8 +7,6 @@ namespace App\Resolvers\Skills;
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Drivers\Data\DriverKey;
-use App\Profiles\Data\ProfileKey;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\Factories\FromSessionAgent;
 use App\Resolvers\Skills\Factories\FromSessionSkillAvailability;
@@ -50,7 +48,7 @@ final class SkillRecipientResolver extends AbstractResolver
     {
         $resource = $this->session->asResource();
         $actor = ActorReference::of($this->agentResolver->resolve());
-        $driver = DriverKey::fromString($resource->driverKey);
+        $driver = $resource->driverKey;
         $profile = $this->profile();
 
         return new SkillRecipient(
@@ -68,7 +66,7 @@ final class SkillRecipientResolver extends AbstractResolver
      */
     private function profile(): StartProfile
     {
-        $key = ProfileKey::fromString($this->session->profile_key);
+        $key = $this->session->profile_key;
         $snapshot = $this->profiles->snapshotAt($key, $this->session->profile_revision);
         $availability = $this->availabilityResolver->resolve();
 

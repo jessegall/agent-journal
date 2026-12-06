@@ -127,9 +127,6 @@
     "Agents/AgentCreationAccess.php": {
         "App\\Agents\\AgentCreationAccess::admitsPastProfile starts Agent::findWithId": 1
     },
-    "Agents/AgentDrivers.php": {
-        "App\\Agents\\AgentDrivers::driversOf starts Agent::query": 1
-    },
     "Agents/AgentInspection.php": {
         "App\\Agents\\AgentInspection::agentsSeenBy starts Agent::query": 2
     },

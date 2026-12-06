@@ -6,8 +6,9 @@ namespace App\Profiles\Models;
 
 use App\Accounts\Events\ProfileRevisionRevoked;
 use App\Mcp\Concerns\Linkable;
-use App\Profiles\Data\ProfileKey;
+use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileRevisionRetirementResource;
+use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -20,7 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
  * older revision that was never retired go on.
  *
  * @property string $id
- * @property string $profile_key
+ * @property ProfileKey $profile_key
  * @property int $profile_revision
  * @property CarbonImmutable $retired_at
  * @property CarbonImmutable|null $created_at
@@ -40,6 +41,7 @@ final class ProfileRevisionRetirement extends JournalModel
     protected function casts(): array
     {
         return [
+            'profile_key' => StringValueCast::class.':'.ProfileKey::class,
             'profile_revision' => 'integer',
             'retired_at' => 'immutable_datetime',
         ];
@@ -53,7 +55,7 @@ final class ProfileRevisionRetirement extends JournalModel
     public static function create(ProfileKey $key, ProfileRevision $revision, CarbonImmutable $retiredAt): void
     {
         $retirement = new self();
-        $retirement->profile_key = $key->key;
+        $retirement->profile_key = $key;
         $retirement->profile_revision = $revision->revision;
         $retirement->retired_at = $retiredAt;
 
@@ -77,7 +79,7 @@ final class ProfileRevisionRetirement extends JournalModel
     /**
      * Whether this revision of the profile was retired.
      */
-    public static function isRetired(string $key, int $revision): bool
+    public static function isRetired(ProfileKey $key, int $revision): bool
     {
         return self::query()->ofRevision($key, $revision)->exists();
     }
@@ -90,8 +92,8 @@ final class ProfileRevisionRetirement extends JournalModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofRevision(Builder $query, string $key, int $revision): void
+    protected function ofRevision(Builder $query, ProfileKey $key, int $revision): void
     {
-        $query->where('profile_key', $key)->where('profile_revision', $revision);
+        $query->where('profile_key', $key->key)->where('profile_revision', $revision);
     }
 }

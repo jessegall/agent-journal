@@ -6,8 +6,8 @@ namespace Tests\States;
 
 use App\Accounts\Events\ProfileRevisionRevoked;
 use App\Drivers\Hooks\Enums\ReplyType;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\ProfileRevision;
+use App\Profiles\ProfileKey;
 use App\Sessions\States\ProfileState;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;

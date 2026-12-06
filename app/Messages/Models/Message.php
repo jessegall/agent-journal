@@ -7,6 +7,7 @@ namespace App\Messages\Models;
 use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
 use App\Agents\Models\AgentSession;
+use App\Drivers\DriverKey;
 use App\Inboxes\Models\Inbox;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageParticipant;
@@ -20,6 +21,7 @@ use App\Messages\Resources\MessageResource;
 use App\Records\Contracts\AuthoredModel;
 use App\Sessions\Models\TurnOriginReceipt;
 use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -35,7 +37,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $inbox_id
  * @property string $sender_type
  * @property string $sender_id
- * @property string|null $driver_key
+ * @property DriverKey|null $driver_key
  * @property string $body
  * @property int $number
  * @property string|null $target_message_id
@@ -67,6 +69,7 @@ final class Message extends JournalModel implements AuthoredModel
     protected function casts(): array
     {
         return [
+            'driver_key' => StringValueCast::class.':'.DriverKey::class,
             'purpose' => MessagePurpose::class,
             'delivered_at' => 'immutable_datetime',
             'delivery_failed_at' => 'immutable_datetime',
@@ -754,7 +757,7 @@ final class Message extends JournalModel implements AuthoredModel
     /**
      * The driver the sender's running session is on, for its message to keep; only an agent has a session.
      */
-    private static function driverKeyOf(ActorReference $from): string|null
+    private static function driverKeyOf(ActorReference $from): DriverKey|null
     {
         return AgentSession::findLiveOf($from->id)?->driver_key;
     }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agents\Resources;
 
+use App\Drivers\DriverKey;
+use App\Profiles\ProfileKey;
 use App\Sessions\Enums\SessionStatus;
 use App\Sessions\Enums\TurnStatus;
 use Carbon\CarbonImmutable;
@@ -22,12 +24,12 @@ final class AgentSessionResource extends Resource
         public readonly string $id,
         #[Ulid]
         public readonly string $agentId,
-        public readonly string $driverKey,
+        public readonly DriverKey $driverKey,
         #[Ulid]
         public readonly string $accountId,
         public readonly string $model,
         public readonly string $effort,
-        public readonly string $profileKey,
+        public readonly ProfileKey $profileKey,
         public readonly int $profileRevision,
         public readonly string|null $turnFailure,
         #[Ulid]

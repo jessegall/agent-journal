@@ -2,9 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Data\Casts\StringValueCast;
 use App\Data\Normalizers\PublicPropertiesNormalizer;
+use App\Data\Transformers\StringValueTransformer;
 use App\Data\Validation\DefaultValueRules;
 use App\Data\Validation\TextOrArrayRules;
+use App\Support\Values\StringValue;
 use Illuminate\Contracts\Support\Arrayable;
 use Spatie\LaravelData\Casts\DateTimeInterfaceCast;
 use Spatie\LaravelData\Casts\EnumCast;
@@ -59,6 +62,7 @@ return [
      * types.
      */
     'transformers' => [
+        StringValue::class => StringValueTransformer::class,
         DateTimeInterface::class => DateTimeInterfaceTransformer::class,
         Arrayable::class => ArrayableTransformer::class,
         BackedEnum::class => EnumTransformer::class,
@@ -69,6 +73,7 @@ return [
      * object from simple types.
      */
     'casts' => [
+        StringValue::class => StringValueCast::class,
         DateTimeInterface::class => DateTimeInterfaceCast::class,
         BackedEnum::class => EnumCast::class,
         //        Enumerable::class => Spatie\LaravelData\Casts\EnumerableCast::class,

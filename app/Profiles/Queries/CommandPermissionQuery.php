@@ -9,7 +9,6 @@ use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\CommandPermissionQuery as CommandPermissionResolverContract;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\Models\PermissionRevocation;
@@ -62,7 +61,7 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
             ->getOrThrow($withoutSession);
 
         try {
-            $profileKey = ProfileKey::fromString($session->profile_key);
+            $profileKey = $session->profile_key;
 
             $profile = $this->profiles->admittedPin(
                 $profileKey,

@@ -19,6 +19,7 @@ use App\Docker\Dtos\Mount;
 use App\Drivers\AgentImageService;
 use App\Drivers\Contracts\ContainerSignIn;
 use App\Drivers\Contracts\PastedSignIn;
+use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\Depth;
@@ -65,7 +66,7 @@ final readonly class AccountSignInService
      *
      * @throws SignInRefused
      */
-    public function start(string $driverKey, SignInMethod $method, Account|null $account): SignInAttempt
+    public function start(DriverKey $driverKey, SignInMethod $method, Account|null $account): SignInAttempt
     {
         $this->drivers->signInProtocolOf($driverKey, $method);
         $accountId = $account?->id;
@@ -74,7 +75,7 @@ final readonly class AccountSignInService
         return $this->lock->lock($lockName, fn () => $this->openAttempt($driverKey, $method, $accountId));
     }
 
-    private function openAttempt(string $driver, SignInMethod $method, string|null $accountId): SignInAttempt
+    private function openAttempt(DriverKey $driver, SignInMethod $method, string|null $accountId): SignInAttempt
     {
         $running = $this->liveAttempt($driver, $method, $accountId);
 
@@ -95,7 +96,7 @@ final readonly class AccountSignInService
         return $attempt;
     }
 
-    private function liveAttempt(string $driver, SignInMethod $method, string|null $accountId): SignInAttempt|null
+    private function liveAttempt(DriverKey $driver, SignInMethod $method, string|null $accountId): SignInAttempt|null
     {
         if ($accountId === null) {
             return SignInAttempt::findLiveFor($driver, $method, null);

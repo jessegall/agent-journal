@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
+use App\Drivers\DriverKey;
 use RuntimeException;
 
 /**
@@ -16,7 +17,7 @@ final class ProfileRefused extends RuntimeException implements CommandRefusal
     /**
      * A driver start with no model or no effort, which would run at the driver's own default.
      */
-    public static function withoutModelOrEffort(string $driver): self
+    public static function withoutModelOrEffort(DriverKey $driver): self
     {
         return new self("A {$driver} start names no model or no effort, so it would run at the driver's own default.");
     }

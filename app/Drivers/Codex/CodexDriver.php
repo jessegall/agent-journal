@@ -8,6 +8,7 @@ use App\Docker\Concerns\NamesItsDockerfile;
 use App\Drivers\AgentContainerService;
 use App\Drivers\Concerns\RunsInContainers;
 use App\Drivers\Contracts\ContainerDriver;
+use App\Drivers\DriverKey;
 use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Enums\MarkTone;
 use App\Drivers\Enums\SignInCodeDirection;
@@ -33,9 +34,9 @@ final readonly class CodexDriver implements ContainerDriver
      */
     public const string SKILLS_FOLDER = '/home/agent/.codex/skills';
 
-    public function key(): string
+    public function key(): DriverKey
     {
-        return 'codex';
+        return DriverKey::fromString('codex');
     }
 
     public function label(): string

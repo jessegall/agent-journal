@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Sessions\Models;
 
 use App\Agents\Models\AgentSession;
+use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
 use App\Sessions\Resources\SessionSwitchResource;
+use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\JournalModel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -14,7 +16,7 @@ use Illuminate\Database\Eloquent\Builder;
 /**
  * @property string $session_id
  * @property string $account_id
- * @property string $driver
+ * @property DriverKey $driver
  * @property string $model
  * @property string $effort
  *
@@ -24,6 +26,16 @@ final class SessionSwitch extends JournalModel
 {
     use Linkable;
 
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'driver' => StringValueCast::class.':'.DriverKey::class,
+        ];
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -31,12 +43,18 @@ final class SessionSwitch extends JournalModel
      */
     public static function remember(
         AgentSession $session,
-        string $driver,
+        DriverKey $driver,
         string $accountId,
         string $model,
         string $effort,
     ): void {
-        $switch = self::query()->firstOrNew(['session_id' => $session->id]);
+        $switch = self::query()->ofSession($session->id)->first();
+
+        if ($switch === null) {
+            $switch = new self();
+            $switch->session_id = $session->id;
+        }
+
         $switch->driver = $driver;
         $switch->account_id = $accountId;
         $switch->model = $model;

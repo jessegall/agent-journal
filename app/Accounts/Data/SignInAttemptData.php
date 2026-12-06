@@ -8,6 +8,7 @@ use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Enums\SignInType;
 use App\Accounts\Models\SignInAttempt;
+use App\Drivers\DriverKey;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
@@ -24,7 +25,7 @@ final class SignInAttemptData extends Data
     public function __construct(
         #[Ulid]
         public readonly string $id,
-        public readonly string $driver,
+        public readonly DriverKey $driver,
         public readonly SignInMethod $method,
         public readonly SignInType $type,
         #[Ulid]

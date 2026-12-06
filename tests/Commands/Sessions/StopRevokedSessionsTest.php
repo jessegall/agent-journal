@@ -7,7 +7,7 @@ namespace Tests\Commands\Sessions;
 use App\Agents\Models\AgentSession;
 use App\Bus\Enums\CommandEntry;
 use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
-use App\Profiles\Data\ProfileKey;
+use App\Profiles\ProfileKey;
 use App\Sessions\Commands\StopRevokedSessions\StopRevokedSessionsCommand;
 use App\Sessions\Enums\SessionStatus;
 use Tests\Support\CommitsHookRecords;
@@ -36,7 +36,7 @@ final class StopRevokedSessionsTest extends TestCase
         $this->assertSame(0, $this->journal->runAsJournal(
             CommandEntry::DriverWorker,
             'retired profile revision',
-            new StopRevokedSessionsCommand('agent', $revision),
+            new StopRevokedSessionsCommand(ProfileKey::fromString('agent'), $revision),
         ));
 
         $this->journal->asOwner(new RevokeProfilesCommand([ProfileKey::fromString('agent')]));

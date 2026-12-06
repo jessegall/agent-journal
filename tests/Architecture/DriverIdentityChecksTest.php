@@ -82,7 +82,7 @@ final class DriverIdentityChecksTest extends TestCase
         foreach ([...config('journal.drivers'), ...config('journal.terminal_drivers')] as $driverClass) {
             $driver = $this->app->make($driverClass);
             $this->assertInstanceOf(AgentDriver::class, $driver);
-            $names = [...$names, $driver->key(), $driver->label()];
+            $names = [...$names, $driver->key()->key, $driver->label()];
             $classes[] = $driver::class;
         }
 

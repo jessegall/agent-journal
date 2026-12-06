@@ -15,6 +15,7 @@ use App\Accounts\Models\Account;
 use App\Accounts\Models\SignInAttempt;
 use App\Docker\Contracts\DockerService;
 use App\Drivers\AgentImageService;
+use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
@@ -75,7 +76,7 @@ final class AccountSignInServiceTest extends TestCase
     {
         $this->journal->owner();
         $attempt = SignInAttempt::findById(
-            $this->journal->asOwner(new StartSignInCommand('test-driver', SignInMethod::OAuth)),
+            $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('test-driver'), SignInMethod::OAuth)),
         );
 
         $driver = $this->app->make(TestDriver::class);

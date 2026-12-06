@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Data;
 
+use App\Drivers\DriverKey;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -17,10 +18,10 @@ final class ProfileDriverDefaults extends Data
     public function __construct(#[DataCollectionOf(ProfileDriverDefault::class)]
         public readonly array $drivers = []) {}
 
-    public function of(string $key): ProfileDriverDefault
+    public function of(DriverKey $key): ProfileDriverDefault
     {
         foreach ($this->drivers as $driver) {
-            if ($driver->driver === $key) {
+            if ($driver->driver->equals($key)) {
                 return $driver;
             }
         }

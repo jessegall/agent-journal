@@ -7,7 +7,9 @@ namespace App\Agents\Models;
 use App\Agents\Dtos\ChosenAccount;
 use App\Agents\Events\AgentStartChoiceMade;
 use App\Agents\Resources\AgentStartChoiceResource;
+use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
+use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -20,7 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property string $id
  * @property string $agent_id
- * @property string $driver
+ * @property DriverKey $driver
  * @property string $model
  * @property string|null $account_id
  * @property int|null $account_revision
@@ -35,6 +37,16 @@ final class AgentStartChoice extends JournalModel
 {
     use Linkable;
 
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'driver' => StringValueCast::class.':'.DriverKey::class,
+        ];
+    }
+
     // ----------[ Constructors ]----------
 
     /**
@@ -42,7 +54,7 @@ final class AgentStartChoice extends JournalModel
      */
     public static function create(
         string $agentId,
-        string $driver,
+        DriverKey $driver,
         string $model,
         ChosenAccount|null $account,
         string|null $effort,
@@ -60,7 +72,7 @@ final class AgentStartChoice extends JournalModel
     /**
      * Replaces the driver, model and account of the agent's next start; the effort it was given stays.
      */
-    public function choose(string $driver, string $model, ChosenAccount|null $account): void
+    public function choose(DriverKey $driver, string $model, ChosenAccount|null $account): void
     {
         $this->driver = $driver;
         $this->model = $model;

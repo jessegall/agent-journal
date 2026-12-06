@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Accounts\Data;
 
 use App\Accounts\Enums\AccountNoticeReason;
+use App\Drivers\DriverKey;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -18,7 +19,7 @@ final class AccountNoticeData extends Data
     public function __construct(
         #[Ulid]
         public readonly string $id,
-        public readonly string $driver,
+        public readonly DriverKey $driver,
         public readonly AccountNoticeReason $reason,
         public readonly int $times,
         public readonly string $since,

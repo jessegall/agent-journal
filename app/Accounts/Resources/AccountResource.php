@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Accounts\Resources;
 
 use App\Accounts\Enums\SignInMethod;
+use App\Drivers\DriverKey;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -20,7 +21,7 @@ final class AccountResource extends Resource
     public function __construct(
         #[Ulid]
         public readonly string $id,
-        public readonly string $driver,
+        public readonly DriverKey $driver,
         public readonly string $label,
         public readonly int $nameRevision,
         public readonly SignInMethod $signInMethod,

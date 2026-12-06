@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Accounts\Data;
 
 use App\Accounts\Enums\AccountStatus;
+use App\Drivers\DriverKey;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
@@ -25,7 +26,7 @@ final class AccountSummaryData extends Data
     public function __construct(
         #[Ulid]
         public readonly string $id,
-        public readonly string $driver,
+        public readonly DriverKey $driver,
         public readonly string $label,
         public readonly int $nameRevision,
         public readonly SignInMethodData $signIn,

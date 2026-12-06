@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Contracts;
 
+use App\Drivers\DriverKey;
 use App\States\Contracts\Events\Event;
 
 /**
@@ -15,7 +16,7 @@ interface ShownOnAccounts extends Event
     /**
      * The driver whose accounts page shows the fact.
      */
-    public string $driver { get; }
+    public DriverKey $driver { get; }
 
     /**
      * The id of the account or sign-in the fact is about.

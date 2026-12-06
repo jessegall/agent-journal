@@ -7,10 +7,10 @@ namespace Tests\Commands\Profiles;
 use App\Profiles\Commands\ApplyProfileProposal\ApplyProfileProposalCommand;
 use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\Data\ProfileBase;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Exceptions\ProfilePolicyRefused;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;
+use App\Profiles\ProfileKey;
 use App\Profiles\ProfileProposal;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -41,7 +41,7 @@ final class ApplyProfileProposalTest extends TestCase
 
         $this->journal->asOwner(new ApplyProfileProposalCommand($this->proposal(['can_dispatch_subagents' => false])));
 
-        $authorization = $this->authorizationOf('scribe');
+        $authorization = $this->authorizationOf(ProfileKey::fromString('scribe'));
         $rights = [$authorization->permitsJournalDispatch(), $authorization->permitsDirectStart(), $authorization->canDispatchNativeSubagents];
         $this->assertSame([false, false, false], $rights);
     }
@@ -80,9 +80,9 @@ final class ApplyProfileProposalTest extends TestCase
         return ProfileProposal::fromConfiguration($configuration)->withBuiltIns();
     }
 
-    private function authorizationOf(string $key): ProfileAuthorization
+    private function authorizationOf(ProfileKey $key): ProfileAuthorization
     {
-        $profile = Profile::findByKey(ProfileKey::fromString($key));
+        $profile = Profile::findByKey($key);
 
         return ProfileRevision::findCurrentOf($profile)->authorization;
     }

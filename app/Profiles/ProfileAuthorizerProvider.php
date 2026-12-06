@@ -14,7 +14,6 @@ use App\Access\UnrestrictedAuthorizer;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\CurrentActor;
 use App\Profiles\Data\ProfileAuthorization;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Enums\AuthorizationType;
 use App\Profiles\Exceptions\AgentProfileMissing;
 use App\Profiles\Exceptions\ProfileMissing;
@@ -69,7 +68,7 @@ final readonly class ProfileAuthorizerProvider implements AuthorizerProvider
             ->getOrThrow($withoutSession);
 
         try {
-            $profileKey = ProfileKey::fromString($session->profile_key);
+            $profileKey = $session->profile_key;
 
             $profile = $this->profiles->admittedPin(
                 $profileKey,

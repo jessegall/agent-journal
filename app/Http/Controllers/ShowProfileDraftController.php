@@ -15,6 +15,6 @@ final readonly class ShowProfileDraftController
 {
     public function __invoke(ShowProfileDraftPayload $call, ProfileDraftReader $drafts): ProfileDraftData
     {
-        return $drafts->draft($call->profileKey());
+        return $drafts->draft($call->profile);
     }
 }

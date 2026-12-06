@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Skills;
 
+use App\Profiles\ProfileKey;
 use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use App\Skills\Enums\SkillAccess;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -26,7 +27,7 @@ final class SetSkillAccessControllerSkillAccessPostTest extends GuardedRouteEntr
             ->parameters(['skill' => 'journal-shell', 'profile' => 'agent'])
             ->payload(['access' => SkillAccess::Mandatory->value])
             ->expects(SetProfileSkillAccessCommand::class, [
-                'profile' => 'agent',
+                'profile' => ProfileKey::fromString('agent'),
                 'skill' => 'journal-shell',
                 'access' => SkillAccess::Mandatory,
             ])

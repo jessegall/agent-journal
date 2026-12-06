@@ -33,6 +33,6 @@ final class Greeting
 
     public function isSameDriver(AgentDriver $driver, string $accountDriver): bool
     {
-        return $accountDriver === $driver->key();
+        return $accountDriver === $driver->key()->key;
     }
 }

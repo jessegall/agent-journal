@@ -8,7 +8,7 @@ use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\AdvisoryLock;
-use App\Profiles\Data\ProfileKey;
+use App\Drivers\DriverKey;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;
 use App\Profiles\Models\ProfileRevisionRetirement;
@@ -83,7 +83,7 @@ final readonly class AgentSessions
      */
     public function start(
         Agent $agent,
-        string $driver,
+        DriverKey $driver,
         string $accountId,
         string $model,
         string $effort,
@@ -99,12 +99,12 @@ final readonly class AgentSessions
      */
     public function reserve(
         Agent $agent,
-        string $driver,
+        DriverKey $driver,
         string $accountId,
         string $model,
         string $effort,
     ): AgentSession {
-        $profile = Profile::findByKey(ProfileKey::fromString($agent->profile_key));
+        $profile = Profile::findByKey($agent->profile_key);
         $revision = ProfileRevision::findCurrentOf($profile);
 
         if (ProfileRevisionRetirement::isRetired($profile->key, $revision->revision)) {
@@ -131,7 +131,7 @@ final readonly class AgentSessions
      */
     private function opened(
         Agent $agent,
-        string $driver,
+        DriverKey $driver,
         string $accountId,
         string $model,
         string $effort,

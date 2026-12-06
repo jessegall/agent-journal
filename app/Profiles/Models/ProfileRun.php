@@ -10,10 +10,12 @@ use App\Profiles\Enums\ProfileRunStatus;
 use App\Profiles\Events\ProfileRunFinished;
 use App\Profiles\Events\ProfileRunStarted;
 use App\Profiles\Events\ProfileRunSuspended;
+use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileRunResource;
 use App\States\Dtos\WorkReference;
 use App\States\Engine\Dtos\StepOutcome;
 use App\Support\Eloquent\BelongsToOneActor;
+use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\HasActorColumns;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -31,7 +33,7 @@ use PhpOption\Some;
  * @property string $actor_type
  * @property string $actor_id
  * @property string $work
- * @property string $profile_key
+ * @property ProfileKey $profile_key
  * @property int $profile_revision
  * @property string $definition_digest
  * @property string $trigger_reference
@@ -61,6 +63,7 @@ final class ProfileRun extends JournalModel
     protected function casts(): array
     {
         return [
+            'profile_key' => StringValueCast::class.':'.ProfileKey::class,
             'profile_revision' => 'integer',
             'generation' => 'integer',
             'unchanged_returns' => 'integer',
@@ -79,7 +82,7 @@ final class ProfileRun extends JournalModel
     public static function create(
         ActorReference $actor,
         WorkReference $work,
-        string $profileKey,
+        ProfileKey $profileKey,
         int $revision,
         string $definitionDigest,
         string $reference,
@@ -218,7 +221,7 @@ final class ProfileRun extends JournalModel
 
     private function setOpening(
         WorkReference $work,
-        string $profileKey,
+        ProfileKey $profileKey,
         int $revision,
         string $definitionDigest,
         string $reference,

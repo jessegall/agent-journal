@@ -7,14 +7,16 @@ namespace App\Profiles\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Concerns\PreventsRevisionUpdates;
+use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileDraftRevisionResource;
 use App\Scripts\Data\ScriptSource;
+use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 
 /**
  * @property string $id
- * @property string $profile_key
+ * @property ProfileKey $profile_key
  * @property int $revision
  * @property ScriptSource $script_source
  * @property string $author_type
@@ -33,6 +35,7 @@ final class ProfileDraftRevision extends JournalModel
     protected function casts(): array
     {
         return [
+            'profile_key' => StringValueCast::class.':'.ProfileKey::class,
             'revision' => 'integer',
             'script_source' => ScriptSource::class,
         ];

@@ -6,7 +6,6 @@ namespace App\Skills\Commands\SetProfileSkillAccess;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\CommandHandler;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\Profile;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\Scopes\ProfileKeyScope;
@@ -25,8 +24,7 @@ final readonly class SetProfileSkillAccessHandler implements CommandHandler
     public function handle(SetProfileSkillAccessCommand $command): void
     {
         $key = SkillSwitches::switchable($this->skills, SkillKey::fromString($command->skill));
-        $profileKey = ProfileKey::fromString($command->profile);
-        $profile = ProfileResolver::withScope(new ProfileKeyScope($profileKey))->locked()->one()->resolve();
+        $profile = ProfileResolver::withScope(new ProfileKeyScope($command->profile))->locked()->one()->resolve();
         $actor = $this->actors->actor();
 
         $known = ProfileSkillResolver::withScope(fn (JournalBuilder $query) => $this->accessOf($query, $profile, $key))

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Resources;
 
+use App\Profiles\ProfileKey;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
@@ -18,7 +19,7 @@ final class SessionPolicyResource extends Resource
     public function __construct(
         #[Ulid]
         public readonly string $id,
-        public readonly string|null $profileKey,
+        public readonly ProfileKey|null $profileKey,
         public readonly int|null $profileRevision,
         public readonly string|null $scratchIdentity,
         public readonly int $workspaceGeneration,

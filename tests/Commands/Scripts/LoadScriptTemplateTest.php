@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Scripts;
 
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ProfileDraft;
+use App\Profiles\ProfileKey;
 use App\Scripts\Commands\LoadScriptTemplate\LoadScriptTemplateCommand;
 use App\Scripts\Data\ScriptSource;
 use App\Scripts\Dtos\ScriptTemplateLoad;

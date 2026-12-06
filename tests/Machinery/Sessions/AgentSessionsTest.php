@@ -6,8 +6,8 @@ namespace Tests\Machinery\Sessions;
 
 use App\Agents\Exceptions\StartRefused;
 use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\ProfileRevision;
+use App\Profiles\ProfileKey;
 use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
@@ -35,7 +35,7 @@ final class AgentSessionsTest extends TestCase
 
         $policy = $this->app->make(SessionPolicyReader::class)->policyFor($session->id);
 
-        $this->assertSame(['agent', $current], [$policy->profileKey, $policy->profileRevision]);
+        $this->assertSame(['agent', $current], [$policy->profileKey?->key, $policy->profileRevision]);
     }
 
     public function test_a_session_opens_in_every_project_its_agent_works_in_the_main_one_first(): void

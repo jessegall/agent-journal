@@ -22,7 +22,7 @@ final readonly class StopRevokedSessions implements Listener
         $this->commands->runAsJournal(
             CommandEntry::DriverWorker,
             'retired profile revision',
-            new StopRevokedSessionsCommand($event->key->key, $event->revision),
+            new StopRevokedSessionsCommand($event->key, $event->revision),
         );
     }
 }

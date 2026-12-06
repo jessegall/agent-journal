@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Profiles\Data;
 
 use App\Profiles\Data\Flows\FlowGraphData;
+use App\Profiles\ProfileKey;
 use App\Scripts\Data\NamedCommand;
 use App\Scripts\Data\ScriptSource;
 use App\Scripts\Dtos\ScriptCheck;
@@ -24,7 +25,7 @@ final class ProfileDraftData extends Data
      * @param  list<ScriptDiagnostic>  $diagnostics
      */
     public function __construct(
-        public readonly string $profile,
+        public readonly ProfileKey $profile,
         public readonly int $revision,
         public readonly string $source,
         #[DataCollectionOf(NamedCommand::class)]
@@ -41,7 +42,7 @@ final class ProfileDraftData extends Data
      * The draft at a revision with what one check of its source found; a source that compiles has a flowchart.
      */
     public static function fromCheck(
-        string $profile,
+        ProfileKey $profile,
         int $revision,
         ScriptSource $source,
         ScriptCheck $check,

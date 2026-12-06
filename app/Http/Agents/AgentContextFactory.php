@@ -40,7 +40,7 @@ final readonly class AgentContextFactory
      */
     public function admitSession(AgentSession $session, string $body): AdmittedAgent
     {
-        $pin = new StartProfilePin((string) $session->profile_key, (int) $session->profile_revision);
+        $pin = new StartProfilePin($session->profile_key, (int) $session->profile_revision);
         $call = new SignedCall((string) Str::ulid(), CarbonImmutable::now(), SignedCall::digestOf($body));
 
         $context = AgentContext::ofSession($session, $call);

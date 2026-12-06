@@ -6,6 +6,7 @@ namespace Tests\Routes\Receipts;
 
 use App\Accounts\Commands\StartSignIn\StartSignInCommand;
 use App\Accounts\Enums\SignInMethod;
+use App\Drivers\DriverKey;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -21,7 +22,7 @@ final class WriteReceiptControllerReceiptGetTest extends GuardedRouteEntryTestCa
         $key = strtolower((string) Str::ulid());
         $this->journal->owner();
         $this->journal->asOwnerReading(fn () => $this->journal->run(
-            new StartSignInCommand('claude', SignInMethod::ProviderToken),
+            new StartSignInCommand(DriverKey::fromString('claude'), SignInMethod::ProviderToken),
             $key,
         ));
 

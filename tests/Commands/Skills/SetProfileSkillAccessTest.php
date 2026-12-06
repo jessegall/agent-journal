@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Skills;
 
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\Models\Profile;
+use App\Profiles\ProfileKey;
 use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Exceptions\SkillAlwaysOn;
@@ -35,11 +35,11 @@ final class SetProfileSkillAccessTest extends TestCase
     {
         $this->journal->installProfiles();
 
-        $this->journal->asOwner(new SetProfileSkillAccessCommand('agent', 'journal-shell', SkillAccess::Mandatory));
+        $this->journal->asOwner(new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), 'journal-shell', SkillAccess::Mandatory));
         $mandatory = $this->accessesOfMainAgent();
-        $this->journal->asOwner(new SetProfileSkillAccessCommand('agent', 'journal-shell', SkillAccess::None));
+        $this->journal->asOwner(new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), 'journal-shell', SkillAccess::None));
         $none = $this->accessesOfMainAgent();
-        $this->journal->asOwner(new SetProfileSkillAccessCommand('agent', 'journal-shell', SkillAccess::Access));
+        $this->journal->asOwner(new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), 'journal-shell', SkillAccess::Access));
 
         $this->assertSame(
             [['journal-shell' => SkillAccess::Mandatory], ['journal-shell' => SkillAccess::None], []],
@@ -51,7 +51,7 @@ final class SetProfileSkillAccessTest extends TestCase
     {
         $this->journal->installProfiles();
 
-        $this->journal->asOwner(new SetProfileSkillAccessCommand('agent', 'journal-shell', SkillAccess::Access));
+        $this->journal->asOwner(new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), 'journal-shell', SkillAccess::Access));
 
         $this->assertSame([], $this->accessesOfMainAgent());
     }
@@ -61,14 +61,14 @@ final class SetProfileSkillAccessTest extends TestCase
         $this->journal->installProfiles();
         $this->expectException(SkillAlwaysOn::class);
 
-        $this->journal->asOwner(new SetProfileSkillAccessCommand('agent', 'journal', SkillAccess::None));
+        $this->journal->asOwner(new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), 'journal', SkillAccess::None));
     }
 
     public function test_an_unknown_profile_is_refused(): void
     {
         $this->expectException(ProfileMissing::class);
 
-        $this->journal->asOwner(new SetProfileSkillAccessCommand('no-such-profile', 'journal-shell', SkillAccess::None));
+        $this->journal->asOwner(new SetProfileSkillAccessCommand(ProfileKey::fromString('no-such-profile'), 'journal-shell', SkillAccess::None));
     }
 
     /**

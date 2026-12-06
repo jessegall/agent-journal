@@ -6,6 +6,8 @@ namespace App\Agents\Dtos;
 
 use App\Bus\Support\Validation\ValidationOnRead;
 use App\Data\Casts\LowercaseCast;
+use App\Drivers\DriverKey;
+use App\Profiles\ProfileKey;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Required;
@@ -26,7 +28,7 @@ final class AgentDispatch extends Dto
         #[Required, Max(AgentStart::NAME_CHARACTER_LIMIT)]
         public readonly string $name,
         #[Required, Max(64)]
-        public readonly string $driver,
+        public readonly DriverKey $driver,
         #[Required, Ulid, WithCast(LowercaseCast::class)]
         public readonly string $accountId,
         #[Required, Max(128)]
@@ -34,7 +36,7 @@ final class AgentDispatch extends Dto
         #[Required, Max(32)]
         public readonly string $effort,
         #[Required, Max(100)]
-        public readonly string $profileKey,
+        public readonly ProfileKey $profileKey,
         #[Required]
         public readonly string $brief,
     ) {}

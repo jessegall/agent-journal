@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Profiles\Dtos;
 
+use App\Drivers\DriverKey;
+use App\Profiles\ProfileKey;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Dto;
@@ -24,13 +26,13 @@ final class ProposedProfileFields extends Dto
      * @param  bool  $canDispatchNativeSubagents  whether its agents may start their driver's own subagents
      */
     public function __construct(
-        public readonly string $base,
+        public readonly ProfileKey $base,
         // The tier of work that names the default model; without one the base type's tier.
         public readonly int|null $tier = null,
         public readonly string|null $label = null,
         public readonly string $description = '',
         public readonly string $instructions = '',
-        public readonly string|null $preferredDriver = null,
+        public readonly DriverKey|null $preferredDriver = null,
         public readonly string|null $container = null,
         #[DataCollectionOf(ProposedStopCondition::class)]
         public readonly array $stopConditions = [],

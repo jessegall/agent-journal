@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Profiles\Data;
 
 use App\Drivers\Contracts\AgentDriver;
+use App\Drivers\DriverKey;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -15,7 +16,7 @@ final class ProfileDriverChoice extends Data
      * @param  list<string>  $efforts
      */
     public function __construct(
-        public readonly string $key,
+        public readonly DriverKey $key,
         public readonly string $label,
         public readonly array $models,
         public readonly array $efforts,

@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Profiles\SaveProfileSettingsRequest;
 use App\Http\Responses\PageActionResponses;
 use App\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftCommand;
-use App\Profiles\Data\ProfileKey;
+use App\Profiles\ProfileKey;
 use Illuminate\Http\RedirectResponse;
 
 final readonly class SaveProfileSettingsController

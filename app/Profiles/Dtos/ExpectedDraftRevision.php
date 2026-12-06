@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Dtos;
 
-use App\Profiles\Data\ProfileKey;
+use App\Profiles\ProfileKey;
 use Spatie\LaravelData\Dto;
 
 final class ExpectedDraftRevision extends Dto

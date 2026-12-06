@@ -7,7 +7,7 @@ namespace Domain\Chat\Http\Controllers;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponses;
-use App\Profiles\Data\ProfileKey;
+use App\Profiles\ProfileKey;
 use Domain\Chat\Commands\RemoveScriptEditorChat\RemoveScriptEditorChatCommand;
 use Illuminate\Http\RedirectResponse;
 
