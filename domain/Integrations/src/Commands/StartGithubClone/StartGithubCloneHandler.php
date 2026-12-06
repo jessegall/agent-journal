@@ -11,8 +11,14 @@ use Domain\Integrations\Resolvers\GithubImportResolver;
 
 final readonly class StartGithubCloneHandler extends IntegrationCommandHandler
 {
-    public function __construct(#[Resolver]
-        private GithubImportResolver $githubImportResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private GithubImportResolver $import,
+
+    ) {}
 
     /**
      * @throws GithubImportRefused when the clone has ended
@@ -20,7 +26,7 @@ final readonly class StartGithubCloneHandler extends IntegrationCommandHandler
     public function handle(StartGithubCloneCommand $command): void
     {
         $refusal = GithubImportRefused::ended($command->importId);
-        $import = $this->githubImportResolver->forAnyoneWithId($command->importId)->resolveOrThrow($refusal);
+        $import = $this->import->forAnyoneWithId($command->importId)->resolveOrThrow($refusal);
 
         $import->startCloning($command->credentialDigest);
     }

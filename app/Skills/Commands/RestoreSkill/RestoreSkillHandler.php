@@ -16,11 +16,19 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class RestoreSkillHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private SkillResolver $skill,
+
+        #[Resolver]
+        private SkillRevisionResolver $revision,
+
+        // ----------[ Dependencies ]----------
+
         private StoredSkillWriter $writes,
-        #[Resolver]
-        private SkillResolver $skillResolver,
-        #[Resolver]
-        private SkillRevisionResolver $skillRevisionResolver,
+
     ) {}
 
     public function handle(RestoreSkillCommand $command): SkillRevisionResult
@@ -34,10 +42,10 @@ final readonly class RestoreSkillHandler implements CommandHandler
 
     private function restoreOnce(RestoreSkillCommand $command, string $skillId): mixed
     {
-        $skill = $this->skillResolver->withScope(new VisibleSkillScope($skillId))->locked()->one()->resolve();
+        $skill = $this->skill->withScope(new VisibleSkillScope($skillId))->locked()->one()->resolve();
         $skill->assertWritableAt($command->expectedRevision);
 
-        $earlier = $this->skillRevisionResolver->withScope(new NumberedSkillRevisionScope($skill, $command->revision))
+        $earlier = $this->revision->withScope(new NumberedSkillRevisionScope($skill, $command->revision))
             ->one()
             ->resolve();
 

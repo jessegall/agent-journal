@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Resolvers\Projects;
 
 use App\Projects\Enums\FolderReportStatus;
+use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
+use Exception;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -39,6 +41,14 @@ class ProjectExportAttemptResolver extends ModelResolver
     public static function modelClass(): string
     {
         return ProjectExportAttempt::class;
+    }
+
+    /**
+     * A request that is not there has ended: its folder was confirmed, refused or given up.
+     */
+    protected static function missing(string $id): Exception
+    {
+        return ProjectFolderRefused::attemptEnded();
     }
 
     /**

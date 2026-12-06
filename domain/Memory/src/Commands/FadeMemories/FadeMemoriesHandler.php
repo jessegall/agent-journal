@@ -10,12 +10,18 @@ use Domain\Memory\Resolvers\MemoryResolver;
 
 final readonly class FadeMemoriesHandler extends MemoryCommandHandler
 {
-    public function __construct(#[Locked]
-        private MemoryResolver $memoryResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private MemoryResolver $memory,
+
+    ) {}
 
     public function handle(FadeMemoriesCommand $command): void
     {
-        foreach (array_values($this->memoryResolver->owned()->many()->resolve()->all()) as $memory) {
+        foreach (array_values($this->memory->owned()->many()->resolve()->all()) as $memory) {
             $memory->fade();
         }
     }

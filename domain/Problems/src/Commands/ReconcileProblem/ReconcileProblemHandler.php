@@ -20,15 +20,22 @@ use Domain\Problems\Support\InstallationProblemScanner;
 final readonly class ReconcileProblemHandler extends ProblemCommandHandler
 {
     public function __construct(
-        private InstallationProblemScanner $installation,
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private ProblemResolver $problemResolver,
+        private ProblemResolver $problem,
+
+        // ----------[ Dependencies ]----------
+
+        private InstallationProblemScanner $installation,
+
     ) {}
 
     public function handle(ReconcileProblemCommand $command): void
     {
         $check = $this->installation->lockSubject($command->subject, $command->scan);
-        $problem = $this->problemResolver->active($command->subject)->optional()->resolve();
+        $problem = $this->problem->active($command->subject)->optional()->resolve();
 
         if ($check->type === ProblemCheckType::Unavailable) {
             return;

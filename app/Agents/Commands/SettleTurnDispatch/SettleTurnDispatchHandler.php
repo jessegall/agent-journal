@@ -21,15 +21,20 @@ final readonly class SettleTurnDispatchHandler implements CommandHandler
     private const int SECONDS_BEFORE_RETRY = 10;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private TurnDispatchResolver $turnDispatchResolver,
+        private TurnDispatchResolver $dispatch,
+
         #[Resolver]
-        private SessionTurnResolver $sessionTurnResolver,
+        private SessionTurnResolver $turn,
+
     ) {}
 
     public function handle(SettleTurnDispatchCommand $command): void
     {
-        $found = $this->turnDispatchResolver->withIdHeldBy($command->id, $command->claim)->optional()->resolve();
+        $found = $this->dispatch->withIdHeldBy($command->id, $command->claim)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return;
@@ -37,7 +42,7 @@ final readonly class SettleTurnDispatchHandler implements CommandHandler
 
         $dispatch = $found->get();
 
-        $turn = $this->sessionTurnResolver->option($dispatch->id)->resolve();
+        $turn = $this->turn->option($dispatch->id)->resolve();
         $reserved = $turn->filter(static fn (SessionTurn $started) => $started->status === SessionTurnStatus::Reserved);
 
         if ($reserved->isDefined()) {

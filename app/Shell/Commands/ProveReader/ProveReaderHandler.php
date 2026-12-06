@@ -38,18 +38,29 @@ use Generator;
 final readonly class ProveReaderHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private ShellRequestResolver $request,
+
+        #[Locked]
+        private RuleProposalResolver $proposal,
+
+        #[Resolver]
+        private ReaderRevisionResolver $revision,
+
+        #[Resolver]
+        private RuleProposalRevisionResolver $rule,
+
+        #[Resolver]
+        private ClassificationRuleResolver $classification,
+
+        // ----------[ Dependencies ]----------
+
         private ReaderProofCheck $check,
         private ActiveRuleSet $rules,
-        #[Locked]
-        private ShellRequestResolver $shellRequestResolver,
-        #[Locked]
-        private RuleProposalResolver $ruleProposalResolver,
-        #[Resolver]
-        private ReaderRevisionResolver $readerRevisionResolver,
-        #[Resolver]
-        private RuleProposalRevisionResolver $ruleProposalRevisionResolver,
-        #[Resolver]
-        private ClassificationRuleResolver $classificationRuleResolver,
+
     ) {}
 
     /**
@@ -61,7 +72,7 @@ final readonly class ProveReaderHandler implements CommandHandler
      */
     public function handle(ProveReaderCommand $command): Generator
     {
-        $request = $this->shellRequestResolver->withIdAndProject($command->shellRequestId)->one()->resolve();
+        $request = $this->request->withIdAndProject($command->shellRequestId)->one()->resolve();
 
         $reader = $this->readerForProof($request, $command->readerRevisionId);
 
@@ -100,9 +111,9 @@ final readonly class ProveReaderHandler implements CommandHandler
         ReaderProof $proof,
         ShellRule $rule,
     ): ApproveProvenReaderCommand {
-        $proposal = $this->ruleProposalResolver->forShellRequest($request->id)->one()->resolve();
+        $proposal = $this->proposal->forShellRequest($request->id)->one()->resolve();
         $proposal->loadMissing('project');
-        $classification = $this->classificationRuleResolver->forRule($proposal->project, $rule)->optional()->resolve();
+        $classification = $this->classification->forRule($proposal->project, $rule)->optional()->resolve();
         $inForce = $classification->map(self::activeRevisionOf(...))->getOrElse(0);
 
         $approval = new OwnerApproval(
@@ -121,13 +132,13 @@ final readonly class ProveReaderHandler implements CommandHandler
             throw ReaderProofFailed::notAwaiting($request->next_step->command);
         }
 
-        return $this->readerRevisionResolver->forShellRequestWithId($request->id, $readerId)->one()->resolve();
+        return $this->revision->forShellRequestWithId($request->id, $readerId)->one()->resolve();
     }
 
     private function declarationForProof(ShellRequest $request, ReaderRevision $reader): RuleProposalRevision
     {
         $noContract = ReaderProposalRefused::noContract($request->id, $reader->declaration_revision);
-        $replying = $this->ruleProposalRevisionResolver->replying($request, $reader->declaration_revision);
+        $replying = $this->rule->replying($request, $reader->declaration_revision);
         $declaration = $replying->refusing($noContract)->one()->resolve();
 
         if ($declaration->payload->contracts === []) {

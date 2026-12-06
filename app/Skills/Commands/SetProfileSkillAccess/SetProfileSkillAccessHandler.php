@@ -21,21 +21,29 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class SetProfileSkillAccessHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProfileResolver $profile,
+
+        #[Resolver]
+        private ProfileSkillResolver $skill,
+
+        // ----------[ Dependencies ]----------
+
         private SkillRepository $skills,
         private CurrentActor $actors,
-        #[Resolver]
-        private ProfileResolver $profileResolver,
-        #[Resolver]
-        private ProfileSkillResolver $profileSkillResolver,
+
     ) {}
 
     public function handle(SetProfileSkillAccessCommand $command): void
     {
         $key = SwitchableSkillCheck::switchable($this->skills, SkillKey::fromString($command->skill));
-        $profile = $this->profileResolver->withScope(new ProfileKeyScope($command->profile))->locked()->one()->resolve();
+        $profile = $this->profile->withScope(new ProfileKeyScope($command->profile))->locked()->one()->resolve();
         $actor = $this->actors->actor();
 
-        $known = $this->profileSkillResolver->withScope(fn (JournalBuilder $query) => $this->accessOf($query, $profile, $key))
+        $known = $this->skill->withScope(fn (JournalBuilder $query) => $this->accessOf($query, $profile, $key))
             ->optional()
             ->resolve();
 

@@ -26,17 +26,25 @@ use Domain\Documents\Support\RequestEditor;
 final readonly class OpenDocumentHandler extends DocumentCommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private DocumentResolver $document,
+
+        #[Resolver]
+        private DocumentDraftResolver $draft,
+
+        // ----------[ Dependencies ]----------
+
         private RequestEditor $editors,
         private SessionProvenance $provenance,
-        #[Locked]
-        private DocumentResolver $documentResolver,
-        #[Resolver]
-        private DocumentDraftResolver $documentDraftResolver,
+
     ) {}
 
     public function handle(OpenDocumentCommand $command): DraftReference
     {
-        $document = $this->documentResolver->forReferenceWithCurrentRevision(RecordReference::idOrNumber($command->documentNumber))->resolve();
+        $document = $this->document->forReferenceWithCurrentRevision(RecordReference::idOrNumber($command->documentNumber))->resolve();
 
         if ($command->expectedRevision !== null) {
             $this->assertDocumentRevision($document, $command->expectedRevision);
@@ -51,13 +59,13 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
 
     private function openForEditor(Document $document, DocumentRevision $baseRevision, ActorReference $editor): DraftReference
     {
-        $open = $this->documentDraftResolver->forDocument($document->id)->optional()->resolve();
+        $open = $this->draft->forDocument($document->id)->optional()->resolve();
 
         if ($open->isDefined()) {
             return $this->rejoined($open->get(), $document);
         }
 
-        $heldElsewhere = $this->documentDraftResolver->heldBy($editor)->optional()->resolve();
+        $heldElsewhere = $this->draft->heldBy($editor)->optional()->resolve();
 
         if ($heldElsewhere->isDefined()) {
             throw DraftHeld::elsewhere($heldElsewhere->get()->document->number);

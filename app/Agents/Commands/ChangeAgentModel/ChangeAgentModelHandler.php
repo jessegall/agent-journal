@@ -19,9 +19,16 @@ use Generator;
 final readonly class ChangeAgentModelHandler implements CommandHandler
 {
     public function __construct(
-        private DriverService $drivers,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
+        private AgentSessionResolver $session,
+
+        // ----------[ Dependencies ]----------
+
+        private DriverService $drivers,
+
     ) {}
 
     /**
@@ -34,7 +41,7 @@ final readonly class ChangeAgentModelHandler implements CommandHandler
      */
     public function handle(ChangeAgentModelCommand $command): Generator
     {
-        $session = $this->agentSessionResolver->liveForAgentWithId($command->agentId, $command->sessionId)->resolve();
+        $session = $this->session->liveForAgentWithId($command->agentId, $command->sessionId)->resolve();
 
         if ($session === null) {
             throw SessionSettingRefused::sessionEnded($command->sessionId);

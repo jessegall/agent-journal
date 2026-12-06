@@ -23,26 +23,35 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ReopenSharedGatewaysHandler extends SharingCommandHandler
 {
     public function __construct(
-        private GatewayRunHolder $runs,
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private ShareGatewayConfigurationResolver $shareGatewayConfigurationResolver,
+        private ShareGatewayConfigurationResolver $configuration,
+
         #[Resolver]
-        private ShareResolver $shareResolver,
+        private ShareResolver $share,
+
         #[Resolver]
-        private ShareGatewayOperationResolver $shareGatewayOperationResolver,
+        private ShareGatewayOperationResolver $operation,
+
+        // ----------[ Dependencies ]----------
+
+        private GatewayRunHolder $runs,
+
     ) {}
 
     public function handle(ReopenSharedGatewaysCommand $command): int
     {
         $this->runs->hold($command->runId);
-        $configurations = array_values($this->shareGatewayConfigurationResolver->allById($this->shareResolver->reopenableConfigurations()->resolve())->many()->resolve()->all());
+        $configurations = array_values($this->configuration->allById($this->share->reopenableConfigurations()->resolve())->many()->resolve()->all());
 
         $ids = array_map(
             fn (ShareGatewayConfiguration $configuration) => $configuration->id,
             $configurations,
         );
 
-        $waiting = $this->shareGatewayOperationResolver->configurationsWaitingToOpen($ids)->resolve();
+        $waiting = $this->operation->configurationsWaitingToOpen($ids)->resolve();
 
         $reopenable = [];
 

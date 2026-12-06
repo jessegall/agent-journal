@@ -28,7 +28,7 @@ final class ResolverShapeTest extends TestCase
         $rules = array_values(array_unique(array_map(self::ruleOf(...), array_keys($found))));
         sort($rules);
 
-        $this->assertSame(range(1, 16), $rules);
+        $this->assertSame(range(1, 17), $rules);
         $this->assertSame([], array_filter(array_keys($found), self::isRightlyShapedFixture(...)));
     }
 

@@ -43,11 +43,12 @@ final readonly class StartSequenceHandler extends SequenceCommandHandler
         #[ResolvesAs(ModelResolver::OPTION)]
         private AgentSessionResolver $session,
 
+        #[Resolver]
+        private SequenceRunResolver $run,
+
         // ----------[ Dependencies ]----------
 
         private Dispatcher $events,
-        #[Resolver]
-        private SequenceRunResolver $sequenceRunResolver,
 
     ) {}
 
@@ -63,7 +64,7 @@ final readonly class StartSequenceHandler extends SequenceCommandHandler
 
         $target = $session->target;
 
-        $sequenceRun = $this->sequenceRunResolver->lockedById($command->sequenceRunId)->resolve();
+        $sequenceRun = $this->run->lockedById($command->sequenceRunId)->resolve();
         $sequenceRun->startFor($target->actorReference(), $target->sessionId);
         $this->events->dispatch(new SequenceWorkAccepted($target, $sequenceRun->id));
     }

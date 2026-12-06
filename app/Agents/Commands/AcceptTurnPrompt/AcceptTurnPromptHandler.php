@@ -49,16 +49,17 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         #[ResolvesAs(ModelResolver::OPTION)]
         private SessionTurnResolver $turn,
 
-        // ----------[ Dependencies ]----------
+        #[Resolver]
+        private ScriptEditorBindingResolver $binding,
 
         #[Resolver]
-        private ScriptEditorBindingResolver $scriptEditorBindingResolver,
+        private MessageResolver $message,
+
         #[Resolver]
-        private MessageResolver $messageResolver,
+        private AgentResolver $agent,
+
         #[Resolver]
-        private AgentResolver $agentResolver,
-        #[Resolver]
-        private TurnOriginReceiptResolver $turnOriginReceiptResolver,
+        private TurnOriginReceiptResolver $receipt,
 
     ) {}
 
@@ -94,7 +95,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
      */
     private function acknowledgeEditorMessages(SessionTurn $turn, ActorReference $actor): Generator
     {
-        $found = $this->scriptEditorBindingResolver->currentForAgent($actor->id)->optional()->resolve();
+        $found = $this->binding->currentForAgent($actor->id)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return;
@@ -102,10 +103,10 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
 
         $binding = $found->get();
 
-        $reader = $this->agentResolver->one($actor->id)->resolve();
-        $messages = $this->messageResolver->unreadIn($binding->inbox_id, $reader, self::EDITOR_MESSAGE_LIMIT)->many()->resolve();
+        $reader = $this->agent->one($actor->id)->resolve();
+        $messages = $this->message->unreadIn($binding->inbox_id, $reader, self::EDITOR_MESSAGE_LIMIT)->many()->resolve();
         $origins = $messages->mapWithKeys(fn (Message $message) => [AttentionOrigin::message($message->id)->keyFor($actor) => $message->id]);
-        $accepted = $this->turnOriginReceiptResolver->matchingKeys($turn, array_values($origins->keys()->all()))->resolve();
+        $accepted = $this->receipt->matchingKeys($turn, array_values($origins->keys()->all()))->resolve();
 
         foreach ($accepted as $key) {
             yield new ReadMessageCommand($origins[$key]);

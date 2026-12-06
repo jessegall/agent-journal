@@ -12,9 +12,16 @@ use App\Support\Resolver\Attributes\Locked;
 final readonly class CancelSignInHandler implements CommandHandler
 {
     public function __construct(
-        private AccountSignInService $signIns,
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private SignInAttemptResolver $signInAttemptResolver,
+        private SignInAttemptResolver $attempt,
+
+        // ----------[ Dependencies ]----------
+
+        private AccountSignInService $signIns,
+
     ) {}
 
     public function handle(CancelSignInCommand $command): void
@@ -24,7 +31,7 @@ final readonly class CancelSignInHandler implements CommandHandler
 
     private function cancelLive(string $attemptId): void
     {
-        $attempt = $this->signInAttemptResolver->one($attemptId)->resolve();
+        $attempt = $this->attempt->one($attemptId)->resolve();
 
         if ($attempt->isLive()) {
             $this->signIns->cancel($attempt);

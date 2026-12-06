@@ -15,14 +15,21 @@ final readonly class ExpireSharesHandler extends SharingCommandHandler
     private const int MOST_PER_RUN = 100;
 
     public function __construct(
-        private ShareEnding $endings,
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private ShareResolver $shareResolver,
+        private ShareResolver $share,
+
+        // ----------[ Dependencies ]----------
+
+        private ShareEnding $endings,
+
     ) {}
 
     public function handle(ExpireSharesCommand $command): ShareExpiry
     {
-        $due = array_values($this->shareResolver->pastDeadline(self::MOST_PER_RUN + 1)->many()->resolve()->all());
+        $due = array_values($this->share->pastDeadline(self::MOST_PER_RUN + 1)->many()->resolve()->all());
         $batch = array_slice($due, 0, self::MOST_PER_RUN);
 
         foreach ($batch as $share) {

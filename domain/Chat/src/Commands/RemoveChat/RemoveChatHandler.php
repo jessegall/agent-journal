@@ -26,15 +26,24 @@ use Illuminate\Contracts\Bus\Dispatcher;
 final readonly class RemoveChatHandler extends ChatCommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private InboxMemberResolver $member,
+
+        #[Resolver]
+        private AgentResolver $agent,
+
+        #[Resolver]
+        private InboxResolver $inbox,
+
+        // ----------[ Dependencies ]----------
+
         private ChatCatalogue $chats,
         private AgentLockService $locks,
         private Dispatcher $jobs,
-        #[Resolver]
-        private InboxMemberResolver $inboxMemberResolver,
-        #[Resolver]
-        private AgentResolver $agentResolver,
-        #[Resolver]
-        private InboxResolver $inboxResolver,
+
     ) {}
 
     /**
@@ -51,7 +60,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
             yield new DeleteAgentCommand($agent->id);
         }
 
-        $viewers = $this->inboxMemberResolver->attachedTo([$inbox->id], User::class)->resolve();
+        $viewers = $this->member->attachedTo([$inbox->id], User::class)->resolve();
 
         yield new LeaveInboxCommand($inbox->id, $viewers);
 
@@ -78,7 +87,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
 
             $locked[$agentId] = $this->locks->lockExclusive($agentId);
 
-            $childIds = $this->agentResolver->childIdsFor($agentId)->resolve();
+            $childIds = $this->agent->childIdsFor($agentId)->resolve();
             array_push($pending, ...$childIds);
         }
 
@@ -96,7 +105,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
     /** @return array<string, Agent> */
     private function lockAgentsOf(Inbox $inbox): array
     {
-        $members = $this->inboxMemberResolver->attachedTo([$inbox->id], Agent::class)->resolve();
+        $members = $this->member->attachedTo([$inbox->id], Agent::class)->resolve();
         $ids = array_map(fn (ActorReference $member) => $member->id, $members);
 
         return $this->lockAgents($ids);
@@ -115,7 +124,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
                 continue;
             }
 
-            $privateChat = $this->inboxResolver->sharedWithParentFor($agent)->resolve();
+            $privateChat = $this->inbox->sharedWithParentFor($agent)->resolve();
 
             if ($privateChat->isDefined()) {
                 $inboxes[] = $privateChat->get()->id;

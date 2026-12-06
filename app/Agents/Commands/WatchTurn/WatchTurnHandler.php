@@ -44,13 +44,15 @@ final readonly class WatchTurnHandler implements CommandHandler
         #[ResolvesAs(ModelResolver::OPTION)]
         private SessionTurnResolver $turn,
 
+        #[Resolver]
+        private AgentRestartResolver $restart,
+
+        #[Resolver]
+        private AgentSessionResolver $session,
+
         // ----------[ Dependencies ]----------
 
         private DriverService $drivers,
-        #[Resolver]
-        private AgentRestartResolver $agentRestartResolver,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
 
     ) {}
 
@@ -68,7 +70,7 @@ final readonly class WatchTurnHandler implements CommandHandler
             return false;
         }
 
-        $session = $this->agentSessionResolver->one($turn->session_id)->resolve();
+        $session = $this->session->one($turn->session_id)->resolve();
 
         return $this->watch($turn, $session);
     }
@@ -86,13 +88,13 @@ final readonly class WatchTurnHandler implements CommandHandler
         $turn->exit();
         $run = $exit->get();
 
-        if ($run->failure === null || $this->agentRestartResolver->isKilledTurn($turn->id)->resolve()) {
-            $this->agentSessionResolver->one($turn->session_id)->resolve()->endTurn(true);
+        if ($run->failure === null || $this->restart->isKilledTurn($turn->id)->resolve()) {
+            $this->session->one($turn->session_id)->resolve()->endTurn(true);
 
             return false;
         }
 
-        $this->agentSessionResolver->one($turn->session_id)->resolve()->failTurn($run->failure);
+        $this->session->one($turn->session_id)->resolve()->failTurn($run->failure);
 
         return false;
     }

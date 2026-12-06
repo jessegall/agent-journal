@@ -41,16 +41,25 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ApplyProfileProposalHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProfileResolver $profile,
+
+        #[Resolver]
+        private ProfileRevisionResolver $revision,
+
+        #[Resolver]
+        private ProfileDraftResolver $draft,
+
+        // ----------[ Dependencies ]----------
+
         private PolicyQuery $resolver,
         private ProfileRepository $profiles,
         private PolicyCatalogue $catalogue,
         private ScriptCompilation $scripts,
-        #[Resolver]
-        private ProfileResolver $profileResolver,
-        #[Resolver]
-        private ProfileRevisionResolver $profileRevisionResolver,
-        #[Resolver]
-        private ProfileDraftResolver $profileDraftResolver,
+
     ) {}
 
     /**
@@ -79,8 +88,8 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
 
     private function amend(ProfileSettingsAmendment $amendment, ActorReference $author): ProfileActivation
     {
-        $profile = $this->profileResolver->withScope(new ProfileKeyScope($amendment->profile))->locked()->one()->resolve();
-        $revision = $this->profileRevisionResolver->withScope(new CurrentProfileRevisionScope($profile))->one()->resolve();
+        $profile = $this->profile->withScope(new ProfileKeyScope($amendment->profile))->locked()->one()->resolve();
+        $revision = $this->revision->withScope(new CurrentProfileRevisionScope($profile))->one()->resolve();
         $active = $revision->snapshot($amendment->profile);
 
         if ($profile->isRetired() || $active->revision !== $amendment->expectedRevision) {
@@ -105,7 +114,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
     private function draftSources(ProfileProposal $proposal, DraftExpectation $expected, array $keys): array
     {
         ProfileDraft::createForKeys($keys);
-        $drafts = $this->profileDraftResolver->lockedForProfiles($keys)->resolve();
+        $drafts = $this->draft->lockedForProfiles($keys)->resolve();
         $sources = [];
 
         foreach ($proposal->profiles as $profile) {
@@ -140,8 +149,8 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
      */
     private function keptAsItIs(ProfileDefinition $definition, ScriptDiff $diff): ActivatedProfile
     {
-        $profile = $this->profileResolver->withScope(new ProfileKeyScope($definition->key))->one()->resolve();
-        $current = $this->profileRevisionResolver->withScope(new CurrentProfileRevisionScope($profile))->one()->resolve();
+        $profile = $this->profile->withScope(new ProfileKeyScope($definition->key))->one()->resolve();
+        $current = $this->revision->withScope(new CurrentProfileRevisionScope($profile))->one()->resolve();
 
         return new ActivatedProfile($definition->key, $current->revision, ProfileChangeType::Unchanged, $diff);
     }
@@ -152,7 +161,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
             return ProfileChangeType::Added;
         }
 
-        $profile = $this->profileResolver->withScope(new ProfileKeyScope($definition->key))->one()->resolve();
+        $profile = $this->profile->withScope(new ProfileKeyScope($definition->key))->one()->resolve();
 
         if ($profile->label !== $definition->label || (string) $profile->description !== $definition->description
             || $definition->differsFrom($this->profiles->snapshotFor($definition->key))) {
@@ -172,11 +181,11 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
         ScriptSource $source,
         CompiledScript $compiled,
     ): ProfileRevision {
-        $known = $this->profileResolver->withScope(new ProfileKeyScope($definition->key))->locked()->optional()->resolve();
+        $known = $this->profile->withScope(new ProfileKeyScope($definition->key))->locked()->optional()->resolve();
         $profile = $known->getOrCall(fn () => self::createdProfile($definition));
 
         $profile->activateAs($definition->label, $definition->description);
-        $number = $this->profileRevisionResolver->nextRevisionFor($profile)->resolve();
+        $number = $this->revision->nextRevisionFor($profile)->resolve();
         $revision = ProfileRevision::create($profile, $definition, $author, $source, $compiled, $number);
         $profile->useRevision($revision);
 
@@ -227,7 +236,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
     ): ProfileActivation {
         $changes = array_map($this->changeOf(...), $definitions);
         $author = $actor;
-        $current = $this->profileRevisionResolver->currentSources($keys)->resolve();
+        $current = $this->revision->currentSources($keys)->resolve();
 
         $compiled = array_map(
             fn (

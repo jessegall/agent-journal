@@ -12,14 +12,21 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class FailAgentRestartHandler implements CommandHandler
 {
     public function __construct(
-        private AgentProjectAssignment $assignment,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private AgentRestartResolver $agentRestartResolver,
+        private AgentRestartResolver $restart,
+
+        // ----------[ Dependencies ]----------
+
+        private AgentProjectAssignment $assignment,
+
     ) {}
 
     public function handle(FailAgentRestartCommand $command): void
     {
-        $restart = $this->agentRestartResolver->lockedForSettlement($command->restartId)->resolve();
+        $restart = $this->restart->lockedForSettlement($command->restartId)->resolve();
 
         if ($restart->stage->isOpen()) {
             $change = $restart->project_change;

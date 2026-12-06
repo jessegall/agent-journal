@@ -42,10 +42,8 @@ final readonly class DockProjectedSourceHandler extends ChatCommandHandler
         #[ResolvesAs(ModelResolver::ONE), Locked]
         private InboxResolver $inbox,
 
-        // ----------[ Dependencies ]----------
-
         #[Locked]
-        private DockEntryResolver $dockEntryResolver,
+        private DockEntryResolver $entry,
 
     ) {}
 
@@ -55,7 +53,7 @@ final readonly class DockProjectedSourceHandler extends ChatCommandHandler
     public function handle(DockProjectedSourceCommand $command): string
     {
         $inbox = $this->inbox->resolve();
-        $found = $this->dockEntryResolver->inInboxForSource($inbox, $command->source)->optional()->resolve();
+        $found = $this->entry->inInboxForSource($inbox, $command->source)->optional()->resolve();
 
         if ($found->isDefined()) {
             $existing = $found->get();

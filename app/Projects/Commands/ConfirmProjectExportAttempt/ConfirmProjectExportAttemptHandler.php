@@ -22,7 +22,6 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Generator;
-use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
@@ -36,20 +35,21 @@ use PhpOption\Option;
 final readonly class ConfirmProjectExportAttemptHandler implements CommandHandler
 {
     /**
-     * @param  ProjectExportAttemptResolver<Option<ProjectExportAttempt>>  $attempt
+     * @param  ProjectExportAttemptResolver<ProjectExportAttempt>  $attempt
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::OPTION), Locked]
+        #[ResolvesAs(ModelResolver::ONE), Locked]
         private ProjectExportAttemptResolver $attempt,
+
+        #[Resolver]
+        private HostMachineFolderResolver $folder,
 
         // ----------[ Dependencies ]----------
 
         private ProjectExportCatalogue $exports,
-        #[Resolver]
-        private HostMachineFolderResolver $hostMachineFolderResolver,
 
     ) {}
 
@@ -60,8 +60,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
      */
     public function handle(ConfirmProjectExportAttemptCommand $command): Generator
     {
-        $refusal = ProjectFolderRefused::attemptEnded();
-        $attempt = $this->attempt->resolve()->getOrThrow($refusal);
+        $attempt = $this->attempt->resolve();
 
         if ($attempt->isFromHostMachine()) {
             return $this->linkFromHostMachine($attempt);
@@ -89,7 +88,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
         $path = (string) $attempt->reported_path;
 
         if ($attempt->folder_key_digest !== null) {
-            $found = $this->hostMachineFolderResolver->linkedByKeyDigest($attempt->folder_key_digest)->optional()->resolve();
+            $found = $this->folder->linkedByKeyDigest($attempt->folder_key_digest)->optional()->resolve();
 
             if ($found->isDefined()) {
                 $folder = $found->get();

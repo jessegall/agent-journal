@@ -37,15 +37,23 @@ use Generator;
 final readonly class StartProcessHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProcessRunResolver $run,
+
+        #[Resolver]
+        private AgentSessionResolver $agent,
+
+        // ----------[ Dependencies ]----------
+
         private CurrentSession $session,
         private RequestKey $requestKey,
         private ShellCommandParser $parser,
         private TreeParser $syntax,
         private AgentTextRenderer $texts,
-        #[Resolver]
-        private ProcessRunResolver $processRunResolver,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
+
     ) {}
 
     /**
@@ -97,7 +105,7 @@ final readonly class StartProcessHandler implements CommandHandler
 
     private function sessionWithContainer(): AgentSession
     {
-        $session = $this->agentSessionResolver->one($this->session->sessionId())->resolve();
+        $session = $this->agent->one($this->session->sessionId())->resolve();
 
         if ($session->container_id === null) {
             throw StartProcessRefused::noContainer();
@@ -125,7 +133,7 @@ final readonly class StartProcessHandler implements CommandHandler
             return $outcome;
         }
 
-        $run = $this->processRunResolver->forAnyoneWithId($outcome->runId)->one()->resolve();
+        $run = $this->run->forAnyoneWithId($outcome->runId)->one()->resolve();
         $run->watchIn($session->id, CarbonImmutable::now(), $command->name);
         $output = ProcessOutput::create($run);
         $output->moveOn(0);

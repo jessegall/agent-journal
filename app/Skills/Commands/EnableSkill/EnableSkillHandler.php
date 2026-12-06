@@ -14,9 +14,16 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class EnableSkillHandler implements CommandHandler
 {
     public function __construct(
-        private SkillRepository $skills,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private DisabledSkillResolver $disabledSkillResolver,
+        private DisabledSkillResolver $skill,
+
+        // ----------[ Dependencies ]----------
+
+        private SkillRepository $skills,
+
     ) {}
 
     public function handle(EnableSkillCommand $command): void
@@ -24,7 +31,7 @@ final readonly class EnableSkillHandler implements CommandHandler
         $key = SkillKey::fromString($command->skill);
         $this->skills->find($key);
 
-        $disabled = $this->disabledSkillResolver->withScope(fn (JournalBuilder $query) => $query->ofSkill($key->key))
+        $disabled = $this->skill->withScope(fn (JournalBuilder $query) => $query->ofSkill($key->key))
             ->optional()
             ->resolve();
 

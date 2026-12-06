@@ -42,13 +42,15 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
         #[ResolvesAs(ModelResolver::ONE), Locked]
         private ScriptTestRunResolver $run,
 
+        #[Resolver]
+        private ScriptEditorBindingResolver $binding,
+
+        #[Resolver]
+        private ProfileRevisionRetirementResolver $retirement,
+
         // ----------[ Dependencies ]----------
 
         private ScriptTestDriver $driver,
-        #[Resolver]
-        private ScriptEditorBindingResolver $scriptEditorBindingResolver,
-        #[Resolver]
-        private ProfileRevisionRetirementResolver $profileRevisionRetirementResolver,
 
     ) {}
 
@@ -61,7 +63,7 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
             return false;
         }
 
-        if ($this->wasEditorRemoved($run) || $this->profileRevisionRetirementResolver->isRetired($run->profile_key, $run->profile_revision)->resolve()) {
+        if ($this->wasEditorRemoved($run) || $this->retirement->isRetired($run->profile_key, $run->profile_revision)->resolve()) {
             $run->cancel();
 
             return false;
@@ -82,7 +84,7 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
             return false;
         }
 
-        $binding = $this->scriptEditorBindingResolver->currentForAgent($author->id)->optional()->resolve();
+        $binding = $this->binding->currentForAgent($author->id)->optional()->resolve();
         $profileKey = $run->profile_key;
         $runBinding = $binding->filter(static fn (ScriptEditorBinding $current) => $current->profile_key === $profileKey);
 

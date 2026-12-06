@@ -18,20 +18,28 @@ final readonly class StopRevokedSessionsHandler implements CommandHandler
     private const int SESSION_LIMIT = 100;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AgentSessionResolver $session,
+
+        #[Resolver]
+        private ProfileRevisionRetirementResolver $retirement,
+
+        // ----------[ Dependencies ]----------
+
         private AgentStopService $stops,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
-        #[Resolver]
-        private ProfileRevisionRetirementResolver $profileRevisionRetirementResolver,
+
     ) {}
 
     public function handle(StopRevokedSessionsCommand $command): int
     {
-        if (! $this->profileRevisionRetirementResolver->isRetired($command->profileKey, $command->revision)->resolve()) {
+        if (! $this->retirement->isRetired($command->profileKey, $command->revision)->resolve()) {
             return 0;
         }
 
-        $running = $this->agentSessionResolver->runningFromRevision(
+        $running = $this->session->runningFromRevision(
             $command->profileKey,
             $command->revision,
             self::SESSION_LIMIT,

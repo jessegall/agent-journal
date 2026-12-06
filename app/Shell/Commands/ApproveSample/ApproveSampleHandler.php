@@ -24,13 +24,22 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ApproveSampleHandler implements CommandHandler
 {
     public function __construct(
-        private EvidenceRunIssuer $evidence,
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private ShellRequestResolver $shellRequestResolver,
+        private ShellRequestResolver $request,
+
         #[Resolver]
-        private RuleProposalResolver $ruleProposalResolver,
+        private RuleProposalResolver $proposal,
+
         #[Resolver]
-        private RuleProposalRevisionResolver $ruleProposalRevisionResolver,
+        private RuleProposalRevisionResolver $revision,
+
+        // ----------[ Dependencies ]----------
+
+        private EvidenceRunIssuer $evidence,
+
     ) {}
 
     /**
@@ -40,7 +49,7 @@ final readonly class ApproveSampleHandler implements CommandHandler
      */
     public function handle(ApproveSampleCommand $command): string
     {
-        $request = $this->shellRequestResolver->withIdAndProject($command->shellRequestId)->one()->resolve();
+        $request = $this->request->withIdAndProject($command->shellRequestId)->one()->resolve();
 
         if ($command->commandDigest !== $request->source_digest) {
             throw SampleRefused::otherCommand($request->id);
@@ -57,9 +66,9 @@ final readonly class ApproveSampleHandler implements CommandHandler
     private function declarationFor(ShellRequest $request, int $revision): RuleProposalRevision
     {
         $missing = SampleRefused::declarationMissing($request->id, $revision);
-        $declaration = $this->ruleProposalRevisionResolver->replying($request, $revision)->refusing($missing)->one()->resolve();
+        $declaration = $this->revision->replying($request, $revision)->refusing($missing)->one()->resolve();
 
-        $proposal = $this->ruleProposalResolver->one($declaration->rule_proposal_id)->resolve();
+        $proposal = $this->proposal->one($declaration->rule_proposal_id)->resolve();
 
         if ($proposal->current_revision !== $revision) {
             throw SampleRefused::stale($request->id, $revision, $proposal->current_revision);

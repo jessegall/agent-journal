@@ -13,14 +13,21 @@ use Carbon\CarbonImmutable;
 final readonly class ReleaseTurnDispatchClaimsHandler implements CommandHandler
 {
     public function __construct(
-        private TurnDispatchConfiguration $settings,
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private TurnDispatchResolver $turnDispatchResolver,
+        private TurnDispatchResolver $dispatch,
+
+        // ----------[ Dependencies ]----------
+
+        private TurnDispatchConfiguration $settings,
+
     ) {}
 
     public function handle(ReleaseTurnDispatchClaimsCommand $command): void
     {
-        foreach (array_values($this->turnDispatchResolver->claimed($this->settings->mostStarting())->many()->resolve()->all()) as $dispatch) {
+        foreach (array_values($this->dispatch->claimed($this->settings->mostStarting())->many()->resolve()->all()) as $dispatch) {
             $dispatch->waitUntil(CarbonImmutable::now());
         }
     }

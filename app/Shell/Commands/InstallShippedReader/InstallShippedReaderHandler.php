@@ -33,10 +33,17 @@ use Generator;
 final readonly class InstallShippedReaderHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private RuleProposalResolver $proposal,
+
+        // ----------[ Dependencies ]----------
+
         private ActiveRuleSet $rules,
         private ShellRuleRegistry $coreRules,
-        #[Resolver]
-        private RuleProposalResolver $ruleProposalResolver,
+
     ) {}
 
     /**
@@ -83,7 +90,7 @@ final readonly class InstallShippedReaderHandler implements CommandHandler
 
         $readerId = (yield from Child::run(new ProposeReaderCommand($requestId, 1, $reader->reader)))->get();
         $proofId = (yield from Child::run(new ProveReaderCommand($requestId, $readerId, $runs)))->get();
-        $proposal = $this->ruleProposalResolver->forShellRequest($requestId)->one()->resolve();
+        $proposal = $this->proposal->forShellRequest($requestId)->one()->resolve();
 
         if ($proposal->status !== ProposalStatus::Approved) {
             $approvedReader = ReaderApproval::from(['reader_revision_id' => $readerId, 'proof_id' => $proofId]);

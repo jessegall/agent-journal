@@ -13,16 +13,23 @@ use App\Support\Time\Contracts\ServerClock;
 final readonly class RecordInboxDeliveryHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private MessageResolver $message,
+
+        // ----------[ Dependencies ]----------
+
         private MessageParticipantSource $participants,
         private ServerClock $clock,
-        #[Locked]
-        private MessageResolver $messageResolver,
+
     ) {}
 
     public function handle(RecordInboxDeliveryCommand $command): void
     {
         $reader = $this->participants->reader($command->reader);
-        $page = $this->messageResolver->unreadInInboxAmong($command->inboxId, $reader, $command->messageIds)->many()->resolve();
+        $page = $this->message->unreadInInboxAmong($command->inboxId, $reader, $command->messageIds)->many()->resolve();
         $at = $this->clock->now();
 
         foreach ($page as $message) {

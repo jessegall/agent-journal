@@ -21,22 +21,32 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ClaimTurnStartHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private SessionTurnResolver $turn,
+
+        #[Locked]
+        private AgentSessionResolver $session,
+
+        #[Resolver]
+        private ProfileRevisionRetirementResolver $retirement,
+
+        #[Resolver]
+        private AccountResolver $account,
+
+        // ----------[ Dependencies ]----------
+
         private SessionSkillService $skills,
         private SessionDriverLock $locks,
         private DriverService $drivers,
-        #[Resolver]
-        private SessionTurnResolver $sessionTurnResolver,
-        #[Locked]
-        private AgentSessionResolver $agentSessionResolver,
-        #[Resolver]
-        private ProfileRevisionRetirementResolver $profileRevisionRetirementResolver,
-        #[Resolver]
-        private AccountResolver $accountResolver,
+
     ) {}
 
     public function handle(ClaimTurnStartCommand $command): bool
     {
-        $turn = $this->sessionTurnResolver->option($command->turnId)->resolve();
+        $turn = $this->turn->option($command->turnId)->resolve();
 
         return $turn->map($this->isClaimedFor(...))->getOrElse(false);
     }
@@ -47,8 +57,8 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
     private function isClaimedFor(SessionTurn $turn): bool
     {
         $this->locks->assertHeld($turn->session_id);
-        $session = $this->agentSessionResolver->one($turn->session_id)->resolve();
-        $locked = $this->sessionTurnResolver->reservedWithId($turn->id)->locked()->optional()->resolve();
+        $session = $this->session->one($turn->session_id)->resolve();
+        $locked = $this->turn->reservedWithId($turn->id)->locked()->optional()->resolve();
 
         if ($locked->isEmpty() || ! $session->isTakingTurns()) {
             return false;
@@ -63,12 +73,12 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
     {
         $this->drivers->get($session->driver_key)->assertStartableByJournal();
 
-        if ($this->profileRevisionRetirementResolver->isRetired($session->profile_key, $session->profile_revision)->resolve()) {
+        if ($this->retirement->isRetired($session->profile_key, $session->profile_revision)->resolve()) {
             throw ProfileRefused::retiredRevision();
         }
 
         $this->skills->hand($session);
-        $account = $this->accountResolver->one($session->account_id)->resolve();
+        $account = $this->account->one($session->account_id)->resolve();
         $locked->claimStart($account->login_folder);
     }
 }

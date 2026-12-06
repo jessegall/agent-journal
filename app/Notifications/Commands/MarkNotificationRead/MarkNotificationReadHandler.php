@@ -14,9 +14,16 @@ use Carbon\CarbonImmutable;
 final readonly class MarkNotificationReadHandler implements CommandHandler
 {
     public function __construct(
-        private NotificationReceiptService $receipts,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private NotificationReceiptResolver $notificationReceiptResolver,
+        private NotificationReceiptResolver $receipt,
+
+        // ----------[ Dependencies ]----------
+
+        private NotificationReceiptService $receipts,
+
     ) {}
 
     /**
@@ -26,7 +33,7 @@ final readonly class MarkNotificationReadHandler implements CommandHandler
     {
         $receipt = $this->receipts->ownedBy(
             $command->dispatchedBy(),
-            fn (string $scopeId) => $this->notificationReceiptResolver->inScopeWithId($scopeId, $command->receiptId)->optional()->resolve(),
+            fn (string $scopeId) => $this->receipt->inScopeWithId($scopeId, $command->receiptId)->optional()->resolve(),
         );
 
         $this->receipts->markRead($receipt, CarbonImmutable::now());

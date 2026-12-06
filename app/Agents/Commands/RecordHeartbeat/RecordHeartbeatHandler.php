@@ -18,14 +18,21 @@ final readonly class RecordHeartbeatHandler implements CommandHandler
     use RefusesUnusableSessions;
 
     public function __construct(
-        private ServerClock $clock,
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private AgentSessionResolver $agentSessionResolver,
+        private AgentSessionResolver $session,
+
+        // ----------[ Dependencies ]----------
+
+        private ServerClock $clock,
+
     ) {}
 
     public function handle(RecordHeartbeatCommand $command): void
     {
-        $session = $this->agentSessionResolver->withTokenAndAgent($command->sessionId)->resolve();
+        $session = $this->session->withTokenAndAgent($command->sessionId)->resolve();
         $this->assertUsableSession($session);
 
         $session->recordHeartbeatAt($this->clock->now());

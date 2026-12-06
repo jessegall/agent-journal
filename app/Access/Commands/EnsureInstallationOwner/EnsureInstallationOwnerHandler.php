@@ -23,9 +23,16 @@ use Illuminate\Contracts\Hashing\Hasher;
 final readonly class EnsureInstallationOwnerHandler extends AccessCommandHandler
 {
     public function __construct(
-        private Hasher $hasher,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private UserResolver $userResolver,
+        private UserResolver $user,
+
+        // ----------[ Dependencies ]----------
+
+        private Hasher $hasher,
+
     ) {}
 
     /**
@@ -34,7 +41,7 @@ final readonly class EnsureInstallationOwnerHandler extends AccessCommandHandler
     public function handle(EnsureInstallationOwnerCommand $command): Generator
     {
         $created = User::createForInstallation($command->name, $command->email, $command->password);
-        $owner = $created->getOrCall(fn (): User => $this->userResolver->withEmail($command->email)->one()->resolve());
+        $owner = $created->getOrCall(fn (): User => $this->user->withEmail($command->email)->one()->resolve());
         $wasCreated = $created->isDefined();
         $hasChangedPassword = ! $wasCreated && ! $this->hasher->check($command->password, $owner->password);
 

@@ -13,9 +13,16 @@ use Domain\Plans\Support\Plan\PlanReviewCheck;
 final readonly class EditPlanHandler extends PlanCommandHandler
 {
     public function __construct(
-        private PlanReviewCheck $approvals,
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private PlanResolver $planResolver,
+        private PlanResolver $plan,
+
+        // ----------[ Dependencies ]----------
+
+        private PlanReviewCheck $approvals,
+
     ) {}
 
     /**
@@ -26,7 +33,7 @@ final readonly class EditPlanHandler extends PlanCommandHandler
      */
     public function handle(EditPlanCommand $command): int
     {
-        $plan = $this->lockPlanAtRevision($this->planResolver, $command->planId, $command->expectedRevision);
+        $plan = $this->lockPlanAtRevision($this->plan, $command->planId, $command->expectedRevision);
 
         $plan->describe(
             $command->title ?? $plan->title,

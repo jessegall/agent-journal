@@ -23,9 +23,16 @@ final readonly class CatchUpLiveReadersHandler implements CommandHandler
     public const int LOOKBACK_MINUTES = 10;
 
     public function __construct(
-        private LiveReader $reader,
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private SegmentRunResolver $segmentRunResolver,
+        private SegmentRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
+        private LiveReader $reader,
+
     ) {}
 
     /**
@@ -35,7 +42,7 @@ final readonly class CatchUpLiveReadersHandler implements CommandHandler
     public function handle(CatchUpLiveReadersCommand $command): int
     {
         $since = CarbonImmutable::now()->subMinutes(self::LOOKBACK_MINUTES);
-        $segments = $this->segmentRunResolver->withOutputSince($since, self::SEGMENT_LIMIT)->many()->resolve();
+        $segments = $this->run->withOutputSince($since, self::SEGMENT_LIMIT)->many()->resolve();
 
         foreach ($segments as $segment) {
             $this->reader->read($segment);

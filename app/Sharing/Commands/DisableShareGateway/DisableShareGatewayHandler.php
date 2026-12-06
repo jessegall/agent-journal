@@ -53,16 +53,19 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
         #[ResolvesAs(ModelResolver::ONE), Locked]
         private ShareGatewayConfigurationResolver $configuration,
 
+        #[Locked]
+        private ShareGatewayOperationResolver $operation,
+
+        #[Resolver]
+        private ShareGatewayEndpointResolver $endpoint,
+
+        #[Locked]
+        private ShareResolver $share,
+
         // ----------[ Dependencies ]----------
 
         private SharePolicy $policy,
         private ShareEnding $endings,
-        #[Locked]
-        private ShareGatewayOperationResolver $shareGatewayOperationResolver,
-        #[Resolver]
-        private ShareGatewayEndpointResolver $shareGatewayEndpointResolver,
-        #[Locked]
-        private ShareResolver $shareResolver,
 
     ) {}
 
@@ -86,17 +89,17 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
      */
     private function cancelOpensOf(ShareGatewayConfiguration $configuration): void
     {
-        foreach ($this->shareGatewayOperationResolver->unfinishedOpensFor($configuration->id)->many()->resolve() as $open) {
+        foreach ($this->operation->unfinishedOpensFor($configuration->id)->many()->resolve() as $open) {
             $open->finish(GatewayOutcome::Failed);
         }
     }
 
     private function closeAffected(ShareGatewayConfiguration $configuration, ActorReference $actor): void
     {
-        $this->endings->revokeAll($this->shareResolver->openServedBy($configuration->id)->resolve(), $actor);
+        $this->endings->revokeAll($this->share->openServedBy($configuration->id)->resolve(), $actor);
         $this->cancelOpensOf($configuration);
 
-        if ($this->shareGatewayEndpointResolver->hasAnyRunningFor($configuration)->resolve()) {
+        if ($this->endpoint->hasAnyRunningFor($configuration)->resolve()) {
             ShareGatewayOperation::create($configuration, GatewayOperationType::Close);
         }
     }

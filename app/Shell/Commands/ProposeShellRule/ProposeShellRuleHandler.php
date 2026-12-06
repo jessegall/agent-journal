@@ -22,11 +22,18 @@ use App\Support\Resolver\Attributes\Locked;
 final readonly class ProposeShellRuleHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private ShellRequestResolver $request,
+
+        // ----------[ Dependencies ]----------
+
         private ProcessAdministration $administration,
         private ProposalCheck $checks,
         private ShellRuleProposalService $proposals,
-        #[Locked]
-        private ShellRequestResolver $shellRequestResolver,
+
     ) {}
 
     /**
@@ -36,7 +43,7 @@ final readonly class ProposeShellRuleHandler implements CommandHandler
     public function handle(ProposeShellRuleCommand $command): ProposalReceipt
     {
         $actor = $command->dispatchedBy();
-        $request = $this->shellRequestResolver->withIdAndProject($command->shellRequestId)->one()->resolve();
+        $request = $this->request->withIdAndProject($command->shellRequestId)->one()->resolve();
 
         if (! $request->acceptsProposalFrom($actor, $this->administration->isGrantedToCaller())) {
             throw RuleProposalRefused::notTheRequester($request->id);

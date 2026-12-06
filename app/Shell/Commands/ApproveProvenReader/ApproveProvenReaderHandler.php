@@ -19,20 +19,29 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ApproveProvenReaderHandler implements CommandHandler
 {
     public function __construct(
-        private RuleProposalApprover $approvals,
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private RuleProposalResolver $ruleProposalResolver,
+        private RuleProposalResolver $proposal,
+
         #[Resolver]
-        private ReaderRevisionResolver $readerRevisionResolver,
+        private ReaderRevisionResolver $revision,
+
         #[Resolver]
-        private ReaderProofResolver $readerProofResolver,
+        private ReaderProofResolver $proof,
+
+        // ----------[ Dependencies ]----------
+
+        private RuleProposalApprover $approvals,
+
     ) {}
 
     public function handle(ApproveProvenReaderCommand $command): ApprovalReceipt
     {
-        $proposal = $this->ruleProposalResolver->forShellRequest($command->requestId)->one()->resolve();
-        $reader = $this->readerRevisionResolver->forShellRequestWithId($command->requestId, $command->readerId)->one()->resolve();
-        $this->readerProofResolver->forReaderRevisionWithId($reader->id, $command->proofId)->one()->resolve();
+        $proposal = $this->proposal->forShellRequest($command->requestId)->one()->resolve();
+        $reader = $this->revision->forShellRequestWithId($command->requestId, $command->readerId)->one()->resolve();
+        $this->proof->forReaderRevisionWithId($reader->id, $command->proofId)->one()->resolve();
 
         return $this->approvals->approve($proposal, $command->approval, $command->dispatchedBy());
     }

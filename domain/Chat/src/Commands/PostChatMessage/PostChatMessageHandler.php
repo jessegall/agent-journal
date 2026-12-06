@@ -27,10 +27,17 @@ use Illuminate\Contracts\Bus\Dispatcher;
 final readonly class PostChatMessageHandler extends ChatCommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private ScriptEditorBindingResolver $binding,
+
+        // ----------[ Dependencies ]----------
+
         private ServerClock $clock,
         private Dispatcher $jobs,
-        #[Locked]
-        private ScriptEditorBindingResolver $scriptEditorBindingResolver,
+
     ) {}
 
     /**
@@ -67,7 +74,7 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
 
     private function editorBindingOf(PostChatMessageCommand $command): ScriptEditorBinding|null
     {
-        $found = $this->scriptEditorBindingResolver->forInbox($command->inboxId)->optional()->resolve();
+        $found = $this->binding->forInbox($command->inboxId)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return null;

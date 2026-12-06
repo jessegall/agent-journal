@@ -31,12 +31,20 @@ use Illuminate\Database\Eloquent\Collection;
 final readonly class ReadNumberedOutputHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private SegmentRunResolver $run,
+
+        #[Resolver]
+        private RunOutcomeResolver $outcome,
+
+        // ----------[ Dependencies ]----------
+
         private ProcessOutputAccess $outputs,
         private OutputSummaryWriter $summaries,
-        #[Resolver]
-        private SegmentRunResolver $segmentRunResolver,
-        #[Resolver]
-        private RunOutcomeResolver $runOutcomeResolver,
+
     ) {}
 
     /**
@@ -50,8 +58,8 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
         $tail = OutputTail::ofNoSegment($command->stream);
 
         // A run that ran no segment has no newest node: its read is the explicit empty one, still told to its agent.
-        if ($this->segmentRunResolver->hasAnyFor($run->id)->resolve()) {
-            $newestNode = $this->segmentRunResolver->newestNodeFor($run->id)->resolve();
+        if ($this->run->hasAnyFor($run->id)->resolve()) {
+            $newestNode = $this->run->newestNodeFor($run->id)->resolve();
             $tail = (yield from Child::run(new ReadOutputTailCommand($run->id, $newestNode, $command->stream, $command->lines)))->get();
         }
 
@@ -68,7 +76,7 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
     private function evidenceReadOf(ProcessRun $run, Collection $segments): RecordEvidenceReadsCommand
     {
         $envelopes = array_values($segments->map($this->messageOf(...))->all());
-        $shown = $this->runOutcomeResolver->versionFor($run->id)->resolve();
+        $shown = $this->outcome->versionFor($run->id)->resolve();
 
         return new RecordEvidenceReadsCommand($run->id, $envelopes, $shown);
     }

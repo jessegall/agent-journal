@@ -29,14 +29,22 @@ use Illuminate\Contracts\Bus\Dispatcher;
 final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private ScriptEditorBindingResolver $binding,
+
+        #[Locked]
+        private ProfileResolver $profile,
+
+        // ----------[ Dependencies ]----------
+
         private AccountList $accounts,
         private DriverService $drivers,
         private ServerClock $clock,
         private Dispatcher $jobs,
-        #[Locked]
-        private ScriptEditorBindingResolver $scriptEditorBindingResolver,
-        #[Locked]
-        private ProfileResolver $profileResolver,
+
     ) {}
 
     /**
@@ -47,7 +55,7 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
         $this->assertProfileActive($command->profile);
 
         $owner = $command->dispatchedBy();
-        $found = $this->scriptEditorBindingResolver->currentFor($command->profile, $owner->id)->optional()->resolve();
+        $found = $this->binding->currentFor($command->profile, $owner->id)->optional()->resolve();
 
         if ($found->isDefined()) {
             $current = $found->get();
@@ -89,7 +97,7 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
 
     private function assertProfileActive(ProfileKey $key): void
     {
-        $profile = $this->profileResolver->byKey($key)->one()->resolve();
+        $profile = $this->profile->byKey($key)->one()->resolve();
 
         if ($profile->isRetired()) {
             throw ProfileDraftRefused::scriptEditorNotBound();

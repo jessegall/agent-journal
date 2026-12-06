@@ -22,9 +22,16 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class RetryShareHandler extends SharingCommandHandler
 {
     public function __construct(
-        private SharePolicy $policy,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ShareGatewayConfigurationResolver $shareGatewayConfigurationResolver,
+        private ShareGatewayConfigurationResolver $configuration,
+
+        // ----------[ Dependencies ]----------
+
+        private SharePolicy $policy,
+
     ) {}
 
     public function handle(RetryShareCommand $command): ShareSummary
@@ -43,7 +50,7 @@ final readonly class RetryShareHandler extends SharingCommandHandler
     private function queueOpen(Share $share): void
     {
         $configurationId = $share->gatewayConfigurationId();
-        $configuration = $this->shareGatewayConfigurationResolver->enabledWithId($configurationId)->one()->resolve();
+        $configuration = $this->configuration->enabledWithId($configurationId)->one()->resolve();
 
         ShareGatewayOperation::create($configuration, GatewayOperationType::Open);
     }

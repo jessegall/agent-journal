@@ -64,7 +64,7 @@ Entity
 ## Scopes declared on a class
 
 - A class declares the scopes its resolvers read inside with `#[Scoped(Model::class, [scopes])]`, once per model: `#[Scoped(ProjectFolder::class, [ProjectTargetScope::class])]`. Every resolver of that model the class is built with reads only those records, on every query it makes.
-- A resolver that resolves as one record and has no scope, neither its own nor its class's for that model, reads the record the command targets: the id the command carries for that model, `command.taskId` for a `TaskResolver`. Write `#[Scoped(Task::class, [new IdScope(...)])]` only when the id has another name or comes from elsewhere.
+- A resolver that resolves as one record or as an option and has no scope, neither its own nor its class's for that model, reads the record the command targets: the id the command carries for that model, `command.taskId` for a `TaskResolver`. Write `#[Scoped(Task::class, [new IdScope(...)])]` only when the id has another name or comes from elsewhere.
 - A scope may read a column of a record an earlier resolver property of the same class resolves, by that property's name: `new IdScope(new EntryValue('turn.session_id'))` on the session, where `turn` is the class's own `SessionTurnResolver`. The property it names stands before it in the constructor, and the column is one the model documents with `@property`; the bus refuses any other path when it compiles.
 - Scopes stand on the class, never on a property by default. Only a resolver parameter that needs other scopes than its class declares states its own full list, which replaces the class's for that parameter: `#[Scoped([AuthenticatedActor::class])]`, or `#[Scoped]` for none. A list on a property whose class declares none for that model is refused by the test below.
 - The doc type of a resolver property follows its attribute exactly, so an editor and the type check both know what `resolve()` gives: `@param AgentResolver<Agent> $agent` for `OneResolver`, `AgentResolver<Option<Agent>>` for `OptionResolver`, `AgentResolver<Collection<int, Agent>>` for `CollectionResolver` and `AgentResolver<LengthAwarePaginator<int, Agent>>` for `PaginatorResolver`. `php tools/refactoring/resolver-shapes.php --docs` writes every missing or wrong one.
@@ -85,6 +85,7 @@ Entity
 - A resolver's attributes stand on one line, `#[ResolvesAs(ModelResolver::ONE), Locked]`; a property's own `#[Scoped]` list joins that line when it fits the width and takes its own line when it does not.
 - A resolver property is named after the last word of its resolver before `Resolver` (`$folder`, `$worktree`, `$agent`), the plural for a collection or a page, and the word before it when that name is taken (`$machine` for a second folder resolver). Two properties of one resolver keep their own names.
 - The constructor's doc comment gives each resolver the type its attribute names.
+- Every model resolver of a handler stands under Resolvers and gets its short name, whatever its attribute.
 - Above the class, each `#[Scoped(Model::class, [...])]` stands under `// ----------[ Resolver Scopes ]----------`, one scope to a line and a blank line between lists, then `// ----------[ Class ]----------` with the class's doc comment, a blank line and the other attributes under it.
 - Pint's rules for multi-line argument lists and for a blank line after a doc comment are off, because Pint cannot skip part of a file; `composer lint:check` fails on a handler the formatter would change.
 
@@ -94,6 +95,7 @@ Entity
 
 - Injected: the parameter names what it resolves as with `#[ResolvesAs]`, has the doc type that attribute gives, carries no `#[Resolver]` attribute, is a promoted constructor property in a bus handler, and has no `Resolver` in its name. `#[Locked]` stands only on a model resolver property, and a property's own `#[Scoped]` list only where its class declares a list for that model.
 - Used: a class calls only the resolver's own narrowings that take nothing (`removed()`), `resolve()` and `exists()`. It calls no maker (`one($id)`, `forProject(...)`, `locked()`, `refusing()`, `optional()`), no static read on a resolver, no `withScope(fn ...)` and no `withoutScope(...)`, and lowers no id before a read. A property that needs other scopes states its own `#[Scoped([...])]` list.
+- Read: a resolver that resolves as an option is not read with `resolve()->getOrThrow(...)`: it resolves as one record, which refuses a missing one by the resolver's own `missing()`. The formatter converts it.
 - Defined: a resolver has no method that takes a context a scope gives (a project, agent, session or actor id, an `ActorReference`, `User`, `Agent`, `Project` or `AgentSession`), no narrowing with an argument, no name with a lock or purpose word (`locked`, `forUpdate`, `keyShared`) or `of`, and no `restrictTo...` method.
 
 ## Moving a read onto a resolver property

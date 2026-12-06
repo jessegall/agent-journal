@@ -21,14 +21,22 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ApplyAgentRestartHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AgentRestartResolver $restart,
+
+        #[Resolver]
+        private AgentSessionResolver $session,
+
+        // ----------[ Dependencies ]----------
+
         private ProjectService $projects,
         private AgentProjectAssignment $assignment,
         private AgentNoticeSender $notices,
         private AgentTextRenderer $texts,
-        #[Resolver]
-        private AgentRestartResolver $agentRestartResolver,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
+
     ) {}
 
     /**
@@ -37,13 +45,13 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
      */
     public function handle(ApplyAgentRestartCommand $command): void
     {
-        $restart = $this->agentRestartResolver->lockedForSettlement($command->restartId)->resolve();
+        $restart = $this->restart->lockedForSettlement($command->restartId)->resolve();
 
         if (! $restart->stage->isOpen()) {
             return;
         }
 
-        $session = $this->agentSessionResolver->one($restart->session_id)->resolve();
+        $session = $this->session->one($restart->session_id)->resolve();
 
         try {
             $this->projects->reconcile($session);

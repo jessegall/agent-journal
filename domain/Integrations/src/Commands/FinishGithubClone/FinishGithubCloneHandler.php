@@ -15,8 +15,14 @@ use Generator;
 #[AtomicChildren('the clone ends only with its folder connected as a project')]
 final readonly class FinishGithubCloneHandler extends IntegrationCommandHandler
 {
-    public function __construct(#[Resolver]
-        private GithubImportResolver $githubImportResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private GithubImportResolver $import,
+
+    ) {}
 
     /**
      * @return Generator<int, ConnectProjectFolderCommand, null, void>
@@ -26,7 +32,7 @@ final readonly class FinishGithubCloneHandler extends IntegrationCommandHandler
     public function handle(FinishGithubCloneCommand $command): Generator
     {
         $refusal = GithubImportRefused::ended($command->importId);
-        $import = $this->githubImportResolver->forAnyoneWithId($command->importId)->resolveOrThrow($refusal);
+        $import = $this->import->forAnyoneWithId($command->importId)->resolveOrThrow($refusal);
 
         $import->finish();
         $label = basename($import->full_name);

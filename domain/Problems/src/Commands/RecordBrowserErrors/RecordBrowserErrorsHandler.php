@@ -16,8 +16,14 @@ use Domain\Problems\Resolvers\ProblemResolver;
  */
 final readonly class RecordBrowserErrorsHandler extends ProblemCommandHandler
 {
-    public function __construct(#[Locked]
-        private ProblemResolver $problemResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private ProblemResolver $problem,
+
+    ) {}
 
     public function handle(RecordBrowserErrorsCommand $command): void
     {
@@ -30,7 +36,7 @@ final readonly class RecordBrowserErrorsHandler extends ProblemCommandHandler
 
     private function record(ProblemObservation $observation): void
     {
-        $active = $this->problemResolver->active($observation->subject)->optional()->resolve();
+        $active = $this->problem->active($observation->subject)->optional()->resolve();
         $problem = $active->getOrCall(static fn () => Problem::create($observation));
 
         $problem->recordObservation($observation);

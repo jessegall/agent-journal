@@ -32,10 +32,8 @@ final readonly class FailDeliveriesHandler implements CommandHandler
         #[ResolvesAs(ModelResolver::ONE)]
         private AgentResolver $agent,
 
-        // ----------[ Dependencies ]----------
-
         #[Resolver]
-        private MessageResolver $messageResolver,
+        private MessageResolver $message,
 
     ) {}
 
@@ -45,7 +43,7 @@ final readonly class FailDeliveriesHandler implements CommandHandler
         $reason = StartRefusalType::ContainerUnavailable->explanation();
         $at = CarbonImmutable::now();
 
-        $messages = $this->messageResolver->awaitingDeliveryInTurn($agent, $command->turnId, self::MESSAGE_LIMIT)->resolve();
+        $messages = $this->message->awaitingDeliveryInTurn($agent, $command->turnId, self::MESSAGE_LIMIT)->resolve();
         $messages->each(fn (Message $message) => $message->failDelivery($reason, $at));
     }
 }

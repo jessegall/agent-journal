@@ -21,24 +21,33 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class FinishSessionStopHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private AgentSessionResolver $session,
+
+        #[Resolver]
+        private SessionTurnResolver $turn,
+
+        #[Resolver]
+        private SessionSwitchResolver $switch,
+
+        // ----------[ Dependencies ]----------
+
         private AgentLockService $lifecycle,
         private AgentSessionService $sessions,
         private ProjectService $projects,
         private SessionTokenService $tokens,
-        #[Locked]
-        private AgentSessionResolver $agentSessionResolver,
-        #[Resolver]
-        private SessionTurnResolver $sessionTurnResolver,
-        #[Resolver]
-        private SessionSwitchResolver $sessionSwitchResolver,
+
     ) {}
 
     public function handle(FinishSessionStopCommand $command): void
     {
-        $subject = $this->agentSessionResolver->one($command->sessionId)->resolve();
+        $subject = $this->session->one($command->sessionId)->resolve();
         $agent = $this->lifecycle->lockExclusive($subject->agent_id);
         $this->sessions->holdChangeLock($agent->id);
-        $session = $this->agentSessionResolver->one($subject->id)->resolve();
+        $session = $this->session->one($subject->id)->resolve();
 
         if (! $session->isDeparting()) {
             return;
@@ -51,7 +60,7 @@ final readonly class FinishSessionStopHandler implements CommandHandler
 
     private function finishDeparture(AgentSession $session): void
     {
-        $turn = $this->sessionTurnResolver->liveFor($session->id)->optional()->resolve();
+        $turn = $this->turn->liveFor($session->id)->optional()->resolve();
         $turn->forAll(static fn (SessionTurn $live) => $live->exit());
         $this->projects->release($session);
         $this->sessions->end($session);
@@ -63,7 +72,7 @@ final readonly class FinishSessionStopHandler implements CommandHandler
 
     private function startReplacement(Agent $agent, AgentSession $session): void
     {
-        $found = $this->sessionSwitchResolver->for($session)->optional()->resolve();
+        $found = $this->switch->for($session)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return;

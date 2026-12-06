@@ -17,14 +17,21 @@ use Domain\Plans\Support\Plan\PlanStructureEditor;
 final readonly class AddPhaseHandler extends PlanCommandHandler
 {
     public function __construct(
-        private PlanStructureEditor $structure,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private PlanResolver $planResolver,
+        private PlanResolver $plan,
+
+        // ----------[ Dependencies ]----------
+
+        private PlanStructureEditor $structure,
+
     ) {}
 
     public function handle(AddPhaseCommand $command): string
     {
-        $plan = $this->planResolver->ofId($command->planId)->refusing(PlanMissing::withId($command->planId))->one()->resolve();
+        $plan = $this->plan->ofId($command->planId)->refusing(PlanMissing::withId($command->planId))->one()->resolve();
 
         return $this->structure->addPhase($plan, $command->title)->getKey();
     }

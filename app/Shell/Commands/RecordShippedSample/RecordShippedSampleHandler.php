@@ -57,13 +57,15 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
         #[ResolvesAs(ModelResolver::ONE)]
         private ShellRequestResolver $request,
 
+        #[Resolver]
+        private ProcessRunResolver $run,
+
+        #[Resolver]
+        private RunOutcomeResolver $outcome,
+
         // ----------[ Dependencies ]----------
 
         private OutputRecorder $recorder,
-        #[Resolver]
-        private ProcessRunResolver $processRunResolver,
-        #[Resolver]
-        private RunOutcomeResolver $runOutcomeResolver,
 
     ) {}
 
@@ -89,7 +91,7 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
     {
         $reader = $command->reader;
         $sample = $command->sample;
-        $run = $this->processRunResolver->forAnyoneWithId($runId)->one()->resolve();
+        $run = $this->run->forAnyoneWithId($runId)->one()->resolve();
         $bytes = $reader->outputOf($sample);
         $segment = SegmentRun::create($run, new SegmentKey(1, 1, $reader->invocation));
         $segment->start('shipped');
@@ -105,6 +107,6 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
             $whole,
         ];
 
-        return new RecordEvidenceReadsCommand($run->id, $ranges, $this->runOutcomeResolver->versionFor($run->id)->resolve());
+        return new RecordEvidenceReadsCommand($run->id, $ranges, $this->outcome->versionFor($run->id)->resolve());
     }
 }

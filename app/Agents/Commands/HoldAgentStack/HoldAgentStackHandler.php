@@ -12,15 +12,21 @@ use Carbon\CarbonImmutable;
 
 final readonly class HoldAgentStackHandler implements CommandHandler
 {
-    public function __construct(#[Locked]
-        private AgentStackRecordResolver $agentStackRecordResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private AgentStackRecordResolver $record,
+
+    ) {}
 
     /**
      * @throws StackMissing
      */
     public function handle(HoldAgentStackCommand $command): void
     {
-        $agentStack = $this->agentStackRecordResolver->forTargetOfAnyAgent($command->target)->resolve();
+        $agentStack = $this->record->forTargetOfAnyAgent($command->target)->resolve();
         $agentStack->holdForInvestigation(CarbonImmutable::now());
     }
 }

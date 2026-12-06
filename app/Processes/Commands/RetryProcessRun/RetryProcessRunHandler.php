@@ -22,9 +22,16 @@ use Generator;
 final readonly class RetryProcessRunHandler implements CommandHandler
 {
     public function __construct(
-        private ProcessAdministration $administration,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ProcessRunResolver $processRunResolver,
+        private ProcessRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
+        private ProcessAdministration $administration,
+
     ) {}
 
     /**
@@ -34,7 +41,7 @@ final readonly class RetryProcessRunHandler implements CommandHandler
      */
     public function handle(RetryProcessRunCommand $command): Generator
     {
-        $lost = $this->processRunResolver->forAnyoneWithId($command->runId)->one()->resolve();
+        $lost = $this->run->forAnyoneWithId($command->runId)->one()->resolve();
         $this->assertCanRetry($command, $lost);
 
         $result = (yield from Child::run(new RecordProcessRunCommand(

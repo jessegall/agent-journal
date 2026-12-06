@@ -17,17 +17,24 @@ use App\Support\Time\Contracts\ServerClock;
 final readonly class LeaveInboxHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private InboxMemberResolver $member,
+
+        // ----------[ Dependencies ]----------
+
         private ServerClock $clock,
         private InboxMembershipService $addresses,
-        #[Resolver]
-        private InboxMemberResolver $inboxMemberResolver,
+
     ) {}
 
     public function handle(LeaveInboxCommand $command): void
     {
         $this->addresses->changeMembers($command->inboxId, function () use ($command): void {
             foreach ($command->actors as $actor) {
-                $found = $this->inboxMemberResolver->activeFor($command->inboxId, $actor)->optional()->resolve();
+                $found = $this->member->activeFor($command->inboxId, $actor)->optional()->resolve();
 
                 if ($found->isDefined()) {
                     $member = $found->get();

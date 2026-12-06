@@ -16,13 +16,21 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class StopAgentHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
+
+        #[Locked]
+        private AgentSessionResolver $lockedAgentSessionResolver,
+
+        // ----------[ Dependencies ]----------
+
         private AgentStopService $stops,
         private AgentLockService $lifecycle,
         private AgentSessionService $sessions,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
-        #[Locked]
-        private AgentSessionResolver $lockedAgentSessionResolver,
+
     ) {}
 
     /**

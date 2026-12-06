@@ -15,10 +15,17 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ClassifyShellCommandHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ShellCommandClassificationResolver $classification,
+
+        // ----------[ Dependencies ]----------
+
         private SelectedProject $project,
         private CurrentProject $projects,
-        #[Resolver]
-        private ShellCommandClassificationResolver $shellCommandClassificationResolver,
+
     ) {}
 
     /**
@@ -28,7 +35,7 @@ final readonly class ClassifyShellCommandHandler implements CommandHandler
     public function handle(ClassifyShellCommandCommand $command): string
     {
         $dispatcher = $command->dispatchedBy();
-        $found = $this->shellCommandClassificationResolver->forProgram($command->program)->optional()->resolve();
+        $found = $this->classification->forProgram($command->program)->optional()->resolve();
 
         if ($found->isDefined()) {
             $earlier = $found->get();

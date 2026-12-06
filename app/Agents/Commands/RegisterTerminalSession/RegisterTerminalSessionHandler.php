@@ -34,16 +34,25 @@ use Generator;
 final readonly class RegisterTerminalSessionHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private HostMachineFolderResolver $folder,
+
+        #[Resolver]
+        private ProjectResolver $project,
+
+        #[Resolver]
+        private AccountResolver $account,
+
+        // ----------[ Dependencies ]----------
+
         private DriverService $drivers,
         private AgentSessionService $sessions,
         private SessionTokenService $tokens,
         private SessionSkillService $skills,
-        #[Resolver]
-        private HostMachineFolderResolver $hostMachineFolderResolver,
-        #[Resolver]
-        private ProjectResolver $projectResolver,
-        #[Resolver]
-        private AccountResolver $accountResolver,
+
     ) {}
 
     /**
@@ -90,7 +99,7 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
 
     private function linkedFolder(string $id): HostMachineFolder
     {
-        $linked = $this->hostMachineFolderResolver->linkedWithId($id)->optional()->resolve();
+        $linked = $this->folder->linkedWithId($id)->optional()->resolve();
 
         return $linked->getOrThrow(ProjectFolderRefused::folderUnlinked());
     }
@@ -105,7 +114,7 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
 
     private function agentForFolder(string $name, HostMachineFolder $folder): Agent
     {
-        $project = $this->projectResolver->one($folder->project_id)->resolve();
+        $project = $this->project->one($folder->project_id)->resolve();
 
         return Agent::create($name, ProfileBase::agent()->key, $project);
     }
@@ -131,7 +140,7 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
      */
     private function terminalAccountOf(TerminalDriver $driver, string $hostMachineName): Account
     {
-        $existing = $this->accountResolver->terminal($driver, $hostMachineName)->resolve();
+        $existing = $this->account->terminal($driver, $hostMachineName)->resolve();
 
         return $existing ?? Account::create($driver->key(), $hostMachineName, SignInMethod::Terminal);
     }

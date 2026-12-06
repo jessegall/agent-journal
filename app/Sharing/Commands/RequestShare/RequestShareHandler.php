@@ -27,10 +27,17 @@ use Carbon\CarbonImmutable;
 final readonly class RequestShareHandler extends SharingCommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ShareResolver $share,
+
+        // ----------[ Dependencies ]----------
+
         private RecordRepository $records,
         private ShareRecordRegistry $shareable,
-        #[Resolver]
-        private ShareResolver $shareResolver,
+
     ) {}
 
     public function handle(RequestShareCommand $command): ShareProposalStatus
@@ -60,7 +67,7 @@ final readonly class RequestShareHandler extends SharingCommandHandler
     {
         ShareInstallation::create();
 
-        if ($this->shareResolver->proposedCount()->resolve() >= Share::PROPOSED_LIMIT) {
+        if ($this->share->proposedCount()->resolve() >= Share::PROPOSED_LIMIT) {
             throw ShareQuotaReached::forProposals(Share::PROPOSED_LIMIT);
         }
     }

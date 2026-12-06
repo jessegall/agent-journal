@@ -36,25 +36,33 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
     use RefusesStaleGatewayRuns;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ShareGatewayOperationResolver $shareGatewayOperationResolver,
+        private ShareGatewayOperationResolver $operation,
+
         #[Locked]
-        private ShareGatewayEndpointResolver $shareGatewayEndpointResolver,
+        private ShareGatewayEndpointResolver $endpoint,
+
         #[Resolver]
         private ShareResolver $shareResolver,
+
         #[Locked]
         private ShareResolver $lockedShareResolver,
+
         #[Resolver]
-        private ShareGatewayConfigurationResolver $shareGatewayConfigurationResolver,
+        private ShareGatewayConfigurationResolver $configuration,
+
     ) {}
 
     public function handle(RecordGatewayOutcomeCommand $command): void
     {
         $this->assertCurrentGatewayRun(ShareInstallation::create(), $command->runId);
-        $claimed = $this->shareGatewayOperationResolver->one($command->operationId)->resolve();
-        $configuration = $this->shareGatewayConfigurationResolver->ofId($claimed->share_gateway_configuration_id)->locked()->one()->resolve();
+        $claimed = $this->operation->one($command->operationId)->resolve();
+        $configuration = $this->configuration->ofId($claimed->share_gateway_configuration_id)->locked()->one()->resolve();
 
-        $endpoint = $this->shareGatewayEndpointResolver->forConfigurationVersionAndRun(
+        $endpoint = $this->endpoint->forConfigurationVersionAndRun(
             $configuration->id,
             $command->endpointVersion,
             $command->runId,
@@ -62,7 +70,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
 
         $opens = $claimed->type === GatewayOperationType::Open;
         $shares = $this->shares($opens, $configuration);
-        $operation = $this->shareGatewayOperationResolver->ofId($command->operationId)->locked()->one()->resolve();
+        $operation = $this->operation->ofId($command->operationId)->locked()->one()->resolve();
 
         $this->applyOutcome($command, $operation, $endpoint, $configuration, $shares, $opens);
     }

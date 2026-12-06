@@ -22,15 +22,22 @@ use Illuminate\Contracts\Events\Dispatcher;
 final readonly class StartPlanHandler extends PlanCommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private PlanResolver $plan,
+
+        // ----------[ Dependencies ]----------
+
         private CallerStackTargetReader $targets,
         private Dispatcher $events,
-        #[Resolver]
-        private PlanResolver $planResolver,
+
     ) {}
 
     public function handle(StartPlanCommand $command): void
     {
-        $plan = $this->planResolver->ofId($command->planId)->locked()->refusing(PlanMissing::withId($command->planId))->one()->resolve();
+        $plan = $this->plan->ofId($command->planId)->locked()->refusing(PlanMissing::withId($command->planId))->one()->resolve();
 
         if (! $plan->startOnce($command->dispatchedBy())) {
             return;

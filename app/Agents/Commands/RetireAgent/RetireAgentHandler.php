@@ -39,15 +39,23 @@ use Generator;
 final readonly class RetireAgentHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private SessionSwitchResolver $switch,
+
+        #[Locked]
+        private AgentSessionResolver $session,
+
+        // ----------[ Dependencies ]----------
+
         private CurrentAuthorizer $authorizer,
         private AgentLockService $lifecycle,
         private AgentStopService $stops,
         private AgentSessionService $sessions,
         private AssignmentStorage $store,
-        #[Resolver]
-        private SessionSwitchResolver $sessionSwitchResolver,
-        #[Locked]
-        private AgentSessionResolver $agentSessionResolver,
+
     ) {}
 
     /**
@@ -89,13 +97,13 @@ final readonly class RetireAgentHandler implements CommandHandler
 
     private function endSessionsOf(Agent $target): void
     {
-        $sessions = $this->agentSessionResolver->withTokensFor($target->id)->many()->resolve();
+        $sessions = $this->session->withTokensFor($target->id)->many()->resolve();
 
         // Each session leaves as a stopped one does: its departure first, its container and live turn, then its row.
         foreach ($sessions->filter(fn (AgentSession $session) => $session->isActive()) as $session) {
-            $switch = $this->sessionSwitchResolver->for($session)->optional()->resolve();
+            $switch = $this->switch->for($session)->optional()->resolve();
             $switch->forAll(static fn (SessionSwitch $pending) => $pending->delete());
-            $locked = $this->agentSessionResolver->one($session->id)->resolve();
+            $locked = $this->session->one($session->id)->resolve();
             $this->stops->stop($locked);
         }
     }

@@ -16,11 +16,19 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class RetireSkillHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private SkillResolver $skill,
+
+        #[Resolver]
+        private SkillRevisionResolver $revision,
+
+        // ----------[ Dependencies ]----------
+
         private StoredSkillWriter $writes,
-        #[Resolver]
-        private SkillResolver $skillResolver,
-        #[Resolver]
-        private SkillRevisionResolver $skillRevisionResolver,
+
     ) {}
 
     public function handle(RetireSkillCommand $command): SkillRevisionResult
@@ -34,11 +42,11 @@ final readonly class RetireSkillHandler implements CommandHandler
 
     private function retireOnce(RetireSkillCommand $command, string $skillId): mixed
     {
-        $skill = $this->skillResolver->withScope(new VisibleSkillScope($skillId))->locked()->one()->resolve();
+        $skill = $this->skill->withScope(new VisibleSkillScope($skillId))->locked()->one()->resolve();
         $skill->assertWritableAt($command->expectedRevision);
 
         $skill->retireBy($this->writes->author());
 
-        return $this->skillRevisionResolver->withScope(new CurrentSkillRevisionScope($skill))->one()->resolve();
+        return $this->revision->withScope(new CurrentSkillRevisionScope($skill))->one()->resolve();
     }
 }

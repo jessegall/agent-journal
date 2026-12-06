@@ -21,22 +21,32 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class RemoveProjectHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private ProjectFolderResolver $folder,
+
+        #[Locked]
+        private HostMachineFolderResolver $machine,
+
+        #[Resolver]
+        private ProjectWorktreeResolver $worktree,
+
+        #[Resolver]
+        private AgentResolver $agent,
+
+        // ----------[ Dependencies ]----------
+
         private ProjectService $projects,
         private AgentProjectAssignment $assignment,
-        #[Locked]
-        private ProjectFolderResolver $projectFolderResolver,
-        #[Locked]
-        private HostMachineFolderResolver $hostMachineFolderResolver,
-        #[Resolver]
-        private ProjectWorktreeResolver $projectWorktreeResolver,
-        #[Resolver]
-        private AgentResolver $agentResolver,
+
     ) {}
 
     public function handle(RemoveProjectCommand $command): void
     {
-        $folder = $this->projectFolderResolver->forProject($command->projectId)->optional()->resolve();
-        $linked = $this->hostMachineFolderResolver->linkedForProject($command->projectId)->optional()->resolve();
+        $folder = $this->folder->forProject($command->projectId)->optional()->resolve();
+        $linked = $this->machine->linkedForProject($command->projectId)->optional()->resolve();
 
         if ($folder->isEmpty() && $linked->isEmpty()) {
             throw ProjectFolderRefused::nothingToRemove($command->projectId);
@@ -44,11 +54,11 @@ final readonly class RemoveProjectHandler implements CommandHandler
 
         $this->projects->request(new ProjectRemovalRequested($command->projectId));
 
-        if ($this->projectWorktreeResolver->hasRetainedIn($command->projectId)->resolve()) {
+        if ($this->worktree->hasRetainedIn($command->projectId)->resolve()) {
             throw ProjectFolderRefused::worktreesRetained($command->projectId);
         }
 
-        foreach ($this->agentResolver->workingIn($command->projectId)->resolve() as $agent) {
+        foreach ($this->agent->workingIn($command->projectId)->resolve() as $agent) {
             $this->assignment->leave($agent, $command->projectId);
         }
 

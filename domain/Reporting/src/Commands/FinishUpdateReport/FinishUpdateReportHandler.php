@@ -14,15 +14,21 @@ use Generator;
 #[AtomicChildren('The run takes its report and its agent stops together.')]
 final readonly class FinishUpdateReportHandler extends ReportingCommandHandler
 {
-    public function __construct(#[Locked]
-        private ReporterRunResolver $reporterRunResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private ReporterRunResolver $run,
+
+    ) {}
 
     /**
      * @return Generator<int, StopAgentCommand, mixed, null>
      */
     public function handle(FinishUpdateReportCommand $command): Generator
     {
-        $found = $this->reporterRunResolver->runningFor($command->author)->optional()->resolve();
+        $found = $this->run->runningFor($command->author)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return null;

@@ -19,10 +19,17 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class SaveProfileDraftHandler implements CommandHandler
 {
     public function __construct(
-        private ScriptCompilation $scripts,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ScriptEditorBindingResolver $scriptEditorBindingResolver,
+        private ScriptEditorBindingResolver $binding,
+
+        // ----------[ Dependencies ]----------
+
+        private ScriptCompilation $scripts,
         private ProfileDraftService $profileDrafts,
+
     ) {}
 
     public function handle(SaveProfileDraftCommand $command): int
@@ -53,8 +60,8 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
     {
         $version = $command->expectedWorkingVersion ?? throw ProfileDraftRefused::savePermissionExpired();
         $bound = new AgentScriptEditorScope($command->profile, $author);
-        $binding = $this->scriptEditorBindingResolver->withScope($bound)->locked()->one()->resolve();
-        $hasMessageReached = $this->scriptEditorBindingResolver->hasSaveMessageReached($binding)->resolve();
+        $binding = $this->binding->withScope($bound)->locked()->one()->resolve();
+        $hasMessageReached = $this->binding->hasSaveMessageReached($binding)->resolve();
         $binding->consumeSave($version, $hasMessageReached);
     }
 

@@ -36,14 +36,16 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
         #[ResolvesAs(ModelResolver::ONE)]
         private PhaseResolver $phase,
 
+        #[Resolver]
+        private PhaseTaskResolver $task,
+
+        #[Resolver]
+        private PhaseCheckResolver $check,
+
         // ----------[ Dependencies ]----------
 
         private ResultReceiptGate $receipts,
         private TaskVisibility $tasks,
-        #[Resolver]
-        private PhaseTaskResolver $phaseTaskResolver,
-        #[Resolver]
-        private PhaseCheckResolver $phaseCheckResolver,
 
     ) {}
 
@@ -58,7 +60,7 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
 
         PhaseCheck::create($phase, $receipt, $command->dispatchedBy());
 
-        return $this->phaseCheckResolver->forReceipt($phase, $receipt->receiptId)->one()->resolve()->getKey();
+        return $this->check->forReceipt($phase, $receipt->receiptId)->one()->resolve()->getKey();
     }
 
     /**
@@ -81,7 +83,7 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
      */
     private function assertCurrentFor(Phase $phase, PublishedResult $receipt): void
     {
-        $taskIds = $this->phaseTaskResolver->taskIdsForPhase($phase->id)->resolve();
+        $taskIds = $this->task->taskIdsForPhase($phase->id)->resolve();
         $changes = array_map(fn (TaskSummary $task) => $task->changedAt, $this->tasks->summaries($taskIds));
 
         if ($changes !== [] && $receipt->publishedAt->lessThan(max($changes))) {

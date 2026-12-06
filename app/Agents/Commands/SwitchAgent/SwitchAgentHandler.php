@@ -41,18 +41,21 @@ final readonly class SwitchAgentHandler implements CommandHandler
         #[ResolvesAs(ModelResolver::ONE)]
         private AccountResolver $account,
 
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
+
+        #[Locked]
+        private AgentSessionResolver $lockedAgentSessionResolver,
+
+        #[Resolver]
+        private SessionSwitchResolver $switch,
+
         // ----------[ Dependencies ]----------
 
         private DriverService $drivers,
         private AgentSessionService $sessions,
         private AgentStopService $stops,
         private AgentLockService $lifecycle,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
-        #[Locked]
-        private AgentSessionResolver $lockedAgentSessionResolver,
-        #[Resolver]
-        private SessionSwitchResolver $sessionSwitchResolver,
 
     ) {}
 
@@ -126,7 +129,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
         if ($session !== null) {
             $departing = $this->lockedAgentSessionResolver->one($session->id)->resolve();
 
-            $switch = $this->sessionSwitchResolver->for($departing)->optional()->resolve()->getOrCall(
+            $switch = $this->switch->for($departing)->optional()->resolve()->getOrCall(
                 static fn () => SessionSwitch::create($departing),
             );
 

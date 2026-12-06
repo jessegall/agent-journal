@@ -19,17 +19,25 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ResumeAgentHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AgentSessionResolver $session,
+
+        #[Resolver]
+        private AgentResolver $agent,
+
+        // ----------[ Dependencies ]----------
+
         private AgentSessionService $sessions,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
-        #[Resolver]
-        private AgentResolver $agentResolver,
+
     ) {}
 
     public function handle(ResumeAgentCommand $command): TurnRequest
     {
         $request = $command->request;
-        $found = $this->agentSessionResolver->liveFor($request->agentId)->optional()->resolve();
+        $found = $this->session->liveFor($request->agentId)->optional()->resolve();
 
         if ($found->isDefined()) {
             $live = $found->get();
@@ -37,8 +45,8 @@ final readonly class ResumeAgentHandler implements CommandHandler
             return $request->inSession($live);
         }
 
-        $found = $this->agentSessionResolver->latestFor($request->agentId)->optional()->resolve();
-        $agent = $this->agentResolver->one($request->agentId)->resolve();
+        $found = $this->session->latestFor($request->agentId)->optional()->resolve();
+        $agent = $this->agent->one($request->agentId)->resolve();
 
         if ($found->isEmpty() || $agent->isRetired()) {
             return $request;

@@ -16,16 +16,23 @@ final readonly class OpenStopCheckHandler implements CommandHandler
     private const string NO_CONDITIONS_SUBMISSION = 'no-conditions';
 
     public function __construct(
-        private SessionPolicyReader $policies,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private StopCheckResolver $stopCheckResolver,
+        private StopCheckResolver $check,
+
+        // ----------[ Dependencies ]----------
+
+        private SessionPolicyReader $policies,
+
     ) {}
 
     public function handle(OpenStopCheckCommand $command): void
     {
         $policy = $this->policies->policyFor($command->sessionId);
         StopCheck::create($command->stop(), $policy);
-        $attempt = $this->stopCheckResolver->forStop($command->stop())->one()->resolve();
+        $attempt = $this->check->forStop($command->stop())->one()->resolve();
 
         // A stop with no conditions has nothing to wait on: it passes as it opens.
         if ($policy->stopConditions->isEmpty() && ! $attempt->isSettled()) {

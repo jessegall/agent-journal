@@ -19,11 +19,19 @@ use Generator;
 final readonly class StopIdleScriptEditorHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ScriptEditorBindingResolver $binding,
+
+        #[Resolver]
+        private AgentSessionResolver $session,
+
+        // ----------[ Dependencies ]----------
+
         private ServerClock $clock,
-        #[Resolver]
-        private ScriptEditorBindingResolver $scriptEditorBindingResolver,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
+
     ) {}
 
     /**
@@ -33,7 +41,7 @@ final readonly class StopIdleScriptEditorHandler implements CommandHandler
     {
         $bindingId = $command->bindingId;
 
-        $binding = $this->scriptEditorBindingResolver->withScope(fn (JournalBuilder $query) => $query->whereKey($bindingId))
+        $binding = $this->binding->withScope(fn (JournalBuilder $query) => $query->whereKey($bindingId))
             ->locked()
             ->one()
             ->resolve();
@@ -44,7 +52,7 @@ final readonly class StopIdleScriptEditorHandler implements CommandHandler
             return null;
         }
 
-        $live = $this->agentSessionResolver->withScope(new LiveSessionScope($binding->agent_id))->optional()->resolve();
+        $live = $this->session->withScope(new LiveSessionScope($binding->agent_id))->optional()->resolve();
 
         if ($live->isDefined()) {
             yield new StopAgentCommand($binding->agent_id);

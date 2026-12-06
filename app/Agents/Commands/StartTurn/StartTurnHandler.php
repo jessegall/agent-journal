@@ -27,23 +27,33 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class StartTurnHandler implements CommandHandler
 {
     public function __construct(
-        private ProjectService $projects,
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private AgentSessionResolver $agentSessionResolver,
+        private AgentSessionResolver $session,
+
         #[Resolver]
-        private ScriptEditorBindingResolver $scriptEditorBindingResolver,
+        private ScriptEditorBindingResolver $binding,
+
         #[Resolver]
-        private SessionTurnResolver $sessionTurnResolver,
+        private SessionTurnResolver $turn,
+
         #[Resolver]
-        private SessionPolicyResolver $sessionPolicyResolver,
+        private SessionPolicyResolver $policy,
+
+        // ----------[ Dependencies ]----------
+
+        private ProjectService $projects,
+
     ) {}
 
     public function handle(StartTurnCommand $command): TurnAdmission
     {
         $request = $command->request;
-        $session = $this->agentSessionResolver->one($request->sessionId)->resolve();
+        $session = $this->session->one($request->sessionId)->resolve();
 
-        if ($session->isDeparting() && $this->scriptEditorBindingResolver->currentForAgent($session->agent_id)->optional()->resolve()->isDefined()) {
+        if ($session->isDeparting() && $this->binding->currentForAgent($session->agent_id)->optional()->resolve()->isDefined()) {
             return TurnAdmission::Busy;
         }
 
@@ -56,7 +66,7 @@ final readonly class StartTurnHandler implements CommandHandler
 
     private function reserveTurn(TurnRequest $request, AgentSession $session): TurnAdmission
     {
-        $earlier = $this->sessionTurnResolver->option($request->id)->resolve();
+        $earlier = $this->turn->option($request->id)->resolve();
         $turn = $earlier->getOrCall(fn () => $this->newTurn($request));
 
         if ($turn === null) {
@@ -88,7 +98,7 @@ final readonly class StartTurnHandler implements CommandHandler
      */
     private function newTurn(TurnRequest $request): SessionTurn|null
     {
-        $this->sessionPolicyResolver->frozenFor($request->sessionId)->resolve();
+        $this->policy->frozenFor($request->sessionId)->resolve();
 
         return SessionTurn::create($request);
     }

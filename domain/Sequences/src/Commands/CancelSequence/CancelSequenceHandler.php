@@ -13,12 +13,18 @@ use Domain\Sequences\Resolvers\SequenceRunResolver;
  */
 final readonly class CancelSequenceHandler extends SequenceCommandHandler
 {
-    public function __construct(#[Resolver]
-        private SequenceRunResolver $sequenceRunResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private SequenceRunResolver $run,
+
+    ) {}
 
     public function handle(CancelSequenceCommand $command): void
     {
-        $sequenceRun = $this->sequenceRunResolver->lockedById($command->sequenceRunId)->resolve();
+        $sequenceRun = $this->run->lockedById($command->sequenceRunId)->resolve();
         $sequenceRun->cancel();
     }
 }

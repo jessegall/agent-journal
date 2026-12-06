@@ -33,6 +33,17 @@ final readonly class RefreshSkillsHandler implements CommandHandler
     private const int MOST_REQUESTS = 500;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private SkillRefreshRequestResolver $request,
+
+        #[Resolver]
+        private SkillGenerationResolver $generation,
+
+        // ----------[ Dependencies ]----------
+
         private SkillRegistry $registry,
         private Container $container,
         private CanonicalRenderer $renderer,
@@ -40,10 +51,7 @@ final readonly class RefreshSkillsHandler implements CommandHandler
         #[Resolver]
         private StoredSkillsResolver $stored,
         private AdvisoryLock $lock,
-        #[Resolver]
-        private SkillRefreshRequestResolver $skillRefreshRequestResolver,
-        #[Resolver]
-        private SkillGenerationResolver $skillGenerationResolver,
+
     ) {}
 
     public function handle(RefreshSkillsCommand $command): RefreshResult
@@ -53,7 +61,7 @@ final readonly class RefreshSkillsHandler implements CommandHandler
 
     private function refresh(): RefreshResult
     {
-        $requests = $this->skillRefreshRequestResolver->withScope($this->pending(...))->many()->resolve();
+        $requests = $this->request->withScope($this->pending(...))->many()->resolve();
         $registrationDigest = $this->registry->digest();
 
         try {
@@ -148,7 +156,7 @@ final readonly class RefreshSkillsHandler implements CommandHandler
      */
     private function reusableGeneration(string $catalogueDigest): Option
     {
-        $latest = $this->skillGenerationResolver->withScope(new ReadyGenerationScope())->optional()->resolve();
+        $latest = $this->generation->withScope(new ReadyGenerationScope())->optional()->resolve();
 
         return $latest->filter(fn (SkillGeneration $ready) => $ready->catalogue_digest === $catalogueDigest);
     }

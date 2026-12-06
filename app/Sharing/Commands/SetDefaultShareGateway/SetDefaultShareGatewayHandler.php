@@ -19,17 +19,24 @@ use App\Support\Resolver\Attributes\Locked;
 final readonly class SetDefaultShareGatewayHandler extends SharingCommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private ShareGatewayConfigurationResolver $configuration,
+
+        // ----------[ Dependencies ]----------
+
         private SharePolicy $policy,
         private ShareGatewayRegistry $gateways,
-        #[Locked]
-        private ShareGatewayConfigurationResolver $shareGatewayConfigurationResolver,
+
     ) {}
 
     public function handle(SetDefaultShareGatewayCommand $command): void
     {
         $this->policy->assertEditor($command->dispatchedBy());
         ShareInstallation::create();
-        $configuration = $this->shareGatewayConfigurationResolver->enabledWithId($command->configurationId)->one()->resolve();
+        $configuration = $this->configuration->enabledWithId($command->configurationId)->one()->resolve();
         $setupCheck = $this->gateways->setupCheckOf($configuration);
 
         if (! $setupCheck->isComplete()) {
@@ -40,7 +47,7 @@ final readonly class SetDefaultShareGatewayHandler extends SharingCommandHandler
             return;
         }
 
-        foreach (array_values($this->shareGatewayConfigurationResolver->defaultsOtherThan($configuration->id)->many()->resolve()->all()) as $previousDefault) {
+        foreach (array_values($this->configuration->defaultsOtherThan($configuration->id)->many()->resolve()->all()) as $previousDefault) {
             $previousDefault->loseDefault();
         }
 

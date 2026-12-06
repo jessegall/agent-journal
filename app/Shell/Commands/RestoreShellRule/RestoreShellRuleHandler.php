@@ -23,13 +23,22 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class RestoreShellRuleHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private RuleRevisionResolver $revision,
+
+        #[Resolver]
+        private RuleProposalRevisionResolver $proposal,
+
+        #[Resolver]
+        private ClassificationRuleResolver $rule,
+
+        // ----------[ Dependencies ]----------
+
         private ShellRuleProposalService $proposals,
-        #[Resolver]
-        private RuleRevisionResolver $ruleRevisionResolver,
-        #[Resolver]
-        private RuleProposalRevisionResolver $ruleProposalRevisionResolver,
-        #[Resolver]
-        private ClassificationRuleResolver $classificationRuleResolver,
+
     ) {}
 
     /**
@@ -38,7 +47,7 @@ final readonly class RestoreShellRuleHandler implements CommandHandler
      */
     public function handle(RestoreShellRuleCommand $command): ProposalReceipt
     {
-        $ruleWithProject = $this->classificationRuleResolver->withProjectById($command->classificationRuleId);
+        $ruleWithProject = $this->rule->withProjectById($command->classificationRuleId);
         $rule = $ruleWithProject->locked()->one()->resolve();
 
         if ($rule->active_revision !== $command->expectedRevision) {
@@ -58,8 +67,8 @@ final readonly class RestoreShellRuleHandler implements CommandHandler
 
     private function proposalForRevision(ClassificationRule $rule, int $revision): ProposedRule
     {
-        $earlier = $this->ruleRevisionResolver->numberedForRule($rule, $revision)->one()->resolve();
-        $declaration = $this->ruleProposalRevisionResolver->one($earlier->rule_proposal_revision_id)->resolve();
+        $earlier = $this->revision->numberedForRule($rule, $revision)->one()->resolve();
+        $declaration = $this->proposal->one($earlier->rule_proposal_revision_id)->resolve();
         $evidence = "Restore of approved revision {$earlier->revision}: {$declaration->evidence}";
 
         return new ProposedRule($declaration->payload, $evidence, $declaration->examples->items());

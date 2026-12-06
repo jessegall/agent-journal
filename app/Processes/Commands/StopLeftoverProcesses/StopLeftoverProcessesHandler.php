@@ -11,15 +11,21 @@ use App\Support\Resolver\Attributes\Locked;
 
 final readonly class StopLeftoverProcessesHandler implements CommandHandler
 {
-    public function __construct(#[Locked]
-        private ProcessRunResolver $processRunResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private ProcessRunResolver $run,
+
+    ) {}
 
     /**
      * @throws RetryRefused
      */
     public function handle(StopLeftoverProcessesCommand $command): string
     {
-        $run = $this->processRunResolver->forAnyoneWithId($command->runId)->one()->resolve();
+        $run = $this->run->forAnyoneWithId($command->runId)->one()->resolve();
         $run->stopLeftoverProcesses();
 
         return $run->getKey();

@@ -16,18 +16,26 @@ use App\Support\Time\Contracts\ServerClock;
 final readonly class RecordReplyDeliveryHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private MessageHandlingResolver $handling,
+
+        #[Resolver]
+        private MessageResolver $message,
+
+        // ----------[ Dependencies ]----------
+
         private MessageParticipantSource $participants,
         private ServerClock $clock,
-        #[Locked]
-        private MessageHandlingResolver $messageHandlingResolver,
-        #[Resolver]
-        private MessageResolver $messageResolver,
+
     ) {}
 
     public function handle(RecordReplyDeliveryCommand $command): void
     {
-        $message = $this->messageResolver->ofId($command->messageId)->locked()->one()->resolve();
-        $found = $this->messageHandlingResolver->forMessageAndReader($message->id, $command->reader)->optional()->resolve();
+        $message = $this->message->ofId($command->messageId)->locked()->one()->resolve();
+        $found = $this->handling->forMessageAndReader($message->id, $command->reader)->optional()->resolve();
         $undelivered = $found->filter(static fn (MessageHandling $handling) => $handling->delivered_at === null);
 
         if ($undelivered->isEmpty()) {
@@ -37,7 +45,7 @@ final readonly class RecordReplyDeliveryHandler implements CommandHandler
         $grant = $undelivered->get();
 
         $reader = $this->participants->reader($command->reader);
-        $found = $this->messageResolver->grantedUnansweredInInboxWithId($reader, $message->inbox_id, $message->id)->optional()->resolve();
+        $found = $this->message->grantedUnansweredInInboxWithId($reader, $message->inbox_id, $message->id)->optional()->resolve();
 
         if ($found->isDefined()) {
             $eligible = $found->get();

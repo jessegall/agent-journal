@@ -35,11 +35,12 @@ final readonly class UndoPlanGraphHandler extends PlanCommandHandler
         #[ResolvesAs(ModelResolver::ONE), Locked]
         private PlanResolver $plan,
 
+        #[Resolver]
+        private PhaseTaskResolver $task,
+
         // ----------[ Dependencies ]----------
 
         private PlanGraphCache $changes,
-        #[Resolver]
-        private PhaseTaskResolver $phaseTaskResolver,
 
     ) {}
 
@@ -54,7 +55,7 @@ final readonly class UndoPlanGraphHandler extends PlanCommandHandler
         $actorId = $command->dispatchedBy()->id;
         $undo = $this->changes->undo($plan->id, $actorId)->getOrThrow(PlanGraphChangeMissing::undo());
 
-        $taskIds = $this->phaseTaskResolver->taskIdsForPlan($plan->id)->resolve();
+        $taskIds = $this->task->taskIdsForPlan($plan->id)->resolve();
 
         yield new ApplyTaskWaitsCommand($taskIds, $undo->version, $undo->added, $undo->removed);
 

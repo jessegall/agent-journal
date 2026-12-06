@@ -27,10 +27,8 @@ final readonly class CancelPlanReviewHandler extends PlanCommandHandler
         #[ResolvesAs(ModelResolver::ONE), Locked]
         private PlanResolver $plan,
 
-        // ----------[ Dependencies ]----------
-
         #[Resolver]
-        private PlanReviewEditionResolver $planReviewEditionResolver,
+        private PlanReviewEditionResolver $edition,
 
     ) {}
 
@@ -42,7 +40,7 @@ final readonly class CancelPlanReviewHandler extends PlanCommandHandler
     public function handle(CancelPlanReviewCommand $command): void
     {
         $plan = $this->plan->resolve();
-        $requested = $this->planReviewEditionResolver->requestedFor($plan->id)->optional()->resolve();
+        $requested = $this->edition->requestedFor($plan->id)->optional()->resolve();
         $notReviewing = PlanReviewRefused::notReviewing($plan->number, $plan->status->value);
 
         if ($plan->status !== PlanStatus::Reviewing) {

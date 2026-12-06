@@ -13,9 +13,16 @@ use Domain\Tasks\Support\TaskStartWaitService;
 final readonly class RefreshTaskWaitHandler extends TaskCommandHandler
 {
     public function __construct(
-        private TaskStartWaitService $waits,
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private TaskStartWaitResolver $taskStartWaitResolver,
+        private TaskStartWaitResolver $wait,
+
+        // ----------[ Dependencies ]----------
+
+        private TaskStartWaitService $waits,
+
     ) {}
 
     /**
@@ -26,6 +33,6 @@ final readonly class RefreshTaskWaitHandler extends TaskCommandHandler
      */
     public function handle(RefreshTaskWaitCommand $command): void
     {
-        $this->waits->review($this->taskStartWaitResolver->forAnyoneWithId($command->waitId)->resolve());
+        $this->waits->review($this->wait->forAnyoneWithId($command->waitId)->resolve());
     }
 }

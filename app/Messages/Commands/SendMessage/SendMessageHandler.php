@@ -35,18 +35,29 @@ use PhpOption\Option;
 final readonly class SendMessageHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private InboxResolver $inbox,
+
+        #[Resolver]
+        private InboxMemberResolver $member,
+
+        #[Resolver]
+        private AgentSessionResolver $session,
+
+        #[Resolver]
+        private MessageResolver $message,
+
+        #[Resolver]
+        private AgentResolver $agent,
+
+        // ----------[ Dependencies ]----------
+
         private MessageParticipantSource $participants,
         private ProjectJoinValidatorContract $edges,
-        #[Locked]
-        private InboxResolver $inboxResolver,
-        #[Resolver]
-        private InboxMemberResolver $inboxMemberResolver,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
-        #[Resolver]
-        private MessageResolver $messageResolver,
-        #[Resolver]
-        private AgentResolver $agentResolver,
+
     ) {}
 
     /**
@@ -86,11 +97,11 @@ final readonly class SendMessageHandler implements CommandHandler
     {
         $isJournal = $actor->isSameAs(ActorReference::system());
 
-        if (! $isJournal && ! $this->inboxMemberResolver->isAttached($inboxId, $actor)->resolve()) {
+        if (! $isJournal && ! $this->member->isAttached($inboxId, $actor)->resolve()) {
             throw InboxUnavailable::forActor($inboxId);
         }
 
-        $inbox = $this->inboxResolver->one($inboxId)->resolve();
+        $inbox = $this->inbox->one($inboxId)->resolve();
 
         if (! $isJournal) {
             $this->assertSameProjectAsHolder($this->participants->sender($actor), $inbox);
@@ -111,7 +122,7 @@ final readonly class SendMessageHandler implements CommandHandler
             return;
         }
 
-        $holder = $this->agentResolver->holdingDefaultInbox($inbox->id)->optional()->resolve();
+        $holder = $this->agent->holdingDefaultInbox($inbox->id)->optional()->resolve();
         $holder->forAll(fn (Agent $agent) => $this->edges->assertJoinable($agent, $sender));
     }
 
@@ -121,15 +132,15 @@ final readonly class SendMessageHandler implements CommandHandler
             return null;
         }
 
-        return $this->messageResolver->numberedIn($inbox->id, $command->targetMessageNumber)->one()->resolve();
+        return $this->message->numberedIn($inbox->id, $command->targetMessageNumber)->one()->resolve();
     }
 
     /** @return Generator<int, AfterCommit, null, void> */
     private function attentionRequests(Inbox $inbox, ActorReference $sender, string $messageId): Generator
     {
-        $recipients = $this->inboxMemberResolver->attachedTo([$inbox->id], Agent::class)->resolve();
+        $recipients = $this->member->attachedTo([$inbox->id], Agent::class)->resolve();
         $agentIds = array_column($recipients, 'id');
-        $running = $this->agentSessionResolver->runningAgentIds($agentIds)->resolve();
+        $running = $this->session->runningAgentIds($agentIds)->resolve();
 
         foreach ($recipients as $agent) {
             if (! $sender->isSameAs($agent) && ! in_array($agent->id, $running, true)) {
@@ -145,7 +156,7 @@ final readonly class SendMessageHandler implements CommandHandler
      */
     private function senderDriverKey(ActorReference $sender): Option
     {
-        $session = $this->agentSessionResolver->liveFor($sender->id)->optional()->resolve();
+        $session = $this->session->liveFor($sender->id)->optional()->resolve();
 
         return $session->map(static fn (AgentSession $running) => $running->driver_key);
     }

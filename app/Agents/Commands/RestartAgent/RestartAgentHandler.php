@@ -24,14 +24,21 @@ use PhpOption\Some;
 final readonly class RestartAgentHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private AgentRestartResolver $agentRestartResolver,
+        private AgentRestartResolver $restart,
+
         #[Resolver]
-        private SessionTurnResolver $sessionTurnResolver,
+        private SessionTurnResolver $turn,
+
         #[Locked]
-        private AgentResolver $agentResolver,
+        private AgentResolver $agent,
+
         #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
+        private AgentSessionResolver $session,
+
     ) {}
 
     /**
@@ -45,7 +52,7 @@ final readonly class RestartAgentHandler implements CommandHandler
             return None::create();
         }
 
-        $open = $this->agentRestartResolver->openForAgent($command->agentId)->optional()->resolve();
+        $open = $this->restart->openForAgent($command->agentId)->optional()->resolve();
 
         if ($open->isDefined()) {
             return Some::create($this->widened($open->get(), $command));
@@ -70,7 +77,7 @@ final readonly class RestartAgentHandler implements CommandHandler
      */
     private function restart(AgentSession $session, RestartAgentCommand $command): Generator
     {
-        $turn = $this->sessionTurnResolver->liveFor($session->id)->optional()->resolve();
+        $turn = $this->turn->liveFor($session->id)->optional()->resolve();
         $restart = AgentRestart::create($session, $turn, $command->projectChange, ...$command->settings);
 
         if ($turn->isEmpty()) {
@@ -85,8 +92,8 @@ final readonly class RestartAgentHandler implements CommandHandler
      */
     private function lockedLiveSession(string $agentId): Option
     {
-        $this->agentResolver->one($agentId)->resolve();
+        $this->agent->one($agentId)->resolve();
 
-        return $this->agentSessionResolver->liveFor($agentId)->optional()->resolve();
+        return $this->session->liveFor($agentId)->optional()->resolve();
     }
 }

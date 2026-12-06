@@ -40,13 +40,15 @@ final readonly class KillAgentRunHandler implements CommandHandler
         #[ResolvesAs(ModelResolver::ONE), Locked]
         private AgentRestartResolver $restart,
 
+        #[Resolver]
+        private SessionTurnResolver $turn,
+
+        #[Resolver]
+        private AgentSessionResolver $session,
+
         // ----------[ Dependencies ]----------
 
         private DriverService $drivers,
-        #[Resolver]
-        private SessionTurnResolver $sessionTurnResolver,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
 
     ) {}
 
@@ -65,7 +67,7 @@ final readonly class KillAgentRunHandler implements CommandHandler
 
         $turn = $live->get();
 
-        $session = $this->agentSessionResolver->one($restart->session_id)->resolve();
+        $session = $this->session->one($restart->session_id)->resolve();
         $this->drivers->get($session->driver_key)->endRun($turn);
         $restart->markKillRequested();
     }
@@ -77,7 +79,7 @@ final readonly class KillAgentRunHandler implements CommandHandler
      */
     private function liveTurnOf(AgentRestart $restart): Option
     {
-        $found = $this->sessionTurnResolver->option((string) $restart->turn_id)->resolve();
+        $found = $this->turn->option((string) $restart->turn_id)->resolve();
 
         return $found->filter(static fn (SessionTurn $turn) => $turn->status->isLive());
     }

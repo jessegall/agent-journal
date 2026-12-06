@@ -10,6 +10,7 @@ use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
 use Illuminate\Support\Str;
+use LogicException;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\Variable;
@@ -35,6 +36,8 @@ final class HandlerConstructorFormat
 
     private const string DEPENDENCIES = '// ----------[ Dependencies ]----------';
 
+    private const string AS_ONE = 'ResolvesAs(ModelResolver::ONE)';
+
     private const int WIDTH = 120;
 
     /**
@@ -46,10 +49,16 @@ final class HandlerConstructorFormat
 
     /**
      * The file's code with its handler's constructor written this way; a file with no handler, or a handler that
-     * injects no resolver marked #[ResolvesAs], is returned as it is.
+     * injects no model resolver, is returned as it is.
      */
     public static function formatted(ParsedFile $file): string
     {
+        $resolved = self::withThrownOptionsAsOne($file);
+
+        if ($resolved !== $file->code) {
+            return self::formatted(ParsedFile::fromCode($file->path, $resolved));
+        }
+
         $constructor = self::handlerConstructorIn($file);
 
         if ($constructor === null || self::resolversOf($constructor) === []) {
@@ -199,6 +208,46 @@ final class HandlerConstructorFormat
     }
 
     /**
+     * The code with each resolver that resolves as an option and is only read with resolve()->getOrThrow(...)
+     * resolving as one record, which refuses a missing record itself.
+     */
+    private static function withThrownOptionsAsOne(ParsedFile $file): string
+    {
+        $constructor = self::handlerConstructorIn($file);
+        $code = $file->code;
+
+        $resolvers = $constructor === null ? [] : self::resolversOf($constructor);
+
+        foreach (array_reverse($resolvers) as $parameter) {
+            $read = '\$this->'.preg_quote(self::nameOf($parameter), '/').'\b';
+            $thrown = '/('.$read.'(?:->\w+\(\))*->resolve\(\))->getOrThrow\((?:[^()]|\([^()]*\))*\)/';
+            $reads = (int) preg_match_all('/'.$read.'/', $code);
+            $isOnlyThrown = $reads > 0 && $reads === (int) preg_match_all($thrown, $code);
+
+            if (self::delegateOf($parameter) !== ModelResolver::OPTION || ! $isOnlyThrown) {
+                continue;
+            }
+
+            $attribute = self::resolvesAsOf($parameter);
+            $unwrapped = (string) preg_replace($thrown, '$1', $code);
+            $code = substr($unwrapped, 0, $attribute->getStartFilePos()).self::AS_ONE.substr($unwrapped, $attribute->getEndFilePos() + 1);
+        }
+
+        return $code;
+    }
+
+    private static function resolvesAsOf(Param $parameter): Attribute
+    {
+        foreach (self::attributesOf($parameter) as $attribute) {
+            if ($attribute->name->toString() === ResolvesAs::class) {
+                return $attribute;
+            }
+        }
+
+        throw new LogicException('The parameter has no #[ResolvesAs].');
+    }
+
+    /**
      * The doc type each resolver parameter has, by its name.
      *
      * @return array<string, string>
@@ -211,7 +260,7 @@ final class HandlerConstructorFormat
             $types[self::nameOf($parameter)] = ResolverShapeRule::documentedTypeOf(self::typeOf($parameter), self::delegateOf($parameter));
         }
 
-        return $types;
+        return array_filter($types);
     }
 
     private static function handlerConstructorIn(ParsedFile $file): ClassMethod|null
@@ -234,7 +283,7 @@ final class HandlerConstructorFormat
     }
 
     /**
-     * The parameters that are model resolvers marked #[ResolvesAs], in their order.
+     * The parameters that are model resolvers, in their order.
      *
      * @return list<Param>
      */
@@ -246,9 +295,8 @@ final class HandlerConstructorFormat
     private static function isResolver(Param $parameter): bool
     {
         $type = self::typeOf($parameter);
-        $isModelResolver = Reflector::exists($type) && Reflector::extendsType($type, ModelResolver::class);
 
-        return $isModelResolver && self::delegateOf($parameter) !== '';
+        return Reflector::exists($type) && Reflector::extendsType($type, ModelResolver::class);
     }
 
     private static function typeOf(Param $parameter): string
@@ -336,6 +384,10 @@ final class HandlerConstructorFormat
 
         $joined = '        #['.implode(', ', $texts).']';
         $declaration = '        '.self::declarationOf($code, $parameter).',';
+
+        if ($attributes === []) {
+            return [$declaration];
+        }
 
         if (strlen($joined) <= self::WIDTH) {
             return [$joined, $declaration];

@@ -20,6 +20,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 final readonly class ClassScopeDeclaration
 {
+    private const array SINGLE_RECORD_DELEGATES = [ModelResolver::ONE, ModelResolver::OPTION];
+
     /**
      * @param  list<Scoped>  $declarations  the class's own, each naming its model
      */
@@ -41,7 +43,7 @@ final readonly class ClassScopeDeclaration
 
     /**
      * The parameter's own scopes when it declares them, else every scope the class declares for the target's model;
-     * with neither, a parameter that resolves as one record reads the record the command targets.
+     * with neither, a parameter that resolves as one record or an option reads the record the command targets.
      *
      * @param  class-string<ModelResolver<mixed, Model>>  $target
      * @return list<Scope | class-string<Scope>>
@@ -62,17 +64,18 @@ final readonly class ClassScopeDeclaration
             }
         }
 
-        return $scopes === [] && self::resolvesAsOne($parameter) ? [self::targetScopeOf($target)] : $scopes;
+        return $scopes === [] && self::resolvesAsSingleRecord($parameter) ? [self::targetScopeOf($target)] : $scopes;
     }
 
     /**
-     * Whether the parameter resolves as one record, which with no scope of its own reads the command's target.
+     * Whether the parameter resolves as a single record, one or an option, which with no scope of its own reads the
+     * command's target.
      */
-    private static function resolvesAsOne(ReflectedParameter $parameter): bool
+    private static function resolvesAsSingleRecord(ReflectedParameter $parameter): bool
     {
         $resolved = $parameter->attributes(ResolvesAs::class)->first();
 
-        return $resolved->isDefined() && $resolved->get()->delegate === ModelResolver::ONE;
+        return $resolved->isDefined() && in_array($resolved->get()->delegate, self::SINGLE_RECORD_DELEGATES, true);
     }
 
     /**

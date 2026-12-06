@@ -20,11 +20,19 @@ use Domain\Tasks\Resolvers\TaskRunResolver;
 final readonly class RunTaskCheckHandler extends TaskCommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private TaskRunResolver $run,
+
+        #[Resolver]
+        private TaskCheckResolver $check,
+
+        // ----------[ Dependencies ]----------
+
         private ProcessRunRepository $processRuns,
-        #[Resolver]
-        private TaskRunResolver $taskRunResolver,
-        #[Resolver]
-        private TaskCheckResolver $taskCheckResolver,
+
     ) {}
 
     /**
@@ -39,14 +47,14 @@ final readonly class RunTaskCheckHandler extends TaskCommandHandler
     public function handle(RunTaskCheckCommand $command, Task $task): string
     {
         $this->assertCurrentTaskRun($task, $command->runNumber);
-        $run = $this->taskRunResolver->numberedFor($task, $command->runNumber)->one()->resolve();
+        $run = $this->run->numberedFor($task, $command->runNumber)->one()->resolve();
         $caller = $command->dispatchedBy();
 
         $this->processRuns->actorOf($command->processRunId)
             ->filter(fn (ActorReference $opener) => $opener->isSameAs($caller))
             ->getOrThrow(ProcessRunOfAnotherActor::forRun($command->processRunId));
 
-        if ($this->taskCheckResolver->forProcessRun($command->processRunId)->optional()->resolve()->isDefined()) {
+        if ($this->check->forProcessRun($command->processRunId)->optional()->resolve()->isDefined()) {
             throw TaskCheckRefused::alreadyRegistered($command->processRunId);
         }
 

@@ -40,13 +40,14 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
         #[ResolvesAs(ModelResolver::ONE), Locked]
         private PlanResolver $plan,
 
+        #[Resolver]
+        private PhaseTaskResolver $task,
+
         // ----------[ Dependencies ]----------
 
         private PlanGraphCache $changes,
         private TaskGraphQuery $graphs,
         private PlanGraphEditor $editor,
-        #[Resolver]
-        private PhaseTaskResolver $phaseTaskResolver,
 
     ) {}
 
@@ -66,7 +67,7 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
 
     private function applySuggestion(Plan $plan, string $actorId, TaskGraphSuggestion $suggestion): Generator
     {
-        $ids = $this->phaseTaskResolver->taskIdsForPlan($plan->id)->resolve();
+        $ids = $this->task->taskIdsForPlan($plan->id)->resolve();
         $now = $this->graphs->graphOf($plan->id, $ids, '', '')->edges;
         $added = $this->editor->pairsOnlyIn($suggestion->edges, $now);
         $removed = $this->editor->pairsOnlyIn($now, $suggestion->edges);
