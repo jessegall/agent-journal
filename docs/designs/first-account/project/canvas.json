@@ -373,7 +373,7 @@
       "y": 9900,
       "w": 1280,
       "h": 800,
-      "title": "2 \u00b7 Hi, who are you? Empty"
+      "title": "2 \u00b7 Hi, who are you?"
     },
     "FirstNameTyping.dc.html": {
       "x": 2720,
@@ -389,82 +389,89 @@
       "h": 800,
       "title": "2b \u00b7 No first name"
     },
-    "FirstLogin.dc.html": {
+    "FirstEmail.dc.html": {
       "x": 5440,
       "y": 9900,
       "w": 1280,
       "h": 800,
-      "title": "3 \u00b7 Nice to meet you: email and password, empty"
+      "title": "3 \u00b7 Nice to meet you: their email"
     },
-    "FirstLoginTyping.dc.html": {
+    "FirstEmailRefused.dc.html": {
       "x": 6800,
       "y": 9900,
       "w": 1280,
       "h": 800,
-      "title": "3a \u00b7 Typing"
+      "title": "3a \u00b7 Not an email address"
     },
-    "FirstLoginRefused.dc.html": {
+    "FirstPassword.dc.html": {
       "x": 8160,
       "y": 9900,
       "w": 1280,
       "h": 800,
-      "title": "3b \u00b7 Refused email and easy password"
+      "title": "4 \u00b7 Choose a password"
     },
-    "FirstCreating.dc.html": {
+    "FirstPasswordRefused.dc.html": {
       "x": 9520,
       "y": 9900,
       "w": 1280,
       "h": 800,
-      "title": "3c \u00b7 Creating the account"
+      "title": "4a \u00b7 Too easy to guess"
+    },
+    "FirstCreating.dc.html": {
+      "x": 10880,
+      "y": 9900,
+      "w": 1280,
+      "h": 800,
+      "title": "4b \u00b7 Creating the account"
     },
     "FirstTwoFactor.dc.html": {
       "x": 0,
       "y": 11200,
       "w": 1280,
       "h": 800,
-      "title": "4 \u00b7 Two-step sign-in: turn it on or skip"
+      "title": "5 \u00b7 Want extra security? Turn it on or not now"
     },
     "FirstScan.dc.html": {
       "x": 1360,
       "y": 11200,
       "w": 1280,
       "h": 800,
-      "title": "4a \u00b7 Scan the code"
+      "title": "5a \u00b7 Scan the code"
     },
     "FirstScanRefused.dc.html": {
       "x": 2720,
       "y": 11200,
       "w": 1280,
       "h": 800,
-      "title": "4b \u00b7 The code didn't work"
+      "title": "5b \u00b7 The code didn't work"
     },
     "FirstScanChecking.dc.html": {
       "x": 4080,
       "y": 11200,
       "w": 1280,
       "h": 800,
-      "title": "4c \u00b7 Checking the code"
+      "title": "5c \u00b7 Checking the code"
     },
     "FirstBackupCodes.dc.html": {
       "x": 5440,
       "y": 11200,
       "w": 1280,
       "h": 800,
-      "title": "4d \u00b7 On: save the backup codes"
+      "title": "5d \u00b7 Save your backup codes"
     },
     "FirstDone.dc.html": {
       "x": 6800,
       "y": 11200,
       "w": 1280,
       "h": 800,
-      "title": "5 \u00b7 All set, on to Connect a project"
+      "title": "6 \u00b7 All set, on to Connect a project"
     },
     "SignIn.dc.html": {
       "x": 0,
       "y": 12500,
       "w": 1280,
       "h": 800,
-      "title": "Sign in: empty"
+      "title": "Sign in"
     },
     "SignInWrong.dc.html": {
       "x": 1360,
@@ -485,21 +492,35 @@
       "y": 12500,
       "w": 1280,
       "h": 800,
-      "title": "Two-step code, when it is on"
+      "title": "Two-step code"
+    },
+    "SignInCodeRefused.dc.html": {
+      "x": 5440,
+      "y": 12500,
+      "w": 1280,
+      "h": 800,
+      "title": "The code didn't work"
     },
     "SetupClosed.dc.html": {
-      "x": 5440,
+      "x": 6800,
       "y": 12500,
       "w": 1280,
       "h": 800,
       "title": "Setup opened when an account exists"
     },
     "SignInThrottled.dc.html": {
-      "x": 6800,
+      "x": 8160,
       "y": 12500,
       "w": 1280,
       "h": 800,
       "title": "Too many tries"
+    },
+    "SignedIn.dc.html": {
+      "x": 9520,
+      "y": 12500,
+      "w": 1280,
+      "h": 800,
+      "title": "Opening the journal"
     },
     "FirstNameDark.dc.html": {
       "x": 0,
@@ -508,33 +529,48 @@
       "h": 800,
       "title": "2 \u00b7 Hi, who are you? Dark"
     },
-    "FirstLoginRefusedDark.dc.html": {
+    "FirstEmailDark.dc.html": {
       "x": 1360,
       "y": 13800,
       "w": 1280,
       "h": 800,
-      "title": "3b \u00b7 Refused, dark"
+      "title": "3 \u00b7 Their email, dark"
     },
-    "FirstScanDark.dc.html": {
+    "FirstPasswordRefusedDark.dc.html": {
       "x": 2720,
       "y": 13800,
       "w": 1280,
       "h": 800,
-      "title": "4a \u00b7 Scan the code, dark"
+      "title": "4a \u00b7 Too easy to guess, dark"
+    },
+    "FirstScanDark.dc.html": {
+      "x": 4080,
+      "y": 13800,
+      "w": 1280,
+      "h": 800,
+      "title": "5a \u00b7 Scan the code, dark"
     },
     "SignInWrongDark.dc.html": {
-      "x": 4080,
+      "x": 5440,
       "y": 13800,
       "w": 1280,
       "h": 800,
       "title": "Sign in wrong, dark"
     },
+    "FirstFlow.dc.html": {
+      "x": 0,
+      "y": 15100,
+      "w": 1280,
+      "h": 860,
+      "title": "Play the whole flow: welcome to all set, then sign in",
+      "is_interactive": true
+    },
     "First.dc.html": {
-      "x": 5440,
-      "y": 13800,
+      "x": 1360,
+      "y": 15100,
       "w": 1280,
       "h": 800,
-      "title": "Play: first account, two-step sign-in and sign in (step and dark in Tweaks)",
+      "title": "The one drawing every board uses (step, prototype and dark in Tweaks)",
       "is_interactive": true
     }
   },
@@ -566,15 +602,16 @@
     "t9",
     "t10",
     "t11",
+    "t12",
     "n8"
   ],
   "notes": {
     "n8": {
       "fill": "orange",
-      "text": "Prototype: a blank first name is refused. Create account refuses an email without a domain and a password under 12 characters or without a capital, a number and a symbol. Any six digits pass the code. Sign in accepts the password Engine-Notes-1843; anything else shows the wrong-password note.",
+      "text": "Play the whole flow: every page is linked in order and slides in from the side it comes from. Start at Welcome; a blank first name, an email without a domain, a password under 12 characters or without a capital, number and symbol, and a code that is not six digits are refused. The bar at the bottom starts over, comes back later to sign in (with the password you chose, then any six digits if two-step is on; backup codes look like 4k7q-9xbm), or opens setup once the account exists. Five wrong passwords show Too many tries.",
       "w": 440,
-      "x": 6800,
-      "y": 13800
+      "x": 2720,
+      "y": 15100
     },
     "t1": {
       "kind": "title1",
@@ -586,7 +623,7 @@
     },
     "t10": {
       "kind": "title1",
-      "maxW": 8080,
+      "maxW": 10800,
       "text": "Sign in \u00b7 once an account exists",
       "w": 240,
       "x": 0,
@@ -642,7 +679,7 @@
     },
     "t8": {
       "kind": "title1",
-      "maxW": 10800,
+      "maxW": 12160,
       "text": "Create your account (no account yet, before Connect a project)",
       "w": 240,
       "x": 0,
@@ -658,11 +695,19 @@
     },
     "t11": {
       "kind": "title1",
-      "maxW": 8080,
-      "text": "Dark and prototype",
+      "maxW": 6720,
+      "text": "Dark",
       "w": 240,
       "x": 0,
       "y": 13500
+    },
+    "t12": {
+      "kind": "title1",
+      "maxW": 4000,
+      "text": "Prototype: walk the whole flow",
+      "w": 240,
+      "x": 0,
+      "y": 14800
     }
   },
   "order": [
@@ -721,9 +766,10 @@
     "FirstName.dc.html",
     "FirstNameTyping.dc.html",
     "FirstNameRefused.dc.html",
-    "FirstLogin.dc.html",
-    "FirstLoginTyping.dc.html",
-    "FirstLoginRefused.dc.html",
+    "FirstEmail.dc.html",
+    "FirstEmailRefused.dc.html",
+    "FirstPassword.dc.html",
+    "FirstPasswordRefused.dc.html",
     "FirstCreating.dc.html",
     "FirstTwoFactor.dc.html",
     "FirstScan.dc.html",
@@ -735,12 +781,16 @@
     "SignInWrong.dc.html",
     "SigningIn.dc.html",
     "SignInCode.dc.html",
+    "SignInCodeRefused.dc.html",
     "SetupClosed.dc.html",
     "SignInThrottled.dc.html",
+    "SignedIn.dc.html",
     "FirstNameDark.dc.html",
-    "FirstLoginRefusedDark.dc.html",
+    "FirstEmailDark.dc.html",
+    "FirstPasswordRefusedDark.dc.html",
     "FirstScanDark.dc.html",
     "SignInWrongDark.dc.html",
+    "FirstFlow.dc.html",
     "First.dc.html"
   ],
   "pages": [],

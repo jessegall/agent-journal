@@ -11,8 +11,8 @@
 <body>
 <x-dc>
 <helmet><style>body{margin:0}</style></helmet>
-<div class="{{rootClass}}" style="width: 1280px; height: 800px">
-<div class="jr-setup">
+<div class="{{rootClass}}" style="width: 1280px; height: {{height}}px; display: flex; flex-direction: column">
+<div class="jr-setup" style="flex: 1; min-height: 0">
   <header class="jr-setup-bar">
     <span class="jr-setup-name">{{setupName}}</span>
     <span class="jr-grow"></span>
@@ -26,10 +26,10 @@
 
   <main class="jr-setup-main">
     <sc-if value="{{isWelcome}}" hint-placeholder-val="{{false}}">
-      <div class="jr-setup-col center">
+      <div class="jr-setup-col center {{enter}}">
         <div class="jr-setup-head center">
           <h1 class="jr-setup-title">Welcome to your journal</h1>
-          <p class="jr-setup-lead">Let's start with you.</p>
+          <p class="jr-setup-lead">Let's set up your account.</p>
         </div>
         <div class="jr-setup-actions">
           <button type="button" class="jr-button primary md" onClick="{{goName}}">Get started</button>
@@ -38,10 +38,10 @@
     </sc-if>
 
     <sc-if value="{{isName}}" hint-placeholder-val="{{true}}">
-      <form class="jr-setup-col" onSubmit="{{saveName}}">
+      <form class="jr-setup-col {{enter}}" onSubmit="{{saveName}}">
         <div class="jr-setup-head">
           <h1 class="jr-setup-title">Hi, who are you?</h1>
-          <p class="jr-setup-lead">Just your name for now.</p>
+          <p class="jr-setup-lead">What should we call you?</p>
         </div>
         <div class="fa-pair">
           <div class="fa-field">
@@ -55,34 +55,46 @@
           </div>
         </div>
         <div class="jr-setup-actions">
-          <button type="button" class="jr-button ghost md" onClick="{{goWelcome}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>Back</button>
+          <button type="button" class="jr-button ghost md" onClick="{{backWelcome}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>Back</button>
           <span class="jr-grow"></span>
           <button type="submit" class="jr-button primary md">Continue</button>
         </div>
       </form>
     </sc-if>
 
-    <sc-if value="{{isLogin}}" hint-placeholder-val="{{false}}">
-      <form class="jr-setup-col" onSubmit="{{create}}">
+    <sc-if value="{{isEmail}}" hint-placeholder-val="{{false}}">
+      <form class="jr-setup-col {{enter}}" onSubmit="{{saveEmail}}">
         <div class="jr-setup-head">
-          <h1 class="jr-setup-title">Nice to meet you, {{first}}</h1>
-          <p class="jr-setup-lead">Now pick the email and password you'll sign in with.</p>
+          <h1 class="jr-setup-title">Nice to meet you, {{firstName}}</h1>
+          <p class="jr-setup-lead">What's your email address? You'll use it to sign in.</p>
         </div>
-        <div class="fa-form">
-          <div class="fa-field">
-            <label class="jr-field-label" for="fa-email">Email</label>
-            <input class="{{emailClass}}" id="fa-email" type="email" autocomplete="username" spellcheck="false" value="{{email}}" onChange="{{typeEmail}}" disabled="{{busy}}" aria-describedby="fa-email-note">
-            <sc-if value="{{loginRefused}}" hint-placeholder-val="{{false}}"><p class="fa-error" id="fa-email-note">That doesn't look like an email address.</p></sc-if>
-          </div>
-          <div class="fa-field">
-            <label class="jr-field-label" for="fa-password">Password</label>
-            <input class="{{passwordClass}}" id="fa-password" type="password" autocomplete="new-password" value="{{password}}" onChange="{{typePassword}}" disabled="{{busy}}" aria-describedby="fa-password-note">
-            <sc-if value="{{loginRefused}}" hint-placeholder-val="{{false}}"><p class="fa-error" id="fa-password-note">That password is too easy to guess. Use at least 12 characters, with a capital letter, a number and a symbol.</p></sc-if>
-            <sc-if value="{{loginHint}}" hint-placeholder-val="{{true}}"><p class="fa-hint" id="fa-password-note">At least 12 characters, with a capital letter, a number and a symbol.</p></sc-if>
-          </div>
+        <div class="fa-field">
+          <label class="jr-field-label" for="fa-email">Email</label>
+          <input class="{{emailClass}}" id="fa-email" type="email" autocomplete="email" spellcheck="false" value="{{email}}" onChange="{{typeEmail}}" aria-describedby="fa-email-note">
+          <sc-if value="{{emailRefused}}" hint-placeholder-val="{{false}}"><p class="fa-error" id="fa-email-note">That doesn't look like an email address.</p></sc-if>
         </div>
         <div class="jr-setup-actions">
-          <button type="button" class="jr-button ghost md" onClick="{{goName}}" disabled="{{busy}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>Back</button>
+          <button type="button" class="jr-button ghost md" onClick="{{backName}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>Back</button>
+          <span class="jr-grow"></span>
+          <button type="submit" class="jr-button primary md">Continue</button>
+        </div>
+      </form>
+    </sc-if>
+
+    <sc-if value="{{isPassword}}" hint-placeholder-val="{{false}}">
+      <form class="jr-setup-col {{enter}}" onSubmit="{{create}}">
+        <div class="jr-setup-head">
+          <h1 class="jr-setup-title">Choose a password</h1>
+          <p class="jr-setup-lead">You'll sign in with it and your email.</p>
+        </div>
+        <div class="fa-field">
+          <label class="jr-field-label" for="fa-password">Password</label>
+          <input class="{{passwordClass}}" id="fa-password" type="password" autocomplete="new-password" value="{{password}}" onChange="{{typePassword}}" disabled="{{busy}}" aria-describedby="fa-password-note">
+          <sc-if value="{{passwordRefused}}" hint-placeholder-val="{{false}}"><p class="fa-error" id="fa-password-note">That one is too easy to guess. Use at least 12 characters, with a capital letter, a number and a symbol.</p></sc-if>
+          <sc-if value="{{passwordHint}}" hint-placeholder-val="{{true}}"><p class="fa-hint" id="fa-password-note">At least 12 characters, with a capital letter, a number and a symbol.</p></sc-if>
+        </div>
+        <div class="jr-setup-actions">
+          <button type="button" class="jr-button ghost md" onClick="{{backEmail}}" disabled="{{busy}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>Back</button>
           <span class="jr-grow"></span>
           <sc-if value="{{busy}}" hint-placeholder-val="{{false}}">
             <button type="submit" class="jr-button primary md" aria-disabled="true" aria-busy="true"><span class="jr-label-hidden">Create account</span><span class="jr-spinner" role="status" aria-label="Creating your account"></span></button>
@@ -95,39 +107,39 @@
     </sc-if>
 
     <sc-if value="{{isTwoFactor}}" hint-placeholder-val="{{false}}">
-      <div class="jr-setup-col">
+      <div class="jr-setup-col {{enter}}">
         <div class="jr-setup-head">
           <h1 class="jr-setup-title">Want extra security?</h1>
-          <p class="jr-setup-lead">With two-step sign-in, you also enter a code from an app on your phone each time you sign in. You can turn it on later in Settings too.</p>
+          <p class="jr-setup-lead">Two-step sign-in asks for a code from your phone each time you sign in. You can also turn it on later in Settings.</p>
         </div>
         <div class="jr-setup-actions">
           <span class="jr-grow"></span>
-          <button type="button" class="jr-button ghost md" onClick="{{goDone}}">Skip for now</button>
+          <button type="button" class="jr-button ghost md" onClick="{{skipTwoStep}}">Not now</button>
           <button type="button" class="jr-button primary md" onClick="{{goScan}}">Turn it on</button>
         </div>
       </div>
     </sc-if>
 
     <sc-if value="{{isScan}}" hint-placeholder-val="{{false}}">
-      <form class="jr-setup-col" onSubmit="{{checkCode}}">
+      <form class="jr-setup-col {{enter}}" onSubmit="{{checkCode}}">
         <div class="jr-setup-head">
-          <h1 class="jr-setup-title">Scan this code</h1>
-          <p class="jr-setup-lead">Open an authenticator app on your phone and scan it. Then type the six-digit code the app shows.</p>
+          <h1 class="jr-setup-title">Scan this code with your phone</h1>
+          <p class="jr-setup-lead">Use an authenticator app, then type the six-digit code it shows.</p>
         </div>
         <div class="fa-scan">
           <svg class="fa-qr" viewBox="0 0 21 21" role="img" aria-label="QR code for your authenticator app" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z"/><path fill="#fff" d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z"/><path fill="currentColor" d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2zM8 0h1v2H8zM10 1h2v1h-2zM9 3h2v2H9zM12 4h1v3h-1zM8 6h2v1H8zM8 8h3v1H8zM0 8h2v1H0zM3 9h3v1H3zM13 8h2v2h-2zM16 8h1v3h-1zM18 9h3v1h-3zM9 10h1v3H9zM11 11h3v1h-3zM14 12h2v2h-2zM17 12h3v1h-3zM8 14h2v2H8zM11 14h2v1h-2zM12 16h3v1h-3zM16 15h1v3h-1zM18 15h2v2h-2zM8 18h3v1H8zM13 18h2v3h-2zM17 19h4v1h-4z"/></svg>
           <div class="fa-scan-text">
-            <span>Can't scan it? Type this key into the app instead:</span>
+            <span>Can't scan it? Type this key into the app:</span>
             <span class="fa-key">JBSW Y3DP EHPK 3PXP</span>
           </div>
         </div>
         <div class="fa-field">
           <label class="jr-field-label" for="fa-code">Code</label>
           <input class="{{codeClass}}" id="fa-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="{{code}}" onChange="{{typeCode}}" disabled="{{checking}}" aria-describedby="fa-code-note">
-          <sc-if value="{{scanRefused}}" hint-placeholder-val="{{false}}"><p class="fa-error" id="fa-code-note">That code didn't work. Check the app and try the newest code.</p></sc-if>
+          <sc-if value="{{codeRefused}}" hint-placeholder-val="{{false}}"><p class="fa-error" id="fa-code-note">That code didn't work. Try the newest one from the app.</p></sc-if>
         </div>
         <div class="jr-setup-actions">
-          <button type="button" class="jr-button ghost md" onClick="{{goTwoFactor}}" disabled="{{checking}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>Back</button>
+          <button type="button" class="jr-button ghost md" onClick="{{backTwoFactor}}" disabled="{{checking}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>Back</button>
           <span class="jr-grow"></span>
           <sc-if value="{{checking}}" hint-placeholder-val="{{false}}">
             <button type="submit" class="jr-button primary md" aria-disabled="true" aria-busy="true"><span class="jr-label-hidden">Turn on</span><span class="jr-spinner" role="status" aria-label="Checking the code"></span></button>
@@ -140,17 +152,17 @@
     </sc-if>
 
     <sc-if value="{{isBackup}}" hint-placeholder-val="{{false}}">
-      <div class="jr-setup-col">
+      <div class="jr-setup-col {{enter}}">
         <div class="jr-setup-head">
-          <h1 class="jr-setup-title">Two-step sign-in is on</h1>
-          <p class="jr-setup-lead">Keep these backup codes somewhere safe. If you lose your phone, each one lets you sign in once.</p>
+          <h1 class="jr-setup-title">Save your backup codes</h1>
+          <p class="jr-setup-lead">If you lose your phone, each code lets you sign in once.</p>
         </div>
         <div class="fa-codes" aria-label="Backup codes">
           <span>4k7q-9xbm</span><span>p2hd-7tna</span><span>w8re-3vcz</span><span>m5yb-6kqs</span>
           <span>c9fu-2jle</span><span>t3ng-8wdo</span><span>h6sa-4rpx</span><span>z1vk-5mfy</span>
         </div>
         <div class="jr-setup-actions">
-          <button type="button" class="jr-button bordered md">Copy codes</button>
+          <button type="button" class="jr-button bordered md">Copy</button>
           <button type="button" class="jr-button bordered md">Download</button>
           <span class="jr-grow"></span>
           <button type="button" class="jr-button primary md" onClick="{{goDone}}">I've saved them</button>
@@ -159,11 +171,11 @@
     </sc-if>
 
     <sc-if value="{{isDone}}" hint-placeholder-val="{{false}}">
-      <div class="jr-setup-col center">
+      <div class="jr-setup-col center {{enter}}">
         <span class="jr-setup-mark good"><svg width="22" height="22" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg></span>
         <div class="jr-setup-head center">
-          <h1 class="jr-setup-title">You're all set, {{first}}</h1>
-          <p class="jr-setup-lead">Your account is ready. Next, let's connect a project.</p>
+          <h1 class="jr-setup-title">You're all set, {{firstName}}</h1>
+          <p class="jr-setup-lead">Next, connect a project to start working.</p>
         </div>
         <div class="jr-setup-actions">
           <button type="button" class="jr-button primary md">Connect a project</button>
@@ -172,10 +184,10 @@
     </sc-if>
 
     <sc-if value="{{isSignIn}}" hint-placeholder-val="{{false}}">
-      <form class="jr-setup-col" onSubmit="{{signIn}}">
+      <form class="jr-setup-col {{enter}}" onSubmit="{{signIn}}">
         <div class="jr-setup-head">
           <h1 class="jr-setup-title">Welcome back</h1>
-          <p class="jr-setup-lead">Sign in to your journal.</p>
+          <p class="jr-setup-lead">Sign in to continue.</p>
         </div>
         <sc-if value="{{isClosed}}" hint-placeholder-val="{{false}}">
           <div class="jr-note" role="note"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 7.5v3.5M8 5.2v.1"/></svg><span>This journal already has an account. Sign in to continue.</span></div>
@@ -213,106 +225,157 @@
     </sc-if>
 
     <sc-if value="{{isSignInCode}}" hint-placeholder-val="{{false}}">
-      <form class="jr-setup-col" onSubmit="{{finishSignIn}}">
+      <form class="jr-setup-col {{enter}}" onSubmit="{{finishSignIn}}">
         <div class="jr-setup-head">
-          <h1 class="jr-setup-title">Enter your code</h1>
-          <p class="jr-setup-lead">Open the authenticator app on your phone and type the six-digit code.</p>
+          <h1 class="jr-setup-title">{{codeTitle}}</h1>
+          <p class="jr-setup-lead">{{codeLine}}</p>
         </div>
         <div class="fa-field">
-          <label class="jr-field-label" for="fa-signin-code">Code</label>
-          <input class="jr-input fa-code-input focused" id="fa-signin-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="{{code}}" onChange="{{typeCode}}">
+          <label class="jr-field-label" for="fa-signin-code">{{codeLabel}}</label>
+          <input class="{{signInCodeClass}}" id="fa-signin-code" type="text" autocomplete="one-time-code" value="{{code}}" onChange="{{typeCode}}" aria-describedby="fa-signin-code-note">
+          <sc-if value="{{signInCodeRefused}}" hint-placeholder-val="{{false}}"><p class="fa-error" id="fa-signin-code-note">That code didn't work. Please try again.</p></sc-if>
         </div>
         <div class="jr-setup-actions">
-          <button type="button" class="jr-button ghost md">Use a backup code</button>
+          <button type="button" class="jr-button ghost md" onClick="{{switchCode}}">{{switchLabel}}</button>
           <span class="jr-grow"></span>
           <button type="submit" class="jr-button primary md">Sign in</button>
         </div>
       </form>
     </sc-if>
+
+    <sc-if value="{{isSignedIn}}" hint-placeholder-val="{{false}}">
+      <div class="jr-setup-col center {{enter}}">
+        <span class="jr-spinner large" role="status" aria-label="Opening your journal"></span>
+        <div class="jr-setup-head center">
+          <h1 class="jr-setup-title">Opening your journal</h1>
+        </div>
+      </div>
+    </sc-if>
   </main>
 </div>
+<sc-if value="{{prototype}}" hint-placeholder-val="{{false}}">
+  <div class="fa-proto" aria-label="Prototype controls">
+    <span class="fa-proto-page">Prototype</span>
+    <button type="button" class="jr-button ghost sm" onClick="{{restart}}">Start over</button>
+    <button type="button" class="jr-button ghost sm" onClick="{{comeBack}}">Come back later and sign in</button>
+    <button type="button" class="jr-button ghost sm" onClick="{{openSetupAgain}}">Open setup when an account exists</button>
+    <span class="jr-grow"></span>
+    <span>{{protoNote}}</span>
+  </div>
+</sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"step":{"editor":"enum","options":["welcome","name","nameTyping","nameRefused","login","loginTyping","loginRefused","creating","twoFactor","scan","scanRefused","checking","backup","done","signin","wrong","signingIn","signinCode","closed","throttled"],"default":"welcome"},"dark":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":800}}'>
+<script type="text/x-dc" data-dc-script data-props='{"step":{"editor":"enum","options":["welcome","name","nameTyping","nameRefused","email","emailTyping","emailRefused","password","passwordTyping","passwordRefused","creating","twoFactor","scan","codeRefused","checking","backup","done","signin","wrong","signingIn","closed","throttled","signinCode","signinCodeRefused","signedIn"],"default":"welcome"},"prototype":{"editor":"boolean","default":false},"dark":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":800}}'>
 class Component extends DCLogic {
   seed(step) {
     const named = { first: 'Ada', last: 'Lovelace' };
+    const account = { ...named, email: 'ada@example.com' };
     const seeds = {
       nameTyping: { first: 'Ada', last: 'Love', focus: 'last' },
       nameRefused: { first: '', last: 'Lovelace' },
-      login: named,
-      loginTyping: { ...named, email: 'ada@example.com', password: 'Engine-Notes', focus: 'password' },
-      loginRefused: { ...named, email: 'ada@example', password: 'lovelace' },
-      creating: { ...named, email: 'ada@example.com', password: 'Engine-Notes-1843' },
-      twoFactor: named, scan: named, backup: named, done: named,
-      scanRefused: { ...named, code: '482913' },
-      checking: { ...named, code: '730214' },
+      email: named, emailTyping: { ...named, email: 'ada@exa', focus: 'email' }, emailRefused: { ...named, email: 'ada@example' },
+      password: account, passwordTyping: { ...account, password: 'Engine-Note', focus: 'password' },
+      passwordRefused: { ...account, password: 'lovelace' }, creating: { ...account, password: 'Engine-Notes-1843' },
+      twoFactor: account, scan: account, backup: account, done: account,
+      codeRefused: { ...account, code: '48291' }, checking: { ...account, code: '730214' },
       wrong: { email: 'ada@example.com', focus: 'password' },
-      signingIn: { email: 'ada@example.com', password: 'Engine-Notes-1843' },
-      signinCode: { code: '7302', focus: 'code' },
-      throttled: { email: 'ada@example.com' },
+      signingIn: { email: 'ada@example.com', password: 'Engine-Notes-1843' }, throttled: { email: 'ada@example.com', tries: 5 },
+      signinCode: { ...account, focus: 'code' }, signinCodeRefused: { ...account, code: '1234' }, signedIn: account,
     };
-    return { step, first: '', last: '', email: '', password: '', code: '', focus: null, remember: true, ...(seeds[step] ?? {}) };
+    return { step, dir: 'forward', first: '', last: '', email: '', password: '', code: '', focus: null, remember: true, tries: 0, chosen: 'Engine-Notes-1843', twoStep: true, backupCode: false, ...(seeds[step] ?? {}) };
   }
   current() { return this.state && this.state.step ? this.state : this.seed(this.props.step ?? 'welcome'); }
-  go(step) { return () => { const c = this.current(); this.setState({ ...c, step, focus: null, code: '' }); }; }
+  move(step, dir, extra) { this.setState({ ...this.current(), step, dir: dir ?? 'forward', focus: null, ...(extra ?? {}) }); }
+  to(step, dir, extra) { return () => this.move(step, dir, extra); }
   type(field) {
     return (event) => {
       const c = this.current();
-      const moves = { name: 'nameTyping', login: 'loginTyping' };
+      const moves = { name: 'nameTyping', email: 'emailTyping', password: 'passwordTyping' };
       this.setState({ ...c, [field]: event.target.value, focus: field, step: moves[c.step] ?? c.step });
     };
   }
   renderVals() {
     const s = this.current();
     const step = s.step;
-    const nameSteps = ['name', 'nameTyping', 'nameRefused'];
-    const loginSteps = ['login', 'loginTyping', 'loginRefused', 'creating'];
-    const scanSteps = ['scan', 'scanRefused', 'checking'];
-    const signInSteps = ['signin', 'wrong', 'signingIn', 'closed', 'throttled'];
-    const stage = nameSteps.includes(step) ? 0 : loginSteps.includes(step) ? 1 : (['twoFactor', 'backup'].includes(step) || scanSteps.includes(step)) ? 2 : step === 'done' ? 2 : null;
-    const dots = [0, 1, 2, 3, 4, 5].map((i) => ({ cls: i === stage ? 'jr-setup-step on' : i < stage ? 'jr-setup-step done' : 'jr-setup-step' }));
+    const group = (list) => list.includes(step);
+    const isName = group(['name', 'nameTyping', 'nameRefused']);
+    const isEmail = group(['email', 'emailTyping', 'emailRefused']);
+    const isPassword = group(['password', 'passwordTyping', 'passwordRefused', 'creating']);
+    const isScan = group(['scan', 'codeRefused', 'checking']);
+    const isTwoStep = isScan || group(['twoFactor', 'backup']);
+    const isSignIn = group(['signin', 'wrong', 'signingIn', 'closed', 'throttled']);
+    const isSignInCode = group(['signinCode', 'signinCodeRefused']);
+    const stage = isName ? 0 : isEmail ? 1 : isPassword ? 2 : isTwoStep ? 3 : null;
+    const dots = [0, 1, 2, 3, 4, 5].map((i) => ({ cls: i === stage ? 'jr-setup-step on' : (stage !== null && i < stage) ? 'jr-setup-step done' : 'jr-setup-step' }));
     const inputClass = (field, invalid) => ['jr-input', invalid ? 'invalid' : '', s.focus === field ? 'focused' : ''].join(' ');
     const strong = (p) => p.length >= 12 && /[A-Z]/.test(p) && /[0-9]/.test(p) && /[^A-Za-z0-9]/.test(p);
+    const prototype = this.props.prototype === true;
     const busy = step === 'creating';
     const checking = step === 'checking';
+    const signingIn = step === 'signingIn';
     return {
       rootClass: this.props.dark ? 'jl page dark' : 'jl page',
-      setupName: signInSteps.includes(step) || step === 'signinCode' ? 'Your journal' : 'Journal setup',
+      height: prototype ? 860 : 800, prototype,
+      enter: s.dir === 'back' ? 'fa-enter back' : 'fa-enter',
+      setupName: isSignIn || isSignInCode || step === 'signedIn' ? 'Your journal' : 'Journal setup',
       showSteps: stage !== null, stepLabel: 'Step ' + ((stage ?? 0) + 1) + ' of 6', dots,
-      isWelcome: step === 'welcome', isName: nameSteps.includes(step), isLogin: loginSteps.includes(step),
-      isTwoFactor: step === 'twoFactor', isScan: scanSteps.includes(step), isBackup: step === 'backup', isDone: step === 'done',
-      isSignIn: signInSteps.includes(step), isSignInCode: step === 'signinCode',
+      isWelcome: step === 'welcome', isName, isEmail, isPassword, isTwoFactor: step === 'twoFactor', isScan,
+      isBackup: step === 'backup', isDone: step === 'done', isSignIn, isSignInCode, isSignedIn: step === 'signedIn',
       isClosed: step === 'closed', isWrong: step === 'wrong', isThrottled: step === 'throttled',
-      first: s.first || 'there', last: s.last, email: s.email, password: s.password, code: s.code, remember: s.remember,
-      nameRefused: step === 'nameRefused', loginRefused: step === 'loginRefused', loginHint: step !== 'loginRefused', scanRefused: step === 'scanRefused',
-      busy, notBusy: !busy, checking, notChecking: !checking,
+      first: s.first, last: s.last, firstName: s.first || 'Ada', email: s.email, password: s.password, code: s.code, remember: s.remember,
+      nameRefused: step === 'nameRefused', emailRefused: step === 'emailRefused',
+      passwordRefused: step === 'passwordRefused', passwordHint: step !== 'passwordRefused',
+      codeRefused: step === 'codeRefused', signInCodeRefused: step === 'signinCodeRefused',
+      busy, notBusy: !busy, checking, notChecking: !checking, signingIn,
+      canSignIn: !signingIn && step !== 'throttled',
       firstClass: inputClass('first', step === 'nameRefused'), lastClass: inputClass('last', false),
-      emailClass: inputClass('email', step === 'loginRefused'), passwordClass: inputClass('password', step === 'loginRefused'),
-      codeClass: inputClass('code', step === 'scanRefused') + ' fa-code-input', signInPasswordClass: inputClass('password', false),
-      signingIn: step === 'signingIn', canSignIn: step !== 'signingIn' && step !== 'throttled',
-      goWelcome: this.go('welcome'), goName: this.go('name'), goTwoFactor: this.go('twoFactor'), goScan: this.go('scan'), goDone: this.go('done'),
+      emailClass: inputClass('email', step === 'emailRefused'), passwordClass: inputClass('password', step === 'passwordRefused'),
+      codeClass: inputClass('code', step === 'codeRefused') + ' fa-code-input', signInPasswordClass: inputClass('password', false),
+      signInCodeClass: inputClass('code', step === 'signinCodeRefused') + (s.backupCode ? '' : ' fa-code-input'),
+      codeTitle: s.backupCode ? 'Enter a backup code' : 'Enter your code',
+      codeLine: s.backupCode ? 'One of the codes you saved when you turned on two-step sign-in.' : 'Open the authenticator app on your phone.',
+      codeLabel: s.backupCode ? 'Backup code' : 'Code',
+      switchLabel: s.backupCode ? 'Use the app instead' : 'Use a backup code',
+      switchCode: () => this.setState({ ...s, backupCode: !s.backupCode, code: '', step: 'signinCode' }),
+      protoNote: s.twoStep ? 'Sign in with the password you chose, then any six digits' : 'Sign in with the password you chose',
+      goName: this.to('name'), backWelcome: this.to('welcome', 'back'), backName: this.to('name', 'back'), backEmail: this.to('email', 'back'),
+      goScan: this.to('scan', 'forward', { code: '' }), backTwoFactor: this.to('twoFactor', 'back'),
+      skipTwoStep: this.to('done', 'forward', { twoStep: false }), goDone: this.to('done', 'forward', { twoStep: true }),
       typeFirst: this.type('first'), typeLast: this.type('last'), typeEmail: this.type('email'), typePassword: this.type('password'), typeCode: this.type('code'),
       toggleRemember: () => this.setState({ ...s, remember: !s.remember }),
-      saveName: (event) => { event.preventDefault(); this.setState({ ...s, step: s.first.trim() === '' ? 'nameRefused' : 'login', focus: null }); },
+      saveName: (event) => { event.preventDefault(); if (s.first.trim() === '') { this.setState({ ...s, step: 'nameRefused', focus: null }); return; } this.move('email'); },
+      saveEmail: (event) => { event.preventDefault(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s.email)) { this.setState({ ...s, step: 'emailRefused', focus: null }); return; } this.move('password'); },
       create: (event) => {
         event.preventDefault();
-        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s.email) || !strong(s.password)) { this.setState({ ...s, step: 'loginRefused', focus: null }); return; }
-        this.setState({ ...s, step: 'creating', focus: null });
-        setTimeout(() => this.setState({ ...this.current(), step: 'twoFactor' }), 1200);
+        if (!strong(s.password)) { this.setState({ ...s, step: 'passwordRefused', focus: null }); return; }
+        this.setState({ ...s, step: 'creating', focus: null, chosen: s.password });
+        setTimeout(() => this.move('twoFactor'), 1200);
       },
       checkCode: (event) => {
         event.preventDefault();
-        if (!/^[0-9]{6}$/.test(s.code)) { this.setState({ ...s, step: 'scanRefused', focus: null }); return; }
+        if (!/^[0-9]{6}$/.test(s.code)) { this.setState({ ...s, step: 'codeRefused', focus: null }); return; }
         this.setState({ ...s, step: 'checking', focus: null });
-        setTimeout(() => this.setState({ ...this.current(), step: 'backup' }), 1000);
+        setTimeout(() => this.move('backup'), 1000);
       },
       signIn: (event) => {
         event.preventDefault();
-        if (s.password !== 'Engine-Notes-1843') { this.setState({ ...s, step: 'wrong', password: '', focus: 'password' }); return; }
-        this.setState({ ...s, step: 'signingIn', focus: null });
+        if (s.password !== s.chosen) {
+          const tries = s.tries + 1;
+          this.setState({ ...s, tries, step: tries >= 5 ? 'throttled' : 'wrong', password: '', focus: 'password' });
+          return;
+        }
+        this.setState({ ...s, step: 'signingIn', focus: null, tries: 0 });
+        setTimeout(() => this.move(s.twoStep ? 'signinCode' : 'signedIn', 'forward', { code: '', backupCode: false }), 900);
       },
-      finishSignIn: (event) => { event.preventDefault(); },
+      finishSignIn: (event) => {
+        event.preventDefault();
+        const ok = s.backupCode ? /^[a-z0-9]{4}-[a-z0-9]{4}$/.test(s.code) : /^[0-9]{6}$/.test(s.code);
+        if (!ok) { this.setState({ ...s, step: 'signinCodeRefused', focus: null }); return; }
+        this.move('signedIn');
+      },
+      restart: () => this.setState({ ...this.seed('welcome'), step: 'welcome' }),
+      comeBack: () => this.move('signin', 'forward', { password: '', tries: 0, email: s.email || 'ada@example.com' }),
+      openSetupAgain: () => this.move('closed', 'forward', { password: '', tries: 0 }),
     };
   }
 }
