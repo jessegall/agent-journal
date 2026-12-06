@@ -40,6 +40,58 @@ final class ChatControllerShowGetTest extends GuardedRouteEntryTestCase
                 ->etc());
     }
 
+    public function test_the_host_admits_distinct_history_props_for_two_occurrences(): void
+    {
+        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
+        $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')
+            ->pairChatOf('Owner', 'Agent 2');
+        $address = route('chat.show', [
+            'chat' => $inbox->id,
+            'registration' => 2,
+            'slots' => [['slot' => 'main'], ['slot' => 'beside']],
+        ]);
+
+        $answer = $this->actingAs($this->journal->ownerUser())->get($address);
+        $answer->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('chatScrollScopes.registration', 2)
+            ->has('chatScrollScopes.scopes', 2)
+            ->where('chatScrollScopes.scopes.0.inboxId', $inbox->id)
+            ->where('chatScrollScopes.scopes.1.inboxId', $inbox->id)
+            ->etc());
+
+        $main = $answer->inertiaProps('chatScrollScopes.scopes.0');
+        $beside = $answer->inertiaProps('chatScrollScopes.scopes.1');
+        $this->assertNotSame($main['history'], $beside['history']);
+        $this->assertNotSame($main['before'], $beside['before']);
+
+        $read = route('chat.show', ['chat' => $inbox->id, 'occurrence' => $main['token']]);
+        $this->get($read)->assertInertia(fn (AssertableInertia $page) => $page
+            ->reloadOnly($main['history'], fn (AssertableInertia $partial) => $partial
+                ->where($main['history'].'.status', 'ready')
+                ->missing($beside['history'])
+                ->etc())
+            ->reloadOnly($beside['history'], fn (AssertableInertia $partial) => $partial
+                ->where($beside['history'].'.status', 'denied')
+                ->missing($main['history'])
+                ->etc())
+            ->reloadOnly($main['dock'], fn (AssertableInertia $dock) => $dock
+                ->where($main['dock'].'.status', 'ready')
+                ->has($main['dock'].'.cards', 0)
+                ->missing($beside['dock'])
+                ->etc()));
+
+        $damaged = route('chat.show', [
+            'chat' => $inbox->id,
+            'occurrence' => $main['token'],
+            $main['dockAfter'] => 'damaged',
+        ]);
+        $this->get($damaged)->assertInertia(fn (AssertableInertia $page) => $page
+            ->reloadOnly($main['dock'], fn (AssertableInertia $dock) => $dock
+                ->where($main['dock'].'.status', 'expired')
+                ->missing($main['dock'].'.cards')
+                ->etc()));
+    }
+
     public function test_a_visit_from_another_chat_with_the_child_page_placeholder_gets_the_whole_page(): void
     {
         $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');

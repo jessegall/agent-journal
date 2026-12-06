@@ -1,166 +1,259 @@
-import type { ChatEntryData, ChatItemsPageData, ConversationData } from "@generated/types/chat";
+import { router, usePage } from "@inertiajs/vue3";
+import type { InfiniteScrollRef, ReloadOptions } from "@inertiajs/core";
+import type { ChatItemsPageData, ConversationData } from "@generated/types/chat";
+import type { ScrollReadFailureData } from "@generated/types/core";
 import { onChatAccessEnded } from "@shared/chatAccess";
-import { chatRows, load } from "@shared/loaders";
-import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue";
-import type { ComputedRef, Ref } from "vue";
+import { computed, nextTick, onScopeDispose, ref, watch } from "vue";
+import type { Ref } from "vue";
+import { useChatScrollScope } from "./useChatScrollScopes";
+import type { ChatReadingPosition } from "./chatReadingPosition";
 
-/**
- * The server read the timeline makes: the page of entries before the one named, or the newest page.
- */
-export type ChatTimelineClient = {
-    rows(inboxId: string, beforeId: string | null): Promise<ChatItemsPageData>;
-};
+type History = ChatItemsPageData | ScrollReadFailureData;
 
-/**
- * The chat's rows could not be read for this viewer: the chat is gone or no longer visible to them.
- */
-export class ChatItemsUnavailable extends Error {
-    /** The rows of the chat could not be read, even from its newest page. */
-    static unreadable(): ChatItemsUnavailable {
-        return new ChatItemsUnavailable("The chat's rows are unavailable.");
-    }
-}
-
-export function chatTimelineFor(editorPosition: () => string | undefined): ChatTimelineClient {
-    async function items(inboxId: string, beforeId: string | null): Promise<ChatItemsPageData> {
-        const reply = await load(chatRows, { inboxId, beforeId, editorPosition: editorPosition() ?? null });
-
-        if (reply.status === "ok") {
-            return reply.value;
-        }
-
-        if (beforeId !== null) {
-            return items(inboxId, null);
-        }
-
-        throw ChatItemsUnavailable.unreadable();
-    }
-
-    return { rows: items };
-}
-
-export const chatTimelineClient = chatTimelineFor(() => undefined);
-
-/** Entries in the order the chat shows them: by when they were made, then by id. */
-function ordered(entries: Iterable<ChatEntryData>): ChatEntryData[] {
-    return [...entries].sort((one, other) =>
-        one.createdAt === other.createdAt
-            ? one.id.localeCompare(other.id)
-            : one.createdAt.localeCompare(other.createdAt),
-    );
-}
-
-export type ChatTimelineView = {
-    /** The entries this view shows, oldest first, each once. */
-    entries: Ref<ChatEntryData[]>;
-    /** The ids of the messages by others shown that the viewer has not read: the only ones a read names. */
-    unreadShown: ComputedRef<string[]>;
-    hasOlder: Ref<boolean>;
-    loadOlder(): Promise<void>;
-    /** Whether this view lost the chat: it was removed, left or the chat closed. */
-    accessEnded: Ref<boolean>;
-};
-
-/**
- * One chat view's entries: the newest page it opened with, every newer read of the window merged in by id, and the
- * older pages read on request. A changed entry, such as an answered question, replaces the one held under its id.
- */
 export function useChatTimeline(
-    conversation: Ref<ConversationData | undefined>,
-    client: ChatTimelineClient = chatTimelineClient,
-): ChatTimelineView {
-    const held = new Map<string, ChatEntryData>();
-    const entries = shallowRef<ChatEntryData[]>([]);
-    const hasOlder = ref(false);
+    conversation: Readonly<Ref<ConversationData | undefined>>,
+    slot: string,
+    binding: () => string | undefined,
+    record: () => string | undefined,
+    onArrivals: (entries: ChatItemsPageData["entries"]) => void,
+    onReceipts: (entries: ChatItemsPageData["entries"]) => void,
+) {
+    const page = usePage();
     const accessEnded = ref(false);
-    let shownInboxId: string | undefined;
+    const inbox = computed(() => accessEnded.value ? undefined : conversation.value?.inboxId);
+    const registration = useChatScrollScope(slot, inbox, binding, record);
+    const failed = ref(false);
+    const reading = ref(false);
+    let cancel: (() => void) | undefined;
+    let dirty = false;
+    let bridgePages = 0;
+    let pendingStep: (() => void) | undefined;
+    let denied = false;
+    const anchored = ref(false);
+    const restore = ref<ChatReadingPosition>();
+    const position = ref<ChatReadingPosition>();
+    const showingNewer = ref(false);
+    const rememberKey = computed(() => "chat-position:" + slot + ":" + inbox.value);
+    const scroller = ref<InfiniteScrollRef | null>(null);
+    const receiptIds = ref<string[]>([]);
+    const retainedLimit = 150;
 
-    function merge(incoming: ChatEntryData[]): void {
-        incoming.forEach((entry) => held.set(entry.id, entry));
-        entries.value = ordered(held.values());
-    }
-
-    function restart(opened: ConversationData | undefined): void {
-        held.clear();
-        shownInboxId = opened?.inboxId;
-        accessEnded.value = false;
-        hasOlder.value = opened?.hasOlder ?? false;
-        merge(opened?.entries ?? []);
-    }
-
-    /** The view lost the chat: its entries go, and every read still under way for it is ignored. */
-    function end(): void {
-        held.clear();
-        shownInboxId = undefined;
-        entries.value = [];
-        hasOlder.value = false;
-        accessEnded.value = true;
-    }
-
-    watch(
-        () => conversation.value?.inboxId,
-        () => restart(conversation.value),
-        { immediate: true },
-    );
-
-    // A read of the window brings its newest page; each entry joins or replaces the one held under its id.
-    watch(
-        () => conversation.value?.entries,
-        (page) => {
-            const opened = conversation.value;
-
-            if (opened === undefined || page === undefined) {
-                return;
-            }
-
-            if (shownInboxId !== opened.inboxId) {
-                restart(opened);
-
-                return;
-            }
-
-            merge(page);
-        },
-    );
-
-    async function loadOlder(): Promise<void> {
-        const inboxId = shownInboxId;
-        const oldest = entries.value[0];
-
-        if (inboxId === undefined || oldest === undefined || !hasOlder.value) {
-            return;
-        }
-
-        const page = await client.rows(inboxId, oldest.id);
-
-        if (shownInboxId !== inboxId) {
-            return;
-        }
-
-        hasOlder.value = page.hasOlder;
-        merge(page.entries);
-    }
-
-    const isFromAnother = (entry: ChatEntryData) => entry.author !== conversation.value?.viewer;
-    const unreadShown = computed(() =>
-        entries.value.flatMap((entry) => {
-            const message = entry.message;
-
-            if (message === undefined || !isFromAnother(entry) || message.isReadByViewer) {
-                return [];
-            }
-
-            return [message.id];
-        }),
-    );
-
-    // The live notice that this tab lost a chat ends the view of it at once, before the page is read again.
-    const stopListening = onChatAccessEnded((inboxId) => {
-        if (shownInboxId === inboxId) {
-            end();
-        }
+    const history = computed(() => {
+        const scope = registration.scope.value;
+        if (scope === undefined) return undefined;
+        return page.props[scope.history] as History | undefined;
     });
-    onBeforeUnmount(stopListening);
+    const ready = computed(() => {
+        const scope = registration.scope.value;
+        const answer = history.value;
+        return scope !== undefined && answer?.status === "ready" && "entries" in answer && answer.scope === scope.history
+            && page.scrollProps?.[scope.history] !== undefined;
+    });
+    const entries = computed(() => {
+        const answer = history.value;
+        return ready.value && answer !== undefined && "entries" in answer ? answer.entries : [];
+    });
 
-    return { entries, unreadShown, hasOlder, loadOlder, accessEnded };
+    const params = computed<ReloadOptions>(() => {
+        const scope = registration.scope.value;
+        return {
+            data: { occurrence: scope?.token },
+            onCancelToken: (token) => (cancel = token.cancel),
+            onStart: () => {
+                failed.value = false;
+                reading.value = true;
+            },
+            onNetworkError: readFailed,
+            onHttpException: readFailed,
+            onFinish: () => {
+                cancel = undefined;
+                reading.value = false;
+                const next = pendingStep;
+                pendingStep = undefined;
+                if (next !== undefined && !accessEnded.value && !failed.value) void nextTick(next);
+                else void nextTick(drain);
+            },
+        };
+    });
+
+    function readFailed(): false {
+        failed.value = true;
+        return false;
+    }
+
+    function seed(at?: ChatReadingPosition): void {
+        const scope = registration.scope.value;
+
+        if (scope === undefined || reading.value) return;
+
+        router.reload({
+            ...params.value,
+            only: [scope.history],
+            reset: [scope.history],
+            preserveUrl: true,
+            preserveErrors: true,
+            data: { occurrence: scope.token, chatAnchor: at?.entryId },
+            onSuccess: () => {
+                if (!ready.value) return;
+                anchored.value = at !== undefined;
+                restore.value = at;
+                showingNewer.value = anchored.value;
+                if (receiptIds.value.length > 0) pendingStep = review;
+            },
+        });
+    }
+
+    function keepPosition(next: ChatReadingPosition | undefined): void {
+        position.value = next;
+        router.remember(next, rememberKey.value);
+    }
+
+    function latest(): void {
+        keepPosition(undefined);
+        seed();
+    }
+
+    function older(): void {
+        if (reading.value) return;
+        if (entries.value.length >= retainedLimit && position.value !== undefined) seed(position.value);
+        else scroller.value?.fetchPrevious();
+    }
+
+    function drain(): void {
+        const scope = registration.scope.value;
+
+        if (scope === undefined || reading.value || failed.value || !dirty) return;
+        dirty = false;
+        bridgePages = 0;
+
+        if (anchored.value) {
+            showingNewer.value = true;
+            review();
+            return;
+        }
+
+        if (!scroller.value?.hasNext()) {
+            seed(position.value);
+            return;
+        }
+
+        forward();
+    }
+
+    function forward(): void {
+        const count = entries.value.length;
+        const newest = entries.value.at(-1)?.id;
+
+        if (bridgePages >= 3 || count >= retainedLimit) {
+            seed(position.value);
+            return;
+        }
+
+        bridgePages++;
+        scroller.value?.fetchNext({
+            onSuccess: () => {
+                if (history.value?.status !== "ready") return;
+                const current = entries.value;
+                const overlap = current.findIndex((entry) => entry.id === newest);
+                if (overlap >= 0) onArrivals(current.slice(overlap + 1));
+                const answer = history.value;
+                pendingStep = "hasNewer" in answer && answer.hasNewer && current.length > count ? forward : review;
+            },
+        });
+    }
+
+    function review(): void {
+        const scope = registration.scope.value;
+        const shown = history.value;
+        const ids = entries.value.slice(-retainedLimit).map((entry) => entry.id);
+
+        if (scope === undefined || shown === undefined || !("entries" in shown)) return;
+
+        router.reload({
+            ...params.value,
+            only: [scope.review],
+            preserveUrl: true,
+            data: { occurrence: scope.token, entryIds: ids, messageIds: receiptIds.value.slice(0, 20) },
+            onSuccess: (answer) => {
+                if (accessEnded.value || registration.scope.value?.history !== scope.history) return;
+                const fresh = answer.props[scope.review] as History | undefined;
+                if (fresh?.status === "denied") {
+                    deny();
+                    return;
+                }
+                if (fresh?.status !== "ready" || !("entries" in fresh) || fresh.scope !== scope.review) return;
+
+                const byId = new Map(fresh.entries.map((entry) => [entry.id, entry]));
+                const revised = ids.flatMap((id) => {
+                    const entry = byId.get(id);
+                    return entry === undefined ? [] : [entry];
+                });
+                router.replaceProp(scope.history, { ...shown, entries: revised });
+                router.replaceProp(scope.review, undefined);
+                onReceipts(fresh.entries.filter((entry) =>
+                    entry.message !== undefined && receiptIds.value.includes(entry.message.id),
+                ));
+            },
+        });
+    }
+
+    function refresh(): void {
+        dirty = true;
+        drain();
+    }
+
+    function retry(): void {
+        if (registration.scope.value === undefined) registration.retry();
+        else {
+            failed.value = false;
+            refresh();
+        }
+    }
+
+    function deny(): void {
+        if (denied) return;
+        denied = true;
+        router.remember(undefined, rememberKey.value);
+        accessEnded.value = true;
+        cancel?.();
+        router.clearHistory();
+        router.visit(page.url, { preserveState: true, preserveScroll: true, preserveErrors: true });
+    }
+
+    watch(registration.scope, () => {
+        pendingStep = undefined;
+        cancel?.();
+        seed(router.restore<ChatReadingPosition>(rememberKey.value));
+    });
+    watch(() => history.value?.status, (status) => {
+        if (status === "denied") deny();
+        if (status === "expired") {
+            keepPosition(undefined);
+            pendingStep = registration.retire;
+        }
+    }, { flush: "sync" });
+    watch(() => conversation.value?.inboxId, () => {
+        denied = false;
+        accessEnded.value = false;
+    });
+    watch(conversation, refresh);
+    watch(receiptIds, (ids) => {
+        if (ids.length > 0) refresh();
+    });
+    const stopLive = router.on("live", (event) => {
+        if (event.detail.props.includes("chat") || event.detail.props.includes("scriptEditorChat")) refresh();
+    });
+    const stopAccess = onChatAccessEnded((lost) => {
+        if (lost === conversation.value?.inboxId) deny();
+    });
+    onScopeDispose(() => {
+        stopAccess();
+        stopLive();
+        cancel?.();
+    });
+
+    return {
+        entries, accessEnded, scope: registration.scope, ready, params, failed, retry, deny, scroller,
+        receiptIds, refresh, retire: registration.retire, anchored, restore, showingNewer, keepPosition, older, latest,
+    };
 }

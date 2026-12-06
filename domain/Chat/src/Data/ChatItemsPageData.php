@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Http\Enums\ScrollReadStatus;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -21,5 +23,9 @@ final class ChatItemsPageData extends Data
         #[DataCollectionOf(ChatEntryData::class)]
         public readonly array $entries,
         public readonly bool $hasOlder,
+        public readonly ScrollReadStatus|Optional $status,
+        public readonly string|Optional $scope,
+        public readonly int|Optional $requestId,
+        public readonly bool $hasNewer = false,
     ) {}
 }

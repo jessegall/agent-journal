@@ -510,6 +510,18 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Http\\Data\\ChatScrollScopeData",
+        "owner": "core",
+        "symbol": "ChatScrollScopeData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Data\\ChatScrollScopesData",
+        "owner": "core",
+        "symbol": "ChatScrollScopesData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Http\\Data\\InstallationData",
         "owner": "web",
         "symbol": "InstallationData",
@@ -549,6 +561,18 @@
         "class": "App\\Http\\Data\\RunningCommandData",
         "owner": "core",
         "symbol": "RunningCommandData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Data\\ScrollReadFailureData",
+        "owner": "core",
+        "symbol": "ScrollReadFailureData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Data\\TerminalScrollScopeData",
+        "owner": "core",
+        "symbol": "TerminalScrollScopeData",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -597,6 +621,12 @@
         "class": "App\\Http\\Enums\\PageData",
         "owner": "core",
         "symbol": "PageData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Enums\\ScrollReadStatus",
+        "owner": "core",
+        "symbol": "ScrollReadStatus",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -3552,6 +3582,12 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "Domain\\Chat\\Data\\AgentChoiceScopeData",
+        "owner": "chat",
+        "symbol": "AgentChoiceScopeData",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
         "class": "Domain\\Chat\\Data\\AgentDispatchInput",
         "owner": "chat",
         "symbol": "AgentDispatchInput",
@@ -3633,12 +3669,6 @@
         "class": "Domain\\Chat\\Data\\ChatInput",
         "owner": "chat",
         "symbol": "ChatInput",
-        "module": "generated/types/chat/index.ts"
-    },
-    {
-        "class": "Domain\\Chat\\Data\\ChatItemsInput",
-        "owner": "chat",
-        "symbol": "ChatItemsInput",
         "module": "generated/types/chat/index.ts"
     },
     {
@@ -3732,6 +3762,12 @@
         "module": "generated/types/chat/index.ts"
     },
     {
+        "class": "Domain\\Chat\\Data\\OversizedDockCardData",
+        "owner": "chat",
+        "symbol": "OversizedDockCardData",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
         "class": "Domain\\Chat\\Data\\ParticipantData",
         "owner": "chat",
         "symbol": "ParticipantData",
@@ -3759,12 +3795,6 @@
         "class": "Domain\\Chat\\Data\\ReadShownInput",
         "owner": "chat",
         "symbol": "ReadShownInput",
-        "module": "generated/types/chat/index.ts"
-    },
-    {
-        "class": "Domain\\Chat\\Data\\RunInput",
-        "owner": "chat",
-        "symbol": "RunInput",
         "module": "generated/types/chat/index.ts"
     },
     {
@@ -3816,9 +3846,33 @@
         "module": "generated/types/chat/index.ts"
     },
     {
+        "class": "Domain\\Chat\\Data\\TerminalFragmentData",
+        "owner": "chat",
+        "symbol": "TerminalFragmentData",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Data\\TerminalLinesPageData",
+        "owner": "chat",
+        "symbol": "TerminalLinesPageData",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
         "class": "Domain\\Chat\\Data\\TerminalOutputData",
         "owner": "chat",
         "symbol": "TerminalOutputData",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Data\\TerminalSelectorData",
+        "owner": "chat",
+        "symbol": "TerminalSelectorData",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Data\\TerminalStatusData",
+        "owner": "chat",
+        "symbol": "TerminalStatusData",
         "module": "generated/types/chat/index.ts"
     },
     {
@@ -3951,6 +4005,12 @@
         "class": "Domain\\Chat\\Http\\Pages\\NewChat\\NewChatPage",
         "owner": "chat",
         "symbol": "NewChatPage",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Http\\Support\\TerminalDirection",
+        "owner": "chat",
+        "symbol": "TerminalDirection",
         "module": "generated/types/chat/index.ts"
     },
     {

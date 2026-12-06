@@ -10,15 +10,10 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * A chat page's request: the chat its address names by its inbox, and where the dock's next page starts.
+ * A chat page's request: the chat its address names by its inbox.
  */
 final class ChatRequest extends FormRequest
 {
-    /**
-     * The request header that names where the dock's next page starts, sent by the chat's own reload.
-     */
-    private const string DOCK_HEADER = 'X-Journal-Chat-Dock';
-
     /**
      * @return array<string, list<string>>
      */
@@ -35,14 +30,6 @@ final class ChatRequest extends FormRequest
     public function chosenInbox(): Option
     {
         return $this->routed('chat');
-    }
-
-    /**
-     * The token of the dock's next page, when the user asked for more.
-     */
-    public function dockToken(): string|null
-    {
-        return $this->header(self::DOCK_HEADER);
     }
 
     /**

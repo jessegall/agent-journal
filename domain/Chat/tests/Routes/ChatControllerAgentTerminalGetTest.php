@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
+use App\Processes\Dtos\SegmentKey;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Pages\Chat\ChatPage;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
@@ -40,6 +41,45 @@ final class ChatControllerAgentTerminalGetTest extends GuardedRouteEntryTestCase
                 ->has('terminal.commands', 0)
                 ->where('target.id', $agent->id)
                 ->etc());
+    }
+
+    public function test_two_visible_runs_receive_independent_output_props(): void
+    {
+        $this->journal->owner()->installProfiles()->idleAgent('Builder', 'agent');
+        $agent = $this->journal->agentCalled('Builder');
+        $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Builder')
+            ->pairChatOf('Owner', 'Builder');
+        $this->journal->actAs('Builder')
+            ->processRun('First', 'make')
+            ->runningSegment('First', new SegmentKey(1, 1, 'make'))
+            ->processRun('Second', 'make')
+            ->runningSegment('Second', new SegmentKey(1, 1, 'make'));
+        $first = $this->journal->processRunCalled('First');
+        $second = $this->journal->processRunCalled('Second');
+        $host = ['chat' => $inbox->id, 'agent' => $agent->id];
+
+        $response = $this->actingAs($this->journal->ownerUser())->get(route('chat.agent-terminal', [
+            ...$host,
+            'slots' => [
+                ['slot' => 'first', 'runId' => $first->id],
+                ['slot' => 'second', 'runId' => $second->id],
+            ],
+        ]));
+        $response->assertInertia(fn (AssertableInertia $page) => $page->has('chatScrollScopes.terminals', 2)->etc());
+
+        $one = $response->inertiaProps('chatScrollScopes.terminals.0');
+        $two = $response->inertiaProps('chatScrollScopes.terminals.1');
+        $this->assertNotSame($one['position'], $two['position']);
+
+        $read = route('chat.agent-terminal', [...$host, 'occurrence' => $one['token']]);
+        $this->get($read)->assertInertia(fn (AssertableInertia $page) => $page
+            ->reloadOnly($one['output'], fn (AssertableInertia $output) => $output
+                ->where($one['output'].'.status', 'ready')
+                ->missing($two['output'])
+                ->etc())
+            ->reloadOnly($two['output'], fn (AssertableInertia $output) => $output
+                ->where($two['output'].'.status', 'denied')
+                ->etc()));
     }
 
     protected static function bootedDomains(): array

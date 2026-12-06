@@ -12,6 +12,7 @@ import BesidePanel from "./partials/BesidePanel.vue";
 import { provideHostKey } from "@shared/hostKey";
 import { offerBeside, provideSidePanel } from "@shared/sidePanels";
 import { useChatSplit } from "../../composables/useChatSplit";
+import { provideChatScrollScopes } from "../../composables/useChatScrollScopes";
 import ChatSection from "./ChatSection.vue";
 import ChosenAgent from "./ChosenAgent.vue";
 
@@ -27,6 +28,7 @@ const isSplit = computed(() => panelView.value !== null || split.shown.value !==
 
 // The chat reads and reloads its own prop of this page, and shows once that prop was read for the viewer.
 provideHostKey("chat");
+provideChatScrollScopes();
 
 const split = useChatSplit();
 const shownSplit = split.shown;
@@ -66,8 +68,7 @@ function closePanel(): void {
         <ToolbarRegion label="Chats" data-chat-bar>
             <div class="flex h-full min-w-0 flex-1 items-center overflow-hidden">
                 <ChosenAgent
-                    :agents="chat.agents"
-                    :next-agents="chat.nextAgents"
+                    :selected-agents="chat.selectedAgents"
                     :selected-agent-id="chat.selectedAgentId"
                 />
             </div>

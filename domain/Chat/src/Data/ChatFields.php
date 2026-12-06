@@ -12,7 +12,7 @@ abstract class ChatFields
     /**
      * @var list<AgentOptionData>
      */
-    private array $agents;
+    private array $selectedAgents;
 
     private string|Optional $selectedAgentId;
 
@@ -29,8 +29,6 @@ abstract class ChatFields
 
     private string|Optional $addAccountAddress;
 
-    private AgentPageCursorData|Optional $nextAgents;
-
     /**
      * Starts with optional selection and conversation data absent.
      */
@@ -40,15 +38,14 @@ abstract class ChatFields
         $this->selectedAgentId = Optional::create();
         $this->conversation = Optional::create();
         $this->selectedInboxId = Optional::create();
-        $this->nextAgents = Optional::create();
     }
 
     /**
-     * @param  list<AgentOptionData>  $agents
+     * @param  list<AgentOptionData>  $selectedAgents
      */
-    public function agents(array $agents): static
+    public function selectedAgents(array $selectedAgents): static
     {
-        $this->agents = $agents;
+        $this->selectedAgents = $selectedAgents;
 
         return $this;
     }
@@ -114,16 +111,6 @@ abstract class ChatFields
     }
 
     /**
-     * The cursor available when more agent choices remain.
-     */
-    public function nextAgents(AgentPageCursorData|Optional $agents): static
-    {
-        $this->nextAgents = $agents;
-
-        return $this;
-    }
-
-    /**
      * @template T of ChatData|ChatWindowData
      *
      * @param  class-string<T>  $type
@@ -131,19 +118,18 @@ abstract class ChatFields
      */
     protected function complete(string $type): ChatData|ChatWindowData
     {
-        if (! isset($this->agents)) {
-            throw MissingFields::forType($type, 'agents');
+        if (! isset($this->selectedAgents)) {
+            throw MissingFields::forType($type, 'selectedAgents');
         }
 
         return new $type(
-            agents: $this->agents,
+            selectedAgents: $this->selectedAgents,
             selectedAgentId: $this->selectedAgentId,
             conversation: $this->conversation,
             chats: $this->chats,
             canCreateChats: $this->canCreateChats,
             selectedInboxId: $this->selectedInboxId,
             addAccountAddress: $this->addAccountAddress,
-            nextAgents: $this->nextAgents,
         );
     }
 }

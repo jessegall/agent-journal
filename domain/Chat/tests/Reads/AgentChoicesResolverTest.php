@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Reads;
 
+use Domain\Chat\Data\AgentChoiceScopeData;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\AgentPageCursorData;
-use Domain\Chat\Http\Loaders\AgentPageLoader;
+use Domain\Chat\Http\Pages\Chat\Resolvers\AgentChoicesResolver;
 use Domain\Chat\Tests\TestCase;
 use Spatie\LaravelData\Optional;
 use Tests\Support\Entries\Attributes\TestsRead;
@@ -16,8 +17,8 @@ use Tests\Support\RefreshHookDatabase;
  * The chat list's next page holds the agents after the one its cursor names, those never active by id downward, and
  * names no page after the last.
  */
-#[TestsRead(AgentPageLoader::class)]
-final class AgentPageLoaderTest extends TestCase
+#[TestsRead(AgentChoicesResolver::class)]
+final class AgentChoicesResolverTest extends TestCase
 {
     use RefreshHookDatabase;
 
@@ -33,9 +34,17 @@ final class AgentPageLoaderTest extends TestCase
         rsort($ids);
         $this->journal->actAs('Owner');
 
-        $page = $this->app->make(AgentPageLoader::class)(AgentPageCursorData::validateAndCreate([
-            'afterAgentId' => $ids[0],
-        ]));
+        $page = $this->app->makeWith(AgentChoicesResolver::class, [
+            'after' => AgentPageCursorData::from(['afterAgentId' => $ids[0]]),
+            'scope' => AgentChoiceScopeData::from([
+                'viewer' => $this->journal->actorCalled('Owner')->text(),
+                'search' => '',
+                'filter' => 'all',
+                'showsRetired' => false,
+            ]),
+            'token' => null,
+            'requestId' => 1,
+        ])->resolve();
 
         $listed = array_map(fn (AgentOptionData $agent) => $agent->id, $page->agents);
 

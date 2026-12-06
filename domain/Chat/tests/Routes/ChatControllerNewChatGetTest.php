@@ -54,7 +54,12 @@ final class ChatControllerNewChatGetTest extends GuardedRouteEntryTestCase
         $inboxes = Inbox::query()->count();
         $this->actingAs($this->journal->ownerUser())->get(route('chat.new-chat'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(NewChatPage::COMPONENT)
-                ->has('chat.agents', 1)
+                ->has('chat.selectedAgents', 0)
+                ->missing('agentChoices')
+                ->reloadOnly('agentChoices', fn (AssertableInertia $options) => $options
+                    ->where('agentChoices.status', 'ready')
+                    ->has('agentChoices.agents', 1)
+                    ->etc())
                 ->missing('chat.show')
                 ->where('chat.chats', [])
                 ->where('defaultProfileKey', ProfileBase::agent()->key)

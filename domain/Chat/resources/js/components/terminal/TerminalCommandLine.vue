@@ -1,13 +1,8 @@
 <script setup lang="ts">
 import ItemAction from "@components/button/ItemAction.vue";
-import SkeletonLines from "@components/feedback/SkeletonLines.vue";
-import EarlierLinesButton from "./EarlierLinesButton.vue";
-import { useLoadOnOpen } from "../../composables/useLoadOnOpen";
-import { useTerminalOutput } from "../../composables/useTerminalOutput";
-import SwitchCase from "@components/tabs/SwitchCase.vue";
-import { chatTerminalOutput, load } from "@shared/loaders";
-import type { TerminalCommandData, TerminalOutputData } from "@generated/types/chat";
-import { computed } from "vue";
+import TerminalOutput from "./TerminalOutput.vue";
+import type { TerminalCommandData } from "@generated/types/chat";
+import { computed, ref, watch } from "vue";
 
 /**
  * One command of an agent's terminal: a $ and its line, cut to one line until opened; opening it reads the last lines
@@ -15,18 +10,10 @@ import { computed } from "vue";
  */
 const props = defineProps<{ command: TerminalCommandData }>();
 
-const { isOpen, status, reply: output, toggle } = useLoadOnOpen(readOutput, () => props.command.runId);
+const isOpen = ref(false);
 const outputId = computed(() => `terminal-output-${props.command.runId}`);
-const printedOutput = useTerminalOutput(() => ({
-    blocks: output.value?.blocks ?? [],
-    earlier: output.value?.earlier ?? null,
-    later: output.value?.later ?? null,
-}));
-const outputState = computed(() => {
-    if (status.value !== "read") return status.value;
-
-    return printedOutput.lines.value.length === 0 ? "empty" : "printed";
-});
+const selector = computed(() => ({ runId: props.command.runId, piece: null, stream: null, segmentId: null }));
+watch(() => props.command.runId, () => (isOpen.value = false));
 const ending = computed(() => {
     if (props.command.isRunning && props.command.startedAt === null) return "starting";
     if (props.command.isRunning) return "running";
@@ -34,12 +21,6 @@ const ending = computed(() => {
 
     return `exit ${props.command.exitCode}`;
 });
-
-async function readOutput(runId: string): Promise<TerminalOutputData | null> {
-    const reply = await load(chatTerminalOutput, { runId });
-
-    return reply.status === "ok" ? reply.value : null;
-}
 </script>
 
 <template>
@@ -49,7 +30,7 @@ async function readOutput(runId: string): Promise<TerminalOutputData | null> {
             class="flex w-full items-baseline gap-2 px-3 py-0.5 text-left text-term-text hover:bg-term-dim/15 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
             :expanded="isOpen"
             :aria-controls="outputId"
-            @click="toggle"
+            @click="isOpen = !isOpen"
         >
             <span class="flex-none text-term-dim">$</span>
             <span class="min-w-0 flex-1" :class="isOpen ? 'break-all whitespace-pre-wrap' : 'truncate'">{{
@@ -63,29 +44,10 @@ async function readOutput(runId: string): Promise<TerminalOutputData | null> {
         </ItemAction>
         <template v-if="isOpen">
             <div :id="outputId" class="px-3 pb-1.5 pl-6.5 text-term-out" data-terminal-output>
-                <SwitchCase :value="outputState">
-                    <template #reading>
-                        <SkeletonLines bare height="argument" :count="4" label="Reading the output" />
-                    </template>
-                    <template #unreadable>
-                        <p class="text-term-dim">The output could not be read.</p>
-                    </template>
-                    <template #empty>
-                        <p class="text-term-dim">It printed nothing.</p>
-                    </template>
-                    <template #printed>
-                        <template v-if="output !== null">
-                            <template v-if="printedOutput.hasEarlier.value">
-                                <EarlierLinesButton
-                                    :is-reading="printedOutput.isReadingEarlier.value"
-                                    :has-failed="printedOutput.hasFailed.value"
-                                    @read="printedOutput.readEarlier()"
-                                />
-                            </template>
-                            <pre class="font-mono whitespace-pre-wrap">{{ printedOutput.lines.value.join("\n") }}</pre>
-                        </template>
-                    </template>
-                </SwitchCase>
+                <TerminalOutput :selector="selector" :placement="outputId" :dock="false" :running="command.isRunning" #default="{ lines }">
+                    <p v-if="lines.length === 0" class="text-term-dim">It printed nothing.</p>
+                    <pre v-else class="font-mono whitespace-pre-wrap" data-terminal-items><span v-for="line in lines" :key="line.key" class="block min-h-[1em]" :data-byte-line="line.key" :data-partial="line.partial">{{ line.text }}</span></pre>
+                </TerminalOutput>
             </div>
         </template>
     </li>

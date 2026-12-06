@@ -12,7 +12,7 @@ use App\Processes\Models\SegmentRun;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
-use Domain\Chat\Data\TerminalOutputData;
+use Domain\Chat\Data\TerminalSelectorData;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Enums\CardWidth;
 use Domain\Chat\Enums\StateMark;
@@ -32,7 +32,7 @@ final readonly class DockedRun implements Dockable
 {
     private const string TITLE = 'Process';
 
-    public function __construct(private ProcessRun $run, private TerminalOutputData $printed) {}
+    public function __construct(private ProcessRun $run) {}
 
     public function identifyFor(DockDefinition $definition): DockIdentity
     {
@@ -51,7 +51,9 @@ final readonly class DockedRun implements Dockable
         $state = $this->stateOf($hasEnded, $startedAt === null, $last);
         $header = $this->runHeader($description, $state, $startedAt, $hasEnded, $last);
 
-        return $this->cardWithOutput($header, $hasEnded);
+        $selector = TerminalSelectorData::from(['runId' => $this->run->id]);
+
+        return DockCard::ofElements($header, new ConsoleOutput('output', $selector));
     }
 
     /**
@@ -110,16 +112,5 @@ final readonly class DockedRun implements Dockable
         }
 
         return new DockHeader(self::TITLE, Icon::Terminal, $state, $details, CardWidth::Fitted, $description);
-    }
-
-    private function cardWithOutput(DockHeader $header, bool $hasEnded): DockCard
-    {
-        $cardSegments = [];
-
-        if ($this->printed->lines() !== [] || ! $hasEnded) {
-            $cardSegments[] = new ConsoleOutput('output', $this->printed);
-        }
-
-        return DockCard::ofElements($header, ...$cardSegments);
     }
 }

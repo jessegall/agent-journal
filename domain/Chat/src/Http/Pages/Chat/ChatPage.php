@@ -11,13 +11,16 @@ use App\Http\Pages\ChildPages\ProvidesChildPages;
 use App\Http\Pages\PageObject;
 use Domain\Chat\Data\ChatPanelData;
 use Domain\Chat\Data\ChatWindowData;
+use Domain\Chat\Data\ScriptEditorChatData;
 use Domain\Chat\Data\SubagentsData;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatSubagentsResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatWindowResolver;
 use Inertia\LiveProp;
+use Inertia\OptionalProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
+use Spatie\TypeScriptTransformer\Attributes\Optional as TypeScriptOptional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -26,6 +29,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 class ChatPage extends PageObject implements ChildPageProvider
 {
+    use HasChatScroll;
     use ProvidesChildPages;
 
     public const string COMPONENT = 'chat/Chat';
@@ -35,6 +39,11 @@ class ChatPage extends PageObject implements ChildPageProvider
     #[Computed]
     public ClosureLazy|ChatPanelData|null $panel {
         get => Lazy::closure(fn () => null);
+    }
+
+    #[Computed, TypeScriptOptional]
+    public OptionalProp|ScriptEditorChatData|null $scriptEditorChat {
+        get => $this->scroll->editorPanel();
     }
 
     public function __construct(
@@ -47,6 +56,11 @@ class ChatPage extends PageObject implements ChildPageProvider
     public function component(): string
     {
         return self::COMPONENT;
+    }
+
+    public function with(): array
+    {
+        return [...parent::with(), ...$this->scroll->properties()];
     }
 
     protected function tabTitle(): string

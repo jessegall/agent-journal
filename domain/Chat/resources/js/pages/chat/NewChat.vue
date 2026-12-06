@@ -1,34 +1,32 @@
 <script setup lang="ts">
 import ToolbarRegion from "./partials/ToolbarRegion.vue";
 import type { ChatWindowData, NewChatPage } from "@generated/types/chat";
-import { computed } from "vue";
 import ChosenAgent from "./ChosenAgent.vue";
 import NewChatForm from "./partials/NewChatForm.vue";
 
 /**
  * New chat as its own page: the chat tabs in the bar on top, and below, centered, the choices a new chat starts on.
  */
-const props = defineProps<{
+defineProps<{
     chat: ChatWindowData;
     profiles: NewChatPage["profiles"];
     defaultProfileKey: NewChatPage["defaultProfileKey"];
     projectChoices: NewChatPage["projectChoices"];
+    suggestedName: NewChatPage["suggestedName"];
     startProjectId: NewChatPage["startProjectId"];
 }>();
-const agentName = computed(() => `Agent ${props.chat.agents.length + 1}`);
-
 </script>
 
 <template>
     <div class="flex h-full min-h-0 flex-col" data-new-chat-page>
         <ToolbarRegion label="Chats" data-chat-bar>
             <div class="flex h-full min-w-0 flex-1 items-center overflow-hidden">
-                <ChosenAgent :agents="chat.agents" :next-agents="chat.nextAgents" />
+                <ChosenAgent :selected-agents="chat.selectedAgents" />
             </div>
         </ToolbarRegion>
         <div class="flex min-h-0 flex-1 overflow-y-auto px-4 py-6">
             <NewChatForm
-                :agent-name="agentName"
+                :agent-name="suggestedName"
                 :profiles="profiles"
                 :default-profile-key="defaultProfileKey"
                 :project-choices="projectChoices"

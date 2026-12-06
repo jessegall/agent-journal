@@ -2,15 +2,18 @@
 import { timeOfDay } from "@shared/format";
 import TextLink from "@components/Text/TextLink.vue";
 import MarkLine from "./MarkLine.vue";
-import { computed, useTemplateRef } from "vue";
+import { InfiniteScroll, useProp } from "@inertiajs/vue3";
+import type { InfiniteScrollRef, ReloadOptions } from "@inertiajs/core";
+import { computed, onMounted, onUnmounted, useTemplateRef, watch } from "vue";
 import { isSessionMark, turnLog, type ChatRun } from "../../../chatRuns";
 import DebugLines from "./DebugLines.vue";
 import type { DockCardEnvelope } from "@shared/dockCards";
 import { ACTING_AGENT, groupTurns } from "../../../chatTurns";
 import { entriesByMessage, reactionsByMessage, type ReactionCount } from "../../../chatEntries";
-import type { ChatEntryData, MessageEntryData } from "@generated/types/chat";
+import type { ChatEntryData, ChatItemsPageData, MessageEntryData } from "@generated/types/chat";
 import type { ConversationIntent, ReplyTarget } from "../../../composables/useConversationIntents";
 import type { RecoveryEntry } from "../../../composables/useMessageDrafts";
+import { readingPosition, restoreReadingPosition, type ChatReadingPosition } from "../../../composables/chatReadingPosition";
 import { useChatScroll } from "../../../composables/useChatScroll";
 import MessageItem from "./MessageItem.vue";
 import NoMessages from "./NoMessages.vue";
@@ -26,8 +29,12 @@ import RefusedSend from "./RefusedSend.vue";
 const props = withDefaults(
     defineProps<{
         entries: ChatEntryData[];
-        // Whether older entries wait before the first one shown.
-        hasOlder: boolean;
+        scrollData?: string;
+        anchored?: boolean;
+        restore?: ChatReadingPosition;
+        showingNewer?: boolean;
+        scrollParams?: ReloadOptions;
+        renderKey?: (entry: ChatEntryData) => string;
         pending: ConversationIntent[];
         refused: { entry: RecoveryEntry; reason: string }[];
         // The viewing actor as type:id, the author of the viewer's own entries.
@@ -44,9 +51,15 @@ const props = withDefaults(
     { runs: () => [] },
 );
 
+const history = props.scrollData === undefined ? undefined : useProp<ChatItemsPageData>(props.scrollData);
+const entries = computed(() => history?.value.value?.entries ?? props.entries);
+
 const emit = defineEmits<{
     reply: [target: ReplyTarget];
+    seen: [ids: string[]];
+    position: [position?: ChatReadingPosition];
     older: [];
+    latest: [];
     checkAgain: [intent: ConversationIntent];
     restore: [intentKey: string];
     discard: [intentKey: string];
@@ -82,7 +95,7 @@ type LogItem = {
 
 /** Every entry but the reactions, which show on the message they answer, each with its time and the day it starts. */
 const items = computed((): LogItem[] => {
-    const shown = props.entries.filter((entry) => entry.type !== "reaction");
+    const shown = entries.value.filter((entry) => entry.type !== "reaction");
 
     return shown.map((entry, index): LogItem => {
         const at = new Date(entry.createdAt);
@@ -135,8 +148,8 @@ const runsByItem = computed(() => {
     );
 });
 
-const reactions = computed(() => reactionsByMessage(props.entries, props.viewer));
-const messages = computed(() => entriesByMessage(props.entries));
+const reactions = computed(() => reactionsByMessage(entries.value, props.viewer));
+const messages = computed(() => entriesByMessage(entries.value));
 
 // The message a reply answers, when it answers one this conversation shows.
 function originalOf(message: MessageEntryData): ChatEntryData | undefined {
@@ -159,28 +172,79 @@ function turnOf(item: LogItem): string | null {
     return item.entry.author?.startsWith("agent:") === true && !isSelf(item.entry) ? item.entry.author : null;
 }
 
-/** The rows as the design spaces them: each agent turn close together, with the day that starts above it. */
 const turns = computed(() =>
-    groupTurns(items.value, turnOf, (item) => item.day !== null).map((turn) => ({
-        key: turn[0].entry.id,
-        day: turn[0].day,
-        rows: turn,
-    })),
+    groupTurns(items.value, turnOf, (item) => item.day !== null).flatMap((turn) =>
+        turn.map((item, index) => {
+            const previous = turn[index - 1]?.entry;
+            return {
+                ...item,
+                continuesTurn: index > 0,
+                continuesRun: previous?.type === "message"
+                    && !isSelf(item.entry)
+                    && previous.groupNumber === item.entry.groupNumber,
+            };
+        }),
+    ),
 );
 
-/** Whether a row joins the one above in one bubble run: the same group, by another than the viewer. */
-function continuesRun(turnItems: LogItem[], index: number): boolean {
-    const entry = turnItems[index].entry;
-    const previous = index === 0 ? null : turnItems[index - 1].entry;
-
-    return (
-        previous !== null && previous.type === "message" && !isSelf(entry) && previous.groupNumber === entry.groupNumber
-    );
-}
+const historyScroll = useTemplateRef<InfiniteScrollRef>("historyScroll");
+defineExpose({ historyScroll });
 
 const log = useTemplateRef<HTMLElement>("log");
 const content = useTemplateRef<HTMLElement>("content");
 const spacer = useTemplateRef<HTMLElement>("spacer");
+
+const visibleMessages = new Set<string>();
+let observer: IntersectionObserver | undefined;
+function moved(): void {
+    if (log.value !== null) emit("position", readingPosition(log.value));
+}
+
+function restorePosition(): void {
+    if (log.value !== null && props.restore !== undefined) restoreReadingPosition(log.value, props.restore);
+}
+
+watch(() => props.restore, restorePosition, { flush: "post" });
+onMounted(restorePosition);
+
+function reportVisible(): void {
+    if (document.visibilityState === "visible") emit("seen", [...visibleMessages]);
+}
+
+function observeMessages(): void {
+    observer?.disconnect();
+    visibleMessages.clear();
+
+    if (log.value === null || typeof IntersectionObserver === "undefined") return;
+
+    observer = new IntersectionObserver((changes) => {
+        for (const change of changes) {
+            const id = (change.target as HTMLElement).dataset.unreadMessage;
+            if (id === undefined) continue;
+            if (change.isIntersecting) visibleMessages.add(id);
+            else visibleMessages.delete(id);
+        }
+        reportVisible();
+    }, { root: log.value });
+
+    log.value.querySelectorAll("[data-unread-message]").forEach((item) => observer?.observe(item));
+}
+
+watch(entries, observeMessages, { flush: "post" });
+onMounted(() => {
+    observeMessages();
+    document.addEventListener("visibilitychange", reportVisible);
+});
+onUnmounted(() => {
+    observer?.disconnect();
+    document.removeEventListener("visibilitychange", reportVisible);
+});
+
+function unreadId(entry: ChatEntryData): string | undefined {
+    if (isSelf(entry) || entry.message?.isReadByViewer !== false) return undefined;
+    return entry.message.id;
+}
+
 
 useChatScroll(
     log,
@@ -188,7 +252,7 @@ useChatScroll(
     spacer,
     () => items.value.map((item) => item.entry.id),
     () => props.pending.at(-1)?.key,
-    () => props.entries.filter((entry) => entry.type === "message" && isSelf(entry)).at(-1)?.id,
+    () => entries.value.filter((entry) => entry.type === "message" && isSelf(entry)).at(-1)?.id,
 );
 
 function isSelf(entry: ChatEntryData): boolean {
@@ -234,22 +298,36 @@ const isEmpty = computed(
         ref="log"
         class="chat-scroll relative min-h-0 flex-1 overflow-y-auto"
         role="log"
-        aria-live="polite"
+        aria-live="off"
         aria-label="Messages"
+        @scroll.passive="moved"
     >
-        <div ref="content" class="flex flex-col gap-6 pt-[22px] pb-[18px]" :class="{ 'min-h-full': isEmpty }">
-            <template v-if="isEmpty">
-                <NoMessages />
+        <component
+            :is="scrollData ? InfiniteScroll : 'div'"
+            ref="historyScroll"
+            :data="scrollData"
+            :params="scrollParams"
+            :items-element="() => content"
+            manual
+            :only-previous="!anchored"
+            preserve-url
+        >
+            <template #previous="{ hasMore, loading }">
+                <TextLink v-if="hasMore" variant="quiet" class="mx-auto" @click="emit('older')">
+                    {{ loading ? "Reading earlier messages…" : "Show earlier messages" }}
+                </TextLink>
             </template>
-            <template v-if="hasOlder">
-                <TextLink variant="quiet" class="self-center" @click="emit('older')"> Show earlier messages </TextLink>
+            <template #next="{ fetch, hasMore, loading }">
+                <TextLink v-if="anchored && hasMore && !loading" variant="quiet" @click="fetch">Show newer messages</TextLink>
+                <TextLink v-if="showingNewer" variant="quiet" @click="emit('latest')">Jump to latest</TextLink>
             </template>
-            <template v-for="turn in turns" :key="turn.key">
-                <template v-if="turn.day !== null">
-                    <p class="self-center text-badge text-text-3">{{ turn.day }}</p>
+            <div ref="content" class="flex flex-col pt-[22px] pb-[18px]" :class="{ 'min-h-full': isEmpty }">
+                <template v-if="isEmpty">
+                    <NoMessages />
                 </template>
-                <div class="flex flex-col gap-2" data-turn>
-                    <template v-for="({ entry, time }, index) in turn.rows" :key="entry.id">
+                <template v-for="{ entry, time, day, continuesTurn, continuesRun } in turns" :key="renderKey?.(entry) ?? entry.id">
+                    <div class="flex flex-col gap-2" :class="continuesTurn ? 'mb-2' : 'mb-6'" :data-history-entry="entry.id" :data-unread-message="unreadId(entry)" data-turn>
+                        <p v-if="day !== null" class="self-center text-badge text-text-3">{{ day }}</p>
                         <template v-for="run in runsByItem.get(entry.id)" :key="run.id">
                             <DebugLines :run="run" @open="emit('openLog', $event)" />
                         </template>
@@ -280,7 +358,7 @@ const isEmpty = computed(
                                     :message="entry.message"
                                     :time="time"
                                     :is-self="isSelf(entry)"
-                                    :continues-run="continuesRun(turn.rows, index)"
+                                    :continues-run="continuesRun"
                                     :label="itemLabel(entry)"
                                     :name="nameOf(entry)"
                                     :driver="driverOf(entry)"
@@ -297,9 +375,8 @@ const isEmpty = computed(
                                 />
                             </div>
                         </template>
-                    </template>
-                </div>
-            </template>
+                    </div>
+                </template>
             <template v-for="run in runsByItem.get('')" :key="run.id">
                 <DebugLines :run="run" @open="emit('openLog', $event)" />
             </template>
@@ -318,7 +395,8 @@ const isEmpty = computed(
                     @discard="(intentKey) => emit('discard', intentKey)"
                 />
             </template>
-        </div>
+            </div>
+        </component>
         <div ref="spacer" aria-hidden="true" />
     </div>
 </template>

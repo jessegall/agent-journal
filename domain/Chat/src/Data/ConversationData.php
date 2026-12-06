@@ -12,15 +12,13 @@ use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One chat as its window shows it: its members, what the viewer may do, the newest entries with whether older ones
- * exist, what is docked in it and the tool call its agent's line names.
+ * The members and controls of a chat, with its running command.
  */
 #[TypeScript]
 final class ConversationData extends Data
 {
     /**
      * @param  list<ParticipantData>  $participants
-     * @param  list<ChatEntryData>  $entries
      * @param  list<AgentLogLineData>  $debugLines
      */
     public function __construct(
@@ -37,10 +35,6 @@ final class ConversationData extends Data
         public readonly bool $canEditParticipants,
         public readonly ChatCapabilitiesData $capabilities,
         public readonly int $unreadCount,
-        public readonly bool $hasOlder,
-        #[DataCollectionOf(ChatEntryData::class)]
-        public readonly array $entries,
-        public readonly DockPageData $dock,
         // The tool call the chat's agent runs or ran last, as its line above the composer; none before its first call.
         public readonly RunningCommandData|Optional $runningCommand,
         // What happened around the chat's agent in its newest start, oldest first, as quiet lines in the chat.

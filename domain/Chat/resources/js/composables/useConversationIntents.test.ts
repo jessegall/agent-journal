@@ -14,7 +14,6 @@ type PostOptions = {
     onFinish: () => void;
 };
 
-const reloads: Array<{ only?: string[]; onSuccess?: () => void }> = [];
 let keyCount = 0;
 const posts: Array<{
     url: string;
@@ -25,7 +24,6 @@ const posts: Array<{
 vi.mock("@inertiajs/vue3", () => ({
     router: {
         post: (url: string, data: Record<string, unknown>, options: PostOptions) => posts.push({ url, data, options }),
-        reload: (options: { only?: string[]; onSuccess?: () => void }) => reloads.push(options),
     },
 }));
 vi.mock("@shared/requestId", () => ({ newRequestId: () => `key-${++keyCount}` }));
@@ -57,7 +55,7 @@ function draft(text: string) {
 }
 
 function entry(id: string): ChatEntryData {
-    return { id, type: "message" } as ChatEntryData;
+    return { id, type: "message", message: { id } } as ChatEntryData;
 }
 
 function ownerOf() {
@@ -68,7 +66,6 @@ describe("useConversationIntents", () => {
     beforeEach(() => {
         scope++;
         posts.length = 0;
-        reloads.length = 0;
     });
 
     it("posts through Inertia under its key, reading back only the conversation prop, with no optimistic update", () => {
@@ -114,31 +111,31 @@ describe("useConversationIntents", () => {
         expect(posts[1].options.headers).toEqual({ "Idempotency-Key": intent.key });
     });
 
-    it("keeps a confirmed send across an older read, and lets a read begun after it decide", () => {
+    it("settles only the message named by the receipt of this send", () => {
         const owner = ownerOf();
-        const intent = owner.beginSend(draft("Hello"));
-        owner.submit(intent, "page");
+        const first = owner.beginSend(draft("Hello"));
+        const second = owner.beginSend(draft("Hello"));
+        owner.submit(first, "page");
+        owner.submit(second, "page");
 
-        posts[0].options.onSuccess({ flash: {} });
-        posts[0].options.onFinish();
+        posts[0].options.onSuccess({ flash: { chatSendReceipt: { key: first.key, messageId: "message-1" } } });
+        owner.settle([entry("message-2")]);
 
-        expect(intent.status).toBe("confirmed");
-        expect(owner.rows([]).map((shown) => shown.kind)).toEqual(["intent"]);
-        expect(reloads.at(-1)?.only).toEqual(["chat"]);
-        reloads.at(-1)?.onSuccess?.();
-        expect(owner.rows([])).toEqual([]);
-        expect(owner.isSending()).toBe(false);
+        expect(first.status).toBe("confirmed");
+        expect(owner.intents.map(({ key }) => key)).toEqual([first.key, second.key]);
+
+        owner.settle([entry("message-1")]);
+        expect(owner.intents.map(({ key }) => key)).toEqual([second.key]);
+        expect(owner.renderKey(entry("message-1"))).toBe(first.key);
     });
 
-    it("leaves a lost answer unknown once a read begun after it is applied, still shown after the entries", () => {
+    it("keeps a lost acknowledgement unknown even when another send appears", () => {
         const owner = ownerOf();
         const lost = owner.beginSend(draft("Lost"));
         owner.submit(lost, "page");
 
         posts[0].options.onNetworkError();
-        expect(lost.status).toBe("uncertain");
-        reloads.at(-1)?.onSuccess?.();
-        owner.settle();
+        owner.settle([entry("message-1")]);
 
         expect(lost.status).toBe("unknown");
         expect(owner.rows([entry("message-1")]).map((shown) => shown.kind)).toEqual(["entry", "intent"]);

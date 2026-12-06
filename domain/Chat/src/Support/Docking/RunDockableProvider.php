@@ -12,8 +12,6 @@ use Domain\Chat\Contracts\Docking\DockableProvider;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
 use Domain\Chat\Support\Cards\ComposedCard;
-use Domain\Chat\Support\Cards\ConsoleOutput;
-use Domain\Chat\Support\RunTails;
 use Domain\Chat\Support\VisibleRuns;
 
 /**
@@ -22,13 +20,13 @@ use Domain\Chat\Support\VisibleRuns;
  */
 final readonly class RunDockableProvider implements DockableProvider
 {
-    public function __construct(private VisibleRuns $runs, private RunTails $tails) {}
+    public function __construct(private VisibleRuns $runs) {}
 
     public function requireReadable(DockDefinition $definition, string $id): Dockable
     {
         $run = $this->runOf($definition, $id);
 
-        return new DockedRun($run, $this->tails->of($run, ConsoleOutput::LINE_LIMIT));
+        return new DockedRun($run);
     }
 
     public function ownerOf(DockDefinition $definition, string $id): ProjectOwner
@@ -41,7 +39,7 @@ final readonly class RunDockableProvider implements DockableProvider
         $cards = [];
 
         foreach ($this->runs->among($ids) as $run) {
-            $docked = new DockedRun($run, $this->tails->of($run, ConsoleOutput::LINE_LIMIT));
+            $docked = new DockedRun($run);
             $cards[] = new ComposedCard($docked->identifyFor($definition), $docked->composeDockCard($context));
         }
 

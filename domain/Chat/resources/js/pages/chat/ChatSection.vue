@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useHostKey } from "@shared/hostKey";
-import { loadMoreOfDock } from "../../chatReload";
 import type { ChatData } from "@generated/types/chat";
 import { computed } from "vue";
 import ChatPane from "./ChatPane.vue";
@@ -12,5 +11,5 @@ const hostKey = useHostKey();
 </script>
 
 <template>
-    <ChatPane :chat="chat" :load-more="loadMoreOfDock" :protected-prop="hostKey" />
+    <ChatPane :chat="chat" :protected-prop="hostKey" />
 </template>

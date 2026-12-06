@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Data;
+
+use App\Http\Enums\ScrollReadStatus;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+#[TypeScript]
+final class TerminalLinesPageData extends Data
+{
+    /**
+     * @param  list<TerminalFragmentData>  $fragments
+     * @param  list<StreamPositionData>  $starts
+     * @param  list<StreamPositionData>  $ends
+     */
+    public function __construct(
+        public readonly ScrollReadStatus $status,
+        public readonly int $requestId,
+        public readonly string $scope,
+        public readonly string|null $segmentId,
+        #[DataCollectionOf(TerminalFragmentData::class)]
+        public readonly array $fragments,
+        #[DataCollectionOf(StreamPositionData::class)]
+        public readonly array $starts,
+        #[DataCollectionOf(StreamPositionData::class)]
+        public readonly array $ends,
+        public readonly string|null $earlier,
+        public readonly string|null $later,
+    ) {}
+}

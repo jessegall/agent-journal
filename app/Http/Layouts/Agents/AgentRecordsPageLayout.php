@@ -17,7 +17,7 @@ use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
- * A tab of an agent's page that a domain adds for one of its record lists, such as its tasks or its inboxes: the rows
+ * A tab of an agent's page that a domain adds for one of its record lists, such as its tasks or its inboxes: the records
  * are read a page at a time as the tab scrolls.
  */
 abstract class AgentRecordsPageLayout extends AgentShowPageLayout
@@ -36,7 +36,7 @@ abstract class AgentRecordsPageLayout extends AgentShowPageLayout
      *
      * @var ScrollProp<mixed>|AgentItemPageData
      */
-    #[Resolver(AgentRecordsResolver::class)]
+    #[Resolver(AgentRecordsResolver::class, scrollIdentity: 'key')]
     public ScrollProp|AgentItemPageData $records;
 
     /**

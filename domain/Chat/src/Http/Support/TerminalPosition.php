@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Http\Support;
+
+use App\Processes\Enums\OutputStream;
+use Domain\Chat\Data\StreamPositionData;
+
+final readonly class TerminalPosition
+{
+    /** @param  list<StreamPositionData>  $offsets */
+    public function __construct(
+        public string $occurrence,
+        public string $segment,
+        public TerminalDirection $direction,
+        public array $offsets,
+    ) {}
+
+    public function offsetOf(OutputStream $stream): int
+    {
+        foreach ($this->offsets as $offset) {
+            if ($offset->stream === $stream) {
+                return $offset->byte;
+            }
+        }
+
+        return 0;
+    }
+}

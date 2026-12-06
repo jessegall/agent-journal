@@ -26,13 +26,24 @@ final readonly class ScriptEditorChat
         private ChatWindowReader $pages,
     ) {}
 
-    public function forProfile(ProfileKey $profile): ScriptEditorChatData
+    public function currentBinding(ProfileKey $profile): ScriptEditorBinding|null
     {
         $owner = $this->actors->actor();
         $binding = ScriptEditorBinding::findCurrentFor($profile, $owner->id);
-        $start = $this->urls->route('chat.script-editor.start', ['profile' => $profile->key], false);
 
         if ($binding === null || ! InboxMember::isAttached($binding->inbox_id, $owner)) {
+            return null;
+        }
+
+        return $binding;
+    }
+
+    public function forProfile(ProfileKey $profile): ScriptEditorChatData
+    {
+        $binding = $this->currentBinding($profile);
+        $start = $this->urls->route('chat.script-editor.start', ['profile' => $profile->key], false);
+
+        if ($binding === null) {
             return new ScriptEditorChatData($start, null, null, false, Optional::create());
         }
 
@@ -55,9 +66,9 @@ final readonly class ScriptEditorChat
         $inbox = Inbox::findById($resource->inboxId);
         $activity = new AgentChatSummary($inbox->id, 0, null, false);
         $option = AgentOptionData::fromAgentOption($agent, $activity, '', false, false, []);
-        $conversation = $this->pages->pageFor($agent, $inbox, null);
+        $conversation = $this->pages->pageFor($agent, $inbox);
 
-        $chat = ChatData::build()->agents([$option])
+        $chat = ChatData::build()->selectedAgents([$option])
             ->selectedAgentId($agent->agentId)
             ->selectedInboxId($inbox->id)
             ->conversation($conversation)

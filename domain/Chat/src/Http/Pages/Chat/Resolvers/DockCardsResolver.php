@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Http\Pages\Chat\Resolvers;
+
+use App\Http\Contracts\ScrollPages;
+use App\Http\Data\ChatScrollScopeData;
+use App\Http\Enums\ScrollReadStatus;
+use App\Http\Pages\Resolver;
+use App\Inboxes\Models\Inbox;
+use Domain\Chat\Data\DockPageData;
+use Domain\Chat\Support\Docking\DockPageReader;
+use Inertia\ScrollMetadata;
+
+/**
+ * @extends Resolver<DockPageData>
+ * @implements ScrollPages<DockPageData>
+ */
+final class DockCardsResolver extends Resolver implements ScrollPages
+{
+    public function __construct(
+        private readonly DockPageReader $dock,
+        private readonly Inbox $inbox,
+        private readonly ChatScrollScopeData $scope,
+        private readonly string|null $token,
+        private readonly int $requestId,
+    ) {}
+
+    public function resolve(): DockPageData
+    {
+        $page = $this->dock->page($this->inbox, $this->token);
+
+        return DockPageData::from([
+            'cards' => $page->cards,
+            'more' => $page->more,
+            'hasMore' => $page->hasMore,
+            'status' => ScrollReadStatus::Ready,
+            'scope' => $this->scope->dock,
+            'requestId' => $this->requestId,
+        ]);
+    }
+
+    public function itemsField(): string
+    {
+        return 'cards';
+    }
+
+    public function pagesAround(mixed $page): ScrollMetadata
+    {
+        return new ScrollMetadata(
+            pageName: $this->scope->dockAfter,
+            nextPage: $page->hasMore ? $page->more : null,
+            currentPage: $this->token ?? 1,
+        );
+    }
+}

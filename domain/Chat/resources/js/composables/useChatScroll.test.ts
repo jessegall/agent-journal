@@ -96,7 +96,7 @@ describe("useChatScroll", () => {
         expect(element.scrollTop).toBe(180);
     });
 
-    it("preserves the reader's place while reading back, then follows again at the end", async () => {
+    it("leaves prepends to native scroll and follows again at the end", async () => {
         const { element, keys, size } = chat();
         keys.value = ["first", "second"];
         size.value = 380;
@@ -112,7 +112,7 @@ describe("useChatScroll", () => {
         keys.value = ["older", ...keys.value];
         size.value = 560;
         await settle();
-        expect(element.scrollTop).toBe(160);
+        expect(element.scrollTop).toBe(60);
 
         element.scrollTop = 360;
         element.dispatchEvent(new Event("scroll"));

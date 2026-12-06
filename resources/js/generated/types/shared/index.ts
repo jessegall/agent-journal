@@ -1,6 +1,6 @@
 export type ButtonNode = {type: 'button'; key: string; label: string; emphasis: 'primary' | 'secondary' | 'quiet'; target: DockLink | null};
 export type CardWidth = 'fitted' | 'full';
-export type ConsoleOutputNode = {type: 'console-output'; key: string; stream: 'stdout' | 'stderr' | 'combined'; blocks: {stream: 'stdout' | 'stderr' | 'merged'; lines: string[]; isLastLineOpen: boolean}[]; earlier: {runId: string; segmentId: string; streams: ('stdout' | 'stderr' | 'merged')[]; before: number} | null; later: {runId: string; segmentId: string; starts: {stream: 'stdout' | 'stderr' | 'merged'; byte: number}[]} | null; open: DockLink | null};
+export type ConsoleOutputNode = {type: 'console-output'; key: string; stream: 'stdout' | 'stderr' | 'combined'; selector: {runId: string; piece: number | null; segmentId: string | null; stream: 'stdout' | 'stderr' | 'merged' | null}; open: DockLink | null};
 export type CountedProgressNode = {type: 'counted-progress'; key: string; completed: number; total: number};
 export type CursorPaginatedDataCollection<TKey, TValue> = CursorPaginator<TKey, TValue>;
 export type CursorPaginator<TKey, TValue> = {
