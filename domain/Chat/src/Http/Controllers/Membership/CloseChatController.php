@@ -21,12 +21,6 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class CloseChatController
 {
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-    ) {}
-
     #[DispatchesCommand(LeaveInboxCommand::class)]
     public function __invoke(
         ChatInput $input,

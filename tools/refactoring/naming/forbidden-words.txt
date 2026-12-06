@@ -213,3 +213,4 @@ name:construction	say what it is: making an object with new is instantiation, an
 fence	vague: a scope declared on a class is a scope; name what it keeps or restricts (owner 58444)
 fences	vague: a scope declared on a class is a scope; name what it keeps or restricts (owner 58444)
 fenced	vague: a scope declared on a class is a scope; Markdown speaks of a code block (owner 58444)
+name:earlier	vague: a resolver property is named after its record, a value after what it holds (owner 59339)

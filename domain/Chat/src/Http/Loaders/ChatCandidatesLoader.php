@@ -22,9 +22,6 @@ final readonly class ChatCandidatesLoader
     public const int CANDIDATE_LIMIT = 50;
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
         // ----------[ Dependencies ]----------
 
         private ChatCatalogue $chats,

@@ -4,16 +4,31 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\RenameAgent;
 
+use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandHandler;
-use App\Support\Lifecycle\AgentLockService;
+use App\Resolvers\Agents\AgentResolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
 
+/**
+ * Gives the agent its new name.
+ */
 final readonly class RenameAgentHandler implements CommandHandler
 {
-    public function __construct(private AgentLockService $agents) {}
+    /**
+     * @param  AgentResolver<Agent>  $agent
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Bind, Lock]
+        private AgentResolver $agent,
+
+    ) {}
 
     public function handle(RenameAgentCommand $command): void
     {
-        $agent = $this->agents->lockExclusive($command->agentId);
-        $agent->rename($command->name);
+        $this->agent->resolve()->rename($command->name);
     }
 }
