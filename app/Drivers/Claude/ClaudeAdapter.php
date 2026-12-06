@@ -75,16 +75,6 @@ final readonly class ClaudeAdapter implements DriverAdapter
         'RemoteTrigger',
     ];
 
-    public const array NATIVE_EVENTS = [
-        'SessionStart',
-        'UserPromptSubmit',
-        'PreToolUse',
-        'PostToolUse',
-        'Stop',
-        'StopFailure',
-        'SessionEnd',
-    ];
-
     public function __construct(
         private ShellCommandParser $parser,
         private JournalToolRecognizer $journalTools,
@@ -119,11 +109,6 @@ final readonly class ClaudeAdapter implements DriverAdapter
     public function hasOutputsBesideTranscript(): bool
     {
         return true;
-    }
-
-    public static function nativeEvents(): array
-    {
-        return self::NATIVE_EVENTS;
     }
 
     public static function nativeChildTools(): array

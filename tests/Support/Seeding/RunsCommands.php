@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
+use Tests\Support\Bus\CommandAllowance;
 use App\Actors\ActorStore;
 use App\Bus\CommandEntrance;
 use App\Bus\Contracts\Command;
@@ -12,7 +13,6 @@ use App\Bus\Contracts\CommittedListenerFailureReporter;
 use App\Bus\Contracts\JournalCommandDispatcher as JournalCommandsContract;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommandDispatcher;
-use App\Bus\OutsideCommandAllowance;
 use App\Bus\RequestKey;
 use App\Support\CommandRegistry;
 use Closure;
@@ -230,6 +230,6 @@ trait RunsCommands
      */
     private function refusingOutsideWrites(Closure $work): mixed
     {
-        return $this->app->make(OutsideCommandAllowance::class)->forbidDuring($work);
+        return $this->app->make(CommandAllowance::class)->forbidDuring($work);
     }
 }

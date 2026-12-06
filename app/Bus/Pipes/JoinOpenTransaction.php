@@ -11,7 +11,7 @@ use App\Bus\Dtos\CommandTransactionRun;
 use App\Bus\Enums\TransactionIsolation;
 use App\Bus\EventUnitLifecycle;
 use App\Bus\Exceptions\CommandTransactionMismatch;
-use App\Bus\OuterTransactionOwner;
+use App\Bus\Contracts\OuterTransactionOwner;
 use App\Bus\Transaction;
 use App\Support\ActiveEventUnitRegistry;
 use Closure;

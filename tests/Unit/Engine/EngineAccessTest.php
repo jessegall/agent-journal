@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Engine;
 
+use App\Access\Dtos\FrameGrant;
 use App\Access\Contracts\JournalAdmission;
 use App\Actors\ActorReference;
 use App\Actors\ActorStore;
@@ -33,32 +34,36 @@ final class EngineAccessTest extends TestCase
     public function test_a_frame_grant_allows_its_target_only(): void
     {
         $access = $this->access();
-        $access->grantFrame(new StackTarget('a', 's'), 'frame-1');
 
-        $access->assertTargetGranted(new StackTarget('a', 's'));
-        $this->assertSame('frame-1', $access->frameGrantFor(new SystemActor())->get()->frameId);
-        $this->assertTrue($access->frameGrantFor(ActorReference::forAgent(SystemActor::ID))->isEmpty());
-        $this->assertRefused(fn () => $access->assertTargetGranted(new StackTarget('a', 'other')));
-        $this->assertRefused(fn () => $access->assertCleanupGranted('starts.silence'));
+        $access->withinGrant(new FrameGrant(new StackTarget('a', 's'), 'frame-1'), function () use ($access): void {
+            $access->assertTargetGranted(new StackTarget('a', 's'));
+            $this->assertSame('frame-1', $access->frameGrantFor(new SystemActor())->get()->frameId);
+            $this->assertTrue($access->frameGrantFor(ActorReference::forAgent(SystemActor::ID))->isEmpty());
+            $this->assertRefused(fn () => $access->assertTargetGranted(new StackTarget('a', 'other')));
+            $this->assertRefused(fn () => $access->assertCleanupGranted('starts.silence'));
+        });
     }
 
     public function test_a_maintenance_grant_allows_its_capability_only(): void
     {
         $access = $this->access();
-        $access->grantCleanup('starts.silence');
 
-        $access->assertCleanupGranted('starts.silence');
-        $this->assertRefused(fn () => $access->assertCleanupGranted('other'));
-        $this->assertRefused(fn () => $access->assertTargetGranted(new StackTarget('a', 's')));
+        $access->withinCleanup('starts.silence', function () use ($access): void {
+            $access->assertCleanupGranted('starts.silence');
+            $this->assertRefused(fn () => $access->assertCleanupGranted('other'));
+            $this->assertRefused(fn () => $access->assertTargetGranted(new StackTarget('a', 's')));
+        });
     }
 
     public function test_clear_takes_the_grant_back(): void
     {
         $access = $this->access();
-        $access->grantFrame(new StackTarget('a', 's'), 'frame-1');
-        $access->clear();
 
-        $this->assertRefused(fn () => $access->assertTargetGranted(new StackTarget('a', 's')));
+        $access->withinGrant(new FrameGrant(new StackTarget('a', 's'), 'frame-1'), function () use ($access): void {
+            $access->clear();
+
+            $this->assertRefused(fn () => $access->assertTargetGranted(new StackTarget('a', 's')));
+        });
     }
 
     private function access(): EngineAccess

@@ -12,7 +12,7 @@ final class RecordNamesTest extends TestCase
 {
     private const array FORBIDDEN = ['row', 'rows'];
 
-    #[TimeLimit(seconds: 30, reason: 'It reads the declarations of the project through ScanCache.')]
+    #[TimeLimit(seconds: 90, reason: 'A cold checkout parses every PHP, TypeScript, Vue and shell declaration.')]
     public function test_names_use_the_record_or_item_vocabulary(): void
     {
         ToolFileScan::load('project-names.php');

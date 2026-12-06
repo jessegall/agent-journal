@@ -29,9 +29,4 @@ interface ScriptExecution
      * Hands the run to the actor with the guidance, and waits for it to go on.
      */
     public function yieldToActor(string $guidance): StepOutcome;
-
-    /**
-     * Keeps the text as evidence of the step the script reached.
-     */
-    public function recordEvidence(string $text): StepOutcome;
 }

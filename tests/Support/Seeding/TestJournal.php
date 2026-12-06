@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
+use Tests\Support\Bus\RegisteredOuterTransaction;
 use App\Access\AccessConfiguration;
 use App\Access\Models\User;
 use App\Accounts\Enums\SignInMethod;
@@ -17,7 +18,6 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\Enums\EffectOutcome;
-use App\Bus\OuterTransactionOwner;
 use App\Domains\DomainRegistry;
 use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
@@ -213,7 +213,7 @@ final class TestJournal
     /** @param Closure(): void $work */
     public function withEffectOutcome(EffectOutcome $outcome, Closure $work): self
     {
-        $this->app->make(OuterTransactionOwner::class)->withEffectOutcome($outcome, $work);
+        $this->app->make(RegisteredOuterTransaction::class)->withEffectOutcome($outcome, $work);
 
         return $this;
     }
@@ -378,7 +378,7 @@ final class TestJournal
         ]);
         $childId = $this->runAs($parent, new DispatchSubagentCommand($dispatch))->get()->agentId;
         $session = AgentSessionResolver::latestFor($childId)->optional()->resolve()->getOrElse(null);
-        $token = $this->app->make(SessionTokenService::class)->newTokenFor($session);
+        $token = $this->tokenFor($session);
         $this->agents[$name] = AgentResolver::one($childId)->resolve();
         $this->starts[$name] = new StartedSession($session, $token);
         $this->startNames[$name] = [$name];
@@ -443,7 +443,7 @@ final class TestJournal
         $started = $this->requests->during(static fn () => null, function () use ($model, $driver, $account) {
             $session = $this->app->make(AgentSessionService::class)->reserve($model, DriverKey::fromString($driver), $account->id, 'haiku', 'low');
 
-            return new StartedSession($session, $this->app->make(SessionTokenService::class)->newTokenFor($session));
+            return new StartedSession($session, $this->tokenFor($session));
         });
         $this->starts[$start] = $started;
         $this->startNames[$agent][] = $start;
@@ -1135,4 +1135,13 @@ final class TestJournal
 
         return $project === null ? TestProjectFactory::local() : $this->projectCalled($project);
     }
+    private function tokenFor(AgentSession $session): string
+    {
+        $token = Str::random(64);
+        $digest = SessionTokenService::digestOf($token);
+        $this->app->make(SessionTokenService::class)->replaceDigest($session, $digest);
+
+        return $token;
+    }
+
 }

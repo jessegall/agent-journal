@@ -10,7 +10,7 @@ use App\Access\StateEvents\StateEventScope;
 use App\Bus\Contracts\Work\UnitOfWork;
 use App\Bus\Dtos\TransactionSetup;
 use App\Bus\Exceptions\CommandTransactionMismatch;
-use App\Bus\OuterTransactionOwner;
+use App\Bus\Contracts\OuterTransactionOwner;
 use App\Bus\Transaction;
 use App\Projects\Contracts\Work\StackTransaction as StackTransactionContract;
 use App\Skills\Contracts\Work\StackTransactionRunner;
@@ -52,19 +52,6 @@ final readonly class StackTransaction implements StackTransactionContract, Stack
     public function run(Closure $work): mixed
     {
         return $this->runWithin($this->deadline, $work);
-    }
-
-    /**
-     * Runs the work for one session's stack, admitted to that stack first.
-     *
-     * @template TResult
-     *
-     * @param  Closure(): TResult  $work
-     * @return TResult
-     */
-    public function runForSession(string $sessionId, Closure $work): mixed
-    {
-        return $this->runAdmitted($sessionId, $this->deadline, $work);
     }
 
     /**

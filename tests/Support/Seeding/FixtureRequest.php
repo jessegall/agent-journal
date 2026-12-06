@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
+use Tests\Support\Bus\CommandAllowance;
 use App\Access\Contracts\AuthoritySource;
 use App\Access\Dtos\InboxMemberAuthority;
 use App\Access\Dtos\OwnerAuthority;
@@ -15,7 +16,6 @@ use App\Agents\AgentContext;
 use App\Agents\Contracts\HookInput;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\SignedCall;
-use App\Bus\OutsideCommandAllowance;
 use App\Drivers\Hooks\DriverCapability;
 use App\Drivers\Hooks\DriverReplyShape;
 use App\Drivers\Hooks\Enums\ToolAllowance;
@@ -70,7 +70,7 @@ final class FixtureRequest
 
         $this->during(
             fn () => $this->bindAgent($target, $callId),
-            fn () => $this->app->make(OutsideCommandAllowance::class)->forbidDuring(
+            fn () => $this->app->make(CommandAllowance::class)->forbidDuring(
                 fn () => $this->app->make(AgentStateMachine::class)->reply(
                     $input,
                     $capabilities,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
+use App\Bus\Contracts\OuterTransactionOwner;
 use App\Bus\Contracts\CommandFactCollector;
 use App\Bus\Contracts\StatePushOwner;
 use App\Bus\Contracts\Work\UnitOfWork;

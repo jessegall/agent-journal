@@ -4,18 +4,17 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Bus\UnregisteredOuterTransaction;
 use App\Access\Contracts\OperationRepository as OperationResolverContract;
 use App\Access\Repositories\OperationRepository;
 use App\Bus\AcceptedReceipt;
 use App\Bus\CommandEnd;
 use App\Bus\CommandOriginCheckSupplier;
-use App\Bus\CommandStopClock;
 use App\Bus\CommandTransaction;
 use App\Bus\CommittedListenerFailureReporter;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommandEnd as CommandEndContract;
 use App\Bus\Contracts\CommandFactCollector;
-use App\Bus\Contracts\CommandStopClock as CommandStopsContract;
 use App\Bus\Contracts\CommandTransaction as CommandTransactionContract;
 use App\Bus\Contracts\CommittedListenerFailureReporter as CommittedListenerFailuresContract;
 use App\Bus\Contracts\Events\FactStaging;
@@ -35,7 +34,7 @@ use App\Bus\FactCodecRegistry;
 use App\Bus\JournalCommandDispatcher;
 use App\Bus\LaravelCommandBus;
 use App\Bus\MiddlewareRunner;
-use App\Bus\OuterTransactionOwner;
+use App\Bus\Contracts\OuterTransactionOwner;
 use App\Bus\OutsideCommandAllowance;
 use App\Bus\OwnerCommandDispatcher;
 use App\Bus\PendingFactDeliverer;
@@ -75,7 +74,6 @@ final class CommandBusServiceProvider extends ServiceProvider
         $this->bindReceiptsAndRefusals();
         $this->bindFactDelivery();
         $this->app->scoped(CommandTransactionContract::class, CommandTransaction::class);
-        $this->app->alias(CommandStopClock::class, CommandStopsContract::class);
 
         $this->bindCommandBus();
         $this->app->extend('db.transactions', self::observeTransactions(...));
@@ -162,7 +160,7 @@ final class CommandBusServiceProvider extends ServiceProvider
     {
         $this->app->bindIf(FactStaging::class, DispatcherFactStaging::class);
         $this->app->singleton(OutsideCommandAllowance::class);
-        $this->app->singleton(OuterTransactionOwner::class);
+        $this->app->singleton(OuterTransactionOwner::class, UnregisteredOuterTransaction::class);
         $this->app->singleton(FactCodecRegistry::class);
         $this->app->scoped(ActiveEventUnitRegistry::class);
         $this->app->bind(RecordCapture::class, EventUnitCapture::class);

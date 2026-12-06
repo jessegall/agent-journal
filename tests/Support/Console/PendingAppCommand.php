@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Console;
 
-use App\Bus\OutsideCommandAllowance;
+use Tests\Support\Bus\CommandAllowance;
 use Illuminate\Testing\PendingCommand;
 
 /**
@@ -14,6 +14,6 @@ final class PendingAppCommand extends PendingCommand
 {
     public function run(): int
     {
-        return $this->app->make(OutsideCommandAllowance::class)->forbidDuring(fn (): int => parent::run());
+        return $this->app->make(CommandAllowance::class)->forbidDuring(fn (): int => parent::run());
     }
 }

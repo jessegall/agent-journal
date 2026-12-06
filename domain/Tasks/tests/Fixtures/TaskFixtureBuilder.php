@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Fixtures;
 
+use App\Agents\Models\AgentFocus;
+use App\Resolvers\Agents\AgentFocusResolver;
+use App\Support\Data\RecordIdentity;
+use PhpOption\Option;
 use Domain\Tasks\Resolvers\TaskRunResolver;
 use App\Actors\Contracts\Actor;
 use Closure;
@@ -34,6 +38,15 @@ final class TaskFixtureBuilder
     public function __construct(private readonly TestJournal $journal)
     {
         $this->aliases = new FixtureAliasRegistry('TaskFixtures');
+    }
+
+    /** @return Option<RecordIdentity> */
+    public function focusOf(string $agent): Option
+    {
+        $actor = $this->journal->actorCalled($agent);
+        $focus = AgentFocusResolver::forAgent($actor->id)->optional()->resolve();
+
+        return $focus->map(static fn (AgentFocus $held) => $held->record);
     }
 
     /**

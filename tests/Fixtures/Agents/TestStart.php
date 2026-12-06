@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Agents;
 
+use App\Support\StackOperationDeadline;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Agents\SignedCall;
 use App\Agents\Models\Agent;
@@ -52,7 +53,7 @@ final readonly class TestStart
     {
         $target = new StackTarget($this->agent->id, $this->session->id);
         $stacks = $app->make(SessionStateLifecycle::class);
-        $app->make(StackTransaction::class)->runForSession($target->sessionId, fn () => $stacks->open($target));
+        $app->make(StackTransaction::class)->runAdmittedForTarget($target, new StackOperationDeadline(), fn () => $stacks->open($target));
     }
 
     /**

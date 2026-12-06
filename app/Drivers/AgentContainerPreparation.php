@@ -11,7 +11,7 @@ use App\Bus\Effects\EffectStack;
 use App\Bus\Effects\SettleEffect;
 use App\Bus\Effects\TransactionOutcomeFailed;
 use App\Bus\Enums\EffectOutcome;
-use App\Bus\OuterTransactionOwner;
+use App\Bus\Contracts\OuterTransactionOwner;
 use App\Bus\Transaction;
 use App\Docker\Dtos\Container;
 use App\Sessions\SessionDriverLock;

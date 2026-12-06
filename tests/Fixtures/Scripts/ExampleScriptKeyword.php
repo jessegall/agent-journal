@@ -30,12 +30,15 @@ final readonly class ExampleScriptKeyword implements ScriptStatement
 
     public function compile(ParsedStatement $statement, CompileContext $context): Instruction
     {
-        return $context->textAction($statement);
+        return new Instruction($statement->keyword->token, $statement->source, $statement->operand, [
+            'passed' => $context->next,
+            'failure' => $context->policy->failure,
+        ]);
     }
 
     public function execute(Instruction $instruction, RunContext $context): StepOutcome
     {
-        return $context->execution->recordEvidence($instruction->text());
+        return StepOutcome::completed('passed', $instruction->text());
     }
 
     public function flow(): FlowShape

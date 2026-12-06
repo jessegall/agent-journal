@@ -50,7 +50,7 @@ final readonly class StatePushScan implements FileScan
     private const array ENGINE = [
         AddressedStackPush::class => ['push'],
         AgentStack::class => ['reply'],
-        EngineStackPusher::class => ['push', 'popExposed', 'keepValues'],
+        EngineStackPusher::class => ['push', 'keepValues'],
         EventUnitLifecycle::class => ['finish', 'bringToQuiet', 'pushes'],
         HooksServiceProvider::class => ['register'],
         ResultWork::class => ['prepareNextPush', 'persistNextPreparedPush'],
