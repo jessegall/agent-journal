@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import { listPageLayout, readerPage } from "@shared/listPageTesting";
+import { listPageLayout, readerPage } from "@layouts/listPage.fixture";
 import Index from "./Index.vue";
 import RuleReader from "./partials/RuleReader.vue";
 import type { RuleView } from "@generated/types/rules";

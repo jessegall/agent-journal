@@ -8,15 +8,15 @@ use App\Actors\ActorReference;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Bus\Child;
 use App\Records\Models\NumberGroup;
-use App\Resolvers\Records\NumberGroupResolver;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\NameScope;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Enums\NumberedName;
+use Domain\Chat\Resolvers\NumberGroupResolver;
+use Domain\Chat\Scopes\NameScope;
 use Generator;
 
 // ----------[ Resolver Scopes ]----------

@@ -15,12 +15,18 @@ use Illuminate\Http\JsonResponse;
  */
 final readonly class SignInChallengeController
 {
-    public function __construct(#[Resolver]
-        private SignInAttemptResolver $signInAttemptResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private SignInAttemptResolver $attempt,
+
+    ) {}
 
     public function __invoke(string $attempt): JsonResponse
     {
-        $found = $this->signInAttemptResolver->option($attempt)->resolve();
+        $found = $this->attempt->option($attempt)->resolve();
         $live = $found->filter(static fn (SignInAttempt $running) => $running->isLive());
         $address = $live->map(static fn (SignInAttempt $running) => $running->address)->getOrElse(null);
         $code = $live->map(static fn (SignInAttempt $running) => $running->code)->getOrElse(null);

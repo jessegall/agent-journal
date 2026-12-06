@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Dtos;
 
-use Carbon\CarbonImmutable;
+use Domain\Tasks\Data\Concerns\IncludesTaskActivity;
 use Domain\Tasks\Enums\TaskStatus;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -16,17 +16,14 @@ use Spatie\LaravelData\Dto;
  */
 final class TaskTransition extends Dto
 {
+    use IncludesTaskActivity;
+
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
+        #[Hidden]
+        public readonly TaskActivity $activity,
         public readonly int|null $runNumber,
-        public readonly string $actorType,
-        #[Ulid]
-        public readonly string $actorId,
         public readonly TaskStatus $fromStatus,
         public readonly TaskStatus $toStatus,
         public readonly string|null $text,
-        public readonly int $sequence,
-        public readonly CarbonImmutable $at,
     ) {}
 }

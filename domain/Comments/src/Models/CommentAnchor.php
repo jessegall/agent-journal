@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Domain\Comments\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use Domain\Comments\Data\TextAnchor;
 use Domain\Comments\Enums\TextAnchorType;
 use Domain\Comments\Exceptions\CommentAnchorCorrupt;
 use Domain\Comments\Resources\CommentAnchorResource;
 use Domain\Comments\Support\Exceptions\IncompleteTextAnchor;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
@@ -94,6 +96,14 @@ final class CommentAnchor extends JournalModel
             $this->start_offset,
             $this->end_offset,
         );
+    }
+
+    // ----------[ Accessors ]----------
+
+    /** @return Attribute<TextAnchor, never> */
+    protected function anchorText(): Attribute
+    {
+        return Accessor::get($this->text(...));
     }
 
     // ----------[ Relations ]----------

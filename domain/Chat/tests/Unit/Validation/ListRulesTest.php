@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Unit\Validation;
 
 use App\Data\Validation\Rules\TextListRule;
-use Domain\Chat\Support\Validation\FileListRule;
-use Domain\Chat\Support\Validation\UlidListRule;
+use Domain\Chat\Data\Validation\Rules\FileListRule;
+use Domain\Chat\Data\Validation\Rules\UlidListRule;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Http\UploadedFile;

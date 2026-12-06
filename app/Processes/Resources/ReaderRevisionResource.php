@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Processes\Resources;
 
+use App\Actors\ActorReference;
+use App\Actors\Concerns\IncludesActorFields;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,6 +18,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ReaderRevisionResource extends Resource
 {
+    use IncludesActorFields;
+
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -25,9 +30,8 @@ final class ReaderRevisionResource extends Resource
         public readonly int $declarationRevision,
         public readonly string $operation,
         public readonly string $contractLabel,
-        public readonly string $actorType,
-        #[Ulid]
-        public readonly string $actorId,
+        #[Hidden]
+        public readonly ActorReference $actor,
         public readonly CarbonImmutable $createdAt,
     ) {}
 }

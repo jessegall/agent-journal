@@ -21,8 +21,6 @@ use Illuminate\Support\Collection;
     AuthenticatedActor::class,
 ])]
 
-// ----------[ Class ]----------
-
 final readonly class DefineSequenceHandler extends SequenceCommandHandler
 {
     /**

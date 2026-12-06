@@ -8,9 +8,9 @@ use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesActorFields;
 use App\Profiles\Enums\ProfileRunStatus;
 use App\Profiles\ProfileKey;
-use Carbon\CarbonImmutable;
+use App\Records\Concerns\IncludesRecordMetadata;
+use App\Records\RecordMetadata;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -21,10 +21,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ProfileRunResource extends Resource
 {
     use IncludesActorFields;
+    use IncludesRecordMetadata;
 
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
         #[Hidden]
         public readonly ActorReference $actor,
         public readonly string $work,
@@ -37,7 +36,7 @@ final class ProfileRunResource extends Resource
         public readonly int $unchangedReturns,
         public readonly string|null $message,
         public readonly int $sequence,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        #[Hidden]
+        public readonly RecordMetadata $recordMetadata,
     ) {}
 }

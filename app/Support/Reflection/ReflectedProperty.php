@@ -9,6 +9,7 @@ use Closure;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
+use PropertyHookType;
 use ReflectionProperty;
 
 /**
@@ -106,6 +107,13 @@ final class ReflectedProperty
     public function isVirtual(): bool
     {
         return $this->property->isVirtual();
+    }
+
+    public function isReadOnlyView(): bool
+    {
+        return $this->isVirtual()
+            && ! $this->hasSetHook()
+            && $this->property->getHook(PropertyHookType::Get)?->returnsReference() === false;
     }
 
     /**

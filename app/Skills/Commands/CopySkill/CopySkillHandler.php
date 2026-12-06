@@ -20,10 +20,17 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class CopySkillHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private SkillResolver $skill,
+
+        // ----------[ Dependencies ]----------
+
         private StoredSkillWriter $writes,
         private SkillRepository $skills,
-        #[Resolver]
-        private SkillResolver $skillResolver,
+
     ) {}
 
     public function handle(CopySkillCommand $command): SkillRevisionResult
@@ -41,7 +48,7 @@ final readonly class CopySkillHandler implements CommandHandler
             throw SkillDeclarationInvalid::reservedKey(SkillOwner::STORED, $key->key);
         }
 
-        if ($this->skillResolver->isKeyTaken($key)->resolve()) {
+        if ($this->skill->isKeyTaken($key)->resolve()) {
             throw SkillKeyTaken::for($key->key);
         }
 

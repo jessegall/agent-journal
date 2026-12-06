@@ -26,9 +26,16 @@ final readonly class AuthenticateHostMachineFolder
     public const string FOLDER = 'host_machine_folder';
 
     public function __construct(
-        private OneTimeCode $codes,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private HostMachineFolderResolver $hostMachineFolderResolver,
+        private HostMachineFolderResolver $folder,
+
+        // ----------[ Dependencies ]----------
+
+        private OneTimeCode $codes,
+
     ) {}
 
     /**
@@ -56,6 +63,6 @@ final readonly class AuthenticateHostMachineFolder
             return null;
         }
 
-        return $this->hostMachineFolderResolver->linkedByKeyDigest($this->codes->digestOf($key))->optional()->resolve()->getOrElse(null);
+        return $this->folder->linkedByKeyDigest($this->codes->digestOf($key))->optional()->resolve()->getOrElse(null);
     }
 }

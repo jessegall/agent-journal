@@ -26,6 +26,10 @@ use PhpOption\Option;
     new IdScope(new EntryValue('command.turnId')),
 ])]
 
+#[Scoped(AgentSession::class, [
+    new IdScope(new EntryValue('turn.session_id')),
+])]
+
 // ----------[ Class ]----------
 
 /**
@@ -36,6 +40,8 @@ final readonly class WatchTurnHandler implements CommandHandler
 {
     /**
      * @param  SessionTurnResolver<Option<SessionTurn>>  $turn
+     * @param  AgentSessionResolver<AgentSession>  $session
+     * @param  AgentSessionResolver<AgentSession>  $latestSession
      */
     public function __construct(
 
@@ -44,13 +50,18 @@ final readonly class WatchTurnHandler implements CommandHandler
         #[ResolvesAs(ModelResolver::OPTION)]
         private SessionTurnResolver $turn,
 
+        #[Resolver]
+        private AgentRestartResolver $restart,
+
+        #[ResolvesAs(ModelResolver::ONE)]
+        private AgentSessionResolver $session,
+
+        #[ResolvesAs(ModelResolver::ONE)]
+        private AgentSessionResolver $latestSession,
+
         // ----------[ Dependencies ]----------
 
         private DriverService $drivers,
-        #[Resolver]
-        private AgentRestartResolver $agentRestartResolver,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
 
     ) {}
 
@@ -68,7 +79,7 @@ final readonly class WatchTurnHandler implements CommandHandler
             return false;
         }
 
-        $session = $this->agentSessionResolver->one($turn->session_id)->resolve();
+        $session = $this->session->resolve();
 
         return $this->watch($turn, $session);
     }
@@ -86,13 +97,13 @@ final readonly class WatchTurnHandler implements CommandHandler
         $turn->exit();
         $run = $exit->get();
 
-        if ($run->failure === null || $this->agentRestartResolver->isKilledTurn($turn->id)->resolve()) {
-            $this->agentSessionResolver->one($turn->session_id)->resolve()->endTurn(true);
+        if ($run->failure === null || $this->restart->isKilledTurn($turn->id)->resolve()) {
+            $this->latestSession->resolve()->endTurn(true);
 
             return false;
         }
 
-        $this->agentSessionResolver->one($turn->session_id)->resolve()->failTurn($run->failure);
+        $this->latestSession->resolve()->failTurn($run->failure);
 
         return false;
     }

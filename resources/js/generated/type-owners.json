@@ -486,18 +486,6 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\Data\\DeviceLoginCheck",
-        "owner": "core",
-        "symbol": "DeviceLoginCheck",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Data\\DeviceLoginCode",
-        "owner": "core",
-        "symbol": "DeviceLoginCode",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Http\\Data\\InstallationData",
         "owner": "web",
         "symbol": "InstallationData",
@@ -4515,6 +4503,18 @@
         "class": "Domain\\Integrations\\Enums\\IntegrationProvider",
         "owner": "integrations",
         "symbol": "IntegrationProvider",
+        "module": "generated/types/integrations/index.ts"
+    },
+    {
+        "class": "Domain\\Integrations\\Http\\Data\\DeviceLoginCheck",
+        "owner": "integrations",
+        "symbol": "DeviceLoginCheck",
+        "module": "generated/types/integrations/index.ts"
+    },
+    {
+        "class": "Domain\\Integrations\\Http\\Data\\DeviceLoginCode",
+        "owner": "integrations",
+        "symbol": "DeviceLoginCode",
         "module": "generated/types/integrations/index.ts"
     },
     {

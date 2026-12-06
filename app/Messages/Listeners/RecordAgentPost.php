@@ -22,11 +22,19 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class RecordAgentPost implements Listener
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private InboxMemberResolver $member,
+
+        #[Resolver]
+        private InboxResolver $inbox,
+
+        // ----------[ Dependencies ]----------
+
         private ActivityLog $activity,
-        #[Resolver]
-        private InboxMemberResolver $inboxMemberResolver,
-        #[Resolver]
-        private InboxResolver $inboxResolver,
+
     ) {}
 
     public function handle(MessageSent $fact): void
@@ -35,13 +43,13 @@ final readonly class RecordAgentPost implements Listener
             return;
         }
 
-        $hasUser = $this->inboxMemberResolver->hasActiveUserIn($fact->inboxId)->resolve();
+        $hasUser = $this->member->hasActiveUserIn($fact->inboxId)->resolve();
 
         if (! $hasUser) {
             return;
         }
 
-        $inbox = $this->inboxResolver->one($fact->inboxId)->resolve();
+        $inbox = $this->inbox->one($fact->inboxId)->resolve();
         $this->activity->record($fact->sender, ActivityType::Posted, $inbox->label);
     }
 }

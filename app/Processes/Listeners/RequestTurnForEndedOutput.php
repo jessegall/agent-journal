@@ -22,19 +22,27 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class RequestTurnForEndedOutput implements Listener
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProcessRunResolver $run,
+
+        #[Resolver]
+        private ProcessOutputResolver $output,
+
+        // ----------[ Dependencies ]----------
+
         private ActorAttention $attention,
-        #[Resolver]
-        private ProcessRunResolver $processRunResolver,
-        #[Resolver]
-        private ProcessOutputResolver $processOutputResolver,
+
     ) {}
 
     public function handle(RunOutcomeRecorded $event): void
     {
-        $run = $this->processRunResolver->forAnyoneWithId($event->runId)->one()->resolve();
+        $run = $this->run->forAnyoneWithId($event->runId)->one()->resolve();
         $actor = $run->owningActor();
 
-        if (ActorAbility::WorksInSessions->isHeldBy($actor) && $this->processOutputResolver->hasMovedOnFor($run->id)->resolve()) {
+        if (ActorAbility::WorksInSessions->isHeldBy($actor) && $this->output->hasMovedOnFor($run->id)->resolve()) {
             $this->attention->request($actor, AttentionOrigin::output($event->runId, $event->attemptId));
         }
     }

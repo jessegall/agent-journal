@@ -76,6 +76,6 @@ class HostMachineFolderResolver extends ModelResolver
      */
     protected static function scopeLinkedByKeyDigest(string $digest): ScopedRecordSelection
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->linked()->withKeyDigest($digest));
+        return self::withScope(static fn (JournalBuilder $query) => $query->linkedByKeyDigest($digest));
     }
 }

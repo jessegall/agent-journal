@@ -17,9 +17,16 @@ use Generator;
 final readonly class SaveScriptRevisionHandler implements CommandHandler
 {
     public function __construct(
-        private ProfileDraftService $profileDrafts,
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private ProfileResolver $profileResolver,
+        private ProfileResolver $profile,
+
+        // ----------[ Dependencies ]----------
+
+        private ProfileDraftService $profileDrafts,
+
     ) {}
 
     /**
@@ -27,7 +34,7 @@ final readonly class SaveScriptRevisionHandler implements CommandHandler
      */
     public function handle(SaveScriptRevisionCommand $command): Generator
     {
-        $this->profileResolver->scriptsEditableBy($command->profile, $command->dispatchedBy())->resolve();
+        $this->profile->scriptsEditableBy($command->profile, $command->dispatchedBy())->resolve();
         $draft = $this->profileDrafts->lockedDraftOf($command->profile);
         $draft->assertWorkingVersion($command->workingVersion);
 

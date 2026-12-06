@@ -14,8 +14,8 @@ use App\Projects\Models\ProjectExportAttempt;
 use App\Projects\Project\ProjectExportCatalogue;
 use App\Resolvers\Projects\HostMachineFolderResolver;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
+use App\Resolvers\Projects\Scopes\LinkedKeyDigestScope;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
@@ -30,26 +30,32 @@ use PhpOption\Option;
     new IdScope(new EntryValue('command.attemptId')),
 ])]
 
+#[Scoped(HostMachineFolder::class, [
+    new LinkedKeyDigestScope(new EntryValue('attempt.folder_key_digest')),
+])]
+
 // ----------[ Class ]----------
 
 #[AtomicChildren('The folder is asked for in the transaction that confirms its request.')]
 final readonly class ConfirmProjectExportAttemptHandler implements CommandHandler
 {
     /**
-     * @param  ProjectExportAttemptResolver<Option<ProjectExportAttempt>>  $attempt
+     * @param  ProjectExportAttemptResolver<ProjectExportAttempt>  $attempt
+     * @param  HostMachineFolderResolver<Option<HostMachineFolder>>  $folder
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::OPTION), Locked]
+        #[ResolvesAs(ModelResolver::ONE), Locked]
         private ProjectExportAttemptResolver $attempt,
+
+        #[ResolvesAs(ModelResolver::OPTION)]
+        private HostMachineFolderResolver $folder,
 
         // ----------[ Dependencies ]----------
 
         private ProjectExportCatalogue $exports,
-        #[Resolver]
-        private HostMachineFolderResolver $hostMachineFolderResolver,
 
     ) {}
 
@@ -60,8 +66,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
      */
     public function handle(ConfirmProjectExportAttemptCommand $command): Generator
     {
-        $refusal = ProjectFolderRefused::attemptEnded();
-        $attempt = $this->attempt->resolve()->getOrThrow($refusal);
+        $attempt = $this->attempt->resolve();
 
         if ($attempt->isFromHostMachine()) {
             return $this->linkFromHostMachine($attempt);
@@ -88,15 +93,13 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
         $attempt->confirmLink();
         $path = (string) $attempt->reported_path;
 
-        if ($attempt->folder_key_digest !== null) {
-            $found = $this->hostMachineFolderResolver->linkedByKeyDigest($attempt->folder_key_digest)->optional()->resolve();
+        $found = $this->folder->resolve();
 
-            if ($found->isDefined()) {
-                $folder = $found->get();
-                $this->assertMatchesLink($attempt, $folder);
+        if ($found->isDefined()) {
+            $folder = $found->get();
+            $this->assertMatchesLink($attempt, $folder);
 
-                return $folder->project_id;
-            }
+            return $folder->project_id;
         }
 
         $project = Project::create("host-machine-folder:{$attempt->id}", basename($path));

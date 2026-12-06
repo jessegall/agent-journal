@@ -22,8 +22,6 @@ use App\Support\Resolver\Scopes\IdScope;
     new IdScope(new EntryValue('command.sessionId')),
 ])]
 
-// ----------[ Class ]----------
-
 final readonly class CloseTerminalTurnHandler implements CommandHandler
 {
     /**
@@ -36,10 +34,8 @@ final readonly class CloseTerminalTurnHandler implements CommandHandler
         #[ResolvesAs(ModelResolver::ONE), Locked]
         private AgentSessionResolver $session,
 
-        // ----------[ Dependencies ]----------
-
         #[Resolver]
-        private SessionTurnResolver $sessionTurnResolver,
+        private SessionTurnResolver $turn,
 
     ) {}
 
@@ -48,7 +44,7 @@ final readonly class CloseTerminalTurnHandler implements CommandHandler
      */
     public function handle(CloseTerminalTurnCommand $command): void
     {
-        $found = $this->sessionTurnResolver->withIdInSession($command->turnId, $command->sessionId)->optional()->resolve();
+        $found = $this->turn->withIdInSession($command->turnId, $command->sessionId)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return;

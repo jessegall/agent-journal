@@ -17,13 +17,19 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class AgentActorProvider implements ActorProvider
 {
-    public function __construct(#[Resolver]
-        private AgentResolver $agentResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AgentResolver $agent,
+
+    ) {}
 
     public function actor(ActorReference $identity): Actor
     {
         $unavailable = ActorUnavailable::forIdentity($identity);
 
-        return $this->agentResolver->unretiredWithId($identity->id)->refusing($unavailable)->one()->resolve();
+        return $this->agent->unretiredWithId($identity->id)->refusing($unavailable)->one()->resolve();
     }
 }

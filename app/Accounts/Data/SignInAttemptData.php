@@ -8,8 +8,11 @@ use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Enums\SignInType;
 use App\Accounts\Models\SignInAttempt;
+use App\Accounts\Resources\SignInAttemptResource;
 use App\Drivers\DriverKey;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -22,20 +25,48 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class SignInAttemptData extends Data
 {
+    #[Computed, Ulid]
+    public string $id {
+        get => $this->attempt->id;
+    }
+
+    #[Computed]
+    public DriverKey $driver {
+        get => $this->attempt->driver;
+    }
+
+    #[Computed]
+    public SignInMethod $method {
+        get => $this->attempt->method;
+    }
+
+    #[Computed, Ulid]
+    public string|null $accountId {
+        get => $this->attempt->accountId;
+    }
+
+    #[Computed]
+    public SignInStatus $status {
+        get => $this->attempt->status;
+    }
+
+    #[Computed]
+    public CarbonImmutable $expiresAt {
+        get => $this->attempt->expiresAt;
+    }
+
+    #[Computed]
+    public string|null $refusal {
+        get => $this->attempt->refusal;
+    }
+
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
-        public readonly DriverKey $driver,
-        public readonly SignInMethod $method,
+        #[Hidden]
+        public readonly SignInAttemptResource $attempt,
         public readonly SignInType $type,
         #[Ulid]
-        public readonly string|null $accountId,
-        #[Ulid]
         public readonly string|null $resultAccountId,
-        public readonly SignInStatus $status,
         public readonly bool $isAwaitingSignIn,
-        public readonly CarbonImmutable $expiresAt,
-        public readonly string|null $refusal,
     ) {}
 
     public static function fromAttempt(SignInAttempt $attempt): self
@@ -43,16 +74,10 @@ final class SignInAttemptData extends Data
         $attemptResource = $attempt->asResource();
 
         return new self(
-            $attemptResource->id,
-            $attemptResource->driver,
-            $attemptResource->method,
+            $attemptResource,
             $attempt->type,
-            $attemptResource->accountId,
             $attempt->result_account_id,
-            $attemptResource->status,
             $attemptResource->status->isAwaitingSignIn(),
-            $attemptResource->expiresAt,
-            $attemptResource->refusal,
         );
     }
 }

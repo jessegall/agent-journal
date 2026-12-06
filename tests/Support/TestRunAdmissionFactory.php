@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Processes\Data\ExecutionPlan;
+use App\Processes\Dtos\AdmittedRunPlan;
 use App\Processes\Dtos\RunAdmission;
 use App\Processes\Dtos\WaitDecision;
 use App\Processes\Enums\RunMode;
@@ -28,19 +29,23 @@ final class TestRunAdmissionFactory
         RunRequestIntent $intent = RunRequestIntent::ExplicitRequest,
         string|null $outcomeUserId = null,
     ): RunAdmission {
+        $plan ??= ExecutionPlan::from([
+            'root' => ['type' => StepType::Sequence, 'node' => 0, 'context' => 0],
+            'tree_digest' => str_repeat('b', 64),
+        ]);
+
         return new RunAdmission(
-            $admissionId ?? bin2hex(random_bytes(8)),
-            $mode,
+            new AdmittedRunPlan(
+                $admissionId ?? bin2hex(random_bytes(8)),
+                $mode,
+                $plan,
+                $line === null ? str_repeat('a', 64) : hash('sha256', $line),
+                'rules-1',
+                'policy-1',
+                $workingFolder,
+            ),
             $projectId ?? TestProjectFactory::local()->id,
-            $line === null ? str_repeat('a', 64) : hash('sha256', $line),
             ShellDialect::Bash,
-            'rules-1',
-            'policy-1',
-            $workingFolder,
-            $plan ?? ExecutionPlan::from([
-                'root' => ['type' => StepType::Sequence, 'node' => 0, 'context' => 0],
-                'tree_digest' => str_repeat('b', 64),
-            ]),
             WaitDecision::outsideAgentCall(),
             0,
             $intent,

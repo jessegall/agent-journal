@@ -45,10 +45,17 @@ final class SettingsRepository implements SettingsResolverContract
     private bool|null $isStorageReady = null;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private readonly SettingsRecordResolver $record,
+
+        // ----------[ Dependencies ]----------
+
         private readonly SettingRegistry $registry,
         private readonly SettingCodec $codec,
-        #[Resolver]
-        private readonly SettingsRecordResolver $settingsRecordResolver,
+
     ) {}
 
     public function string(StringSetting $setting): string
@@ -126,14 +133,14 @@ final class SettingsRepository implements SettingsResolverContract
      */
     private function read(string $owner): StoredSettingSet
     {
-        $this->isStorageReady ??= $this->settingsRecordResolver->isStorageReady()->resolve();
+        $this->isStorageReady ??= $this->record->isStorageReady()->resolve();
 
         if (! $this->isStorageReady) {
             return new StoredSettingSet($owner, 0, SettingsDocument::empty(), $this->codec, $this->registry);
         }
 
         try {
-            $record = $this->settingsRecordResolver->sharedRuntimeForOwner($owner)->optional()->resolve();
+            $record = $this->record->sharedRuntimeForOwner($owner)->optional()->resolve();
         } catch (QueryException|LostConnectionException $failure) {
             throw SettingsUnavailable::for($owner, $failure);
         }

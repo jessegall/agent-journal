@@ -8,17 +8,17 @@ readonly selected?: RuleView,
 readonly isSelectionMissing: boolean,
 };
 export type RuleResource = {
-readonly id: string,
 readonly projectId: string | null,
 readonly text: string,
 readonly status: RuleStatus,
 readonly reason: string | null,
 readonly proposerType: string | null,
 readonly proposerId: string | null,
-readonly createdAt: string | null,
-readonly updatedAt: string | null,
 numberGroupId: string,
 number: number,
+id: string,
+createdAt: string | null,
+updatedAt: string | null,
 };
 export type RuleShowPage = {
 target?: RuleView,

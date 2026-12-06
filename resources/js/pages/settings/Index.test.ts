@@ -3,7 +3,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { service as serviceRoute } from "@generated/routes/settings";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Settings from "./Index.vue";
-import { listPageLayout } from "@shared/listPageTesting";
+import { listPageLayout } from "@layouts/listPage.fixture";
 import type { SettingsGroupView } from "@shared/CoreTypes";
 import type { ServicesPageData } from "@generated/types/settings";
 

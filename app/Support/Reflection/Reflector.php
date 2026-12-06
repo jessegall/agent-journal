@@ -541,7 +541,10 @@ final class Reflector implements ReflectorContract
             return true;
         }
 
-        return array_all($this->declaredProperties(), fn (ReflectedProperty $property) => $property->isReadOnly());
+        return array_all(
+            $this->declaredProperties(),
+            fn (ReflectedProperty $property) => $property->isReadOnly() || $property->isReadOnlyView(),
+        );
     }
 
     /**

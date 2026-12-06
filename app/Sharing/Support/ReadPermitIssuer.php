@@ -27,9 +27,14 @@ final class ReadPermitIssuer
      */
     private readonly Registry $permits;
 
-    public function __construct(#[Resolver]
-        private readonly ShareResolver $shareResolver)
-    {
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private readonly ShareResolver $share,
+
+    ) {
         $this->permits = Registry::replacing(ReadPermitMissing::forReference(...));
     }
 
@@ -45,7 +50,7 @@ final class ReadPermitIssuer
             throw ShareLinkRefused::malformed();
         }
 
-        $share = $this->shareResolver->forTokenDigest(ShareToken::digestOf($token))->resolve()->getOrThrow(ShareLinkRefused::unknown());
+        $share = $this->share->forTokenDigest(ShareToken::digestOf($token))->resolve()->getOrThrow(ShareLinkRefused::unknown());
         $permit = new ReadPermit($share->id, $share->scope_version, bin2hex(random_bytes(self::REFERENCE_BYTES)));
         $this->permits->put($permit->reference, $permit);
 

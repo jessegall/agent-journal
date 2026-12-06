@@ -10,12 +10,18 @@ use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class MarkRunsStaleHandler implements CommandHandler
 {
-    public function __construct(#[Resolver]
-        private ProcessRunResolver $processRunResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProcessRunResolver $run,
+
+    ) {}
 
     public function handle(MarkRunsStaleCommand $command): int
     {
-        $runs = $this->processRunResolver->unfinishedInProject($command->projectId, 1_000)->many()->resolve();
+        $runs = $this->run->unfinishedInProject($command->projectId, 1_000)->many()->resolve();
 
         foreach ($runs as $run) {
             $run->markStale($command->reason);

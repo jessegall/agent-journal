@@ -21,17 +21,25 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class InboxRepository implements InboxRepositoryContract
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private InboxResolver $inbox,
+
+        #[Resolver]
+        private InboxMemberResolver $member,
+
+        // ----------[ Dependencies ]----------
+
         private CurrentActor $actors,
         private InboxEligibility $eligibility,
-        #[Resolver]
-        private InboxResolver $inboxResolver,
-        #[Resolver]
-        private InboxMemberResolver $inboxMemberResolver,
+
     ) {}
 
     public function addressedTo(InboxMemberGroup $members): Inbox|null
     {
-        $found = $this->inboxResolver->addressedTo($members)->optional()->resolve();
+        $found = $this->inbox->addressedTo($members)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return null;
@@ -39,7 +47,7 @@ final readonly class InboxRepository implements InboxRepositoryContract
 
         $inbox = $found->get();
 
-        if (! $this->inboxMemberResolver->isAttached($inbox->id, $this->actors->actor())->resolve()) {
+        if (! $this->member->isAttached($inbox->id, $this->actors->actor())->resolve()) {
             return null;
         }
 
@@ -48,14 +56,14 @@ final readonly class InboxRepository implements InboxRepositoryContract
 
     public function oldestWithExactly(InboxMemberGroup $members): Inbox|null
     {
-        return $this->inboxResolver->oldestLockedWithExactly($members)->locked()->optional()->resolve()->getOrElse(null);
+        return $this->inbox->oldestLockedWithExactly($members)->locked()->optional()->resolve()->getOrElse(null);
     }
 
     public function membersOf(string $inboxId): array
     {
         $this->assertAttached($inboxId);
 
-        return $this->inboxMemberResolver->activeActorsFor($inboxId)->resolve();
+        return $this->member->activeActorsFor($inboxId)->resolve();
     }
 
     public function assertCanEdit(string $inboxId): void
@@ -72,7 +80,7 @@ final readonly class InboxRepository implements InboxRepositoryContract
      */
     private function assertAttached(string $inboxId): void
     {
-        if (! $this->inboxMemberResolver->isAttached($inboxId, $this->actors->actor())->resolve()) {
+        if (! $this->member->isAttached($inboxId, $this->actors->actor())->resolve()) {
             throw InboxUnavailable::forId($inboxId);
         }
     }

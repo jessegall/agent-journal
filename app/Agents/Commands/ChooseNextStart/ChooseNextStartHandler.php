@@ -14,12 +14,18 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class ChooseNextStartHandler implements CommandHandler
 {
-    public function __construct(#[Resolver]
-        private AgentStartChoiceResolver $agentStartChoiceResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AgentStartChoiceResolver $choice,
+
+    ) {}
 
     public function handle(ChooseNextStartCommand $command): void
     {
-        $found = $this->agentStartChoiceResolver->for($command->agentId)->optional()->resolve();
+        $found = $this->choice->for($command->agentId)->optional()->resolve();
 
         if ($found->isEmpty()) {
             AgentStartChoice::create($command->agentId, $command->driver, $command->model, $command->account, null);

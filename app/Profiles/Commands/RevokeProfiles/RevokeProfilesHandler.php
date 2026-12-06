@@ -20,18 +20,26 @@ use App\Support\Time\Contracts\ServerClock;
 final readonly class RevokeProfilesHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProfileResolver $profile,
+
+        #[Resolver]
+        private ProfileRevisionResolver $revision,
+
+        // ----------[ Dependencies ]----------
+
         private ServerClock $clock,
-        #[Resolver]
-        private ProfileResolver $profileResolver,
-        #[Resolver]
-        private ProfileRevisionResolver $profileRevisionResolver,
+
     ) {}
 
     public function handle(RevokeProfilesCommand $command): int
     {
         foreach ($command->keys as $key) {
-            $profile = $this->profileResolver->withScope(new ProfileKeyScope($key))->locked()->one()->resolve();
-            $revision = $this->profileRevisionResolver->withScope(new CurrentProfileRevisionScope($profile))->one()->resolve();
+            $profile = $this->profile->withScope(new ProfileKeyScope($key))->locked()->one()->resolve();
+            $revision = $this->revision->withScope(new CurrentProfileRevisionScope($profile))->one()->resolve();
             $profile->retire();
             ProfileRevisionRetirement::create($profile->key, $revision, $this->clock->now());
         }

@@ -13,9 +13,16 @@ use App\Support\Resolver\Attributes\Locked;
 final readonly class CancelShellRequestHandler implements CommandHandler
 {
     public function __construct(
-        private ProcessAdministration $administration,
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private ShellRequestResolver $shellRequestResolver,
+        private ShellRequestResolver $request,
+
+        // ----------[ Dependencies ]----------
+
+        private ProcessAdministration $administration,
+
     ) {}
 
     /**
@@ -24,7 +31,7 @@ final readonly class CancelShellRequestHandler implements CommandHandler
     public function handle(CancelShellRequestCommand $command): string
     {
         $actor = $command->dispatchedBy();
-        $request = $this->shellRequestResolver->withIdAndProject($command->requestId)->one()->resolve();
+        $request = $this->request->withIdAndProject($command->requestId)->one()->resolve();
 
         if (! $this->administration->isGrantedToCaller() && ! $request->isByActor($actor)) {
             throw RequestTransitionRefused::notTheRequester();

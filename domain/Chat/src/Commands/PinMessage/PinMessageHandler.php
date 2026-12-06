@@ -9,11 +9,11 @@ use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
 use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\MessageScope;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Models\MessagePin;
 use Domain\Chat\Repositories\Support\MessagePinReader;
 use Domain\Chat\Resolvers\MessagePinResolver;
+use Domain\Chat\Scopes\MessageScope;
 use Domain\Chat\Support\Exceptions\MessageMissing;
 use PhpOption\Option;
 
@@ -23,8 +23,6 @@ use PhpOption\Option;
     AuthenticatedActor::class,
     new MessageScope(new EntryValue('command.messageId')),
 ])]
-
-// ----------[ Class ]----------
 
 final readonly class PinMessageHandler extends ChatCommandHandler
 {

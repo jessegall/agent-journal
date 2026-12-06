@@ -24,9 +24,16 @@ use App\Support\Resolver\Attributes\Locked;
 final readonly class NotificationDelivery implements NotificationDeliveryContract
 {
     public function __construct(
-        private NotificationScopeKeyFactory $scopes,
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private NotificationScopeResolver $notificationScopeResolver,
+        private NotificationScopeResolver $scope,
+
+        // ----------[ Dependencies ]----------
+
+        private NotificationScopeKeyFactory $scopes,
+
     ) {}
 
     /**
@@ -46,7 +53,7 @@ final readonly class NotificationDelivery implements NotificationDeliveryContrac
 
         foreach ($this->inLockOrder($recipients) as [$key, $recipient]) {
             NotificationScope::create($key, $recipient);
-            $scope = $this->notificationScopeResolver->forRecipient($key, $recipient)->resolve();
+            $scope = $this->scope->forRecipient($key, $recipient)->resolve();
             $receipt = NotificationReceipt::create($occurrence, $scope);
 
             if ($receipt->isNew()) {

@@ -30,10 +30,17 @@ final readonly class ShareScopeFinder
     private const int TARGET_BATCH = 100;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private LinkResolver $link,
+
+        // ----------[ Dependencies ]----------
+
         private ShareRecordRegistry $records,
         private CurrentProject $selections,
-        #[Resolver]
-        private LinkResolver $linkResolver,
+
     ) {}
 
     /**
@@ -199,6 +206,6 @@ final readonly class ShareScopeFinder
      */
     private function touchingLinks(RecordIdentity $source, int $limit): Collection
     {
-        return $this->linkResolver->touchingKeyOldest($source->type, $source->id, $limit)->many()->resolve();
+        return $this->link->touchingKeyOldest($source->type, $source->id, $limit)->many()->resolve();
     }
 }

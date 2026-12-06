@@ -23,8 +23,14 @@ final class PlanReviewRequest extends FormRequest
     use ReadsIdempotencyKey;
     use ReadsRouteNumber;
 
-    public function __construct(#[Resolver]
-        private readonly PlanResolver $planResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private readonly PlanResolver $plan,
+
+    ) {}
 
     /**
      * @return array<string, list<string>>
@@ -48,7 +54,7 @@ final class PlanReviewRequest extends FormRequest
 
     public function planId(): string
     {
-        return $this->planResolver->numbered($this->routeNumber('plan'))->resolveOrThrow(new NotFoundHttpException())->id;
+        return $this->plan->numbered($this->routeNumber('plan'))->resolveOrThrow(new NotFoundHttpException())->id;
     }
 
     public function editionNumber(): int

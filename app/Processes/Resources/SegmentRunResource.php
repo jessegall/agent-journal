@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes\Resources;
 
-use App\Processes\Enums\CaptureStatus;
-use App\Processes\Enums\LifecycleStatus;
+use App\Processes\Resources\Concerns\IncludesRunStatus;
+use App\Processes\Data\RunStatus;
 use App\Processes\Enums\SegmentEndType;
-use Carbon\CarbonImmutable;
+use App\Records\Concerns\IncludesRecordMetadata;
+use App\Records\RecordMetadata;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -18,17 +20,17 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class SegmentRunResource extends Resource
 {
+    use IncludesRunStatus;
+    use IncludesRecordMetadata;
+
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
+        #[Hidden]
+        public readonly RunStatus $runStatus,
         #[Ulid]
         public readonly string $processRunId,
         public readonly int $syntaxNode,
         public readonly int $attempt,
         public readonly string $operation,
-        public readonly LifecycleStatus $lifecycle,
-        public readonly CarbonImmutable|null $startedAt,
-        public readonly CarbonImmutable|null $endedAt,
         public readonly int|null $pid,
         public readonly string|null $host,
         public readonly SegmentEndType $endType,
@@ -37,8 +39,7 @@ final class SegmentRunResource extends Resource
         public readonly bool $streamsDrained,
         public readonly string $skipReason,
         public readonly string $stopReason,
-        public readonly CaptureStatus $captureState,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        #[Hidden]
+        public readonly RecordMetadata $recordMetadata,
     ) {}
 }

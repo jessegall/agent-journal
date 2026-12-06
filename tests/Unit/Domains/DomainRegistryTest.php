@@ -18,21 +18,21 @@ use Tests\Fixtures\Domains\DoubleRequiring\DoubleRequiringDomain;
 use Tests\Fixtures\Domains\Optional\OptionalConsumer\OptionalConsumerDomain;
 use Tests\Fixtures\Domains\Optional\OptionalDependency\OptionalDependencyDomain;
 use Tests\Fixtures\Domains\Optional\Twice\TwiceDomain;
-use Tests\Fixtures\Domains\OptionalChain\Alpha\AlphaDomain;
-use Tests\Fixtures\Domains\OptionalChain\Beta\BetaDomain;
-use Tests\Fixtures\Domains\OptionalChain\Gamma\GammaDomain;
-use Tests\Fixtures\Domains\OptionalCycle\Billing\BillingDomain;
-use Tests\Fixtures\Domains\OptionalCycle\Invoices\InvoicesDomain;
+use Tests\Fixtures\Domains\OptionalChain\OptionalChainEnd\OptionalChainEndDomain;
+use Tests\Fixtures\Domains\OptionalChain\OptionalChainMiddle\OptionalChainMiddleDomain;
+use Tests\Fixtures\Domains\OptionalChain\OptionalChainStart\OptionalChainStartDomain;
+use Tests\Fixtures\Domains\OptionalCycle\OptionalCycleEnd\OptionalCycleEndDomain;
+use Tests\Fixtures\Domains\OptionalCycle\OptionalCycleStart\OptionalCycleStartDomain;
 use Tests\Fixtures\Domains\Plans\PlansDomain;
 use Tests\Fixtures\Domains\Reports\ReportsDomain;
 use Tests\Fixtures\Domains\SelfRequiring\SelfRequiringDomain;
 use Tests\Fixtures\Domains\Tasks\TaskList;
 use Tests\Fixtures\Domains\Tasks\TasksDomain;
-use Tests\Fixtures\Domains\ThreeCycle\Agents\AgentsDomain;
-use Tests\Fixtures\Domains\ThreeCycle\Chat\ChatDomain;
-use Tests\Fixtures\Domains\ThreeCycle\Hooks\HooksDomain;
-use Tests\Fixtures\Domains\TwoCycle\Orders\OrdersDomain;
-use Tests\Fixtures\Domains\TwoCycle\Payments\PaymentsDomain;
+use Tests\Fixtures\Domains\ThreeCycle\ThreeCycleEnd\ThreeCycleEndDomain;
+use Tests\Fixtures\Domains\ThreeCycle\ThreeCycleMiddle\ThreeCycleMiddleDomain;
+use Tests\Fixtures\Domains\ThreeCycle\ThreeCycleStart\ThreeCycleStartDomain;
+use Tests\Fixtures\Domains\TwoCycle\TwoCycleEnd\TwoCycleEndDomain;
+use Tests\Fixtures\Domains\TwoCycle\TwoCycleStart\TwoCycleStartDomain;
 
 final class DomainRegistryTest extends TestCase
 {
@@ -133,16 +133,16 @@ final class DomainRegistryTest extends TestCase
 
     public function test_a_cycle_of_two_domains_is_refused_with_its_path(): void
     {
-        $this->expectExceptionObject(DomainCycle::for(['Orders', 'Payments', 'Orders']));
+        $this->expectExceptionObject(DomainCycle::for(['TwoCycleStart', 'TwoCycleEnd', 'TwoCycleStart']));
 
-        DomainRegistry::from([OrdersDomain::class, PaymentsDomain::class]);
+        DomainRegistry::from([TwoCycleStartDomain::class, TwoCycleEndDomain::class]);
     }
 
     public function test_a_cycle_of_three_domains_is_refused_with_its_path(): void
     {
-        $this->expectExceptionObject(DomainCycle::for(['Chat', 'Hooks', 'Agents', 'Chat']));
+        $this->expectExceptionObject(DomainCycle::for(['ThreeCycleStart', 'ThreeCycleMiddle', 'ThreeCycleEnd', 'ThreeCycleStart']));
 
-        DomainRegistry::from([ChatDomain::class, HooksDomain::class, AgentsDomain::class]);
+        DomainRegistry::from([ThreeCycleStartDomain::class, ThreeCycleMiddleDomain::class, ThreeCycleEndDomain::class]);
     }
 
     public function test_a_list_without_a_cycle_still_builds(): void
@@ -176,22 +176,22 @@ final class DomainRegistryTest extends TestCase
 
     public function test_a_cycle_through_an_optional_requirement_is_refused(): void
     {
-        $this->expectExceptionObject(DomainCycle::for(['Billing', 'Invoices', 'Billing']));
+        $this->expectExceptionObject(DomainCycle::for(['OptionalCycleStart', 'OptionalCycleEnd', 'OptionalCycleStart']));
 
-        DomainRegistry::from([BillingDomain::class, InvoicesDomain::class]);
+        DomainRegistry::from([OptionalCycleStartDomain::class, OptionalCycleEndDomain::class]);
     }
 
     public function test_a_longer_cycle_through_an_optional_requirement_is_refused(): void
     {
-        $this->expectExceptionObject(DomainCycle::for(['Alpha', 'Beta', 'Gamma', 'Alpha']));
+        $this->expectExceptionObject(DomainCycle::for(['OptionalChainStart', 'OptionalChainMiddle', 'OptionalChainEnd', 'OptionalChainStart']));
 
-        DomainRegistry::from([AlphaDomain::class, BetaDomain::class, GammaDomain::class]);
+        DomainRegistry::from([OptionalChainStartDomain::class, OptionalChainMiddleDomain::class, OptionalChainEndDomain::class]);
     }
 
     public function test_an_optional_requirement_that_is_not_installed_breaks_no_cycle_check(): void
     {
-        $registry = DomainRegistry::from([BillingDomain::class]);
+        $registry = DomainRegistry::from([OptionalCycleStartDomain::class]);
 
-        $this->assertTrue($registry->has('Billing'));
+        $this->assertTrue($registry->has('OptionalCycleStart'));
     }
 }

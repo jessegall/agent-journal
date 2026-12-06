@@ -16,7 +16,6 @@ use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Exceptions\CredentialUnreadable;
 use Domain\Integrations\Exceptions\GithubTokenRefused;
 use Domain\Integrations\Http\Support\GitResponseStream;
-use Domain\Integrations\Support\GithubApi;
 use Domain\Integrations\Support\IntegrationCredentialStore;
 use Illuminate\Http\Client\Response;
 use SensitiveParameter;

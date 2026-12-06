@@ -167,17 +167,12 @@ final readonly class ClientDeclarationSet
     private static function menuItemsOf(array $domains, array $menus): array
     {
         $items = [];
-        $installed = array_map(fn (DomainClient $owner) => $owner->name, $domains);
 
         foreach ($domains as $owner) {
             $itemKeys = array_map(fn (MenuItem $item) => $item->key, $owner->menuItems);
             self::assertUniqueKeys($owner, 'menu item', $itemKeys);
 
             foreach ($owner->menuItems as $item) {
-                if ($item->optionalOwner !== null && ! in_array($item->optionalOwner, $installed, true)) {
-                    continue;
-                }
-
                 $registered = RegisteredMenuItem::of($owner, $item, $menus);
                 $items[$registered->menu->key][] = $registered;
             }

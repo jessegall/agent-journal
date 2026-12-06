@@ -14,7 +14,7 @@ import AgentDispatchSettings from "./AgentDispatchSettings.vue";
 import AgentProjectsDialog from "./AgentProjectsDialog.vue";
 import AgentRunSettings from "@components/agents/AgentRunSettings.vue";
 import RenameDialog from "@components/dialog/RenameDialog.vue";
-import { renameAgent } from "@shared/agentActions";
+import { rename as renameAgent } from "@/routes/agents";
 import RemoveChatDialog from "./RemoveChatDialog.vue";
 import StopConfirmation from "./StopConfirmation.vue";
 import { router, usePage } from "@inertiajs/vue3";

@@ -26,12 +26,19 @@ use Closure;
 final readonly class RecordReceipt implements CommandMiddleware
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ShellReceiptResolver $receipt,
+
+        // ----------[ Dependencies ]----------
+
         private RequestKey $key,
         private ReceiptCallerFinder $callers,
         private CommandRegistry $registry,
         private AcceptedReceipt $accepted,
-        #[Resolver]
-        private ShellReceiptResolver $shellReceiptResolver,
+
     ) {}
 
     public function handle(CommandCall $call, Closure $next): mixed
@@ -67,7 +74,7 @@ final readonly class RecordReceipt implements CommandMiddleware
     private function runWithReceipt(CommandCall $call, string $key, Closure $next): mixed
     {
         $caller = $this->callers->forCommand($call->name(), $call->actor());
-        $receipt = $this->shellReceiptResolver->lockedFor($caller, $call->name(), $key)->resolve();
+        $receipt = $this->receipt->lockedFor($caller, $call->name(), $key)->resolve();
 
         if ($receipt !== null) {
             if (! $receipt->admitsCommand($call->command())) {

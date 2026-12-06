@@ -22,11 +22,19 @@ use Generator;
 final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private ProfileResolver $profile,
+
+        #[Locked]
+        private ScriptEditorBindingResolver $binding,
+
+        // ----------[ Dependencies ]----------
+
         private ServerClock $clock,
-        #[Locked]
-        private ProfileResolver $profileResolver,
-        #[Locked]
-        private ScriptEditorBindingResolver $scriptEditorBindingResolver,
+
     ) {}
 
     /**
@@ -34,7 +42,7 @@ final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
      */
     public function handle(RemoveScriptEditorChatCommand $command): Generator
     {
-        $this->profileResolver->byKey($command->profile)->one()->resolve();
+        $this->profile->byKey($command->profile)->one()->resolve();
         $owner = $command->dispatchedBy();
         $binding = $this->boundEditorAt($command, $owner);
 
@@ -53,7 +61,7 @@ final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
      */
     private function boundEditorAt(RemoveScriptEditorChatCommand $command, ActorReference $owner): ScriptEditorBinding
     {
-        $found = $this->scriptEditorBindingResolver->currentFor($command->profile, $owner->id)->optional()->resolve();
+        $found = $this->binding->currentFor($command->profile, $owner->id)->optional()->resolve();
         $atPosition = $found->filter(fn (ScriptEditorBinding $binding) => $binding->id === $command->position);
 
         return $atPosition->getOrThrow(ProfileDraftRefused::scriptEditorNotBound());

@@ -14,12 +14,18 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class ProvisionLocalProjectHandler implements CommandHandler
 {
-    public function __construct(#[Resolver]
-        private ProjectResolver $projectResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProjectResolver $project,
+
+    ) {}
 
     public function handle(ProvisionLocalProjectCommand $command): void
     {
-        if ($this->projectResolver->existsWithKey($command->key)->resolve()) {
+        if ($this->project->existsWithKey($command->key)->resolve()) {
             return;
         }
 

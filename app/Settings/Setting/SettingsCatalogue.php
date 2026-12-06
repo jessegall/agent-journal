@@ -38,11 +38,18 @@ final readonly class SettingsCatalogue implements SettingsCatalogueContract
     public const string TITLE = 'Settings';
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private SettingsRecordResolver $record,
+
+        // ----------[ Dependencies ]----------
+
         private SettingsAccessGate $gate,
         private SettingRegistry $registry,
         private SettingCodec $codec,
-        #[Resolver]
-        private SettingsRecordResolver $settingsRecordResolver,
+
     ) {}
 
     public function owner(string $owner): SettingsCatalogueData
@@ -53,14 +60,14 @@ final readonly class SettingsCatalogue implements SettingsCatalogueContract
             throw SettingsOwnerUnknown::for($owner);
         }
 
-        return $this->catalogueOf($owner, $this->settingsRecordResolver->sharedRuntimeForOwner($owner)->optional()->resolve());
+        return $this->catalogueOf($owner, $this->record->sharedRuntimeForOwner($owner)->optional()->resolve());
     }
 
     public function everyOwner(): array
     {
         $this->gate->assertAllowed();
         $owners = array_keys($this->registry->definitions());
-        $records = $this->settingsRecordResolver->sharedRuntimeForOwners($owners)->resolve();
+        $records = $this->record->sharedRuntimeForOwners($owners)->resolve();
 
         return array_map(
             fn (string $owner) => $this->catalogueOf($owner, Option::fromArraysValue($records, $owner)),

@@ -27,10 +27,17 @@ use Illuminate\Support\Collection;
 final readonly class TaskSummaryReader implements SummaryProvider
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private TaskResolver $task,
+
+        // ----------[ Dependencies ]----------
+
         private AssigneeRepository $assignees,
         private CurrentAuthorizer $authorizer,
-        #[Resolver]
-        private TaskResolver $taskResolver,
+
     ) {}
 
     public function icon(): Icon
@@ -40,21 +47,21 @@ final readonly class TaskSummaryReader implements SummaryProvider
 
     public function requireReadable(string $id): RecordSummary
     {
-        $task = $this->taskResolver->ofId($id)->refusing(RecordUnavailable::forModel(Task::class, $id))->one()->resolve();
+        $task = $this->task->ofId($id)->refusing(RecordUnavailable::forModel(Task::class, $id))->one()->resolve();
 
         return $this->summaries($task->newCollection([$task]))[0];
     }
 
     public function ownerOf(string $id): ProjectOwner
     {
-        $task = $this->taskResolver->ofId($id)->refusing(RecordUnavailable::forModel(Task::class, $id))->one()->resolve();
+        $task = $this->task->ofId($id)->refusing(RecordUnavailable::forModel(Task::class, $id))->one()->resolve();
 
         return $task->projectOwner();
     }
 
     public function visibleSummaries(array $ids): array
     {
-        $readable = $this->taskResolver->collection(...$ids)->resolve()->filter($this->isReadable(...));
+        $readable = $this->task->collection(...$ids)->resolve()->filter($this->isReadable(...));
 
         return $this->summaries($readable);
     }

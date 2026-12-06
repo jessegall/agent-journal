@@ -23,10 +23,17 @@ use Generator;
 final readonly class ApproveRuleBundleHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ModuleRuleBundleResolver $bundle,
+
+        // ----------[ Dependencies ]----------
+
         private ShellRuleRegistry $rules,
         private SelectedProject $projects,
-        #[Resolver]
-        private ModuleRuleBundleResolver $moduleRuleBundleResolver,
+
     ) {}
 
     /**
@@ -39,7 +46,7 @@ final readonly class ApproveRuleBundleHandler implements CommandHandler
         $bundle = $this->installedBundle($command);
         $project = $this->projects->find();
         ModuleRuleBundle::create($project, $bundle, $command->dispatchedBy());
-        $approval = $this->moduleRuleBundleResolver->forBundle($project, $bundle)->one()->resolve();
+        $approval = $this->bundle->forBundle($project, $bundle)->one()->resolve();
 
         yield BundleActivated::forApproval($approval)->afterCommit();
 

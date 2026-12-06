@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Models;
 
 use App\Actors\ActorReference;
+use App\Actors\Concerns\HasCreator;
 use App\Actors\Contracts\Actor;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
@@ -80,6 +81,7 @@ final class Document extends JournalModel implements
 {
     use CreatedWithAttention;
     use FindsChangedRecords;
+    use HasCreator;
     use HasNumber;
     use Linkable;
     use OrdersById;

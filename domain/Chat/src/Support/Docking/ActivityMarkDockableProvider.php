@@ -24,11 +24,19 @@ use Domain\Chat\Support\Marks\MarkContent;
 final readonly class ActivityMarkDockableProvider implements DockableProvider
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AgentResolver $agent,
+
+        #[Resolver]
+        private ActivityMarkResolver $mark,
+
+        // ----------[ Dependencies ]----------
+
         private MarkContent $contents,
-        #[Resolver]
-        private AgentResolver $agentResolver,
-        #[Resolver]
-        private ActivityMarkResolver $activityMarkResolver,
+
     ) {}
 
     public function requireReadable(DockDefinition $definition, string $id): Dockable
@@ -40,7 +48,7 @@ final readonly class ActivityMarkDockableProvider implements DockableProvider
     {
         $mark = $this->markOf($definition, $id);
 
-        $agent = $this->agentResolver->one($mark->actor_id)->resolve();
+        $agent = $this->agent->one($mark->actor_id)->resolve();
 
         return $agent->projectOwner();
     }
@@ -49,7 +57,7 @@ final readonly class ActivityMarkDockableProvider implements DockableProvider
     {
         $cards = [];
 
-        foreach ($this->activityMarkResolver->collection(...$ids)->resolve() as $mark) {
+        foreach ($this->mark->collection(...$ids)->resolve() as $mark) {
             $docked = new DockedActivityMark($mark, $this->contents);
             $cards[] = new ComposedCard($docked->identifyFor($definition), $docked->composeDockCard($context));
         }
@@ -61,6 +69,6 @@ final readonly class ActivityMarkDockableProvider implements DockableProvider
     {
         $unavailable = DockSourceUnavailable::of($definition->type, $id);
 
-        return $this->activityMarkResolver->ofId($id)->refusing($unavailable)->one()->resolve();
+        return $this->mark->ofId($id)->refusing($unavailable)->one()->resolve();
     }
 }

@@ -27,16 +27,23 @@ final readonly class ReportReader implements ReportReaderContract
     private const string KEY = 'report_id';
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ReportResolver $report,
+
+        // ----------[ Dependencies ]----------
+
         private ContinuationCodecContract $continuations,
         private PublicationChunker $chunks,
         private PublicationPageReader $pages,
-        #[Resolver]
-        private ReportResolver $reportResolver,
+
     ) {}
 
     public function report(int|string $id, ToolArgumentSet $arguments): ToolResult
     {
-        $report = $this->reportResolver->published($id)->resolve();
+        $report = $this->report->published($id)->resolve();
         $cursor = $arguments->continuation();
 
         $position = $this->position($cursor, $id, $arguments);

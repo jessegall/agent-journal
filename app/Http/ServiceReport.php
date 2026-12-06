@@ -63,14 +63,10 @@ final readonly class ServiceReport
         $measurement = $usage->usageOf($service->name);
 
         return ServiceListItemData::from([
-            'name' => $service->name,
+            'status' => $service->status,
             'isRunning' => $running,
             'state' => $state,
             'detail' => null,
-            'role' => $service->role,
-            'health' => $service->health,
-            'startedAt' => $service->startedAt,
-            'restarts' => $service->restarts,
             'usage' => $running ? $measurement : null,
         ]);
     }
@@ -110,14 +106,16 @@ final readonly class ServiceReport
     private function agentItem(ContainerSummary $container): ServiceListItemData
     {
         return ServiceListItemData::from([
-            'name' => $container->name(),
+            'status' => [
+                'name' => $container->name(),
+                'role' => $this->purposeOf($container),
+                'health' => '',
+                'startedAt' => $container->createdAt(),
+                'restarts' => 0,
+            ],
             'isRunning' => $container->state === 'running',
             'state' => $container->state,
             'detail' => $container->status,
-            'role' => $this->purposeOf($container),
-            'health' => '',
-            'startedAt' => $container->createdAt(),
-            'restarts' => 0,
             'usage' => $this->usageOf($container),
         ]);
     }

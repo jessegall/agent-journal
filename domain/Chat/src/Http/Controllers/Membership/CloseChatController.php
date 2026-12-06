@@ -22,8 +22,14 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class CloseChatController
 {
-    public function __construct(#[Resolver]
-        private InboxMemberResolver $inboxMemberResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private InboxMemberResolver $member,
+
+    ) {}
 
     #[DispatchesCommand(LeaveInboxCommand::class)]
     public function __invoke(
@@ -44,8 +50,8 @@ final readonly class CloseChatController
     private function membersOf(string $inboxId): array
     {
         return [
-            ...$this->inboxMemberResolver->attachedTo([$inboxId], User::class)->resolve(),
-            ...$this->inboxMemberResolver->attachedTo([$inboxId], Agent::class)->resolve(),
+            ...$this->member->attachedTo([$inboxId], User::class)->resolve(),
+            ...$this->member->attachedTo([$inboxId], Agent::class)->resolve(),
         ];
     }
 }

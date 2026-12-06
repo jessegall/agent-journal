@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 /**
- * Judges what ResolverShapeScan found in a file against the sixteen rules on how a model resolver is injected, used
+ * Judges what ResolverShapeScan found in a file against the seventeen rules on how a model resolver is injected, used
  * and defined, and names each fault as "rule n: what".
  */
 final class ResolverShapeRule
@@ -61,6 +61,7 @@ final class ResolverShapeRule
             array_push($faults, ...match ($fact['fact']) {
                 'typed' => self::injectionFaults($fact, $scopedModels),
                 'call' => self::callFaults($fact, $typed),
+                'thrown' => self::thrownFaults($fact, $facts),
                 'static' => self::staticFaults($fact),
                 'scope' => self::scopeFaults($fact),
                 'method' => self::definitionFaults($fact),
@@ -223,6 +224,26 @@ final class ResolverShapeRule
         }
 
         return $faults;
+    }
+
+    /**
+     * Rule 17: an option read that throws at once, where the resolver should resolve as one record.
+     *
+     * @param  array<string, mixed>  $fact
+     * @param  list<array<string, mixed>>  $facts
+     * @return list<string>
+     */
+    private static function thrownFaults(array $fact, array $facts): array
+    {
+        foreach ($facts as $typed) {
+            $isValue = $typed['fact'] === 'typed' && $typed['class'] === $fact['class'] && 'this.'.$typed['name'] === $fact['name'];
+
+            if ($isValue && $typed['resolvesAs'] === ModelResolver::OPTION) {
+                return ["rule 17: \${$typed['name']} resolves as an option and throws at once: resolve it as one record"];
+            }
+        }
+
+        return [];
     }
 
     /**

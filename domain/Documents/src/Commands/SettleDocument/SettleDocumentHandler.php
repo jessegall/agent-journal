@@ -16,20 +16,28 @@ use Domain\Documents\Support\RecordSettler;
 final readonly class SettleDocumentHandler extends DocumentCommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private DocumentResolver $document,
+
+        #[Resolver]
+        private DocumentDraftResolver $draft,
+
+        // ----------[ Dependencies ]----------
+
         private RecordChangeGuard $changes,
         private RecordSettler $settling,
-        #[Locked]
-        private DocumentResolver $documentResolver,
-        #[Resolver]
-        private DocumentDraftResolver $documentDraftResolver,
+
     ) {}
 
     public function handle(SettleDocumentCommand $command): void
     {
-        $document = $this->documentResolver->forReferenceWithCurrentRevision($command->documentNumber)->resolve();
+        $document = $this->document->forReferenceWithCurrentRevision($command->documentNumber)->resolve();
         $this->assertDocumentRevision($document, $command->expectedRevision);
 
-        if ($this->documentDraftResolver->isBeingEdited($document->id)->resolve()) {
+        if ($this->draft->isBeingEdited($document->id)->resolve()) {
             throw SettlementRefused::beingEdited($document->number);
         }
 

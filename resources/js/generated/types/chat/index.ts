@@ -197,16 +197,16 @@ readonly requestId?: number,
 readonly hasNewer: boolean,
 };
 export type ChatMessageResource = {
-readonly id: string,
 readonly inboxId: string,
 readonly sourceType: string,
 readonly sourceId: string,
 readonly type: ChatMessageType,
 readonly groupNumber: number,
-readonly createdAt: string | null,
-readonly updatedAt: string | null,
 authorType: string,
 authorId: string,
+id: string,
+createdAt: string | null,
+updatedAt: string | null,
 };
 export type ChatMessageType = 'message' | 'reaction' | 'question' | 'event';
 export type ChatPage = {

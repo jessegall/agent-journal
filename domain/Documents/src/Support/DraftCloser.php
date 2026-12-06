@@ -33,12 +33,20 @@ final readonly class DraftCloser
     use RefusesOtherDrafts;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private DocumentResolver $document,
+
+        #[Resolver]
+        private DocumentDraftResolver $draft,
+
+        // ----------[ Dependencies ]----------
+
         private RequestEditor $editors,
         private SessionProvenance $provenance,
-        #[Locked]
-        private DocumentResolver $documentResolver,
-        #[Resolver]
-        private DocumentDraftResolver $documentDraftResolver,
+
     ) {}
 
     /**
@@ -68,8 +76,8 @@ final readonly class DraftCloser
      */
     public function closeEnded(DocumentDraft $draft): void
     {
-        $document = $this->documentResolver->forReferenceWithCurrentRevision($draft->document->number)->resolve();
-        $stillHeld = $this->documentDraftResolver->option($draft->id)->resolve();
+        $document = $this->document->forReferenceWithCurrentRevision($draft->document->number)->resolve();
+        $stillHeld = $this->draft->option($draft->id)->resolve();
 
         if ($stillHeld->isEmpty()) {
             return;
@@ -96,7 +104,7 @@ final readonly class DraftCloser
         Actor|null $closer,
         string|null $reason,
     ): CloseResult {
-        $document = $this->documentResolver->forReferenceWithCurrentRevision($target->documentKey())->resolve();
+        $document = $this->document->forReferenceWithCurrentRevision($target->documentKey())->resolve();
         $closed = DocumentCloseResolver::withToken($document->id, $target->token)->optional()->resolve();
 
         if ($closed->isDefined()) {
@@ -104,7 +112,7 @@ final readonly class DraftCloser
         }
 
         $missing = DraftMissing::forDocument($document->number);
-        $draft = $this->documentDraftResolver->withToken($document->id, $target->token)->refusing($missing)->one()->resolve();
+        $draft = $this->draft->withToken($document->id, $target->token)->refusing($missing)->one()->resolve();
 
         $requireCloser($draft);
 

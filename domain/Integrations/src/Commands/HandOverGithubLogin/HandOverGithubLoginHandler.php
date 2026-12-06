@@ -16,8 +16,14 @@ use Generator;
 #[AtomicChildren('the handover is spent only with the account holding its credential')]
 final readonly class HandOverGithubLoginHandler extends IntegrationCommandHandler
 {
-    public function __construct(#[Locked]
-        private GithubHandoverResolver $githubHandoverResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private GithubHandoverResolver $handover,
+
+    ) {}
 
     /**
      * @return Generator<int, HoldGithubCredentialCommand, string, string>
@@ -27,7 +33,7 @@ final readonly class HandOverGithubLoginHandler extends IntegrationCommandHandle
     public function handle(HandOverGithubLoginCommand $command): Generator
     {
         $refusal = GithubHandoverRefused::codeUnknown();
-        $handover = $this->githubHandoverResolver->waitingOn($command->codeDigest)->resolveOrThrow($refusal);
+        $handover = $this->handover->waitingOn($command->codeDigest)->resolveOrThrow($refusal);
 
         $handover->handOver();
 

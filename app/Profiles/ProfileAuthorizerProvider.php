@@ -32,13 +32,20 @@ use Illuminate\Contracts\Auth\Access\Gate;
 final readonly class ProfileAuthorizerProvider implements AuthorizerProvider
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AgentSessionResolver $session,
+
+        // ----------[ Dependencies ]----------
+
         private CurrentActor $actors,
         private ProfileRepository $profiles,
         private PolicyCatalogue $catalogue,
         private Gate $gate,
         private ReflectorFactory $reflectors,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
+
     ) {}
 
     /**
@@ -65,7 +72,7 @@ final readonly class ProfileAuthorizerProvider implements AuthorizerProvider
     {
         $withoutSession = ActorNotAllowed::withoutStoredAuthority('agent without a live session');
 
-        $session = $this->agentSessionResolver->withScope(new LiveSessionScope($target->actorId()))
+        $session = $this->session->withScope(new LiveSessionScope($target->actorId()))
             ->resolveOrThrow($withoutSession);
 
         try {

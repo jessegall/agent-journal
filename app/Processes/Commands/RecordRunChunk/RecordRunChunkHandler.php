@@ -16,9 +16,16 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class RecordRunChunkHandler implements CommandHandler
 {
     public function __construct(
-        private OutputRecorder $recorder,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ProcessRunResolver $processRunResolver,
+        private ProcessRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
+        private OutputRecorder $recorder,
+
     ) {}
 
     /**
@@ -30,7 +37,7 @@ final readonly class RecordRunChunkHandler implements CommandHandler
     public function handle(RecordRunChunkCommand $command): int
     {
         // The run's lock holds every chunk of it in turn, so one offset is published once.
-        $processRun = $this->processRunResolver->lockedForAnyActor($command->processRunId)->resolve();
+        $processRun = $this->run->lockedForAnyActor($command->processRunId)->resolve();
 
         $events = new RunEventSink($processRun, $this->recorder);
         $segment = new SegmentKey($command->node, $command->attempt, $command->operation);

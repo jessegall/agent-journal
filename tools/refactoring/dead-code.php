@@ -38,6 +38,7 @@ const ROOT_PATHS = [
     'config',
     'bootstrap',
     'database',
+    'tools',
     'domain/*/routes',
     'domain/*/database',
 ];
@@ -110,7 +111,8 @@ function isNamedAmong(array $names, string $method): bool
 
 /**
  * @return array{classes: array<string, string>, commands: array<string, string>, artisan: array<string, string>,
- *     testOnly: list<string>, frontend: list<string>, routes: array<string, string>, config: array<string, string>}
+ *     testOnly: list<string>, frontend: list<string>, routes: array<string, string>, config: array<string, string>,
+ *     settings: array<string, string>}
  */
 function deadCodeOf(string $root): array
 {
@@ -182,16 +184,18 @@ function deadCodeOf(string $root): array
         'commands' => $commands,
         'artisan' => $artisan,
         'testOnly' => codeOnlyTestsUse($scanned, $testFiles, $files, $rootFiles, $retained, $dead),
-        'frontend' => deadFrontendFiles($root),
+        'frontend' => deadFrontendFiles($root, array_intersect_key($scanned, array_fill_keys([...$files, ...$rootFiles], true))),
         'routes' => unusedRouteNames($scanned, $rootFiles, $wordsByFile),
         'config' => unreadConfigKeys($root, $scanned, $rootFiles, $wordsByFile),
+        'settings' => unreadSettings($scanned, [...$files, ...$rootFiles]),
     ];
 }
 
 /**
  * @param  array<string, list<array{types: list<string>, names: list<string>, members: list<string>,
  *     declarations: list<array{int, string, string}>, isTypeScript: bool, artisan: array<string, string>,
- *     listeners: array<string, string>, routes: list<string>, config: list<string>}>>  $scanned
+ *     listeners: array<string, string>, routes: list<string>, config: list<string>, components: list<string>,
+ *     settings: array<string, string>}>>  $scanned
  * @param  list<string>  $testFiles
  * @param  list<string>  $files
  * @param  list<string>  $rootFiles
@@ -205,6 +209,7 @@ function codeOnlyTestsUse(array $scanned, array $testFiles, array $files, array 
     $testMembers = [];
     $productionMembers = [];
     $findings = [];
+    $frameworkTraits = [];
 
     foreach ($testFiles as $file) {
         foreach ($scanned[$file] as $facts) {
@@ -217,6 +222,20 @@ function codeOnlyTestsUse(array $scanned, array $testFiles, array $files, array 
         foreach ($scanned[$file] as $facts) {
             if ($facts['types'] === [] || array_any($facts['types'], fn (string $type) => isset($retained[$type]))) {
                 $productionMembers += array_fill_keys($facts['members'], true);
+                foreach ($facts['types'] as $type) {
+                    if (is_a($type, ShouldBroadcast::class, true)) {
+                        foreach (Reflector::of($type)->allTraits() as $trait) {
+                            $frameworkTraits[$trait->name()][] = 'broadcast';
+                        }
+                    }
+
+                    if (is_a($type, \Illuminate\Database\Eloquent\Model::class, true)) {
+                        foreach (Reflector::of($type)->allTraits() as $trait) {
+                            $frameworkTraits[$trait->name()][] = 'boot'.class_basename($trait->name());
+                            $frameworkTraits[$trait->name()][] = 'initialize'.class_basename($trait->name());
+                        }
+                    }
+                }
             }
         }
     }
@@ -230,7 +249,8 @@ function codeOnlyTestsUse(array $scanned, array $testFiles, array $files, array 
             foreach ($facts['declarations'] as [$line, $owner, $member]) {
                 if (($owner === '' || ! isset($dead[$owner]))
                     && ! isNamedAmong($productionMembers, $member) && isNamedAmong($testMembers, $member)
-                    && ! frameworkCalls($owner, $member)) {
+                    && ! frameworkCalls($owner, $member)
+                    && ! array_any($frameworkTraits[$owner] ?? [], fn (string $prefix) => str_starts_with($member, $prefix))) {
                     $symbol = $owner === '' ? $member : "{$owner}::{$member}";
                     $findings[] = "{$file}:{$line}:{$symbol}";
                 }
@@ -295,6 +315,7 @@ function printDeadCode(string $root, array $arguments): void
         'frontend' => 'Unused frontend files',
         'routes' => 'Unused named routes',
         'config' => 'Unread configuration keys',
+        'settings' => 'Unread settings',
     ];
 
     foreach ($labels as $section => $label) {
@@ -476,7 +497,7 @@ function reachedFrom(array $roots, array $names, array $declared): array
 function deadCodeReferences(string $root, array $php): array
 {
     $files = $php;
-    $folders = ['scripts', '.docker', '.agents/skills', '.claude/skills', 'docs', 'resources/js', 'resources/views'];
+    $folders = ['scripts', '.docker', '.agents/skills', '.claude/skills', '.ai/guidelines', 'docs', 'resources/js', 'resources/views'];
     $paths = array_map(fn (string $folder) => "{$root}/{$folder}", $folders);
 
     foreach ([...$paths, ...glob("{$root}/domain/*/resources/js", GLOB_ONLYDIR) ?: []] as $path) {
@@ -485,13 +506,14 @@ function deadCodeReferences(string $root, array $php): array
         }
 
         foreach (DomainFileReader::allIn($path) as $file) {
-            if (! str_contains($file, '/generated/') && in_array(pathinfo($file, PATHINFO_EXTENSION), ['md', 'sh', 'php', 'ts', 'vue'], true)) {
+            if (! str_contains($file, '/generated/') && isDeadCodeReferenceFile($file)) {
                 $files[] = $file;
             }
         }
     }
 
-    $files = [...$files, ...glob("{$root}/*.md") ?: [], ...glob("{$root}/*.sh") ?: []];
+    $files = [...$files, ...array_filter(glob("{$root}/*") ?: [], isDeadCodeReferenceFile(...))];
+    $files = [...$files, ...packageSourceFiles($root, $php)];
     $references = [];
 
     foreach (ScanCache::findingsByFile(new DeadCodeTextScan(), array_values(array_unique($files))) as $file => $words) {
@@ -501,6 +523,36 @@ function deadCodeReferences(string $root, array $php): array
     }
 
     return $references;
+}
+
+/**
+ * @param  list<string>  $php
+ * @return list<string>
+ */
+function packageSourceFiles(string $root, array $php): array
+{
+    $packages = [];
+
+    foreach ($php as $path) {
+        if (dirname($path) !== "{$root}/config") {
+            continue;
+        }
+
+        foreach (glob("{$root}/vendor/*/*/config/".basename($path)) ?: [] as $config) {
+            $packages[dirname($config, 2).'/src'] = true;
+        }
+    }
+
+    return DomainFileReader::in(array_keys($packages));
+}
+
+function isDeadCodeReferenceFile(string $file): bool
+{
+    $name = basename($file);
+
+    return $name === 'Dockerfile'
+        || str_starts_with($name, 'Dockerfile.')
+        || in_array(pathinfo($name, PATHINFO_EXTENSION), ['md', 'sh', 'php', 'ts', 'vue', 'yaml', 'yml', 'json'], true);
 }
 
 /**
@@ -524,6 +576,38 @@ function unusedRouteNames(array $scanned, array $paths, array $references): arra
     }
 
     return $unused;
+}
+
+/**
+ * @param  array<string, list<array<string, mixed>>>  $scanned
+ * @param  list<string>  $paths
+ * @return array<string, string>
+ */
+function unreadSettings(array $scanned, array $paths): array
+{
+    $declarations = [];
+    $references = [];
+    $unread = [];
+
+    foreach ($paths as $path) {
+        foreach ($scanned[$path] as $facts) {
+            foreach ($facts['settings'] as $setting => $field) {
+                $declarations[$setting] = [$field, $path];
+            }
+
+            foreach ($facts['members'] as $member) {
+                $references[$member][$path] = true;
+            }
+        }
+    }
+
+    foreach ($declarations as $setting => [$field, $path]) {
+        if (array_diff_key($references[$field] ?? [], [$path => true]) === []) {
+            $unread[$setting] = $path;
+        }
+    }
+
+    return $unread;
 }
 
 /**
@@ -565,20 +649,39 @@ function unreadConfigKeys(string $root, array $scanned, array $paths, array $ref
     return $unread;
 }
 
-/** @return list<string> */
-function deadFrontendFiles(string $root): array
+/**
+ * @param  array<string, list<array<string, mixed>>>  $scanned
+ * @return list<string>
+ */
+function deadFrontendFiles(string $root, array $scanned): array
 {
-    $manifest = "{$root}/resources/js/generated/domain-roots.json";
-
-    if (is_file($manifest)) {
-        return FrontendLayout::ofProject($root)->unimportedFiles();
-    }
-
     if (! is_dir("{$root}/resources/js")) {
         return [];
     }
 
-    return new FrontendLayout($root, [], ['@/' => 'resources/js/'])->unimportedFiles();
+    $manifest = "{$root}/resources/js/generated/domain-roots.json";
+
+    $registered = [];
+
+    foreach ($scanned as $path => $scans) {
+        $relative = substr($path, strlen($root) + 1);
+        $owner = explode('/', $relative);
+        $scripts = $owner[0] === 'domain'
+            ? "domain/{$owner[1]}/resources/js"
+            : 'resources/js';
+
+        foreach ($scans as $facts) {
+            foreach ($facts['components'] as $component) {
+                $registered["{$scripts}/{$component}.vue"] = true;
+            }
+        }
+    }
+
+    if (is_file($manifest)) {
+        return FrontendLayout::ofProject($root)->unimportedFiles(array_keys($registered));
+    }
+
+    return new FrontendLayout($root, [], ['@/' => 'resources/js/'])->unimportedFiles(array_keys($registered));
 }
 
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {

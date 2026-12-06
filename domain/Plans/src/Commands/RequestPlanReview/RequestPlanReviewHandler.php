@@ -27,10 +27,8 @@ final readonly class RequestPlanReviewHandler extends PlanCommandHandler
         #[ResolvesAs(ModelResolver::ONE), Locked]
         private PlanResolver $plan,
 
-        // ----------[ Dependencies ]----------
-
         #[Resolver]
-        private PlanReviewEditionResolver $planReviewEditionResolver,
+        private PlanReviewEditionResolver $edition,
 
     ) {}
 
@@ -42,7 +40,7 @@ final readonly class RequestPlanReviewHandler extends PlanCommandHandler
     public function handle(RequestPlanReviewCommand $command): string
     {
         $plan = $this->plan->resolve();
-        $number = $this->planReviewEditionResolver->nextNumberFor($plan)->resolve();
+        $number = $this->edition->nextNumberFor($plan)->resolve();
         $review = PlanReviewEdition::create($plan, $command->dispatchedBy(), $number);
         $plan->openReview($review->id, $command->reviewers);
 

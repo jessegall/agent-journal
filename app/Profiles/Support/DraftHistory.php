@@ -16,8 +16,14 @@ final readonly class DraftHistory
 {
     private const int EDIT_LIMIT = 25;
 
-    public function __construct(#[Resolver]
-        private ProfileDraftEditResolver $profileDraftEditResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProfileDraftEditResolver $edit,
+
+    ) {}
 
     public function translate(ProfileDraft $draft, DraftReplacement $change): DraftReplacement
     {
@@ -45,7 +51,7 @@ final readonly class DraftHistory
     {
         $since = $change->version;
 
-        $found = $this->profileDraftEditResolver->withScope(fn (JournalBuilder $query) => $this->after($query, $draft, $since))
+        $found = $this->edit->withScope(fn (JournalBuilder $query) => $this->after($query, $draft, $since))
             ->many()
             ->resolve();
 

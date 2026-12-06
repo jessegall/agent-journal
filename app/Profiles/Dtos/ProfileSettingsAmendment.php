@@ -23,17 +23,19 @@ final class ProfileSettingsAmendment extends Dto
         $authorization = $active->authorization->withGrants($this->settings->grants);
         $start = $this->startPolicyOver($active);
 
-        return new ProfileDefinition(
-            $active->key,
-            $this->settings->label,
-            $active->base,
-            $active->instructions,
-            $this->settings->preferredTier ?? $active->preferredTier,
-            $start,
-            $authorization,
-            $this->settings->description,
-            $this->settings->defaults,
-        );
+        return ProfileDefinition::from([
+            'key' => $active->key,
+            'label' => $this->settings->label,
+            'content' => [
+                'base' => $active->base,
+                'instructions' => $active->instructions,
+                'preferredTier' => $this->settings->preferredTier ?? $active->preferredTier,
+                'start' => $start,
+                'authorization' => $authorization,
+                'driverDefaults' => $this->settings->defaults,
+            ],
+            'description' => $this->settings->description,
+        ]);
     }
 
     /**

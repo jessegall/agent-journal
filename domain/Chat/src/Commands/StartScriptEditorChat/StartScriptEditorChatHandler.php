@@ -7,6 +7,7 @@ namespace Domain\Chat\Commands\StartScriptEditorChat;
 use App\Accounts\AccountList;
 use App\Actors\ActorReference;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
+use App\Agents\Dtos\AgentStartConfiguration;
 use App\Agents\Dtos\AgentStart;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Child;
@@ -29,14 +30,22 @@ use Illuminate\Contracts\Bus\Dispatcher;
 final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private ScriptEditorBindingResolver $binding,
+
+        #[Locked]
+        private ProfileResolver $profile,
+
+        // ----------[ Dependencies ]----------
+
         private AccountList $accounts,
         private DriverService $drivers,
         private ServerClock $clock,
         private Dispatcher $jobs,
-        #[Locked]
-        private ScriptEditorBindingResolver $scriptEditorBindingResolver,
-        #[Locked]
-        private ProfileResolver $profileResolver,
+
     ) {}
 
     /**
@@ -47,7 +56,7 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
         $this->assertProfileActive($command->profile);
 
         $owner = $command->dispatchedBy();
-        $found = $this->scriptEditorBindingResolver->currentFor($command->profile, $owner->id)->optional()->resolve();
+        $found = $this->binding->currentFor($command->profile, $owner->id)->optional()->resolve();
 
         if ($found->isDefined()) {
             $current = $found->get();
@@ -76,11 +85,13 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
 
             return new AgentStart(
                 name: $name,
-                driver: $driver->key(),
-                accountId: $account->id,
-                model: $account->start_model ?? $driver->models()[0],
-                effort: $account->start_effort ?? $driver->defaultEffort(),
-                profileKey: $base->key,
+                configuration: new AgentStartConfiguration(
+                    driver: $driver->key(),
+                    accountId: $account->id,
+                    model: $account->start_model ?? $driver->models()[0],
+                    effort: $account->start_effort ?? $driver->defaultEffort(),
+                    profileKey: $base->key,
+                ),
             );
         }
 
@@ -89,7 +100,7 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
 
     private function assertProfileActive(ProfileKey $key): void
     {
-        $profile = $this->profileResolver->byKey($key)->one()->resolve();
+        $profile = $this->profile->byKey($key)->one()->resolve();
 
         if ($profile->isRetired()) {
             throw ProfileDraftRefused::scriptEditorNotBound();

@@ -19,14 +19,21 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class StackInspectionQuery implements StackInspectionQueryContract
 {
     public function __construct(
-        private StackRestorer $restorer,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private AgentStackRecordResolver $agentStackRecordResolver,
+        private AgentStackRecordResolver $record,
+
+        // ----------[ Dependencies ]----------
+
+        private StackRestorer $restorer,
+
     ) {}
 
     public function forTarget(StackTarget $target): StackInspection
     {
-        $record = $this->agentStackRecordResolver->authorizedFor($target)->one()->resolve();
+        $record = $this->record->authorizedFor($target)->one()->resolve();
         $lastCall = $record->links()->among(HookCall::query()->authorizedFor($target))->latest('id')->first();
         $stack = $this->restorer->restore($record->frames, $record->target);
 

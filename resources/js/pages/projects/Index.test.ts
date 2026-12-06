@@ -3,7 +3,7 @@ import { projectConnection } from "@components/projects/projectConnection.fixtur
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Projects from "./Index.vue";
-import { listPageLayout } from "@shared/listPageTesting";
+import { listPageLayout } from "@layouts/listPage.fixture";
 import type { ProjectExportListItemData, ProjectPageTargetData } from "@shared/CoreTypes";
 import ProjectReader from "./partials/ProjectReader.vue";
 

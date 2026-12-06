@@ -25,11 +25,19 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ProposeReaderHandler implements CommandHandler
 {
     public function __construct(
-        private ProcessAdministration $administration,
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private ShellRequestResolver $shellRequestResolver,
+        private ShellRequestResolver $request,
+
         #[Resolver]
-        private RuleProposalRevisionResolver $ruleProposalRevisionResolver,
+        private RuleProposalRevisionResolver $revision,
+
+        // ----------[ Dependencies ]----------
+
+        private ProcessAdministration $administration,
+
     ) {}
 
     /**
@@ -39,7 +47,7 @@ final readonly class ProposeReaderHandler implements CommandHandler
     public function handle(ProposeReaderCommand $command): string
     {
         $actor = $command->dispatchedBy();
-        $request = $this->shellRequestResolver->withIdAndProject($command->shellRequestId)->one()->resolve();
+        $request = $this->request->withIdAndProject($command->shellRequestId)->one()->resolve();
 
         $this->assertCanPropose($request, $actor);
 
@@ -69,7 +77,7 @@ final readonly class ProposeReaderHandler implements CommandHandler
     private function declarationWithContract(ShellRequest $request, int $revision): RuleProposalRevision
     {
         $missing = ReaderProposalRefused::declarationMissing($request->id, $revision);
-        $declaration = $this->ruleProposalRevisionResolver->replying($request, $revision)->refusing($missing)->one()->resolve();
+        $declaration = $this->revision->replying($request, $revision)->refusing($missing)->one()->resolve();
 
         $contracts = $declaration->payload->contracts;
 

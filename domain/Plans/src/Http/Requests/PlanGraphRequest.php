@@ -20,8 +20,14 @@ final class PlanGraphRequest extends FormRequest
 {
     use ReadsRouteNumber;
 
-    public function __construct(#[Resolver]
-        private readonly PlanResolver $planResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private readonly PlanResolver $plan,
+
+    ) {}
 
     /**
      * @return array<string, list<string>>
@@ -49,7 +55,7 @@ final class PlanGraphRequest extends FormRequest
 
     public function plan(): Plan
     {
-        $found = $this->planResolver->numbered($this->routeNumber('plan'))->optional()->resolve();
+        $found = $this->plan->numbered($this->routeNumber('plan'))->optional()->resolve();
         $plan = $found->getOrThrow(new NotFoundHttpException());
 
         return $plan;

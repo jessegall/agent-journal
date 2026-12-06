@@ -18,11 +18,18 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class SaveSharePreviewHandler extends SharingCommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ShareGatewayConfigurationResolver $configuration,
+
+        // ----------[ Dependencies ]----------
+
         private SharePolicy $policy,
         private ShareScopeFinder $scope,
         private ReadMeter $meter,
-        #[Resolver]
-        private ShareGatewayConfigurationResolver $shareGatewayConfigurationResolver,
+
     ) {}
 
     public function handle(SaveSharePreviewCommand $command): SavedSharePreview
@@ -43,9 +50,9 @@ final readonly class SaveSharePreviewHandler extends SharingCommandHandler
     private function configuration(SaveSharePreviewCommand $command): ShareGatewayConfiguration
     {
         if ($command->gatewayConfigurationId === null) {
-            return $this->shareGatewayConfigurationResolver->usableDefault()->one()->resolve();
+            return $this->configuration->usableDefault()->one()->resolve();
         }
 
-        return $this->shareGatewayConfigurationResolver->enabledWithId($command->gatewayConfigurationId)->one()->resolve();
+        return $this->configuration->enabledWithId($command->gatewayConfigurationId)->one()->resolve();
     }
 }

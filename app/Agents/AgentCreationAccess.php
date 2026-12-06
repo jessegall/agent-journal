@@ -21,11 +21,18 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class AgentCreationAccess implements CommandCreationAccess
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AgentResolver $agent,
+
+        // ----------[ Dependencies ]----------
+
         private CurrentActor $actors,
         private AgentProfileProvider $profiles,
         private CommandNesting $nesting,
-        #[Resolver]
-        private AgentResolver $agentResolver,
+
     ) {}
 
     public function admitsPastProfile(string $command): bool
@@ -35,7 +42,7 @@ final readonly class AgentCreationAccess implements CommandCreationAccess
         }
 
         $caller = $this->actors->actor();
-        $agent = $this->agentResolver->option($caller->id)->resolve()->get();
+        $agent = $this->agent->option($caller->id)->resolve()->get();
 
         return $agent->isDispatchSetOn($this->profiles->profileAuthorizationOf($agent));
     }

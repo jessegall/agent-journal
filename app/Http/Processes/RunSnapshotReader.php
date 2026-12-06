@@ -22,12 +22,20 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final readonly class RunSnapshotReader
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private OutputAssessmentResolver $assessment,
+
+        #[Resolver]
+        private ReaderPositionResolver $position,
+
+        // ----------[ Dependencies ]----------
+
         private ActivityProjection $activity,
         private ResultReceiptGate $receipts,
-        #[Resolver]
-        private OutputAssessmentResolver $outputAssessmentResolver,
-        #[Resolver]
-        private ReaderPositionResolver $readerPositionResolver,
+
     ) {}
 
     /**
@@ -66,9 +74,9 @@ final readonly class RunSnapshotReader
     {
         $activity = $this->activity->ofSegment($segment);
 
-        $position = $this->readerPositionResolver->liveForSegment($segment->id)->optional()->resolve()->getOrElse(null);
+        $position = $this->position->liveForSegment($segment->id)->optional()->resolve()->getOrElse(null);
 
-        $result = $this->outputAssessmentResolver->latestFor($segment)->optional()->resolve()->getOrElse(null);
+        $result = $this->assessment->latestFor($segment)->optional()->resolve()->getOrElse(null);
         $receipt = $this->receipts->forSegment($segment->id);
         $receipt = $receipt->isDefined() ? $receipt->get()->receiptId : null;
 

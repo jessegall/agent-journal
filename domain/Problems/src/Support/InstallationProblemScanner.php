@@ -26,8 +26,14 @@ final readonly class InstallationProblemScanner
 {
     public const string RUNNING_AGAIN = 'The updater found it running again.';
 
-    public function __construct(#[Resolver]
-        private ProblemResolver $problemResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProblemResolver $problem,
+
+    ) {}
 
     /**
      * Where a problem with an installation service comes from, as the console shows it.
@@ -153,6 +159,6 @@ final readonly class InstallationProblemScanner
             return [];
         }
 
-        return $this->problemResolver->activeKeysAmong($keys)->resolve();
+        return $this->problem->activeKeysAmong($keys)->resolve();
     }
 }

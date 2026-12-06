@@ -17,9 +17,16 @@ use Generator;
 final readonly class CommentOnDocumentHandler extends DocumentCommandHandler
 {
     public function __construct(
-        private RecordCommentPoster $comments,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private readonly DocumentResolver $documentResolver,
+        private readonly DocumentResolver $document,
+
+        // ----------[ Dependencies ]----------
+
+        private RecordCommentPoster $comments,
+
     ) {}
 
     public function handle(CommentOnDocumentCommand $command): Generator
@@ -42,6 +49,6 @@ final readonly class CommentOnDocumentHandler extends DocumentCommandHandler
             return $reference;
         }
 
-        return $this->documentResolver->published($reference)->resolve()->id;
+        return $this->document->published($reference)->resolve()->id;
     }
 }

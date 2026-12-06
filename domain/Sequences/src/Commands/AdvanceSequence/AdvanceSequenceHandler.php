@@ -17,15 +17,22 @@ use Generator;
 final readonly class AdvanceSequenceHandler extends SequenceCommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private SequenceRunResolver $sequenceRunResolver,
+        private SequenceRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
         private SequenceScriptRunner $scripts,
+
     ) {}
 
     /** @return Generator<int, Command<mixed>, mixed, void> */
     public function handle(AdvanceSequenceCommand $command): Generator
     {
-        $sequenceRun = $this->sequenceRunResolver->lockedById($command->sequenceRunId)->resolve();
+        $sequenceRun = $this->run->lockedById($command->sequenceRunId)->resolve();
         $sequenceRun->advance();
 
         yield from $this->scripts->runCurrentStep($sequenceRun);

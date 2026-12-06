@@ -18,15 +18,22 @@ final readonly class AttachmentReader implements AttachmentReaderContract
     public const string TOOL = 'attachments_read';
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private TextUploadResolver $upload,
+
+        // ----------[ Dependencies ]----------
+
         private ContinuationCodecContract $continuations,
         private PublicationChunker $chunks,
-        #[Resolver]
-        private TextUploadResolver $textUploadResolver,
+
     ) {}
 
     public function attachment(string $id, string|null $continuation): ToolResult
     {
-        $upload = $this->textUploadResolver->sealedWithId($id)->one()->resolve();
+        $upload = $this->upload->sealedWithId($id)->one()->resolve();
 
         $position = $this->position($continuation, $id);
 

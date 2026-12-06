@@ -19,6 +19,7 @@ use App\Bus\Contracts\CommandPermissionQuery;
 use App\Processes\Data\ExecutionPlan;
 use App\Processes\Declarations\Data\VerificationContract;
 use App\Processes\Dtos\ExecutionContext;
+use App\Processes\Dtos\AdmittedRunPlan;
 use App\Processes\Dtos\RunAdmission;
 use App\Processes\Dtos\ShellTree;
 use App\Processes\Enums\RunMode;
@@ -64,6 +65,17 @@ final readonly class ShellAdmission implements ShellAdmissionContract
      * @param  Closure(): CommandClassifier  $classifier
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ShellCommandClassificationResolver $classification,
+
+        #[Resolver]
+        private ProcessRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
         private TreeParser $syntax,
         private Closure $classifier,
         private OutputPolicy $outputs,
@@ -81,10 +93,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         private StackAccess $stack,
         private SessionPolicyReader $sessionPolicies,
         private WorkInbox $workInbox,
-        #[Resolver]
-        private ShellCommandClassificationResolver $shellCommandClassificationResolver,
-        #[Resolver]
-        private ProcessRunResolver $processRunResolver,
+
     ) {}
 
     public function admit(
@@ -114,7 +123,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
 
         $actor = $this->actors->actor();
         // A request key answers once for its own actor in the selected project; another's same key is its own.
-        $earlier = $this->processRunResolver->forAdmission($actor, $requestKey)->optional()->resolve();
+        $earlier = $this->run->forAdmission($actor, $requestKey)->optional()->resolve();
 
         if ($earlier->isDefined()) {
             return $this->repeated($earlier->get(), $tree, $line, $admitting, $actor);
@@ -261,7 +270,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
             return null;
         }
 
-        $code = $permissions->refusedPatterns->matchesAny($argv)
+        $code = $permissions->isInvocationRefused($argv)
             ? AdmissionRefusalCode::CommandRefused
             : AdmissionRefusalCode::ClassRefused;
 
@@ -327,15 +336,17 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         $inboxAddress = $this->inboxAddress();
 
         return ProcessRun::create($actor, new RunAdmission(
-            $requestKey,
-            RunMode::Normal,
+            new AdmittedRunPlan(
+                $requestKey,
+                RunMode::Normal,
+                $plan,
+                $sourceDigest,
+                $this->rules->registry()->revision(),
+                "{$policy->source}@{$policy->revision}",
+                $context->workingFolder,
+            ),
             $projectId,
-            $sourceDigest,
             $tree->dialect,
-            $this->rules->registry()->revision(),
-            "{$policy->source}@{$policy->revision}",
-            $context->workingFolder,
-            $plan,
             $classification->waitDecision(),
             $this->deadline->seconds(),
             unclassifiedPrograms: $unclassified,
@@ -370,7 +381,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         $unknown = array_filter($classification->segments, $this->isUnknownProgram(...));
         $programs = array_values(array_unique(array_map($this->programOf(...), $unknown)));
 
-        return array_values(array_diff($programs, $this->shellCommandClassificationResolver->classifiedAmong($programs)->resolve()));
+        return array_values(array_diff($programs, $this->classification->classifiedAmong($programs)->resolve()));
     }
 
     private function isUnknownProgram(SegmentClassification $segment): bool
@@ -404,7 +415,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
                 fn () => $this->createdRun($actor, $requestKey, $tree, $classification, $context, $plan, $policy),
             );
         } catch (UniqueConstraintViolationException) {
-            $earlier = $this->processRunResolver->forAdmission($actor, $requestKey)->one()->resolve();
+            $earlier = $this->run->forAdmission($actor, $requestKey)->one()->resolve();
 
             return $this->repeated($earlier, $tree, $tree->source, $context, $actor);
         }

@@ -16,16 +16,22 @@ final readonly class DockedSourceQuery implements DockedSourceQueryContract
 {
     private const int INBOX_LIMIT = 100;
 
-    public function __construct(#[Resolver]
-        private DockEntryResolver $dockEntryResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private DockEntryResolver $entry,
+
+    ) {}
 
     public function isDocked(DockIdentity $source): bool
     {
-        return $this->dockEntryResolver->isSourceDocked($source)->resolve();
+        return $this->entry->isSourceDocked($source)->resolve();
     }
 
     public function inboxesDocking(DockIdentity $source): array
     {
-        return $this->dockEntryResolver->inboxIdsDocking($source, self::INBOX_LIMIT)->resolve();
+        return $this->entry->inboxIdsDocking($source, self::INBOX_LIMIT)->resolve();
     }
 }

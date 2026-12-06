@@ -26,8 +26,14 @@ final class PlanRequest extends TargetFormRequest
     use ReadsPlanFilters;
     use ReadsRouteValue;
 
-    public function __construct(#[Resolver]
-        private readonly PlanResolver $planResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private readonly PlanResolver $plan,
+
+    ) {}
 
     /**
      * @return array<string, list<string>>
@@ -72,6 +78,6 @@ final class PlanRequest extends TargetFormRequest
     {
         $number = RouteNumber::of($value);
 
-        return $this->planResolver->numbered($number)->resolveOrThrow(new NotFoundHttpException())->id;
+        return $this->plan->numbered($number)->resolveOrThrow(new NotFoundHttpException())->id;
     }
 }

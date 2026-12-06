@@ -20,8 +20,6 @@ use App\Support\Resolver\Scopes\IdScope;
     new IdScope(new EntryValue('command.template.id')),
 ])]
 
-// ----------[ Class ]----------
-
 final readonly class RenameScriptTemplateHandler implements CommandHandler
 {
     /**

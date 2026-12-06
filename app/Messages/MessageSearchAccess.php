@@ -28,16 +28,21 @@ final readonly class MessageSearchAccess extends ReadToolSearchAccess
     private const string REQUEST_KEY_ARGUMENT = 'request_key';
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private MessageResolver $messageResolver,
+        private MessageResolver $message,
+
         #[Resolver]
-        private ScriptEditorBindingResolver $scriptEditorBindingResolver,
+        private ScriptEditorBindingResolver $binding,
+
     ) {}
 
     public function admitsOpen(SearchReader $reader, string $recordId): bool
     {
         return parent::admitsOpen($reader, $recordId)
-            && ! $this->messageResolver->isInInboxQuery($recordId, $this->scriptEditorBindingResolver->inboxIds()->resolve())->resolve();
+            && ! $this->message->isInInboxQuery($recordId, $this->binding->inboxIds()->resolve())->resolve();
     }
 
     public function openAction(string $recordId, RecordLocation|null $location): OpenAction

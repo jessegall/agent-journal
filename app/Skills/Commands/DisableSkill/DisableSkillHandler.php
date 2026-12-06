@@ -17,17 +17,24 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class DisableSkillHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private DisabledSkillResolver $skill,
+
+        // ----------[ Dependencies ]----------
+
         private SkillRepository $skills,
         private CurrentActor $actors,
-        #[Resolver]
-        private DisabledSkillResolver $disabledSkillResolver,
+
     ) {}
 
     public function handle(DisableSkillCommand $command): void
     {
         $key = SwitchableSkillCheck::switchable($this->skills, SkillKey::fromString($command->skill));
 
-        $disabled = $this->disabledSkillResolver->withScope(fn (JournalBuilder $query) => $query->ofSkill($key->key))
+        $disabled = $this->skill->withScope(fn (JournalBuilder $query) => $query->ofSkill($key->key))
             ->optional()
             ->resolve();
 

@@ -17,8 +17,18 @@ use PhpOption\Option;
 
 final readonly class FinishTaskHandler extends TaskCommandHandler
 {
-    public function __construct(private CommandFactCollector $facts, #[Resolver]
-        private TaskRunResolver $taskRunResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private TaskRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
+        private CommandFactCollector $facts,
+
+    ) {}
 
     /**
      * Finishes the task, then its run.
@@ -35,7 +45,7 @@ final readonly class FinishTaskHandler extends TaskCommandHandler
             throw TaskChangedSinceRead::now($task->number, $task->status, $task->run_number);
         }
 
-        $run = $this->taskRunResolver->currentFor($task)->resolve();
+        $run = $this->run->currentFor($task)->resolve();
 
         $this->facts->holdUntilReturn(fn () => self::finishWithRun($command, $task, $run));
     }

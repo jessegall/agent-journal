@@ -59,7 +59,7 @@ final readonly class CommandGrammar
     public function problemWithProperties(string $class, array $seen = []): string|null
     {
         foreach (Reflector::of($class)->declaredProperties() as $property) {
-            if ($property->isMarkedWith(PropertyForMorph::class)) {
+            if ($property->isMarkedWith(PropertyForMorph::class) || $property->isReadOnlyView()) {
                 continue;
             }
 

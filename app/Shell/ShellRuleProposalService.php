@@ -20,8 +20,12 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ShellRuleProposalService
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private RuleProposalResolver $ruleProposalResolver,
+        private RuleProposalResolver $proposal,
+
     ) {}
 
     /**
@@ -37,7 +41,7 @@ final readonly class ShellRuleProposalService
         ProposedRule $proposed,
         ShellRequest|null $replies,
     ): RuleProposal {
-        $earlier = $this->ruleProposalResolver->requestedBy($project, $author, $requestId)->optional()->resolve();
+        $earlier = $this->proposal->requestedBy($project, $author, $requestId)->optional()->resolve();
         $earlier->forAll(fn (RuleProposal $proposal) => $proposal->assertSameRequest($proposed));
         $proposal = $earlier->getOrCall(fn (): RuleProposal => RuleProposal::create($project, $author, $requestId, $proposed, $replies));
 

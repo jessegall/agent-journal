@@ -15,6 +15,7 @@ use Carbon\CarbonImmutable;
 use Domain\Documents\Data\RevisionCard;
 use Domain\Documents\Data\RevisionView;
 use Domain\Documents\Exceptions\RecordImmutable;
+use Domain\Documents\Models\Concerns\HasPublicationText;
 use Domain\Documents\Models\Concerns\MeasuresBody;
 use Domain\Documents\Models\Concerns\SearchesText;
 use Domain\Documents\Resources\DocumentRevisionResource;
@@ -46,6 +47,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 final class DocumentRevision extends JournalModel implements Numbered
 {
     use HasNumber;
+    use HasPublicationText;
     use Linkable;
     use MeasuresBody;
     use SearchesText;

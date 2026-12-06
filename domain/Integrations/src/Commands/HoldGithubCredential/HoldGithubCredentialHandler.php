@@ -14,14 +14,21 @@ use Domain\Integrations\Resolvers\IntegrationAccountResolver;
 final readonly class HoldGithubCredentialHandler extends IntegrationCommandHandler
 {
     public function __construct(
-        private GithubCredentialClient $credentials,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private IntegrationAccountResolver $integrationAccountResolver,
+        private IntegrationAccountResolver $account,
+
+        // ----------[ Dependencies ]----------
+
+        private GithubCredentialClient $credentials,
+
     ) {}
 
     public function handle(HoldGithubCredentialCommand $command): string
     {
-        $found = $this->integrationAccountResolver->githubFor($command->owner)->optional()->resolve();
+        $found = $this->account->githubFor($command->owner)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return IntegrationAccount::create($command->owner, $command->credential)->id;

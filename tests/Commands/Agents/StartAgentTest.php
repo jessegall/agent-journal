@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\StartAgent\StartAgentCommand;
+use App\Agents\Dtos\AgentStartConfiguration;
 use App\Agents\Dtos\AgentStart;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
@@ -49,7 +50,7 @@ final class StartAgentTest extends TestCase
     public function test_an_agent_of_a_terminal_driver_is_refused_before_anything_is_made(): void
     {
         $account = $this->journal->owner()->installProfiles()->createAccount('Work');
-        $start = new AgentStart('Writer', DriverKey::fromString('terminal-claude'), $account->id, 'haiku', 'low', ProfileBase::agent()->key);
+        $start = new AgentStart('Writer', new AgentStartConfiguration(DriverKey::fromString('terminal-claude'), $account->id, 'haiku', 'low', ProfileBase::agent()->key));
 
         $this->assertThrows(fn () => $this->journal->asOwner(new StartAgentCommand($start)), TerminalStartRefused::class);
 
@@ -58,6 +59,6 @@ final class StartAgentTest extends TestCase
 
     private function start(string $accountId, ProfileKey $profileKey): StartAgentCommand
     {
-        return new StartAgentCommand(new AgentStart('Writer', DriverKey::fromString('claude'), $accountId, 'haiku', 'low', $profileKey));
+        return new StartAgentCommand(new AgentStart('Writer', new AgentStartConfiguration(DriverKey::fromString('claude'), $accountId, 'haiku', 'low', $profileKey)));
     }
 }

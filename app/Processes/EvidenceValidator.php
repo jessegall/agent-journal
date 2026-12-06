@@ -33,9 +33,16 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class EvidenceValidator
 {
     public function __construct(
-        private ManifestCheck $manifests,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ProcessRunResolver $processRunResolver,
+        private ProcessRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
+        private ManifestCheck $manifests,
+
     ) {}
 
     public function validate(
@@ -44,7 +51,7 @@ final readonly class EvidenceValidator
         ReaderCheckpoint $consumed,
         VerificationContract $contract,
     ): OutputValidation {
-        $run = $this->processRunResolver->forAnyoneWithId($segment->process_run_id)->one()->resolve();
+        $run = $this->run->forAnyoneWithId($segment->process_run_id)->one()->resolve();
 
         $problems = [
             ...$this->runProblems($run, $segment),
@@ -70,7 +77,7 @@ final readonly class EvidenceValidator
     public function verify(OutputAssessment $result): VerifiedOutput
     {
         $segment = SegmentRunResolver::one($result->segment_run_id)->resolve();
-        $run = $this->processRunResolver->forAnyoneWithId($segment->process_run_id)->one()->resolve();
+        $run = $this->run->forAnyoneWithId($segment->process_run_id)->one()->resolve();
 
         if (! $result->isValid() || $this->runProblems($run, $segment) !== []) {
             throw EvidenceRefused::notValid($result->id);

@@ -6,6 +6,8 @@ namespace Domain\Documents\Resources;
 
 use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesAuthorFields;
+use App\Records\Concerns\IncludesRecordMetadata;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Enums\CloseCause;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -21,10 +23,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class DocumentCloseResource extends Resource
 {
     use IncludesAuthorFields;
+    use IncludesRecordMetadata;
 
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
         #[Ulid]
         public readonly string $documentId,
         public readonly int $baseRevisionNumber,
@@ -39,7 +40,7 @@ final class DocumentCloseResource extends Resource
         #[MapInputName('published')]
         public readonly bool $isPublished,
         public readonly CarbonImmutable $closedAt,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        #[Hidden]
+        public readonly RecordMetadata $recordMetadata,
     ) {}
 }

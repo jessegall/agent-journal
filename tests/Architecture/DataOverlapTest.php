@@ -25,7 +25,9 @@ final class DataOverlapTest extends TestCase
     public function test_data_classes_share_fields_through_a_value_class(): void
     {
         $found = $this->overlaps([app_path(), ...DomainFileReader::domainCode()]);
-        $this->assertNoResults($found, 'Extract the repeated properties into a shared value.');
+        $findings = array_map(fn (array $pair) => implode(' and ', array_map(self::locationOf(...), $pair)), $found);
+
+        $this->assertNoResults($findings, 'Extract the repeated properties into a shared value.');
     }
 
     public function test_five_shared_fields_and_most_of_a_resource_are_found(): void
@@ -39,10 +41,11 @@ final class DataOverlapTest extends TestCase
 
     /**
      * @param  list<string>  $folders
-     * @return list<array{string, string}>
+     * @return list<array{class-string, class-string}>
      */
     private function overlaps(array $folders): array
     {
+        /** @var list<class-string> $classes */
         $classes = array_column(
             array_merge(...array_values(ScanCache::findingsInFolders(new TypesDeclared(), $folders))),
             'name',
@@ -105,6 +108,14 @@ final class DataOverlapTest extends TestCase
     private static function propertyType(ReflectedProperty $property): string
     {
         return $property->type()->map(fn (DeclaredType $type) => $type->text)->getOrElse('');
+    }
+
+    /** @param class-string $class */
+    private static function locationOf(string $class): string
+    {
+        $file = Reflector::of($class)->fileName()->get();
+
+        return substr($file, strlen(base_path()) + 1)." ({$class})";
     }
 
     /**

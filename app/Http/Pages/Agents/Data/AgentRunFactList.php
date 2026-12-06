@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Agents\Data;
 
+use App\Agents\Concerns\IncludesAgentSessionDetails;
+use App\Agents\Data\AgentSessionDetails;
 use App\Drivers\DriverKey;
 use App\Profiles\ProfileKey;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -17,16 +20,15 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AgentRunFactList extends Data
 {
+    use IncludesAgentSessionDetails;
+
     public function __construct(
         #[Ulid]
         public readonly string $id,
         public readonly string $name,
-        #[Ulid]
-        public readonly string|null $sessionId,
+        #[Hidden]
+        public readonly AgentSessionDetails $sessionDetails,
         public readonly DriverKey|null $sessionDriver,
-        public readonly string|null $sessionDriverLabel,
-        public readonly string|null $sessionModel,
-        public readonly string|null $sessionEffort,
         public readonly string $project,
         public readonly ProfileKey $profileKey,
         public readonly string|null $startedBy,

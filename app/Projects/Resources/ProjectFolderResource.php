@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Projects\Resources;
 
 use App\Projects\Enums\ProjectFolderStatus;
-use Carbon\CarbonImmutable;
+use App\Records\Concerns\IncludesRecordMetadata;
+use App\Records\RecordMetadata;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -16,9 +18,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ProjectFolderResource extends Resource
 {
+    use IncludesRecordMetadata;
+
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
         #[Ulid]
         public readonly string $projectId,
         public readonly string|null $sourceIdentity,
@@ -29,7 +31,7 @@ final class ProjectFolderResource extends Resource
         public readonly string|null $writeDiagnostic,
         public readonly bool $allowsWorktrees,
         public readonly string|null $worktreeDiagnostic,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        #[Hidden]
+        public readonly RecordMetadata $recordMetadata,
     ) {}
 }

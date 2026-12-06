@@ -21,8 +21,6 @@ use PhpOption\Option;
     new IdScope(new EntryValue('command.replacedRuleId')),
 ])]
 
-// ----------[ Class ]----------
-
 final readonly class ProposeRuleHandler extends RuleCommandHandler
 {
     /**

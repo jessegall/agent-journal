@@ -19,17 +19,24 @@ use Domain\Memory\Resolvers\MemoryResolver;
 final readonly class MemoryRepository implements MemoryResolverContract
 {
     public function __construct(
-        private CurrentActor $actors,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private MemoryResolver $memoryResolver,
+        private MemoryResolver $memory,
+
+        // ----------[ Dependencies ]----------
+
+        private CurrentActor $actors,
+
     ) {}
 
     public function owned(int $page): MemoryPage
     {
         $owner = $this->actors->actor();
-        $total = $this->memoryResolver->countOwned($owner)->resolve();
-        $memories = $this->memoryResolver->ownedPage($owner, $page, self::PER_PAGE)->many()->resolve();
-        $cards = [...$memories->map(self::cardOf(...))];
+        $total = $this->memory->countOwned($owner)->resolve();
+        $memories = $this->memory->ownedPage($owner, $page, self::PER_PAGE)->many()->resolve();
+        $cards = $memories->map(self::cardOf(...))->all();
 
         return new MemoryPage($cards, $page, self::PER_PAGE, $total);
     }
@@ -38,13 +45,13 @@ final readonly class MemoryRepository implements MemoryResolverContract
     {
         $owner = $this->actors->actor();
         $unavailable = RecordUnavailable::forModel(Memory::class, $memoryId);
-        $memory = $this->memoryResolver->ownedWithId($owner, $memoryId)->refusing($unavailable)->one()->resolve();
+        $memory = $this->memory->ownedWithId($owner, $memoryId)->refusing($unavailable)->one()->resolve();
 
         return self::cardOf($memory);
     }
 
     private static function cardOf(Memory $memory): MemoryCard
     {
-        return new MemoryCard($memory->id, $memory->number, $memory->text, $memory->weight, $memory->revision);
+        return new MemoryCard($memory->asResource());
     }
 }

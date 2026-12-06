@@ -38,20 +38,22 @@ final class AgentRunFactListResolver extends PageDataResolver
         $project = AgentListItemData::projectOf($agent);
         $parentName = $this->parentNameOf($agent);
 
-        return new AgentRunFactList(
-            id: $resource->id,
-            name: $resource->name,
-            sessionId: $liveSession?->id,
-            sessionDriver: $session?->driverKey,
-            sessionDriverLabel: $driverLabel,
-            sessionModel: $session?->model,
-            sessionEffort: $session?->effort,
-            project: $project,
-            profileKey: $resource->profileKey,
-            startedBy: $parentName,
-            createdAt: $resource->createdAt,
-            lastWorkedAt: $resource->updatedAt,
-        );
+        return AgentRunFactList::from([
+            'id' => $resource->id,
+            'name' => $resource->name,
+            'sessionDriver' => $session?->driverKey,
+            'sessionDetails' => [
+                'sessionId' => $liveSession?->id,
+                'sessionDriverLabel' => $driverLabel,
+                'sessionModel' => $session?->model,
+                'sessionEffort' => $session?->effort,
+            ],
+            'project' => $project,
+            'profileKey' => $resource->profileKey,
+            'startedBy' => $parentName,
+            'createdAt' => $resource->createdAt,
+            'lastWorkedAt' => $resource->updatedAt,
+        ]);
     }
 
     private function driverLabelOf(DriverKey|null $driverKey): string|null

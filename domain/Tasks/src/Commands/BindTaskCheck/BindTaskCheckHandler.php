@@ -14,9 +14,16 @@ use Domain\Tasks\Resolvers\TaskCheckResolver;
 final readonly class BindTaskCheckHandler extends TaskCommandHandler
 {
     public function __construct(
-        private ResultReceiptGate $receipts,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private TaskCheckResolver $taskCheckResolver,
+        private TaskCheckResolver $check,
+
+        // ----------[ Dependencies ]----------
+
+        private ResultReceiptGate $receipts,
+
     ) {}
 
     public function handle(BindTaskCheckCommand $command): void
@@ -30,7 +37,7 @@ final readonly class BindTaskCheckHandler extends TaskCommandHandler
 
         $result = $available->get();
 
-        $found = $this->taskCheckResolver->forProcessRun($result->runId)->optional()->resolve();
+        $found = $this->check->forProcessRun($result->runId)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return;

@@ -35,14 +35,21 @@ use Illuminate\Contracts\Events\Dispatcher;
 final readonly class StartTaskHandler extends TaskCommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private TaskRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
         private CommandFactCollector $facts,
         private TaskHolderService $holders,
         private TaskWaitRepository $waits,
         private TaskGraphLock $graphLock,
         private CallerStackTargetReader $targets,
         private Dispatcher $events,
-        #[Resolver]
-        private TaskRunResolver $taskRunResolver,
+
     ) {}
 
     /**
@@ -123,7 +130,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
      */
     private function currentRunOf(Task $task, ActorReference $starter): TaskRun
     {
-        $current = $this->taskRunResolver->numberedFor($task, $task->run_number)->optional()->resolve();
+        $current = $this->run->numberedFor($task, $task->run_number)->optional()->resolve();
 
         return $current->getOrCall(fn (): TaskRun => TaskRun::create($task, $starter));
     }

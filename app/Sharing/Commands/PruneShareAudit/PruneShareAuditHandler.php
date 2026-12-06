@@ -24,14 +24,20 @@ final readonly class PruneShareAuditHandler extends SharingCommandHandler
 {
     private const int MOST_PER_RUN = 100;
 
-    public function __construct(#[Locked]
-        private ShareAuditResolver $shareAuditResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private ShareAuditResolver $audit,
+
+    ) {}
 
     public function handle(PruneShareAuditCommand $command): AuditPruning
     {
         $now = CarbonImmutable::now();
-        $due = $this->shareAuditResolver->pastRetention($now, self::MOST_PER_RUN + 1)->many()->resolve()->values();
-        $batch = $due->take(self::MOST_PER_RUN);
+        $due = array_values($this->audit->pastRetention($now, self::MOST_PER_RUN + 1)->many()->resolve()->all());
+        $batch = array_slice($due, 0, self::MOST_PER_RUN);
 
         if ($batch->isEmpty()) {
             return new AuditPruning(0, false);

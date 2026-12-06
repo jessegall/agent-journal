@@ -36,11 +36,12 @@ final readonly class AnswerQuestionHandler extends QuestionCommandHandler
         #[ResolvesAs(ModelResolver::ONE), Locked]
         private QuestionResolver $question,
 
+        #[Resolver]
+        private InboxMemberResolver $member,
+
         // ----------[ Dependencies ]----------
 
         private ServerClock $clock,
-        #[Resolver]
-        private InboxMemberResolver $inboxMemberResolver,
 
     ) {}
 
@@ -55,7 +56,7 @@ final readonly class AnswerQuestionHandler extends QuestionCommandHandler
         $answeredBy = $command->dispatchedBy();
         $question = $this->question->resolve();
 
-        if (! $this->inboxMemberResolver->isAttached($question->inbox_id, $answeredBy)->resolve()) {
+        if (! $this->member->isAttached($question->inbox_id, $answeredBy)->resolve()) {
             throw InboxUnavailable::forActor($question->inbox_id);
         }
 

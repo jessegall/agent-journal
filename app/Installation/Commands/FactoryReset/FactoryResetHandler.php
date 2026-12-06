@@ -21,8 +21,6 @@ use Illuminate\Contracts\Session\Session;
     new IdScope(new EntryValue('authentication.actor.id')),
 ])]
 
-// ----------[ Class ]----------
-
 final readonly class FactoryResetHandler implements CommandHandler
 {
     /**

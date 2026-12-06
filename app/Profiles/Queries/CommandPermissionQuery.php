@@ -28,12 +28,20 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class CommandPermissionQuery implements CommandPermissionResolverContract
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private PermissionRevocationResolver $revocation,
+
+        #[Resolver]
+        private AgentSessionResolver $session,
+
+        // ----------[ Dependencies ]----------
+
         private CurrentActor $actors,
         private ProfileRepository $profiles,
-        #[Resolver]
-        private PermissionRevocationResolver $permissionRevocationResolver,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
+
     ) {}
 
     public function forCurrentSession(): ShellPermission
@@ -41,7 +49,7 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
         $authority = $this->actors->authority();
 
         if (! $authority instanceof StartProfileAuthority) {
-            return $this->permissionRevocationResolver->afterRevocations(
+            return $this->revocation->afterRevocations(
                 ShellPermission::granted($authority->description(), ProcessGrant::everything()),
             )->resolve();
         }
@@ -60,7 +68,7 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
 
         $withoutSession = ActorNotAllowed::withoutStoredAuthority('actor without a live session');
 
-        $session = $this->agentSessionResolver->withScope(new LiveSessionScope($actor->id))
+        $session = $this->session->withScope(new LiveSessionScope($actor->id))
             ->resolveOrThrow($withoutSession);
 
         try {
@@ -86,6 +94,6 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
 
         $granted = ShellPermission::granted($source, $profile->processGrants());
 
-        return $this->permissionRevocationResolver->afterRevocations($granted)->resolve();
+        return $this->revocation->afterRevocations($granted)->resolve();
     }
 }

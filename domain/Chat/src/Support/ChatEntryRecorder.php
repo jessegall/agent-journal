@@ -19,8 +19,12 @@ use Domain\Chat\Resolvers\ChatMessageResolver;
 final readonly class ChatEntryRecorder
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ChatMessageResolver $chatMessageResolver,
+        private ChatMessageResolver $message,
+
     ) {}
 
     /**
@@ -30,7 +34,7 @@ final readonly class ChatEntryRecorder
      */
     public function entryFor(string $inboxId, AuthoredModel $source, ChatMessageType $type, CarbonImmutable $at): ChatMessage
     {
-        $recorded = $this->chatMessageResolver->forSource($source)->optional()->resolve();
+        $recorded = $this->message->forSource($source)->optional()->resolve();
         $recorded->forAll(fn (ChatMessage $entry) => $entry->assertInInbox($inboxId));
 
         return $recorded->getOrCall(fn (): ChatMessage => $this->newEntry($inboxId, $source, $type, $at));
@@ -38,7 +42,7 @@ final readonly class ChatEntryRecorder
 
     private function newEntry(string $inboxId, AuthoredModel $source, ChatMessageType $type, CarbonImmutable $at): ChatMessage
     {
-        $latest = $this->chatMessageResolver->newestInInbox($inboxId)->locked()->optional()->resolve();
+        $latest = $this->message->newestInInbox($inboxId)->locked()->optional()->resolve();
 
         return ChatMessage::create($inboxId, $source, $type, $at, $latest);
     }

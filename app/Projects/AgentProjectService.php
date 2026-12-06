@@ -15,16 +15,22 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class AgentProjectService implements AgentProjectServiceContract
 {
-    public function __construct(#[Resolver]
-        private AgentResolver $agentResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AgentResolver $agent,
+
+    ) {}
 
     public function projectOf(string $agentId): ProjectOwner
     {
-        return $this->agentResolver->one($agentId)->resolve()->projectOwner();
+        return $this->agent->one($agentId)->resolve()->projectOwner();
     }
 
     public function projectsOf(array $ids): array
     {
-        return $this->agentResolver->projectOwnersFor($ids)->resolve();
+        return $this->agent->projectOwnersFor($ids)->resolve();
     }
 }

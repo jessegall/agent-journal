@@ -13,9 +13,16 @@ use App\Support\Time\Contracts\ServerClock;
 final readonly class RecordUserHeartbeatHandler implements CommandHandler
 {
     public function __construct(
-        private ServerClock $clock,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private UserPresenceResolver $userPresenceResolver,
+        private UserPresenceResolver $presence,
+
+        // ----------[ Dependencies ]----------
+
+        private ServerClock $clock,
+
     ) {}
 
     public function handle(RecordUserHeartbeatCommand $command): void
@@ -23,7 +30,7 @@ final readonly class RecordUserHeartbeatHandler implements CommandHandler
         $now = $this->clock->now();
         $userId = $command->dispatchedBy()->id;
         UserPresence::create($userId, $now);
-        $presence = $this->userPresenceResolver->forUser($userId)->locked()->one()->resolve();
+        $presence = $this->presence->forUser($userId)->locked()->one()->resolve();
         $presence->heartbeatAt($now);
     }
 }

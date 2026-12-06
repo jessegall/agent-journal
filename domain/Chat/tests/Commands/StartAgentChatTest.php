@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
+use App\Agents\Dtos\AgentStartConfiguration;
 use App\Actors\ActorReference;
 use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Exceptions\StartRefused;
@@ -16,11 +17,11 @@ use App\Projects\Enums\WorkspaceMode;
 use App\Resolvers\Agents\AgentProjectResolver;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Resolvers\Records\NumberGroupResolver;
 use App\Support\Eloquent\JournalBuilder;
 use Domain\Chat\Commands\StartAgentChat\StartAgentChatCommand;
 use Domain\Chat\Dtos\StartAgentChatInput;
 use Domain\Chat\Enums\NumberedName;
+use Domain\Chat\Resolvers\NumberGroupResolver;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Str;
 use Tests\Support\CommitsHookRecords;
@@ -71,7 +72,7 @@ final class StartAgentChatTest extends TestCase
             new AgentProjectChoiceData($other->project_id, WorkspaceMode::Worktree),
             new AgentProjectChoiceData($main->project_id, WorkspaceMode::Direct),
         ];
-        $start = new StartAgentChatInput(DriverKey::fromString('claude'), $account->id, 'haiku', 'low', $profile->key, $projects, $main->project_id, 'Writer');
+        $start = new StartAgentChatInput(new AgentStartConfiguration(DriverKey::fromString('claude'), $account->id, 'haiku', 'low', $profile->key), $projects, $main->project_id, 'Writer');
         $command = new StartAgentChatCommand($start);
         $agentNumber = $this->nextNumber(NumberedName::Agent);
 
@@ -109,6 +110,6 @@ final class StartAgentChatTest extends TestCase
 
     private function start(string $accountId, ProfileKey $profileKey, string|null $title = 'Writer'): StartAgentChatCommand
     {
-        return new StartAgentChatCommand(new StartAgentChatInput(DriverKey::fromString('claude'), $accountId, 'haiku', 'low', $profileKey, title: $title));
+        return new StartAgentChatCommand(new StartAgentChatInput(new AgentStartConfiguration(DriverKey::fromString('claude'), $accountId, 'haiku', 'low', $profileKey), title: $title));
     }
 }

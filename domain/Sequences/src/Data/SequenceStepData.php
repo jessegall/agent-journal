@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace Domain\Sequences\Data;
 
 use App\Data\Attributes\Rules\ExternalId;
+use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Required;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -14,13 +18,20 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * runs and when it is done.
  */
 #[TypeScript]
+#[MapInputName(SnakeCaseMapper::class)]
 final class SequenceStepData extends Data
 {
+    public const int TEXT_CHARACTER_LIMIT = 255;
+
     public function __construct(
         #[ExternalId('the sequence editor')]
+        #[Required, Max(self::TEXT_CHARACTER_LIMIT)]
         public readonly string $id,
+        #[Required, Max(self::TEXT_CHARACTER_LIMIT)]
         public readonly string $title,
+        #[Required, Max(self::TEXT_CHARACTER_LIMIT)]
         public readonly string $runsWhen,
+        #[Required, Max(self::TEXT_CHARACTER_LIMIT)]
         public readonly string $doneWhen,
         #[Ulid]
         public readonly string|null $conditionScript = null,

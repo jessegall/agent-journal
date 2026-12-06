@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Domain\Rules\Resources;
 
 use App\Records\Concerns\IncludesNumberFields;
+use App\Records\Concerns\IncludesRecordMetadata;
+use App\Records\RecordMetadata;
 use App\Records\RecordNumber;
-use Carbon\CarbonImmutable;
 use Domain\Rules\Enums\RuleStatus;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -20,10 +21,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class RuleResource extends Resource
 {
     use IncludesNumberFields;
+    use IncludesRecordMetadata;
 
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
         #[Hidden]
         public readonly RecordNumber $recordNumber,
         #[Ulid]
@@ -34,7 +34,7 @@ final class RuleResource extends Resource
         public readonly string|null $proposerType,
         #[Ulid]
         public readonly string|null $proposerId,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        #[Hidden]
+        public readonly RecordMetadata $recordMetadata,
     ) {}
 }

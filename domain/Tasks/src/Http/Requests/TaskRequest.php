@@ -37,8 +37,14 @@ final class TaskRequest extends TargetFormRequest
     use ReadsRouteValue;
     use ReadsTaskFilters;
 
-    public function __construct(#[Resolver]
-        private readonly TaskResolver $taskResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private readonly TaskResolver $task,
+
+    ) {}
 
     protected function targetParameter(): string
     {
@@ -132,6 +138,6 @@ final class TaskRequest extends TargetFormRequest
     {
         $number = RouteNumber::of($value);
 
-        return $this->taskResolver->numbered($number)->resolveOrThrow(new NotFoundHttpException())->id;
+        return $this->task->numbered($number)->resolveOrThrow(new NotFoundHttpException())->id;
     }
 }

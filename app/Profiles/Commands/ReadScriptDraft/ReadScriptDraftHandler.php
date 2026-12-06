@@ -13,14 +13,21 @@ use App\Support\Resolver\Attributes\Locked;
 final readonly class ReadScriptDraftHandler implements CommandHandler
 {
     public function __construct(
-        private ProfileDraftReader $drafts,
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private ProfileResolver $profileResolver,
+        private ProfileResolver $profile,
+
+        // ----------[ Dependencies ]----------
+
+        private ProfileDraftReader $drafts,
+
     ) {}
 
     public function handle(ReadScriptDraftCommand $command): ProfileDraftData
     {
-        $this->profileResolver->scriptsEditableBy($command->profile, $command->dispatchedBy())->resolve();
+        $this->profile->scriptsEditableBy($command->profile, $command->dispatchedBy())->resolve();
 
         return $this->drafts->draft($command->profile);
     }

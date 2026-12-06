@@ -22,11 +22,18 @@ use Domain\Tasks\Support\TaskWaitGuard;
 final readonly class AddTaskWaitHandler extends TaskCommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private TaskResolver $task,
+
+        // ----------[ Dependencies ]----------
+
         private TaskVisibility $tasks,
         private TaskGraphLock $lock,
         private TaskWaitGuard $rules,
-        #[Resolver]
-        private TaskResolver $taskResolver,
+
     ) {}
 
     /**
@@ -40,7 +47,7 @@ final readonly class AddTaskWaitHandler extends TaskCommandHandler
     public function handle(AddTaskWaitCommand $command): string
     {
         if ($command->dependentTaskId === $command->prerequisiteTaskId) {
-            throw TaskWaitRefused::onItself($this->taskResolver->forId($command->dependentTaskId)->one()->resolve()->number);
+            throw TaskWaitRefused::onItself($this->task->forId($command->dependentTaskId)->one()->resolve()->number);
         }
 
         $this->tasks->requireVisible($command->prerequisiteTaskId);

@@ -15,17 +15,25 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class CheckScriptDraftHandler implements CommandHandler
 {
     public function __construct(
-        private ProfileDraftReader $drafts,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ProfileDraftResolver $profileDraftResolver,
+        private ProfileDraftResolver $draft,
+
         #[Locked]
-        private ProfileResolver $profileResolver,
+        private ProfileResolver $profile,
+
+        // ----------[ Dependencies ]----------
+
+        private ProfileDraftReader $drafts,
+
     ) {}
 
     public function handle(CheckScriptDraftCommand $command): ProfileDraftData
     {
-        $this->profileResolver->scriptsEditableBy($command->profile, $command->dispatchedBy())->resolve();
-        $draft = $this->profileDraftResolver->forProfileOrNew($command->profile)->resolve();
+        $this->profile->scriptsEditableBy($command->profile, $command->dispatchedBy())->resolve();
+        $draft = $this->draft->forProfileOrNew($command->profile)->resolve();
         $draft->assertWorkingVersion($command->workingVersion);
 
         return $this->drafts->workingCopy($draft);

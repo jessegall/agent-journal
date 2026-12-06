@@ -43,13 +43,12 @@ final class ProgramIdentityTest extends TestCase
         $this->assertSame($this->program('git branch')->family, $this->program('git branch -D old')->family);
     }
 
-    public function test_only_a_declared_spelling_maps_to_its_family_and_a_near_miss_is_a_hint(): void
+    public function test_only_a_declared_spelling_maps_to_its_family(): void
     {
         $php = new ProgramSpelling('php', ['php8.3']);
 
         $this->assertSame('php', $this->program('php8.3 artisan', [$php])->family);
         $this->assertSame('php8.4', $this->program('php8.4 artisan', [$php])->family);
-        $this->assertSame(['php'], new ProgramNameResolver()->proposalHints($this->program('php8.4 artisan', [$php]), [$php]));
         $this->assertSame(
             'something-old',
             $this->program('something-old run', [new ProgramSpelling('something')])->family,

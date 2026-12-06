@@ -24,11 +24,19 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class StartSampleHandler implements CommandHandler
 {
     public function __construct(
-        private EvidenceRunIssuer $evidence,
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private ShellRequestResolver $shellRequestResolver,
+        private ShellRequestResolver $request,
+
         #[Resolver]
-        private EvidencePermitResolver $evidencePermitResolver,
+        private EvidencePermitResolver $permit,
+
+        // ----------[ Dependencies ]----------
+
+        private EvidenceRunIssuer $evidence,
+
     ) {}
 
     /**
@@ -38,9 +46,9 @@ final readonly class StartSampleHandler implements CommandHandler
      */
     public function handle(StartSampleCommand $command): string
     {
-        $request = $this->shellRequestResolver->withIdAndProject($command->shellRequestId)->one()->resolve();
+        $request = $this->request->withIdAndProject($command->shellRequestId)->one()->resolve();
 
-        $requestPermit = $this->evidencePermitResolver->forRequestWithId($command->permitId, $request->id);
+        $requestPermit = $this->permit->forRequestWithId($command->permitId, $request->id);
         $found = $requestPermit->locked()->optional()->resolve();
 
         if ($found->isDefined() && $found->get()->wasStartedBy($command->requestKey)) {

@@ -24,16 +24,23 @@ final readonly class UploadStore
     private const int ACTIVE_UPLOADS = 4;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private TextUploadResolver $upload,
+
+        // ----------[ Dependencies ]----------
+
         private SessionProvenance $provenance,
         private CommandTransaction $transaction,
         private DatabaseManager $database,
-        #[Locked]
-        private TextUploadResolver $textUploadResolver,
+
     ) {}
 
     public function begin(UploadType $type, int $bytes, string $digest, ProjectOwner $owner): string
     {
-        if ($this->textUploadResolver->countActive()->resolve() >= self::ACTIVE_UPLOADS) {
+        if ($this->upload->countActive()->resolve() >= self::ACTIVE_UPLOADS) {
             throw UploadLimitReached::forSession();
         }
 
@@ -45,7 +52,7 @@ final readonly class UploadStore
 
     public function append(string $uploadId, int $index, string $text, string $digest): void
     {
-        $upload = $this->textUploadResolver->unexpiredWithId($uploadId)->one()->resolve();
+        $upload = $this->upload->unexpiredWithId($uploadId)->one()->resolve();
 
         $storedText = TextUploadChunkResolver::storedTextAt($upload->id, $index)->resolve();
 
@@ -69,14 +76,14 @@ final readonly class UploadStore
 
     public function seal(string $uploadId): void
     {
-        $textUpload = $this->textUploadResolver->unexpiredWithId($uploadId)->one()->resolve();
+        $textUpload = $this->upload->unexpiredWithId($uploadId)->one()->resolve();
         $body = TextUploadChunkResolver::bodyFor($textUpload)->resolve();
         $textUpload->seal($body);
     }
 
     public function discard(string $uploadId): void
     {
-        $textUpload = $this->textUploadResolver->unexpiredWithId($uploadId)->one()->resolve();
+        $textUpload = $this->upload->unexpiredWithId($uploadId)->one()->resolve();
         $textUpload->delete();
     }
 
@@ -84,7 +91,7 @@ final readonly class UploadStore
     {
         $this->transaction->assertRunning($this->database->connection());
 
-        $textUpload = $this->textUploadResolver->unexpiredWithId($uploadId)->one()->resolve();
+        $textUpload = $this->upload->unexpiredWithId($uploadId)->one()->resolve();
 
         $body = TextUploadChunkResolver::bodyFor($textUpload)->resolve();
 

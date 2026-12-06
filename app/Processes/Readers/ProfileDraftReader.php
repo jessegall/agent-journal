@@ -18,14 +18,21 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ProfileDraftReader
 {
     public function __construct(
-        private ScriptCheckerContract $checks,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ProfileDraftResolver $profileDraftResolver,
+        private ProfileDraftResolver $draft,
+
+        // ----------[ Dependencies ]----------
+
+        private ScriptCheckerContract $checks,
+
     ) {}
 
     public function draft(ProfileKey $profile): ProfileDraftData
     {
-        $draft = $this->profileDraftResolver->forProfileOrNew($profile)->resolve();
+        $draft = $this->draft->forProfileOrNew($profile)->resolve();
 
         return $this->workingCopy($draft);
     }

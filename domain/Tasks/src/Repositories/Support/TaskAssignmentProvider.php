@@ -24,11 +24,19 @@ use Illuminate\Container\Attributes\Scoped;
 final readonly class TaskAssignmentProvider implements AssignableProvider
 {
     public function __construct(
-        private CurrentActor $actors,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
         private TaskResolver $taskResolver,
+
         #[Locked(ReadLock::KeyShare)]
         private TaskResolver $assignableTasks,
+
+        // ----------[ Dependencies ]----------
+
+        private CurrentActor $actors,
+
     ) {}
 
     public function requireAssignable(RecordIdentity $record): Assignable

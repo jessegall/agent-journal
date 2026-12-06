@@ -89,8 +89,8 @@
             "Domain\\Sequences\\Tests\\": "domain/Sequences/tests/",
             "Domain\\Memory\\Tests\\": "domain/Memory/tests/",
             "Domain\\Tasks\\Tests\\": "domain/Tasks/tests/",
-            "Tests\\Fixtures\\Modules\\Cards\\": "tests/Fixtures/Modules/Cards/src/",
-            "Tests\\Fixtures\\Modules\\Ledger\\": "tests/Fixtures/Modules/Ledger/src/",
+            "Tests\\Fixtures\\Modules\\DispatchFixture\\": "tests/Fixtures/Modules/DispatchFixture/src/",
+            "Tests\\Fixtures\\Modules\\NumberAllocation\\": "tests/Fixtures/Modules/NumberAllocation/src/",
             "Tests\\Fixtures\\Modules\\Notes\\": "tests/Fixtures/Modules/Notes/src/",
             "Tests\\Fixtures\\Modules\\Notes\\Tests\\": "tests/Fixtures/Modules/Notes/tests/",
             "Tests\\": "tests/",
@@ -121,12 +121,12 @@
         "lint": [
             "@php -d memory_limit=1G vendor/bin/php-cs-fixer fix --quiet --config=tools/code-style/php-cs-fixer.php",
             "pint --parallel",
-            "@php tools/refactoring/handler-constructors.php --apply"
+            "@php tools/refactoring/resolver-constructors.php --apply"
         ],
         "lint:check": [
             "pint --parallel --test",
             "@php -d memory_limit=1G vendor/bin/php-cs-fixer check --config=tools/code-style/php-cs-fixer.php",
-            "@php tools/refactoring/handler-constructors.php"
+            "@php tools/refactoring/resolver-constructors.php"
         ],
         "ci:check": [
             "Composer\\Config::disableProcessTimeout",

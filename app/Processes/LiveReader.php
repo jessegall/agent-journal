@@ -34,12 +34,19 @@ final readonly class LiveReader
     public const int SLICE_LIMIT = 64;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ReaderPositionResolver $position,
+
+        // ----------[ Dependencies ]----------
+
         private SegmentAssessor $assessments,
         private StoredOutput $output,
         private RunUpdateSender $updates,
         private LoggerInterface $log,
-        #[Resolver]
-        private ReaderPositionResolver $readerPositionResolver,
+
     ) {}
 
     /**
@@ -58,7 +65,7 @@ final readonly class LiveReader
 
         ReaderPosition::create($segment, $reader, PositionPurpose::Live, new ReaderCheckpoint());
 
-        $position = $this->readerPositionResolver->forPurpose($segment, $reader, PositionPurpose::Live)->resolve();
+        $position = $this->position->forPurpose($segment, $reader, PositionPurpose::Live)->resolve();
 
         if ($position->hasFailed()) {
             return $position->interpretation->value;

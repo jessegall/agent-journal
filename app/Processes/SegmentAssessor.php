@@ -31,20 +31,30 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class SegmentAssessor
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProcessRunResolver $run,
+
+        #[Resolver]
+        private ReaderPositionResolver $position,
+
+        #[Resolver]
+        private ReaderRevisionResolver $revision,
+
+        #[Resolver]
+        private OutputAssessmentResolver $assessment,
+
+        // ----------[ Dependencies ]----------
+
         private ActiveRuleSet $rules,
         private ReaderReplay $replays,
         private EvidenceValidator $validator,
         private ReceiptPublisher $publisher,
         private ResultFrameFactory $replies,
         private RunUpdateSender $updates,
-        #[Resolver]
-        private ProcessRunResolver $processRunResolver,
-        #[Resolver]
-        private ReaderPositionResolver $readerPositionResolver,
-        #[Resolver]
-        private ReaderRevisionResolver $readerRevisionResolver,
-        #[Resolver]
-        private OutputAssessmentResolver $outputAssessmentResolver,
+
     ) {}
 
     /**
@@ -63,7 +73,7 @@ final readonly class SegmentAssessor
         }
 
         $readerRevisionId = $approved[0]->reader_approvals->items()[0]->readerRevisionId;
-        $reader = $this->readerRevisionResolver->one($readerRevisionId)->resolve();
+        $reader = $this->revision->one($readerRevisionId)->resolve();
 
         return [new ApprovedPair($approved[0], $approved[0]->payload->contracts[0], $reader)];
     }
@@ -76,7 +86,7 @@ final readonly class SegmentAssessor
         $replayed = $this->replays->replay($pair->reader, $pair->contract, $segment);
         $this->rewindReader($segment, $pair, $replayed->consumed);
         $validation = $this->validator->validate($segment, $replayed->result, $replayed->consumed, $pair->contract);
-        $run = $this->processRunResolver->forAnyoneWithId($segment->process_run_id)->one()->resolve();
+        $run = $this->run->forAnyoneWithId($segment->process_run_id)->one()->resolve();
         $result = $this->newAssessment($run, $segment, $pair, $replayed, $validation);
         $this->updates->settled($segment);
 
@@ -99,7 +109,7 @@ final readonly class SegmentAssessor
         ReplayedOutput $replayed,
         OutputValidation $validation,
     ): OutputAssessment {
-        $previous = $this->outputAssessmentResolver->latestFor($segment)->optional()->resolve();
+        $previous = $this->assessment->latestFor($segment)->optional()->resolve();
 
         return OutputAssessment::create($run, $segment, $pair->declaration, $pair->reader, $replayed, $validation, $previous);
     }
@@ -107,7 +117,7 @@ final readonly class SegmentAssessor
     private function rewindReader(SegmentRun $segment, ApprovedPair $pair, ReaderCheckpoint $checkpoint): void
     {
         ReaderPosition::create($segment, $pair->reader, PositionPurpose::Replay, $checkpoint);
-        $readerPosition = $this->readerPositionResolver->forPurpose($segment, $pair->reader, PositionPurpose::Replay)->resolve();
+        $readerPosition = $this->position->forPurpose($segment, $pair->reader, PositionPurpose::Replay)->resolve();
         $readerPosition->rewindTo($checkpoint);
     }
 

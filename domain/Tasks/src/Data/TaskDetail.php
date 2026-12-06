@@ -6,8 +6,11 @@ namespace Domain\Tasks\Data;
 
 use App\Support\Assign\AssignmentHolder;
 use App\Support\Assign\Data\AssignmentData;
+use Domain\Tasks\Dtos\TaskCard;
 use Domain\Tasks\Enums\TaskStatus;
 use PhpOption\Option;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
@@ -18,20 +21,48 @@ use Spatie\LaravelData\Optional;
  */
 final class TaskDetail extends Data
 {
-    /**
-     * @param  Option<AssignmentHolder>  $holder
-     */
+    #[Computed, Ulid]
+    public string $id {
+        get => $this->card->id;
+    }
+
+    #[Computed]
+    public int $number {
+        get => $this->card->number;
+    }
+
+    #[Computed]
+    public string $title {
+        get => $this->card->title;
+    }
+
+    #[Computed]
+    public TaskStatus $status {
+        get => $this->card->status;
+    }
+
+    /** @var Option<AssignmentHolder> */
+    #[Computed]
+    public Option $holder {
+        get => $this->card->holder;
+    }
+
+    #[Computed]
+    public TaskExecution|null $execution {
+        get => $this->card->execution;
+    }
+
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
-        public readonly int $number,
-        public readonly string $title,
-        public readonly TaskStatus $status,
+        #[Hidden]
+        public readonly TaskCard $card,
         public readonly int $revision,
-        public readonly Option $holder,
-        public readonly TaskExecution|null $execution,
         public readonly TaskText|Optional $text,
     ) {}
+
+    public function withText(TaskText $text): self
+    {
+        return clone ($this, ['text' => $text]);
+    }
 
     /**
      * The task's short fields as a tool's result names them, without its long texts.
@@ -47,7 +78,7 @@ final class TaskDetail extends Data
             'state' => $this->status->value,
             'revision' => $this->revision,
             'holder' => $this->holder->map($this->holderFields(...))->getOrElse(null),
-            'execution' => TaskExecutionData::fieldsOf($this->execution),
+            'execution' => $this->execution?->fields(),
         ];
     }
 

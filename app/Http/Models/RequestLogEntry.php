@@ -5,14 +5,18 @@ declare(strict_types=1);
 namespace App\Http\Models;
 
 use App\Http\Requests\Log\Data\RequestHeaderData;
+use App\Http\Requests\Log\Data\RequestLogListItemData;
 use App\Http\Requests\Log\Dtos\RecordedRequest;
+use App\Http\Requests\Log\Dtos\RequestLogLine;
 use App\Http\Requests\Log\Dtos\RequestLogFilter;
 use App\Http\Resources\RequestLogEntryResource;
 use App\Mcp\Concerns\Linkable;
+use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Spatie\LaravelData\DataCollection;
 
 /**
@@ -86,15 +90,35 @@ final class RequestLogEntry extends JournalModel
         return RequestLogEntryResource::from($this);
     }
 
+    // ----------[ Accessors ]----------
+
+    /** @return Attribute<RequestLogListItemData, never> */
+    protected function listItem(): Attribute
+    {
+        return Accessor::get(fn () => RequestLogListItemData::from($this));
+    }
+
+    /** @return Attribute<RequestLogLine, never> */
+    protected function requestLine(): Attribute
+    {
+        return Accessor::get(fn () => new RequestLogLine(
+            $this->method,
+            $this->path,
+            $this->route_name,
+            $this->status,
+            $this->duration_ms,
+        ));
+    }
+
     // ----------[ Internals ]----------
 
     private function setRecordedRequest(RecordedRequest $request): void
     {
-        $this->method = $request->method;
-        $this->path = $request->path;
-        $this->route_name = $request->routeName;
-        $this->status = $request->status;
-        $this->duration_ms = $request->durationMs;
+        $this->method = $request->line->method;
+        $this->path = $request->line->path;
+        $this->route_name = $request->line->routeName;
+        $this->status = $request->line->status;
+        $this->duration_ms = $request->line->durationMs;
         $this->queries_run = $request->reads->queriesRun;
         $this->models_loaded = $request->reads->modelsLoaded;
         $this->actor_type = $request->actor?->type;

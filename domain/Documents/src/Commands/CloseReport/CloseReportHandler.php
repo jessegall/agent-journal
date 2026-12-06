@@ -14,15 +14,22 @@ use Domain\Documents\Support\RecordSettler;
 final readonly class CloseReportHandler extends DocumentCommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private ReportResolver $report,
+
+        // ----------[ Dependencies ]----------
+
         private RecordChangeGuard $changes,
         private RecordSettler $settling,
-        #[Locked]
-        private ReportResolver $reportResolver,
+
     ) {}
 
     public function handle(CloseReportCommand $command): void
     {
-        $report = $this->reportResolver->forReference(RecordReference::idOrNumber($command->reportReference))->resolve();
+        $report = $this->report->forReference(RecordReference::idOrNumber($command->reportReference))->resolve();
 
         $this->changes->requireChangeOf($report);
 

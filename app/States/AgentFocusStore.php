@@ -19,8 +19,12 @@ use PhpOption\Option;
 final readonly class AgentFocusStore implements AgentFocusStoreContract
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private AgentFocusResolver $agentFocusResolver,
+        private AgentFocusResolver $focus,
+
     ) {}
 
     public function focus(ActorReference $agent, Focusable $focusable): void
@@ -36,7 +40,7 @@ final readonly class AgentFocusStore implements AgentFocusStoreContract
 
     public function focusOf(ActorReference $agent): Option
     {
-        $focus = $this->agentFocusResolver->forAgent($agent->id)->optional()->resolve();
+        $focus = $this->focus->forAgent($agent->id)->optional()->resolve();
 
         return $focus->map(static fn (AgentFocus $held) => $held->record);
     }
@@ -49,7 +53,7 @@ final readonly class AgentFocusStore implements AgentFocusStoreContract
 
         $focusingAgents = [];
 
-        foreach ($this->agentFocusResolver->onRecords($records)->many()->resolve() as $focus) {
+        foreach ($this->focus->onRecords($records)->many()->resolve() as $focus) {
             $focusingAgents[$focus->record->reference()] = ActorReference::ofClass(Agent::class, $focus->agent_id);
         }
 
@@ -61,7 +65,7 @@ final readonly class AgentFocusStore implements AgentFocusStoreContract
      */
     private function lockedFocusOf(ActorReference $agent): AgentFocus
     {
-        $focus = $this->agentFocusResolver->forAgent($agent->id)->locked()->optional()->resolve();
+        $focus = $this->focus->forAgent($agent->id)->locked()->optional()->resolve();
 
         return $focus->getOrCall(fn (): AgentFocus => AgentFocus::create($agent->id));
     }

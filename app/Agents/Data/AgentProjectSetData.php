@@ -58,9 +58,7 @@ final class AgentProjectSetData extends Data
 
     private static function choiceOfRecord(AgentProject $record): AgentProjectChoiceData
     {
-        $resource = $record->asResource();
-
-        return new AgentProjectChoiceData($resource->projectId, $resource->mode);
+        return $record->asResource()->projectChoice;
     }
 
     /**

@@ -1,15 +1,15 @@
 import { RecordCard, TextSectionPage, TextExcerpt } from '../core';
 export type CommentAnchorResource = {
+versionLabel: string,
+sectionNumber: number | null,
+firstLine: number,
+lastLine: number,
+quote: string | null,
+startOffset: number | null,
+endOffset: number | null,
+anchorType: string,
 readonly id: string,
 readonly commentId: string,
-readonly versionLabel: string,
-readonly anchorType: string,
-readonly sectionNumber: number | null,
-readonly firstLine: number,
-readonly lastLine: number,
-readonly quote: string | null,
-readonly startOffset: number | null,
-readonly endOffset: number | null,
 };
 export type CommentDetail = {
 readonly id: string,

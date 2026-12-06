@@ -147,11 +147,6 @@ final class CurrentProject implements CurrentProjectContract
         }
     }
 
-    public function forgetAgentProject(string $agentId): void
-    {
-        unset($this->agentProjects[$agentId]);
-    }
-
     private function selectionForAgent(string $agentId): ProjectSelection
     {
         $owner = $this->projectOf($agentId);

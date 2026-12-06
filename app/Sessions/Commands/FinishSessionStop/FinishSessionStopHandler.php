@@ -12,33 +12,63 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionSwitchResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\AgentSessionService;
+use App\Sessions\Models\SessionSwitch;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionTokenService;
 use App\Support\Lifecycle\AgentLockService;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
+use PhpOption\Option;
+
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(AgentSession::class, [
+    new IdScope(new EntryValue('command.sessionId')),
+])]
 
 final readonly class FinishSessionStopHandler implements CommandHandler
 {
+    /**
+     * @param  AgentSessionResolver<AgentSession>  $session
+     * @param  AgentSessionResolver<AgentSession>  $latestSession
+     * @param  SessionTurnResolver<Option<SessionTurn>>  $turn
+     * @param  SessionSwitchResolver<Option<SessionSwitch>>  $switch
+     */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
+        private AgentSessionResolver $session,
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
+        private AgentSessionResolver $latestSession,
+
+        #[ResolvesAs(ModelResolver::OPTION)]
+        private SessionTurnResolver $turn,
+
+        #[ResolvesAs(ModelResolver::OPTION)]
+        private SessionSwitchResolver $switch,
+
+        // ----------[ Dependencies ]----------
+
         private AgentLockService $lifecycle,
         private AgentSessionService $sessions,
         private ProjectService $projects,
         private SessionTokenService $tokens,
-        #[Locked]
-        private AgentSessionResolver $agentSessionResolver,
-        #[Resolver]
-        private SessionTurnResolver $sessionTurnResolver,
-        #[Resolver]
-        private SessionSwitchResolver $sessionSwitchResolver,
+
     ) {}
 
     public function handle(FinishSessionStopCommand $command): void
     {
-        $subject = $this->agentSessionResolver->one($command->sessionId)->resolve();
+        $subject = $this->session->resolve();
         $agent = $this->lifecycle->lockExclusive($subject->agent_id);
         $this->sessions->holdChangeLock($agent->id);
-        $session = $this->agentSessionResolver->one($subject->id)->resolve();
+        $session = $this->latestSession->resolve();
 
         if (! $session->isDeparting()) {
             return;
@@ -51,7 +81,7 @@ final readonly class FinishSessionStopHandler implements CommandHandler
 
     private function finishDeparture(AgentSession $session): void
     {
-        $turn = $this->sessionTurnResolver->liveFor($session->id)->optional()->resolve();
+        $turn = $this->turn->live()->resolve();
         $turn->forAll(static fn (SessionTurn $live) => $live->exit());
         $this->projects->release($session);
         $this->sessions->end($session);
@@ -63,7 +93,7 @@ final readonly class FinishSessionStopHandler implements CommandHandler
 
     private function startReplacement(Agent $agent, AgentSession $session): void
     {
-        $found = $this->sessionSwitchResolver->for($session)->optional()->resolve();
+        $found = $this->switch->resolve();
 
         if ($found->isEmpty()) {
             return;

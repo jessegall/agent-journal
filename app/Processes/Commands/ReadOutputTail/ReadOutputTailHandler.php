@@ -30,20 +30,22 @@ final readonly class ReadOutputTailHandler implements CommandHandler
         #[ResolvesAs(ModelResolver::ONE)]
         private ProcessRunResolver $run,
 
+        #[Resolver]
+        private RunOutcomeResolver $outcome,
+
+        #[Resolver]
+        private SegmentRunResolver $segment,
+
         // ----------[ Dependencies ]----------
 
         private StoredOutput $output,
-        #[Resolver]
-        private RunOutcomeResolver $runOutcomeResolver,
-        #[Resolver]
-        private SegmentRunResolver $segmentRunResolver,
 
     ) {}
 
     public function handle(ReadOutputTailCommand $command): OutputTail
     {
         $run = $this->run->resolve();
-        $attempt = $this->segmentRunResolver->latestAttemptAt($run->id, $command->segment)->one()->resolve();
+        $attempt = $this->segment->latestAttemptAt($run->id, $command->segment)->one()->resolve();
         $tail = $this->output->tail($attempt, $command->stream, $command->lines);
 
         $source = EvidenceSource::of($command->stream);
@@ -55,7 +57,7 @@ final readonly class ReadOutputTailHandler implements CommandHandler
             $tail['end'],
         );
 
-        EvidenceRead::createMany($run, $command->dispatchedBy(), [$range], $this->runOutcomeResolver->versionFor($run->id)->resolve());
+        EvidenceRead::createMany($run, $command->dispatchedBy(), [$range], $this->outcome->versionFor($run->id)->resolve());
 
         return new OutputTail(
             'diagnostic output',

@@ -12,8 +12,12 @@ use App\Support\Resolver\Attributes\Locked;
 final readonly class RecordProjectExportPathHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private ProjectExportAttemptResolver $projectExportAttemptResolver,
+        private ProjectExportAttemptResolver $attempt,
+
     ) {}
 
     /**
@@ -21,7 +25,7 @@ final readonly class RecordProjectExportPathHandler implements CommandHandler
      */
     public function handle(RecordProjectExportPathCommand $command): void
     {
-        $attempt = $this->projectExportAttemptResolver->waitingByDigest($command->codeDigest)->resolveOrThrow(FolderReportRefused::codeUnknown());
+        $attempt = $this->attempt->waitingByDigest($command->codeDigest)->resolveOrThrow(FolderReportRefused::codeUnknown());
 
         $attempt->recordPath($command->path, $command->hostMachineName, $command->folderKeyDigest);
     }

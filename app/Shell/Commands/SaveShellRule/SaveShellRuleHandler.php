@@ -24,11 +24,18 @@ use Generator;
 final readonly class SaveShellRuleHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private RuleRevisionResolver $revision,
+
+        // ----------[ Dependencies ]----------
+
         private ProposalCheck $checks,
         private SelectedProject $projects,
         private ShellRuleProposalService $proposals,
-        #[Resolver]
-        private RuleRevisionResolver $ruleRevisionResolver,
+
     ) {}
 
     /**
@@ -52,7 +59,7 @@ final readonly class SaveShellRuleHandler implements CommandHandler
         if ($proposal->status === ProposalStatus::Approved) {
             $declaration = $proposal->revisions()->numbered($proposal->current_revision)->sole();
 
-            $approved = $this->ruleRevisionResolver->forProposalRevision($declaration->id)->one()->resolve();
+            $approved = $this->revision->forProposalRevision($declaration->id)->one()->resolve();
 
             return ApprovalReceipt::of($approved);
         }

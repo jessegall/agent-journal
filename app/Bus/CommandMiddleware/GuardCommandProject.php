@@ -27,11 +27,18 @@ use Closure;
 final readonly class GuardCommandProject implements CommandMiddleware
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProjectResolver $project,
+
+        // ----------[ Dependencies ]----------
+
         private CurrentProject $projects,
         private CurrentActor $actors,
         private OwnerAuthorizerProvider $owners,
-        #[Resolver]
-        private ProjectResolver $projectResolver,
+
     ) {}
 
     public function handle(CommandCall $call, Closure $next): mixed
@@ -64,7 +71,7 @@ final readonly class GuardCommandProject implements CommandMiddleware
         }
 
         if ($selection->type === ProjectSelectionType::All) {
-            $this->projectResolver->one($owner->projectId())->resolve();
+            $this->project->one($owner->projectId())->resolve();
 
             return;
         }

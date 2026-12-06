@@ -17,9 +17,16 @@ use Illuminate\Support\Collection;
 final readonly class VisibleRunQuery
 {
     public function __construct(
-        private ChatAgentReader $agents,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ProcessRunResolver $processRunResolver,
+        private ProcessRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
+        private ChatAgentReader $agents,
+
     ) {}
 
     /**
@@ -30,8 +37,8 @@ final readonly class VisibleRunQuery
      */
     public function among(array $ids): array
     {
-        $runs = $this->processRunResolver->withAllSegmentsAmong($ids)->many()->resolve();
-        $ownedRunIds = $this->processRunResolver->callerIdsAmong($ids)->resolve();
+        $runs = $this->run->withAllSegmentsAmong($ids)->many()->resolve();
+        $ownedRunIds = $this->run->callerIdsAmong($ids)->resolve();
         $agentIds = $this->agentIds($runs);
         $seenAgentIds = array_map(fn (ChatAgent $agent) => $agent->agentId, $this->agents->visibleAmong($agentIds));
         $visible = [];

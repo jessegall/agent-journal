@@ -23,14 +23,21 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class NotifyRunOutcome implements Listener
 {
     public function __construct(
-        private NotificationServiceContract $notifications,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ProcessRunResolver $processRunResolver,
+        private ProcessRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
+        private NotificationServiceContract $notifications,
+
     ) {}
 
     public function handle(RunOutcomeRecorded $fact): void
     {
-        $processRun = $this->processRunResolver->forAnyoneWithId($fact->runId)->one()->resolve();
+        $processRun = $this->run->forAnyoneWithId($fact->runId)->one()->resolve();
         $recipients = $processRun->outcomeRecipients($fact->result);
 
         if ($recipients === []) {

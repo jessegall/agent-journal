@@ -13,6 +13,7 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -63,6 +64,14 @@ class AgentSessionResolver extends ModelResolver
     public static function modelClass(): string
     {
         return AgentSession::class;
+    }
+
+    /**
+     * The sessions that may still act.
+     */
+    public function running(): static
+    {
+        return $this->within(new PredicateScope('running'));
     }
 
     /**

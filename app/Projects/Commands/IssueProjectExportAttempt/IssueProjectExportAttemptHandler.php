@@ -12,13 +12,17 @@ use App\Support\Resolver\Attributes\Locked;
 final readonly class IssueProjectExportAttemptHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private ProjectExportAttemptResolver $projectExportAttemptResolver,
+        private ProjectExportAttemptResolver $attempt,
+
     ) {}
 
     public function handle(IssueProjectExportAttemptCommand $command): string
     {
-        foreach ($this->projectExportAttemptResolver->openForActor()->many()->resolve()->values() as $earlier) {
+        foreach (array_values($this->attempt->openForActor()->many()->resolve()->all()) as $earlier) {
             $earlier->cancel();
         }
 

@@ -18,12 +18,12 @@ use Domain\Rules\Tests\TestCase;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Tests\Fixtures\Modules\Ledger\Commands\OpenLedger\OpenLedgerCommand;
-use Tests\Fixtures\Modules\Ledger\Commands\WriteEntry\WriteEntryCommand;
-use Tests\Fixtures\Modules\Ledger\Exceptions\EntryRefused;
-use Tests\Fixtures\Modules\Ledger\LedgerDomain;
-use Tests\Fixtures\Modules\Ledger\Models\Ledger;
-use Tests\Fixtures\Modules\Ledger\Models\LedgerEntry;
+use Tests\Fixtures\Modules\NumberAllocation\Commands\CreateNumberedEntry\CreateNumberedEntryCommand;
+use Tests\Fixtures\Modules\NumberAllocation\Commands\CreateNumberedGroup\CreateNumberedGroupCommand;
+use Tests\Fixtures\Modules\NumberAllocation\Exceptions\EntryRefused;
+use Tests\Fixtures\Modules\NumberAllocation\Models\NumberedEntry;
+use Tests\Fixtures\Modules\NumberAllocation\Models\NumberedGroup;
+use Tests\Fixtures\Modules\NumberAllocation\NumberAllocationDomain;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -59,8 +59,8 @@ final class LockingNumberAllocatorTest extends TestCase
     {
         parent::setUp();
 
-        $this->createLedgerTables();
-        $this->bootModules(LedgerDomain::class);
+        $this->createNumberedGroupTables();
+        $this->bootModules(NumberAllocationDomain::class);
         $this->app->make(OutsideCommandAllowance::class)->forbid();
         GlobalGroup::create();
         $this->journal->actAsUserId(TestId::of(1));
@@ -69,67 +69,67 @@ final class LockingNumberAllocatorTest extends TestCase
 
     protected function tearDown(): void
     {
-        $this->emptyTables('ledger_entries', 'ledgers');
+        $this->emptyTables('numbered_entries', 'numbered_groups');
 
         parent::tearDown();
     }
 
     public function test_each_group_counts_separately(): void
     {
-        $first = $this->commands->run(new OpenLedgerCommand('first'))->get();
-        $second = $this->commands->run(new OpenLedgerCommand('second'))->get();
+        $first = $this->commands->run(new CreateNumberedGroupCommand('first'))->get();
+        $second = $this->commands->run(new CreateNumberedGroupCommand('second'))->get();
 
         $this->assertSame(
             [1, 2],
-            [Ledger::query()->findOrFail($first)->number, Ledger::query()->findOrFail($second)->number],
+            [NumberedGroup::query()->findOrFail($first)->number, NumberedGroup::query()->findOrFail($second)->number],
         );
 
-        $this->assertSame(1, $this->commands->run(new WriteEntryCommand($first, 'a'))->get());
-        $this->assertSame(2, $this->commands->run(new WriteEntryCommand($first, 'b'))->get());
-        $this->assertSame(1, $this->commands->run(new WriteEntryCommand($second, 'c'))->get());
+        $this->assertSame(1, $this->commands->run(new CreateNumberedEntryCommand($first, 'a'))->get());
+        $this->assertSame(2, $this->commands->run(new CreateNumberedEntryCommand($first, 'b'))->get());
+        $this->assertSame(1, $this->commands->run(new CreateNumberedEntryCommand($second, 'c'))->get());
     }
 
     public function test_a_refused_command_takes_its_number_back_with_it(): void
     {
-        $ledger = $this->commands->run(new OpenLedgerCommand('ledger'))->get();
+        $group = $this->commands->run(new CreateNumberedGroupCommand('group'))->get();
 
         try {
-            $this->commands->run(new WriteEntryCommand($ledger, 'refused', isRefusedAfterSave: true));
+            $this->commands->run(new CreateNumberedEntryCommand($group, 'refused', isRefusedAfterSave: true));
             $this->fail('The write was not refused.');
         } catch (EntryRefused) {
-            $this->assertSame(0, LedgerEntry::query()->count());
+            $this->assertSame(0, NumberedEntry::query()->count());
         }
 
-        $this->assertSame(1, $this->commands->run(new WriteEntryCommand($ledger, 'kept'))->get());
+        $this->assertSame(1, $this->commands->run(new CreateNumberedEntryCommand($group, 'kept'))->get());
     }
 
     public function test_a_saved_number_never_changes(): void
     {
-        $ledger = Ledger::query()->findOrFail($this->commands->run(new OpenLedgerCommand('ledger'))->get());
-        $ledger->number = 7;
+        $group = NumberedGroup::query()->findOrFail($this->commands->run(new CreateNumberedGroupCommand('group'))->get());
+        $group->number = 7;
 
         $this->expectException(NumberChanged::class);
 
-        $ledger->save();
+        $group->save();
     }
 
     public function test_a_held_group_lock_ends_in_the_bus_lock_timeout(): void
     {
         $this->app->instance(StackOperationDeadline::class, new StackOperationDeadline(500));
-        $ledger = $this->commands->run(new OpenLedgerCommand('ledger'))->get();
-        $this->commands->run(new WriteEntryCommand($ledger, 'first'));
+        $group = $this->commands->run(new CreateNumberedGroupCommand('group'))->get();
+        $this->commands->run(new CreateNumberedEntryCommand($group, 'first'));
         config(['database.connections.second_writer' => config('database.connections.'.config('database.default'))]);
         $secondWriter = DB::connection('second_writer');
         $secondWriter->beginTransaction();
-        NumberGroup::on('second_writer')->where('holder_id', $ledger)->locked()->first();
+        NumberGroup::on('second_writer')->where('holder_id', $group)->locked()->first();
 
         try {
             $this->app->forgetScopedInstances();
             $this->journal->actAsUserId(TestId::of(1));
-            $this->app->make(CommandBus::class)->run(new WriteEntryCommand($ledger, 'waits'));
+            $this->app->make(CommandBus::class)->run(new CreateNumberedEntryCommand($group, 'waits'));
             $this->fail('The write did not wait on the held lock.');
         } catch (StackLockTimedOut) {
-            $this->assertSame(1, LedgerEntry::query()->count());
+            $this->assertSame(1, NumberedEntry::query()->count());
         } finally {
             $secondWriter->rollBack();
             DB::purge('second_writer');
@@ -138,25 +138,25 @@ final class LockingNumberAllocatorTest extends TestCase
 
     public function test_the_last_number_refuses_instead_of_wrapping(): void
     {
-        $ledger = $this->commands->run(new OpenLedgerCommand('ledger'))->get();
-        $this->commands->run(new WriteEntryCommand($ledger, 'first'));
+        $group = $this->commands->run(new CreateNumberedGroupCommand('group'))->get();
+        $this->commands->run(new CreateNumberedEntryCommand($group, 'first'));
 
-        NumberGroup::query()->where('holder_id', $ledger)->update(
+        NumberGroup::query()->where('holder_id', $group)->update(
             ['last_number' => NumberGroup::LAST_NUMBER_LIMIT],
         );
 
         $this->expectException(NumberLimitReached::class);
 
-        $this->commands->run(new WriteEntryCommand($ledger, 'past the limit'));
+        $this->commands->run(new CreateNumberedEntryCommand($group, 'past the limit'));
     }
 
-    private function createLedgerTables(): void
+    private function createNumberedGroupTables(): void
     {
-        if (Schema::hasTable('ledgers')) {
+        if (Schema::hasTable('numbered_groups')) {
             return;
         }
 
-        Schema::create('ledgers', function (Blueprint $table): void {
+        Schema::create('numbered_groups', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->foreignUlid('number_group_id')->constrained('number_groups')->restrictOnDelete();
             $table->unsignedBigInteger('number');
@@ -165,9 +165,9 @@ final class LockingNumberAllocatorTest extends TestCase
             $table->unique(['number_group_id', 'number']);
         });
 
-        Schema::create('ledger_entries', function (Blueprint $table): void {
+        Schema::create('numbered_entries', function (Blueprint $table): void {
             $table->ulid('id')->primary();
-            $table->foreignUlid('ledger_id')->constrained('ledgers')->cascadeOnDelete();
+            $table->foreignUlid('group_id')->constrained('numbered_groups')->cascadeOnDelete();
             $table->foreignUlid('number_group_id')->constrained('number_groups')->restrictOnDelete();
             $table->unsignedBigInteger('number');
             $table->string('text');

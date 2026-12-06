@@ -37,15 +37,23 @@ final readonly class TurnStartService
     public const string CLAIM_ENTRY = 'claim reserved turn';
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private SessionTurnResolver $turn,
+
+        #[Resolver]
+        private AgentSessionResolver $session,
+
+        // ----------[ Dependencies ]----------
+
         private SessionDriverLock $locks,
         private JournalCommandDispatcher $commands,
         private DriverService $drivers,
         private Dispatcher $jobs,
         private AdvisoryLock $requestLocks,
-        #[Resolver]
-        private SessionTurnResolver $sessionTurnResolver,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
+
     ) {}
 
     /**
@@ -59,7 +67,7 @@ final readonly class TurnStartService
 
     public function startReserved(string $turnId): void
     {
-        $found = $this->sessionTurnResolver->option($turnId)->resolve();
+        $found = $this->turn->option($turnId)->resolve();
 
         if ($found->isDefined()) {
             $turn = $found->get();
@@ -72,7 +80,7 @@ final readonly class TurnStartService
      */
     public function queueUnwatched(): void
     {
-        foreach ($this->sessionTurnResolver->unwatchedIds()->resolve() as $turnId) {
+        foreach ($this->turn->unwatchedIds()->resolve() as $turnId) {
             $this->jobs->dispatch(new WatchTurn($turnId));
         }
     }
@@ -103,8 +111,8 @@ final readonly class TurnStartService
                 return;
             }
 
-            $turn = $this->sessionTurnResolver->one($turnId)->resolve();
-            $session = $this->agentSessionResolver->one($turn->session_id)->resolve();
+            $turn = $this->turn->one($turnId)->resolve();
+            $session = $this->session->one($turn->session_id)->resolve();
             $driver = $this->drivers->get($session->driver_key);
             $reserved = $turn;
             $access = AgentContainerAccess::Observe;
@@ -114,7 +122,7 @@ final readonly class TurnStartService
                 $reserve = new ReserveContainerStartCommand($turnId, $digest);
                 $result = $this->commands->runAsJournal(CommandEntry::DriverWorker, 'container start reservation', $reserve);
                 $access = $result->get() ? AgentContainerAccess::Create : AgentContainerAccess::Observe;
-                $reserved = $this->sessionTurnResolver->one($turnId)->resolve();
+                $reserved = $this->turn->one($turnId)->resolve();
             }
 
             $containerId = $driver->start($session, $reserved, $access);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Models;
 
+use App\Agents\Models\Concerns\HasProjectChoice;
 use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Data\GitObservationReceiptData;
@@ -48,6 +49,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  */
 final class SessionProject extends JournalModel
 {
+    use HasProjectChoice;
     use Linkable;
 
     public const ?string UPDATED_AT = null;

@@ -24,11 +24,7 @@ final class RecordedRequest extends Dto
      * @param  list<RequestHeaderData>  $requestHeaders
      */
     public function __construct(
-        public readonly string $method,
-        public readonly string $path,
-        public readonly string|null $routeName,
-        public readonly int $status,
-        public readonly int $durationMs,
+        public readonly RequestLogLine $line,
         public readonly ReadCount $reads,
         public readonly ActorReference|null $actor,
         public readonly array $requestHeaders,
@@ -55,11 +51,7 @@ final class RecordedRequest extends Dto
         $responseBody = self::responseBodyOf($response, $contentType, $mask, $bodyLimit);
 
         return new self(
-            $request->method(),
-            $path,
-            $routeName,
-            $response->getStatusCode(),
-            $durationMs,
+            new RequestLogLine($request->method(), $path, $routeName, $response->getStatusCode(), $durationMs),
             $reads,
             $actor,
             $requestHeaders,

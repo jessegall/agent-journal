@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Agents\Resources;
 
 use App\Agents\Enums\StackStatus;
+use App\Records\Concerns\IncludesRecordMetadata;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -16,9 +19,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AgentStackRecordResource extends Resource
 {
+    use IncludesRecordMetadata;
+
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
         #[Ulid]
         public readonly string $agentId,
         public readonly int $version,
@@ -26,7 +29,7 @@ final class AgentStackRecordResource extends Resource
         public readonly bool $hasTickingFrames,
         public readonly CarbonImmutable|null $closedAt,
         public readonly CarbonImmutable|null $heldAt,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        #[Hidden]
+        public readonly RecordMetadata $recordMetadata,
     ) {}
 }

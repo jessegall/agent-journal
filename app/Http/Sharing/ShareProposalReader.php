@@ -16,8 +16,18 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class ShareProposalReader
 {
-    public function __construct(private CurrentActor $actors, #[Resolver]
-        private ShareResolver $shareResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ShareResolver $share,
+
+        // ----------[ Dependencies ]----------
+
+        private CurrentActor $actors,
+
+    ) {}
 
     /**
      * @return list<ShareProposalStatus>
@@ -26,6 +36,6 @@ final readonly class ShareProposalReader
     {
         $proposer = $this->actors->actor();
 
-        return array_map(fn (Share $proposal) => $proposal->proposal_status, $this->shareResolver->proposedBy($proposer)->resolve());
+        return array_map(fn (Share $proposal) => $proposal->proposal_status, $this->share->proposedBy($proposer)->resolve());
     }
 }

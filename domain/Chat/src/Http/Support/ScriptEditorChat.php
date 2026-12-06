@@ -22,22 +22,31 @@ use Spatie\LaravelData\Optional;
 final readonly class ScriptEditorChat
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ScriptEditorBindingResolver $binding,
+
+        #[Resolver]
+        private InboxMemberResolver $member,
+
+        #[Resolver]
+        private InboxResolver $inbox,
+
+        // ----------[ Dependencies ]----------
+
         private CurrentActor $actors,
         private UrlGenerator $urls,
         private ChatAgentReader $agents,
         private ChatWindowReader $pages,
-        #[Resolver]
-        private ScriptEditorBindingResolver $scriptEditorBindingResolver,
-        #[Resolver]
-        private InboxMemberResolver $inboxMemberResolver,
-        #[Resolver]
-        private InboxResolver $inboxResolver,
+
     ) {}
 
     public function currentBinding(ProfileKey $profile): ScriptEditorBinding|null
     {
         $owner = $this->actors->actor();
-        $found = $this->scriptEditorBindingResolver->currentFor($profile, $owner->id)->optional()->resolve();
+        $found = $this->binding->currentFor($profile, $owner->id)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return null;
@@ -45,7 +54,7 @@ final readonly class ScriptEditorChat
 
         $binding = $found->get();
 
-        if (! $this->inboxMemberResolver->isAttached($binding->inbox_id, $owner)->resolve()) {
+        if (! $this->member->isAttached($binding->inbox_id, $owner)->resolve()) {
             return null;
         }
 
@@ -77,7 +86,7 @@ final readonly class ScriptEditorChat
         ];
 
         $agent = $this->agents->visibleAgent($resource->agentId);
-        $inbox = $this->inboxResolver->one($resource->inboxId)->resolve();
+        $inbox = $this->inbox->one($resource->inboxId)->resolve();
         $activity = new AgentChatSummary($inbox->id, 0, null, false);
         $option = AgentOptionData::fromAgentOption($agent, $activity, '', false, false, []);
         $conversation = $this->pages->pageFor($agent, $inbox);

@@ -19,8 +19,18 @@ use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class CreateSkillHandler implements CommandHandler
 {
-    public function __construct(private StoredSkillWriter $writes, #[Resolver]
-        private SkillResolver $skillResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private SkillResolver $skill,
+
+        // ----------[ Dependencies ]----------
+
+        private StoredSkillWriter $writes,
+
+    ) {}
 
     public function handle(CreateSkillCommand $command): SkillRevisionResult
     {
@@ -38,7 +48,7 @@ final readonly class CreateSkillHandler implements CommandHandler
             throw SkillDeclarationInvalid::reservedKey(SkillOwner::STORED, $key->key);
         }
 
-        if ($this->skillResolver->isKeyTaken($key)->resolve()) {
+        if ($this->skill->isKeyTaken($key)->resolve()) {
             throw SkillKeyTaken::for($key->key);
         }
 

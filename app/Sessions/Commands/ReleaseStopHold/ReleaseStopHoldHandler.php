@@ -17,10 +17,15 @@ use Generator;
 final readonly class ReleaseStopHoldHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
+        private AgentSessionResolver $session,
+
         #[Resolver]
-        private AgentResolver $agentResolver,
+        private AgentResolver $agent,
+
     ) {}
 
     /**
@@ -30,7 +35,7 @@ final readonly class ReleaseStopHoldHandler implements CommandHandler
      */
     public function handle(ReleaseStopHoldCommand $command): Generator
     {
-        $live = $this->agentSessionResolver->liveFor($command->agentId)->optional()->resolve();
+        $live = $this->session->liveFor($command->agentId)->optional()->resolve();
         $session = $live->getOrCall(fn () => $this->refuseNotRunning($command->agentId));
 
         yield new StopHoldReleased($command->agentId, $session->id, $command->holdId)->afterCommit();
@@ -38,7 +43,7 @@ final readonly class ReleaseStopHoldHandler implements CommandHandler
 
     private function refuseNotRunning(string $agentId): never
     {
-        $name = $this->agentResolver->namesFor([$agentId])->resolve()[0];
+        $name = $this->agent->namesFor([$agentId])->resolve()[0];
 
         throw StartRefused::notRunning($name);
     }

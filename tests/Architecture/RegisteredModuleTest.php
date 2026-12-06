@@ -22,7 +22,7 @@ use Tests\Architecture\Support\TableType;
 use Tests\Architecture\Support\TableUse;
 use Tests\Architecture\Support\Violation;
 use Tests\Architecture\Support\ViolationType;
-use Tests\Fixtures\Modules\Cards\CardsDomain;
+use Tests\Fixtures\Modules\DispatchFixture\DispatchFixtureDomain;
 use Tests\Fixtures\Modules\Notes\Api\NoteValue;
 use Tests\Fixtures\Modules\Notes\Contracts\NoteResolver;
 use Tests\Fixtures\Modules\Notes\NoteRecordReader;
@@ -93,7 +93,7 @@ final class RegisteredModuleTest extends TestCase
     {
         $domainClasses = DomainRegistry::installedClasses(base_path());
 
-        return DomainRegistry::from([...$domainClasses, CardsDomain::class, NotesDomain::class]);
+        return DomainRegistry::from([...$domainClasses, DispatchFixtureDomain::class, NotesDomain::class]);
     }
 
     private function roots(): ProjectRootList

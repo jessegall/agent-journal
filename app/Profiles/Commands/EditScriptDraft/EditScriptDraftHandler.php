@@ -16,16 +16,23 @@ use App\Support\Resolver\Attributes\Locked;
 final readonly class EditScriptDraftHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private ProfileResolver $profile,
+
+        // ----------[ Dependencies ]----------
+
         private DraftHistory $history,
         private ProfileDraftReader $drafts,
         private ProfileDraftService $profileDrafts,
-        #[Locked]
-        private ProfileResolver $profileResolver,
+
     ) {}
 
     public function handle(EditScriptDraftCommand $command): ProfileDraftData
     {
-        $this->profileResolver->scriptsEditableBy($command->profile, $command->dispatchedBy())->resolve();
+        $this->profile->scriptsEditableBy($command->profile, $command->dispatchedBy())->resolve();
         $draft = $this->profileDrafts->lockedDraftOf($command->profile);
         $change = $this->history->translate($draft, $command->change);
         $draft->edit($change);

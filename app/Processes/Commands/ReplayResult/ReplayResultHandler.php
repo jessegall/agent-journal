@@ -25,14 +25,23 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ReplayResultHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProcessRunResolver $run,
+
+        #[Resolver]
+        private OutputAssessmentResolver $assessment,
+
+        #[Resolver]
+        private RuleRevisionResolver $revision,
+
+        // ----------[ Dependencies ]----------
+
         private ProcessAdministration $administration,
         private SegmentAssessor $assessments,
-        #[Resolver]
-        private ProcessRunResolver $processRunResolver,
-        #[Resolver]
-        private OutputAssessmentResolver $outputAssessmentResolver,
-        #[Resolver]
-        private RuleRevisionResolver $ruleRevisionResolver,
+
     ) {}
 
     /**
@@ -41,7 +50,7 @@ final readonly class ReplayResultHandler implements CommandHandler
     public function handle(ReplayResultCommand $command): string
     {
         $segment = SegmentRun::ownedForUpdate($command->segmentRunId);
-        $run = $this->processRunResolver->forAnyoneWithId($segment->process_run_id)->one()->resolve();
+        $run = $this->run->forAnyoneWithId($segment->process_run_id)->one()->resolve();
         $this->assertReplayable($command, $segment, $run);
 
         $pairs = $this->assessments->pairOf($segment);
@@ -60,7 +69,7 @@ final readonly class ReplayResultHandler implements CommandHandler
      */
     private function assertSameContract(SegmentRun $segment, ApprovedPair $pair): void
     {
-        $found = $this->outputAssessmentResolver->latestFor($segment)->optional()->resolve();
+        $found = $this->assessment->latestFor($segment)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return;
@@ -68,7 +77,7 @@ final readonly class ReplayResultHandler implements CommandHandler
 
         $previous = $found->get();
 
-        $assessedUnder = $this->ruleRevisionResolver->one($previous->rule_revision_id)->resolve()->payload->contracts;
+        $assessedUnder = $this->revision->one($previous->rule_revision_id)->resolve()->payload->contracts;
 
         if ($assessedUnder === [] || $assessedUnder[0]->digest() !== $pair->contract->digest()) {
             throw ReplayRefused::contractChanged($segment->id);

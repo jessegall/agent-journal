@@ -61,16 +61,18 @@ final readonly class PolicyQuery
             ->denying($this->applicationCommands($profile->key, $profile->refusedCommands))
             ->withDispatch($profile->key, $profile->canDispatchSubagents, $profile->canDispatchNativeSubagents);
 
-        return new ProfileDefinition(
-            $profile->key,
-            $profile->label,
-            $profile->base,
-            $profile->instructions,
-            $profile->tier,
-            $start,
-            $authorization,
-            $profile->description,
-        );
+        return ProfileDefinition::from([
+            'key' => $profile->key,
+            'label' => $profile->label,
+            'content' => [
+                'base' => $profile->base,
+                'instructions' => $profile->instructions,
+                'preferredTier' => $profile->tier,
+                'start' => $start,
+                'authorization' => $authorization,
+            ],
+            'description' => $profile->description,
+        ]);
     }
 
     /**

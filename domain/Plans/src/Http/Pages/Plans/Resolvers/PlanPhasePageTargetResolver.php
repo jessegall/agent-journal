@@ -31,7 +31,6 @@ final class PlanPhasePageTargetResolver extends PageDataResolver
     protected function resolveValue(): PlanPhasePageTargetData
     {
         $phase = $this->request->phase();
-        $progress = $phase->progress;
         $currentNumber = PhaseResolver::currentNumbersFor([$phase->plan_id])->resolve()[$phase->plan_id] ?? null;
 
         return PlanPhasePageTargetData::from([
@@ -39,9 +38,7 @@ final class PlanPhasePageTargetResolver extends PageDataResolver
             'planTitle' => $phase->plan->title,
             'number' => (string) $phase->number,
             'title' => $phase->title,
-            'finishedTasks' => $progress->finished,
-            'cancelledTasks' => $progress->cancelled,
-            'totalTasks' => $progress->total,
+            'progress' => $phase->progress,
             'isCurrent' => $currentNumber === $phase->number,
             'canRunChecks' => $this->timing->forCaller()->isAllowed(),
             'checkReceipt' => self::checkReceiptOf($phase),

@@ -13,14 +13,14 @@ use App\Support\Reflection\CatalogueReflectorFactory;
 use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Events\Dispatcher;
 use Tests\Architecture\Support\EventGroupCheck;
-use Tests\Fixtures\EventGroups\Billing\Events\InvoiceSent;
 use Tests\Fixtures\EventGroups\Contracts\LonelyGroup;
 use Tests\Fixtures\EventGroups\Empty\Events\ItemHappened;
-use Tests\Fixtures\EventGroups\Orders\Events\OrderBilled;
-use Tests\Fixtures\EventGroups\Orders\Events\OrderEvent;
-use Tests\Fixtures\EventGroups\Orders\Events\OrderLinePosted;
-use Tests\Fixtures\EventGroups\Orders\Events\OrderShipped;
-use Tests\Fixtures\EventGroups\Orders\Listeners\RecordShipment;
+use Tests\Fixtures\EventGroups\ForeignBase\Events\ForeignRecordRecorded;
+use Tests\Fixtures\EventGroups\Membership\Events\GroupMemberAdded;
+use Tests\Fixtures\EventGroups\Membership\Events\MembershipEvent;
+use Tests\Fixtures\EventGroups\Membership\Events\RecordAddedWithoutBase;
+use Tests\Fixtures\EventGroups\Membership\Events\WrongBaseAttached;
+use Tests\Fixtures\EventGroups\Membership\Listeners\RecordEvent;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -56,21 +56,21 @@ final class EventGroupTest extends TestCase
     public function test_each_fault_of_a_group_is_pointed_out(): void
     {
         $root = base_path('tests/Fixtures/EventGroups');
-        $folders = ["{$root}/Orders/Events", "{$root}/Billing/Events", "{$root}/Empty/Events"];
+        $folders = ["{$root}/Membership/Events", "{$root}/ForeignBase/Events", "{$root}/Empty/Events"];
         $events = array_merge(...array_map(fn (string $folder) => ProjectCode::in($folder, Event::class), $folders));
         $groups = new EventGroupCheck($events, $folders, self::groupsIn([$root]));
 
         $this->assertSame(
-            [OrderBilled::class, OrderShipped::class, ItemHappened::class],
+            [RecordAddedWithoutBase::class, WrongBaseAttached::class, ItemHappened::class],
             self::named($groups->baseFaults(), $events),
         );
         $this->assertCount(2, $groups->domainBaseFaults());
         $this->assertSame([LonelyGroup::class], self::named($groups->emptyGroupFaults(), [LonelyGroup::class]));
-        $this->assertSame([OrderLinePosted::class], self::named($groups->stemFaults(), [OrderLinePosted::class]));
-        $this->assertSame([OrderEvent::class.':'], self::locationsOf($groups->sharedPropertyFaults()));
+        $this->assertSame([GroupMemberAdded::class], self::named($groups->stemFaults(), [GroupMemberAdded::class]));
+        $this->assertSame([MembershipEvent::class.':'], self::locationsOf($groups->sharedPropertyFaults()));
         $this->assertSame(
-            [InvoiceSent::class],
-            self::named(EventGroupCheck::wiringFaults([InvoiceSent::class => [RecordShipment::class.'@handle']]), [InvoiceSent::class]),
+            [ForeignRecordRecorded::class],
+            self::named(EventGroupCheck::wiringFaults([ForeignRecordRecorded::class => [RecordEvent::class.'@handle']]), [ForeignRecordRecorded::class]),
         );
     }
 

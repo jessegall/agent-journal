@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Messages\Dtos\IncomingFile;
-use Domain\Chat\Support\Validation\FileList;
+use Domain\Chat\Data\Attributes\Rules\FileList;
 use Illuminate\Http\UploadedFile;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Regex;

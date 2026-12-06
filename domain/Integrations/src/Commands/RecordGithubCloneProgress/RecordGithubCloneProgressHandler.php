@@ -10,12 +10,18 @@ use Domain\Integrations\Resolvers\GithubImportResolver;
 
 final readonly class RecordGithubCloneProgressHandler extends IntegrationCommandHandler
 {
-    public function __construct(#[Resolver]
-        private GithubImportResolver $githubImportResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private GithubImportResolver $import,
+
+    ) {}
 
     public function handle(RecordGithubCloneProgressCommand $command): bool
     {
-        $import = $this->githubImportResolver->forAnyoneWithId($command->importId)->optional()->resolve();
+        $import = $this->import->forAnyoneWithId($command->importId)->optional()->resolve();
 
         return $import->isDefined() && $import->get()->recordProgress($command->progress);
     }

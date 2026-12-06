@@ -10,13 +10,19 @@ use App\Support\Resolver\Attributes\Locked;
 
 final readonly class SettleProjectFolderHandler implements CommandHandler
 {
-    public function __construct(#[Locked]
-        private ProjectFolderResolver $projectFolderResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private ProjectFolderResolver $folder,
+
+    ) {}
 
     public function handle(SettleProjectFolderCommand $command): void
     {
         $receipt = $command->receipt;
-        $folder = $this->projectFolderResolver->one($receipt->folderId)->resolve();
+        $folder = $this->folder->one($receipt->folderId)->resolve();
 
         if ($receipt->identity === null || ! $receipt->capabilities->allowsDirectRead) {
             $folder->fail($receipt->operationId, $receipt->generation, $receipt->diagnostic ?? 'direct_read_refused');

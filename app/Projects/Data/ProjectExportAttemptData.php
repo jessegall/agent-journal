@@ -6,7 +6,10 @@ namespace App\Projects\Data;
 
 use App\Projects\Enums\ProjectExportAttemptStatus;
 use App\Projects\Models\ProjectExportAttempt;
+use App\Projects\Resources\ProjectExportAttemptResource;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -18,14 +21,39 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ProjectExportAttemptData extends Data
 {
+    #[Computed, Ulid]
+    public string $id {
+        get => $this->attempt->id;
+    }
+
+    #[Computed]
+    public ProjectExportAttemptStatus $status {
+        get => $this->attempt->status;
+    }
+
+    #[Computed]
+    public string|null $folderName {
+        get => $this->attempt->folderName;
+    }
+
+    #[Computed]
+    public string|null $reportedPath {
+        get => $this->attempt->reportedPath;
+    }
+
+    #[Computed]
+    public string|null $hostMachineName {
+        get => $this->attempt->hostMachineName;
+    }
+
+    #[Computed]
+    public CarbonImmutable $expiresAt {
+        get => $this->attempt->expiresAt;
+    }
+
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
-        public readonly ProjectExportAttemptStatus $status,
-        public readonly string|null $folderName,
-        public readonly string|null $reportedPath,
-        public readonly string|null $hostMachineName,
-        public readonly CarbonImmutable $expiresAt,
+        #[Hidden]
+        public readonly ProjectExportAttemptResource $attempt,
     ) {}
 
     /**
@@ -33,6 +61,6 @@ final class ProjectExportAttemptData extends Data
      */
     public static function fromProjectExportAttempt(ProjectExportAttempt $attempt): self
     {
-        return self::from($attempt->asResource());
+        return new self($attempt->asResource());
     }
 }

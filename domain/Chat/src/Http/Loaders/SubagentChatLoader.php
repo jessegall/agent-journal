@@ -23,18 +23,26 @@ use Domain\Chat\Support\ChatAgentReader;
 final readonly class SubagentChatLoader
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AgentResolver $agent,
+
+        #[Resolver]
+        private InboxResolver $inbox,
+
+        // ----------[ Dependencies ]----------
+
         private ChatAgentReader $agents,
         private ChatWindowReader $pages,
-        #[Resolver]
-        private AgentResolver $agentResolver,
-        #[Resolver]
-        private InboxResolver $inboxResolver,
+
     ) {}
 
     public function __invoke(AgentInput $input): ChatItemsPageData
     {
         $this->agents->visibleAgent($input->agentId);
-        $child = $this->agentResolver->one($input->agentId)->resolve();
+        $child = $this->agent->one($input->agentId)->resolve();
         $inbox = $this->sharedInboxOf($child);
 
         return $this->pages->entriesBefore($inbox->id, null);
@@ -48,6 +56,6 @@ final readonly class SubagentChatLoader
 
         $missing = ModelMissing::for(Inbox::class, $child->id);
 
-        return $this->inboxResolver->sharedWithParentFor($child)->resolve()->getOrThrow($missing);
+        return $this->inbox->sharedWithParentFor($child)->resolve()->getOrThrow($missing);
     }
 }

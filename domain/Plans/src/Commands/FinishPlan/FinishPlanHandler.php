@@ -16,11 +16,19 @@ use Domain\Tasks\Contracts\TaskProgressCounter;
 final readonly class FinishPlanHandler extends PlanCommandHandler
 {
     public function __construct(
-        private TaskProgressCounter $progress,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private PhaseTaskResolver $phaseTaskResolver,
+        private PhaseTaskResolver $task,
+
         #[Locked]
-        private PlanResolver $planResolver,
+        private PlanResolver $plan,
+
+        // ----------[ Dependencies ]----------
+
+        private TaskProgressCounter $progress,
+
     ) {}
 
     /**
@@ -29,13 +37,13 @@ final readonly class FinishPlanHandler extends PlanCommandHandler
      */
     public function handle(FinishPlanCommand $command): void
     {
-        $plan = $this->lockPlanAtRevision($this->planResolver, $command->planId, $command->expectedRevision);
+        $plan = $this->lockPlanAtRevision($this->plan, $command->planId, $command->expectedRevision);
 
         if (! $plan->isStarted()) {
             throw PlanUnfinishedTaskRefusal::notStarted($plan->number, $plan->status->value);
         }
 
-        $taskIds = $this->phaseTaskResolver->taskIdsForPlan($plan->id)->resolve();
+        $taskIds = $this->task->taskIdsForPlan($plan->id)->resolve();
         $unfinished = $this->progress->progressOf($taskIds)->unfinished();
 
         if ($unfinished > 0) {

@@ -15,9 +15,16 @@ use Domain\Chat\Support\DockRequestCheck;
 final readonly class DockSourceHandler extends ChatCommandHandler
 {
     public function __construct(
-        private DockRequestCheck $requests,
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private DockEntryResolver $dockEntryResolver,
+        private DockEntryResolver $entry,
+
+        // ----------[ Dependencies ]----------
+
+        private DockRequestCheck $requests,
+
     ) {}
 
     /**
@@ -29,7 +36,7 @@ final readonly class DockSourceHandler extends ChatCommandHandler
         $inbox = $this->requests->lockedInbox($command->chat);
         $source = $command->source;
         $this->requests->assertReadable($source, $command->presentation);
-        $found = $this->dockEntryResolver->inInboxForSource($inbox, $source)->optional()->resolve();
+        $found = $this->entry->inInboxForSource($inbox, $source)->optional()->resolve();
 
         if ($found->isDefined()) {
             $existing = $found->get();

@@ -17,12 +17,18 @@ use Domain\Chat\Resolvers\ChatMessageResolver;
 #[InCommandTransaction]
 final readonly class ReloadMessageRead implements Listener
 {
-    public function __construct(#[Resolver]
-        private ChatMessageResolver $chatMessageResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ChatMessageResolver $message,
+
+    ) {}
 
     public function handle(MessageRead $event): void
     {
-        $entry = $this->chatMessageResolver->forMessage($event->messageId)->optional()->resolve();
+        $entry = $this->message->forMessage($event->messageId)->optional()->resolve();
         $entry->forAll(static fn (ChatMessage $held) => $held->reload());
     }
 }

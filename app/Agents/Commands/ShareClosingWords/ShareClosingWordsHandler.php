@@ -48,16 +48,19 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
         #[ResolvesAs(ModelResolver::ONE)]
         private AgentResolver $agent,
 
+        #[Locked]
+        private ScriptEditorBindingResolver $binding,
+
+        #[Resolver]
+        private MessageResolver $message,
+
+        #[Resolver]
+        private InboxResolver $inbox,
+
         // ----------[ Dependencies ]----------
 
         private ServerClock $clock,
         private Dispatcher $jobs,
-        #[Locked]
-        private ScriptEditorBindingResolver $scriptEditorBindingResolver,
-        #[Resolver]
-        private MessageResolver $messageResolver,
-        #[Resolver]
-        private InboxResolver $inboxResolver,
 
     ) {}
 
@@ -76,7 +79,7 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
             return;
         }
 
-        $inbox = $this->inboxResolver->sharedWithParentFor($agent)->resolve();
+        $inbox = $this->inbox->sharedWithParentFor($agent)->resolve();
 
         if ($inbox->isDefined()) {
             yield new SendMessageCommand($inbox->get()->id, $command->closingWords);
@@ -90,13 +93,13 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
      */
     private function replyWith(TaggedReply $reply, Agent $agent): Generator
     {
-        $binding = $this->scriptEditorBindingResolver->forInbox($reply->inboxId)->optional()->resolve();
+        $binding = $this->binding->forInbox($reply->inboxId)->optional()->resolve();
 
         if ($binding->filter(fn (ScriptEditorBinding $held) => ! $this->isBoundTo($held, $agent))->isDefined()) {
             return;
         }
 
-        if ($this->messageResolver->isRepliedBy($reply->inboxId, $reply->messageNumber, $agent)->resolve()) {
+        if ($this->message->isRepliedBy($reply->inboxId, $reply->messageNumber, $agent)->resolve()) {
             return;
         }
 

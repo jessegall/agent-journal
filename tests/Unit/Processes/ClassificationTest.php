@@ -40,8 +40,8 @@ final class ClassificationTest extends TestCase
         );
 
         $this->assertSame([ShellClass::Read, ShellClass::Write], $classification->requiredClasses()->classes);
-        $this->assertSame($cat->id, $classification->factsFor(ShellClass::Write)[0]->node);
-        $this->assertSame('syntax:redirect', $classification->factsFor(ShellClass::Write)[0]->origin->reference());
+        $this->assertSame($cat->id, $classification->syntaxFacts[0]->node);
+        $this->assertSame('syntax:redirect', $classification->syntaxFacts[0]->origin->reference());
         $this->assertTrue($classification->changesFiles());
     }
 

@@ -12,8 +12,12 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class WriteShellCommandReaderHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ShellCommandClassificationResolver $shellCommandClassificationResolver,
+        private ShellCommandClassificationResolver $classification,
+
     ) {}
 
     /**
@@ -24,7 +28,7 @@ final readonly class WriteShellCommandReaderHandler implements CommandHandler
     public function handle(WriteShellCommandReaderCommand $command): string
     {
         $refusal = ShellCommandUnclassified::program($command->program);
-        $classification = $this->shellCommandClassificationResolver->forProgram($command->program)->resolveOrThrow($refusal);
+        $classification = $this->classification->forProgram($command->program)->resolveOrThrow($refusal);
 
         $classification->writeReader($command->reader, $command->dispatchedBy());
 

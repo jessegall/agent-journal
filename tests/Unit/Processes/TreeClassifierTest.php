@@ -52,7 +52,7 @@ final class TreeClassifierTest extends TestCase
         $cat = $classification->tree->executableSegments()[0];
 
         $this->assertSame([ShellClass::Read, ShellClass::Write], $classification->requiredClasses()->classes);
-        $this->assertSame($cat->id, $classification->factsFor(ShellClass::Write)[0]->node);
+        $this->assertSame($cat->id, $classification->syntaxFacts[0]->node);
         $this->assertSame([ShellClass::Write], $this->classify('> out.log')->requiredClasses()->classes);
         $this->assertSame([ShellClass::Read], $this->classify('cat a > /dev/null 2>&1')->requiredClasses()->classes);
     }

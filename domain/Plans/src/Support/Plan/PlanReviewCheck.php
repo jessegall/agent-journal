@@ -21,10 +21,15 @@ use Domain\Plans\Resolvers\PlanReviewEditionResolver;
 final readonly class PlanReviewCheck
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private PlanResolver $planResolver,
+        private PlanResolver $plan,
+
         #[Resolver]
-        private PlanReviewEditionResolver $planReviewEditionResolver,
+        private PlanReviewEditionResolver $edition,
+
     ) {}
 
     /**
@@ -34,8 +39,8 @@ final readonly class PlanReviewCheck
      */
     public function certified(string $planId, int $editionNumber): array
     {
-        $plan = $this->planResolver->one($planId)->resolve();
-        $edition = $this->planReviewEditionResolver->numberedIn($plan->id, $editionNumber)->resolveOrThrow(PlanReviewRefused::notReviewing($plan->number, $plan->status->value));
+        $plan = $this->plan->one($planId)->resolve();
+        $edition = $this->edition->numberedIn($plan->id, $editionNumber)->resolveOrThrow(PlanReviewRefused::notReviewing($plan->number, $plan->status->value));
 
         if ($edition->status !== PlanReviewStatus::Requested) {
             throw PlanReviewRefused::alreadyDecided($plan->number, $edition->number, $edition->status->value);
@@ -52,7 +57,7 @@ final readonly class PlanReviewCheck
      */
     public function retireCurrentOf(Plan $plan): void
     {
-        $found = $this->planReviewEditionResolver->currentApprovalFor($plan->id)->optional()->resolve();
+        $found = $this->edition->currentApprovalFor($plan->id)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return;

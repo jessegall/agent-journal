@@ -8,7 +8,7 @@ use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Navigation\Exceptions\InvalidNavigationDeclaration;
 use PHPUnit\Framework\TestCase;
-use Tests\Fixtures\ClientDeclarations\Library\AddBook;
+use Tests\Fixtures\ClientDeclarations\ClientDeclaration\AddFixtureRecord;
 use ValueError;
 
 /**
@@ -20,12 +20,12 @@ final class ClientDeclarationValuesTest extends TestCase
     public function test_navigation_nests_static_children_with_query_values_and_a_children_reader(): void
     {
         $plans = NavigationItem::link('list', 'Plans', 'plans.list', Icon::Plan, group: 'web.work', position: 200)
-            ->count(AddBook::class)
+            ->count(AddFixtureRecord::class)
             ->children([
                 NavigationItem::link('open', 'Open', 'plans.list', query: ['state' => 'open']),
                 NavigationItem::link('closed', 'Closed', 'plans.list', query: ['state' => 'closed']),
             ]);
-        $collections = NavigationItem::heading('collections', 'Collections', childrenResolver: AddBook::class);
+        $collections = NavigationItem::heading('collections', 'Collections', childrenResolver: AddFixtureRecord::class);
 
         $this->assertSame('plans.list', $plans->route);
         $this->assertSame('web.work', $plans->group);
@@ -33,7 +33,7 @@ final class ClientDeclarationValuesTest extends TestCase
         $this->assertSame(['state' => 'open'], $plans->children[0]->queryValues);
         $this->assertSame('plans.list', $plans->children[0]->route);
         $this->assertNull($collections->route);
-        $this->assertSame(AddBook::class, $collections->childrenResolver);
+        $this->assertSame(AddFixtureRecord::class, $collections->childrenResolver);
     }
 
     public function test_an_item_with_nothing_to_open_is_refused(): void
@@ -50,12 +50,12 @@ final class ClientDeclarationValuesTest extends TestCase
         NavigationItem::link('year', '2026', 'notes.collection', values: ['year' => 2026]);
     }
 
-    public function test_a_child_with_a_group_or_at_the_bottom_is_refused(): void
+    public function test_a_child_with_a_group_is_refused(): void
     {
         $this->expectExceptionObject(InvalidNavigationDeclaration::rootOnlyOnChild('list', 'settings'));
 
         NavigationItem::link('list', 'Plans', 'plans.list')
-            ->children([NavigationItem::link('settings', 'Settings', 'settings.settings')->atBottom()]);
+            ->children([NavigationItem::link('settings', 'Settings', 'settings.settings', group: 'general')]);
     }
 
     public function test_an_icon_the_host_does_not_draw_is_refused(): void

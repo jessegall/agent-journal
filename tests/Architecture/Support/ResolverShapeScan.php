@@ -29,17 +29,18 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * What a file's classes say about resolvers, for the resolver shape rules to judge: each typed value, each call on
- * one, each static and scope call, each model a class declares scopes for and each method. Which class is a model
+ * one, each option read that throws at once, each static and scope call, each model a class declares scopes for and each method. Which class is a model
  * resolver is decided where the rules are judged.
  *
  * @phpstan-type TypedValue array{fact: 'typed', class: string, line: int, method: string, name: string, place: string, types: list<string>, resolvesAs: string, documentedType: string, attributes: list<string>}
  * @phpstan-type CallOnValue array{fact: 'call', class: string, line: int, method: string, name: string, called: string, arguments: int, isLowercased: bool}
  * @phpstan-type StaticCallOn array{fact: 'static', class: string, line: int, target: string, called: string, isLowercased: bool}
+ * @phpstan-type ThrownRead array{fact: 'thrown', class: string, line: int, method: string, name: string}
  * @phpstan-type ScopeCall array{fact: 'scope', class: string, line: int, called: string}
  * @phpstan-type ClassScope array{fact: 'classScope', class: string, line: int, model: string}
  * @phpstan-type DeclaredMethod array{fact: 'method', class: string, line: int, name: string, isPublic: bool, isStatic: bool, parameters: list<array{name: string, types: list<string>}>}
  *
- * @implements FileScan<TypedValue|CallOnValue|StaticCallOn|ScopeCall|ClassScope|DeclaredMethod>
+ * @implements FileScan<TypedValue|CallOnValue|ThrownRead|StaticCallOn|ScopeCall|ClassScope|DeclaredMethod>
  */
 final readonly class ResolverShapeScan implements FileScan
 {
@@ -51,7 +52,7 @@ final readonly class ResolverShapeScan implements FileScan
 
     public function key(): string
     {
-        return 'resolver-shapes-5';
+        return 'resolver-shapes-6';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -66,7 +67,7 @@ final readonly class ResolverShapeScan implements FileScan
     }
 
     /**
-     * @return list<TypedValue|CallOnValue|StaticCallOn|ScopeCall|ClassScope|DeclaredMethod>
+     * @return list<TypedValue|CallOnValue|ThrownRead|StaticCallOn|ScopeCall|ClassScope|DeclaredMethod>
      */
     private function factsOf(Class_ $class): array
     {
@@ -146,7 +147,7 @@ final readonly class ResolverShapeScan implements FileScan
     }
 
     /**
-     * @return list<CallOnValue|StaticCallOn|ScopeCall>
+     * @return list<CallOnValue|ThrownRead|StaticCallOn|ScopeCall>
      */
     private function callFacts(string $class, ClassMethod $method): array
     {
@@ -170,6 +171,10 @@ final readonly class ResolverShapeScan implements FileScan
             }
 
             $root = self::rootValueOf($call);
+
+            if ($root !== '' && self::isThrownRead($call)) {
+                $facts[] = ['fact' => 'thrown', 'class' => $class, 'line' => $call->getStartLine(), 'method' => $methodName, 'name' => $root];
+            }
 
             if ($root !== '' && ! self::isOnAReadResult($call)) {
                 $facts[] = ['fact' => 'call', 'class' => $class, 'line' => $call->getStartLine(), 'method' => $methodName, 'name' => $root, 'called' => $called, 'arguments' => count($call->getArgs()), 'isLowercased' => self::isLowercased($call->getArgs())];
@@ -366,6 +371,17 @@ final readonly class ResolverShapeScan implements FileScan
         }
 
         return false;
+    }
+
+    /**
+     * Whether a call is getOrThrow() made straight on resolve(): an option read that throws at once.
+     */
+    private static function isThrownRead(MethodCall|NullsafeMethodCall $call): bool
+    {
+        $read = $call->var;
+        $isRead = $read instanceof MethodCall && self::identifierOf($read->name) === 'resolve';
+
+        return $isRead && self::identifierOf($call->name) === 'getOrThrow';
     }
 
     /**

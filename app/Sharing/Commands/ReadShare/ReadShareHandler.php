@@ -47,16 +47,24 @@ final readonly class ReadShareHandler extends SharingCommandHandler
     private const int CHILDREN_PAGE = 50;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ShareMemberResolver $member,
+
+        #[Resolver]
+        private ShareResolver $share,
+
+        // ----------[ Dependencies ]----------
+
         private CurrentTransaction $currentTransaction,
         private ReadPermitIssuer $permits,
         private OwnerSharePolicy $policy,
         private ShareRecordRegistry $records,
         private ShareCursorSigner $cursors,
         private ReadMeter $meter,
-        #[Resolver]
-        private ShareMemberResolver $shareMemberResolver,
-        #[Resolver]
-        private ShareResolver $shareResolver,
+
     ) {}
 
     /**
@@ -70,7 +78,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
         }
 
         $permit = $this->permits->take($command->permitReference);
-        $share = $this->shareResolver->ofId($permit->shareId)->locked()->one()->resolve();
+        $share = $this->share->ofId($permit->shareId)->locked()->one()->resolve();
         $root = $share->root;
 
         if (! $share->isReadableNow()
@@ -104,7 +112,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
             $relation = $this->records->relation($from->type, $hop->relation);
 
             if ($relation->type !== ShareRelationType::Linked
-                || ! $this->shareMemberResolver->isApprovedOverLiveLink($share, $from, $hop->target)->resolve()
+                || ! $this->member->isApprovedOverLiveLink($share, $from, $hop->target)->resolve()
                 || ! $this->records->provider($hop->target->type)->canDisclose($hop->target)
             ) {
                 return false;
@@ -154,7 +162,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
     {
         $cards = [];
 
-        foreach ($this->shareMemberResolver->approvedTargetsFrom($share, $target)->resolve() as $type => $targets) {
+        foreach ($this->member->approvedTargetsFrom($share, $target)->resolve() as $type => $targets) {
             if (! $this->records->has($type)) {
                 continue;
             }

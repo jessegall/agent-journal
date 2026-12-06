@@ -24,10 +24,17 @@ use Generator;
 final readonly class ApplyProfileSettingsHandler implements CommandHandler
 {
     public function __construct(
-        private ProfileSettingsService $settings,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ProfileResolver $profileResolver,
+        private ProfileResolver $profile,
+
+        // ----------[ Dependencies ]----------
+
+        private ProfileSettingsService $settings,
         private ProfileDraftService $profileDrafts,
+
     ) {}
 
     /**
@@ -37,7 +44,7 @@ final readonly class ApplyProfileSettingsHandler implements CommandHandler
     {
         $draft = $this->profileDrafts->lockedDraftOf($command->profile);
         $settings = $draft->settingsAt($command->settingsVersion, $command->activeRevision);
-        $profile = $this->profileResolver->withScope(new ProfileKeyScope($command->profile))->locked()->one()->resolve();
+        $profile = $this->profile->withScope(new ProfileKeyScope($command->profile))->locked()->one()->resolve();
         $this->settings->assertCanSave($profile, $command->activeRevision, $settings);
 
         $proposal = ProfileProposal::amendSettings(new ProfileSettingsAmendment(

@@ -27,12 +27,19 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class SessionSkillService
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private SkillGenerationResolver $generation,
+
+        // ----------[ Dependencies ]----------
+
         private FileService $files,
         private SkillRepository $skills,
         private SelectedSkillList $selection,
         private DriverService $drivers,
-        #[Resolver]
-        private SkillGenerationResolver $skillGenerationResolver,
+
     ) {}
 
     /**
@@ -43,7 +50,7 @@ final readonly class SessionSkillService
     {
         $folder = FilePath::in(RootFolder::SessionSkills, $session->id);
         $this->files->makeFolder($folder, Permission::Shared);
-        $ready = $this->skillGenerationResolver->withScope(new ReadyGenerationScope())->optional()->resolve();
+        $ready = $this->generation->withScope(new ReadyGenerationScope())->optional()->resolve();
 
         if ($ready->isEmpty()) {
             return $folder;
@@ -58,7 +65,7 @@ final readonly class SessionSkillService
 
     public function handToTerminal(AgentSession $session): SessionSkillFileWriter
     {
-        $ready = $this->skillGenerationResolver->withScope(new ReadyGenerationScope())->optional()->resolve();
+        $ready = $this->generation->withScope(new ReadyGenerationScope())->optional()->resolve();
 
         if ($ready->isEmpty()) {
             return SessionSkillFileWriter::none();

@@ -18,8 +18,14 @@ use Closure;
  */
 final readonly class FindReplay implements Pipe
 {
-    public function __construct(#[Resolver]
-        private HookCallResolver $hookCallResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private HookCallResolver $call,
+
+    ) {}
 
     /**
      * @param  Closure(LockedCall): DriverReply  $next
@@ -29,7 +35,7 @@ final readonly class FindReplay implements Pipe
     public function handle(LockedCall $locked, Closure $next): DriverReply
     {
         $identity = $locked->call->identity;
-        $found = $this->hookCallResolver->forHookId($identity->hookId)->optional()->resolve();
+        $found = $this->call->forHookId($identity->hookId)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return $next($locked);

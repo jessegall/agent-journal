@@ -17,9 +17,16 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class RevokeRunOutcomeAccessHandler implements CommandHandler
 {
     public function __construct(
-        private NotificationServiceContract $notifications,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ProcessRunResolver $processRunResolver,
+        private ProcessRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
+        private NotificationServiceContract $notifications,
+
     ) {}
 
     /**
@@ -27,7 +34,7 @@ final readonly class RevokeRunOutcomeAccessHandler implements CommandHandler
      */
     public function handle(RevokeRunOutcomeAccessCommand $command): void
     {
-        $run = $this->processRunResolver->lockedForAnyActor($command->runId)->resolve();
+        $run = $this->run->lockedForAnyActor($command->runId)->resolve();
 
         if (! $run->isByActor($command->dispatchedBy())) {
             throw RunOutcomeAccessRefused::ofAnotherActor($run->id);

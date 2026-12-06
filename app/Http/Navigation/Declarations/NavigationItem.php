@@ -127,11 +127,6 @@ final class NavigationItem
         return clone ($this, ['visibility' => $check]);
     }
 
-    public function atBottom(): self
-    {
-        return clone ($this, ['isAtBottom' => true]);
-    }
-
     /**
      * The item stays out of the sidebar, which draws only the design's pages, and is still found in the command
      * palette.

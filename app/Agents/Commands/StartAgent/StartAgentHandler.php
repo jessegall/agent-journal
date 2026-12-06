@@ -34,18 +34,27 @@ use PhpOption\Some;
 final readonly class StartAgentHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AgentSessionResolver $session,
+
+        #[Resolver]
+        private AgentResolver $agent,
+
+        #[Resolver]
+        private AccountResolver $account,
+
+        // ----------[ Dependencies ]----------
+
         private DriverService $drivers,
         private AgentSessionService $sessions,
         private ProfileRepository $profiles,
         private AgentProfileProvider $agentProfiles,
         private AgentProjectAssignment $projects,
         private CurrentActor $actors,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
-        #[Resolver]
-        private AgentResolver $agentResolver,
-        #[Resolver]
-        private AccountResolver $accountResolver,
+
     ) {}
 
     /**
@@ -79,13 +88,13 @@ final readonly class StartAgentHandler implements CommandHandler
         }
 
         $starter = $this->actors->actor();
-        $session = $this->agentSessionResolver->liveFor($starter->id)->resolveOrThrow(StartRefused::notRunning($starter->id));
+        $session = $this->session->liveFor($starter->id)->resolveOrThrow(StartRefused::notRunning($starter->id));
 
         if ($session->account_id !== $start->accountId || ! $session->driver_key->equals($driver->key())) {
             throw StartRefused::accountOfAnotherOwner($start->accountId);
         }
 
-        $parent = $this->agentResolver->one($starter->id)->resolve();
+        $parent = $this->agent->one($starter->id)->resolve();
         $authorization = $this->agentProfiles->profileAuthorizationOf($parent);
 
         if ($parent->isDispatchSetOff($authorization)) {
@@ -97,7 +106,7 @@ final readonly class StartAgentHandler implements CommandHandler
 
     private function assertOwnerAccountFits(string $accountId, AgentDriver $driver): void
     {
-        $account = $this->accountResolver->one($accountId)->resolve();
+        $account = $this->account->one($accountId)->resolve();
 
         if (! $account->driver->equals($driver->key())) {
             throw StartRefused::accountOfOtherDriver($account->label, $driver->label());

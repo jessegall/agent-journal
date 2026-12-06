@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import { listPageLayout } from "@shared/listPageTesting";
+import { listPageLayout } from "@layouts/listPage.fixture";
 
 vi.mock("@inertiajs/vue3", async (original) => ({
     ...(await original<typeof import("@inertiajs/vue3")>()),

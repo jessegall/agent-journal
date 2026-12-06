@@ -19,11 +19,19 @@ use PhpOption\Option;
 final readonly class SkipTaskWaitHandler extends TaskCommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private TaskWaitResolver $wait,
+
+        #[Resolver]
+        private TaskResolver $task,
+
+        // ----------[ Dependencies ]----------
+
         private TaskGraphLock $lock,
-        #[Resolver]
-        private TaskWaitResolver $taskWaitResolver,
-        #[Resolver]
-        private TaskResolver $taskResolver,
+
     ) {}
 
     /**
@@ -50,11 +58,11 @@ final readonly class SkipTaskWaitHandler extends TaskCommandHandler
      */
     private function unskippedWait(Task $dependent, string $prerequisiteTaskId): TaskWait
     {
-        $found = $this->taskWaitResolver->between($dependent->id, $prerequisiteTaskId)->optional()->resolve();
+        $found = $this->wait->between($dependent->id, $prerequisiteTaskId)->optional()->resolve();
         $unskipped = $found->filter(static fn (TaskWait $open) => ! $open->isSkipped());
 
         if ($unskipped->isEmpty()) {
-            $prerequisite = $this->taskResolver->numberFor($prerequisiteTaskId)->resolve();
+            $prerequisite = $this->task->numberFor($prerequisiteTaskId)->resolve();
 
             throw $this->refusal($found, $dependent, $prerequisite);
         }

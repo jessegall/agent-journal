@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Models;
 
+use App\Records\WorkCard;
+use App\Records\Concerns\HasProjectRecordMetadata;
+use App\Records\Concerns\HasRecordDescription;
 use App\Actors\ActorReference;
+use App\Actors\Concerns\HasCreator;
 use App\Actors\Contracts\Actor;
 use App\Assignments\Contracts\Assignable;
 use App\Mcp\Concerns\Linkable;
@@ -27,6 +31,7 @@ use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Data\TaskDetail;
 use Domain\Tasks\Data\TaskExecution;
+use Domain\Tasks\Data\TaskExecutionData;
 use Domain\Tasks\Database\Factories\TaskFactory;
 use Domain\Tasks\Dtos\TaskCard;
 use Domain\Tasks\Dtos\TaskSummary;
@@ -87,8 +92,11 @@ final class Task extends JournalModel implements
     Numbered,
     ProjectOwned
 {
+    use HasProjectRecordMetadata;
+    use HasRecordDescription;
     use AssignableListing;
     use FindsChangedRecords;
+    use HasCreator;
 
     /**
      * @use HasFactory<TaskFactory>
@@ -263,11 +271,7 @@ final class Task extends JournalModel implements
         $focusedBy = $focusingAgent->map(fn (ActorReference $agent) => $labels->nameOf($agent) ?? "agent {$agent->id}");
 
         return new TaskExecution(
-            $runner->type,
-            $runner->id,
-            $actorLabel,
-            $this->run_number,
-            $this->status,
+            new TaskExecutionData($runner->type, $runner->id, $actorLabel, $this->run_number, $this->status),
             $isRunningNow,
             $focusedBy,
         );
@@ -291,13 +295,9 @@ final class Task extends JournalModel implements
     public function card(Option $holder, TaskExecution|null $execution): TaskCard
     {
         return new TaskCard(
-            $this->id,
-            $this->number,
-            $this->title,
+            new WorkCard($this->id, $this->number, $this->title, $this->projectOwner(), $holder),
             $this->status,
-            $holder,
             $execution,
-            $this->projectOwner(),
         );
     }
 
@@ -318,10 +318,7 @@ final class Task extends JournalModel implements
      */
     public function detailsWithText(Option $holder, TaskExecution|null $execution): TaskDetail
     {
-        return TaskDetail::from([
-            ...$this->details($holder, $execution)->all(),
-            'text' => TaskDetailsFactory::text($this),
-        ]);
+        return $this->details($holder, $execution)->withText(TaskDetailsFactory::text($this));
     }
 
     // ----------[ Accessors ]----------

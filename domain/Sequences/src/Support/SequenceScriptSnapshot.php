@@ -6,15 +6,15 @@ namespace Domain\Sequences\Support;
 
 use App\Scripts\Data\ScriptSource;
 use App\Scripts\Models\ScriptTemplate;
+use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Data\SequenceStepScriptPair;
-use Domain\Sequences\Dtos\SequenceStep;
 use Domain\Sequences\Exceptions\SequenceRunInvalid;
 use Illuminate\Support\Collection;
 
 final readonly class SequenceScriptSnapshot
 {
     /**
-     * @param  list<SequenceStep>  $steps
+     * @param  list<SequenceStepData>  $steps
      * @param  Collection<int, ScriptTemplate>  $templates
      * @return list<SequenceStepScriptPair>
      */
@@ -24,7 +24,7 @@ final readonly class SequenceScriptSnapshot
             fn (ScriptTemplate $template) => [$template->id => $template->script_source],
         );
 
-        return array_map(fn (SequenceStep $step) => SequenceStepScriptPair::from([
+        return array_map(fn (SequenceStepData $step) => SequenceStepScriptPair::from([
             'condition' => $this->source($sources, $step->conditionScript),
             'action' => $this->source($sources, $step->actionScript),
         ]), $steps);

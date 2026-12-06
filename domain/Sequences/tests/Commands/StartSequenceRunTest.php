@@ -9,7 +9,7 @@ use App\Scripts\Data\ScriptSource;
 use App\States\Contracts\StateBuilder;
 use Domain\Sequences\Commands\DefineSequence\DefineSequenceCommand;
 use Domain\Sequences\Commands\StartSequenceRun\StartSequenceRunCommand;
-use Domain\Sequences\Dtos\SequenceStep;
+use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Resolvers\SequenceRunResolver;
 use Domain\Sequences\Support\States\StartPayloads\SequenceRunStart;
 use Domain\Sequences\Tests\TestCase;
@@ -41,8 +41,20 @@ final class StartSequenceRunTest extends TestCase
                 SCRIPT,
         ])))->get();
         $sequence = $this->journal->run(new DefineSequenceCommand('Release', [
-            new SequenceStep('skip', 'Skip me', 'The check passes', 'Done', conditionScript: $condition->id),
-            new SequenceStep('post', 'Post report', 'Always', 'Report posted', actionScript: $action->id),
+            SequenceStepData::from([
+                'id' => 'skip',
+                'title' => 'Skip me',
+                'runsWhen' => 'The check passes',
+                'doneWhen' => 'Done',
+                'conditionScript' => $condition->id,
+            ]),
+            SequenceStepData::from([
+                'id' => 'post',
+                'title' => 'Post report',
+                'runsWhen' => 'Always',
+                'doneWhen' => 'Report posted',
+                'actionScript' => $action->id,
+            ]),
         ], TestProjectFactory::localOwner()->key()))->get();
 
         $id = $this->journal->runAs('Writer', new StartSequenceRunCommand($sequence, $this->journal->sessionOf('Writer')->id))->get();

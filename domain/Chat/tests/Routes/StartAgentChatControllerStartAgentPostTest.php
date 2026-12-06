@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
+use App\Agents\Dtos\AgentStartConfiguration;
 use App\Drivers\DriverKey;
 use App\Profiles\ProfileKey;
 use Domain\Chat\ChatDomain;
@@ -43,7 +44,7 @@ final class StartAgentChatControllerStartAgentPostTest extends GuardedRouteEntry
             ])
             ->reply(StartAgentChatCommand::class, strtolower((string) Str::ulid()))
             ->expects(StartAgentChatCommand::class, [
-                'start' => new StartAgentChatInput(DriverKey::fromString('claude'), $account->id, 'sonnet', 'medium', ProfileKey::fromString('agent'), title: 'Writer'),
+                'start' => new StartAgentChatInput(new AgentStartConfiguration(DriverKey::fromString('claude'), $account->id, 'sonnet', 'medium', ProfileKey::fromString('agent')), title: 'Writer'),
             ]);
     }
 }

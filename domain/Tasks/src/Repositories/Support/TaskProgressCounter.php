@@ -21,9 +21,16 @@ use Illuminate\Container\Attributes\Scoped;
 final readonly class TaskProgressCounter implements TaskProgressCounterContract
 {
     public function __construct(
-        private CurrentActor $actors,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private TaskResolver $taskResolver,
+        private TaskResolver $task,
+
+        // ----------[ Dependencies ]----------
+
+        private CurrentActor $actors,
+
     ) {}
 
     /**
@@ -41,7 +48,7 @@ final readonly class TaskProgressCounter implements TaskProgressCounterContract
      */
     public function progressOfPlaced(array $ids): TaskProgress
     {
-        $statuses = $this->taskResolver->statusesById($ids)->resolve();
+        $statuses = $this->task->statusesById($ids)->resolve();
         $states = array_map(fn (TaskStatus $status) => $status->value, $statuses);
         $countByState = array_count_values($states);
 
@@ -62,7 +69,7 @@ final readonly class TaskProgressCounter implements TaskProgressCounterContract
         $groups = array_values($idGroups);
         $allTaskIds = array_merge(...$groups);
 
-        $stateOfTask = $this->taskResolver->statusesById($allTaskIds)->resolve();
+        $stateOfTask = $this->task->statusesById($allTaskIds)->resolve();
 
         return array_map(fn (array $taskIds) => self::progressOfTasks($taskIds, $stateOfTask), $idGroups);
     }

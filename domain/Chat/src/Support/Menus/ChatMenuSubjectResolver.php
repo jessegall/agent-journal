@@ -23,10 +23,17 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final class ChatMenuSubjectResolver extends AbstractResolver
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private readonly ChatMessageResolver $message,
+
+        // ----------[ Dependencies ]----------
+
         private readonly RecordMenuTargetData $target,
         private readonly ChatCatalogue $chats,
-        #[Resolver]
-        private readonly ChatMessageResolver $chatMessageResolver,
+
     ) {}
 
     /**
@@ -35,7 +42,7 @@ final class ChatMenuSubjectResolver extends AbstractResolver
      */
     protected function resolveValue(): ChatMenuSubject
     {
-        $found = $this->chatMessageResolver->forMessage($this->target->id)->optional()->resolve();
+        $found = $this->message->forMessage($this->target->id)->optional()->resolve();
 
         if ($found->isEmpty()) {
             throw new NotFoundHttpException();

@@ -19,14 +19,21 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class VerifyRestoredOutputHandler implements CommandHandler
 {
     public function __construct(
-        private ManifestCheck $manifests,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ProcessRunResolver $processRunResolver,
+        private ProcessRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
+        private ManifestCheck $manifests,
+
     ) {}
 
     public function handle(VerifyRestoredOutputCommand $command): RestoredCaptureState
     {
-        $run = $this->processRunResolver->forAnyoneWithId($command->runId)->one()->resolve();
+        $run = $this->run->forAnyoneWithId($command->runId)->one()->resolve();
         $captures = [];
 
         foreach ($run->segments()->limit(ProcessRun::SEGMENT_LIMIT)->get() as $segment) {

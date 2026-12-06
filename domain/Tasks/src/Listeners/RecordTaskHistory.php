@@ -24,19 +24,27 @@ use Domain\Tasks\Resolvers\TaskRunResolver;
 final readonly class RecordTaskHistory implements Listener
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private TaskResolver $task,
+
+        #[Resolver]
+        private TaskRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
         private CurrentActor $actors,
-        #[Resolver]
-        private TaskResolver $taskResolver,
-        #[Resolver]
-        private TaskRunResolver $taskRunResolver,
+
     ) {}
 
     public function handle(TaskStateEvent $event): void
     {
-        $task = $this->taskResolver->one($event->taskId)->resolve();
+        $task = $this->task->one($event->taskId)->resolve();
         $actor = $event instanceof TaskStarted ? $event->actor : $this->actors->actor();
 
-        $currentRun = $this->taskRunResolver->currentFor($task)->resolve()->getOrElse(null);
+        $currentRun = $this->run->currentFor($task)->resolve()->getOrElse(null);
 
         TaskHistoryEntry::create(
             $event->historyEntryId,

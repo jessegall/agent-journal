@@ -32,11 +32,18 @@ use Generator;
 final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ShareGatewayConfigurationResolver $configuration,
+
+        // ----------[ Dependencies ]----------
+
         private SharePolicy $policy,
         private ShareGatewayRegistry $gateways,
         private GatewaySecretStore $secrets,
-        #[Resolver]
-        private ShareGatewayConfigurationResolver $shareGatewayConfigurationResolver,
+
     ) {}
 
     /**
@@ -74,7 +81,7 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
         );
 
         ShareInstallation::create();
-        $version = $this->shareGatewayConfigurationResolver->nextVersionFor($settings->gatewayKey)->resolve();
+        $version = $this->configuration->nextVersionFor($settings->gatewayKey)->resolve();
 
         return ShareGatewayConfiguration::create($settings, $version);
     }

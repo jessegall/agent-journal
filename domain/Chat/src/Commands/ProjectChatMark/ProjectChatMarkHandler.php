@@ -29,14 +29,21 @@ use PhpOption\Some;
 final readonly class ProjectChatMarkHandler extends ChatCommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private ActivityMarkResolver $activityMarkResolver,
+        private ActivityMarkResolver $mark,
+
         #[Resolver]
-        private ChatMessageResolver $chatMessageResolver,
+        private ChatMessageResolver $message,
+
         #[Resolver]
-        private InboxMemberResolver $inboxMemberResolver,
+        private InboxMemberResolver $member,
+
         #[Locked]
-        private InboxResolver $inboxResolver,
+        private InboxResolver $inbox,
+
     ) {}
 
     /**
@@ -54,7 +61,7 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
             return None::create();
         }
 
-        $existing = $this->activityMarkResolver->forChangedSource($change)->optional()->resolve();
+        $existing = $this->mark->forChangedSource($change)->optional()->resolve();
         $mark = $existing->getOrCall(static fn () => ActivityMark::createForChange($change));
 
         if (! $mark->show($change)) {
@@ -81,7 +88,7 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
     private function locationCard(MarkChange $change): Generator
     {
         $chatId = $change->chatId();
-        $found = $this->chatMessageResolver->forSourceKey($change->source->type, $change->source->id)->optional()->resolve();
+        $found = $this->message->forSourceKey($change->source->type, $change->source->id)->optional()->resolve();
 
         if ($found->isEmpty()) {
             $source = DockIdentity::of($change->source);
@@ -111,12 +118,12 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
             return false;
         }
 
-        $chat = $this->inboxResolver->notRemovingWithId($address->inbox->id)->optional()->resolve();
+        $chat = $this->inbox->notRemovingWithId($address->inbox->id)->optional()->resolve();
 
         if ($chat->isEmpty()) {
             return false;
         }
 
-        return $this->inboxMemberResolver->isAttached($chat->get()->id, $address->recipient)->resolve();
+        return $this->member->isAttached($chat->get()->id, $address->recipient)->resolve();
     }
 }

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use App\Support\Eloquent\Accessor;
+use App\Processes\Data\ResultSource;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\OutputProblem;
 use App\Processes\Dtos\OutputValidation;
@@ -179,5 +182,15 @@ final class OutputAssessment extends JournalModel implements ProjectOwned
     protected function ofSegment(Builder $query, SegmentRun $segment): void
     {
         $query->where('segment_run_id', $segment->id);
+    }
+
+    /** @return Attribute<ResultSource, never> */
+    protected function resultSource(): Attribute
+    {
+        return Accessor::get(fn () => new ResultSource(
+            $this->segment_run_id,
+            $this->reader_revision_id,
+            $this->rule_revision_id,
+        ));
     }
 }

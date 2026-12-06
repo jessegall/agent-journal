@@ -10,13 +10,19 @@ use Domain\Integrations\Resolvers\GithubImportResolver;
 
 final readonly class CancelGithubCloneHandler extends IntegrationCommandHandler
 {
-    public function __construct(#[Locked]
-        private GithubImportResolver $githubImportResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private GithubImportResolver $import,
+
+    ) {}
 
     public function handle(CancelGithubCloneCommand $command): void
     {
         $owner = $command->dispatchedBy();
-        $import = $this->githubImportResolver->ownedByWithId($owner, $command->importId)->resolve();
+        $import = $this->import->ownedByWithId($owner, $command->importId)->resolve();
         $import->cancel();
     }
 }

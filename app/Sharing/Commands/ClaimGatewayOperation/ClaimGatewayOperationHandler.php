@@ -30,13 +30,22 @@ use PhpOption\Some;
 final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
 {
     public function __construct(
-        private GatewayRunHolder $runs,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ShareGatewayOperationResolver $shareGatewayOperationResolver,
+        private ShareGatewayOperationResolver $operation,
+
         #[Locked]
-        private ShareGatewayEndpointResolver $shareGatewayEndpointResolver,
+        private ShareGatewayEndpointResolver $endpoint,
+
         #[Resolver]
-        private ShareGatewayConfigurationResolver $shareGatewayConfigurationResolver,
+        private ShareGatewayConfigurationResolver $configuration,
+
+        // ----------[ Dependencies ]----------
+
+        private GatewayRunHolder $runs,
+
     ) {}
 
     /**
@@ -65,7 +74,7 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
             return new Some($command->operationId);
         }
 
-        return $this->shareGatewayOperationResolver->nextClaimable()->resolve();
+        return $this->operation->nextClaimable()->resolve();
     }
 
     /**
@@ -75,10 +84,10 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
      */
     private function claimById(string $operationId, string $runId): Option
     {
-        $configurationId = $this->shareGatewayOperationResolver->one($operationId)->resolve()->share_gateway_configuration_id;
-        $configuration = $this->shareGatewayConfigurationResolver->ofId($configurationId)->locked()->one()->resolve();
-        $running = $this->shareGatewayEndpointResolver->runningFor($configuration, $runId)->optional()->resolve();
-        $operation = $this->shareGatewayOperationResolver->ofId($operationId)->locked()->one()->resolve();
+        $configurationId = $this->operation->one($operationId)->resolve()->share_gateway_configuration_id;
+        $configuration = $this->configuration->ofId($configurationId)->locked()->one()->resolve();
+        $running = $this->endpoint->runningFor($configuration, $runId)->optional()->resolve();
+        $operation = $this->operation->ofId($operationId)->locked()->one()->resolve();
 
         return $this->claim($operation, $running, $configuration, $runId);
     }
@@ -121,7 +130,7 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
      */
     private function newEndpointOf(ShareGatewayConfiguration $configuration, string $runId): ShareGatewayEndpoint
     {
-        $version = $this->shareGatewayEndpointResolver->nextVersionFor($configuration)->resolve();
+        $version = $this->endpoint->nextVersionFor($configuration)->resolve();
 
         return ShareGatewayEndpoint::create($configuration, $version, $runId);
     }

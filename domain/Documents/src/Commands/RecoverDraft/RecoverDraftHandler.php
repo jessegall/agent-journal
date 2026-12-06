@@ -25,11 +25,19 @@ use Generator;
 final readonly class RecoverDraftHandler extends DocumentCommandHandler
 {
     public function __construct(
-        private DraftReader $drafts,
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private DocumentResolver $documentResolver,
+        private DocumentResolver $document,
+
         #[Resolver]
-        private DocumentDraftResolver $documentDraftResolver,
+        private DocumentDraftResolver $draft,
+
+        // ----------[ Dependencies ]----------
+
+        private DraftReader $drafts,
+
     ) {}
 
     /**
@@ -38,8 +46,8 @@ final readonly class RecoverDraftHandler extends DocumentCommandHandler
     public function handle(RecoverDraftCommand $command): Generator
     {
         $draft = $this->drafts->requireReadable($command->draftId);
-        $document = $this->documentResolver->forReferenceWithCurrentRevision($draft->document_id)->resolve();
-        $open = $this->documentDraftResolver->forDocument($document->id)->optional()->resolve();
+        $document = $this->document->forReferenceWithCurrentRevision($draft->document_id)->resolve();
+        $open = $this->draft->forDocument($document->id)->optional()->resolve();
 
         if ($open->isDefined()) {
             throw DraftHeld::byOther($open->get()->holderLabel);

@@ -57,7 +57,6 @@ readonly state: string,
 readonly expectedSessionId: string | null,
 };
 export type ProblemResource = {
-readonly id: string,
 readonly activeKey: string | null,
 readonly fingerprint: string,
 readonly since: string,
@@ -70,8 +69,9 @@ readonly recipientId: string | null,
 readonly inboxId: string | null,
 readonly messageId: string | null,
 readonly handoffVersion: number | null,
-readonly createdAt: string | null,
-readonly updatedAt: string | null,
+id: string,
+createdAt: string | null,
+updatedAt: string | null,
 };
 export type ProblemSection = 'open' | 'cleared' | 'fixed' | 'ignored';
 export type ProblemSeverity = 'error' | 'warning';

@@ -17,16 +17,26 @@ use Domain\Chat\Support\ChatAgentReader;
  */
 final readonly class AgentSubagentReader
 {
-    public function __construct(private ChatAgentReader $agents, #[Resolver]
-        private AgentResolver $agentResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AgentResolver $agent,
+
+        // ----------[ Dependencies ]----------
+
+        private ChatAgentReader $agents,
+
+    ) {}
 
     public function of(string $agentId): SubagentsData
     {
         $this->agents->visibleAgent($agentId);
-        $parent = $this->agentResolver->one($agentId)->resolve();
+        $parent = $this->agent->one($agentId)->resolve();
         $childCounts = [];
 
-        foreach ($this->agentResolver->listedChildrenFor($parent)->resolve() as $child) {
+        foreach ($this->agent->listedChildrenFor($parent)->resolve() as $child) {
             $childCounts[$child->id] = $child->children_count;
         }
 

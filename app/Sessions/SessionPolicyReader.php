@@ -14,16 +14,22 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class SessionPolicyReader implements SessionPolicyReaderContract
 {
-    public function __construct(#[Resolver]
-        private SessionPolicyResolver $sessionPolicyResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private SessionPolicyResolver $policy,
+
+    ) {}
 
     public function policyFor(string $sessionId): StartPolicy
     {
-        return $this->sessionPolicyResolver->forSession($sessionId)->one()->resolve()->policy;
+        return $this->policy->forSession($sessionId)->one()->resolve()->policy;
     }
 
     public function isFrozenFor(string $sessionId): bool
     {
-        return $this->sessionPolicyResolver->isFrozenFor($sessionId)->resolve();
+        return $this->policy->isFrozenFor($sessionId)->resolve();
     }
 }

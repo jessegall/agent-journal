@@ -46,6 +46,14 @@ final readonly class ProjectFolderService
     private const string EXPORT = '/export';
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProjectFolderResolver $folder,
+
+        // ----------[ Dependencies ]----------
+
         private ProjectExportCatalogue $exports,
         private Dispatcher $jobs,
         private DockerApi $docker,
@@ -56,8 +64,7 @@ final readonly class ProjectFolderService
         private int $seconds,
         #[Config('journal.docker.journal_address')]
         private string $journalAddress,
-        #[Resolver]
-        private ProjectFolderResolver $projectFolderResolver,
+
     ) {}
 
     /**
@@ -66,7 +73,7 @@ final readonly class ProjectFolderService
     public function connect(string $export, string $label): ProjectFolder
     {
         $this->exports->find($export)->getOrThrow(ProjectFolderRefused::unknownExport($export));
-        $folder = $this->projectFolderResolver->forExport($export)->optional()->resolve()->getOrCall(fn () => $this->reserve($export, $label));
+        $folder = $this->folder->forExport($export)->optional()->resolve()->getOrCall(fn () => $this->reserve($export, $label));
 
         if ($folder->isRemoved()) {
             throw ProjectFolderRefused::removed($export);

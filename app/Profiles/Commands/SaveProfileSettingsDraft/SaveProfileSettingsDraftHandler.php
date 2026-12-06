@@ -14,16 +14,23 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class SaveProfileSettingsDraftHandler implements CommandHandler
 {
     public function __construct(
-        private ProfileSettingsService $settings,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ProfileResolver $profileResolver,
+        private ProfileResolver $profile,
+
+        // ----------[ Dependencies ]----------
+
+        private ProfileSettingsService $settings,
         private ProfileDraftService $profileDrafts,
+
     ) {}
 
     public function handle(SaveProfileSettingsDraftCommand $command): int
     {
         $draft = $this->profileDrafts->lockedDraftOf($command->profile);
-        $profile = $this->profileResolver->withScope(new ProfileKeyScope($command->profile))->locked()->one()->resolve();
+        $profile = $this->profile->withScope(new ProfileKeyScope($command->profile))->locked()->one()->resolve();
         $this->settings->assertCanSave($profile, $command->activeRevision, $command->settings);
 
         return $draft->stageSettings($command->settings, $command->settingsVersion, $command->activeRevision);

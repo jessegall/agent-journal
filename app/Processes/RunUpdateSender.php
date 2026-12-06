@@ -25,14 +25,23 @@ final readonly class RunUpdateSender
     private const int UPDATE_INTERVAL_SECONDS = 1;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProcessRunResolver $run,
+
+        #[Resolver]
+        private OutputAssessmentResolver $assessment,
+
+        #[Resolver]
+        private ReaderPositionResolver $position,
+
+        // ----------[ Dependencies ]----------
+
         private Dispatcher $events,
         private Repository $cache,
-        #[Resolver]
-        private ProcessRunResolver $processRunResolver,
-        #[Resolver]
-        private OutputAssessmentResolver $outputAssessmentResolver,
-        #[Resolver]
-        private ReaderPositionResolver $readerPositionResolver,
+
     ) {}
 
     /**
@@ -55,9 +64,9 @@ final readonly class RunUpdateSender
 
     private function send(SegmentRun $segment): void
     {
-        $run = $this->processRunResolver->forAnyoneWithId($segment->process_run_id)->one()->resolve();
-        $position = $this->readerPositionResolver->newestForSegment($segment->id)->optional()->resolve();
-        $result = $this->outputAssessmentResolver->latestFor($segment)->optional()->resolve();
+        $run = $this->run->forAnyoneWithId($segment->process_run_id)->one()->resolve();
+        $position = $this->position->newestForSegment($segment->id)->optional()->resolve();
+        $result = $this->assessment->latestFor($segment)->optional()->resolve();
         $revisionId = $position->map(static fn (ReaderPosition $read) => $read->reader_revision_id);
         $readerRevisionId = $revisionId->getOrElse('');
         $resultId = $result->map(static fn (OutputAssessment $latest) => $latest->id)->getOrElse('');

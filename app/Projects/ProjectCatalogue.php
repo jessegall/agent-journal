@@ -17,13 +17,19 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class ProjectCatalogue
 {
-    public function __construct(#[Resolver]
-        private ProjectResolver $projectResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProjectResolver $project,
+
+    ) {}
 
     public function pageFor(string $agentId, string|null $afterId, int $limit): CataloguePage
     {
-        $projects = $this->projectResolver->cataloguePage($afterId, $limit + 1)->many()->resolve()->values();
-        $page = $projects->take($limit);
+        $projects = array_values($this->project->cataloguePage($afterId, $limit + 1)->many()->resolve()->all());
+        $page = array_slice($projects, 0, $limit);
         $agent = AgentResolver::one($agentId)->resolve();
 
         $listed = [...$page->map(fn (Project $project) => [

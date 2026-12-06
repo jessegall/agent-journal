@@ -20,10 +20,17 @@ use App\Support\Time\Contracts\ServerClock;
 final readonly class MessageWork
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private MessageHandlingResolver $handling,
+
+        // ----------[ Dependencies ]----------
+
         private MessageWorkAccess $access,
         private ServerClock $clock,
-        #[Resolver]
-        private MessageHandlingResolver $messageHandlingResolver,
+
     ) {}
 
     /**
@@ -37,7 +44,7 @@ final readonly class MessageWork
             return false;
         }
 
-        if ($this->messageHandlingResolver->forMessageAndReader($message->id, $reader)->optional()->resolve()->isDefined()) {
+        if ($this->handling->forMessageAndReader($message->id, $reader)->optional()->resolve()->isDefined()) {
             return true;
         }
 

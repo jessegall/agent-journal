@@ -54,6 +54,20 @@ final readonly class AccountSignInService
     private const string ATTEMPT_LABEL = 'journal.sign-in-attempt';
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private SignInAttemptResolver $attempt,
+
+        #[Resolver]
+        private AccountResolver $account,
+
+        #[Resolver]
+        private AgentSessionResolver $session,
+
+        // ----------[ Dependencies ]----------
+
         private DriverService $drivers,
         private AccountLoginService $logins,
         private AgentImageService $images,
@@ -65,12 +79,7 @@ final readonly class AccountSignInService
         private AdvisoryLock $lock,
         #[Config('journal.accounts.root')]
         private string $accounts,
-        #[Resolver]
-        private SignInAttemptResolver $signInAttemptResolver,
-        #[Resolver]
-        private AccountResolver $accountResolver,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
+
     ) {}
 
     /**
@@ -117,10 +126,10 @@ final readonly class AccountSignInService
     private function liveAttempt(DriverKey $driver, SignInMethod $method, string|null $accountId): Option
     {
         if ($accountId === null) {
-            return $this->signInAttemptResolver->liveFor($driver, $method, null)->optional()->resolve();
+            return $this->attempt->liveFor($driver, $method, null)->optional()->resolve();
         }
 
-        return $this->signInAttemptResolver->liveForAccount($accountId)->optional()->resolve();
+        return $this->attempt->liveForAccount($accountId)->optional()->resolve();
     }
 
     /**
@@ -136,7 +145,7 @@ final readonly class AccountSignInService
 
     public function prepareContainer(string $attemptId): string|null
     {
-        $attempt = $this->signInAttemptResolver->one($attemptId)->resolve();
+        $attempt = $this->attempt->one($attemptId)->resolve();
 
         if (! $attempt->isLive() || $attempt->container_id !== null || $attempt->hasExpired(CarbonImmutable::now())) {
             return null;
@@ -153,7 +162,7 @@ final readonly class AccountSignInService
 
     public function queuePending(): void
     {
-        foreach ($this->signInAttemptResolver->watchIds()->resolve() as $attemptId) {
+        foreach ($this->attempt->watchIds()->resolve() as $attemptId) {
             $this->jobs->dispatch(new WatchSignIn($attemptId));
         }
 
@@ -169,7 +178,7 @@ final readonly class AccountSignInService
 
     private function cleanTerminalAttempt(string $attemptId): void
     {
-        $attempt = $this->signInAttemptResolver->one($attemptId)->resolve();
+        $attempt = $this->attempt->one($attemptId)->resolve();
 
         if ($attempt->isLive()) {
             return;
@@ -192,8 +201,8 @@ final readonly class AccountSignInService
     {
         $accountId = $attempt->result_account_id;
 
-        return $accountId !== null && ($this->accountResolver->isKept($accountId)->resolve()
-            || $this->agentSessionResolver->hasRunningOnAccount($accountId)->resolve());
+        return $accountId !== null && ($this->account->isKept($accountId)->resolve()
+            || $this->session->hasRunningOnAccount($accountId)->resolve());
     }
 
     /**
@@ -351,7 +360,7 @@ final readonly class AccountSignInService
     private function accountFor(SignInAttempt $attempt): Account
     {
         if ($attempt->account_id !== null) {
-            return $this->accountResolver->ofId($attempt->account_id)->locked()->one()->resolve();
+            return $this->account->ofId($attempt->account_id)->locked()->one()->resolve();
         }
 
         $label = $attempt->method->accountNameFor($this->drivers->containerDriver($attempt->driver)->label());
@@ -412,8 +421,8 @@ final readonly class AccountSignInService
     /** @return list<string> */
     private function cleanupAttemptIds(): array
     {
-        $ready = $this->signInAttemptResolver->cleanupIds()->resolve();
-        $orphaned = $this->signInAttemptResolver->orphanedGenerationIds()->resolve();
+        $ready = $this->attempt->cleanupIds()->resolve();
+        $orphaned = $this->attempt->orphanedGenerationIds()->resolve();
 
         return [
             ...$ready,

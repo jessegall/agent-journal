@@ -39,18 +39,28 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class RuleProposalApprover
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private RuleRevisionResolver $revision,
+
+        #[Resolver]
+        private ReaderProofResolver $proof,
+
+        #[Resolver]
+        private RuleProposalRevisionResolver $proposal,
+
+        #[Resolver]
+        private ClassificationRuleResolver $rule,
+
+        // ----------[ Dependencies ]----------
+
         private ShellRuleRegistry $rules,
         private ProjectRuleReader $projectRules,
         private ResultFrameFactory $replies,
         private AgentTextRenderer $texts,
-        #[Resolver]
-        private RuleRevisionResolver $ruleRevisionResolver,
-        #[Resolver]
-        private ReaderProofResolver $readerProofResolver,
-        #[Resolver]
-        private RuleProposalRevisionResolver $ruleProposalRevisionResolver,
-        #[Resolver]
-        private ClassificationRuleResolver $classificationRuleResolver,
+
     ) {}
 
     /**
@@ -83,7 +93,7 @@ final readonly class RuleProposalApprover
         OwnerApproval $approval,
         ActorReference $approver,
     ): RuleRevision {
-        $number = $this->ruleRevisionResolver->nextRevisionFor($proposal->project, $declaration->payload)->resolve();
+        $number = $this->revision->nextRevisionFor($proposal->project, $declaration->payload)->resolve();
 
         return RuleRevision::create($declaration, $proposal->project, $approver, $approval->readers, [], $number);
     }
@@ -126,7 +136,7 @@ final readonly class RuleProposalApprover
             throw ApprovalRefused::proofMissing($rule->id);
         }
 
-        $found = $this->readerProofResolver->forReaderRevisionWithId($readers[0]->readerRevisionId, $readers[0]->proofId)
+        $found = $this->proof->forReaderRevisionWithId($readers[0]->readerRevisionId, $readers[0]->proofId)
             ->optional()
             ->resolve();
 
@@ -152,7 +162,7 @@ final readonly class RuleProposalApprover
             return true;
         }
 
-        $proven = $this->ruleProposalRevisionResolver->one($proof->rule_proposal_revision_id)->resolve();
+        $proven = $this->proposal->one($proof->rule_proposal_revision_id)->resolve();
 
         return $proven->payload->digest() === $declaration->payload->digest();
     }
@@ -199,7 +209,7 @@ final readonly class RuleProposalApprover
         RuleProposalRevision $declaration,
         OwnerApproval $approval,
     ): ClassificationRule {
-        $existing = $this->classificationRuleResolver->forRule($proposal->project, $declaration->payload)->optional()->resolve();
+        $existing = $this->rule->forRule($proposal->project, $declaration->payload)->optional()->resolve();
         $classification = $existing->getOrCall(fn (): ClassificationRule => ClassificationRule::create($proposal->project, $declaration->payload));
         $classification->assertExpectedRevision($approval->expectedActiveRevision);
 

@@ -29,14 +29,23 @@ use Illuminate\Database\Eloquent\Collection;
 final readonly class ReadUnreadMessagesHandler implements CommandHandler
 {
     public function __construct(
-        private ServerClock $clock,
-        private MessageParticipantSource $participants,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private InboxMemberResolver $inboxMemberResolver,
+        private InboxMemberResolver $member,
+
         #[Resolver]
         private MessageResolver $messageResolver,
+
         #[Locked]
         private MessageResolver $lockedMessageResolver,
+
+        // ----------[ Dependencies ]----------
+
+        private ServerClock $clock,
+        private MessageParticipantSource $participants,
+
     ) {}
 
     /**
@@ -71,7 +80,7 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
         $uniqueIds = array_unique($inboxIds);
         $ids = array_values($uniqueIds);
 
-        $attached = $this->inboxMemberResolver->attachedInboxIdsAmong(
+        $attached = $this->member->attachedInboxIdsAmong(
             $actor,
             $ids,
         )->resolve();

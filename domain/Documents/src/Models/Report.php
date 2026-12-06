@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Models;
 
 use App\Actors\ActorReference;
+use App\Actors\Concerns\HasCreator;
 use App\Actors\Contracts\Actor;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
@@ -32,6 +33,7 @@ use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Events\ReportFiled;
 use Domain\Documents\Exceptions\RecordImmutable;
 use Domain\Documents\Models\Concerns\CreatedWithAttention;
+use Domain\Documents\Models\Concerns\HasPublicationText;
 use Domain\Documents\Models\Concerns\MeasuresBody;
 use Domain\Documents\Models\Concerns\SearchesText;
 use Domain\Documents\Models\Concerns\Settles;
@@ -74,7 +76,9 @@ final class Report extends JournalModel implements
 {
     use CreatedWithAttention;
     use FindsChangedRecords;
+    use HasCreator;
     use HasNumber;
+    use HasPublicationText;
     use Linkable;
     use MeasuresBody;
     use OrdersById;

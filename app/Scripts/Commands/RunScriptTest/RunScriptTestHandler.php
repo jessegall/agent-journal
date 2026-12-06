@@ -23,19 +23,26 @@ use App\Support\Resolver\Attributes\Locked;
 final readonly class RunScriptTestHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private ProfileResolver $profile,
+
+        // ----------[ Dependencies ]----------
+
         private ProfileRepository $profiles,
         private ScriptChecker $checks,
         private ScriptEventFactory $events,
         private ScriptRecordingStore $recordings,
         private ScriptExampleLibrary $examples,
         private ProfileDraftService $profileDrafts,
-        #[Locked]
-        private ProfileResolver $profileResolver,
+
     ) {}
 
     public function handle(RunScriptTestCommand $command): ScriptTestRunReceipt
     {
-        $this->profileResolver->scriptsEditableBy($command->profile, $command->dispatchedBy())->resolve();
+        $this->profile->scriptsEditableBy($command->profile, $command->dispatchedBy())->resolve();
         $draft = $this->profileDrafts->lockedDraftOf($command->profile);
         $draft->assertWorkingVersion($command->workingVersion);
         $snapshot = $this->profiles->snapshotFor($command->profile);

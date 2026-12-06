@@ -16,10 +16,15 @@ use Domain\Tasks\Resolvers\TaskRunResolver;
 final readonly class LogTaskRunHandler extends TaskCommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private TaskRunResolver $taskRunResolver,
+        private TaskRunResolver $run,
+
         #[Resolver]
-        private TaskLogEntryResolver $taskLogEntryResolver,
+        private TaskLogEntryResolver $entry,
+
     ) {}
 
     /**
@@ -31,9 +36,9 @@ final readonly class LogTaskRunHandler extends TaskCommandHandler
     public function handle(LogTaskRunCommand $command, Task $task): string
     {
         $this->assertCurrentTaskRun($task, $command->runNumber);
-        $run = $this->taskRunResolver->numberedFor($task, $command->runNumber)->one()->resolve();
+        $run = $this->run->numberedFor($task, $command->runNumber)->one()->resolve();
 
-        $sequence = $this->taskLogEntryResolver->nextSequenceFor($task)->resolve();
+        $sequence = $this->entry->nextSequenceFor($task)->resolve();
 
         return TaskLogEntry::create($task, $run, $command->dispatchedBy(), $command->text, $sequence)->getKey();
     }

@@ -12,11 +12,6 @@ use Throwable;
  */
 final class ExecStreamFailed extends RuntimeException
 {
-    public static function unreachable(string $socket, string $reason): self
-    {
-        return new self("The Docker socket {$socket} could not be reached: {$reason}");
-    }
-
     public static function lost(string $execId, Throwable $cause): self
     {
         return new self("The output of run {$execId} broke off before Docker closed it.", previous: $cause);

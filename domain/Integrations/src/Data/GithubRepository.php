@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Integrations\Data;
 
 use App\Data\Attributes\Rules\ExternalId;
+use App\Projects\Data\RepositoryData;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;
 
 /**
@@ -13,15 +16,51 @@ use Spatie\LaravelData\Data;
  */
 final class GithubRepository extends Data
 {
+    #[Computed, ExternalId('GitHub')]
+    public string $id {
+        get => $this->repository->id;
+    }
+
+    #[Computed]
+    public string $fullName {
+        get => $this->repository->fullName;
+    }
+
+    #[Computed]
+    public bool $isPrivate {
+        get => $this->repository->isPrivate;
+    }
+
+    #[Computed]
+    public string|null $description {
+        get => $this->repository->description;
+    }
+
+    #[Computed]
+    public string|null $updatedAt {
+        get => $this->repository->updatedAt;
+    }
+
     public function __construct(
-        #[ExternalId('GitHub')]
-        public readonly string $id,
-        public readonly string $fullName,
-        public readonly bool $isPrivate,
+        #[Hidden]
+        public readonly RepositoryData $repository,
         public readonly string $defaultBranch,
-        public readonly string|null $description = null,
-        public readonly string|null $updatedAt = null,
     ) {}
+
+    /**
+     * @param  array<string, mixed>  $properties
+     * @return array<string, mixed>
+     */
+    public static function prepareForPipeline(array $properties): array
+    {
+        $fields = array_intersect_key($properties, array_flip(['id', 'fullName', 'isPrivate', 'description', 'updatedAt']));
+
+        if ($fields !== []) {
+            $properties['repository'] = $fields;
+        }
+
+        return array_diff_key($properties, $fields);
+    }
 
     /**
      * Whether its owner/name holds the words, without regard to case; no words name every repository.

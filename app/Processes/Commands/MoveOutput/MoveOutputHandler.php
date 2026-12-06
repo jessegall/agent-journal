@@ -24,10 +24,15 @@ use PhpOption\Some;
 final readonly class MoveOutputHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private ProcessRunResolver $processRunResolver,
+        private ProcessRunResolver $run,
+
         #[Resolver]
-        private ProcessOutputResolver $processOutputResolver,
+        private ProcessOutputResolver $output,
+
     ) {}
 
     /**
@@ -37,13 +42,13 @@ final readonly class MoveOutputHandler implements CommandHandler
      */
     public function handle(MoveOutputCommand $command): Option
     {
-        $run = $this->processRunResolver->forAnyoneWithId($command->runId)->one()->resolve();
+        $run = $this->run->forAnyoneWithId($command->runId)->one()->resolve();
 
         if (! $run->isByActor($command->dispatchedBy())) {
             throw MoveRefused::ofAnotherActor($run->id);
         }
 
-        $numbered = $this->processOutputResolver->forRun($run->id)->optional()->resolve();
+        $numbered = $this->output->forRun($run->id)->optional()->resolve();
         $movedOn = $numbered->filter(static fn (ProcessOutput $output) => $output->hasMovedOn());
 
         if ($movedOn->isDefined()) {

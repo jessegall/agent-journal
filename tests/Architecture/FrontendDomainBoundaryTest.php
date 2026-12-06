@@ -22,17 +22,17 @@ final class FrontendDomainBoundaryTest extends TestCase
     public function test_reaching_into_a_domain_and_reading_its_output_are_refused(): void
     {
         $boundary = new FrontendDomainBoundary(base_path('tests/Fixtures/FrontendBoundary'), [
-            'notes' => 'domain/Notes/resources/js',
-            'shelves' => 'domain/Shelves/resources/js',
+            'importing-domain' => 'domain/ImportingDomain/resources/js',
+            'imported-domain' => 'domain/ImportedDomain/resources/js',
         ]);
         $imports = array_map(fn (string $fault) => array_slice(explode(': ', $fault), 0, 2), $boundary->faults());
 
         $this->assertSame([
-            ['domain/Notes/resources/js/pages/NoteList.vue', '../../../../Shelves/resources/js/Bookcase.vue'],
-            ['domain/Notes/resources/js/pages/NoteList.vue', '@/generated/types/core'],
-            ['domain/Notes/resources/js/pages/NoteList.vue', '@domain/shelves/pages/Bookcase.vue'],
-            ['resources/js/pages/Home.vue', '@domain/notes/pages/NoteList.vue'],
-            ['resources/js/pages/Home.vue', '@generated/types/notes'],
+            ['domain/ImportingDomain/resources/js/pages/ImportPage.vue', '../../../../ImportedDomain/resources/js/PrivatePanel.vue'],
+            ['domain/ImportingDomain/resources/js/pages/ImportPage.vue', '@/generated/types/core'],
+            ['domain/ImportingDomain/resources/js/pages/ImportPage.vue', '@domain/imported-domain/pages/PrivatePanel.vue'],
+            ['resources/js/pages/Home.vue', '@domain/importing-domain/pages/ImportPage.vue'],
+            ['resources/js/pages/Home.vue', '@generated/types/importing-domain'],
         ], $imports);
     }
 }

@@ -43,9 +43,16 @@ final readonly class GithubRepositoryReader
     private const int SEARCHED_PAGE_LIMIT = 10;
 
     public function __construct(
-        private GithubCredentialClient $credentials,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private IntegrationAccountResolver $integrationAccountResolver,
+        private IntegrationAccountResolver $account,
+
+        // ----------[ Dependencies ]----------
+
+        private GithubCredentialClient $credentials,
+
     ) {}
 
     /**
@@ -141,7 +148,7 @@ final readonly class GithubRepositoryReader
      */
     private function pageOf(array $repositories, int $page, string $words, bool $hasNextPage): RepositoryPageData
     {
-        $records = array_map($this->recordOf(...), $repositories);
+        $records = array_map(fn (GithubRepository $repository) => $repository->repository, $repositories);
 
         return RepositoryPageData::from([
             'repositories' => $records,
@@ -152,27 +159,13 @@ final readonly class GithubRepositoryReader
     }
 
     /**
-     * @return array{id: string, fullName: string, isPrivate: bool, description: ?string, updatedAt: ?string}
-     */
-    private function recordOf(GithubRepository $repository): array
-    {
-        return [
-            'id' => $repository->id,
-            'fullName' => $repository->fullName,
-            'isPrivate' => $repository->isPrivate,
-            'description' => $repository->description,
-            'updatedAt' => $repository->updatedAt,
-        ];
-    }
-
-    /**
      * The owner's connected GitHub account.
      *
      * @throws IntegrationNotConnected when the owner connected none
      */
     public function connectedAccountOf(ActorReference $owner): IntegrationAccount
     {
-        return $this->integrationAccountResolver->githubFor($owner)->resolveOrThrow(IntegrationNotConnected::of(IntegrationProvider::Github));
+        return $this->account->githubFor($owner)->resolveOrThrow(IntegrationNotConnected::of(IntegrationProvider::Github));
     }
 
     private function heldOf(ActorReference $owner): HeldCredentialData

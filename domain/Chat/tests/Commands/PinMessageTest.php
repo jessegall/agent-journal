@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Commands;
 
 use Domain\Chat\Commands\PinMessage\PinMessageCommand;
-use Domain\Chat\Dtos\MessageView;
+use App\Messages\ShownMessage;
 use Domain\Chat\Models\MessagePin;
 use Domain\Chat\Repositories\Support\MessagePinReader;
 use Domain\Chat\Support\Exceptions\MessageMissing;
@@ -87,6 +87,6 @@ final class PinMessageTest extends TestCase
      */
     private function pinnedIds(): array
     {
-        return array_map(fn (MessageView $view) => $view->id, $this->app->make(MessagePinReader::class)->pinned());
+        return array_map(fn (ShownMessage $view) => $view->id, $this->app->make(MessagePinReader::class)->pinned());
     }
 }

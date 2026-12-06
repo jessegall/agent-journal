@@ -28,15 +28,23 @@ final readonly class PhaseTiming implements VerificationTiming
     private const int PHASE_BATCH_SIZE = 100;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private PhaseTaskResolver $task,
+
+        #[Resolver]
+        private PlanResolver $plan,
+
+        // ----------[ Dependencies ]----------
+
         private CurrentActor $actors,
         private ActorStackSessionReader $stackSessions,
         private AssignmentRepository $assignments,
         private TaskVisibility $tasks,
         private TaskProgressCounter $taskCounts,
-        #[Resolver]
-        private PhaseTaskResolver $phaseTaskResolver,
-        #[Resolver]
-        private PlanResolver $planResolver,
+
     ) {}
 
     public function forCaller(): TimingVerdict
@@ -56,7 +64,7 @@ final readonly class PhaseTiming implements VerificationTiming
                 new IdListPage($afterId, IdListPage::LARGEST_LIMIT),
             );
 
-            $started = $this->planResolver->startedAmong($page->ids)->many()->resolve();
+            $started = $this->plan->startedAmong($page->ids)->many()->resolve();
 
             foreach ($started as $plan) {
                 $verdict = $this->verdictOf($plan);
@@ -82,7 +90,7 @@ final readonly class PhaseTiming implements VerificationTiming
         do {
             $phases = $plan->phases()->afterNumber($afterNumber)->limit(self::PHASE_BATCH_SIZE)->get();
 
-            $taskIdsByPhase = $this->phaseTaskResolver->taskIdsByPhase(
+            $taskIdsByPhase = $this->task->taskIdsByPhase(
                 array_values(array_map(strval(...), $phases->modelKeys())),
             )->resolve();
 

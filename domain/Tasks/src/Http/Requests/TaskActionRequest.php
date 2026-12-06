@@ -21,8 +21,14 @@ final class TaskActionRequest extends FormRequest
 {
     use ReadsRouteNumber;
 
-    public function __construct(#[Resolver]
-        private readonly TaskResolver $taskResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private readonly TaskResolver $task,
+
+    ) {}
 
     /**
      * @return array<string, list<string>>
@@ -50,7 +56,7 @@ final class TaskActionRequest extends FormRequest
 
     public function taskId(): string
     {
-        return $this->taskResolver->numbered($this->routeNumber('task'))->resolveOrThrow(new NotFoundHttpException())->id;
+        return $this->task->numbered($this->routeNumber('task'))->resolveOrThrow(new NotFoundHttpException())->id;
     }
 
     public function reason(): string

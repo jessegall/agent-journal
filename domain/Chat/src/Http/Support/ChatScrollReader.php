@@ -35,6 +35,17 @@ use Inertia\ScrollProp;
 final readonly class ChatScrollReader
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private InboxResolver $inbox,
+
+        #[Resolver]
+        private ChatMessageResolver $message,
+
+        // ----------[ Dependencies ]----------
+
         private CurrentActor $actors,
         private ChatRequest $chat,
         private ProfileScriptRequest $script,
@@ -47,10 +58,7 @@ final readonly class ChatScrollReader
         private DockPageReader $dock,
         private TerminalScrollReader $terminals,
         private LiveValueMarker $live,
-        #[Resolver]
-        private InboxResolver $inboxResolver,
-        #[Resolver]
-        private ChatMessageResolver $chatMessageResolver,
+
     ) {}
 
     public function scopes(): ChatScrollScopesData
@@ -167,7 +175,7 @@ final readonly class ChatScrollReader
         $boundary = $position->entryId ?? $anchor;
 
         if ($boundary !== null
-            && ! $this->chatMessageResolver->isInInbox($descriptor->inboxId, $boundary)->resolve()) {
+            && ! $this->message->isInInbox($descriptor->inboxId, $boundary)->resolve()) {
             return $this->failure(ScrollReadStatus::Expired);
         }
 
@@ -207,7 +215,7 @@ final readonly class ChatScrollReader
     /** @return ScrollReadFailureData|ScrollProp<DockPageData> */
     private function dockCards(ChatScrollScopeData $scope): ScrollReadFailureData|ScrollProp
     {
-        $inbox = $this->inboxResolver->one($scope->inboxId)->resolve();
+        $inbox = $this->inbox->one($scope->inboxId)->resolve();
         $token = $this->request->cursor($scope->dockAfter);
 
         if ($token !== null && ! $this->dock->accepts($inbox, $token)) {

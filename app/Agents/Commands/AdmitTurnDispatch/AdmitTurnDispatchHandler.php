@@ -28,10 +28,15 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
     private const int SECONDS_BEHIND_LIVE_TURN = 1;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private TurnDispatchResolver $turnDispatchResolver,
+        private TurnDispatchResolver $dispatch,
+
         #[Resolver]
-        private SessionTurnResolver $sessionTurnResolver,
+        private SessionTurnResolver $turn,
+
     ) {}
 
     /**
@@ -39,7 +44,7 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
      */
     public function handle(AdmitTurnDispatchCommand $command): Generator
     {
-        $found = $this->turnDispatchResolver->withIdHeldBy($command->id, $command->claim)->optional()->resolve();
+        $found = $this->dispatch->withIdHeldBy($command->id, $command->claim)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return false;
@@ -56,7 +61,7 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
      */
     private function admit(TurnDispatch $dispatch): Generator
     {
-        $turn = $this->sessionTurnResolver->option($dispatch->id)->resolve();
+        $turn = $this->turn->option($dispatch->id)->resolve();
         $reserved = $turn->filter(static fn (SessionTurn $started) => $started->status === SessionTurnStatus::Reserved);
 
         if ($reserved->isDefined()) {

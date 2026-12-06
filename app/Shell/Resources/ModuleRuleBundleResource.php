@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Shell\Resources;
 
+use App\Actors\Concerns\IncludesApprover;
+use App\Actors\ActorReference;
+use App\Data\Concerns\HydratesComputedModelValue;
+use Spatie\LaravelData\Attributes\Hidden;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
@@ -15,6 +19,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ModuleRuleBundleResource extends Resource
 {
+    use IncludesApprover;
+    use HydratesComputedModelValue;
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -22,9 +28,8 @@ final class ModuleRuleBundleResource extends Resource
         public readonly string $projectId,
         public readonly string $module,
         public readonly string $version,
-        public readonly string $approverType,
-        #[Ulid]
-        public readonly string $approverId,
+        #[Hidden]
+        public readonly ActorReference $approver,
         public readonly CarbonImmutable $approvedAt,
     ) {}
 }

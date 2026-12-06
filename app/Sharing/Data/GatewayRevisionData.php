@@ -8,7 +8,10 @@ use App\Resolvers\Sharing\ShareGatewayEndpointResolver;
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayEndpoint;
+use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
 use App\Sharing\Support\ShareGatewayRegistry;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
@@ -22,21 +25,47 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class GatewayRevisionData extends Data
 {
+    #[Computed]
+    public string $gatewayKey {
+        get => $this->settings->gatewayKey;
+    }
+
+    #[Computed]
+    public string $executableVersion {
+        get => $this->settings->executableVersion;
+    }
+
+    #[Computed]
+    public string $providerHost {
+        get => $this->settings->providerHost;
+    }
+
+    #[Computed]
+    public string $publicOrigin {
+        get => $this->settings->publicOrigin;
+    }
+
+    #[Computed]
+    public int $listenerPort {
+        get => $this->settings->listenerPort;
+    }
+
+    /** @var list<string> */
+    #[Computed]
+    public array $secretReferences {
+        get => $this->settings->secretReferences;
+    }
+
     /**
-     * @param  list<string>  $secretReferences
      * @param  list<string>  $setupProblems
      * @param  list<RootShareData>  $dependentShares
      */
     public function __construct(
         #[Ulid]
         public readonly string $id,
-        public readonly string $gatewayKey,
+        #[Hidden]
+        public readonly GatewayConfigurationPin $settings,
         public readonly int $version,
-        public readonly string $executableVersion,
-        public readonly string $providerHost,
-        public readonly string $publicOrigin,
-        public readonly int $listenerPort,
-        public readonly array $secretReferences,
         public readonly bool $isDefault,
         public readonly bool $isDisabled,
         public readonly array $setupProblems,
@@ -58,13 +87,8 @@ final class GatewayRevisionData extends Data
 
         return self::from([
             'id' => $configurationResource->id,
-            'gatewayKey' => $configurationResource->gatewayKey,
+            'settings' => $settings,
             'version' => $configurationResource->configurationVersion,
-            'executableVersion' => $settings->executableVersion,
-            'providerHost' => $settings->providerHost,
-            'publicOrigin' => $settings->publicOrigin,
-            'listenerPort' => $settings->listenerPort,
-            'secretReferences' => $settings->secretReferences,
             'isDefault' => $configurationResource->isDefault,
             'isDisabled' => $configuration->isDisabled(),
             'setupProblems' => $gateways->setupProblemsOf($configuration),

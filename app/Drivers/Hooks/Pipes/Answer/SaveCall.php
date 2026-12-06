@@ -21,9 +21,16 @@ use App\Support\Resolver\Attributes\Locked;
 final readonly class SaveCall implements Pipe
 {
     public function __construct(
-        private StateTypeRegistryCache $types,
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private PendingAgentMessageResolver $pendingAgentMessageResolver,
+        private PendingAgentMessageResolver $message,
+
+        // ----------[ Dependencies ]----------
+
+        private StateTypeRegistryCache $types,
+
     ) {}
 
     public function handle(RenderedCall $rendered): DriverReply
@@ -46,7 +53,7 @@ final readonly class SaveCall implements Pipe
         // message is consumed; a replay returns the saved reply and never reaches here, so nothing settles twice.
         foreach ($hookReply->receiptKeysHeldBy($rendered->reply->stdout) as $receiptKey) {
             $hookReply->stack->acknowledgeContextLine($receiptKey);
-            $waiting = $this->pendingAgentMessageResolver->forReceipt($receiptKey)->resolve();
+            $waiting = $this->message->forReceipt($receiptKey)->resolve();
 
             if ($waiting !== null) {
                 $waiting->consume();

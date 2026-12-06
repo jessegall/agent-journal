@@ -28,22 +28,54 @@ use App\Sessions\AgentSessionService;
 use App\Sessions\SessionTokenService;
 use App\Skills\SessionSkillService;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
+
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(HostMachineFolder::class, [
+    new IdScope(new EntryValue('command.hostMachineFolderId')),
+    new PredicateScope('linkedOfAnyActor'),
+])]
+
+#[Scoped(Project::class, [
+    new IdScope(new EntryValue('folder.project_id')),
+])]
+
+// ----------[ Class ]----------
 
 #[AtomicChildren('A terminal agent, its inbox and its inbox shared with the owner are made in its folder together.')]
 final readonly class RegisterTerminalSessionHandler implements CommandHandler
 {
+    /**
+     * @param  HostMachineFolderResolver<HostMachineFolder>  $folder
+     * @param  ProjectResolver<Project>  $project
+     */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE)]
+        private HostMachineFolderResolver $folder,
+
+        #[ResolvesAs(ModelResolver::ONE)]
+        private ProjectResolver $project,
+
+        #[Resolver]
+        private AccountResolver $account,
+
+        // ----------[ Dependencies ]----------
+
         private DriverService $drivers,
         private AgentSessionService $sessions,
         private SessionTokenService $tokens,
         private SessionSkillService $skills,
-        #[Resolver]
-        private HostMachineFolderResolver $hostMachineFolderResolver,
-        #[Resolver]
-        private ProjectResolver $projectResolver,
-        #[Resolver]
-        private AccountResolver $accountResolver,
+
     ) {}
 
     /**
@@ -59,11 +91,11 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
      */
     public function handle(RegisterTerminalSessionCommand $command): Generator
     {
-        $folder = $this->linkedFolder($command->hostMachineFolderId);
+        $folder = $this->linkedFolder();
 
         $driver = $this->offeredDriver($command);
         $account = $this->terminalAccountOf($driver, $folder->host_machine_name);
-        $agent = $this->agentForFolder($command->agentName, $folder);
+        $agent = $this->agentForFolder($command->agentName);
 
         $agentActor = ActorReference::of($agent);
 
@@ -88,11 +120,16 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         }
     }
 
-    private function linkedFolder(string $id): HostMachineFolder
+    /**
+     * @throws ProjectFolderRefused
+     */
+    private function linkedFolder(): HostMachineFolder
     {
-        $linked = $this->hostMachineFolderResolver->linkedWithId($id)->optional()->resolve();
+        if (! $this->folder->exists()) {
+            throw ProjectFolderRefused::folderUnlinked();
+        }
 
-        return $linked->getOrThrow(ProjectFolderRefused::folderUnlinked());
+        return $this->folder->resolve();
     }
 
     private function offeredDriver(RegisterTerminalSessionCommand $command): TerminalDriver
@@ -103,11 +140,9 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         return $driver;
     }
 
-    private function agentForFolder(string $name, HostMachineFolder $folder): Agent
+    private function agentForFolder(string $name): Agent
     {
-        $project = $this->projectResolver->one($folder->project_id)->resolve();
-
-        return Agent::create($name, ProfileBase::agent()->key, $project);
+        return Agent::create($name, ProfileBase::agent()->key, $this->project->resolve());
     }
 
     private function register(
@@ -131,7 +166,7 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
      */
     private function terminalAccountOf(TerminalDriver $driver, string $hostMachineName): Account
     {
-        $existing = $this->accountResolver->terminal($driver, $hostMachineName)->resolve();
+        $existing = $this->account->terminal($driver, $hostMachineName)->resolve();
 
         return $existing ?? Account::create($driver->key(), $hostMachineName, SignInMethod::Terminal);
     }

@@ -13,14 +13,21 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class OfferSetupsHandler implements CommandHandler
 {
     public function __construct(
-        private SetupCatalogue $setups,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private SetupRunResolver $setupRunResolver,
+        private SetupRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
+        private SetupCatalogue $setups,
+
     ) {}
 
     public function handle(OfferSetupsCommand $command): void
     {
-        $offered = $this->setupRunResolver->setupKeysForOwner()->resolve();
+        $offered = $this->run->setupKeysForOwner()->resolve();
 
         foreach ($this->setups->all() as $setup) {
             if (! in_array($setup->key, $offered, true)) {

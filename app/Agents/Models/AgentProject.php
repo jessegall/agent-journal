@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Agents\Models\Concerns\HasProjectChoice;
 use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Events\AgentProjectKept;
 use App\Agents\Events\AgentProjectLeft;
@@ -29,6 +30,7 @@ use Illuminate\Database\Eloquent\Builder;
  */
 final class AgentProject extends JournalModel
 {
+    use HasProjectChoice;
     use Linkable;
 
     public const ?string UPDATED_AT = null;

@@ -9,6 +9,8 @@ use App\Search\Dtos\HitIdentity;
 use App\Search\Dtos\SearchResult;
 use App\Search\Enums\ScoreTier;
 use App\Support\Data\RecordIdentity;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;
 
 /**
@@ -17,14 +19,36 @@ use Spatie\LaravelData\Data;
  */
 final class EmittedHit extends Data
 {
+    #[Computed]
+    public string $title {
+        get => $this->match->title;
+    }
+
+    #[Computed]
+    public string $excerpt {
+        get => $this->match->excerpt;
+    }
+
+    #[Computed]
+    public RecordIdentity $reference {
+        get => $this->match->reference;
+    }
+
+    #[Computed]
+    public ScoreTier $score {
+        get => $this->match->score;
+    }
+
+    #[Computed]
+    public RecordLocation|null $location {
+        get => $this->match->location;
+    }
+
     public function __construct(
         public readonly string $sourceKey,
         public readonly string $sourceLabel,
-        public readonly string $title,
-        public readonly string $excerpt,
-        public readonly RecordIdentity $reference,
-        public readonly ScoreTier $score,
-        public readonly RecordLocation|null $location,
+        #[Hidden]
+        public readonly SearchResult $match,
         public readonly OpenAction $open,
     ) {}
 
@@ -33,11 +57,7 @@ final class EmittedHit extends Data
         return new self(
             $source->qualifiedKey,
             $source->label(),
-            $result->title,
-            $result->excerpt,
-            $result->reference,
-            $result->score,
-            $result->location,
+            $result,
             $open,
         );
     }
@@ -47,7 +67,7 @@ final class EmittedHit extends Data
      */
     public function withoutExcerpt(): self
     {
-        return clone ($this, ['excerpt' => '']);
+        return clone ($this, ['match' => $this->match->withoutExcerpt()]);
     }
 
     /**

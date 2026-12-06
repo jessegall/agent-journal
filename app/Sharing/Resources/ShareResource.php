@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Sharing\Resources;
 
 use App\Records\Concerns\IncludesNumberFields;
+use App\Records\Concerns\IncludesRecordMetadata;
+use App\Records\RecordMetadata;
 use App\Records\RecordNumber;
 use App\Sharing\Enums\ShareStatus;
 use Carbon\CarbonImmutable;
@@ -21,10 +23,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ShareResource extends Resource
 {
     use IncludesNumberFields;
+    use IncludesRecordMetadata;
 
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
         #[Ulid]
         public readonly string|null $projectId,
         #[Hidden]
@@ -48,7 +49,7 @@ final class ShareResource extends Resource
         #[MapInputName('pruned_lifecycle_rows')]
         public readonly int $prunedLifecycleRecords,
         public readonly CarbonImmutable|null $lastPrunedAt,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        #[Hidden]
+        public readonly RecordMetadata $recordMetadata,
     ) {}
 }

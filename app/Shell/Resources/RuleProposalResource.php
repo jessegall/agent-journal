@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Shell\Resources;
 
+use App\Shell\Data\RuleScope;
+use App\Shell\Resources\Concerns\IncludesRuleScope;
 use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesAuthorFields;
+use App\Records\Concerns\IncludesRecordMetadata;
+use App\Records\RecordMetadata;
 use App\Shell\Enums\ProposalStatus;
-use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
@@ -19,16 +22,15 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class RuleProposalResource extends Resource
 {
+    use IncludesRuleScope;
     use IncludesAuthorFields;
+    use IncludesRecordMetadata;
 
     public function __construct(
         #[Ulid]
-        public readonly string $id,
-        #[Ulid]
         public readonly string $projectId,
-        public readonly string $scopeType,
-        public readonly string $scopeOwner,
-        public readonly string $scopeVersion,
+        #[Hidden]
+        public readonly RuleScope $scope,
         #[Ulid]
         public readonly string|null $shellRequestId,
         public readonly string $program,
@@ -37,7 +39,7 @@ final class RuleProposalResource extends Resource
         #[Hidden]
         public readonly ActorReference $author,
         public readonly int $currentRevision,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        #[Hidden]
+        public readonly RecordMetadata $recordMetadata,
     ) {}
 }

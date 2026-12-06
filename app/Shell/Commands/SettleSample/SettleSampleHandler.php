@@ -21,14 +21,21 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class SettleSampleHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private ShellRequestResolver $shellRequestResolver,
+        private ShellRequestResolver $request,
+
         #[Resolver]
-        private ProcessRunResolver $processRunResolver,
+        private ProcessRunResolver $run,
+
         #[Resolver]
-        private SegmentRunResolver $segmentRunResolver,
+        private SegmentRunResolver $segment,
+
         #[Resolver]
-        private EvidencePermitResolver $evidencePermitResolver,
+        private EvidencePermitResolver $permit,
+
     ) {}
 
     /**
@@ -37,15 +44,15 @@ final readonly class SettleSampleHandler implements CommandHandler
      */
     public function handle(SettleSampleCommand $command): SampleOutcome
     {
-        $request = $this->shellRequestResolver->withIdAndProject($command->shellRequestId)->one()->resolve();
+        $request = $this->request->withIdAndProject($command->shellRequestId)->one()->resolve();
 
         if ($request->status !== RequestStatus::CapturingSample) {
             throw SampleRefused::notReady($request->nextStep->command);
         }
 
-        $permit = $this->evidencePermitResolver->newestConsumedSampling($request)->one()->resolve();
+        $permit = $this->permit->newestConsumedSampling($request)->one()->resolve();
 
-        $run = $this->processRunResolver->ownedWithId($request->actor(), $permit->process_run_id)->one()->resolve();
+        $run = $this->run->ownedWithId($request->actor(), $permit->process_run_id)->one()->resolve();
 
         if (! $run->hasEnded()) {
             throw SampleRefused::stillRunning($run->id);
@@ -66,7 +73,7 @@ final readonly class SettleSampleHandler implements CommandHandler
     private function unsampledStatuses(ShellRequest $request, EvidencePermit $permit): array
     {
         $statuses = [];
-        $endCodes = $this->segmentRunResolver->sampledEndCodesFor($request)->resolve();
+        $endCodes = $this->segment->sampledEndCodesFor($request)->resolve();
 
         foreach ($permit->candidate_rules as $rule) {
             foreach ($rule->contracts as $contract) {

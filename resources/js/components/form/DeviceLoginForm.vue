@@ -4,7 +4,7 @@ import { onMounted, onScopeDispose, ref } from "vue";
 import Button from "@components/button/Button.vue";
 import InlineLoading from "@components/feedback/InlineLoading.vue";
 import TextLink from "@components/Text/TextLink.vue";
-import type { DeviceLoginCheck, DeviceLoginCode } from "@shared/CoreTypes";
+import type { DeviceLoginCheck, DeviceLoginCode } from "@/generated/types/all";
 
 const props = defineProps<{ service: string; address: string; checkAddress: string }>();
 const emit = defineEmits<{ back: []; connected: [] }>();

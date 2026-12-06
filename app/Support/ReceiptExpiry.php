@@ -18,15 +18,21 @@ final readonly class ReceiptExpiry
      */
     private const int BATCH_LIMIT = 200;
 
-    public function __construct(#[Locked]
-        private ShellReceiptResolver $shellReceiptResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private ShellReceiptResolver $receipt,
+
+    ) {}
 
     public function expirePastRetention(CarbonImmutable $now): int
     {
         $expired = 0;
 
         do {
-            $receipts = $this->shellReceiptResolver->pastRetention($now, self::BATCH_LIMIT)->many()->resolve();
+            $receipts = $this->receipt->pastRetention($now, self::BATCH_LIMIT)->many()->resolve();
             $receipts->each->expire();
             $expired += $receipts->count();
         } while ($receipts->count() === self::BATCH_LIMIT);

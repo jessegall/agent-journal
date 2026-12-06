@@ -33,19 +33,30 @@ use Closure;
 final readonly class AgentSessionService
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProfileResolver $profile,
+
+        #[Resolver]
+        private ProfileRevisionResolver $revision,
+
+        #[Resolver]
+        private ProfileRevisionRetirementResolver $retirement,
+
+        #[Resolver]
+        private AgentProjectResolver $project,
+
+        #[Resolver]
+        private AgentSessionResolver $session,
+
+        // ----------[ Dependencies ]----------
+
         private AgentLockService $lifecycle,
         private AdvisoryLock $lock,
         private SessionStateLifecycle $states,
-        #[Resolver]
-        private ProfileResolver $profileResolver,
-        #[Resolver]
-        private ProfileRevisionResolver $profileRevisionResolver,
-        #[Resolver]
-        private ProfileRevisionRetirementResolver $profileRevisionRetirementResolver,
-        #[Resolver]
-        private AgentProjectResolver $agentProjectResolver,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
+
     ) {}
 
     /**
@@ -81,7 +92,7 @@ final readonly class AgentSessionService
      */
     public function reserveStart(Agent $agent): void
     {
-        $isRunning = $this->lockForStart($agent, fn () => $this->agentSessionResolver->hasRunningFor($agent->id)->resolve());
+        $isRunning = $this->lockForStart($agent, fn () => $this->session->hasRunningFor($agent->id)->resolve());
 
         if ($isRunning) {
             throw AgentBusy::forAgent($agent->id);
@@ -118,10 +129,10 @@ final readonly class AgentSessionService
         string $model,
         string $effort,
     ): AgentSession {
-        $profile = $this->profileResolver->byKey($agent->profile_key)->one()->resolve();
-        $revision = $this->profileRevisionResolver->currentFor($profile)->one()->resolve();
+        $profile = $this->profile->byKey($agent->profile_key)->one()->resolve();
+        $revision = $this->revision->currentFor($profile)->one()->resolve();
 
-        if ($this->profileRevisionRetirementResolver->isRetired($profile->key, $revision->revision)->resolve()) {
+        if ($this->retirement->isRetired($profile->key, $revision->revision)->resolve()) {
             throw StartRefused::retiredProfileRevision($profile->key, $revision->revision);
         }
 
@@ -155,7 +166,7 @@ final readonly class AgentSessionService
         $session = AgentSession::create($agent, $driver, $accountId, $model, $effort, $pin);
         SessionPolicy::create($session, $policy);
 
-        foreach ($this->agentProjectResolver->desiredWorkspacesFor($agent->id)->resolve() as $index => $workspace) {
+        foreach ($this->project->desiredWorkspacesFor($agent->id)->resolve() as $index => $workspace) {
             SessionProject::create($session, $workspace, $index === 0);
         }
 

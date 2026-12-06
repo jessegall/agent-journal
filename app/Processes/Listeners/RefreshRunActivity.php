@@ -19,14 +19,21 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class RefreshRunActivity implements Listener
 {
     public function __construct(
-        private RunUpdateSender $updates,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private SegmentRunResolver $segmentRunResolver,
+        private SegmentRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
+        private RunUpdateSender $updates,
+
     ) {}
 
     public function handle(OutputChunkCommitted $committed): void
     {
-        $segment = $this->segmentRunResolver->option($committed->segmentRunId)->resolve();
+        $segment = $this->run->option($committed->segmentRunId)->resolve();
         $segment->forAll($this->updates->progressed(...));
     }
 }

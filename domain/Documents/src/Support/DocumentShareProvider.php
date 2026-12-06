@@ -30,16 +30,24 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
     use SharesPublishedRecords;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private DocumentRevisionResolver $revision,
+
+        #[Resolver]
+        private DocumentResolver $document,
+
+        // ----------[ Dependencies ]----------
+
         private PublicCommentRepository $comments,
-        #[Resolver]
-        private DocumentRevisionResolver $documentRevisionResolver,
-        #[Resolver]
-        private DocumentResolver $documentResolver,
+
     ) {}
 
     public function canDisclose(RecordIdentity $record): bool
     {
-        return $record->type === Document::linkType() && $this->documentResolver->isSharedPublished($record->id)->resolve();
+        return $record->type === Document::linkType() && $this->document->isSharedPublished($record->id)->resolve();
     }
 
     /**
@@ -47,7 +55,7 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
      */
     public function ownerOf(RecordIdentity $record): ProjectOwner
     {
-        $document = $this->documentResolver->ofId($record->id)->refusing(RecordUnavailable::forActor($record))->one()->resolve();
+        $document = $this->document->ofId($record->id)->refusing(RecordUnavailable::forActor($record))->one()->resolve();
 
         return $document->projectOwner();
     }
@@ -63,7 +71,7 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
         );
 
         $revisionId = (string) $document->current_revision_id;
-        $bytes = $this->documentRevisionResolver->bodyBytesFor($revisionId)->resolve();
+        $bytes = $this->revision->bodyBytesFor($revisionId)->resolve();
 
         if ($bytes > MarkdownText::BODY_BYTES) {
             throw ContentTooLarge::field("body of doc {$document->number}", '1 MiB');
@@ -72,7 +80,7 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
         $budget->chargeText($bytes);
 
         $card = $document->share_card;
-        $revisionBody = $this->documentRevisionResolver->bodyFor($revisionId)->resolve();
+        $revisionBody = $this->revision->bodyFor($revisionId)->resolve();
 
         return new SharedContent(
             $card,

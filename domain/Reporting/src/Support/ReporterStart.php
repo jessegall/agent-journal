@@ -6,6 +6,7 @@ namespace Domain\Reporting\Support;
 
 use App\Accounts\AccountList;
 use App\Accounts\Models\Account;
+use App\Agents\Dtos\AgentStartConfiguration;
 use App\Agents\Dtos\AgentStart;
 use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
@@ -28,13 +29,20 @@ final readonly class ReporterStart
     public const string AGENT_NAME = 'Reporter';
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ReporterRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
         private ReporterConfiguration $settings,
         private SettingsRepository $values,
         private AccountList $accounts,
         private DriverService $drivers,
         private ServerClock $clock,
-        #[Resolver]
-        private ReporterRunResolver $reporterRunResolver,
+
     ) {}
 
     /**
@@ -48,7 +56,7 @@ final readonly class ReporterStart
             return false;
         }
 
-        return $this->accountOn($group) !== null && ! $this->reporterRunResolver->hasStartedSince($this->intervalStart($group))->resolve();
+        return $this->accountOn($group) !== null && ! $this->run->hasStartedSince($this->intervalStart($group))->resolve();
     }
 
     /**
@@ -56,7 +64,7 @@ final readonly class ReporterStart
      */
     public function window(): ReporterWindow
     {
-        $from = $this->reporterRunResolver->nextWindowStart($this->intervalStart($this->enabled()))->resolve();
+        $from = $this->run->nextWindowStart($this->intervalStart($this->enabled()))->resolve();
 
         return new ReporterWindow($from, $this->clock->now());
     }
@@ -74,11 +82,13 @@ final readonly class ReporterStart
 
         return new AgentStart(
             name: self::AGENT_NAME,
-            driver: $provider,
-            accountId: $account->id,
-            model: $model,
-            effort: $account->start_effort ?? $driver->defaultEffort(),
-            profileKey: ProfileBase::reporter()->key,
+            configuration: new AgentStartConfiguration(
+                driver: $provider,
+                accountId: $account->id,
+                model: $model,
+                effort: $account->start_effort ?? $driver->defaultEffort(),
+                profileKey: ProfileBase::reporter()->key,
+            ),
         );
     }
 

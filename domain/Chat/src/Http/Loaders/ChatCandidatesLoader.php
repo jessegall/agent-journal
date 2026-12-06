@@ -23,11 +23,18 @@ final readonly class ChatCandidatesLoader
     public const int CANDIDATE_LIMIT = 50;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private InboxMemberResolver $member,
+
+        // ----------[ Dependencies ]----------
+
         private ChatCatalogue $chats,
         private InboxEligibility $eligibility,
         private ActorBatchLabelProvider $labels,
-        #[Resolver]
-        private InboxMemberResolver $inboxMemberResolver,
+
     ) {}
 
     public function __invoke(ChatInput $input): ChatCandidatesData
@@ -48,7 +55,7 @@ final readonly class ChatCandidatesLoader
     /** @return list<ActorReference> */
     private function candidatesFor(string $inboxId): array
     {
-        $attached = $this->inboxMemberResolver->attachedTo([$inboxId], User::class)->resolve();
+        $attached = $this->member->attachedTo([$inboxId], User::class)->resolve();
 
         $members = array_map(
             fn (ActorReference $member) => $member->id,

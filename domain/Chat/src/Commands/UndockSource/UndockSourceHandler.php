@@ -14,9 +14,16 @@ use Domain\Chat\Support\DockRequestCheck;
 final readonly class UndockSourceHandler extends ChatCommandHandler
 {
     public function __construct(
-        private DockRequestCheck $requests,
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private DockEntryResolver $dockEntryResolver,
+        private DockEntryResolver $entry,
+
+        // ----------[ Dependencies ]----------
+
+        private DockRequestCheck $requests,
+
     ) {}
 
     /**
@@ -28,7 +35,7 @@ final readonly class UndockSourceHandler extends ChatCommandHandler
         $inbox = $this->requests->lockedInbox($command->chat);
         $source = $command->source;
         $this->requests->assertReadable($source);
-        $found = $this->dockEntryResolver->inInboxWithIdForSource($inbox, $command->entryId, $source)->optional()->resolve();
+        $found = $this->entry->inInboxWithIdForSource($inbox, $command->entryId, $source)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return DockResult::unavailable();

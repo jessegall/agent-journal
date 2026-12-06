@@ -9,7 +9,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use App\Http\Projects\ProjectChoiceReader;
 use App\Inboxes\Models\InboxMember;
-use App\Messages\Contracts\MessageParticipantSource;
+use App\Messages\Message\MessageParticipantSource;
 use App\Projects\ConnectionsOwnerAccess;
 use App\Resolvers\Agents\AgentRestartResolver;
 use App\Resolvers\Messages\MessageResolver;
@@ -48,6 +48,20 @@ final readonly class AgentList
     public const int PAGE_SIZE = 20;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AgentRestartResolver $restart,
+
+        #[Resolver]
+        private MessageResolver $message,
+
+        #[Resolver]
+        private ChatMessageResolver $chat,
+
+        // ----------[ Dependencies ]----------
+
         private ChatAgentReader $agents,
         private ChatCatalogue $chats,
         private CurrentActor $actors,
@@ -56,12 +70,7 @@ final readonly class AgentList
         private ProjectChoiceReader $projects,
         private JournalAdmission $admission,
         private ConnectionsOwnerAccess $projectAccess,
-        #[Resolver]
-        private AgentRestartResolver $agentRestartResolver,
-        #[Resolver]
-        private MessageResolver $messageResolver,
-        #[Resolver]
-        private ChatMessageResolver $chatMessageResolver,
+
     ) {}
 
     /**
@@ -173,7 +182,7 @@ final readonly class AgentList
         $waiting = $this->waitingIn($inboxIds);
         $scratchFolder = $this->projects->scratchFolderDescription();
         $isOwner = $this->admission->isOwner($this->actors->actor());
-        $restarts = $this->agentRestartResolver->openForAgents(array_keys($byAgent))->resolve();
+        $restarts = $this->restart->openForAgents(array_keys($byAgent))->resolve();
         $canEditProjects = $this->projectAccess->isGranted();
 
         return array_map(function (ChatAgent $agent) use (
@@ -298,7 +307,7 @@ final readonly class AgentList
      */
     private function unreadIn(array $inboxIds): array
     {
-        return $this->messageResolver->unreadCountsIn($inboxIds, $this->participants->reader($this->actors->actor()))->resolve();
+        return $this->message->unreadCountsIn($inboxIds, $this->participants->reader($this->actors->actor()))->resolve();
     }
 
     /**
@@ -311,7 +320,7 @@ final readonly class AgentList
     {
         $viewer = $this->actors->actor();
 
-        $questionIds = $this->chatMessageResolver->newestQuestionSourceIds($inboxIds, self::QUESTIONS_READ)->resolve();
+        $questionIds = $this->chat->newestQuestionSourceIds($inboxIds, self::QUESTIONS_READ)->resolve();
 
         $open = new Collection($this->questions->shownByIds($questionIds))->filter(
             fn (ShownQuestion $question) => $question->answer === null

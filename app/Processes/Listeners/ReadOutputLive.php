@@ -21,15 +21,22 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ReadOutputLive implements Listener
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private SegmentRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
         private SegmentAssessor $assessments,
         private CommandBus $commands,
-        #[Resolver]
-        private SegmentRunResolver $segmentRunResolver,
+
     ) {}
 
     public function handle(OutputChunkCommitted $committed): void
     {
-        $found = $this->segmentRunResolver->option($committed->segmentRunId)->resolve();
+        $found = $this->run->option($committed->segmentRunId)->resolve();
 
         if ($found->isEmpty()) {
             return;

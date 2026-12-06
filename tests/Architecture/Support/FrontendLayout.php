@@ -231,12 +231,25 @@ final readonly class FrontendLayout
         return $findings;
     }
 
-    /** @return list<string> */
-    public function unimportedFiles(): array
+    /**
+     * @param  list<string>  $registered
+     * @return list<string>
+     */
+    public function unimportedFiles(array $registered): array
     {
         $sources = array_values(array_filter($this->files(), self::isProductionSource(...)));
         $imports = $this->importersOf($sources);
+        $paths = array_map(fn (string $file) => "{$this->project}/{$file}", $sources);
+        $globs = [];
         $findings = [];
+
+        foreach (ScanCache::findingsByFile(new FrontendGlobScan(), $paths) as $path => $patterns) {
+            $from = dirname(substr($path, strlen($this->project) + 1));
+
+            foreach ($patterns as $pattern) {
+                $globs[] = self::joined($from, $pattern);
+            }
+        }
 
         foreach ($sources as $path) {
             $location = $this->locationOf($path);
@@ -244,7 +257,8 @@ final readonly class FrontendLayout
                 && ! str_contains($location, '/partials/');
             $entry = $page || in_array($path, [$this->shell.'/app.ts', $this->shell.'/ssr.ts'], true);
 
-            if (! $entry && ! isset($imports[$path])) {
+            if (! $entry && ! isset($imports[$path]) && ! in_array($path, $registered, true)
+                && ! array_any($globs, fn (string $pattern) => fnmatch($pattern, $path, FNM_PATHNAME))) {
                 $findings[] = $path;
             }
         }
@@ -256,7 +270,9 @@ final readonly class FrontendLayout
 
     private static function isProductionSource(string $path): bool
     {
-        return ! str_ends_with($path, '.test.ts') && ! str_ends_with($path, '.spec.ts') && ! str_ends_with($path, '.d.ts');
+        return ! str_ends_with($path, '.test.ts') && ! str_ends_with($path, '.spec.ts')
+            && ! str_ends_with($path, '.d.ts') && ! str_ends_with($path, '.fixture.ts')
+            && ! str_contains($path, '/testing/');
     }
 
     /**

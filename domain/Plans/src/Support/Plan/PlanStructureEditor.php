@@ -23,17 +23,25 @@ use Domain\Tasks\Contracts\TaskProgressCounter;
 final readonly class PlanStructureEditor
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private PlanResolver $plan,
+
+        #[Resolver]
+        private PhaseTaskResolver $task,
+
+        // ----------[ Dependencies ]----------
+
         private TaskProgressCounter $taskCounts,
         private PlanReviewCheck $approvals,
-        #[Locked]
-        private PlanResolver $planResolver,
-        #[Resolver]
-        private PhaseTaskResolver $phaseTaskResolver,
+
     ) {}
 
     public function addPhase(Plan $plan, string $title): Phase
     {
-        $this->planResolver->editableWithId($plan->id)->resolve();
+        $this->plan->editableWithId($plan->id)->resolve();
         $this->approvals->retireCurrentOf($plan);
 
         return Phase::create($plan, $title);
@@ -51,11 +59,11 @@ final readonly class PlanStructureEditor
      */
     public function addTasks(Phase $phase, array $ids): void
     {
-        $plan = $this->planResolver->editableWithId($phase->plan_id)->resolve();
+        $plan = $this->plan->editableWithId($phase->plan_id)->resolve();
         $phase->refresh();
         $this->assertTasksUnassigned($ids);
 
-        $next = $this->phaseTaskResolver->countInPhase($phase->id)->resolve() + 1;
+        $next = $this->task->countInPhase($phase->id)->resolve() + 1;
 
         foreach ($ids as $offset => $taskId) {
             PhaseTask::create($phase, $taskId, $next + $offset);
@@ -76,7 +84,7 @@ final readonly class PlanStructureEditor
      */
     public function addTasksAtRevision(Phase $phase, int $expectedRevision, array $ids): void
     {
-        $this->planResolver->editableWithId($phase->plan_id)->resolve();
+        $this->plan->editableWithId($phase->plan_id)->resolve();
         $phase->refresh();
         $phase->assertAtRevision($expectedRevision);
         $this->addTasks($phase, $ids);
@@ -88,7 +96,7 @@ final readonly class PlanStructureEditor
         $counts = array_count_values($ids);
         $duplicates = array_filter($counts, fn (int $count) => $count > 1);
         $duplicateTaskIds = array_keys($duplicates);
-        $placed = $this->phaseTaskResolver->forTasks($ids)->optional()->resolve();
+        $placed = $this->task->forTasks($ids)->optional()->resolve();
         $alreadyPlacedTaskId = $placed->map(static fn (PhaseTask $phaseTask) => $phaseTask->task_id);
 
         if ($duplicateTaskIds !== []) {

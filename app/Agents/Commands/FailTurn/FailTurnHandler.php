@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\FailTurn;
 
+use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Commands\FailDeliveries\FailDeliveriesCommand;
@@ -11,17 +12,51 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use Generator;
+use PhpOption\Option;
+
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(SessionTurn::class, [
+    new IdScope(new EntryValue('command.turnId')),
+])]
+
+#[Scoped(AgentSession::class, [
+    new IdScope(new EntryValue('found.session_id')),
+])]
+
+// ----------[ Class ]----------
 
 #[AtomicChildren('A failed reservation and its waiting deliveries settle together.')]
 final readonly class FailTurnHandler implements CommandHandler
 {
+    /**
+     * @param  SessionTurnResolver<Option<SessionTurn>>  $found
+     * @param  AgentSessionResolver<AgentSession>  $session
+     * @param  SessionTurnResolver<Option<SessionTurn>>  $turn
+     * @param  AgentSessionResolver<AgentSession>  $latestSession
+     */
     public function __construct(
-        #[Resolver]
-        private SessionTurnResolver $sessionTurnResolver,
-        #[Locked]
-        private AgentSessionResolver $agentSessionResolver,
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::OPTION)]
+        private SessionTurnResolver $found,
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
+        private AgentSessionResolver $session,
+
+        #[ResolvesAs(ModelResolver::OPTION), Locked]
+        private SessionTurnResolver $turn,
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
+        private AgentSessionResolver $latestSession,
+
     ) {}
 
     /**
@@ -29,13 +64,9 @@ final readonly class FailTurnHandler implements CommandHandler
      */
     public function handle(FailTurnCommand $command): Generator
     {
-        $found = $this->sessionTurnResolver->option($command->turnId)->resolve();
-
-        if ($found->isEmpty()) {
-            return;
+        if ($this->found->exists()) {
+            yield from $this->fail();
         }
-
-        yield from $this->fail($found->get());
     }
 
     /**
@@ -43,10 +74,10 @@ final readonly class FailTurnHandler implements CommandHandler
      *
      * @return Generator<int, FailDeliveriesCommand, null, void>
      */
-    private function fail(SessionTurn $turn): Generator
+    private function fail(): Generator
     {
-        $session = $this->agentSessionResolver->one($turn->session_id)->resolve();
-        $foundLocked = $this->sessionTurnResolver->reservedWithId($turn->id)->locked()->optional()->resolve();
+        $session = $this->session->resolve();
+        $foundLocked = $this->turn->reserved()->resolve();
 
         if ($foundLocked->isEmpty() || $session->isDeparting()) {
             return;
@@ -56,6 +87,6 @@ final readonly class FailTurnHandler implements CommandHandler
 
         yield new FailDeliveriesCommand($session->agent_id, $locked->id);
         $locked->fail();
-        $this->agentSessionResolver->one($session->id)->resolve()->endTurn(false);
+        $this->latestSession->resolve()->endTurn(false);
     }
 }

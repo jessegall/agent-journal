@@ -12,7 +12,6 @@ use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
 use Carbon\CarbonImmutable;
 use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Data\SequenceStepScriptPair;
-use Domain\Sequences\Dtos\SequenceStep;
 use Domain\Sequences\Events\SequenceChanged;
 use Domain\Sequences\Events\SequenceDefined;
 use Domain\Sequences\Resources\SequenceResource;
@@ -68,7 +67,7 @@ final class Sequence extends JournalModel implements ProjectOwned
     /**
      * A new sequence of these steps, of one project or Global.
      *
-     * @param  list<SequenceStep>  $steps
+     * @param  list<SequenceStepData>  $steps
      * @param  list<SequenceStepScriptPair>  $scripts
      */
     public static function create(
@@ -94,7 +93,7 @@ final class Sequence extends JournalModel implements ProjectOwned
     /**
      * Replaces the name, summary and steps, one version on; the runs already started keep their own steps.
      *
-     * @param  list<SequenceStep>  $steps
+     * @param  list<SequenceStepData>  $steps
      * @param  list<SequenceStepScriptPair>  $scripts
      */
     public function change(string $name, string $summary, array $steps, array $scripts): void
@@ -108,7 +107,7 @@ final class Sequence extends JournalModel implements ProjectOwned
     }
 
     /**
-     * @param  list<SequenceStep>  $steps
+     * @param  list<SequenceStepData>  $steps
      * @param  list<SequenceStepScriptPair>  $scripts
      */
     private function setSteps(array $steps, array $scripts): void

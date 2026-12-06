@@ -94,13 +94,29 @@ final readonly class EntryTestFileList
 
     /**
      * @param  class-string<JournalTool>  $tool
+     * @return list<string>
+     */
+    private function requiredArgumentsOf(string $tool): array
+    {
+        $definition = $this->tools->toolDefinitionsFor([$tool]);
+        $required = $definition[$this->tools->toolName($tool)]['inputSchema']['required'] ?? [];
+
+        if (! is_array($required)) {
+            return [];
+        }
+
+        return array_values(array_filter($required, is_string(...)));
+    }
+
+    /**
+     * @param  class-string<JournalTool>  $tool
      */
     private function toolFile(string $tool): EntryTestFile
     {
         $short = Reflector::of($tool)->shortName();
         $owner = preg_match('/^(Domain\\\\[^\\\\]+)\\\\/', $tool, $domain) === 1 ? $domain[1] : 'App';
         $namespace = $owner === 'App' ? 'Tests\\Mcp' : "{$owner}\\Tests\\Mcp";
-        $required = $this->tools->requiredArgumentsOf($tool);
+        $required = $this->requiredArgumentsOf($tool);
         $missing = [
             ...array_map(fn (string $argument) => "the argument {$argument}", $required),
             ...(Reflector::of($tool)->isSubclassOf(JournalWriteTool::class)

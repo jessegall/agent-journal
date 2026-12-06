@@ -18,12 +18,22 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class InboxEligibility implements InboxEligibilityContract
 {
-    public function __construct(private AccessConfiguration $settings, #[Resolver]
-        private UserResolver $userResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private UserResolver $user,
+
+        // ----------[ Dependencies ]----------
+
+        private AccessConfiguration $settings,
+
+    ) {}
 
     public function isAdmitted(ActorReference $user): bool
     {
-        return ActorAbility::UsesInboxInBrowser->isHeldBy($user) && $this->userResolver->isEnabledUser($user->id)->resolve();
+        return ActorAbility::UsesInboxInBrowser->isHeldBy($user) && $this->user->isEnabledUser($user->id)->resolve();
     }
 
     public function holds(ActorReference $user, InboxPermission $permission): bool
@@ -37,7 +47,7 @@ final readonly class InboxEligibility implements InboxEligibilityContract
 
     public function userIdsThatCanBeInvited(int $limit): array
     {
-        return $this->userResolver->enabledIds($limit)->resolve();
+        return $this->user->enabledIds($limit)->resolve();
     }
 
     private function isOwner(ActorReference $user): bool

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Models;
 
+use App\Records\Concerns\HasProjectRecordMetadata;
 use App\Assignments\Contracts\Assignable;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
@@ -50,6 +51,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 final class Phase extends JournalModel implements Assignable, Numbered, ProjectOwned
 {
+    use HasProjectRecordMetadata;
     use HasNumber;
     use Linkable;
     use OrdersById;

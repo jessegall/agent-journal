@@ -30,14 +30,22 @@ final readonly class NotificationService implements NotificationServiceContract
     private const int RECEIPTS_PER_TARGET_LIMIT = 50;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private NotificationScopeResolver $scope,
+
+        #[Resolver]
+        private NotificationReceiptResolver $receipt,
+
+        // ----------[ Dependencies ]----------
+
         private NotificationDelivery $delivery,
         private NotificationReceiptService $receipts,
         private NotificationScopeKeyFactory $scopes,
         private ResultFrameFactory $replies,
-        #[Resolver]
-        private NotificationScopeResolver $notificationScopeResolver,
-        #[Resolver]
-        private NotificationReceiptResolver $notificationReceiptResolver,
+
     ) {}
 
     public function deliver(
@@ -65,13 +73,13 @@ final readonly class NotificationService implements NotificationServiceContract
 
     public function cancelTargets(string $targetType, Builder $ids, ActorReference $recipient, int $limit): int
     {
-        $scope = $this->notificationScopeResolver->for($this->scopes->keyFor($recipient), $recipient)->optional()->resolve();
+        $scope = $this->scope->for($this->scopes->keyFor($recipient), $recipient)->optional()->resolve();
 
         if ($scope->isEmpty()) {
             return 0;
         }
 
-        $receipts = $this->notificationReceiptResolver->visibleWithTargetIn($scope->get()->id, $targetType, $ids, $limit)->resolve();
+        $receipts = $this->receipt->visibleWithTargetIn($scope->get()->id, $targetType, $ids, $limit)->resolve();
         $at = CarbonImmutable::now();
 
         foreach ($receipts as $receipt) {
@@ -100,7 +108,7 @@ final readonly class NotificationService implements NotificationServiceContract
     private function receiptsOf(NotificationTarget $target, ActorReference $recipient): array
     {
         $scopeKey = $this->scopes->keyFor($recipient);
-        $scope = $this->notificationScopeResolver->for($scopeKey, $recipient)->optional()->resolve();
+        $scope = $this->scope->for($scopeKey, $recipient)->optional()->resolve();
 
         return $scope->map(fn (NotificationScope $scope) => $this->receiptsInScope($scope, $target))->getOrElse([]);
     }
@@ -110,7 +118,7 @@ final readonly class NotificationService implements NotificationServiceContract
      */
     private function receiptsInScope(NotificationScope $scope, NotificationTarget $target): array
     {
-        $receipts = $this->notificationReceiptResolver->allForTarget(
+        $receipts = $this->receipt->allForTarget(
             $scope->id,
             $target->key,
             $target->id,

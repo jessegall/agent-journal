@@ -15,8 +15,12 @@ use PhpOption\Option;
 final readonly class ClaimTurnDispatchHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Locked(ReadLock::SkipLocked)]
-        private TurnDispatchResolver $dispatches,
+        private TurnDispatchResolver $dispatch,
+
     ) {}
 
     /**
@@ -24,7 +28,7 @@ final readonly class ClaimTurnDispatchHandler implements CommandHandler
      */
     public function handle(ClaimTurnDispatchCommand $command): Option
     {
-        $found = $this->dispatches->nextDue()->optional()->resolve();
+        $found = $this->dispatch->nextDue()->optional()->resolve();
 
         return $found->map(self::claimed(...));
     }

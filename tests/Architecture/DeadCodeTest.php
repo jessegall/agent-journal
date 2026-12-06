@@ -17,7 +17,8 @@ final class DeadCodeTest extends TestCase
         $this->assertArrayHasKey('App\\Commands\\UnusedTask\\UnusedTaskCommand', $findings['commands']);
         $this->assertArrayHasKey('App\\Listeners\\RecordUnusedTaskStart', $findings['classes']);
         $this->assertSame(['resources/js/shared/unused.ts'], $findings['frontend']);
-        $this->assertSame(['fixture.unused'], array_keys($findings['routes']));
+        $this->assertSame(['fixture.nested.unused'], array_keys($findings['routes']));
         $this->assertSame(['fixture.unread'], array_keys($findings['config']));
+        $this->assertSame(['App\\FixtureSettingCatalogue::$unreadSetting'], array_keys($findings['settings']));
     }
 }

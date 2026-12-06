@@ -22,18 +22,25 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ActorDestinationProvider implements DestinationProvider
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private InboxResolver $inbox,
+
+        // ----------[ Dependencies ]----------
+
         private AssignmentProviderRegistry $providers,
         private ActorRepository $actors,
         private ActorInboxQuery $inboxes,
-        #[Resolver]
-        private InboxResolver $inboxResolver,
+
     ) {}
 
     public function destinationsFor(AssigneeIdentity $requested): AssignmentDestinationContract
     {
         $assignee = $this->providers->assigneeProvider($requested->type)->requireEligible($requested);
         $identity = ActorReference::fromStored($requested->type, $requested->id);
-        $found = $this->inboxResolver->oldestForwardingFor($identity)->optional()->resolve();
+        $found = $this->inbox->oldestForwardingFor($identity)->optional()->resolve();
 
         if ($found->isDefined()) {
             $forwarding = $found->get();

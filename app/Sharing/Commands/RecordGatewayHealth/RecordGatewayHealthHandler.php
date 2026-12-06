@@ -19,8 +19,12 @@ final readonly class RecordGatewayHealthHandler extends SharingCommandHandler
     use RefusesStaleGatewayRuns;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private ShareGatewayEndpointResolver $shareGatewayEndpointResolver,
+        private ShareGatewayEndpointResolver $endpoint,
+
     ) {}
 
     public function handle(RecordGatewayHealthCommand $command): void
@@ -29,7 +33,7 @@ final readonly class RecordGatewayHealthHandler extends SharingCommandHandler
         $this->assertCurrentGatewayRun($installation, $command->runId);
         $installation->pauseFor($command->runId);
 
-        $endpoint = $this->shareGatewayEndpointResolver->forConfigurationVersionAndRun(
+        $endpoint = $this->endpoint->forConfigurationVersionAndRun(
             $command->configurationId,
             $command->endpointVersion,
             $command->runId,

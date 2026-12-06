@@ -136,7 +136,6 @@ final class SearchRequestTest extends TestCase
         }
 
         $this->assertTrue(SearchRequest::parse(continuation: 'handle')->continues());
-        $this->assertTrue(SearchRequest::parse(query: 'other words')->isFresh());
     }
 
     public function test_discovery_takes_a_prefix_and_no_words(): void

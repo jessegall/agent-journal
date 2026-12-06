@@ -21,17 +21,24 @@ use Domain\Tasks\Dtos\TaskWaitPair;
 final readonly class PlanGraphEditor
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private PhaseTaskResolver $task,
+
+        // ----------[ Dependencies ]----------
+
         private TaskGraphQuery $graphs,
         private PlanWaitSuggester $suggester,
         private PlanGraphCache $changes,
         private CurrentActor $actors,
-        #[Resolver]
-        private PhaseTaskResolver $phaseTaskResolver,
+
     ) {}
 
     public function suggest(Plan $plan): void
     {
-        $taskIds = $this->phaseTaskResolver->taskIdsForPlan($plan->id)->resolve();
+        $taskIds = $this->task->taskIdsForPlan($plan->id)->resolve();
         $graph = $this->graphs->graphOf($plan->id, $taskIds, '', '');
 
         $this->changes->keepSuggestion($plan->id, $this->actorId(), $this->suggester->suggestionFor($graph));

@@ -24,8 +24,14 @@ final readonly class EnsureScenarioAccountHandler implements CommandHandler
      */
     private const string PASTED_WORD = 'scenario';
 
-    public function __construct(#[Resolver]
-        private AccountResolver $accountResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AccountResolver $account,
+
+    ) {}
 
     /**
      * @return Generator<int, StartSignInCommand|SubmitSignInCodeCommand, mixed, void>
@@ -34,7 +40,7 @@ final readonly class EnsureScenarioAccountHandler implements CommandHandler
     {
         $scenarioDriver = DriverKey::fromString(ScenarioDriver::KEY);
 
-        if ($this->accountResolver->hasAnyFor($scenarioDriver)->resolve()) {
+        if ($this->account->hasAnyFor($scenarioDriver)->resolve()) {
             return;
         }
 

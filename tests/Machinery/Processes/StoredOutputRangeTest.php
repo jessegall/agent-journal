@@ -52,7 +52,7 @@ final class StoredOutputRangeTest extends TestCase
         );
     }
 
-    public function test_lines_read_back_leave_out_a_line_the_window_cuts_and_lines_read_on_stop_after_a_whole_line(): void
+    public function test_lines_read_back_leave_out_a_line_the_window_cuts(): void
     {
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
             ->processRun('Print', 'yes')
@@ -67,15 +67,8 @@ final class StoredOutputRangeTest extends TestCase
         $output = $this->app->make(StoredOutput::class);
 
         $back = $output->linesBefore($segment, OutputStream::Stdout, 200 * 100, 1_000);
-        $on = $output->linesFrom($segment, OutputStream::Stdout, 0);
-        $end = $output->linesFrom($segment, OutputStream::Stdout, 199 * 100);
 
         $this->assertSame(0, $back['before'] % 100);
         $this->assertSame(StoredOutput::TAIL_BYTE_LIMIT - StoredOutput::TAIL_BYTE_LIMIT % 100, 200 * 100 - $back['before']);
-        $this->assertSame(0, $on['next'] % 100);
-        $this->assertFalse($on['isLastLineOpen']);
-        $this->assertTrue($end['isLastLineOpen']);
-        $this->assertSame(200 * 100, $end['next']);
-        $this->assertSame(200 * 100, $output->openLineStart($segment, OutputStream::Stdout));
     }
 }

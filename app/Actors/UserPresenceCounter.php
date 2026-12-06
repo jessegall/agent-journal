@@ -15,9 +15,16 @@ use Carbon\CarbonImmutable;
 final readonly class UserPresenceCounter implements UserPresencesContract
 {
     public function __construct(
-        private PresenceWindow $window,
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private UserPresenceResolver $userPresenceResolver,
+        private UserPresenceResolver $presence,
+
+        // ----------[ Dependencies ]----------
+
+        private PresenceWindow $window,
+
     ) {}
 
     public function freshCountAmong(array $ids, CarbonImmutable $observedAt): int
@@ -26,6 +33,6 @@ final readonly class UserPresenceCounter implements UserPresencesContract
             return 0;
         }
 
-        return $this->userPresenceResolver->countFreshAmong($observedAt, $this->window, $ids)->resolve();
+        return $this->presence->countFreshAmong($observedAt, $this->window, $ids)->resolve();
     }
 }

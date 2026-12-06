@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Support;
 
 use App\Actors\ActorReference;
-use App\Http\Data\DeviceLoginCheck;
-use App\Http\Data\DeviceLoginCode;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Integrations\Data\GithubDeviceAttempt;
 use Domain\Integrations\Data\GithubDeviceRequest;
 use Domain\Integrations\Data\GithubDeviceTokenRequest;
 use Domain\Integrations\Dtos\VerifiedCredential;
 use Domain\Integrations\Enums\CredentialSource;
+use Domain\Integrations\Http\Data\DeviceLoginCheck;
+use Domain\Integrations\Http\Data\DeviceLoginCode;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Contracts\Session\Session;

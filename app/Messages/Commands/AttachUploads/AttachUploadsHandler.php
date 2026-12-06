@@ -15,16 +15,22 @@ use App\Support\Resolver\Attributes\Locked;
  */
 final readonly class AttachUploadsHandler implements CommandHandler
 {
-    public function __construct(#[Locked]
-        private UploadResolver $uploadResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private UploadResolver $upload,
+
+    ) {}
 
     /**
      * @throws UploadUnavailable
      */
     public function handle(AttachUploadsCommand $command): void
     {
-        $uploads = $this->uploadResolver->unsentAmong($command->uploadIds)->many()->resolve()->values();
-        $found = $uploads->map(fn (Upload $upload) => $upload->id);
+        $uploads = array_values($this->upload->unsentAmong($command->uploadIds)->many()->resolve()->all());
+        $found = array_map(fn (Upload $upload) => $upload->id, $uploads);
 
         foreach (collect($command->uploadIds)->diff($found) as $missing) {
             throw UploadUnavailable::forId($missing);

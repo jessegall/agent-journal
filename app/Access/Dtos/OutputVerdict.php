@@ -23,12 +23,4 @@ final class OutputVerdict extends Dto
     {
         return $this->hidden === [];
     }
-
-    /**
-     * @return list<string>
-     */
-    public function reasons(): array
-    {
-        return array_map(fn (HiddenOutput $hidden) => $hidden->reason(), $this->hidden);
-    }
 }

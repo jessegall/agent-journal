@@ -16,14 +16,19 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ShareStatusQuery
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Resolver]
-        private ShareResolver $shareResolver,
+        private ShareResolver $share,
+
         #[Resolver]
-        private ShareMemberResolver $shareMemberResolver,
+        private ShareMemberResolver $member,
+
     ) {}
 
     public function isPubliclyShared(RecordIdentity $record): bool
     {
-        return $this->shareResolver->liveFor($record)->optional()->resolve()->isDefined() || $this->shareMemberResolver->isApprovedInLiveShare($record)->resolve();
+        return $this->share->liveFor($record)->optional()->resolve()->isDefined() || $this->member->isApprovedInLiveShare($record)->resolve();
     }
 }

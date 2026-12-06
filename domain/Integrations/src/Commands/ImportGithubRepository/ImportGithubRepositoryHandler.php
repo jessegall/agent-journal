@@ -22,10 +22,17 @@ use Illuminate\Contracts\Bus\Dispatcher;
 final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private GithubImportResolver $import,
+
+        // ----------[ Dependencies ]----------
+
         private Dispatcher $jobs,
         private GithubRepositoryReader $repositories,
-        #[Resolver]
-        private GithubImportResolver $githubImportResolver,
+
     ) {}
 
     /**
@@ -52,7 +59,7 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
      */
     private function exportIdFor(ActorReference $owner, ImportGithubRepositoryCommand $command): Generator
     {
-        $latestForRepository = $this->githubImportResolver->latestForRepository($owner, $command->repositoryId);
+        $latestForRepository = $this->import->latestForRepository($owner, $command->repositoryId);
         $previous = $latestForRepository->optional()->resolve();
         $refused = $previous->filter(static fn (GithubImport $import) => $import->wasRefusedByGithub());
 

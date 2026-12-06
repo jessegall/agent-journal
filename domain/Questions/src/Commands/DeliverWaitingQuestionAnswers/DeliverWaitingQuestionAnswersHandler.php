@@ -22,8 +22,6 @@ use Illuminate\Support\Collection;
     new WaitingAnswerNoticeScope(new EntryValue('command.recipient')),
 ])]
 
-// ----------[ Class ]----------
-
 final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionCommandHandler
 {
     /**

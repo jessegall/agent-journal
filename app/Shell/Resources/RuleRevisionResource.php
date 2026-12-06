@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Shell\Resources;
 
+use App\Shell\Data\RuleScope;
+use App\Shell\Resources\Concerns\IncludesRuleScope;
+use App\Actors\Concerns\IncludesApprover;
+use App\Data\Concerns\HydratesComputedModelValue;
 use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesAuthorFields;
 use Carbon\CarbonImmutable;
@@ -18,6 +22,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class RuleRevisionResource extends Resource
 {
+    use IncludesRuleScope;
+    use IncludesApprover;
+    use HydratesComputedModelValue;
     use IncludesAuthorFields;
 
     public function __construct(
@@ -25,9 +32,8 @@ final class RuleRevisionResource extends Resource
         public readonly string $id,
         #[Ulid]
         public readonly string $projectId,
-        public readonly string $scopeType,
-        public readonly string $scopeOwner,
-        public readonly string $scopeVersion,
+        #[Hidden]
+        public readonly RuleScope $scope,
         #[Ulid]
         public readonly string $ruleId,
         public readonly int $revision,
@@ -35,9 +41,8 @@ final class RuleRevisionResource extends Resource
         public readonly string $ruleProposalRevisionId,
         #[Hidden]
         public readonly ActorReference $author,
-        public readonly string $approverType,
-        #[Ulid]
-        public readonly string $approverId,
+        #[Hidden]
+        public readonly ActorReference $approver,
         public readonly CarbonImmutable $approvedAt,
     ) {}
 }

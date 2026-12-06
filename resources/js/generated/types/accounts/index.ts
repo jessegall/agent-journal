@@ -103,16 +103,16 @@ readonly length: number,
 readonly expectedForm: string,
 };
 export type SignInAttemptData = {
-readonly id: string,
-readonly driver: string,
-readonly method: SignInMethod,
+id: string,
+driver: string,
+method: SignInMethod,
+accountId: string | null,
+status: SignInStatus,
+expiresAt: string,
+refusal: string | null,
 readonly type: SignInType,
-readonly accountId: string | null,
 readonly resultAccountId: string | null,
-readonly status: SignInStatus,
 readonly isAwaitingSignIn: boolean,
-readonly expiresAt: string,
-readonly refusal: string | null,
 };
 export type SignInMethod = 'oauth' | 'provider_token' | 'api_key' | 'terminal';
 export type SignInMethodData = {

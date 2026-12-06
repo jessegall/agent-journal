@@ -17,7 +17,6 @@ use App\Console\Commands\ProcessReconcileCommand;
 use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
 use App\Processes\Contracts\ProcessRunRepository as ProcessRunResolverContract;
 use App\Processes\Contracts\ShellCommandParser as ShellCommandParserContract;
-use App\Processes\Contracts\StoredOutput as StoredOutputContract;
 use App\Processes\ForegroundDeadline;
 use App\Processes\OutputRecorder;
 use App\Processes\Policies\ProcessPolicy;
@@ -28,7 +27,6 @@ use App\Processes\Repositories\ProcessRunRepository;
 use App\Processes\RequiredServiceSet;
 use App\Processes\ResultReceiptGate;
 use App\Processes\ShellCommandParser;
-use App\Processes\StoredOutput;
 use App\Processes\Support\Reads\Contracts\OutputRecorder as OutputRecorderContract;
 use App\Processes\Watched\WatchedRunReport;
 use App\Providers\Concerns\LoadsCoreRoutes;
@@ -54,7 +52,6 @@ final class ProcessesServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->bind(StoredOutputContract::class, StoredOutput::class);
         $this->bindShellAdmission();
 
         $this->bindProcessReads();

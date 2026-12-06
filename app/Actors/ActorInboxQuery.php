@@ -18,8 +18,14 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class ActorInboxQuery implements ActorInboxResolverContract
 {
-    public function __construct(#[Resolver]
-        private InboxResolver $inboxResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private InboxResolver $inbox,
+
+    ) {}
 
     public function preferredFor(Actor $actor): LabelledInbox
     {
@@ -27,6 +33,6 @@ final readonly class ActorInboxQuery implements ActorInboxResolverContract
             throw InboxUnavailable::forActor($actor->actorId());
         }
 
-        return $this->inboxResolver->one($actor->defaultInboxId())->resolve();
+        return $this->inbox->one($actor->defaultInboxId())->resolve();
     }
 }

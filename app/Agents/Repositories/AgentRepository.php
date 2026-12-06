@@ -19,8 +19,14 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class AgentRepository implements ActorLabelProvider, AgentRepositoryContract
 {
-    public function __construct(#[Resolver]
-        private AgentResolver $agentResolver) {}
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private AgentResolver $agent,
+
+    ) {}
 
     /**
      * @param  array<int, string>  $ids
@@ -30,7 +36,7 @@ final readonly class AgentRepository implements ActorLabelProvider, AgentReposit
     {
         $distinct = array_unique($ids);
 
-        $named = $this->agentResolver->withScope(fn (JournalBuilder $query) => $query->whereKey($distinct))
+        $named = $this->agent->withScope(fn (JournalBuilder $query) => $query->whereKey($distinct))
             ->many()
             ->resolve();
 

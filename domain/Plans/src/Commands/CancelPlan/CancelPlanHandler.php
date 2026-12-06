@@ -12,8 +12,12 @@ use Domain\Plans\Resolvers\PlanResolver;
 final readonly class CancelPlanHandler extends PlanCommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[Locked]
-        private PlanResolver $planResolver,
+        private PlanResolver $plan,
+
     ) {}
 
     /**
@@ -21,7 +25,7 @@ final readonly class CancelPlanHandler extends PlanCommandHandler
      */
     public function handle(CancelPlanCommand $command): void
     {
-        $plan = $this->lockPlanAtRevision($this->planResolver, $command->planId, $command->expectedRevision);
+        $plan = $this->lockPlanAtRevision($this->plan, $command->planId, $command->expectedRevision);
 
         if ($command->expectedState !== null && $command->expectedState !== $plan->status) {
             throw PlanRevisionChanged::inState($plan->number, $plan->status->value);

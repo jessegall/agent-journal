@@ -20,10 +20,17 @@ use App\Support\Resolver\Attributes\Locked;
 final readonly class StopProcessRunHandler implements CommandHandler
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Locked]
+        private ProcessRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
         private ProcessAdministration $administration,
         private RunOutcomeRecorder $outcomes,
-        #[Locked]
-        private ProcessRunResolver $processRunResolver,
+
     ) {}
 
     /**
@@ -31,7 +38,7 @@ final readonly class StopProcessRunHandler implements CommandHandler
      */
     public function handle(StopProcessRunCommand $command): string
     {
-        $run = $this->processRunResolver->forAnyoneWithId($command->runId)->one()->resolve();
+        $run = $this->run->forAnyoneWithId($command->runId)->one()->resolve();
         $actor = $command->dispatchedBy();
 
         if (! $this->administration->isGrantedToCaller() && ! $run->isByActor($actor)) {

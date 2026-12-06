@@ -11,7 +11,6 @@ use App\Messages\ShownMessage;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\Resolver\Attributes\Resolver;
-use Domain\Chat\Dtos\MessageView;
 use Domain\Chat\Models\MessagePin;
 use Domain\Chat\Resolvers\MessagePinResolver;
 use Domain\Chat\Support\Exceptions\MessageMissing;
@@ -24,23 +23,32 @@ use Illuminate\Support\Collection;
 final readonly class MessagePinReader
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private InboxMemberResolver $member,
+
+        #[Resolver]
+        private MessagePinResolver $pin,
+
+        #[Resolver]
+        private MessageResolver $message,
+
+        // ----------[ Dependencies ]----------
+
         private CurrentActor $actors,
-        #[Resolver]
-        private InboxMemberResolver $inboxMemberResolver,
-        #[Resolver]
-        private MessagePinResolver $messagePinResolver,
-        #[Resolver]
-        private MessageResolver $messageResolver,
+
     ) {}
 
     /**
-     * @return list<MessageView>
+     * @return list<ShownMessage>
      */
     public function pinned(int $limit = MessagePin::DEFAULT_LIMIT): array
     {
         $actor = $this->actors->actor();
         $shownLimit = max(1, min($limit, MessagePin::LARGEST_LIMIT));
-        $pins = $this->messagePinResolver->newestOwned($actor, $shownLimit)->many()->resolve();
+        $pins = $this->pin->newestOwned($actor, $shownLimit)->many()->resolve();
         $messages = $this->pinnedMessagesOf($actor, $pins);
         $views = [];
 
@@ -48,7 +56,7 @@ final readonly class MessagePinReader
             $message = $messages[$pin->message_id] ?? null;
 
             if ($message !== null && $message->inbox_id === $pin->inbox_id) {
-                $views[] = MessageView::from(ShownMessage::of($message));
+                $views[] = ShownMessage::of($message);
             }
         }
 
@@ -64,7 +72,7 @@ final readonly class MessagePinReader
     private function pinnedMessagesOf(ActorReference $actor, Collection $pins): Collection
     {
         $ids = array_values($pins->map(static fn (MessagePin $pin) => $pin->message_id)->all());
-        $pinnedMessages = $this->messageResolver->inInboxesForAmong($actor, $ids)->many()->resolve();
+        $pinnedMessages = $this->message->inInboxesForAmong($actor, $ids)->many()->resolve();
 
         return $pinnedMessages->keyBy('id');
     }
@@ -72,15 +80,15 @@ final readonly class MessagePinReader
     /**
      * @throws MessageMissing
      */
-    public function requireIn(string $inboxId, string $messageId): MessageView
+    public function requireIn(string $inboxId, string $messageId): ShownMessage
     {
-        $found = $this->messageResolver->inInboxWithId($inboxId, $messageId)->optional()->resolve();
-        $isAttached = $this->inboxMemberResolver->isAttached($inboxId, $this->actors->actor())->resolve();
+        $found = $this->message->inInboxWithId($inboxId, $messageId)->optional()->resolve();
+        $isAttached = $this->member->isAttached($inboxId, $this->actors->actor())->resolve();
 
         if ($found->isEmpty() || ! $isAttached) {
             throw MessageMissing::forId($messageId);
         }
 
-        return MessageView::from(ShownMessage::of($found->get()));
+        return ShownMessage::of($found->get());
     }
 }

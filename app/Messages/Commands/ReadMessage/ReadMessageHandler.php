@@ -40,14 +40,16 @@ final readonly class ReadMessageHandler implements CommandHandler
         #[ResolvesAs(ModelResolver::ONE), Locked]
         private MessageResolver $message,
 
+        #[Resolver]
+        private MessageReadEntryResolver $entry,
+
+        #[Resolver]
+        private InboxMemberResolver $member,
+
         // ----------[ Dependencies ]----------
 
         private ServerClock $clock,
         private MessageParticipantSource $participants,
-        #[Resolver]
-        private MessageReadEntryResolver $messageReadEntryResolver,
-        #[Resolver]
-        private InboxMemberResolver $inboxMemberResolver,
 
     ) {}
 
@@ -61,11 +63,11 @@ final readonly class ReadMessageHandler implements CommandHandler
         $reader = $this->participants->reader($command->dispatchedBy());
         $message = $this->message->resolve();
 
-        if (! $this->inboxMemberResolver->isAttached($message->inbox_id, ActorReference::of($reader))->resolve()) {
+        if (! $this->member->isAttached($message->inbox_id, ActorReference::of($reader))->resolve()) {
             throw InboxUnavailable::forActor($message->inbox_id);
         }
 
-        $entry = $this->messageReadEntryResolver->forReader($message, $reader)->optional()->resolve();
+        $entry = $this->entry->forReader($message, $reader)->optional()->resolve();
         $at = $this->clock->now();
 
         if ($entry->isDefined()) {
