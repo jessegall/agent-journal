@@ -10,7 +10,6 @@ use App\Agents\Enums\AccessType;
 use App\Domains\Domain;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Settings\Contracts\SettingsProvider;
-use App\Support\NamespaceExports;
 use Domain\Documents\DocumentsDomain;
 use Domain\Reporting\Policies\ReporterRunPolicy;
 use Domain\Reporting\Settings\ReporterSettings;
@@ -33,11 +32,6 @@ final class ReportingDomain extends Domain implements McpToolProvider, PolicyPro
     public function requires(): array
     {
         return [DocumentsDomain::class];
-    }
-
-    public function exports(): NamespaceExports
-    {
-        return NamespaceExports::make()->build();
     }
 
     public function mcpResources(): array

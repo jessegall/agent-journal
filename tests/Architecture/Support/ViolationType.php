@@ -10,9 +10,6 @@ namespace Tests\Architecture\Support;
 enum ViolationType: string
 {
     case UndeclaredDomain = 'undeclared-domain';
-    case PrivateType = 'private-type';
-    case PrivateTypeInSignature = 'private-type-in-signature';
-    case RefusedCategory = 'disallowed-category';
     case CompositionMisuse = 'composition-misuse';
     case BindingMisuse = 'binding-misuse';
     case PrivateEventListenedTo = 'private-event-listened-to';
@@ -51,24 +48,6 @@ enum ViolationType: string
                 $violation->subject,
                 $violation->usingDomain,
                 $violation->owner,
-            ),
-            self::PrivateType => sprintf(
-                "uses %s, which %s does not export; add it to %s's exports() if it is meant to be public, or use what %s exports",
-                $violation->subject,
-                $violation->owner,
-                $violation->owner,
-                $violation->owner,
-            ),
-            self::PrivateTypeInSignature => sprintf(
-                'shows %s at %s, but it is private to %s; export it or keep it out of the public signature',
-                $violation->subject,
-                $violation->detail,
-                $violation->owner,
-            ),
-            self::RefusedCategory => sprintf(
-                'exports %s, which is %s; an owner publishes only interfaces, enums, immutable values and its own exceptions',
-                $violation->subject,
-                $violation->detail,
             ),
             self::CompositionMisuse => sprintf(
                 'names %s of %s, but a composition file names only what it composes: a descriptor, a provider, a middleware, the user model or a seeder',

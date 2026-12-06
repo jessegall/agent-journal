@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Domains\SelfRequiring;
 
 use App\Domains\Domain;
-use App\Support\NamespaceExports;
 
 final class SelfRequiringDomain extends Domain
 {
@@ -17,11 +16,5 @@ final class SelfRequiringDomain extends Domain
     public function requires(): array
     {
         return [self::class];
-    }
-
-    public function exports(): NamespaceExports
-    {
-        return NamespaceExports::make()
-            ->build();
     }
 }

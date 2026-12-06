@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Domains\OptionalCycle\Billing;
 
 use App\Domains\Domain;
-use App\Support\NamespaceExports;
 use Tests\Fixtures\Domains\OptionalCycle\Invoices\InvoicesDomain;
 
 final class BillingDomain extends Domain
@@ -23,11 +22,5 @@ final class BillingDomain extends Domain
     public function optionalRequires(): array
     {
         return [InvoicesDomain::class];
-    }
-
-    public function exports(): NamespaceExports
-    {
-        return NamespaceExports::make()
-            ->build();
     }
 }

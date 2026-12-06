@@ -17,14 +17,6 @@ final class QuestionsDomainDeclarationTest extends TestCase
 
     public function test_it_describes_itself_requires_only_what_was_approved_and_exports_its_listed_types(): void
     {
-        $this->assertDeclares(new QuestionsDomain(), [], [
-            'AnswerQuestionCommand',
-            'QuestionRequested',
-            'QuestionAnswered',
-            'QuestionNotificationKeys',
-            'QuestionSummaryReader',
-            'QuestionSummary',
-            'ShownQuestion',
-        ]);
+        $this->assertDeclares(new QuestionsDomain(), []);
     }
 }

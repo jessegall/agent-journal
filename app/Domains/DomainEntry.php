@@ -16,7 +16,6 @@ use App\Bus\Contracts\CommandMiddlewareProvider;
 use App\Bus\Contracts\CommandProvider;
 use App\Bus\Contracts\CommandRuleProvider;
 use App\Bus\MiddlewareDeclaration;
-use App\Domains\Bootstrap\ExportValidator as ExportsCheck;
 use App\Domains\Bootstrap\TraitRequirements;
 use App\Domains\Exceptions\DomainRequiresItself;
 use App\Domains\Exceptions\NotADomain;
@@ -52,7 +51,6 @@ use App\States\Contracts\Events\Event;
 use App\States\Contracts\Work\IncomingWork;
 use App\States\Contracts\Work\IncomingWorkProvider;
 use App\Support\Files\Contracts\FileService;
-use App\Support\NamespaceExports;
 use App\Support\ProjectCode;
 use App\Support\Reflection\Reflector;
 use App\Support\SearchSource;
@@ -81,7 +79,6 @@ final readonly class DomainEntry
         public Domain $domain,
         public array $requires,
         public array $optionalRequires,
-        public NamespaceExports $exports,
         public SettingsDefinition $settings,
         private array $skills,
         private array $skillConditions,
@@ -146,22 +143,6 @@ final readonly class DomainEntry
         $type = Reflector::of($className);
 
         return $type->isSubclassOf(Event::class) && $type->isInstantiable();
-    }
-
-    /**
-     * Whether a fully written name is in any of this domain's export lists, compared without regard to case.
-     */
-    public function exportsName(string $name): bool
-    {
-        return $this->exports->has($name);
-    }
-
-    /**
-     * Whether a fully written name is in this domain's exported events.
-     */
-    public function exportsEvent(string $name): bool
-    {
-        return $this->exports->hasEvent($name);
     }
 
     /**
@@ -613,8 +594,8 @@ final readonly class DomainEntry
     }
 
     /**
-     * This domain as an owner of commands: the commands and middleware it declares, the owners it requires and what it
-     * exports. A domain that declares neither capability owns no commands.
+     * This domain as an owner of commands: the commands and middleware it declares and the owners it requires. A domain
+     * that declares neither capability owns no commands.
      */
     public function commandOwner(): CommandOwner
     {
@@ -630,7 +611,6 @@ final readonly class DomainEntry
             commands: $commands,
             middleware: $middleware,
             requires: $requires,
-            exports: $this->exports,
         );
     }
 
@@ -737,7 +717,6 @@ final readonly class DomainEntry
         $requires = self::checkedRequirements($name, $className, $domain->requires());
         $optionalRequires = self::checkedRequirements($name, $className, $domain->optionalRequires());
         self::assertRequiredOnce($name, $requires, $optionalRequires);
-        $exports = ExportsCheck::check($name, $namespace, $domain->exports());
         $settings = self::settingsOf($domain);
         $skills = self::providedSkills($domain, $name, $namespace);
 
@@ -750,7 +729,6 @@ final readonly class DomainEntry
             domain: $domain,
             requires: $requires,
             optionalRequires: $optionalRequires,
-            exports: $exports,
             settings: $settings,
             skills: $skills,
             skillConditions: $skillConditions,

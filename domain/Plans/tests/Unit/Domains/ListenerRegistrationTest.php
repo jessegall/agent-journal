@@ -16,10 +16,6 @@ use App\Support\Reflection\CatalogueReflectorFactory;
 use App\Support\Registration\ListenerRegistration;
 use Domain\Plans\Events\PlanProgressChanged;
 use Domain\Plans\PlansDomain as InstalledPlansDomain;
-use Tests\Fixtures\Boundary\EventCalls\Plans\Listeners\QuietListener;
-use Tests\Fixtures\Boundary\EventCalls\Plans\PlansDomain as EventCallsPlansDomain;
-use Tests\Fixtures\Boundary\EventCalls\Tasks\Events\TaskClosed;
-use Tests\Fixtures\Boundary\EventCalls\Tasks\TasksDomain as EventCallsTasksDomain;
 use Tests\Fixtures\Boundary\Events\Chat\ChatDomain;
 use Tests\Fixtures\Boundary\Events\Chat\Events\MessageSent;
 use Tests\Fixtures\Boundary\Events\Plans\Listeners\MessageListener;
@@ -47,17 +43,6 @@ final class ListenerRegistrationTest extends TestCase
         $provider = new DomainEventServiceProvider($this->app);
 
         $this->assertNotSame([], $provider->discoverEvents());
-    }
-
-    public function test_a_listener_on_an_event_its_owner_does_not_export_is_refused(): void
-    {
-        $policy = $this->policyFor(DomainRegistry::from([EventCallsTasksDomain::class, EventCallsPlansDomain::class]));
-
-        $this->expectExceptionObject(
-            InvalidListener::privateEvent(QuietListener::class.'@handle', 'handle', TaskClosed::class, 'Tasks'),
-        );
-
-        $policy->discover([TaskClosed::class => [QuietListener::class.'@handle']]);
     }
 
     public function test_a_listener_on_an_event_of_a_domain_it_does_not_require_is_refused(): void

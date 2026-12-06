@@ -19,11 +19,7 @@ use App\Messages\MessageSearchAccess;
 use App\Messages\Models\Message;
 use App\Search\Contracts\MessageSearch;
 use App\Skills\Contracts\SkillProvider;
-use App\Support\NamespaceExports;
 use App\Support\SearchSource;
-use Domain\Chat\Commands\StartChat\StartChatCommand;
-use Domain\Chat\Events\ChatMessageChanged;
-use Domain\Chat\Events\DockChanged;
 use Domain\Chat\Policies\DockEntryPolicy;
 use Domain\Chat\Policies\MessagePinPolicy;
 use Domain\Chat\Support\Menus\ChatMenuSubject;
@@ -95,16 +91,6 @@ final class ChatDomain extends Domain implements
             MemoryDomain::class,
             ProblemsDomain::class,
         ];
-    }
-
-    public function exports(): NamespaceExports
-    {
-        return NamespaceExports::make()
-            ->commands(ChatCommand::class)
-            ->contracts(ChatEntity::class)
-            ->events(DockChanged::class, ChatMessageChanged::class)
-            ->commands(StartChatCommand::class)
-            ->build();
     }
 
     public function policies(): array

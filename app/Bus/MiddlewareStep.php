@@ -6,7 +6,6 @@ namespace App\Bus;
 
 use App\Bus\Contracts\CommandMiddleware;
 use App\Bus\Exceptions\CommandReplacedWithOtherClass;
-use App\Bus\Exceptions\CommandReplacementRefused;
 use App\Bus\Exceptions\CommandResultChanged;
 use App\Bus\Exceptions\ContinuationCalledTwice;
 use App\Bus\Exceptions\MiddlewareSkippedCommand;
@@ -72,10 +71,6 @@ final readonly class MiddlewareStep
 
         if ($passed->name() !== $call->name()) {
             throw CommandReplacedWithOtherClass::for($call->name(), $passed->name());
-        }
-
-        if ($this->entry->owner !== $call->owner() && ! $call->isExported()) {
-            throw CommandReplacementRefused::for($name, $call->name());
         }
     }
 

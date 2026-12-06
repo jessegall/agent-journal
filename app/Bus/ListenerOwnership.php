@@ -39,7 +39,7 @@ final readonly class ListenerOwnership
     ): void {
         $owner = $this->eventDomain($event, $listener);
 
-        if ($domain === $owner || $this->listensThroughOpenGroup($event, $listener, $method, $domain)
+        if ($domain === $owner || $this->listensThroughOpenGroup($event, $listener, $method)
             || $owner === null) {
             return;
         }
@@ -50,10 +50,6 @@ final readonly class ListenerOwnership
 
         if (! $domain->requiresDomain($owner)) {
             throw InvalidListener::notRequired($listener, $event, $owner->name);
-        }
-
-        if (! $owner->exportsEvent($event)) {
-            throw InvalidListener::privateEvent($listener, $method, $event, $owner->name);
         }
     }
 
@@ -187,14 +183,13 @@ final readonly class ListenerOwnership
     }
 
     /**
-     * Whether the listener takes a group the event belongs to and may hear: a group of Core, of its own domain or one
-     * its domain exports. An event joins a group by implementing it, so the group's listeners hear it unexported.
+     * Whether the listener takes a group the event belongs to: an event joins a group by implementing it, so the group's
+     * listeners hear it.
      */
     private function listensThroughOpenGroup(
         string $event,
         string $listener,
         string $method,
-        DomainEntry|null $domain,
     ): bool {
         $listenerClass = Str::before($listener, '@');
 
@@ -210,9 +205,7 @@ final readonly class ListenerOwnership
             return false;
         }
 
-        $groupOwner = array_find($this->registry->all(), fn (DomainEntry $entry) => $entry->ownsName($group));
-
-        return $groupOwner === null || $groupOwner === $domain || $groupOwner->exportsName($group);
+        return true;
     }
 
     /**

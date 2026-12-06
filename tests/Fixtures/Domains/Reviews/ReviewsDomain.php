@@ -9,7 +9,6 @@ use App\States\Contracts\Work\IncomingWorkProvider;
 use App\Records\Contracts\StateProvider;
 use App\Settings\Contracts\SettingsProvider;
 use App\Domains\Domain;
-use App\Support\NamespaceExports;
 use Tests\Fixtures\Domains\Reviews\Settings\ReviewSettings;
 use Tests\Fixtures\Domains\Reviews\States\ReviewState;
 use Tests\Fixtures\Domains\Reviews\Work\ReviewInbox;
@@ -26,11 +25,6 @@ final class ReviewsDomain extends Domain implements IncomingWorkProvider, Settin
     public function requires(): array
     {
         return [];
-    }
-
-    public function exports(): NamespaceExports
-    {
-        return NamespaceExports::make()->build();
     }
 
     public function incomingWork(): array

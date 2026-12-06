@@ -23,7 +23,7 @@ final readonly class ScriptCatalogue
     private const int FIELD_DEPTH_LIMIT = 4;
 
     public function __construct(
-        private ScriptEventExports $events,
+        private ScriptEvents $events,
         private CommandRegistry $commands,
         private DomainRegistry $domains,
         private DomainAvailability $availability,
@@ -51,13 +51,13 @@ final readonly class ScriptCatalogue
     }
 
     /**
-     * Whether a script may name the event group: core's, or one its enabled owner exports.
+     * Whether a script may name the event group: core's, or one of an enabled domain.
      */
     private function isOfferedGroup(string $group): bool
     {
         $owner = $this->ownerOf($group);
 
-        return $owner === null || ($owner->exportsName($group) && $this->availability->isEnabled($owner->name));
+        return $owner === null || $this->availability->isEnabled($owner->name);
     }
 
     /**
@@ -84,7 +84,7 @@ final readonly class ScriptCatalogue
             return true;
         }
 
-        return $this->availability->isEnabled($owner->name) && $owner->exports->hasCommand($command);
+        return $this->availability->isEnabled($owner->name);
     }
 
     /**

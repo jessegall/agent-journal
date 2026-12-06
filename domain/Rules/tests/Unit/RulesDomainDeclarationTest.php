@@ -17,20 +17,6 @@ final class RulesDomainDeclarationTest extends TestCase
 
     public function test_it_describes_itself_requires_only_what_was_approved_and_exports_its_listed_types(): void
     {
-        $this->assertDeclares(new RulesDomain(), [], [
-            'ApproveRuleCommand',
-            'DenyRuleCommand',
-            'RuleApproved',
-            'RuleDetails',
-            'RuleFilters',
-            'RuleList',
-            'RuleRepository',
-            'RuleMissing',
-            'RuleNotProposed',
-            'RuleRefused',
-            'RuleRemoved',
-            'RuleStatus',
-            'RuleView',
-        ]);
+        $this->assertDeclares(new RulesDomain(), []);
     }
 }

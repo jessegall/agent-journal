@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Marks;
 
-use App\Domains\DomainEntry;
-use App\Domains\DomainRegistry;
 use App\States\Contracts\Events\Event;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Registry;
-use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\Marks\ChatMark;
 use Domain\Chat\Exceptions\AmbiguousChatMark;
 use Domain\Chat\Exceptions\InvalidChatMarkRegistration;
@@ -17,7 +14,7 @@ use Domain\Chat\Exceptions\RepeatedChatMark;
 use Domain\Chat\Listeners\Marks\ChatMarkFactory;
 
 /**
- * Which factory makes the chat mark of an event: Chat registers Core's events and the events other domains export, by
+ * Which factory makes the chat mark of an event: Chat registers Core's events and other domains' events, by
  * class or interface, once; an event takes its own class's factory, else its nearest registered ancestor's, and two
  * equally near ancestors are refused.
  */
@@ -28,7 +25,7 @@ final class ChatMarkRegistry
      */
     private Registry $factories;
 
-    public function __construct(private readonly DomainRegistry $domains, private readonly ReflectorFactory $reflectors)
+    public function __construct(private readonly ReflectorFactory $reflectors)
     {
         $this->factories = Registry::once(InvalidChatMarkRegistration::missing(...), RepeatedChatMark::forKey(...));
     }
@@ -72,22 +69,13 @@ final class ChatMarkRegistry
     }
 
     /**
-     * Chat marks an event of Core, one of its own, or one the owning domain exports; joining a group of Core does
-     * not open another domain's own event.
+     * Chat marks any event.
      */
     private function assertMarkable(string $event): void
     {
         if (! $this->reflectors->find($event)->isDefined() || ! $this->reflectors->is($event, Event::class)) {
             throw InvalidChatMarkRegistration::notEvent($event);
         }
-
-        $owner = array_find($this->domains->all(), fn (DomainEntry $entry) => $entry->ownsName($event));
-
-        if ($owner === null || $owner->ownsName(ChatDomain::class) || $owner->exportsName($event)) {
-            return;
-        }
-
-        throw InvalidChatMarkRegistration::unexported($event, $owner->name);
     }
 
     /**

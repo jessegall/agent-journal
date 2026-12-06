@@ -176,13 +176,11 @@ final readonly class MiddlewareRunner
         $name = $command::class;
         $owner = $this->registry->ownerOf($name);
 
-        $isExported = $this->registry->isExported($name);
         $readsOneSnapshot = $this->registry->needsSnapshot($name);
 
         $call = CommandCall::of(
             $command,
             $owner,
-            $isExported,
             $readsOneSnapshot,
             $this->actors->hasActor() ? $this->actors->actor() : null,
         );

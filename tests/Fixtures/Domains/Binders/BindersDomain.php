@@ -7,7 +7,6 @@ namespace Tests\Fixtures\Domains\Binders;
 use App\Records\Contracts\ShareRecordContributor;
 use App\Records\Dtos\ShareRecordDefinition;
 use App\Domains\Domain;
-use App\Support\NamespaceExports;
 
 final class BindersDomain extends Domain implements ShareRecordContributor
 {
@@ -19,11 +18,6 @@ final class BindersDomain extends Domain implements ShareRecordContributor
     public function requires(): array
     {
         return [];
-    }
-
-    public function exports(): NamespaceExports
-    {
-        return NamespaceExports::make()->build();
     }
 
     public function shareRecords(): array

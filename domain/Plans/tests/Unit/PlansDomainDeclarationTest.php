@@ -18,34 +18,6 @@ final class PlansDomainDeclarationTest extends TestCase
 
     public function test_it_describes_itself_requires_only_what_was_approved_and_exports_its_listed_types(): void
     {
-        $this->assertDeclares(new PlansDomain(), [TasksDomain::class], [
-            'AssignPlanWorkCommand',
-            'AssignedPlanFilters',
-            'AssignedPlanList',
-            'PhaseDetails',
-            'PhaseMissing',
-            'PlanCancelled',
-            'PlanCard',
-            'PlanDetails',
-            'PlanFilters',
-            'PlanFinished',
-            'PlanList',
-            'PlanRepository',
-            'PlanMissing',
-            'PlanProgress',
-            'PlanProgressChanged',
-            'PlanReviewCancelled',
-            'PlanReviewDecided',
-            'PlanReviewRequested',
-            'PlanReviewStatus',
-            'PlanSelection',
-            'PlanStarted',
-            'PlanStatus',
-            'PlanType',
-            'ReassignPlanWorkCommand',
-            'StartPlanCommand',
-            'StartRefused',
-            'UnassignPlanWorkCommand',
-        ]);
+        $this->assertDeclares(new PlansDomain(), [TasksDomain::class]);
     }
 }

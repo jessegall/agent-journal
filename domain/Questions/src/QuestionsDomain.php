@@ -9,14 +9,6 @@ use App\Domains\Domain;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Records\Contracts\BaseStateProvider;
 use App\Records\Contracts\StateProvider;
-use App\Support\NamespaceExports;
-use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
-use Domain\Questions\Contracts\QuestionSummaryReader;
-use Domain\Questions\Dtos\QuestionNotificationKeys;
-use Domain\Questions\Dtos\QuestionSummary;
-use Domain\Questions\Events\QuestionAnswered;
-use Domain\Questions\Events\QuestionRequested;
-use Domain\Questions\Support\ShownQuestion;
 use Domain\Questions\Support\States\AwaitQuestionAnswerState;
 use Domain\Questions\Support\States\QuestionRootState;
 
@@ -35,17 +27,6 @@ final class QuestionsDomain extends Domain implements BaseStateProvider, McpTool
     public function requires(): array
     {
         return [];
-    }
-
-    public function exports(): NamespaceExports
-    {
-        return NamespaceExports::make()
-            ->commands(QuestionCommand::class)
-            ->commands(AnswerQuestionCommand::class)
-            ->events(QuestionRequested::class, QuestionAnswered::class)
-            ->contracts(QuestionEntity::class, QuestionSummaryReader::class)
-            ->values(QuestionNotificationKeys::class, QuestionSummary::class, ShownQuestion::class)
-            ->build();
     }
 
     public function mcpResources(): array

@@ -8,7 +8,6 @@ use App\Records\Contracts\ShareRecordContributor;
 use App\Records\Dtos\ShareRecordDefinition;
 use App\Sharing\Contracts\ShareGatewayProvider;
 use App\Domains\Domain;
-use App\Support\NamespaceExports;
 
 final class PamphletsDomain extends Domain implements ShareGatewayProvider, ShareRecordContributor
 {
@@ -20,11 +19,6 @@ final class PamphletsDomain extends Domain implements ShareGatewayProvider, Shar
     public function requires(): array
     {
         return [];
-    }
-
-    public function exports(): NamespaceExports
-    {
-        return NamespaceExports::make()->build();
     }
 
     public function shareRecords(): array

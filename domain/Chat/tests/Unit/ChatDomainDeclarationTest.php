@@ -23,10 +23,6 @@ final class ChatDomainDeclarationTest extends TestCase
     {
         $required = [SequencesDomain::class, QuestionsDomain::class, MemoryDomain::class, ProblemsDomain::class];
 
-        $this->assertDeclares(new ChatDomain(), $required, [
-            'ChatMessageChanged',
-            'DockChanged',
-            'StartChatCommand',
-        ]);
+        $this->assertDeclares(new ChatDomain(), $required);
     }
 }

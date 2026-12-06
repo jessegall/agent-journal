@@ -6,7 +6,6 @@ namespace Tests\Fixtures\Domains\FalseSkills;
 
 use App\Skills\Contracts\SkillProvider;
 use App\Domains\Domain;
-use App\Support\NamespaceExports;
 
 /**
  * A fixture domain that declares a class of its own that is no skill.
@@ -21,12 +20,6 @@ final class FalseSkillsDomain extends Domain implements SkillProvider
     public function requires(): array
     {
         return [];
-    }
-
-    public function exports(): NamespaceExports
-    {
-        return NamespaceExports::make()
-            ->build();
     }
 
     /**

@@ -121,7 +121,7 @@ final class CommandStopsTimeTest extends TestCase
 
     private function writeNoteCall(): CommandCall
     {
-        return CommandCall::of(new WriteNoteCommand('A note'), 'Notes', false, false, null);
+        return CommandCall::of(new WriteNoteCommand('A note'), 'Notes', false, null);
     }
 
     private function statementLimit(): int

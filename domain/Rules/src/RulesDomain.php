@@ -19,21 +19,7 @@ use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\StateProvider;
 use App\Skills\Contracts\SkillProvider;
 use App\States\AgentState;
-use App\Support\NamespaceExports;
 use App\Support\SearchSource;
-use Domain\Rules\Commands\ApproveRule\ApproveRuleCommand;
-use Domain\Rules\Commands\DenyRule\DenyRuleCommand;
-use Domain\Rules\Contracts\RuleRepository;
-use Domain\Rules\Data\RuleList;
-use Domain\Rules\Data\RuleView;
-use Domain\Rules\Dtos\RuleDetails;
-use Domain\Rules\Dtos\RuleFilters;
-use Domain\Rules\Enums\RuleStatus;
-use Domain\Rules\Events\RuleApproved;
-use Domain\Rules\Events\RuleRefused;
-use Domain\Rules\Events\RuleRemoved;
-use Domain\Rules\Exceptions\RuleMissing;
-use Domain\Rules\Exceptions\RuleNotProposed;
 use Domain\Rules\Mcp\Resources\RulesResource;
 use Domain\Rules\Mcp\Tools\ProposeRuleTool;
 use Domain\Rules\Mcp\Tools\RuleReadTool;
@@ -87,24 +73,6 @@ final class RulesDomain extends Domain implements
     public function requires(): array
     {
         return [];
-    }
-
-    public function exports(): NamespaceExports
-    {
-        return NamespaceExports::make()
-            ->commands(RuleCommand::class)
-            ->events(RuleApproved::class, RuleRefused::class, RuleRemoved::class)
-            ->contracts(RuleEntity::class, RuleRepository::class)
-            ->values(
-                RuleFilters::class,
-                RuleDetails::class,
-                RuleList::class,
-                RuleView::class,
-                RuleStatus::class,
-            )
-            ->commands(ApproveRuleCommand::class, DenyRuleCommand::class)
-            ->exceptions(RuleMissing::class, RuleNotProposed::class)
-            ->build();
     }
 
     public function policies(): array

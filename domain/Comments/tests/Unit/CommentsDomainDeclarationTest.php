@@ -18,25 +18,6 @@ final class CommentsDomainDeclarationTest extends TestCase
 
     public function test_it_describes_itself_requires_only_what_was_approved_and_exports_its_listed_types(): void
     {
-        $this->assertDeclares(new CommentsDomain(), [ChatDomain::class], [
-            'CommentDetails',
-            'CommentList',
-            'CommentRepository',
-            'CommentPolicy',
-            'CommentPosted',
-            'CommentType',
-            'PostCommentCommand',
-            'PostTextCommentCommand',
-            'PublicComment',
-            'PublicCommentRepository',
-            'PublicCommentPage',
-            'RecordCommentLocation',
-            'RecordCommentView',
-            'RecordCommentsSectionData',
-            'RecordReadsData',
-            'TextCommentLocation',
-            'TextCommentView',
-            'WholeRecord',
-        ]);
+        $this->assertDeclares(new CommentsDomain(), [ChatDomain::class]);
     }
 }

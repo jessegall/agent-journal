@@ -26,8 +26,6 @@ final readonly class RegisterCommands implements Pipe
         $registered = [];
 
         foreach ($declarations->commands as $declared) {
-            $isExported = $declared->owner->exportsCommand($declared->command);
-
             $readsOneSnapshot = $declared->needsSnapshot();
             $effect = $declared->effect();
             $requiresRequestKey = $declared->isRequestKeyRequired();
@@ -39,7 +37,6 @@ final readonly class RegisterCommands implements Pipe
             $registered[$declared->command] = new RegisteredCommand(
                 handler: $declared->handler,
                 owner: $declared->owner->name,
-                isExported: $isExported,
                 readsOneSnapshot: $readsOneSnapshot,
                 effect: $effect,
                 requiresRequestKey: $requiresRequestKey,

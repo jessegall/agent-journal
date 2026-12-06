@@ -10,7 +10,6 @@ use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Declarations\SidebarGroup;
 use App\Http\Navigation\Enums\Icon;
 use App\Domains\Domain;
-use App\Support\NamespaceExports;
 
 /**
  * A fixture domain with a list page, a record page offering a slot, an action, nested navigation and its own sidebar
@@ -26,12 +25,6 @@ final class LibraryDomain extends Domain implements NavigationProvider, SidebarG
     public function requires(): array
     {
         return [];
-    }
-
-    public function exports(): NamespaceExports
-    {
-        return NamespaceExports::make()
-            ->build();
     }
 
     public function sidebarGroups(): array

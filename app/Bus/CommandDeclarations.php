@@ -63,26 +63,26 @@ final readonly class CommandDeclarations
     }
 
     /**
-     * Whether the owner's commands may name the class: one of the owner's own, or one another owner exports to it.
+     * Whether the owner's commands may name the class: one of the owner's own, or one of an owner it requires.
      */
     private function canName(CommandOwner $owner, string $class): bool
     {
-        return $owner->owns($class) || $this->isExportedTo($owner, $class);
+        return $owner->owns($class) || $this->isRequiredClass($owner, $class);
     }
 
     /**
-     * Whether any other owner exports the class to the owner.
+     * Whether the class belongs to an owner the owner requires.
      */
-    private function isExportedTo(CommandOwner $owner, string $class): bool
+    private function isRequiredClass(CommandOwner $owner, string $class): bool
     {
-        return array_any($this->owners, fn (CommandOwner $other) => $this->exportsTo($other, $owner, $class));
+        return array_any($this->owners, fn (CommandOwner $other) => $this->ownsRequired($other, $owner, $class));
     }
 
     /**
-     * Whether the other owner exports the class and the owner requires it; Core is required by every owner.
+     * Whether the other owner holds the class and the owner requires it; Core is required by every owner.
      */
-    private function exportsTo(CommandOwner $other, CommandOwner $owner, string $class): bool
+    private function ownsRequired(CommandOwner $other, CommandOwner $owner, string $class): bool
     {
-        return $other->exportsClass($class) && $owner->requiresOwner($other->name);
+        return $other->owns($class) && $owner->requiresOwner($other->name);
     }
 }

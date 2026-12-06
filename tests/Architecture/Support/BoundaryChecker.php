@@ -9,8 +9,8 @@ use App\States\Contracts\Events\Event;
 use App\Support\Reflection\Reflector;
 
 /**
- * Judges name uses against the domain each file belongs to, the domains it declares it requires and what each owner
- * exports: another domain's class must be on that domain's export list; every Core class may be used.
+ * Judges name uses against the domain each file belongs to and the domains it declares it requires: a domain may use
+ * any class of a domain it requires, and every Core class; Core uses no domain's class.
  */
 final readonly class BoundaryChecker
 {
@@ -105,14 +105,7 @@ final readonly class BoundaryChecker
         $violations = $isStateListenerUse ? [] : $this->eventViolations($use, $user, $owner);
 
         if ($user !== null && $user->requiresDomain($owner)) {
-            $isPublic = $owner->ownsEvent($use->name)
-                ? $owner->exportsEvent($use->name)
-                : $owner->exportsName($use->name) || self::isRequirementInDescriptor($use, $user, $owner);
-
-            return $isPublic ? $violations : [
-                ...$violations,
-                new Violation($use->file, $use->line, $use->name, $userName, $owner->name, ViolationType::PrivateType),
-            ];
+            return $violations;
         }
 
         return [
@@ -312,18 +305,6 @@ final readonly class BoundaryChecker
         $owner = $this->domainOwning($call->event);
 
         return $owner->name !== $userName && $call->raisesClassEventOf($owner);
-    }
-
-    /**
-     * A domain's own Domain class names the Domain classes it requires; that is the one place a descriptor may be
-     * named.
-     */
-    private static function isRequirementInDescriptor(NameUse $use, DomainEntry $user, DomainEntry $owner): bool
-    {
-        return basename($use->file) === "{$user->name}Domain.php" && strcasecmp(
-            ltrim($use->name, '\\'),
-            $owner->className(),
-        ) === 0;
     }
 
     /**

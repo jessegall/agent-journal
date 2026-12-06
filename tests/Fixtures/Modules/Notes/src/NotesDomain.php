@@ -30,10 +30,8 @@ use App\Shell\Enums\ShellClass;
 use App\Skills\Contracts\SkillConditionProvider;
 use App\Skills\Contracts\SkillProvider;
 use App\Skills\Dtos\SkillConditionDefinition;
-use App\Support\NamespaceExports;
 use Domain\Rules\RulesDomain;
 use Tests\Fixtures\Modules\Cards\CardsDomain;
-use Tests\Fixtures\Modules\Notes\Api\NoteValue;
 use Tests\Fixtures\Modules\Notes\CommandMiddleware\AuditNotes;
 use Tests\Fixtures\Modules\Notes\CommandMiddleware\AuditRules;
 use Tests\Fixtures\Modules\Notes\CommandMiddleware\RecordAll;
@@ -60,8 +58,6 @@ use Tests\Fixtures\Modules\Notes\Commands\SystemNote\SystemNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\TwoRoomsNote\TwoRoomsNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\UserNote\UserNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
-use Tests\Fixtures\Modules\Notes\Contracts\NoteResolver;
-use Tests\Fixtures\Modules\Notes\Events\NoteRemoved;
 use Tests\Fixtures\Modules\Notes\Links\NoteLinkRecords;
 use Tests\Fixtures\Modules\Notes\Links\NotePageLinkRecords;
 use Tests\Fixtures\Modules\Notes\Links\NoteSnapshotLinkRecords;
@@ -103,16 +99,6 @@ final class NotesDomain extends Domain implements
     public function requires(): array
     {
         return [CardsDomain::class, RulesDomain::class];
-    }
-
-    public function exports(): NamespaceExports
-    {
-        return NamespaceExports::make()
-            ->events(NoteRemoved::class)
-            ->contracts(NoteResolver::class)
-            ->values(NoteValue::class)
-            ->commands(WriteNoteCommand::class)
-            ->build();
     }
 
     public function linkRecords(): array

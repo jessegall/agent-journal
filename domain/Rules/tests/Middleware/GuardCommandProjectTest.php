@@ -139,7 +139,6 @@ final class GuardCommandProjectTest extends TestCase
             new OwnedWrite($owner),
             'core',
             false,
-            false,
             $this->app->make(CurrentActor::class)->actor(),
         );
 

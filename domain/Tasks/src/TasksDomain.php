@@ -24,60 +24,10 @@ use App\Records\Contracts\BaseStateProvider;
 use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\StateProvider;
 use App\Skills\Contracts\SkillProvider;
-use App\Support\NamespaceExports;
 use App\Support\SearchSource;
 use Domain\Comments\CommentsDomain;
 use Domain\Tasks\CommandMiddleware\RememberRefusedTaskStart;
-use Domain\Tasks\Commands\ApplyTaskWaits\ApplyTaskWaitsCommand;
-use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
-use Domain\Tasks\Contracts\TaskActivityRepository;
-use Domain\Tasks\Contracts\TaskAssignmentRepository;
-use Domain\Tasks\Contracts\TaskGraphQuery;
-use Domain\Tasks\Contracts\TaskProgressCounter;
-use Domain\Tasks\Contracts\TaskRepository;
-use Domain\Tasks\Contracts\TaskRunEndEvent;
-use Domain\Tasks\Contracts\TaskStateEvent;
-use Domain\Tasks\Contracts\TaskVisibility;
-use Domain\Tasks\Contracts\TaskWaitRepository;
-use Domain\Tasks\Data\TaskDetails;
-use Domain\Tasks\Data\TaskExecution;
-use Domain\Tasks\Data\TaskGraph;
-use Domain\Tasks\Data\TaskGraphDestinations;
-use Domain\Tasks\Data\TaskGraphEdge;
-use Domain\Tasks\Data\TaskGraphNode;
-use Domain\Tasks\Data\TaskGraphSuggestion;
-use Domain\Tasks\Data\TaskText;
-use Domain\Tasks\Dtos\TaskAssignmentCompletion;
-use Domain\Tasks\Dtos\TaskCard;
-use Domain\Tasks\Dtos\TaskFilters;
-use Domain\Tasks\Dtos\TaskHistoryPage;
-use Domain\Tasks\Dtos\TaskList;
-use Domain\Tasks\Dtos\TaskLogLine;
-use Domain\Tasks\Dtos\TaskLogPage;
-use Domain\Tasks\Dtos\TaskProgress;
-use Domain\Tasks\Dtos\TaskProof;
-use Domain\Tasks\Dtos\TaskProofPage;
-use Domain\Tasks\Dtos\TaskSummary;
-use Domain\Tasks\Dtos\TaskTransition;
-use Domain\Tasks\Dtos\TaskWaitLink;
-use Domain\Tasks\Dtos\TaskWaitPair;
-use Domain\Tasks\Dtos\TaskWaitRelationships;
-use Domain\Tasks\Enums\TaskHolderChoice;
-use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Enums\TaskWaitChange;
-use Domain\Tasks\Events\TaskBlocked;
-use Domain\Tasks\Events\TaskCancelled;
-use Domain\Tasks\Events\TaskCheckRecorded;
-use Domain\Tasks\Events\TaskDescribed;
-use Domain\Tasks\Events\TaskFinished;
-use Domain\Tasks\Events\TaskLogged;
-use Domain\Tasks\Events\TaskStartCommitted;
-use Domain\Tasks\Events\TaskStarted;
-use Domain\Tasks\Events\TaskWaitChanged;
-use Domain\Tasks\Exceptions\TaskGraphChanged;
-use Domain\Tasks\Exceptions\TaskMissing;
-use Domain\Tasks\Exceptions\TaskWaitRefused;
 use Domain\Tasks\Mcp\Resources\TaskResource;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
@@ -96,7 +46,6 @@ use Domain\Tasks\Support\Task\TaskSearchProvider;
 use Domain\Tasks\Support\TaskDraftBuilder;
 use Domain\Tasks\Support\TaskLogSearchAccess;
 use Domain\Tasks\Support\TaskLogSearchProvider;
-use Domain\Tasks\Support\TaskType;
 
 final class TasksDomain extends Domain implements
     AssignableContributor,
@@ -135,67 +84,6 @@ final class TasksDomain extends Domain implements
     public function navigation(): array
     {
         return [NavigationItem::link('list', 'Tasks', 'tasks.list', Icon::Tasks, position: 10)];
-    }
-
-    public function exports(): NamespaceExports
-    {
-        return NamespaceExports::make()
-            ->commands(TaskCommand::class)
-            ->events(
-                TaskStarted::class,
-                TaskDescribed::class,
-                TaskFinished::class,
-                TaskBlocked::class,
-                TaskCancelled::class,
-                TaskStartCommitted::class,
-                TaskLogged::class,
-                TaskCheckRecorded::class,
-                TaskWaitChanged::class,
-            )
-            ->contracts(
-                TaskEntity::class,
-                TaskStateEvent::class,
-                TaskRunEndEvent::class,
-                TaskProgressCounter::class,
-                TaskActivityRepository::class,
-                TaskWaitRepository::class,
-                TaskGraphQuery::class,
-                TaskVisibility::class,
-                TaskAssignmentRepository::class,
-                TaskRepository::class,
-            )
-            ->values(
-                TaskProgress::class,
-                TaskHistoryPage::class,
-                TaskTransition::class,
-                TaskLogPage::class,
-                TaskLogLine::class,
-                TaskProofPage::class,
-                TaskProof::class,
-                TaskWaitRelationships::class,
-                TaskWaitLink::class,
-                TaskGraph::class,
-                TaskGraphNode::class,
-                TaskGraphEdge::class,
-                TaskGraphSuggestion::class,
-                TaskGraphDestinations::class,
-                TaskWaitChange::class,
-                TaskSummary::class,
-                TaskAssignmentCompletion::class,
-                TaskCard::class,
-                TaskFilters::class,
-                TaskHolderChoice::class,
-                TaskList::class,
-                TaskStatus::class,
-                TaskExecution::class,
-                TaskDetails::class,
-                TaskText::class,
-                TaskType::class,
-            )
-            ->commands(ApplyTaskWaitsCommand::class, CreateTaskCommand::class)
-            ->values(TaskWaitPair::class)
-            ->exceptions(TaskMissing::class, TaskGraphChanged::class, TaskWaitRefused::class)
-            ->build();
     }
 
     public function policies(): array

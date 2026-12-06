@@ -9,7 +9,6 @@ use App\Search\Dtos\RefreshCandidates;
 use App\Search\Dtos\SearchBatch;
 use App\Search\Dtos\SearchQuery;
 use App\Domains\Domain;
-use App\Support\NamespaceExports;
 use App\Support\SearchSource;
 use Tests\Fixtures\Search\ClosedSearchAccess;
 
@@ -26,12 +25,6 @@ final class LogsDomain extends Domain
     public function requires(): array
     {
         return [];
-    }
-
-    public function exports(): NamespaceExports
-    {
-        return NamespaceExports::make()
-            ->build();
     }
 
     public function searchSources(): array

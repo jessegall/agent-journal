@@ -12,29 +12,11 @@ use App\Domains\Domain;
 use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\ShareRecordContributor;
 use App\Records\Dtos\ShareRecordDefinition;
-use App\Support\NamespaceExports;
 use Domain\Chat\ChatDomain;
-use Domain\Comments\Commands\PostComment\PostCommentCommand;
-use Domain\Comments\Commands\PostTextComment\PostTextCommentCommand;
-use Domain\Comments\Contracts\CommentRepository;
-use Domain\Comments\Contracts\PublicCommentRepository;
-use Domain\Comments\Data\CommentDetails;
-use Domain\Comments\Data\CommentList;
-use Domain\Comments\Data\RecordCommentLocation;
-use Domain\Comments\Data\RecordCommentsSectionData;
-use Domain\Comments\Data\RecordCommentView;
-use Domain\Comments\Data\RecordReadsData;
-use Domain\Comments\Data\TextCommentLocation;
-use Domain\Comments\Data\TextCommentView;
-use Domain\Comments\Enums\CommentType;
-use Domain\Comments\Enums\WholeRecord;
-use Domain\Comments\Events\CommentPosted;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Policies\CommentPolicy;
 use Domain\Comments\Repositories\Support\CommentRecordProvider;
 use Domain\Comments\Support\CommentShareProvider;
-use Domain\Comments\Support\PublicComment;
-use Domain\Comments\Support\PublicCommentPage;
 
 final class CommentsDomain extends Domain implements
     LinkRecordProvider,
@@ -56,31 +38,6 @@ final class CommentsDomain extends Domain implements
         return [
             ChatDomain::class,
         ];
-    }
-
-    public function exports(): NamespaceExports
-    {
-        return NamespaceExports::make()
-            ->commands(CommentCommand::class)
-            ->commands(PostCommentCommand::class, PostTextCommentCommand::class)
-            ->events(CommentPosted::class)
-            ->contracts(CommentEntity::class, CommentRepository::class, PublicCommentRepository::class)
-            ->values(
-                CommentDetails::class,
-                CommentList::class,
-                RecordCommentLocation::class,
-                RecordCommentView::class,
-                TextCommentLocation::class,
-                TextCommentView::class,
-                WholeRecord::class,
-                PublicComment::class,
-                PublicCommentPage::class,
-                CommentType::class,
-                CommentPolicy::class,
-                RecordReadsData::class,
-                RecordCommentsSectionData::class,
-            )
-            ->build();
     }
 
     public function linkRecords(): array

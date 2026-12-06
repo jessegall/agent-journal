@@ -12,7 +12,6 @@ use App\Bus\Contracts\CommandMiddlewareProvider;
 use App\Bus\Contracts\CommandProvider;
 use App\Bus\MiddlewareDeclaration;
 use App\Domains\Domain;
-use App\Support\NamespaceExports;
 use Tests\Fixtures\Modules\Cards\CommandMiddleware\RecordCards;
 use Tests\Fixtures\Modules\Cards\Commands\DealCards\DealCardsCommand;
 use Tests\Fixtures\Modules\Cards\Commands\DrawCard\DrawCardCommand;
@@ -36,13 +35,6 @@ final class CardsDomain extends Domain implements CommandMiddlewareProvider, Com
     public function requires(): array
     {
         return [];
-    }
-
-    public function exports(): NamespaceExports
-    {
-        return NamespaceExports::make()
-            ->commands(DrawCardCommand::class)
-            ->build();
     }
 
     public function commands(): array

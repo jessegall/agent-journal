@@ -25,7 +25,6 @@ final readonly class CommandCall
         public Command $command,
         public Command $original,
         public string $owner,
-        public bool $isExported,
         public bool $readsOneSnapshot,
         public ActorReference|null $actor,
         public array $authorized = [],
@@ -38,11 +37,10 @@ final readonly class CommandCall
     public static function of(
         Command $command,
         string $owner,
-        bool $isExported,
         bool $readsOneSnapshot,
         ActorReference|null $actor,
     ): self {
-        return new self($command, $command, $owner, $isExported, $readsOneSnapshot, $actor);
+        return new self($command, $command, $owner, $readsOneSnapshot, $actor);
     }
 
     /**
@@ -72,11 +70,6 @@ final readonly class CommandCall
     public function owner(): string
     {
         return $this->owner;
-    }
-
-    public function isExported(): bool
-    {
-        return $this->isExported;
     }
 
     public function needsSnapshot(): bool
@@ -175,7 +168,6 @@ final readonly class CommandCall
             $this->command,
             $this->original,
             $this->owner,
-            $this->isExported,
             $readsOneSnapshot,
             $this->actor,
             [$authorized],

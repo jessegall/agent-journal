@@ -7,7 +7,6 @@ namespace Tests\Fixtures\Domains\Leaflets;
 use App\Records\Contracts\ShareRecordContributor;
 use App\Records\Dtos\ShareRecordDefinition;
 use App\Domains\Domain;
-use App\Support\NamespaceExports;
 use Tests\Fixtures\Domains\Pamphlets\Pamphlet;
 use Tests\Fixtures\Domains\Pamphlets\PamphletShareProvider;
 
@@ -24,11 +23,6 @@ final class LeafletsDomain extends Domain implements ShareRecordContributor
     public function requires(): array
     {
         return [];
-    }
-
-    public function exports(): NamespaceExports
-    {
-        return NamespaceExports::make()->build();
     }
 
     public function shareRecords(): array

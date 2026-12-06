@@ -26,7 +26,6 @@ final readonly class RegisteredCommand
     public function __construct(
         public string $handler,
         public string $owner,
-        public bool $isExported,
         public bool $readsOneSnapshot,
         public CommandEffectType $effect,
         public bool $requiresRequestKey,

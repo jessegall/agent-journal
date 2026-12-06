@@ -20,15 +20,4 @@ final class CommandDeclarationInvalid extends RuntimeException
 
         return new self("{$class} is not a valid command or handler: {$problem}.", previous: $failure);
     }
-
-    public static function exportedButNotRegistered(string $owner, string $command): self
-    {
-        return new self(
-            sprintf(
-                '%s exports the command %s but does not register it; register it in its commands, or stop exporting it.',
-                $owner,
-                $command,
-            ),
-        );
-    }
 }

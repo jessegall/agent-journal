@@ -9,7 +9,6 @@ use App\Settings\Contracts\SettingsProvider;
 use App\Settings\Declarations\SettingGroup;
 use App\Settings\Declarations\StringSetting;
 use App\Domains\Domain;
-use App\Support\NamespaceExports;
 use Tests\Fixtures\Settings\SettingsList;
 
 final class BadSettingsDomain extends Domain implements SettingsProvider
@@ -22,11 +21,6 @@ final class BadSettingsDomain extends Domain implements SettingsProvider
     public function requires(): array
     {
         return [];
-    }
-
-    public function exports(): NamespaceExports
-    {
-        return NamespaceExports::make()->build();
     }
 
     public function settings(): SettingsDefinition

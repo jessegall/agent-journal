@@ -337,7 +337,7 @@ final readonly class BindingRules
 
     private function isCoreExport(string $name): bool
     {
-        return array_any($this->owners, fn (PublicOwner $owner) => $owner->isCore() && $owner->exportsName($name));
+        return array_any($this->owners, fn (PublicOwner $owner) => $owner->isCore() && $owner->ownsName($name));
     }
 
     private function ownerNameOf(string $file): string

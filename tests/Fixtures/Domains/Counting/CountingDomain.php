@@ -7,7 +7,6 @@ namespace Tests\Fixtures\Domains\Counting;
 use App\Domains\Concerns\HasStates;
 use App\Records\Contracts\StateProvider;
 use App\Domains\Domain;
-use App\Support\NamespaceExports;
 use Tests\Fixtures\Domains\Counting\States\CountFactsState;
 
 /**
@@ -25,11 +24,6 @@ final class CountingDomain extends Domain implements StateProvider
     public function requires(): array
     {
         return [];
-    }
-
-    public function exports(): NamespaceExports
-    {
-        return NamespaceExports::make()->build();
     }
 
     public function states(): array

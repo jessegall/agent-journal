@@ -9,7 +9,6 @@ use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Bus\Contracts\CommandProvider;
 use App\Domains\Domain;
-use App\Support\NamespaceExports;
 use Tests\Fixtures\Modules\Ledger\Commands\OpenLedger\OpenLedgerCommand;
 use Tests\Fixtures\Modules\Ledger\Commands\WriteEntry\WriteEntryCommand;
 use Tests\Fixtures\Modules\Ledger\Models\Ledger;
@@ -28,12 +27,6 @@ final class LedgerDomain extends Domain implements CommandProvider, PolicyProvid
     public function requires(): array
     {
         return [];
-    }
-
-    public function exports(): NamespaceExports
-    {
-        return NamespaceExports::make()
-            ->build();
     }
 
     public function commands(): array

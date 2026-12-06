@@ -106,7 +106,6 @@ trait InstallsCommandModules
                 $owner->commands,
                 [...$owner->middleware, ...$extraNotesMiddleware],
                 [...$owner->requires, ...$alsoRequired],
-                $owner->exports,
             )
             : $owner, $owners);
 

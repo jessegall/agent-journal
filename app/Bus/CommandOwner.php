@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Domains\Domain;
-use App\Support\NamespaceExports;
 
 /**
- * One owner of commands as the registry reads it: its name, its commands, the middleware it adds, the owners it
- * requires and the classes it exports. The domain foundation builds one per domain; Core is one more.
+ * One owner of commands as the registry reads it: its name, its commands, the middleware it adds and the owners it
+ * requires; an owner that requires another may use any class of it. The domain foundation builds one per domain; Core is one more.
  */
 final readonly class CommandOwner
 {
@@ -33,7 +32,6 @@ final readonly class CommandOwner
         public array $commands,
         public array $middleware,
         public array $requires,
-        public NamespaceExports $exports,
     ) {}
 
     /**
@@ -42,16 +40,6 @@ final readonly class CommandOwner
     public function owns(string $class): bool
     {
         return str_starts_with($class, $this->namespace.'\\');
-    }
-
-    public function exportsClass(string $class): bool
-    {
-        return $this->exports->has($class);
-    }
-
-    public function exportsCommand(string $class): bool
-    {
-        return $this->exports->hasCommand($class);
     }
 
     /**
@@ -72,7 +60,7 @@ final readonly class CommandOwner
     }
 
     /**
-     * Whether this owner may use what the named owner exports: Core is required by every owner without declaring it.
+     * Whether this owner may use the named owner's classes: Core is required by every owner without declaring it.
      */
     public function requiresOwner(string $name): bool
     {

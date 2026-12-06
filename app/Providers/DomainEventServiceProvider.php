@@ -11,7 +11,7 @@ use App\Bus\Exceptions\InvalidListener;
 use App\Bus\ListenerOwnership;
 use App\Bus\ListenerRegistry;
 use App\Domains\DomainRegistry;
-use App\Scripts\ScriptEventExports;
+use App\Scripts\ScriptEvents;
 use App\Scripts\States\ProfileScriptState;
 use App\States\Declarations\BehaviourTypes;
 use App\States\Declarations\StateEventDeclaration;
@@ -56,15 +56,14 @@ final class DomainEventServiceProvider extends EventServiceProvider
     {
         parent::register();
 
-        $this->app->singleton(ScriptEventExports::class, fn () => $this->scriptExports());
+        $this->app->singleton(ScriptEvents::class, fn () => $this->scriptEvents());
     }
 
-    private function scriptExports(): ScriptEventExports
+    private function scriptEvents(): ScriptEvents
     {
         $ownership = $this->listenerOwnership();
-        $domains = $this->app->make(DomainRegistry::class);
 
-        return new ScriptEventExports($ownership, $domains);
+        return new ScriptEvents($ownership);
     }
 
     public function boot(): void
@@ -166,7 +165,7 @@ final class DomainEventServiceProvider extends EventServiceProvider
 
         $native = $declarations->declarations($snapshot, $this->app->make(StateMethods::class));
         $scripted = StateMethod::scripted(ProfileScriptState::class, 'handleFact');
-        $events = $this->app->make(ScriptEventExports::class)->events;
+        $events = $this->app->make(ScriptEvents::class)->events;
 
         $classes = array_values($events);
         $scriptType = StateTypes::keyOf(ProfileScriptState::class);

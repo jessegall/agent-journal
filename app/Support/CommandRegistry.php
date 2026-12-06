@@ -14,7 +14,6 @@ use App\Bus\Dtos\EffectiveCommand;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\Pipes\CheckCommandHandlers;
 use App\Bus\Pipes\CheckCommandMiddleware;
-use App\Bus\Pipes\CheckExportedCommands;
 use App\Bus\Pipes\ReadCommandHandlers;
 use App\Bus\Pipes\RegisterCommands;
 use App\Bus\RegisteredCommand;
@@ -46,7 +45,6 @@ final readonly class CommandRegistry
             [
                 ReadCommandHandlers::class,
                 CheckCommandHandlers::class,
-                CheckExportedCommands::class,
                 CheckCommandMiddleware::class,
                 RegisterCommands::class,
             ],
@@ -129,11 +127,6 @@ final readonly class CommandRegistry
     public function ownerOf(string $command): string
     {
         return $this->entry($command)->owner;
-    }
-
-    public function isExported(string $command): bool
-    {
-        return $this->entry($command)->isExported;
     }
 
     public function needsSnapshot(string $command): bool

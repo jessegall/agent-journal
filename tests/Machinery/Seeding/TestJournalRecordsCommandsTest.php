@@ -200,7 +200,7 @@ final class TestJournalRecordsCommandsTest extends TestCase
     {
         $this->journal->owner()->recordCommands();
         $command = new RenameAccountCommand(strtolower((string) Str::ulid()), 'Writing', 1);
-        $call = CommandCall::of($command, CommandOwner::CORE, false, false, null)->passedThrough(LogCommand::class);
+        $call = CommandCall::of($command, CommandOwner::CORE, false, null)->passedThrough(LogCommand::class);
 
         $this->journal->actAs('Owner');
         $this->app->make(CommandEnd::class)->finish($call, fn () => null);

@@ -23,35 +23,7 @@ use App\Records\Contracts\ShareRecordContributor;
 use App\Records\Contracts\StateProvider;
 use App\Records\Dtos\ShareRecordDefinition;
 use App\Skills\Contracts\SkillProvider;
-use App\Support\NamespaceExports;
 use App\Support\SearchSource;
-use Domain\Plans\Commands\AssignPlanWork\AssignPlanWorkCommand;
-use Domain\Plans\Commands\ReassignPlanWork\ReassignPlanWorkCommand;
-use Domain\Plans\Commands\StartPlan\StartPlanCommand;
-use Domain\Plans\Commands\UnassignPlanWork\UnassignPlanWorkCommand;
-use Domain\Plans\Contracts\PlanRepository;
-use Domain\Plans\Dtos\AssignedPlanFilters;
-use Domain\Plans\Dtos\AssignedPlanList;
-use Domain\Plans\Dtos\PhaseDetails;
-use Domain\Plans\Dtos\PlanCard;
-use Domain\Plans\Dtos\PlanDetails;
-use Domain\Plans\Dtos\PlanFilters;
-use Domain\Plans\Dtos\PlanList;
-use Domain\Plans\Dtos\PlanProgress;
-use Domain\Plans\Dtos\PlanSelection;
-use Domain\Plans\Enums\PlanReviewStatus;
-use Domain\Plans\Enums\PlanStatus;
-use Domain\Plans\Enums\PlanType;
-use Domain\Plans\Events\PlanCancelled;
-use Domain\Plans\Events\PlanFinished;
-use Domain\Plans\Events\PlanProgressChanged;
-use Domain\Plans\Events\PlanReviewCancelled;
-use Domain\Plans\Events\PlanReviewDecided;
-use Domain\Plans\Events\PlanReviewRequested;
-use Domain\Plans\Events\PlanStarted;
-use Domain\Plans\Exceptions\PhaseMissing;
-use Domain\Plans\Exceptions\PlanMissing;
-use Domain\Plans\Exceptions\StartRefused;
 use Domain\Plans\Mcp\Resources\PlanResource;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
@@ -106,47 +78,6 @@ final class PlansDomain extends Domain implements
         return [
             TasksDomain::class,
         ];
-    }
-
-    public function exports(): NamespaceExports
-    {
-        return NamespaceExports::make()
-            ->commands(PlanCommand::class)
-            ->events(
-                PlanStarted::class,
-                PlanFinished::class,
-                PlanCancelled::class,
-                PlanProgressChanged::class,
-                PlanReviewRequested::class,
-                PlanReviewCancelled::class,
-                PlanReviewDecided::class,
-            )
-            ->contracts(
-                PlanEntity::class,
-                PlanRepository::class
-            )
-            ->values(
-                PlanFilters::class,
-                PlanList::class,
-                PlanSelection::class,
-                PlanCard::class,
-                AssignedPlanFilters::class,
-                AssignedPlanList::class,
-                PlanProgress::class,
-                PlanReviewStatus::class,
-                PlanType::class,
-                PlanStatus::class,
-                PlanDetails::class,
-                PhaseDetails::class,
-            )
-            ->commands(
-                StartPlanCommand::class,
-                AssignPlanWorkCommand::class,
-                ReassignPlanWorkCommand::class,
-                UnassignPlanWorkCommand::class,
-            )
-            ->exceptions(PlanMissing::class, PhaseMissing::class, StartRefused::class)
-            ->build();
     }
 
     public function assignableRecords(): array

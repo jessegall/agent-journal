@@ -136,7 +136,7 @@ final class BoundaryCheckerTest extends TestCase
         );
     }
 
-    public function test_a_private_type_of_a_required_domain_is_refused(): void
+    public function test_every_class_of_a_required_domain_is_usable(): void
     {
         $use = new NameUse(
             $this->fixtureFolder().'/Plans/UsesAllowed.php',
@@ -145,10 +145,7 @@ final class BoundaryCheckerTest extends TestCase
             NameType::Type,
         );
 
-        $this->assertSame(
-            [[3, ViolationType::PrivateType, 'Tests\Fixtures\Boundary\Tasks\TaskRecords', 'Tasks']],
-            array_map(fn (Violation $violation) => $violation->key(), $this->checker()->violations([$use])),
-        );
+        $this->assertSame([], $this->checker()->violations([$use]));
     }
 
     public function test_a_composition_file_names_only_what_it_composes(): void

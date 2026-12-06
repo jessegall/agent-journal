@@ -17,11 +17,6 @@ final class InvalidChatMarkRegistration extends LogicException
         return new self("A chat mark is registered for {$key}, which is no event class or event interface.");
     }
 
-    public static function unexported(string $key, string $domain): self
-    {
-        return new self("A chat mark is registered for {$key}, which the {$domain} domain does not export.");
-    }
-
     public static function missing(string $key): self
     {
         return new self("The event {$key} has no chat mark factory.");

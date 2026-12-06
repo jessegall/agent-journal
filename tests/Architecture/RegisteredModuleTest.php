@@ -6,7 +6,6 @@ namespace Tests\Architecture;
 
 use App\Domains\Bootstrappers\MorphAliasesBootstrapper;
 use App\Domains\DomainRegistry;
-use App\Support\NamespaceExports;
 use Tests\Architecture\Support\BindingRules;
 use Tests\Architecture\Support\BoundaryChecker;
 use Tests\Architecture\Support\BoundaryReport;
@@ -15,7 +14,6 @@ use Tests\Architecture\Support\NamesUsedAnywhere;
 use Tests\Architecture\Support\NameType;
 use Tests\Architecture\Support\NameUse;
 use Tests\Architecture\Support\ProjectRoots;
-use Tests\Architecture\Support\PublicContracts;
 use Tests\Architecture\Support\PublicOwner;
 use Tests\Architecture\Support\TableChecker;
 use Tests\Architecture\Support\TableOwner;
@@ -62,7 +60,6 @@ final class RegisteredModuleTest extends TestCase
 
         $violations = [
             ...$this->boundaryChecker()->violations(NamesUsedAnywhere::usesIn($files, $roots)),
-            ...new PublicContracts($this->publicOwners(), $roots)->violations(),
             ...$this->tableChecker()->violations($tableUses),
             ...new BindingRules($this->publicOwners(), $files)->violations(),
         ];
@@ -122,7 +119,7 @@ final class RegisteredModuleTest extends TestCase
     private function publicOwners(): array
     {
         return [
-            PublicOwner::core(NamespaceExports::everythingIn('App')),
+            PublicOwner::core(),
             ...array_map(PublicOwner::fromDomain(...), $this->registry()->all()),
         ];
     }
