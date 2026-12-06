@@ -186,7 +186,7 @@ class PhaseTaskResolver extends ModelResolver implements ResolvesRecordsContract
     {
         $taskIds = $query->inPlanOrder($planId)->pluck('phase_tasks.task_id')->all();
 
-        return array_values(array_map(strval(...), $taskIds));
+        return self::idsOf($taskIds);
     }
 
     /**
@@ -207,7 +207,7 @@ class PhaseTaskResolver extends ModelResolver implements ResolvesRecordsContract
     {
         $taskIds = $query->ofPhase($phaseId)->inPositionOrder()->pluck('task_id')->all();
 
-        return array_values(array_map(strval(...), $taskIds));
+        return self::idsOf($taskIds);
     }
 
     /**

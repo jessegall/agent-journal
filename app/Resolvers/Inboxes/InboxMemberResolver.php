@@ -225,6 +225,32 @@ class InboxMemberResolver extends ModelResolver implements ResolvesRecordsContra
     {
         $inboxIds = $query->active()->ofActor($actor)->pluck('inbox_id')->all();
 
-        return array_values(array_map(strval(...), $inboxIds));
+        return self::idsOf($inboxIds);
+    }
+
+    /**
+     * Which of these inboxes the actor is an active member of.
+     *
+     * @param  list<string>  $inboxIds
+     * @return InboxMemberResolver<list<string>>
+     */
+    public static function activeInboxIdsAmong(ActorReference $actor, array $inboxIds): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readActiveInboxIdsAmong($query, $actor, $inboxIds));
+    }
+
+    /**
+     * @param  JournalBuilder<InboxMember>  $query
+     * @param  list<string>  $inboxIds
+     * @return list<string>
+     */
+    private static function readActiveInboxIdsAmong(
+        JournalBuilder $query,
+        ActorReference $actor,
+        array $inboxIds,
+    ): array {
+        $memberships = $query->active()->ofActor($actor)->ofInboxes($inboxIds);
+
+        return self::idsOf($memberships->pluck('inbox_id')->all());
     }
 }

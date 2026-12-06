@@ -33,6 +33,8 @@ use PhpOption\Option;
  * @method static ScopedRecords<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>> docked(Inbox $inbox, DockIdentity $source)
  * @method static ScopedRecords<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>> matching(Inbox $inbox, string $entryId, DockIdentity $source)
  * @method static ScopedRecords<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>> ofSource(DockIdentity $source)
+ * @method static ScopedRecords<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>> inInboxByAssignedAt(Inbox $inbox, int $limit)
+ * @method static ScopedRecords<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>> inInboxOlderThan(Inbox $inbox, string|null $assignedAt, string|null $entryId, int $limit)
  */
 class DockEntryResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -100,7 +102,7 @@ class DockEntryResolver extends ModelResolver implements ResolvesRecordsContract
     {
         $inboxIds = $query->ofSource($source)->limit($limit)->pluck('inbox_id')->all();
 
-        return array_values(array_map(strval(...), $inboxIds));
+        return self::idsOf($inboxIds);
     }
 
     /**
@@ -111,5 +113,36 @@ class DockEntryResolver extends ModelResolver implements ResolvesRecordsContract
     protected static function scopeOfSource(DockIdentity $source): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofSource($source));
+    }
+
+    /**
+     * The inbox's dock entries in the order they were assigned, at most this many.
+     *
+     * @return ScopedRecords<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>>
+     */
+    protected static function scopeInInboxByAssignedAt(Inbox $inbox, int $limit): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->inInbox($inbox)
+            ->byAssignedAt()
+            ->limit($limit));
+    }
+
+    /**
+     * The inbox's dock entries older than this place, newest first, at most this many.
+     *
+     * @return ScopedRecords<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>>
+     */
+    protected static function scopeInInboxOlderThan(
+        Inbox $inbox,
+        string|null $assignedAt,
+        string|null $entryId,
+        int $limit,
+    ): ScopedRecords {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->inInbox($inbox)
+            ->olderThan($assignedAt, $entryId)
+            ->newestAssignedFirst()
+            ->limit($limit));
     }
 }

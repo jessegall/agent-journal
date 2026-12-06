@@ -333,7 +333,7 @@ class AgentResolver extends ModelResolver implements ResolvesRecordsContract
     {
         $childIds = $query->childrenOf([$agentId])->pluck('id')->all();
 
-        return array_values(array_map(strval(...), $childIds));
+        return self::idsOf($childIds);
     }
 
     /**

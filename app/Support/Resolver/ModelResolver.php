@@ -109,6 +109,17 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     abstract protected static function makePaginator(Closure $read): ModelResolver&PaginatorResolver;
 
     /**
+     * The ids a read plucked, as strings in their order.
+     *
+     * @param  array<mixed>  $ids
+     * @return list<string>
+     */
+    final protected static function idsOf(array $ids): array
+    {
+        return array_values(array_map(strval(...), $ids));
+    }
+
+    /**
      * The query with the scope's filters and order, ordered by key when the scope names no order.
      *
      * @template M of Model

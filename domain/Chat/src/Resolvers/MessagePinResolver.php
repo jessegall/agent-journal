@@ -49,7 +49,9 @@ class MessagePinResolver extends ModelResolver implements ResolvesRecordsContrac
         string $inboxId,
         string $messageId,
     ): ScopedRecords {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($owner)->ofMessage($inboxId, $messageId));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->ownedBy($owner)
+            ->ofMessage($inboxId, $messageId));
     }
 
     /**
@@ -59,6 +61,9 @@ class MessagePinResolver extends ModelResolver implements ResolvesRecordsContrac
      */
     protected static function scopeNewestOwned(ActorReference $owner, int $limit): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($owner)->newestPinnedFirst()->limit($limit));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->ownedBy($owner)
+            ->newestPinnedFirst()
+            ->limit($limit));
     }
 }

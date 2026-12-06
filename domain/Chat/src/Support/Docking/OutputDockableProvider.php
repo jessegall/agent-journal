@@ -9,6 +9,7 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Projects\Dtos\ProjectOwner;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
@@ -33,6 +34,8 @@ final readonly class OutputDockableProvider implements DockableProvider
      */
     public const string DOCK_TYPE = 'process.output';
 
+    public function __construct(#[Resolver] private ProcessRunResolver $processRunResolver) {}
+
     public function requireReadable(DockDefinition $definition, string $id): Dockable
     {
         return $this->outputs([$id])[$id] ?? throw DockSourceUnavailable::of($definition->type, $id);
@@ -45,7 +48,7 @@ final readonly class OutputDockableProvider implements DockableProvider
     {
         $runId = self::parsed($id)->getOrThrow(DockSourceUnavailable::of($definition->type, $id))[0];
 
-        $processRun = ProcessRunResolver::ofId($runId)->refusing(DockSourceUnavailable::of($definition->type, $id))->one()->resolve();
+        $processRun = $this->processRunResolver->ofId($runId)->refusing(DockSourceUnavailable::of($definition->type, $id))->one()->resolve();
 
         return $processRun->projectOwner();
     }
@@ -70,11 +73,8 @@ final readonly class OutputDockableProvider implements DockableProvider
         $keys = array_filter(array_map(self::parsed(...), $ids), fn (Option $key) => $key->isDefined());
         $runIds = array_values(array_unique(array_map(fn (Option $key) => $key->get()[0], $keys)));
 
-        $runs = ProcessRun::query()
-            ->withAllSegments()
-            ->whereKey($runIds)
-            ->get()
-            ->keyBy('id');
+        $found = $this->processRunResolver->withAllSegmentsById($runIds)->many()->resolve();
+        $runs = $found->keyBy('id');
 
         $outputs = [];
 

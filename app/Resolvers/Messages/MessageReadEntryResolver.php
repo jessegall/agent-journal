@@ -74,7 +74,7 @@ class MessageReadEntryResolver extends ModelResolver implements ResolvesRecordsC
     ): array {
         $ids = $query->ofReader($reader)->ofMessages($messageIds)->pluck('message_id')->all();
 
-        return array_values(array_map(strval(...), $ids));
+        return self::idsOf($ids);
     }
 
     /**
@@ -102,6 +102,6 @@ class MessageReadEntryResolver extends ModelResolver implements ResolvesRecordsC
     ): array {
         $ids = $query->ofMessages($messageIds)->notOfReader($reader)->pluck('message_id')->all();
 
-        return array_values(array_map(strval(...), $ids));
+        return self::idsOf($ids);
     }
 }

@@ -416,6 +416,6 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
     ): array {
         $ids = $query->replying($messageIds)->whereNotSender($reader)->pluck('target_message_id')->all();
 
-        return array_values(array_map(strval(...), $ids));
+        return self::idsOf($ids);
     }
 }

@@ -46,7 +46,7 @@ final readonly class RunOutcomeSummaries
      */
     public function canOpenFullRun(string $runId): bool
     {
-        return $this->processRunResolver->isOwnRun($runId)->resolve();
+        return $this->processRunResolver->isFullyReadable($runId)->resolve();
     }
 
     private function canHearOf(ProcessRun $run): bool

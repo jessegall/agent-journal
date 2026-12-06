@@ -159,7 +159,7 @@ class PhaseResolver extends ModelResolver implements ResolvesRecordsContract
     {
         $foundIds = $query->whereKey($ids)->pluck('id')->all();
 
-        return array_values(array_map(strval(...), $foundIds));
+        return self::idsOf($foundIds);
     }
 
     /**

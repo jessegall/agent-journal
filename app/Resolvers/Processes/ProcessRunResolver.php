@@ -42,6 +42,7 @@ use PhpOption\Option;
  * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> ownedWithId(ActorReference $actor, string $id)
  * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> anyActorWithId(string $runId)
  * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> anyActorAmong(list<string> $ids, int $limit)
+ * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> withAllSegmentsById(list<string> $ids)
  */
 class ProcessRunResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -226,7 +227,7 @@ class ProcessRunResolver extends ModelResolver implements ResolvesRecordsContrac
     {
         $runIds = $query->whereKey($ids)->limit(count($ids))->pluck('id')->all();
 
-        return array_values(array_map(strval(...), $runIds));
+        return self::idsOf($runIds);
     }
 
     /**
@@ -254,15 +255,15 @@ class ProcessRunResolver extends ModelResolver implements ResolvesRecordsContrac
      *
      * @return ProcessRunResolver<bool>
      */
-    public static function isOwnRun(string $runId): self
+    public static function isFullyReadable(string $runId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsOwnRun($query, $runId));
+        return new self(static fn (JournalBuilder $query) => self::readIsFullyReadable($query, $runId));
     }
 
     /**
      * @param  JournalBuilder<ProcessRun>  $query
      */
-    private static function readIsOwnRun(JournalBuilder $query, string $runId): bool
+    private static function readIsFullyReadable(JournalBuilder $query, string $runId): bool
     {
         return $query->forActor()->whereKey($runId)->exists();
     }
@@ -279,5 +280,16 @@ class ProcessRunResolver extends ModelResolver implements ResolvesRecordsContrac
             ->acrossActors()
             ->whereKey($ids)
             ->limit($limit));
+    }
+
+    /**
+     * These runs with all their segments.
+     *
+     * @param  list<string>  $ids
+     * @return ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>>
+     */
+    protected static function scopeWithAllSegmentsById(array $ids): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->withAllSegments()->whereKey($ids));
     }
 }

@@ -203,4 +203,29 @@ class ChatMessageResolver extends ModelResolver implements ResolvesRecordsContra
             ->withSource()
             ->limit(count($entryIds) + count($messageIds)));
     }
+
+    /**
+     * The ids of the newest questions asked in these inboxes, at most this many.
+     *
+     * @param  list<string>  $inboxIds
+     * @return ChatMessageResolver<list<string>>
+     */
+    public static function newestQuestionSourceIds(array $inboxIds, int $limit): self
+    {
+        return new self(
+            static fn (JournalBuilder $query) => self::readNewestQuestionSourceIds($query, $inboxIds, $limit),
+        );
+    }
+
+    /**
+     * @param  JournalBuilder<ChatMessage>  $query
+     * @param  list<string>  $inboxIds
+     * @return list<string>
+     */
+    private static function readNewestQuestionSourceIds(JournalBuilder $query, array $inboxIds, int $limit): array
+    {
+        $questions = $query->ofInboxes($inboxIds)->ofType(ChatMessageType::Question)->newestCreatedFirst()->limit($limit);
+
+        return self::idsOf($questions->pluck('source_id')->all());
+    }
 }

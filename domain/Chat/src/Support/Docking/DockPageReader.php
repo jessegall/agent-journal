@@ -7,6 +7,7 @@ namespace Domain\Chat\Support\Docking;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Inboxes\Models\Inbox;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\CardEncoder;
 use Domain\Chat\Contracts\Docking\DestinationGate;
@@ -18,11 +19,12 @@ use Domain\Chat\Data\DockPageData;
 use Domain\Chat\Data\OversizedDockCardData;
 use Domain\Chat\Enums\DockedStatus;
 use Domain\Chat\Models\DockEntry;
+use Domain\Chat\Resolvers\DockEntryResolver;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Wire\EncodedCard;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Encryption\Encrypter;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 /**
  * One page of the cards docked in a chat, as the viewer may see them: entries read newest first in
@@ -50,6 +52,8 @@ final readonly class DockPageReader
         private DestinationGate $gate,
         private Encrypter $encrypter,
         private Container $container,
+        #[Resolver]
+        private DockEntryResolver $dockEntryResolver,
     ) {}
 
     /**
@@ -112,11 +116,7 @@ final readonly class DockPageReader
             }
         }
 
-        $entries = DockEntry::query()
-            ->inInbox($inbox)
-            ->byAssignedAt()
-            ->limit($limit + 1)
-            ->get();
+        $entries = $this->dockEntryResolver->inInboxByAssignedAt($inbox, $limit + 1)->many()->resolve();
 
         $listed = $entries->take($limit)->map(
             fn (DockEntry $entry) => self::listed($entry, $shown[$entry->id] ?? null),
@@ -134,12 +134,10 @@ final readonly class DockPageReader
      */
     private function batchAfter(Inbox $inbox, DockCursor $location): Collection
     {
-        return DockEntry::query()
-            ->inInbox($inbox)
-            ->olderThan($location->assignedAt, $location->entryId)
-            ->newestAssignedFirst()
-            ->limit(self::BATCH_LIMIT)
-            ->get();
+        $assignedAt = $location->assignedAt;
+        $older = $this->dockEntryResolver->inInboxOlderThan($inbox, $assignedAt, $location->entryId, self::BATCH_LIMIT);
+
+        return $older->many()->resolve();
     }
 
     /**

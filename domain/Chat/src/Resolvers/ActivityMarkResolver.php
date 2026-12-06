@@ -45,6 +45,8 @@ class ActivityMarkResolver extends ModelResolver implements ResolvesRecordsContr
      */
     protected static function scopeForChange(MarkChange $change): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->inChat($change->chatId())->forSource($change->source));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->inChat($change->chatId())
+            ->forSource($change->source));
     }
 }

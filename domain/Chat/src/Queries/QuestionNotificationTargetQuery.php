@@ -6,9 +6,10 @@ namespace Domain\Chat\Queries;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Navigation\Contracts\DeclaredPages;
-use App\Inboxes\Models\InboxMember;
 use App\Notifications\Contracts\NotificationTargetQuery;
 use App\Notifications\Dtos\NotificationLink;
+use App\Resolvers\Inboxes\InboxMemberResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Dtos\QuestionSummary;
 
@@ -23,6 +24,8 @@ final readonly class QuestionNotificationTargetQuery implements NotificationTarg
         private DeclaredPages $pages,
         private QuestionSummaryReader $questions,
         private CurrentActor $actors,
+        #[Resolver]
+        private InboxMemberResolver $inboxMemberResolver,
     ) {}
 
     /**
@@ -36,12 +39,7 @@ final readonly class QuestionNotificationTargetQuery implements NotificationTarg
         $unique = array_unique($questionInboxes);
         $inboxIds = array_values($unique);
 
-        $attached = InboxMember::query()
-            ->active()
-            ->ofActor($this->actors->actor())
-            ->ofInboxes($inboxIds)
-            ->pluck('inbox_id')
-            ->all();
+        $attached = $this->inboxMemberResolver->activeInboxIdsAmong($this->actors->actor(), $inboxIds)->resolve();
 
         $links = [];
 

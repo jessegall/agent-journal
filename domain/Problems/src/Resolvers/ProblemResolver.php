@@ -124,6 +124,6 @@ class ProblemResolver extends ModelResolver implements ResolvesRecordsContract
     {
         $activeKeys = $query->active()->ofActiveKeys($keys)->pluck('active_key')->all();
 
-        return array_values(array_map(strval(...), $activeKeys));
+        return self::idsOf($activeKeys);
     }
 }

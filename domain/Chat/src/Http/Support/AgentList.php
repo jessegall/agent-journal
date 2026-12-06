@@ -20,8 +20,8 @@ use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\AgentPageCursorData;
 use Domain\Chat\Data\AgentPageData;
 use Domain\Chat\Dtos\Support\ChatAgent;
-use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\ChatMessage;
+use Domain\Chat\Resolvers\ChatMessageResolver;
 use Domain\Chat\Support\AgentChatSummary;
 use Domain\Chat\Support\ChatAgents;
 use Domain\Chat\Support\ChatCatalogue;
@@ -63,6 +63,8 @@ final readonly class AgentList
         private AgentRestartResolver $agentRestartResolver,
         #[Resolver]
         private MessageResolver $messageResolver,
+        #[Resolver]
+        private ChatMessageResolver $chatMessageResolver,
     ) {}
 
     /**
@@ -321,14 +323,7 @@ final readonly class AgentList
     {
         $viewer = $this->actors->actor();
 
-        $sourceIds = ChatMessage::query()->ofInboxes($inboxIds)
-            ->ofType(ChatMessageType::Question)
-            ->newestCreatedFirst()
-            ->limit(self::QUESTIONS_READ)
-            ->pluck('source_id')
-            ->all();
-
-        $questionIds = array_values(array_map(strval(...), $sourceIds));
+        $questionIds = $this->chatMessageResolver->newestQuestionSourceIds($inboxIds, self::QUESTIONS_READ)->resolve();
 
         $open = new Collection($this->questions->shownByIds($questionIds))->filter(
             fn (ShownQuestion $question) => $question->answer === null
