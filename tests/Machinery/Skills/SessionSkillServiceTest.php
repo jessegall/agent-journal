@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Skills;
 
-use App\Agents\Models\AgentSession;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Skills\Scopes\ReadyGenerationScope;
 use App\Resolvers\Skills\SkillGenerationResolver;
 use App\Sessions\Events\SessionSkillsHanded;
@@ -59,7 +59,7 @@ final class SessionSkillServiceTest extends TestCase
         $folder = $this->service()->hand($session);
         $this->service()->hand($session->refresh());
 
-        $handed = AgentSession::findById($session->id);
+        $handed = AgentSessionResolver::oneById($session->id)->resolve();
         $this->assertSame($generation?->id, $handed->skill_generation_id);
         $this->assertContains(self::KEY, $handed->skill_keys);
         $this->assertSame(
@@ -81,7 +81,7 @@ final class SessionSkillServiceTest extends TestCase
 
         $folder = $this->service()->hand($session->refresh());
 
-        $this->assertSame($newer?->id, AgentSession::findById($session->id)->skill_generation_id);
+        $this->assertSame($newer?->id, AgentSessionResolver::oneById($session->id)->resolve()->skill_generation_id);
         $this->assertSame(
             $newer?->entry('user-release-notes')?->markdown,
             $this->app->make(FileService::class)->read($folder->child('user-release-notes/SKILL.md')),
@@ -106,7 +106,7 @@ final class SessionSkillServiceTest extends TestCase
 
         $folder = $this->service()->hand($session);
 
-        $this->assertNull(AgentSession::findById($session->id)->skill_generation_id);
+        $this->assertNull(AgentSessionResolver::oneById($session->id)->resolve()->skill_generation_id);
         $this->assertEquals(FilePath::in(RootFolder::SessionSkills, $session->id), $folder);
         $this->assertTrue($this->app->make(FileService::class)->isFolder($folder));
     }

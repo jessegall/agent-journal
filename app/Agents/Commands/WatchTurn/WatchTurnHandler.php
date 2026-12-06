@@ -8,6 +8,7 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
 use App\Resolvers\Agents\AgentRestartResolver;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
@@ -25,6 +26,8 @@ final readonly class WatchTurnHandler implements CommandHandler
         private SessionTurnResolver $sessionTurnResolver,
         #[Resolver]
         private AgentRestartResolver $agentRestartResolver,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
     ) {}
 
     public function handle(WatchTurnCommand $command): bool
@@ -35,7 +38,7 @@ final readonly class WatchTurnHandler implements CommandHandler
             return false;
         }
 
-        $session = AgentSession::findById($turn->session_id);
+        $session = $this->agentSessionResolver->oneById($turn->session_id)->resolve();
 
         return $this->watch($turn, $session);
     }
@@ -54,12 +57,12 @@ final readonly class WatchTurnHandler implements CommandHandler
         $run = $exit->get();
 
         if ($run->failure === null || $this->agentRestartResolver->isKilledTurn($turn->id)->resolve()) {
-            AgentSession::endTurnOf($turn->session_id, true);
+            $this->agentSessionResolver->oneById($turn->session_id)->resolve()->endTurn(true);
 
             return false;
         }
 
-        AgentSession::failTurnOf($turn->session_id, $run->failure);
+        $this->agentSessionResolver->oneById($turn->session_id)->resolve()->failTurn($run->failure);
 
         return false;
     }

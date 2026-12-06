@@ -16,6 +16,7 @@ use App\Projects\Dtos\ProjectSelection;
 use App\Projects\Enums\ProjectSelectionType;
 use App\Projects\Exceptions\ModelMissing;
 use App\Projects\Models\Project;
+use App\Resolvers\Projects\ProjectResolver;
 use Closure;
 
 /**
@@ -60,7 +61,7 @@ final readonly class GuardCommandProject implements CommandMiddleware
         }
 
         if ($selection->type === ProjectSelectionType::All) {
-            Project::findForId($owner->projectId());
+            ProjectResolver::oneById($owner->projectId())->resolve();
 
             return;
         }

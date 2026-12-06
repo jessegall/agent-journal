@@ -10,6 +10,7 @@ use App\Projects\Data\GitObservationReceiptData;
 use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Models\Project;
+use App\Resolvers\Projects\ProjectResolver;
 use App\Sessions\Data\SessionProjectVersion;
 use App\Sessions\Events\SessionGitStartRecorded;
 use App\Sessions\Events\SessionProjectAdmitted;
@@ -93,7 +94,7 @@ final class SessionProject extends JournalModel
         $this->released_at = null;
         $this->revision++;
         $this->saveAndAssert();
-        $folder = Project::resolveContainerFolderOf($this->project_id);
+        $folder = ProjectResolver::oneById($this->project_id)->resolve()->container_folder;
         $this->raise(new SessionProjectAdmitted($this->version, $folder));
     }
 
@@ -108,7 +109,7 @@ final class SessionProject extends JournalModel
         $this->worktree = self::worktreeOf($workspace, $agentId);
         $this->revision++;
         $this->saveAndAssert();
-        $folder = Project::resolveContainerFolderOf($this->project_id);
+        $folder = ProjectResolver::oneById($this->project_id)->resolve()->container_folder;
         $this->raise(new SessionProjectChanged($this->version, $folder));
     }
 

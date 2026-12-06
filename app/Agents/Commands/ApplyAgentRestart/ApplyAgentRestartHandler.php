@@ -11,11 +11,11 @@ use App\Agents\Data\AgentText;
 use App\Agents\Enums\RestartFailure;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Models\AgentRestart;
-use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Project\ProjectService;
 use App\Resolvers\Agents\AgentRestartResolver;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class ApplyAgentRestartHandler implements CommandHandler
@@ -27,6 +27,8 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
         private AgentTextRenderer $texts,
         #[Resolver]
         private AgentRestartResolver $agentRestartResolver,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
     ) {}
 
     /**
@@ -41,7 +43,7 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
             return;
         }
 
-        $session = AgentSession::findById($restart->session_id);
+        $session = $this->agentSessionResolver->oneById($restart->session_id)->resolve();
 
         try {
             $this->projects->reconcile($session);

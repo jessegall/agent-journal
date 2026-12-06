@@ -12,7 +12,6 @@ use App\Agents\Commands\SettleTurnDispatch\SettleTurnDispatchCommand;
 use App\Agents\Exceptions\ProfileRefused;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Jobs\WatchTurn;
-use App\Agents\Models\AgentSession;
 use App\Bus\AdvisoryLock;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
@@ -20,6 +19,7 @@ use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
 use App\Drivers\DriverService;
 use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\SessionDriverLock;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -103,7 +103,7 @@ final readonly class TurnStartService
             );
 
             $turn = SessionTurnResolver::byId($turnId)->resolve();
-            $session = AgentSession::findById($turn->session_id);
+            $session = AgentSessionResolver::oneById($turn->session_id)->resolve();
             $containerId = $this->drivers->get($session->driver_key)->start($session, $turn);
         } catch (ProfileRefused|ProjectFolderRefused|StartRefused|TerminalStartRefused $refusal) {
             $this->commands->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($turnId));

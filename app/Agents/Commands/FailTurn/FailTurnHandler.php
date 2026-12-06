@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\FailTurn;
 
-use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Commands\FailDeliveries\FailDeliveriesCommand;
@@ -43,6 +42,6 @@ final readonly class FailTurnHandler implements CommandHandler
 
         yield new FailDeliveriesCommand($session->agent_id, $locked->id);
         $locked->fail();
-        AgentSession::endTurnOf($session->id, false);
+        $this->agentSessionResolver->oneById($session->id)->resolve()->endTurn(false);
     }
 }

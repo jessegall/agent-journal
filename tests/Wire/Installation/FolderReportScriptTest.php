@@ -7,7 +7,6 @@ namespace Tests\Wire\Installation;
 use App\Access\Dtos\OwnerAuthority;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
-use App\Agents\Models\AgentSession;
 use App\Drivers\Claude\ClaudeDriver;
 use App\Drivers\Claude\ClaudeTokenSignIn;
 use App\Drivers\Codex\CodexKeySignIn;
@@ -20,6 +19,7 @@ use App\Projects\Commands\CancelProjectExportAttempt\CancelProjectExportAttemptC
 use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
 use App\Resolvers\Agents\AgentResolver;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Sessions\SessionTokenService;
 use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
@@ -492,7 +492,7 @@ final class FolderReportScriptTest extends TestCase
         ]);
         $headers = ['Authorization' => 'Bearer '.$token];
         $this->recordedClaudeHook('session start', $headers)->assertOk();
-        $session = AgentSession::findById($registration['session']);
+        $session = AgentSessionResolver::oneById($registration['session'])->resolve();
         $agent = AgentResolver::oneById($session->agent_id)->resolve();
         $members = InboxMembers::of([ActorReference::of($agent), ActorReference::of($this->journal->ownerUser())]);
         $inbox = InboxResolver::addressedTo($members)->optional()->resolve()->getOrElse(null);

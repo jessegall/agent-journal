@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Mcp\Data;
 
-use App\Agents\Models\AgentSession;
 use App\Drivers\DriverKey;
 use App\Profiles\Models\Profile;
 use App\Profiles\Resources\ProfileResource;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Profiles\ProfileResolver;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapOutputName;
@@ -40,7 +40,7 @@ final class DispatchOptionsData extends Data
      */
     public static function ofSession(string $sessionId): self
     {
-        $session = AgentSession::findById($sessionId);
+        $session = AgentSessionResolver::oneById($sessionId)->resolve();
         $current = ProfileResolver::current()->many()->resolve();
 
         return self::from([

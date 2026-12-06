@@ -9,6 +9,7 @@ use App\Installation\Contracts\AppContext;
 use App\Projects\Enums\ProjectFolderStatus;
 use App\Projects\Models\Project;
 use App\Projects\Project\ProjectExportCatalogue;
+use App\Resolvers\Projects\ProjectResolver;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Seeding\TestJournal;
@@ -36,14 +37,14 @@ final class TestJournalProjectsTest extends TestCase
     {
         $folder = $this->journal->owner()->readyFolder('orchard', 'Orchard');
 
-        $this->assertSame([ProjectFolderStatus::Ready, 'Orchard'], [$folder->status, Project::findForId($folder->project_id)->label]);
+        $this->assertSame([ProjectFolderStatus::Ready, 'Orchard'], [$folder->status, ProjectResolver::oneById($folder->project_id)->resolve()->label]);
     }
 
     public function test_a_linked_folder_is_a_project_on_another_machine(): void
     {
         $folder = $this->journal->owner()->linkedFolder('/Users/lee/tunler', 'lees-mac');
 
-        $this->assertSame(['lees-mac', 'tunler'], [$folder->host_machine_name, Project::findForId($folder->project_id)->label]);
+        $this->assertSame(['lees-mac', 'tunler'], [$folder->host_machine_name, ProjectResolver::oneById($folder->project_id)->resolve()->label]);
     }
 
     public function test_exported_folders_are_read_from_the_installation_list(): void

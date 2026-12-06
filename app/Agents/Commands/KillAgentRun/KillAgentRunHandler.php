@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\KillAgentRun;
 
-use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
 use App\Resolvers\Agents\AgentRestartResolver;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Support\Resolver\Attributes\Resolver;
 
@@ -19,6 +19,8 @@ final readonly class KillAgentRunHandler implements CommandHandler
         private AgentRestartResolver $agentRestartResolver,
         #[Resolver]
         private SessionTurnResolver $sessionTurnResolver,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
     ) {}
 
     /**
@@ -34,7 +36,7 @@ final readonly class KillAgentRunHandler implements CommandHandler
             return;
         }
 
-        $session = AgentSession::findById($restart->session_id);
+        $session = $this->agentSessionResolver->oneById($restart->session_id)->resolve();
         $this->drivers->get($session->driver_key)->endRun($turn);
         $restart->markKillRequested();
     }

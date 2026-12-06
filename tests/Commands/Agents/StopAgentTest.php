@@ -6,7 +6,7 @@ namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Exceptions\StartRefused;
-use App\Agents\Models\AgentSession;
+use App\Resolvers\Agents\AgentSessionResolver;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -32,7 +32,7 @@ final class StopAgentTest extends TestCase
 
         $this->journal->asOwner(new StopAgentCommand($session->agent_id));
 
-        $this->assertNotNull(AgentSession::findById($session->id)->departure_requested_at);
+        $this->assertNotNull(AgentSessionResolver::oneById($session->id)->resolve()->departure_requested_at);
     }
 
     public function test_an_agent_with_no_session_is_refused(): void
@@ -42,6 +42,6 @@ final class StopAgentTest extends TestCase
         $ofIdle = fn () => $this->journal->asOwner(new StopAgentCommand($idleId));
 
         $this->assertThrows($ofIdle, StartRefused::class);
-        $this->assertNull(AgentSession::findById($session->id)->departure_requested_at);
+        $this->assertNull(AgentSessionResolver::oneById($session->id)->resolve()->departure_requested_at);
     }
 }

@@ -18,6 +18,7 @@ use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\StartProcessRefused;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\ShellCommandParser;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Sessions\Contracts\CurrentSession;
 use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
@@ -42,6 +43,8 @@ final readonly class StartProcessHandler implements CommandHandler
         private AgentTextRenderer $texts,
         #[Resolver]
         private ProcessRunResolver $processRunResolver,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
     ) {}
 
     /**
@@ -93,7 +96,7 @@ final readonly class StartProcessHandler implements CommandHandler
 
     private function sessionWithContainer(): AgentSession
     {
-        $session = AgentSession::findById($this->session->sessionId());
+        $session = $this->agentSessionResolver->oneById($this->session->sessionId())->resolve();
 
         if ($session->container_id === null) {
             throw StartProcessRefused::noContainer();

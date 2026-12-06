@@ -6,7 +6,7 @@ namespace Tests\States;
 
 use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
 use App\Projects\Enums\WorkspaceMode;
-use App\Projects\Models\Project;
+use App\Resolvers\Projects\ProjectResolver;
 use App\Resolvers\Sessions\SessionProjectResolver;
 use App\Sessions\Events\SessionProjectAdmitted;
 use App\Sessions\Events\SessionProjectReleased;
@@ -36,7 +36,7 @@ final class ProjectRootStateTest extends TestCase
         $this->journal->startSession('Writer', 'Writer');
         $session = $this->journal->sessionOf('Writer');
         $record = array_values(SessionProjectResolver::ofSession($session->id)->many()->resolve()->all())[0];
-        $path = Project::resolveContainerFolderOf($record->project_id);
+        $path = ProjectResolver::oneById($record->project_id)->resolve()->container_folder;
 
         $record->admit();
         $first = $record->version;

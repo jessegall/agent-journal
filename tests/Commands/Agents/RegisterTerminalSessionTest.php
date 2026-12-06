@@ -8,13 +8,13 @@ use App\Actors\ActorReference;
 use App\Agents\Commands\RegisterTerminalSession\RegisterTerminalSessionCommand;
 use App\Agents\Exceptions\SessionSettingRefused;
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentSession;
 use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Dtos\InboxMembers;
 use App\Projects\Commands\RemoveProject\RemoveProjectCommand;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\HostMachineFolder;
 use App\Resolvers\Agents\AgentResolver;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Sessions\SessionTokenService;
 use Tests\Support\CommitsHookRecords;
@@ -51,7 +51,7 @@ final class RegisterTerminalSessionTest extends TestCase
     {
         $sessionId = $this->register('haiku');
 
-        $session = AgentSession::findById($sessionId);
+        $session = AgentSessionResolver::oneById($sessionId)->resolve();
         $agent = AgentResolver::optionalById($session->agent_id)->resolve()->get();
         $position = [$session->driver_key, $session->host_machine_folder_id, $session->terminal_name, $agent->project_id];
         $this->assertSame(['terminal-claude', $this->folder->id, 'tty-a1b2', $this->folder->project_id], $position);
@@ -60,7 +60,7 @@ final class RegisterTerminalSessionTest extends TestCase
 
     public function test_the_folders_owner_gets_a_chat_with_the_new_agent(): void
     {
-        $session = AgentSession::findById($this->register('haiku'));
+        $session = AgentSessionResolver::oneById($this->register('haiku'))->resolve();
 
         $members = InboxMembers::of([ActorReference::forAgent($session->agent_id), $this->folder->owningActor()]);
         $chat = InboxResolver::addressedTo($members)->optional()->resolve()->getOrElse(null) ?? $this->fail('The owner has no chat with the terminal agent.');

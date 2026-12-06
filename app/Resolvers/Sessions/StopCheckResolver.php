@@ -6,7 +6,7 @@ namespace App\Resolvers\Sessions;
 
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentSession;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Resolvers\Sessions\Generated\StopCheckResolverMakers;
 use App\Scripts\Dtos\StopCheckReference;
@@ -99,6 +99,6 @@ class StopCheckResolver extends ModelResolver implements ResolvesRecordsContract
         $sessionId = $query->withoutGlobalScope(AgentSessionScope::class)->findOrFail($attempt->attemptId)
             ->session_id;
 
-        return ActorReference::ofClass(Agent::class, AgentSession::findById($sessionId)->agent_id);
+        return ActorReference::ofClass(Agent::class, AgentSessionResolver::oneById($sessionId)->resolve()->agent_id);
     }
 }

@@ -9,6 +9,7 @@ use App\Projects\Enums\ProjectSelectionType;
 use App\Projects\Exceptions\ModelMissing;
 use App\Projects\Exceptions\ProjectNotChosen;
 use App\Projects\Models\Project;
+use App\Resolvers\Projects\ProjectResolver;
 
 /**
  * The project a write of the journal's own records names: the selected one, or the journal's own project while every
@@ -27,9 +28,9 @@ final readonly class SelectedProject
         $selection = $this->projects->selection();
 
         if ($selection->type === ProjectSelectionType::All) {
-            return Project::findLocal();
+            return ProjectResolver::withKey(Project::localKey())->one()->resolve();
         }
 
-        return Project::findForId($selection->projectId());
+        return ProjectResolver::oneById($selection->projectId())->resolve();
     }
 }

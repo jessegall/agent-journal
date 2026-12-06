@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Watched;
 
-use App\Agents\Models\AgentSession;
 use App\Bus\JournalCommands;
 use App\Docker\Contracts\DockerService as Docker;
 use App\Docker\Dtos\ExecStart;
@@ -19,6 +18,7 @@ use App\Processes\Exceptions\WatchedStartFailed;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Support\Docker\Dtos\ExecFrame;
 use App\Processes\Support\Docker\ExecFrames;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\States\StackTransaction;
 use Illuminate\Container\Attributes\Config;
@@ -118,7 +118,7 @@ final readonly class WatchedProcessService
      */
     private function workContainerIdOf(ProcessRun $run): string
     {
-        $session = AgentSession::findById($run->watchingSessionId());
+        $session = AgentSessionResolver::oneById($run->watchingSessionId())->resolve();
         $driver = $this->drivers->containerDriver($session->driver_key);
 
         return $this->containers->workContainerOf($driver, $session)->id;

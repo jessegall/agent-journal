@@ -8,10 +8,10 @@ use App\Agents\Enums\RestartSetting;
 use App\Agents\Enums\RestartStage;
 use App\Agents\Models\AgentProject;
 use App\Agents\Models\AgentRestart;
-use App\Agents\Models\AgentSession;
 use App\Http\Navigation\Enums\Icon;
 use App\Processes\Enums\Tone;
 use App\Resolvers\Agents\AgentProjectResolver;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\ProjectResolver;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
@@ -64,7 +64,7 @@ final readonly class DockedRestart implements Dockable
         }
 
         $resource = $this->restart->asResource();
-        $sessionRecord = AgentSession::findById($resource->sessionId);
+        $sessionRecord = AgentSessionResolver::oneById($resource->sessionId)->resolve();
         $session = $sessionRecord->asResource();
         $values = [];
 

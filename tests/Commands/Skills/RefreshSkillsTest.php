@@ -8,6 +8,7 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\Domains\DomainRegistry;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Skills\Scopes\ReadyGenerationScope;
 use App\Resolvers\Skills\SkillGenerationResolver;
 use App\Skills\Commands\CreateSkill\CreateSkillCommand;
@@ -96,7 +97,7 @@ final class RefreshSkillsTest extends TestCase
     {
         $session = $this->start();
         $this->refresh();
-        $before = AgentSession::findById($session->id)->getAttributes();
+        $before = AgentSessionResolver::oneById($session->id)->resolve()->getAttributes();
 
         $this->journal->actAsUserId(TestIds::of(7));
         $this->app->make(CommandBus::class)->run(
@@ -110,7 +111,7 @@ final class RefreshSkillsTest extends TestCase
         $this->assertSame(1, SkillGeneration::query()->count());
         $this->refresh();
         $this->assertSame(2, SkillGeneration::query()->count());
-        $this->assertSame($before, AgentSession::findById($session->id)->getAttributes());
+        $this->assertSame($before, AgentSessionResolver::oneById($session->id)->resolve()->getAttributes());
     }
 
     public function test_only_the_system_refreshes(): void

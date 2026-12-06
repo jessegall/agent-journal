@@ -17,6 +17,7 @@ use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
+use App\Resolvers\Projects\ProjectResolver;
 use App\Resolvers\Sessions\SessionProjectResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionProject;
@@ -197,7 +198,7 @@ final readonly class ProjectService
     {
         $missing = ProjectFolderRefused::unknownExport($folder->export_id);
         $export = $this->exports->find($folder->export_id)->getOrThrow($missing);
-        $containerFolder = Project::resolveContainerFolderOf($record->project_id);
+        $containerFolder = ProjectResolver::oneById($record->project_id)->resolve()->container_folder;
 
         return new ProjectMountConfiguration(
             $record->project_id,

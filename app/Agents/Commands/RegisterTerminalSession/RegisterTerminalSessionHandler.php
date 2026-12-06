@@ -21,6 +21,7 @@ use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
 use App\Resolvers\Projects\HostMachineFolderResolver;
+use App\Resolvers\Projects\ProjectResolver;
 use App\Sessions\AgentSessionService;
 use App\Sessions\SessionTokenService;
 use App\Skills\SessionSkillService;
@@ -37,6 +38,8 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         private SessionSkillService $skills,
         #[Resolver]
         private HostMachineFolderResolver $hostMachineFolderResolver,
+        #[Resolver]
+        private ProjectResolver $projectResolver,
     ) {}
 
     /**
@@ -98,7 +101,7 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
 
     private function agentForFolder(string $name, HostMachineFolder $folder): Agent
     {
-        $project = Project::findForId($folder->project_id);
+        $project = $this->projectResolver->oneById($folder->project_id)->resolve();
 
         return Agent::create($name, ProfileBase::agent()->key, $project);
     }

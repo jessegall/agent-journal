@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Sessions;
 
 use App\Agents\Models\AgentSession;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Enums\TurnStatus;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -26,11 +27,11 @@ final class AgentSessionTurnFailureTest extends TestCase
         $this->journal->owner()->agent('Writer');
         $session = $this->journal->sessionOf('Writer');
 
-        AgentSession::failTurnOf($session->id, self::REASON);
+        AgentSessionResolver::oneById($session->id)->resolve()->failTurn(self::REASON);
 
         $this->assertSame([TurnStatus::Failed, self::REASON], [$session->refresh()->turn_status, $session->turn_failure]);
 
-        AgentSession::endTurnOf($session->id, true);
+        AgentSessionResolver::oneById($session->id)->resolve()->endTurn(true);
 
         $this->assertNull($session->refresh()->turn_failure);
     }

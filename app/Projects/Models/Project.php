@@ -6,7 +6,6 @@ namespace App\Projects\Models;
 
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Events\ProjectCreated;
-use App\Projects\Exceptions\ModelMissing;
 use App\Projects\Resources\ProjectResource;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
@@ -130,37 +129,6 @@ final class Project extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * @throws ModelMissing when there is no project of this id
-     */
-    public static function findForId(string $id): self
-    {
-        return self::query()->whereKey($id)->firstOr(ModelMissing::throwing()->for(self::class, $id));
-    }
-
-    /**
-     * The folder the project of this id is mounted at in a start's container.
-     *
-     * @throws ModelMissing when there is no project of this id
-     */
-    public static function resolveContainerFolderOf(string $id): string
-    {
-        return self::findForId($id)->container_folder;
-    }
-
-    public static function findForKey(string $key): self
-    {
-        return self::query()->withKey($key)->firstOrFail();
-    }
-
-    /**
-     * The journal's own project, the one its configured key names.
-     */
-    public static function findLocal(): self
-    {
-        return self::findForKey(self::localKey());
-    }
 
     // ----------[ Scopes ]----------
 

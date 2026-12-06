@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Commands;
 
 use App\Bus\Enums\CommandEntry;
-use App\Projects\Models\Project;
 use App\Resolvers\Projects\ProjectFolderResolver;
+use App\Resolvers\Projects\ProjectResolver;
 use Domain\Integrations\Commands\FinishGithubClone\FinishGithubCloneCommand;
 use Domain\Integrations\Enums\GithubImportStatus;
 use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
@@ -32,6 +32,6 @@ final class FinishGithubCloneTest extends TestCase
         $this->assertSame([GithubImportStatus::Cloned, null], [$import->refresh()->status, $import->credential_digest]);
         $folder = ProjectFolderResolver::ofExport('clone-shop')->optional()->resolve()->getOrElse(null);
         $this->assertNotNull($folder);
-        $this->assertSame('shop', Project::findForId($folder->project_id)->label);
+        $this->assertSame('shop', ProjectResolver::oneById($folder->project_id)->resolve()->label);
     }
 }

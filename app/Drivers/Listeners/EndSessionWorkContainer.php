@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Drivers\Listeners;
 
-use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\Events\Listener;
 use App\Drivers\AgentContainerService;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Events\SessionClosed;
 
 /**
@@ -19,6 +19,6 @@ final readonly class EndSessionWorkContainer implements Listener
 
     public function handle(SessionClosed $event): void
     {
-        $this->containers->endWork(AgentSession::findById($event->sessionId));
+        $this->containers->endWork(AgentSessionResolver::oneById($event->sessionId)->resolve());
     }
 }

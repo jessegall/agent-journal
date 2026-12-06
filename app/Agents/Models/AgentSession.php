@@ -216,24 +216,6 @@ final class AgentSession extends JournalModel
     }
 
     /**
-     * Ends the turn of the session with this id.
-     */
-    public static function endTurnOf(string $sessionId, bool $hasSucceeded): void
-    {
-        $session = self::findById($sessionId);
-        $session->endTurn($hasSucceeded);
-    }
-
-    /**
-     * The session's turn failed for the reason the driver gave, such as a refused sign-in.
-     */
-    public static function failTurnOf(string $sessionId, string $reason): void
-    {
-        $session = self::findById($sessionId);
-        $session->failTurn($reason);
-    }
-
-    /**
      * Records that the session is to leave, kept apart from any turn: it takes no new turn from here on, and it ends
      * once its last attempt is confirmed gone. Asking again keeps the first time.
      */
@@ -402,24 +384,6 @@ final class AgentSession extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * Whether the session of this id has ended or given no sign of life since the moment.
-     */
-    public static function isQuietWithIdSince(string $id, CarbonImmutable $moment): bool
-    {
-        $session = self::findById($id);
-
-        return $session->isQuietSince($moment);
-    }
-
-    /**
-     * The session with this id.
-     */
-    public static function findById(string $sessionId): self
-    {
-        return self::query()->whereKey($sessionId)->firstOrFail();
-    }
 
     // ----------[ Scopes ]----------
 
