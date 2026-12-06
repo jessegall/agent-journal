@@ -19,8 +19,6 @@ final class DockEntryResource extends Resource
         #[Ulid]
         public readonly string $id,
         #[Ulid]
-        public readonly string|null $projectId,
-        #[Ulid]
         public readonly string $chatId,
         public readonly string $dockableType,
         #[Ulid]

@@ -36,7 +36,7 @@ use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(HostMachineFolder::class, [new PredicateScope('linkedOfAnyActor')])]
 

@@ -22,7 +22,7 @@ use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use PhpOption\Option;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(HostMachineFolder::class, [new LinkedKeyDigestScope('attemptId')])]
 

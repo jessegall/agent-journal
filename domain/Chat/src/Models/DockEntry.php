@@ -7,11 +7,8 @@ namespace Domain\Chat\Models;
 use App\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
 use App\Mcp\Concerns\Linkable;
-use App\Projects\Contracts\ProjectOwned;
-use App\Projects\Dtos\ProjectOwner;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Events\DockChanged;
@@ -24,7 +21,6 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 
 /**
  * @property string $id
- * @property string|null $project_id
  * @property string $dockable_type
  * @property string $dockable_id
  * @property string $presentation
@@ -37,11 +33,10 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class DockEntry extends JournalModel implements ProjectOwned
+final class DockEntry extends JournalModel
 {
     use BelongsToChat;
     use Linkable;
-    use ProjectOrGlobalMembership;
 
     public const int DEFAULT_LIMIT = 50;
 
@@ -58,18 +53,17 @@ final class DockEntry extends JournalModel implements ProjectOwned
     // ----------[ Constructors ]----------
 
     /**
-     * Docks the source in the locked chat, of the source's project or Global; its caller has found no entry of
+     * Docks the source in the locked chat, its caller has found no entry of
      * it there.
      */
     public static function create(
         Inbox $inbox,
         DockIdentity $source,
-        ProjectOwner $sourceOwner,
         ActorReference $assignedBy,
         string $presentation = DockDefinition::DEFAULT_PRESENTATION,
     ): self {
         $entry = new self();
-        $entry->setDock($inbox, $source, $sourceOwner, $presentation, $assignedBy);
+        $entry->setDock($inbox, $source, $presentation, $assignedBy);
 
         $entry->saveAndAssert();
         $entry->raise(new DockChanged($inbox->id));
@@ -125,11 +119,9 @@ final class DockEntry extends JournalModel implements ProjectOwned
     private function setDock(
         Inbox $inbox,
         DockIdentity $source,
-        ProjectOwner $sourceOwner,
         string $presentation,
         ActorReference $assignedBy,
     ): void {
-        $this->assignOwner($sourceOwner);
         $this->assignToChat($inbox->id);
         $this->dockable_type = $source->type;
         $this->dockable_id = $source->id;

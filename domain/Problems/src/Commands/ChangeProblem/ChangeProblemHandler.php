@@ -19,7 +19,7 @@ use Domain\Problems\Resolvers\Scopes\ProblemIgnoreActorScope;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(Problem::class, [new ProblemIgnoreActorScope('actor')])]
 

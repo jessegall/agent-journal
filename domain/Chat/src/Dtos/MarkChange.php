@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Dtos;
 
 use App\Actors\ActorReference;
-use App\Projects\Dtos\ProjectOwner;
 use App\States\Data\ChangeOrigin;
 use App\States\Data\FactAddress;
 use App\Support\Data\RecordIdentity;
@@ -33,7 +32,6 @@ final class MarkChange extends Dto
         public readonly RecordIdentity $source,
         public readonly MarkSnapshot $snapshot,
         public readonly MarkPosition $position,
-        public readonly string $projectKey,
         public readonly string $firstVisibleAt,
         public readonly int $version,
     ) {}
@@ -61,7 +59,7 @@ final class MarkChange extends Dto
     {
         $source = new RecordIdentity(self::OCCURRENCE_TYPE, $origin->occurrenceId);
 
-        return new self($origin, $address, $source, $snapshot, MarkPosition::Line, ProjectOwner::global()->key(), $origin->at, 1);
+        return new self($origin, $address, $source, $snapshot, MarkPosition::Line, $origin->at, 1);
     }
 
     /**
@@ -74,11 +72,10 @@ final class MarkChange extends Dto
         int $revision,
         CarbonImmutable $firstVisibleAt,
         MarkSnapshot $view,
-        string $projectKey,
     ): self {
         $shownAt = $firstVisibleAt->toIso8601ZuluString('microsecond');
 
-        return new self($origin, $address, $source, $view, MarkPosition::Docked, $projectKey, $shownAt, $revision);
+        return new self($origin, $address, $source, $view, MarkPosition::Docked, $shownAt, $revision);
     }
 
     /**

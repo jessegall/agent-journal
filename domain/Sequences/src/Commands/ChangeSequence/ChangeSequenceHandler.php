@@ -18,7 +18,7 @@ use Domain\Sequences\Resolvers\SequenceResolver;
 use Domain\Sequences\Support\SequenceScriptSnapshot;
 use Illuminate\Support\Collection;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(ScriptTemplate::class, [AuthenticatedActor::class])]
 

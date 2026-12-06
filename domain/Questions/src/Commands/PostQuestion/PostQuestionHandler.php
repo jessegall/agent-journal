@@ -23,7 +23,7 @@ use Domain\Questions\Models\Question;
 use Generator;
 use PhpOption\Option;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(InboxMember::class, [AuthenticatedActor::class, new InboxScope()])]
 

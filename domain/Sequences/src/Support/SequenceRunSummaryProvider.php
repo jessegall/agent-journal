@@ -6,7 +6,6 @@ namespace Domain\Sequences\Support;
 
 use App\Http\Navigation\Enums\Icon;
 use App\Processes\Enums\Tone;
-use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\SummaryProvider;
 use App\Records\Dtos\RecordStanding;
 use App\Records\Dtos\RecordSummary;
@@ -45,14 +44,6 @@ final readonly class SequenceRunSummaryProvider implements SummaryProvider
         $run = $this->run->forAnyoneWithId($id)->refusing($unavailable)->one()->resolve();
 
         return self::summary($run);
-    }
-
-    /**
-     * A sequence run is its runner's and of no project, so it is Global.
-     */
-    public function ownerOf(string $id): ProjectOwner
-    {
-        return ProjectOwner::global();
     }
 
     public function visibleSummaries(array $ids): array

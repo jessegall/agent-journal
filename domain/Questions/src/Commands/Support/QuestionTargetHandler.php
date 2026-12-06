@@ -8,7 +8,7 @@ use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\IdScope;
 use Domain\Questions\Models\Question;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(Question::class, new IdScope('questionId'))]
 

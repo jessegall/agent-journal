@@ -22,7 +22,7 @@ use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Generator;
 use PhpOption\Option;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(ScriptEditorBinding::class, new InboxScope())]
 

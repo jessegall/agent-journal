@@ -33,7 +33,7 @@ use Carbon\CarbonImmutable;
 use Generator;
 use Illuminate\Support\Collection;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(AgentSession::class, [new AgentScope(), new PredicateScope('withSessionToken')])]
 

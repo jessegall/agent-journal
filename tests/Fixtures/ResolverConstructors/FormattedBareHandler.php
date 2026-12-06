@@ -12,7 +12,7 @@ use App\Support\Resolver\Scopes\AuthenticatedActor;
 use Tests\Fixtures\ResolverShapes\NoteRecord;
 use Tests\Fixtures\ResolverShapes\NoteRecordResolver;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(NoteRecord::class, [AuthenticatedActor::class])]
 

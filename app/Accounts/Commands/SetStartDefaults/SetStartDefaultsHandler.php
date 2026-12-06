@@ -14,7 +14,7 @@ use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Support\Collection;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(Account::class, [new AccountDriverScope('accountId')])]
 

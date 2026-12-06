@@ -189,7 +189,7 @@ domain's resolvers, such as `Domain\Questions\Resolvers\Scopes\QuestionScope` an
 
 `composer lint` writes this layout, and `composer lint:check` fails on a class that is not written so.
 
-- Above the class stands each `#[Scoped(...)]` under the divider `// ----------[ Resolver Scopes ]----------`, on one
+- Above the class stands each `#[Scoped(...)]` under the divider `// ----------[ Scopes ]----------`, on one
   line when it fits and else one scope to a line. Then the class's comment and its other attributes.
 - In the constructor the resolvers come first, under `// ----------[ Resolvers ]----------`, with a blank line
   between them. Everything else follows under `// ----------[ Dependencies ]----------`.

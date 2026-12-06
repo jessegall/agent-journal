@@ -17,7 +17,7 @@ use Domain\Questions\Resolvers\QuestionResolver;
 use Domain\Questions\Support\AnswerNoticeSender;
 use Illuminate\Support\Collection;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(Question::class, [
     new PredicateScope('acrossProjects'),

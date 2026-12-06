@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Commands\ProjectChatMark;
+namespace Domain\Chat\Commands\ShowChatMark;
 
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Support\Data\RecordIdentity;
@@ -15,7 +15,7 @@ use Domain\Chat\Dtos\MarkChange;
  * @extends ChatCommand<RecordIdentity>
  */
 #[ReadsOneSnapshot]
-final readonly class ProjectChatMarkCommand extends ChatCommand
+final readonly class ShowChatMarkCommand extends ChatCommand
 {
     public function __construct(public MarkChange $change) {}
 

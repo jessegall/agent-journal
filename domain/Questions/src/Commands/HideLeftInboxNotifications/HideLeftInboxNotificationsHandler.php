@@ -17,7 +17,7 @@ use Domain\Questions\Models\Question;
 use Domain\Questions\Resolvers\QuestionResolver;
 use Illuminate\Database\Eloquent\Model;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(Question::class, [new InboxScope(), new PredicateScope('targetedTo', new Bind('recipient'))])]
 

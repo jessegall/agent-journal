@@ -17,7 +17,7 @@ use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\SourcedPredicateScope;
 use PhpOption\Option;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(SessionTurn::class, [new SourcedPredicateScope('boundTo', new Bind('containerId'), 'string')])]
 

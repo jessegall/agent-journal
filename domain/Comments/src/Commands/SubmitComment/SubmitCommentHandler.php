@@ -21,7 +21,7 @@ use Domain\Comments\Resolvers\Scopes\SubmissionScope;
 use Illuminate\Database\Eloquent\Model;
 use PhpOption\Option;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(Comment::class, SubmissionScope::class)]
 

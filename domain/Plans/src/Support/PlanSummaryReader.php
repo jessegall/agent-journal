@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Plans\Support;
 
 use App\Http\Navigation\Enums\Icon;
-use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\SummaryProvider;
 use App\Records\Dtos\RecordSummary;
 use App\Records\Dtos\SummaryLine;
@@ -55,14 +54,6 @@ final readonly class PlanSummaryReader implements SummaryProvider
         $plan = $this->plan->ofId($id)->refusing($unavailable)->one()->resolve();
 
         return $this->summaries($plan->newCollection([$plan]))[0];
-    }
-
-    public function ownerOf(string $id): ProjectOwner
-    {
-        $unavailable = RecordUnavailable::forModel(Plan::class, $id);
-        $plan = $this->plan->ofId($id)->refusing($unavailable)->one()->resolve();
-
-        return $plan->projectOwner();
     }
 
     public function visibleSummaries(array $ids): array

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
-use App\Projects\Contracts\ProjectOwned;
-use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\RecordRepository;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Pages\Data\RecordCard;
@@ -36,24 +34,6 @@ final readonly class LinkCardDockableProvider implements DockableProvider
         } catch (RecordUnavailable $unavailable) {
             throw DockSourceUnavailable::unreadable($definition->type, $id, $unavailable);
         }
-    }
-
-    /**
-     * The project of the linked record, or Global for a Global record and one no project owns.
-     */
-    public function ownerOf(DockDefinition $definition, string $id): ProjectOwner
-    {
-        try {
-            $record = $this->records->requireReadable(new RecordIdentity($definition->type, $id));
-        } catch (RecordUnavailable $unavailable) {
-            throw DockSourceUnavailable::unreadable($definition->type, $id, $unavailable);
-        }
-
-        if ($record instanceof ProjectOwned) {
-            return $record->projectOwner();
-        }
-
-        return ProjectOwner::global();
     }
 
     public function cardsFor(DockDefinition $definition, array $ids, CardContext $context): array

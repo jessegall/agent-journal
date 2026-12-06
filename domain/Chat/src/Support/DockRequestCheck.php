@@ -6,7 +6,6 @@ namespace Domain\Chat\Support;
 
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
-use App\Projects\Dtos\ProjectOwner;
 use Domain\Chat\Contracts\Docking\DockableProvider;
 use Domain\Chat\Contracts\Docking\DockRegistry;
 use Domain\Chat\Dtos\DockDefinition;
@@ -93,18 +92,6 @@ final readonly class DockRequestCheck
         }
 
         $definition->assertOwns($this->providerOf($definition)->requireReadable($definition, $source->id));
-    }
-
-    /**
-     * The project of a source that assertReadable let through, or Global, as its registered owner answers it.
-     *
-     * @throws DockSourceUnavailable
-     */
-    public function ownerOf(DockIdentity $source): ProjectOwner
-    {
-        $definition = $this->registry->definition($source->type);
-
-        return $this->providerOf($definition)->ownerOf($definition, $source->id);
     }
 
     private function providerOf(DockDefinition $definition): DockableProvider

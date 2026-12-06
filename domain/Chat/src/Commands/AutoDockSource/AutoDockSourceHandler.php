@@ -2,16 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Commands\DockProjectedSource;
+namespace Domain\Chat\Commands\AutoDockSource;
 
-use App\Projects\Dtos\ProjectOwner;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Resolvers\ChatResolver;
 
-final readonly class DockProjectedSourceHandler extends ChatCommandHandler
+final readonly class AutoDockSourceHandler extends ChatCommandHandler
 {
     /**
      * @param  ChatResolver<Chat>  $chat
@@ -28,7 +27,7 @@ final readonly class DockProjectedSourceHandler extends ChatCommandHandler
     /**
      * Docks the source in the locked chat, or answers the entry it has there already, kept as it was.
      */
-    public function handle(DockProjectedSourceCommand $command): string
+    public function handle(AutoDockSourceCommand $command): string
     {
         $source = $command->source;
         $chat = $this->chat->resolve();
@@ -38,8 +37,7 @@ final readonly class DockProjectedSourceHandler extends ChatCommandHandler
             return $docked->get()->id;
         }
 
-        $owner = ProjectOwner::fromKey($command->projectKey);
-        $entry = DockEntry::create($chat, $source, $owner, $command->assignedBy);
+        $entry = DockEntry::create($chat, $source, $command->assignedBy);
 
         return $entry->id;
     }

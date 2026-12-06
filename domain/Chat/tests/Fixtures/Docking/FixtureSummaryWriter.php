@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Fixtures\Docking;
 
 use App\Http\Navigation\Enums\Icon;
-use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\SummaryProvider;
 use App\Records\Dtos\RecordSummary;
 
@@ -23,11 +22,6 @@ final readonly class FixtureSummaryWriter implements SummaryProvider
     public function requireReadable(string $id): RecordSummary
     {
         return new RecordSummary($id, $id);
-    }
-
-    public function ownerOf(string $id): ProjectOwner
-    {
-        return ProjectOwner::global();
     }
 
     public function visibleSummaries(array $ids): array

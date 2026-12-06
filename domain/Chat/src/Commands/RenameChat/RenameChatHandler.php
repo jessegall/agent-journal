@@ -16,7 +16,7 @@ use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(Chat::class, [new PredicateScope('conversations'), new PredicateScope('attachedTo', new Bind('actor'))])]
 

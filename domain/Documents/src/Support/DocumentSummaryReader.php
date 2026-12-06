@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Documents\Support;
 
 use App\Http\Navigation\Enums\Icon;
-use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\SummaryProvider;
 use App\Records\Dtos\RecordSummary;
 use App\Records\Dtos\SummaryLine;
@@ -41,13 +40,6 @@ final readonly class DocumentSummaryReader implements SummaryProvider
         $document = $this->document->sharedWithIdAndCurrentRevision($id)->refusing($unavailable)->one()->resolve();
 
         return self::summary($document);
-    }
-
-    public function ownerOf(string $id): ProjectOwner
-    {
-        $document = $this->document->ofId($id)->refusing(RecordUnavailable::forModel(Document::class, $id))->one()->resolve();
-
-        return $document->projectOwner();
     }
 
     public function visibleSummaries(array $ids): array

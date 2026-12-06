@@ -16,7 +16,7 @@ use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
-use Domain\Chat\Commands\ProjectChatMark\ProjectChatMarkCommand;
+use Domain\Chat\Commands\ShowChatMark\ShowChatMarkCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Data\MarkSnapshot;
 use Domain\Chat\Dtos\MarkChange;
@@ -57,7 +57,7 @@ final readonly class MarkContextStartHandler extends ChatCommandHandler
      * Shows the start as one mark in each chat the agent takes part in: a session start or resume as a check line, a
      * compaction or clear as a line across the whole chat.
      *
-     * @return Generator<int, ProjectChatMarkCommand, RecordIdentity|null, null>
+     * @return Generator<int, ShowChatMarkCommand, RecordIdentity|null, null>
      */
     public function handle(MarkContextStartCommand $command): Generator
     {
@@ -69,7 +69,7 @@ final readonly class MarkContextStartHandler extends ChatCommandHandler
             $address = FactAddress::agentIn($command->agent->actorId(), $chat->id);
             $origin = ChangeOrigin::of($occurrence->id, $occurrence, $now, $command->agent, $address);
 
-            yield new ProjectChatMarkCommand(MarkChange::occurrence($origin, $address, $snapshot));
+            yield new ShowChatMarkCommand(MarkChange::occurrence($origin, $address, $snapshot));
         }
 
         return null;
