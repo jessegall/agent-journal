@@ -43,9 +43,8 @@ final readonly class DockedRun implements Dockable
     {
         $header = $this->header();
         $selector = new TerminalSelectorData($this->run->id);
-        $output = new ConsoleOutput('output', $selector);
 
-        return DockCard::ofElements($header, $output);
+        return DockCard::ofElements($header, new ConsoleOutput('output', $selector));
     }
 
     private function header(): DockHeader

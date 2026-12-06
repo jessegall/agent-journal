@@ -22,12 +22,22 @@ final class InlineArgumentsTest extends TestCase
         $this->assertNoResults($this->faultsIn([base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []]));
     }
 
-    public function test_a_spread_call_a_built_string_and_a_call_anywhere_in_a_spread_call_are_listed_and_named_bound_closure_and_exception_message_ones_are_not(): void
+    public function test_a_spread_call_a_built_string_a_call_in_a_spread_call_and_an_unwrapped_returned_new_are_listed_and_the_allowed_shapes_are_not(): void
     {
         preg_match_all('#InlineArguments/(\w+)\.php:(\d+)\t#', implode("\n", $this->faultsIn([base_path(self::FIXTURE)])), $found, PREG_SET_ORDER);
 
         $this->assertSame(
-            ['CopyService:16', 'CopyService:24', 'CopyService:29', 'CopyService:35', 'CopyService:69', 'CopyService:77'],
+            [
+                'CopyService:16',
+                'CopyService:24',
+                'CopyService:29',
+                'CopyService:35',
+                'CopyService:69',
+                'CopyService:77',
+                'StartedStates:33',
+                'StartedStates:38',
+                'StartedStates:48',
+            ],
             array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found),
         );
     }

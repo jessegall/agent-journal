@@ -182,12 +182,11 @@ final readonly class TaskLogSearchProvider implements SearchProvider
     {
         $entryResource = $entry->asResource();
         $location = TaskLogLocation::of($entry->line);
-        $taskIdentity = new RecordIdentity(Task::linkType(), $entryResource->taskId);
 
         return SearchResult::shortened(
             $entryResource->text,
             $location->label(),
-            $taskIdentity,
+            new RecordIdentity(Task::linkType(), $entryResource->taskId),
             $tier,
             $location->location(),
         );

@@ -60,8 +60,8 @@ final class TaskRootState extends SessionRootState
 
     private function workOn(string $taskId): WorkOnTasksState
     {
-        $start = new TaskWorkStart($this->tasks->get($taskId));
+        $task = $this->tasks->get($taskId);
 
-        return $this->states->makeAs(WorkOnTasksState::class, $start);
+        return $this->states->makeAs(WorkOnTasksState::class, new TaskWorkStart($task));
     }
 }

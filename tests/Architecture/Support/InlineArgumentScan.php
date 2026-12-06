@@ -20,9 +20,8 @@ use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * The arguments of a file's calls that work something out inline: a call spread over several lines, a call that builds
- * a string from several values, or a call with arguments anywhere inside an argument of a call that is spread over
- * several lines. A message an exception's factory builds for new self() is that factory's own work and passes.
+ * The arguments of a file's calls that work something out inline, and the objects built with new for a returned or
+ * yielded call that take more than two arguments on one line. An exception factory's message for new self() passes.
  *
  * @implements FileScan<array{line: int, fault: string}>
  */
@@ -30,17 +29,48 @@ final readonly class InlineArgumentScan implements FileScan
 {
     private const int BUILT_STRING_VALUE_MINIMUM = 2;
 
+    private const int UNWRAPPED_ARGUMENT_LIMIT = 2;
+
+    private const string UNWRAPPED_NEW = 'a new with more than two arguments in a returned or yielded call: wrap one argument per line';
+
     public function key(): string
     {
-        return 'inline-arguments-2';
+        return 'inline-arguments-3';
     }
 
     public function resultsIn(ParsedFile $file): array
     {
-        return array_map(
+        $hoistable = array_map(
             fn (array $found) => ['line' => $found['argument']->value->getStartLine(), 'fault' => $found['fault']],
             self::inlineArgumentsIn($file->statements),
         );
+
+        $results = [...$hoistable, ...self::unwrappedNewsIn($file->statements)];
+        usort($results, fn (array $first, array $second) => $first['line'] <=> $second['line']);
+
+        return $results;
+    }
+
+    /**
+     * Every object built with new and more than two arguments, passed to a returned or yielded call, whose arguments do
+     * not stand one per line. Wrapping, not a variable, fixes it, so the argument hoister never sees these.
+     *
+     * @param  array<Node>  $statements
+     * @return list<array{line: int, fault: string}>
+     */
+    public static function unwrappedNewsIn(array $statements): array
+    {
+        $found = [];
+
+        foreach (self::returnedCallsIn($statements) as $call) {
+            foreach ($call->getArgs() as $argument) {
+                if ($argument->value instanceof New_ && ! self::standsOnePerLine($argument->value)) {
+                    $found[] = ['line' => $argument->value->getStartLine(), 'fault' => self::UNWRAPPED_NEW];
+                }
+            }
+        }
+
+        return $found;
     }
 
     /**
@@ -71,6 +101,44 @@ final readonly class InlineArgumentScan implements FileScan
         }
 
         return $found;
+    }
+
+    /**
+     * The calls a return or a yield hands back directly, such as $this->states->make(...) in yield
+     * $this->states->make(new Start(...)); a returned new is its own value, not a call taking one.
+     *
+     * @param  array<Node>  $statements
+     * @return list<CallLike>
+     */
+    private static function returnedCallsIn(array $statements): array
+    {
+        $finder = new NodeFinder();
+        $returned = [
+            ...array_map(fn (Node\Stmt\Return_ $return) => $return->expr, $finder->findInstanceOf($statements, Node\Stmt\Return_::class)),
+            ...array_map(fn (Expr\Yield_ $yield) => $yield->value, $finder->findInstanceOf($statements, Expr\Yield_::class)),
+        ];
+
+        return array_values(array_filter(
+            $returned,
+            fn (Expr|null $value) => $value instanceof CallLike && ! $value instanceof New_ && ! $value->isFirstClassCallable(),
+        ));
+    }
+
+    /**
+     * Whether a new takes at most two arguments, or puts each of them on a line of its own below its class name.
+     */
+    private static function standsOnePerLine(New_ $new): bool
+    {
+        $arguments = $new->getArgs();
+
+        if (count($arguments) <= self::UNWRAPPED_ARGUMENT_LIMIT) {
+            return true;
+        }
+
+        $lines = array_map(fn (Node\Arg $argument) => $argument->getStartLine(), $arguments);
+        $isBelowName = min($lines) > $new->class->getEndLine();
+
+        return $isBelowName && count(array_unique($lines)) === count($lines);
     }
 
     private static function faultOf(Expr $value, bool $isInSpreadCall): string|null

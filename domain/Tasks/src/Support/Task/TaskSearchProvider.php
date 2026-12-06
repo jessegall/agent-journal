@@ -121,8 +121,13 @@ final readonly class TaskSearchProvider implements SearchProvider
             return null;
         }
 
-        $match = new BodyMatch($excerpt, $words->columnIn($excerpt), $location->characterOffset, 1);
+        $column = $words->columnIn($excerpt);
 
-        return self::briefHit($task, $match);
+        return self::briefHit($task, new BodyMatch(
+            $excerpt,
+            $column,
+            $location->characterOffset,
+            1,
+        ));
     }
 }

@@ -74,9 +74,11 @@ final readonly class TickDelivery
     private function tick(TickCandidate $candidate, CarbonImmutable $now, ElapsedTime $delta): bool
     {
         $context = new TickContext($now, $delta, $candidate->enteredAt, $candidate->target);
-        $grant = new FrameGrant($candidate->target, $candidate->frameId);
 
-        return $this->access->withinFrameGrant($grant, fn () => $this->runTick($candidate, $context));
+        return $this->access->withinFrameGrant(
+            new FrameGrant($candidate->target, $candidate->frameId),
+            fn () => $this->runTick($candidate, $context),
+        );
     }
 
     private function runTick(TickCandidate $candidate, TickContext $context): bool

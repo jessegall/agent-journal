@@ -50,8 +50,7 @@ final class DockedOutput extends Dto implements Dockable
             'piece' => $this->piece,
             'stream' => $this->stream,
         ]);
-        $output = new ConsoleOutput('output', $selector);
 
-        return DockCard::ofElements(new DockHeader($label, Icon::Terminal), $output);
+        return DockCard::ofElements(new DockHeader($label, Icon::Terminal), new ConsoleOutput('output', $selector));
     }
 }
