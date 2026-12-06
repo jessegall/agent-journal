@@ -8,6 +8,7 @@ use App\Http\Pages\Resolver;
 use App\Processes\Data\RunListItemData;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;
 
 /**
@@ -15,6 +16,7 @@ use Illuminate\Support\Collection;
  *
  * @extends Resolver<list<RunListItemData>>
  */
+#[Scoped]
 final class RunListItemsResolver extends Resolver
 {
     private const int RUNS = 50;
@@ -24,7 +26,7 @@ final class RunListItemsResolver extends Resolver
     /**
      * @return list<RunListItemData>
      */
-    public function resolve(): array
+    protected function resolveValue(): array
     {
         $runs = ProcessRun::query()->forActor()->limit(self::RUNS)->get();
         $segments = SegmentRun::query()->ofRuns($runs->modelKeys())->limit(self::SEGMENTS)->get();

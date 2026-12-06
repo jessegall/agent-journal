@@ -30,13 +30,13 @@ final readonly class RestartAgentHandler implements CommandHandler
         $open = AgentRestart::findOpenOfAgent($command->agentId);
 
         if ($open !== null) {
-            $open->widen(...$command->settings);
+            $open->widen($command->projectChange, ...$command->settings);
 
             return $open->id;
         }
 
         $turn = SessionTurn::findLiveOf($session->id);
-        $restart = AgentRestart::create($session, $turn, ...$command->settings);
+        $restart = AgentRestart::create($session, $turn, $command->projectChange, ...$command->settings);
 
         if ($turn === null) {
             yield new ApplyAgentRestartCommand($restart->id);

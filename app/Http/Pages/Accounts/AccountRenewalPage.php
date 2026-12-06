@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Accounts;
 
+use App\Http\Attributes\Resolver;
 use App\Http\Pages\Accounts\Resolvers\AccountRenewedResolver;
-use App\Http\Pages\Attributes\Resolver;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**

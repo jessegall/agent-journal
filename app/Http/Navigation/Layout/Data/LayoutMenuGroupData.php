@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Navigation\Layout\Data;
 
-use App\Http\Creation\Buildable;
-use App\Http\Navigation\Layout\LayoutMenuGroupDataFields;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -16,13 +14,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class LayoutMenuGroupData extends Data
 {
-    /**
-     * @use Buildable<LayoutMenuGroupDataFields>
-     */
-    use Buildable;
-
-    protected const string FIELDS = LayoutMenuGroupDataFields::class;
-
     /**
      * @param  list<LayoutMenuItemData>  $items
      */

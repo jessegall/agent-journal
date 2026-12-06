@@ -12,12 +12,14 @@ use Domain\Plans\Http\Requests\Concerns\ReadsOutlinePages;
 use Domain\Plans\Http\Requests\Concerns\ReadsPlanFilters;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
+use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The phase a phase page shows, named by its plan's number and its own number within that plan; a plan or phase
  * number no record has is not found. It carries the plans list's filters, as the plans column stays beside it.
  */
+#[Scoped]
 final class PhaseRequest extends TargetFormRequest
 {
     use ReadsOutlinePages;

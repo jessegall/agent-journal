@@ -18,6 +18,7 @@ use App\Support\Files\Contracts\Files;
 use App\Support\Files\Enums\RootFolder;
 use Database\Seeders\DatabaseSeeder;
 use GuzzleHttp\Promise\PromiseInterface;
+use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Database\DatabaseManager;
@@ -91,11 +92,14 @@ abstract class TestCase extends BaseTestCase
      */
     protected TestJournal $journal;
 
+    private RecordedListenerFailures $listenerFailures;
+
     protected function setUp(): void
     {
         $this->applicationMorphMap = Relation::morphMap();
 
         parent::setUp();
+        $this->app->terminating($this->app->forgetScopedInstances(...));
 
         Http::preventStrayRequests();
         $this->serveCredentialServiceHere();
@@ -138,11 +142,7 @@ abstract class TestCase extends BaseTestCase
     {
         parent::assertPostConditions();
 
-        $failures = $this->app->make(CommittedListenerFailures::class);
-
-        if ($failures instanceof RecordedListenerFailures) {
-            $failures->assertAllExpected();
-        }
+        $this->listenerFailures->assertAllExpected();
     }
 
     /**
@@ -179,8 +179,8 @@ abstract class TestCase extends BaseTestCase
         $this->allowSeedingOutsideCommands();
         $this->app->make(OuterTransactionOwner::class)->register();
         // One recorder for the whole test, kept when a request of the test forgets the scoped instances.
-        $failures = $this->app->make(RecordedListenerFailures::class);
-        $this->app->bind(CommittedListenerFailures::class, fn () => $failures);
+        $this->listenerFailures = $this->app->make(RecordedListenerFailures::class);
+        $this->app->bind(CommittedListenerFailures::class, fn () => $this->listenerFailures);
 
         return parent::setUpTraits();
     }
@@ -331,12 +331,20 @@ abstract class TestCase extends BaseTestCase
             throw HttpUsedInUnitTest::by(static::class);
         }
 
+        $this->app->forgetScopedInstances();
+
         try {
             return $this->app->make(OutsideCommandAllowance::class)->forbidDuring(
                 fn () => parent::call($method, $uri, $parameters, $cookies, $files, $server, $content),
             );
         } finally {
+            $guard = $this->app->make(AuthFactory::class)->guard();
+            $signedIn = $guard->hasUser() ? $guard->user() : null;
             $this->journal->reselect();
+
+            if ($signedIn !== null && $guard->user() !== $signedIn) {
+                $guard->setUser($signedIn);
+            }
         }
     }
 

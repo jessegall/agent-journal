@@ -17,6 +17,8 @@ const page = reactive<{
         installation: { name: "Journal", version: "012345678", host: "journal.example.com", isHosted: true, isDevelopment: false },
         viewer: { type: "guest", canShare: false },
         drivers: [],
+        projects: [],
+        startAccounts: [],
     },
 });
 

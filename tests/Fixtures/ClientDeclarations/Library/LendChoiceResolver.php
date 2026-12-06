@@ -13,7 +13,7 @@ use App\Http\Pages\Resolver;
  */
 final class LendChoiceResolver extends Resolver
 {
-    public function resolve(): null
+    protected function resolveValue(): null
     {
         return null;
     }

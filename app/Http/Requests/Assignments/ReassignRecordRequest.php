@@ -6,11 +6,13 @@ namespace App\Http\Requests\Assignments;
 
 use App\Actors\Contracts\ActorTypes;
 use App\Http\Requests\Assignments\Concerns\ReadsAssignmentInput;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Which record to move, the assignment it is expected to have now, and the new holder.
  */
+#[Scoped]
 final class ReassignRecordRequest extends FormRequest
 {
     use ReadsAssignmentInput;

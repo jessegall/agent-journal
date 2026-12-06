@@ -22,7 +22,7 @@ final class DraftBuilders implements DraftProducersContract
      */
     private readonly Registry $builders;
 
-    public function __construct()
+    public function __construct(private readonly Container $container)
     {
         $this->builders = Registry::once(DraftBuilderMissing::forNoun(...), DraftBuilderRepeated::forNoun(...));
     }
@@ -47,6 +47,6 @@ final class DraftBuilders implements DraftProducersContract
      */
     public function builderFor(string $noun): DraftBuilder
     {
-        return Container::getInstance()->make($this->builders->get($noun));
+        return $this->container->make($this->builders->get($noun));
     }
 }

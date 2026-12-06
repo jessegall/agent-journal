@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Documents;
 
-use App\Http\Pages\Attributes\Resolver;
+use App\Http\Attributes\Resolver;
 use Domain\Comments\Data\CommentList;
 use Domain\Documents\Http\Layouts\Documents\DocumentShowPageLayout;
 use Domain\Documents\Http\Pages\Documents\Data\DocumentTextTabData;

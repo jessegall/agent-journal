@@ -6,11 +6,13 @@ namespace App\Http\Requests\Assignments;
 
 use App\Actors\Contracts\ActorTypes;
 use App\Http\Requests\Assignments\Concerns\ReadsAssignmentInput;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Which record to give to whom; a record already held by another is refused by the writer.
  */
+#[Scoped]
 final class AssignRecordRequest extends FormRequest
 {
     use ReadsAssignmentInput;

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Pages\Agents;
 
 use App\Agents\Models\Agent;
+use App\Http\Attributes\Resolver;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\Agents\Resolvers\AgentSubagentItemsResolver;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;

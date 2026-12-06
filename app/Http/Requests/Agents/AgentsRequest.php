@@ -6,10 +6,12 @@ namespace App\Http\Requests\Agents;
 
 use App\Http\Requests\Web\TargetFormRequest;
 use App\Support\NumberedPage;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * A visit to the Agents page, which may name the agent read beside the list.
  */
+#[Scoped]
 final class AgentsRequest extends TargetFormRequest
 {
     /**

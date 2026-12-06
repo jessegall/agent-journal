@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chat;
 
-use App\Http\Pages\Attributes\Resolver;
+use App\Http\Attributes\Resolver;
 use Domain\Chat\Data\AgentTerminalData;
 use Domain\Chat\Http\Layouts\Chat\ChatChildPageLayout;
 use Domain\Chat\Http\Pages\Chat\Resolvers\AgentTerminalResolver;

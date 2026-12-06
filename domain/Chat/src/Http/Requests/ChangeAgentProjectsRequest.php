@@ -6,10 +6,12 @@ namespace Domain\Chat\Http\Requests;
 
 use App\Http\Requests\DataFormRequest;
 use Domain\Chat\Http\Requests\Dtos\ChangeAgentProjectsInput;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * @extends DataFormRequest<ChangeAgentProjectsInput>
  */
+#[Scoped]
 final class ChangeAgentProjectsRequest extends DataFormRequest
 {
     protected function dataClass(): string

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Pages\Plans;
 
-use App\Http\Pages\Attributes\Resolver;
+use App\Http\Attributes\Resolver;
 use Domain\Plans\Http\Layouts\Plans\PlanShowPageLayout;
 use Domain\Plans\Http\Pages\Plans\Resolvers\PlanGraphResolver;
 use Domain\Tasks\Data\TaskGraph;

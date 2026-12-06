@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Http\Pages\ScrolledList;
+use App\Http\Contracts\LivePageProps;
+use App\Http\LiveEvents;
 use App\Http\Requests\Scripts\ProfileScriptRequest;
+use App\Http\Responses\ScrolledList;
 use App\Inboxes\Models\Inbox;
 use Domain\Chat\Data\ChatItemsPageData;
 use Domain\Chat\Data\ChatScrollScopeData;
@@ -43,6 +45,7 @@ final readonly class ChatScrollProps
         private ChatWindowReader $reader,
         private DockPageReader $dock,
         private TerminalScrollProps $terminals,
+        private LivePageProps $live,
     ) {}
 
     public function scopes(): ChatScrollScopesData
@@ -104,12 +107,20 @@ final readonly class ChatScrollProps
         return $this->embeddedEditor->conversation($record);
     }
 
-    /** @return array<string, OptionalProp> */
+    /** @return array<string, mixed> */
     public function properties(): array
     {
         $props = [];
 
         foreach ($this->request->requestedScrollProps() as $property) {
+            if (str_starts_with($property, 'terminalStatus_')) {
+                if ($this->request->occurrence() !== '') {
+                    $props[$property] = $this->live->on(fn () => $this->read($property), LiveEvents::RUN_OUTPUT);
+                }
+
+                continue;
+            }
+
             $props[$property] = Inertia::optional(fn () => $this->read($property));
         }
 

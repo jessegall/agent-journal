@@ -6,6 +6,7 @@ namespace Domain\Plans\Providers;
 
 use App\Access\Contracts\ReadEntitlements;
 use App\Access\Dtos\ReadEntitlement;
+use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Contracts\RecordHolderLabel;
 use App\Records\Contracts\ChangeFeed;
 use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
@@ -43,6 +44,7 @@ final class PlansServiceProvider extends ServiceProvider
     }
 
     public function boot(
+        ChildPageRegistry $children,
         ExceptionHandler $exceptions,
         ReadEntitlements $reads,
         RecordSummaryRegistryContract $summaries,
@@ -69,7 +71,7 @@ final class PlansServiceProvider extends ServiceProvider
 
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
         $this->commands(ProjectCode::consoleCommandsBeside(__DIR__));
-        $this->registerChildPages();
+        $this->registerChildPages($children);
     }
 
     private function declareReads(ReadEntitlements $reads, ReadEntitlement $grant): void
@@ -80,9 +82,9 @@ final class PlansServiceProvider extends ServiceProvider
         $reads->declare('phases_read', $grant);
     }
 
-    private function registerChildPages(): void
+    private function registerChildPages(ChildPageRegistry $children): void
     {
-        PlanShowPageLayout::registerChild(PlanTasksPage::class);
-        PlanShowPageLayout::registerChild(PlanGraphPage::class);
+        $children->add(PlanShowPageLayout::class, PlanTasksPage::class);
+        $children->add(PlanShowPageLayout::class, PlanGraphPage::class);
     }
 }

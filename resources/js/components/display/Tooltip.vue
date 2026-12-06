@@ -7,7 +7,7 @@ import { WINDOW_EDGE } from "@/composables/fixedPosition";
  * hides on leaving and on Escape, and never past the window's edge. The slot's trigger gets its id as describedBy: it
  * never holds a control's only name.
  */
-const props = withDefaults(defineProps<{ text: string; side?: "above" | "right" | "left"; delay?: number }>(), {
+const props = withDefaults(defineProps<{ text: string; side?: "above" | "right" | "left"; delay?: number; disabled?: boolean }>(), {
     side: "above",
     delay: 300,
 });
@@ -36,6 +36,8 @@ function showAtOnce(event: FocusEvent): void {
 }
 
 async function show(): Promise<void> {
+    if (props.disabled) return;
+
     coordinates.value = positionBy(trigger.value?.getBoundingClientRect());
     shown.value = true;
     await nextTick();

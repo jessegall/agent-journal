@@ -11,11 +11,13 @@ use Domain\Plans\Data\PlanFiltersData;
 use Domain\Plans\Http\Requests\Concerns\ReadsOutlinePages;
 use Domain\Plans\Http\Requests\Concerns\ReadsPlanFilters;
 use Domain\Plans\Models\Plan;
+use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * A page about one plan: its address names the plan's number, and the Graph tab may name a chosen task node.
  */
+#[Scoped]
 final class PlanRequest extends TargetFormRequest
 {
     use ReadsOutlinePages;

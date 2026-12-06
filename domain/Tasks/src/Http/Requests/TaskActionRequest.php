@@ -6,6 +6,7 @@ namespace Domain\Tasks\Http\Requests;
 
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use Domain\Tasks\Models\Task;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -13,6 +14,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * A start, block or cancel from the task page: the task by its route number, the reason, and the revision and run the
  * reader read, so a task that moved on since is refused with its current state.
  */
+#[Scoped]
 final class TaskActionRequest extends FormRequest
 {
     use ReadsRouteNumber;

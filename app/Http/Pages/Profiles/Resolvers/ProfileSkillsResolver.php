@@ -12,17 +12,19 @@ use App\Http\View\Skills\SkillItems;
 use App\Profiles\Models\Profile;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Models\ProfileSkill;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The skills the shown profile's agents get, Access unless set otherwise, and those set to No access, which Add a skill offers.
  *
  * @extends Resolver<ProfileSkills>
  */
+#[Scoped]
 final class ProfileSkillsResolver extends Resolver
 {
     public function __construct(private readonly ProfilesRequest $request, private readonly SkillItems $skillItems) {}
 
-    public function resolve(): ProfileSkills
+    protected function resolveValue(): ProfileSkills
     {
         $accesses = ProfileSkill::resolveAccessesOf(Profile::findByKey($this->request->targetProfileKey())->id);
         $given = [];

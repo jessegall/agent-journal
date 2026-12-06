@@ -7,8 +7,8 @@ namespace Domain\Tasks\Http\Pages\Tasks\Resolvers;
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Actors\Contracts\ActorLabels;
 use App\Agents\Enums\AccessType;
+use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Contracts\RecordHolderLabel;
-use App\Http\Pages\ChildPages\Data\ChildPageTabData;
 use App\Http\Pages\Resolver;
 use App\Shell\Enums\ReadView;
 use App\Support\Data\RecordIdentity;
@@ -22,6 +22,7 @@ use Domain\Tasks\Http\Layouts\Tasks\TaskShowPageLayout;
 use Domain\Tasks\Http\Pages\Tasks\Data\TaskPageTargetData;
 use Domain\Tasks\Http\Requests\TaskRequest;
 use Domain\Tasks\Models\Task;
+use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -30,9 +31,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  *
  * @extends Resolver<TaskPageTargetData>
  */
+#[Scoped]
 final class TaskPageTargetResolver extends Resolver
 {
     public function __construct(
+        private readonly ChildPageRegistry $children,
         private readonly TaskRequest $request,
         private readonly TaskRepository $tasks,
         private readonly RecordHolderLabel $holders,
@@ -41,11 +44,11 @@ final class TaskPageTargetResolver extends Resolver
         private readonly ActorLabels $labels,
     ) {}
 
-    public function resolve(): TaskPageTargetData
+    protected function resolveValue(): TaskPageTargetData
     {
         $taskId = $this->request->targetId();
         $routeValues = ['task' => $this->request->route('task')];
-        $tabs = ChildPageTabData::tabsOf(TaskShowPageLayout::childPages(), $routeValues, $taskId);
+        $tabs = $this->children->tabsOf(TaskShowPageLayout::class, $routeValues, $taskId);
 
         try {
             $details = $this->tasks->details($taskId, ReadView::Context);

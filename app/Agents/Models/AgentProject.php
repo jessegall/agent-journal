@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
-use App\Agents\Dtos\AgentProjectChoice;
+use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Events\AgentProjectKept;
 use App\Agents\Events\AgentProjectLeft;
 use App\Agents\Resources\AgentProjectResource;
@@ -49,7 +49,7 @@ final class AgentProject extends JournalModel implements ReadableModel
     /**
      * The agent works in the project, in the choice's mode.
      */
-    public static function create(string $agentId, AgentProjectChoice $choice, bool $isMain): self
+    public static function create(string $agentId, AgentProjectChoiceData $choice, bool $isMain): self
     {
         $record = new self();
         $record->agent_id = $agentId;
@@ -66,7 +66,7 @@ final class AgentProject extends JournalModel implements ReadableModel
     /**
      * Works on in the project in the choice's mode, as the main project or not.
      */
-    public function keep(AgentProjectChoice $choice, bool $isMain): void
+    public function keep(AgentProjectChoiceData $choice, bool $isMain): void
     {
         $this->mode = $choice->mode;
         $this->is_main = $isMain;

@@ -11,11 +11,13 @@ use App\Http\Requests\Profiles\ProfilesRequest;
 use App\Profiles\Data\ProfileSettingsEditorData;
 use App\Profiles\Models\Profile;
 use App\Profiles\ProfileSettingsService;
+use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
 
 /**
  * @extends Resolver<ProfileSettingsEditorData|Optional>
  */
+#[Scoped]
 final class ProfileSettingsEditorResolver extends Resolver
 {
     public function __construct(
@@ -24,7 +26,7 @@ final class ProfileSettingsEditorResolver extends Resolver
         private readonly ProfileSettingsService $settings,
     ) {}
 
-    public function resolve(): ProfileSettingsEditorData|Optional
+    protected function resolveValue(): ProfileSettingsEditorData|Optional
     {
         if (! $this->canEditProfiles()) {
             return Optional::create();

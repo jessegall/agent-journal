@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Reads;
 
-use App\Agents\Dtos\AgentProjectChoice;
-use App\Agents\Dtos\AgentProjectSet;
+use App\Agents\Data\AgentProjectChoiceData;
+use App\Agents\Data\AgentProjectSetData;
 use App\Agents\Models\Agent;
 use App\Agents\Resources\AgentProjectResource;
 use App\Projects\Commands\ChangeAgentProjects\ChangeAgentProjectsCommand;
@@ -31,7 +31,7 @@ final class AgentProjectsLoaderTest extends TestCase
         $this->journal->owner()->idleAgent('Writer')->exportFolders(['manual' => '/srv/manual']);
         $writer = $this->journal->agentCalled('Writer');
         $folder = $this->journal->readyFolder('manual', 'Manual');
-        $given = new AgentProjectSet([new AgentProjectChoice($folder->project_id, WorkspaceMode::Direct)], $folder->project_id);
+        $given = new AgentProjectSetData([new AgentProjectChoiceData($folder->project_id, WorkspaceMode::Direct)], $folder->project_id);
         $this->journal->asOwner(new ChangeAgentProjectsCommand($writer->id, $writer->project_revision, $given));
         $this->journal->actAs('Owner');
 

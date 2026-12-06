@@ -10,12 +10,14 @@ use Domain\Chat\Data\AgentTerminalData;
 use Domain\Chat\Data\TerminalCommandData;
 use Domain\Chat\Http\Requests\ChatAgentPageRequest;
 use Domain\Chat\Support\ChatAgents;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The terminal of the agent the chat's terminal page is about: the newest commands it ran, oldest first.
  *
  * @extends Resolver<AgentTerminalData>
  */
+#[Scoped]
 final class AgentTerminalResolver extends Resolver
 {
     /**
@@ -28,7 +30,7 @@ final class AgentTerminalResolver extends Resolver
         private readonly ChatAgents $agents,
     ) {}
 
-    public function resolve(): AgentTerminalData
+    protected function resolveValue(): AgentTerminalData
     {
         $agentId = $this->request->targetId();
         $agent = $this->agents->visibleAgent($agentId);

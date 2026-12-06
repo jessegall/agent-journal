@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Requests\Scripts;
 
 use App\Http\Requests\Web\TargetFormRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The request of one built-in example's page: the example its address names.
  */
+#[Scoped]
 final class ScriptExamplePageRequest extends TargetFormRequest
 {
     /**

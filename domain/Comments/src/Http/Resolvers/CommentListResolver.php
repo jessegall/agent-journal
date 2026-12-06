@@ -9,12 +9,14 @@ use App\Records\Contracts\RecordRepository;
 use Domain\Comments\Contracts\CommentRepository;
 use Domain\Comments\Data\CommentList;
 use Domain\Comments\Http\Requests\ListCommentsRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The requested page of comments on the requested record.
  *
  * @extends Resolver<CommentList>
  */
+#[Scoped]
 final class CommentListResolver extends Resolver
 {
     public function __construct(
@@ -23,7 +25,7 @@ final class CommentListResolver extends Resolver
         private readonly RecordRepository $records,
     ) {}
 
-    public function resolve(): CommentList
+    protected function resolveValue(): CommentList
     {
         $target = $this->records->identify($this->request->targetReference());
 

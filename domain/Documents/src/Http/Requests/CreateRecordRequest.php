@@ -6,12 +6,14 @@ namespace Domain\Documents\Http\Requests;
 
 use App\Http\Requests\Concerns\ReadsChosenProject;
 use App\Support\RecordReference;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The text of a new document or report. The limits are checked by MarkdownText in the command; this only asks for
  * the three strings.
  */
+#[Scoped]
 final class CreateRecordRequest extends FormRequest
 {
     use ReadsChosenProject;

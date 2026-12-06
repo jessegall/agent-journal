@@ -7,11 +7,18 @@ import type { ChatScrollScopeData, ChatScrollScopesData } from "@generated/types
 import { provideChatScrollScopes, useChatScrollScope } from "./useChatScrollScopes";
 
 const requests: ReloadOptions[] = vi.hoisted(() => []);
+const navigation = new Set<() => void>();
 const page = reactive({ url: "/chat/host", props: { chatScrollScopes: undefined as ChatScrollScopesData | undefined } });
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => page,
-    router: { reload: (options: ReloadOptions) => requests.push(options) },
+    router: {
+        reload: (options: ReloadOptions) => requests.push(options),
+        on: (_name: string, handler: () => void) => {
+            navigation.add(handler);
+            return () => navigation.delete(handler);
+        },
+    },
 }));
 vi.mock("@shared/protectedView", () => ({ protectedViewGeneration: ref(0) }));
 
@@ -30,6 +37,26 @@ function answer(request: ReloadOptions, scopes: ChatScrollScopeData[]): void {
 }
 
 describe("chat scroll registration", () => {
+    it("retries a failed registration on the next navigation", () => {
+        requests.length = 0;
+        const Host = defineComponent({
+            setup() {
+                provideChatScrollScopes();
+                useChatScrollScope("main", ref("inbox"));
+                return () => h("span");
+            },
+        });
+        const view = mount(Host);
+        requests[0].onNetworkError?.(new Error("offline"));
+        requests[0].onFinish?.({} as never);
+        expect(requests).toHaveLength(1);
+
+        for (const navigate of navigation) navigate();
+        expect(requests).toHaveLength(2);
+        expect(requests[1].data).toEqual(requests[0].data);
+        view.unmount();
+    });
+
     it("coalesces mounts into one snapshot and ignores the earlier answer", async () => {
         requests.length = 0;
         const beside = ref(true);

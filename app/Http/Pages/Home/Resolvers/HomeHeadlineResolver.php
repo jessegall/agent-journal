@@ -6,12 +6,14 @@ namespace App\Http\Pages\Home\Resolvers;
 
 use App\Http\Pages\Resolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Home's one sentence: a greeting for the time of day and how many items need the owner.
  *
  * @extends Resolver<string>
  */
+#[Scoped]
 final class HomeHeadlineResolver extends Resolver
 {
     private const array COUNT_PHRASES = [
@@ -25,7 +27,7 @@ final class HomeHeadlineResolver extends Resolver
 
     public function __construct(private readonly HomeNeedsResolver $needs) {}
 
-    public function resolve(): string
+    protected function resolveValue(): string
     {
         $count = count($this->needs->resolve());
         $greeting = $this->greeting();

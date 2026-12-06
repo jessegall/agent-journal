@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Layouts\Tasks;
 
+use App\Http\Attributes\Resolver;
 use App\Http\Layouts\ListPage\ListPageLayout;
+use App\Http\ListPage\ProjectItemLabel;
+use App\Http\ListPage\Search\TitleSearch;
 use App\Http\Navigation\Enums\Icon;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\CreationFieldData;
 use App\Http\Pages\ListPage\Data\FormData;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
-use App\Http\Pages\ListPage\ProjectItemLabel;
-use App\Http\Pages\ListPage\Search\TitleSearch;
 use Domain\Tasks\Dtos\TaskCard;
 use Domain\Tasks\Enums\TaskListFilter;
 use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskCanDraftResolver;
@@ -40,6 +40,9 @@ abstract class TasksPageLayout extends ListPageLayout
     public const string COMPONENT = 'tasks/Index';
 
     private const string NEW_TASK = 'task';
+
+    #[Hidden, FromContainer(TitleSearch::class)]
+    public TitleSearch $search;
 
     /**
      * The tasks page, with what it reads the tasks from.
@@ -124,9 +127,9 @@ abstract class TasksPageLayout extends ListPageLayout
         return 'Search tasks';
     }
 
-    protected function searchProvider(): string
+    protected function searchProvider(): TitleSearch
     {
-        return TitleSearch::class;
+        return $this->search;
     }
 
     protected function filterType(): string

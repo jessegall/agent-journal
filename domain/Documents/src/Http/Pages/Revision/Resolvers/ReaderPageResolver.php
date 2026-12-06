@@ -8,6 +8,7 @@ use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ReaderPage\ReaderPage;
 use App\Http\Pages\Resolver;
 use Domain\Documents\Data\RevisionView;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The reader header of a saved revision: its title and abstract, and a way to the current text when the revision is
@@ -15,11 +16,12 @@ use Domain\Documents\Data\RevisionView;
  *
  * @extends Resolver<ReaderPage>
  */
+#[Scoped]
 final class ReaderPageResolver extends Resolver
 {
     public function __construct(private readonly RevisionResolver $revision) {}
 
-    public function resolve(): ReaderPage
+    protected function resolveValue(): ReaderPage
     {
         $revision = $this->revision->resolve();
         $actions = $this->currentTextActions($revision);

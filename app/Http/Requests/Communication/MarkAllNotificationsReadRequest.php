@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Requests\Communication;
 
 use App\Notifications\Commands\MarkAllNotificationsRead\MarkAllNotificationsReadCommand;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
+#[Scoped]
 final class MarkAllNotificationsReadRequest extends FormRequest
 {
     /**

@@ -15,6 +15,7 @@ use Domain\Tasks\Dtos\TaskCard;
 use Domain\Tasks\Dtos\TaskFilters;
 use Domain\Tasks\Http\Requests\TaskRequest;
 use Domain\Tasks\Models\Task;
+use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -23,6 +24,7 @@ use Spatie\LaravelData\Optional;
  *
  * @extends Resolver<TaskWaitActionsData>
  */
+#[Scoped]
 final class TaskWaitActionsResolver extends Resolver
 {
     private const int CHOICES = 10;
@@ -33,7 +35,7 @@ final class TaskWaitActionsResolver extends Resolver
         private readonly CurrentAuthorizer $authorizer,
     ) {}
 
-    public function resolve(): TaskWaitActionsData
+    protected function resolveValue(): TaskWaitActionsData
     {
         return $this->waitActionsOf($this->request, $this->request->targetId());
     }

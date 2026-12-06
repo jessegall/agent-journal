@@ -9,17 +9,19 @@ use App\Agents\Models\Agent;
 use App\Http\Contracts\LiveSubject;
 use App\Http\Pages\Resolver;
 use Domain\Chat\Http\Requests\ChatAgentPageRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The newest tool calls of the agent the activity page is about, read again when that agent records a call.
  *
  * @extends Resolver<AgentToolCallsData>
  */
+#[Scoped]
 final class AgentToolCallsResolver extends Resolver implements LiveSubject
 {
     public function __construct(private readonly ChatAgentPageRequest $request) {}
 
-    public function resolve(): AgentToolCallsData
+    protected function resolveValue(): AgentToolCallsData
     {
         return AgentToolCallsData::ofAgent(Agent::findRequired($this->request->targetId()));
     }

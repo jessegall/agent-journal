@@ -14,7 +14,14 @@ enum Icon: string
     case Plan = 'plan';
     case Tasks = 'todos';
     case Rules = 'rules';
-    case Documents = 'docs';
+    case Documents = 'document';
+    case Report = 'report';
+    case Command = 'command';
+    case Page = 'page';
+    case SidebarCollapse = 'sidebar-collapse';
+    case SidebarExpand = 'sidebar-expand';
+    case SignOut = 'sign-out';
+    case Keyboard = 'keyboard';
     case Activity = 'activity';
     case Accounts = 'accounts';
     case Connections = 'connections';

@@ -13,7 +13,7 @@ use App\Http\Pages\Resolver;
  */
 final class LabelResolver extends Resolver
 {
-    public function resolve(): string
+    protected function resolveValue(): string
     {
         return 'label';
     }

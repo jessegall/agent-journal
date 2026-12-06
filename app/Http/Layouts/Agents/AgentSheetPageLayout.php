@@ -6,7 +6,6 @@ namespace App\Http\Layouts\Agents;
 
 use App\Http\Pages\Agents\AgentGeneralPage;
 use App\Http\Pages\Agents\Data\AgentSheetData;
-use App\Http\Pages\ChildPages\ProvidesChildPages;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Lazy;
@@ -18,8 +17,6 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  */
 abstract class AgentSheetPageLayout extends AgentGeneralPage
 {
-    use ProvidesChildPages;
-
     /**
      * The General tab stays chosen under the sheet.
      */

@@ -8,6 +8,7 @@ use App\Drivers\Contracts\TerminalDriver;
 use App\Drivers\DriverService;
 use App\Http\Middleware\Terminal\AuthenticateHostMachineFolder;
 use App\Projects\Models\HostMachineFolder;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,6 +16,7 @@ use Illuminate\Validation\Rule;
  * A linked folder's launcher asks for a new terminal agent: which command, its name, the terminal's name, the
  * digest of the token it made, and the model and effort.
  */
+#[Scoped]
 final class RegisterTerminalSessionRequest extends FormRequest
 {
     /**

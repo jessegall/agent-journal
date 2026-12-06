@@ -12,13 +12,14 @@ use Inertia\ScrollMetadata;
  * Resolves the first page of a note's lines, with the line the next page starts after.
  *
  * @extends Resolver<array{lines: list<string>, next: string}>
+ *
  * @implements ScrollPages<array{lines: list<string>, next: string}>
  */
 final class NoteLinesResolver extends Resolver implements ScrollPages
 {
     public const string PAGE_NAME = 'linesAfter';
 
-    public function resolve(): array
+    protected function resolveValue(): array
     {
         return ['lines' => ['Milk', 'Bread'], 'next' => 'Bread'];
     }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\ChangeAgentProjects;
 
-use App\Agents\Dtos\AgentProjectSet;
+use App\Agents\Data\AgentProjectSetData;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
@@ -21,6 +21,6 @@ final readonly class ChangeAgentProjectsCommand extends Command
     public function __construct(
         public string $agentId,
         public int $readAtRevision,
-        public AgentProjectSet $projects,
+        public AgentProjectSetData $projects,
     ) {}
 }

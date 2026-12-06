@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Http\Attributes\FromEncodedHeader;
-use Illuminate\Container\Container;
 use Illuminate\Foundation\Http\FormRequest;
 use PhpOption\Option;
 use Spatie\LaravelData\Contracts\BaseData;
@@ -23,6 +22,11 @@ use Spatie\LaravelData\Support\DataProperty;
  */
 abstract class DataFormRequest extends FormRequest
 {
+    public function __construct(private readonly DataConfig $data)
+    {
+        parent::__construct();
+    }
+
     /**
      * The value's rules, a field whose property has a default left optional: Spatie requires every property that is not
      * nullable, a default or not, and a field left out here takes its default.
@@ -68,7 +72,7 @@ abstract class DataFormRequest extends FormRequest
      */
     private function defaultedFields(): array
     {
-        $properties = Container::getInstance()->make(DataConfig::class)->getDataClass($this->dataClass())->properties;
+        $properties = $this->data->getDataClass($this->dataClass())->properties;
         $defaulted = $properties->filter(fn (DataProperty $property) => $property->hasDefaultValue);
 
         return array_values($defaulted->map($this->inputNameOf(...))->all());
@@ -92,7 +96,7 @@ abstract class DataFormRequest extends FormRequest
      */
     private function headerFields(): array
     {
-        $properties = Container::getInstance()->make(DataConfig::class)->getDataClass($this->dataClass())->properties;
+        $properties = $this->data->getDataClass($this->dataClass())->properties;
         $fields = [];
 
         foreach ($properties as $property) {

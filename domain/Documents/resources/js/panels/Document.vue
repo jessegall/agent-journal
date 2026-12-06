@@ -47,7 +47,7 @@ function openLinkedDocument(event: MouseEvent): void {
 <template>
     <div class="flex min-h-0 flex-1 flex-col" :data-document-panel="recordKey">
         <SidePanelHeader
-            icon="docs"
+            icon="document"
             :title="shown?.title ?? 'Document'"
             :subline="shown ? `Doc ${shown.number} · revision ${shown.revision} · ${dateTime(shown.createdAt)}` : undefined"
             @close="emit('close')"

@@ -12,6 +12,7 @@ use Domain\Chat\Data\AgentPageData;
 use Domain\Chat\Enums\ScrollReadStatus;
 use Domain\Chat\Http\Support\AgentChoiceCursor;
 use Domain\Chat\Http\Support\AgentList;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Inertia\ScrollMetadata;
 
@@ -20,6 +21,7 @@ use Inertia\ScrollMetadata;
  *
  * @implements ScrollPages<AgentPageData>
  */
+#[Scoped]
 final class AgentChoicesResolver extends Resolver implements ScrollPages
 {
     public const string AFTER = 'agentsAfter';
@@ -33,7 +35,7 @@ final class AgentChoicesResolver extends Resolver implements ScrollPages
         private readonly int $requestId,
     ) {}
 
-    public function resolve(): AgentPageData
+    protected function resolveValue(): AgentPageData
     {
         $page = $this->page();
 

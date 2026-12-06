@@ -8,10 +8,12 @@ use App\Http\Pages\Resolver;
 use Domain\Integrations\Data\GithubConnectionData;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Requests\IntegrationsRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * @extends Resolver<GithubConnectionData|null>
  */
+#[Scoped]
 final class GithubResolver extends Resolver
 {
     public function __construct(
@@ -19,7 +21,7 @@ final class GithubResolver extends Resolver
         private readonly GithubAccountResolver $account,
     ) {}
 
-    public function resolve(): GithubConnectionData|null
+    protected function resolveValue(): GithubConnectionData|null
     {
         if ($this->request->provider() !== IntegrationProvider::Github) {
             return null;

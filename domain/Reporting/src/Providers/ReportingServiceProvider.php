@@ -8,7 +8,7 @@ use App\Access\Contracts\ReadEntitlements;
 use App\Access\Contracts\SystemEntryPolicies;
 use App\Access\Dtos\ReadEntitlement;
 use App\Agents\Policies\AgentPolicy;
-use App\Http\Pages\Home\HomeSourceRegistry;
+use App\Http\Home\HomeSourceRegistry;
 use App\Setups\SetupProviderRegistry;
 use Domain\Reporting\Http\Support\UpdateReportHomeSource;
 use Domain\Reporting\Policies\ReporterRunPolicy;

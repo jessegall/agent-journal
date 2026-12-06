@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Http\Pages\ScrolledList;
+use App\Http\Responses\ScrolledList;
 use Domain\Chat\Data\AgentChoiceScopeData;
 use Domain\Chat\Data\AgentPageCursorData;
 use Domain\Chat\Data\AgentPageData;

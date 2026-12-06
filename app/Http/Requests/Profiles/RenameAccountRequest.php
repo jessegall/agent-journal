@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Profiles;
 
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The owner gives the account the route names a new name; the account's own rules check the name itself.
  */
+#[Scoped]
 final class RenameAccountRequest extends FormRequest
 {
     /**

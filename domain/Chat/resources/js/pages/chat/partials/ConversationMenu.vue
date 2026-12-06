@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { InfiniteScroll } from "@inertiajs/vue3";
-import MenuFooter from "./MenuFooter.vue";
+import MenuFooter from "@components/menu/MenuFooter.vue";
 import Button from "@components/button/Button.vue";
 import IconButton from "@components/button/IconButton.vue";
 import KeyboardKey from "@components/Text/KeyboardKey.vue";

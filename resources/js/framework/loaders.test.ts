@@ -14,7 +14,7 @@ vi.mock("@inertiajs/vue3", () => ({
     usePage: () => shown,
 }));
 
-const { load, loadAfter, LoaderCancelled, LoaderFailed } = await import("./loaders");
+const { load, loadAfter, LoaderCancelled, LoaderFailed, LoaderReplyInvalid } = await import("./loaders");
 
 const items = { key: "inbox.items", replyKey: "load_inbox_items" } as const;
 
@@ -78,6 +78,23 @@ describe("a loader call", () => {
         visits[0].onError?.({ body: "Too long." });
 
         expect(await call).toEqual({ status: "ok", value: 1 });
+    });
+
+    it.each([{ status: "ok" }, { status: "invalid", errors: { inboxId: false } }, { status: "unexpected" }])(
+        "rejects a malformed reply with the matching token",
+        async (reply) => {
+            const call = load(items, { inboxId: "i-1" });
+            answer(visits[0], { load_inbox_items: { token: loaderTokenOf(visits[0]), ...reply } });
+
+            await expect(call).rejects.toBeInstanceOf(LoaderReplyInvalid);
+        },
+    );
+
+    it("rejects an answer with no call token as malformed", async () => {
+        const call = load(items, { inboxId: "i-1" });
+        answer(visits[0], { load_inbox_items: { status: "ok", value: 1 } });
+
+        await expect(call).rejects.toBeInstanceOf(LoaderReplyInvalid);
     });
 
     it("rejects with LoaderCancelled when its visit finishes with its answer dropped, and once only after an answer", async () => {

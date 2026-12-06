@@ -8,12 +8,14 @@ use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
 use App\Http\Pages\Resolver;
 use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Models\Document;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the document a context menu was asked for, as the viewer may read it.
  *
  * @extends Resolver<DocumentMenuSubject>
  */
+#[Scoped]
 final class DocumentMenuSubjectResolver extends Resolver
 {
     public function __construct(private readonly RecordMenuTargetData $target) {}
@@ -21,7 +23,7 @@ final class DocumentMenuSubjectResolver extends Resolver
     /**
      * @throws DocumentMissing
      */
-    public function resolve(): DocumentMenuSubject
+    protected function resolveValue(): DocumentMenuSubject
     {
         return new DocumentMenuSubject(Document::resolveNumberOf($this->target->id));
     }

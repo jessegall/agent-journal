@@ -6,11 +6,12 @@ namespace App\Http\Layouts\Agents;
 
 use App\Agents\Enums\AgentListFilter;
 use App\Agents\Models\Agent;
+use App\Drivers\DriverService;
+use App\Http\Agents\AgentListSearch;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
-use App\Http\Pages\Agents\AgentListItem;
-use App\Http\Pages\Agents\AgentListSearch;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
+use App\Http\View\Agents\AgentListItemData;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -30,12 +31,15 @@ abstract class AgentsPageLayout extends ListPageLayout
 
     public const string ROUTE = 'agents.list';
 
+    #[Hidden, FromContainer(AgentListSearch::class)]
+    public AgentListSearch $search;
+
     /**
      * The agents page, with what it reads the agents from.
      */
     public function __construct(
-        #[Hidden, FromContainer(AgentListItem::class)]
-        public readonly AgentListItem $items,
+        #[Hidden, FromContainer(DriverService::class)]
+        public readonly DriverService $drivers,
     ) {}
 
     public function component(): string
@@ -57,9 +61,9 @@ abstract class AgentsPageLayout extends ListPageLayout
             ->lastWorkedFirst();
     }
 
-    protected function searchProvider(): string
+    protected function searchProvider(): AgentListSearch
     {
-        return AgentListSearch::class;
+        return $this->search;
     }
 
     protected function filterType(): string
@@ -79,6 +83,6 @@ abstract class AgentsPageLayout extends ListPageLayout
 
     protected function itemsOf(Collection $items): array
     {
-        return array_values($items->map($this->items->of(...))->all());
+        return array_values($items->map(fn (Agent $agent) => AgentListItemData::fromAgent($agent, $this->drivers))->all());
     }
 }

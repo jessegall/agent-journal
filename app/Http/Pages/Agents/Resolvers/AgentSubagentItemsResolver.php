@@ -5,30 +5,33 @@ declare(strict_types=1);
 namespace App\Http\Pages\Agents\Resolvers;
 
 use App\Agents\Models\Agent;
-use App\Http\Pages\Agents\AgentListItem;
+use App\Drivers\DriverService;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Agents\AgentsRequest;
+use App\Http\View\Agents\AgentListItemData;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The subagents the agent the address names started, each a row that opens its own page.
  *
  * @extends Resolver<list<ListPageItemData>>
  */
+#[Scoped]
 final class AgentSubagentItemsResolver extends Resolver
 {
     public function __construct(
         private readonly AgentsRequest $request,
-        private readonly AgentListItem $items,
+        private readonly DriverService $drivers,
     ) {}
 
     /**
      * @return list<ListPageItemData>
      */
-    public function resolve(): array
+    protected function resolveValue(): array
     {
         $subagents = Agent::findSubagentsOf($this->request->targetId());
 
-        return array_map($this->items->of(...), $subagents);
+        return array_map(fn (Agent $agent) => AgentListItemData::fromAgent($agent, $this->drivers), $subagents);
     }
 }

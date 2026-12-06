@@ -22,11 +22,13 @@ use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
+use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * @extends Resolver<RequestWindowData>
  */
+#[Scoped]
 final class ShellRequestDetailResolver extends Resolver
 {
     private const int PROPOSALS = 20;
@@ -43,7 +45,7 @@ final class ShellRequestDetailResolver extends Resolver
 
     public function __construct(private readonly ShellRequestIdResolver $requestId) {}
 
-    public function resolve(): RequestWindowData
+    protected function resolveValue(): RequestWindowData
     {
         $request = ShellRequest::query()
             ->whereKey($this->requestId->resolve())

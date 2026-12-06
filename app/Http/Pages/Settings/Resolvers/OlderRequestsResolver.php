@@ -9,6 +9,7 @@ use App\Http\Requests\Log\Data\RequestLogPageData;
 use App\Http\Requests\Log\RequestLogPages;
 use App\Http\Requests\Log\RequestLogReading;
 use App\Http\Requests\Log\RequestLogRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The page of the request log before the request the reload names, under the same filters, read only when the log
@@ -16,6 +17,7 @@ use App\Http\Requests\Log\RequestLogRequest;
  *
  * @extends Resolver<RequestLogPageData|null>
  */
+#[Scoped]
 final class OlderRequestsResolver extends Resolver
 {
     public function __construct(
@@ -24,7 +26,7 @@ final class OlderRequestsResolver extends Resolver
         private readonly RequestLogPages $pages,
     ) {}
 
-    public function resolve(): RequestLogPageData|null
+    protected function resolveValue(): RequestLogPageData|null
     {
         $filter = $this->filters->toData();
 

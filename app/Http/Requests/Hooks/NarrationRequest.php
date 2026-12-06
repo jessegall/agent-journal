@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Hooks;
 
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The text one authenticated terminal watcher observed.
  */
+#[Scoped]
 final class NarrationRequest extends FormRequest
 {
     /**

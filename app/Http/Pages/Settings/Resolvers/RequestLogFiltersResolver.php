@@ -8,12 +8,14 @@ use App\Http\Pages\Resolver;
 use App\Http\Requests\Log\Data\RequestLogPageInput;
 use App\Http\Requests\Log\RequestLogRequest;
 use App\Http\Requests\Settings\SettingsRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The filters the request log's address carries, so the log opens, reloads and goes Back under the same filters.
  *
  * @extends Resolver<RequestLogPageInput|null>
  */
+#[Scoped]
 final class RequestLogFiltersResolver extends Resolver
 {
     public function __construct(
@@ -21,7 +23,7 @@ final class RequestLogFiltersResolver extends Resolver
         private readonly RequestLogRequest $filters,
     ) {}
 
-    public function resolve(): RequestLogPageInput|null
+    protected function resolveValue(): RequestLogPageInput|null
     {
         if ($this->settings->section() !== RequestLogResolver::SECTION) {
             return null;

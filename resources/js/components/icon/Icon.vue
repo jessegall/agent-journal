@@ -5,6 +5,19 @@ import { computed } from "vue";
  * The hand-drawn version 5 icons (16 px box, stroke 1.4), only the shapes version 6 uses so far.
  */
 const shapes = {
+    "command": '<path d="M6 6h4v4H6zM6 6V4.5A1.5 1.5 0 1 0 4.5 6H6M10 6V4.5A1.5 1.5 0 1 1 11.5 6H10M6 10v1.5A1.5 1.5 0 1 1 4.5 10H6M10 10v1.5a1.5 1.5 0 1 0 1.5-1.5H10"/>',
+    "page": '<path d="M4 2.5h8A1.5 1.5 0 0 1 13.5 4v8a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 12V4A1.5 1.5 0 0 1 4 2.5ZM2.5 5.5h11M5 8.5h6M5 11h3.5"/>',
+    "document": '<path d="M4 1.8h5.5L12.5 5v9.2H4V1.8ZM9.5 1.8V5h3M6 8.5h4M6 11h4"/>',
+    "report": '<path d="M5.5 2.5h5v2h-5zM5.5 3.5H3.5v10.5h9V3.5h-2M6 9l1.4 1.4L10 7.8"/>',
+    "file": '<path d="M4 1.8h5.5L12.5 5v9.2H4V1.8ZM9.5 1.8V5h3M7 8.3 5.6 9.8 7 11.3M9.3 8.3l1.4 1.5-1.4 1.5"/>',
+    "sidebar-collapse": '<path d="M4 3h8a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 12 13H4a1.5 1.5 0 0 1-1.5-1.5v-7A1.5 1.5 0 0 1 4 3ZM6.5 3v10M11 6.3 9.3 8l1.7 1.7"/>',
+    "sidebar-expand": '<path d="M4 3h8a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 12 13H4a1.5 1.5 0 0 1-1.5-1.5v-7A1.5 1.5 0 0 1 4 3ZM6.5 3v10M9.3 6.3 11 8 9.3 9.7"/>',
+    "sign-out": '<path d="M6.5 2.5h-3v11h3M10 5l3 3-3 3M13 8H6.5"/>',
+    "keyboard": '<path d="M3 4h10a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5v-7A.5.5 0 0 1 3 4ZM5 6.6h.01M7 6.6h.01M9 6.6h.01M11 6.6h.01M5.5 9.4h5"/>',
+    sun: '<path d="M5.5 8a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M3.6 12.4l1-1M11.4 4.6l1-1"/>',
+    moon: '<path d="M13 9.6A5.5 5.5 0 0 1 6.4 3a5.5 5.5 0 1 0 6.6 6.6Z"/>',
+    monitor: '<path d="M2.5 3.5h11v7.5h-11zM6 13.5h4M8 11v2.5"/>',
+    "account-caret": '<path d="M5.5 6 8 3.5 10.5 6M5.5 10 8 12.5 10.5 10"/>',
     home: '<path d="M2.5 7.5L8 2.75l5.5 4.75v6.25h-3.75v-4h-3.5v4H2.5V7.5Z"/>',
     todos: '<circle cx="8" cy="8" r="5.75"/><path d="M5.6 8.1l1.7 1.7 3.2-3.5"/>',
     plan: '<path d="M4 14V2.5M4 3h7.5l-1.5 2.75 1.5 2.75H4"/>',
@@ -79,7 +92,6 @@ const shapes = {
     question:
         '<circle cx="8" cy="8" r="5.75"/><path d="M6.3 6.4a1.8 1.8 0 1 1 2.6 1.6c-.6.3-.9.7-.9 1.3"/><path d="M8 11.2v.1"/>',
     alert: '<circle cx="8" cy="8" r="5.75"/><path d="M8 4.8v3.8M8 11v.1"/>',
-    file: '<path d="M4 1.8h5.5L12.5 5v9.2H4V1.8Z"/><path d="M9.5 1.8V5h3M6 8.5h4M6 11h4"/>',
     skill: '<path d="M8 4.3C6.8 3.4 5 3.1 2.5 3.3v9.2c2.5-.2 4.3.1 5.5 1 1.2-.9 3-1.2 5.5-1V3.3C11 3.1 9.2 3.4 8 4.3Z"/><path d="M8 4.3v9.2"/>',
     lock: '<rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>',
     folder: '<path d="M2 4.2h4l1.2 1.5H14v7H2z"/>',

@@ -17,6 +17,7 @@ use Domain\Chat\Enums\ScrollReadStatus;
 use Domain\Chat\Enums\TerminalDirection;
 use Domain\Chat\Http\Support\TerminalOccurrence;
 use Domain\Chat\Http\Support\TerminalPosition;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Inertia\ScrollMetadata;
 
@@ -25,6 +26,7 @@ use Inertia\ScrollMetadata;
  *
  * @implements ScrollPages<TerminalLinesPageData>
  */
+#[Scoped]
 final class TerminalOutputResolver extends Resolver implements ScrollPages
 {
     private const int BLOCK_SIZE = 4096;
@@ -41,7 +43,7 @@ final class TerminalOutputResolver extends Resolver implements ScrollPages
         private readonly StreamPositionData|null $anchor = null,
     ) {}
 
-    public function resolve(): TerminalLinesPageData
+    protected function resolveValue(): TerminalLinesPageData
     {
         $fragments = [];
         $starts = [];

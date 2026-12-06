@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Support;
 
-use App\Http\Pages\ListPage\ProjectItemLabel;
+use App\Http\ListPage\ProjectItemLabel;
 use Domain\Tasks\Dtos\TaskCard;
 use Domain\Tasks\Dtos\TaskList;
 use Domain\Tasks\Http\View\TaskItem;

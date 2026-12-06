@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Links;
 
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The two records a link joins, named as users name them, such as doc 12 and task 7.
  */
+#[Scoped]
 final class LinkRecordsRequest extends FormRequest
 {
     /**

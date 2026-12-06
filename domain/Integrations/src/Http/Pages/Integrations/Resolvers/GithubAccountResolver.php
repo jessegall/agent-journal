@@ -17,7 +17,7 @@ final class GithubAccountResolver extends Resolver
 {
     public function __construct(private readonly CurrentActor $actors) {}
 
-    public function resolve(): IntegrationAccount|null
+    protected function resolveValue(): IntegrationAccount|null
     {
         return once(fn () => IntegrationAccount::findGithubOf($this->actors->actor()));
     }

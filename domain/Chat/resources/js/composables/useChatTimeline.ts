@@ -2,7 +2,7 @@ import { router, usePage } from "@inertiajs/vue3";
 import type { InfiniteScrollRef, ReloadOptions } from "@inertiajs/core";
 import type { ChatItemsPageData, ConversationData } from "@generated/types/chat";
 import type { ScrollReadFailureData } from "@generated/types/chat";
-import { onChatAccessEnded } from "@shared/chatAccess";
+import { onInboxAccessEnded } from "@shared/inboxAccess";
 import { computed, nextTick, onScopeDispose, ref, watch } from "vue";
 import type { Ref } from "vue";
 import { useChatScrollScope } from "./useChatScrollScopes";
@@ -245,7 +245,7 @@ export function useChatTimeline(
     const stopLive = router.on("live", (event) => {
         if (event.detail.props.includes("chat") || event.detail.props.includes("scriptEditorChat")) refresh();
     });
-    const stopAccess = onChatAccessEnded((lost) => {
+    const stopAccess = onInboxAccessEnded((lost) => {
         if (lost === conversation.value?.inboxId) deny();
     });
     onScopeDispose(() => {

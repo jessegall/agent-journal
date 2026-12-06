@@ -6,10 +6,12 @@ namespace App\Http\Requests\Scripts;
 
 use App\Http\Requests\DataFormRequest;
 use App\Profiles\Dtos\SaveScriptRevisionInput;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * @extends DataFormRequest<SaveScriptRevisionInput>
  */
+#[Scoped]
 final class SaveScriptRevisionRequest extends DataFormRequest
 {
     protected function dataClass(): string

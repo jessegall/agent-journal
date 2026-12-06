@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Login;
 
+use App\Http\Attributes\Resolver;
 use App\Http\Data\LoginInput;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\Login\Resolvers\LoginFormResolver;
 use App\Http\Pages\PageObject;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;

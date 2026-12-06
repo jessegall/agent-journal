@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Settings;
 
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * One settings group named from the settings page: its owner, its key and the revision the page read it at.
  */
+#[Scoped]
 class SettingsGroupRequest extends FormRequest
 {
     /**

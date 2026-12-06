@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Requests;
 
 use App\Http\Requests\Web\TargetFormRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * A page about one document: its address names the document's number.
  */
+#[Scoped]
 final class DocumentPageRequest extends TargetFormRequest
 {
     /**

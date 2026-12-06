@@ -9,12 +9,14 @@ use App\Http\Requests\Web\TargetFormRequest;
 use Domain\Plans\Data\PlanFiltersData;
 use Domain\Plans\Http\Requests\Concerns\ReadsPlanFilters;
 use Domain\Plans\Models\Plan;
+use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * A task opened inside its plan, both named by their numbers in the route, with the plan page's own query carried along
  * so Back to the plan restores its page and search.
  */
+#[Scoped]
 final class PlanTaskRequest extends TargetFormRequest
 {
     use ReadsPlanFilters;

@@ -30,7 +30,7 @@ const groups = [
     { key: "agents", label: "Agent containers" },
 ] as const;
 const selectedGroup = ref<ServiceGroup>(props.requestedGroup);
-const opened = ref<ServiceListItemData>();
+const opened = ref<string>();
 const log = ref<ServiceLogData | null>(null);
 const failed = ref(false);
 let request = 0;
@@ -38,10 +38,7 @@ let request = 0;
 const report = computed(() => props.reports[selectedGroup.value]);
 const items = computed(() => selectedGroup.value === "engine" ? props.engineItems : report.value?.items ?? []);
 const isReported = computed(() => report.value?.isAvailable === true);
-const logItem = computed(() => {
-    const selected = opened.value;
-    return selected === undefined ? undefined : items.value.find((item) => item.name === selected.name) ?? selected;
-});
+const logItem = computed(() => items.value.find((item) => item.name === opened.value));
 
 /** The group shown and the service whose log is open each have their own address. */
 function showAddress(url: string): void {
@@ -61,14 +58,14 @@ function close(): void {
     showAddress(serviceGroup.url(selectedGroup.value));
 }
 
-async function open(item: ServiceListItemData): Promise<void> {
+async function open(name: string): Promise<void> {
     const reading = ++request;
-    opened.value = item;
-    showAddress(serviceRoute.url({ group: selectedGroup.value, service: item.name }));
+    opened.value = name;
+    showAddress(serviceRoute.url({ group: selectedGroup.value, service: name }));
     log.value = null;
     failed.value = false;
 
-    const reply = await load(settingsServiceLog, { group: selectedGroup.value, name: item.name }).catch(() => undefined);
+    const reply = await load(settingsServiceLog, { group: selectedGroup.value, name }).catch(() => undefined);
     if (reading !== request) return;
 
     if (reply?.status === "ok") {
@@ -82,9 +79,7 @@ watch(() => props.requestedService, (name) => {
     if (!name) return;
 
     selectedGroup.value = props.requestedGroup;
-    const item = items.value.find((candidate) => candidate.name === name);
-    // A service not listed yet, such as the updater between runs, still opens its log by name.
-    void open(item ?? { name, state: "unknown", isRunning: false, detail: null, role: null, health: "", startedAt: null, restarts: 0 });
+    void open(name);
 }, { immediate: true });
 </script>
 
@@ -113,7 +108,7 @@ watch(() => props.requestedService, (name) => {
                     <TabPanel :value="group.key" class="flex min-h-0 flex-1">
                         <template v-if="group.key === selectedGroup">
                             <div class="min-h-0 min-w-0 flex-1 overflow-y-auto"
-                                :class="{ 'hidden md:block': logItem }">
+                                :class="{ 'hidden md:block': opened !== undefined }">
                                 <template v-if="report === undefined">
                                     <TableSkeleton
                                         :count="6"
@@ -130,8 +125,8 @@ watch(() => props.requestedService, (name) => {
                                     </template>
                                     <template v-if="items.length">
                                         <ServiceItems :group="group.key" :items="items" :is-reported="isReported"
-                                            :is-updating="group.key === 'engine' && isUpdating" :selected="logItem?.name"
-                                            @open="open" />
+                                            :is-updating="group.key === 'engine' && isUpdating" :selected="opened"
+                                            @open="open($event.name)" />
                                     </template>
                                     <template v-else-if="group.key === 'agents' && isReported">
                                         <EmptyState title="No agent containers" icon="term"
@@ -144,10 +139,10 @@ watch(() => props.requestedService, (name) => {
                                     </template>
                                 </template>
                             </div>
-                            <template v-if="logItem">
-                                <ServiceLogPanel :service="logItem" :group="group.key" :log="log" :failed="failed"
+                            <template v-if="opened !== undefined">
+                                <ServiceLogPanel :name="opened" :service="logItem" :group="group.key" :log="log" :failed="failed"
                                     :is-reported="isReported" :is-updating="group.key === 'engine' && isUpdating"
-                                    @close="close" @retry="open(logItem)" />
+                                    @close="close" @retry="open(opened)" />
                             </template>
                         </template>
                     </TabPanel>

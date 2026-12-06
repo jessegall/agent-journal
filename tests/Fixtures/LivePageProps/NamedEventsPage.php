@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\LivePageProps;
 
+use App\Http\Attributes\Resolver;
 use App\Http\LiveEvents;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\PageObject;
 use Inertia\LiveProp;
 

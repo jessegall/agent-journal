@@ -6,18 +6,19 @@ namespace App\Http\Pages\Agents\Resolvers;
 
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
+use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\Agents\Data\AgentPageTargetData;
-use App\Http\Pages\ChildPages\ChildPageRegistry;
-use App\Http\Pages\ChildPages\Data\ChildPageTabData;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Agents\AgentsRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The agent the address names, as the header of its page: its name, its live session, its actions and its tabs.
  *
  * @extends Resolver<AgentPageTargetData>
  */
+#[Scoped]
 final class AgentPageTargetResolver extends Resolver
 {
     public function __construct(
@@ -25,12 +26,12 @@ final class AgentPageTargetResolver extends Resolver
         private readonly ChildPageRegistry $children,
     ) {}
 
-    public function resolve(): AgentPageTargetData
+    protected function resolveValue(): AgentPageTargetData
     {
         $agent = Agent::resolveResourceOf($this->request->targetId());
         $liveSession = AgentSession::resolveLiveResourceOf($agent->id);
         $actions = $this->children->actionsOf(AgentShowPageLayout::class, $agent->id);
-        $tabs = ChildPageTabData::tabsOf(AgentShowPageLayout::childPages(), ['agent' => $agent->id], $agent->id);
+        $tabs = $this->children->tabsOf(AgentShowPageLayout::class, ['agent' => $agent->id], $agent->id);
 
         return new AgentPageTargetData(
             id: $agent->id,

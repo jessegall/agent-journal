@@ -6,15 +6,17 @@ namespace App\Http\Pages\ShellRequest\Resolvers;
 
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Processes\ShellRequestRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * @extends Resolver<string>
  */
+#[Scoped]
 final class ShellRequestIdResolver extends Resolver
 {
     public function __construct(private readonly ShellRequestRequest $request) {}
 
-    public function resolve(): string
+    protected function resolveValue(): string
     {
         return $this->request->requestId();
     }

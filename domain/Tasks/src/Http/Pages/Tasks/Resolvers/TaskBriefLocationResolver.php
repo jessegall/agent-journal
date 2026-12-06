@@ -8,6 +8,7 @@ use App\Http\Pages\Resolver;
 use Domain\Tasks\Dtos\TaskBriefLocation;
 use Domain\Tasks\Exceptions\TaskLocationUnavailable;
 use Domain\Tasks\Http\Requests\TaskRequest;
+use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -15,11 +16,12 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  *
  * @extends Resolver<TaskBriefLocation>
  */
+#[Scoped]
 final class TaskBriefLocationResolver extends Resolver
 {
     public function __construct(private readonly TaskRequest $request) {}
 
-    public function resolve(): TaskBriefLocation
+    protected function resolveValue(): TaskBriefLocation
     {
         try {
             return $this->request->excerpt();

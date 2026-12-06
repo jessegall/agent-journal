@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Web;
 
+use App\Http\ChildPages\ChildPageVisit;
 use App\Http\Pages\Agents\AgentGeneralPage;
 use App\Http\Pages\Agents\AgentSessionsPage;
-use App\Http\Pages\ChildPages\ChildPageVisit;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Pages\Chat\ChatPage;
 use Illuminate\Http\Request;

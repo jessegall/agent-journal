@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Data;
 
-use App\Http\Creation\Buildable;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -17,13 +16,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class PlanPhasePageTargetData extends Data
 {
-    /**
-     * @use Buildable<PlanPhasePageTargetDataFields>
-     */
-    use Buildable;
-
-    protected const string FIELDS = PlanPhasePageTargetDataFields::class;
-
     public function __construct(
         public readonly string $planNumber,
         public readonly string $planTitle,

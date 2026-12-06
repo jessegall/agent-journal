@@ -6,6 +6,7 @@ namespace App\Http\Requests\Search;
 
 use App\Http\Palette\Data\SearchInput;
 use App\Http\Requests\DataFormRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * One read of the palette's search: the scope, page size and continuation in the address, and the searched words in a
@@ -13,6 +14,7 @@ use App\Http\Requests\DataFormRequest;
  *
  * @extends DataFormRequest<SearchInput>
  */
+#[Scoped]
 final class PaletteSearchRequest extends DataFormRequest
 {
     protected function dataClass(): string

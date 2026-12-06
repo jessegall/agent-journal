@@ -9,12 +9,14 @@ use App\Http\Requests\Services\Data\ServicesPageData;
 use App\Http\Requests\Services\Enums\ServiceGroup;
 use App\Http\Requests\Settings\SettingsRequest;
 use App\Http\ServiceReports;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Every group of the installation's services, as the Services section shows them, while that section is open.
  *
  * @extends Resolver<list<ServicesPageData>|null>
  */
+#[Scoped]
 final class ServiceReportsResolver extends Resolver
 {
     public const string SECTION = 'services';
@@ -24,7 +26,7 @@ final class ServiceReportsResolver extends Resolver
     /**
      * @return list<ServicesPageData>|null
      */
-    public function resolve(): array|null
+    protected function resolveValue(): array|null
     {
         if ($this->settings->section() !== self::SECTION) {
             return null;

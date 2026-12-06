@@ -8,12 +8,14 @@ use App\Http\Requests\Concerns\ReadsIdempotencyKey;
 use App\Http\Requests\Sharing\Concerns\ReadsConfirmedPreview;
 use App\Sharing\Commands\CreateShare\CreateShareCommand;
 use App\Sharing\Support\Share\ShareDuration;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The owner confirms a saved preview into a share, for a number of minutes or the standard seven days, under the
  * Idempotency-Key header.
  */
+#[Scoped]
 final class CreateShareRequest extends FormRequest
 {
     use ReadsConfirmedPreview;

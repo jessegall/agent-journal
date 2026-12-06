@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import ChipButton from "@components/button/ChipButton.vue";
+import Button from "@components/button/Button.vue";
+import Chip from "@components/display/Chip.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
-import ChoiceFieldset from "@components/form/ChoiceFieldset.vue";
-import Toggle from "@components/form/Toggle.vue";
+import BoxedList from "@components/list/BoxedList.vue";
+import ListItem from "@components/list/ListItem.vue";
+import ListItemIcon from "@components/list/ListItemIcon.vue";
 import HintText from "@components/Text/HintText.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import type { NewChatPage } from "@generated/types/chat";
@@ -16,56 +18,58 @@ const props = defineProps<{
     disabled: boolean;
 }>();
 
-const modes: readonly { value: WorkspaceMode; label: string }[] = [
-    { value: "direct", label: "Folder" },
-    { value: "worktree", label: "Worktree" },
-];
+type Access = WorkspaceMode | "off";
 
-const items = computed(() =>
-    props.projects.map((project) => ({
-        ...project,
-        choice: props.choices.chosen.value.find((choice) => choice.projectId === project.id),
-    })),
-);
+function modes(allowsWorktrees: boolean): readonly { value: Access; label: string; disabled?: boolean; hint?: string }[] {
+    return [
+        { value: "off", label: "Off" },
+        { value: "direct", label: "Direct" },
+        { value: "worktree", label: "Worktree", disabled: !allowsWorktrees,
+            hint: allowsWorktrees ? undefined : "Worktrees unavailable" },
+    ];
+}
+
+const items = computed(() => {
+    const chosen = props.choices.chosen.value;
+    const main = props.choices.body.value.mainProjectId;
+    return props.projects.map((project) => {
+        const choice = chosen.find((each) => each.projectId === project.id);
+        const mode: Access = project.isReady && choice ? choice.mode : "off";
+        return { project, mode, isMain: mode !== "off" && project.id === main };
+    }).sort((first, second) =>
+        Number(second.isMain) - Number(first.isMain) + Number(second.mode !== "off") - Number(first.mode !== "off"),
+    );
+});
 </script>
 
 <template>
-    <ChoiceFieldset legend="Projects" data-project-choices>
-        <template v-for="project in items" :key="project.id">
-            <div class="flex flex-wrap items-center gap-2" data-project-choice>
-                <Toggle
-                    :label="project.label"
-                    :model-value="project.choice !== undefined"
-                    :disabled="disabled || (!project.isReady && project.choice === undefined)"
-                    @update:model-value="(isOn) => choices.toggle(project.id, isOn)"
-                />
-                <span class="flex-1 text-body">{{ project.label }}</span>
-                <template v-if="!project.isReady">
-                    <StateBadge label="Not ready" tone="warn" />
-                </template>
-                <template v-if="project.choice !== undefined">
-                    <template v-if="project.isReady && project.allowsWorktrees">
+    <div class="flex flex-col gap-2" data-project-choices>
+        <BoxedList :items="items" :key-of="({ project }) => project.id" flush>
+            <template #default="{ item }">
+                <ListItem variant="two" static class="border-b-0" data-project-choice>
+                    <template #lead><ListItemIcon name="folder" /></template>
+                    <template #title>
+                        <span class="flex items-center gap-2">
+                            <span class="truncate">{{ item.project.label }}</span>
+                            <Chip v-if="item.isMain" variant="faint">Main</Chip>
+                            <Button v-else-if="item.mode !== 'off'" variant="ghost" size="sm"
+                                :disabled="disabled" @click="choices.makeMain(item.project.id)">Make main</Button>
+                            <StateBadge v-if="!item.project.isReady" label="Not ready" tone="warn" />
+                        </span>
+                    </template>
+                    <template #subline>{{ item.project.item.line }}</template>
+                    <template #trail>
                         <SegmentedControl
-                            :label="`Where in ${project.label}`"
-                            :items="modes"
-                            :model-value="project.choice.mode"
-                            :disabled="disabled"
-                            @update:model-value="(mode) => choices.setMode(project.id, mode)"
+                            :label="`Access to ${item.project.label}`"
+                            :items="modes(item.project.allowsWorktrees)"
+                            :model-value="item.mode"
+                            :disabled="disabled || !item.project.isReady"
+                            @update:model-value="(mode) => choices.setMode(item.project.id, mode)"
                         />
                     </template>
-                    <ChipButton
-                        :pressed="choices.body.value.mainProjectId === project.id"
-                        :disabled="disabled"
-                        data-starts-here
-                        @click="choices.makeMain(project.id)"
-                    >
-                        Starts here
-                    </ChipButton>
-                </template>
-            </div>
-        </template>
-        <template v-if="choices.chosen.value.length === 0">
-            <HintText data-works-in-scratch>Works in scratch.</HintText>
-        </template>
-    </ChoiceFieldset>
+                </ListItem>
+            </template>
+        </BoxedList>
+        <HintText v-if="items.every((item) => item.mode === 'off')" data-works-in-scratch>No project: works in scratch.</HintText>
+    </div>
 </template>

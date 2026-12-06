@@ -7,6 +7,7 @@ namespace Domain\Sequences\Http\Requests;
 use App\Http\Requests\Concerns\ReadsChosenProject;
 use App\Http\Requests\DataFormRequest;
 use Domain\Sequences\Dtos\SequenceEdit;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * What the sequence editor saves: the name, the version it opened when it edits one, and the steps in order, each
@@ -14,6 +15,7 @@ use Domain\Sequences\Dtos\SequenceEdit;
  *
  * @extends DataFormRequest<SequenceEdit>
  */
+#[Scoped]
 final class SaveSequenceRequest extends DataFormRequest
 {
     use ReadsChosenProject;

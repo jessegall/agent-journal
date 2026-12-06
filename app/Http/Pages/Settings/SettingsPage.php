@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
+use App\Http\Attributes\Resolver;
 use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
+use App\Http\ListPage\ItemQuery;
 use App\Http\Loaders\Settings\ServiceLogLoader;
 use App\Http\Navigation\Declarations\Loader;
-use App\Http\Pages\Attributes\Resolver;
+use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\FormData;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
-use App\Http\Pages\ListPage\ItemQuery;
 use App\Http\Pages\Settings\Resolvers\OlderRequestsResolver;
 use App\Http\Pages\Settings\Resolvers\OpenedRequestResolver;
 use App\Http\Pages\Settings\Resolvers\RequestLogFiltersResolver;
@@ -23,6 +24,7 @@ use App\Http\Pages\Settings\Resolvers\SettingsSectionResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsServiceGroupResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsServiceResolver;
 use App\Http\Pages\Settings\Resolvers\SetupRequiredResolver;
+use App\Http\Pages\Setups\SetupsPage;
 use App\Http\Requests\Log\Data\RequestLogEntryData;
 use App\Http\Requests\Log\Data\RequestLogPageData;
 use App\Http\Requests\Log\Data\RequestLogPageInput;
@@ -30,7 +32,9 @@ use App\Http\Requests\Services\Data\ServicesPageData;
 use App\Http\Requests\Services\Enums\ServiceGroup;
 use App\Http\Settings\SettingsOwnerCheck;
 use App\Http\View\Settings\ServiceListLabels;
+use App\Http\View\Settings\SettingItemView;
 use App\Http\View\Settings\SettingsGroupView;
+use App\Settings\Setting\SettingRegistry;
 use Illuminate\Support\Collection;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
@@ -70,6 +74,8 @@ final class SettingsPage extends ListPageLayout
     ];
 
     public const string TITLE = 'Settings';
+
+    private const string DOMAIN_SWITCH = 'domain_';
 
     #[Computed]
     public string $unavailableLabel {
@@ -122,8 +128,8 @@ final class SettingsPage extends ListPageLayout
         public readonly OptionalProp|RequestLogPageData|null $olderRequests,
         #[Resolver(OpenedRequestResolver::class)]
         public readonly ClosureLazy|RequestLogEntryData|null $openedRequest,
-        #[Hidden, FromContainer(SettingsListItems::class)]
-        public readonly SettingsListItems $listItems,
+        #[Hidden, FromContainer(SettingsGroupsResolver::class)]
+        public readonly SettingsGroupsResolver $groupReader,
     ) {}
 
     /**
@@ -152,7 +158,7 @@ final class SettingsPage extends ListPageLayout
      */
     protected function query(): ItemQuery
     {
-        return ItemQuery::of($this->listItems->records());
+        return ItemQuery::of($this->listItems());
     }
 
     protected function itemsOf(Collection $items): array
@@ -160,14 +166,105 @@ final class SettingsPage extends ListPageLayout
         return array_values($items->all());
     }
 
-    protected function emptyNotice(): PageNoticeData
+    /**
+     * A row per group of settings, then the request log, the services, the setups and the system once any group is
+     * there.
+     *
+     * @return list<ListPageItemData>
+     */
+    private function listItems(): array
     {
-        return $this->listItems->emptyNotice();
+        $groups = $this->groupReader->resolve();
+        $records = array_map($this->itemOf(...), $groups);
+
+        if ($groups !== []) {
+            $requestLog = route('settings.request-log', absolute: false);
+            $requestLogLine = 'The newest requests the journal served';
+            $records[] = $this->item('request-log', 'Request log', $requestLogLine, 'Diagnostics', $requestLog);
+            $services = route('settings.services', absolute: false);
+            $servicesLine = 'Engine services and agent containers';
+            $records[] = $this->item('services', 'Services', $servicesLine, 'Diagnostics', $services);
+            $records[] = $this->setupsItem();
+            $system = route('settings.system', absolute: false);
+            $records[] = $this->item('system', 'System', 'Factory reset', 'This journal', $system);
+        }
+
+        return $records;
     }
 
+    /**
+     * The section shown, or the first group of settings when the page opens on none.
+     */
     protected function selectedKey(): string|null
     {
-        return $this->listItems->selectedKey();
+        $section = $this->section;
+
+        if ($section === '') {
+            return $this->groupReader->resolve()[0]->key ?? null;
+        }
+
+        return $section;
+    }
+
+    protected function emptyNotice(): PageNoticeData
+    {
+        if ($this->isSetupRequired) {
+            $line = 'They show here once the journal has set them up.';
+
+            return new PageNoticeData(Icon::Settings, 'Settings are being set up', $line);
+        }
+
+        return new PageNoticeData(Icon::Settings, 'No settings', 'There are no settings available.');
+    }
+
+    private function itemOf(SettingsGroupView $group): ListPageItemData
+    {
+        $name = array_find($group->items, fn (SettingItemView $item) => $item->key === 'display_name');
+        $line = $group->isSwitched ? null : ($name->text ?? $group->description);
+
+        $heading = $group->owner === SettingRegistry::CORE && ! str_starts_with($group->key, self::DOMAIN_SWITCH)
+            ? 'This journal'
+            : 'Domains';
+
+        $mark = $group->isSwitched && ! $group->isOn ? 'Off' : null;
+
+        $href = route(SettingsPage::GROUP_ROUTE, ['settingGroup' => $group->key], false);
+
+        return $this->item($group->key, $group->label, $line, $heading, $href, $mark);
+    }
+
+    /**
+     * The row that opens Settings › Setups, a page of its own.
+     */
+    private function setupsItem(): ListPageItemData
+    {
+        $href = route(SetupsPage::ROUTE, absolute: false);
+
+        return ListPageItemData::from([
+            'key' => 'setups',
+            'label' => 'Setups',
+            'line' => 'Welcome and feature setups',
+            'href' => $href,
+            'groupLabel' => 'This journal',
+        ]);
+    }
+
+    private function item(
+        string $key,
+        string $label,
+        string|null $line,
+        string $heading,
+        string $href,
+        string|null $mark = null,
+    ): ListPageItemData {
+        return ListPageItemData::from([
+            'key' => $key,
+            'label' => $label,
+            'line' => $line,
+            'href' => $href,
+            'markLabel' => $mark,
+            'groupLabel' => $heading,
+        ]);
     }
 
     private function serviceListLabels(): ServiceListLabels

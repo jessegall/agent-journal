@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Processes;
 
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The module bundle an owner activates: its module, version and the exact digest they reviewed.
  */
+#[Scoped]
 final class ApproveBundleRequest extends FormRequest
 {
     /**

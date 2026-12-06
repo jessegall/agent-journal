@@ -19,7 +19,7 @@ final class RuleViewResolver extends Resolver
 {
     public function __construct(private readonly RulesRequest $request, private readonly RuleRepository $rules) {}
 
-    public function resolve(): RuleView|Optional
+    protected function resolveValue(): RuleView|Optional
     {
         return once($this->read(...));
     }

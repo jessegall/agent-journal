@@ -8,12 +8,14 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorTypes;
 use App\Http\Requests\Concerns\ReadsOptionalInput;
 use App\Support\IdListPage;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
  * Whose auto-assignments to list, and the id the page starts after.
  */
+#[Scoped]
 final class ListAutoAssignmentsRequest extends FormRequest
 {
     use ReadsOptionalInput;

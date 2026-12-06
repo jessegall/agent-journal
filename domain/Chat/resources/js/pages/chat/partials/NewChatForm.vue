@@ -60,7 +60,7 @@ const projects = useProjectChoices([], null);
 const readyProjects = computed(() => props.projectChoices.filter((project) => project.isReady));
 
 if (props.startProjectId !== null && readyProjects.value.some((project) => project.id === props.startProjectId)) {
-    projects.toggle(props.startProjectId, true);
+    projects.setMode(props.startProjectId, "direct");
 }
 const profileOptions = computed(() => props.profiles.map((profile) => ({ value: profile.key, label: profile.label })));
 const isStarting = ref(false);

@@ -7,6 +7,7 @@ namespace Domain\Rules\Http\Requests;
 use App\Http\Requests\Concerns\ReadsChosenProject;
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use Domain\Rules\Models\Rule;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -14,6 +15,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * Which proposed rule to review, named by the route; by the record's number; a number no record has is not found
  * before any work; an approval may name the project or Global it holds for.
  */
+#[Scoped]
 final class ReviewRuleRequest extends FormRequest
 {
     use ReadsChosenProject;

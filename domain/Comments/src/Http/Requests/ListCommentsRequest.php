@@ -8,10 +8,12 @@ use App\Http\Requests\Concerns\ReadsOptionalInput;
 use App\Http\Requests\RecordTargetRequest;
 use App\Support\IdListPage;
 use App\Support\Reads\Dtos\PageSize;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * A page of one record's comments, after a comment id when reading on.
  */
+#[Scoped]
 final class ListCommentsRequest extends RecordTargetRequest
 {
     use ReadsOptionalInput;

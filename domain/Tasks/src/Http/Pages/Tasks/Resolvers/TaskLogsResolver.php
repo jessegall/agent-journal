@@ -14,6 +14,7 @@ use Domain\Tasks\Dtos\TaskLogPage;
 use Domain\Tasks\Dtos\TaskTransition;
 use Domain\Tasks\Http\Requests\TaskRequest;
 use Domain\Tasks\Models\TaskLogEntry;
+use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -21,6 +22,7 @@ use Spatie\LaravelData\Optional;
  *
  * @extends Resolver<TaskLogsData>
  */
+#[Scoped]
 final class TaskLogsResolver extends Resolver
 {
     private const int PAGE = 30;
@@ -30,7 +32,7 @@ final class TaskLogsResolver extends Resolver
         private readonly TaskActivityRepository $activity,
     ) {}
 
-    public function resolve(): TaskLogsData
+    protected function resolveValue(): TaskLogsData
     {
         return $this->logsOf($this->request, $this->request->targetId());
     }

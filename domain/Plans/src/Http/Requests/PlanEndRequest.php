@@ -7,6 +7,7 @@ namespace Domain\Plans\Http\Requests;
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -15,6 +16,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * Cancelling or finishing a plan from its page: the plan by its route number, the revision and state the reader read,
  * and the reason or the finish note.
  */
+#[Scoped]
 final class PlanEndRequest extends FormRequest
 {
     use ReadsRouteNumber;

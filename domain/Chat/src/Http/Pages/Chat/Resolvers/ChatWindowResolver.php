@@ -11,21 +11,22 @@ use App\Http\Pages\Resolver;
 use App\Inboxes\Models\InboxMember;
 use App\States\Exceptions\StackTargetRefused;
 use App\Support\Exceptions\PrivateRecordMissing;
-use Domain\Chat\Data\ChatWindowData;
-use Domain\Chat\Data\ChatWindowDataFields;
+use Domain\Chat\Data\ChatData;
 use Domain\Chat\Dtos\Support\ChatAgent;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Support\AgentList;
 use Domain\Chat\Http\Support\ChatWindowReader;
 use Domain\Chat\Support\ChatAgents;
 use Domain\Chat\Support\ChatCatalogue;
+use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
 
 /**
  * Reads the chat controls and the single conversation selected by this visit.
  *
- * @extends Resolver<ChatWindowData>
+ * @extends Resolver<ChatData>
  */
+#[Scoped]
 final class ChatWindowResolver extends Resolver
 {
     public function __construct(
@@ -36,45 +37,33 @@ final class ChatWindowResolver extends Resolver
         private readonly AgentList $listing,
     ) {}
 
-    public function resolve(): ChatWindowData
-    {
-        $fields = $this->fillShell(ChatWindowData::build());
-        $chosenInbox = $this->request->chosenInbox();
-
-        if ($chosenInbox->isEmpty()) {
-            return $fields->selectedAgents([])->finish();
-        }
-
-        return $this->withInbox($fields, $chosenInbox->get());
-    }
-
-    private function withInbox(ChatWindowDataFields $fields, string $inboxId): ChatWindowData
-    {
-        $inbox = $this->chats->attached($inboxId);
-        $members = InboxMember::resolveAttachedTo([$inbox->id], Agent::class);
-        $memberIds = array_map(fn (ActorReference $member) => $member->id, $members);
-        $selected = $this->listing->selected($memberIds);
-        $chosen = $fields->selectedAgents($selected)->selectedInboxId($inbox->id);
-
-        if (count($members) !== 1) {
-            $conversation = $this->pages->pageFor(null, $inbox);
-
-            return $chosen->conversation($conversation)->finish();
-        }
-
-        $agent = $this->visibleOrPrivate($members[0]->id);
-        $conversation = $this->pages->pageFor($agent, $inbox);
-
-        return $chosen->selectedAgentId($agent->agentId)->conversation($conversation)->finish();
-    }
-
-    private function fillShell(ChatWindowDataFields $fields): ChatWindowDataFields
+    protected function resolveValue(): ChatData
     {
         $chats = $this->chats->joined()->limit(InboxMember::ATTACHED_LIMIT)->get();
+        $selectedAgents = [];
+        $selectedInboxId = Optional::create();
+        $selectedAgentId = Optional::create();
+        $conversation = Optional::create();
 
-        return $fields->chats($this->pages->summariesOf($chats))
-            ->canCreateChats($this->chats->canCreate())
-            ->addAccountAddress($this->addAccountAddress());
+        foreach ($this->request->chosenInbox() as $inboxId) {
+            $inbox = $this->chats->attached($inboxId);
+            $members = InboxMember::resolveAttachedTo([$inbox->id], Agent::class);
+            $agent = count($members) === 1 ? $this->visibleOrPrivate($members[0]->id) : null;
+            $selectedAgents = $this->listing->selected(array_map(fn (ActorReference $member) => $member->id, $members));
+            $selectedInboxId = $inbox->id;
+            $selectedAgentId = $agent->agentId ?? Optional::create();
+            $conversation = $this->pages->pageFor($agent, $inbox);
+        }
+
+        return ChatData::from([
+            'selectedAgents' => $selectedAgents,
+            'selectedInboxId' => $selectedInboxId,
+            'selectedAgentId' => $selectedAgentId,
+            'conversation' => $conversation,
+            'chats' => $this->pages->summariesOf($chats),
+            'canCreateChats' => $this->chats->canCreate(),
+            'addAccountAddress' => $this->addAccountAddress(),
+        ]);
     }
 
     /**

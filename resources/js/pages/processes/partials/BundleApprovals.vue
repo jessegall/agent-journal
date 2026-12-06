@@ -19,7 +19,7 @@ const host = useHostKey();
 const requests = new Map<string, string>();
 const pending = reactive(new Set<string>());
 const alert = useTemplateRef<HTMLElement>("alert");
-const refusal = computed(() => page.props.errors.review ?? "");
+const refusal = computed(() => page.props.errors.review);
 
 function approveBundle(bundle: BundleListItemData): void {
     if (pending.has(bundle.digest)) {
@@ -57,7 +57,7 @@ function approveBundle(bundle: BundleListItemData): void {
 
 <template>
     <TitledSection title="Module bundles waiting" compact aria-label="Module bundles waiting">
-        <template v-if="refusal !== ''">
+        <template v-if="refusal">
             <p ref="alert" role="alert" tabindex="-1">{{ refusal }}</p>
         </template>
         <template v-if="items.length === 0">

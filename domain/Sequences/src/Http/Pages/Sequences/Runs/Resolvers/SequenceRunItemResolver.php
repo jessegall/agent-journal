@@ -7,6 +7,7 @@ namespace Domain\Sequences\Http\Pages\Sequences\Runs\Resolvers;
 use App\Http\Pages\Resolver;
 use Domain\Sequences\Http\View\SequenceRunItem;
 use Domain\Sequences\Models\SequenceRun;
+use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -14,11 +15,12 @@ use Spatie\LaravelData\Optional;
  *
  * @extends Resolver<SequenceRunItem|Optional>
  */
+#[Scoped]
 final class SequenceRunItemResolver extends Resolver
 {
     public function __construct(private readonly SequenceRunResolver $requested) {}
 
-    public function resolve(): SequenceRunItem|Optional
+    protected function resolveValue(): SequenceRunItem|Optional
     {
         $run = $this->requested->resolve();
 

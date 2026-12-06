@@ -8,6 +8,7 @@ use App\Http\Requests\DataFormRequest;
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use Domain\Documents\Dtos\DraftEdit;
 use Domain\Documents\Dtos\DraftTarget;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * An editor action on a document page: the document from the route, and for a save or close the token, the version
@@ -15,6 +16,7 @@ use Domain\Documents\Dtos\DraftTarget;
  *
  * @extends DataFormRequest<DraftEdit>
  */
+#[Scoped]
 final class DraftPageRequest extends DataFormRequest
 {
     use ReadsRouteNumber;

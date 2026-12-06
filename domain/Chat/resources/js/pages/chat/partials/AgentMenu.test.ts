@@ -210,7 +210,7 @@ describe("AgentMenu", () => {
         expect(projectReads.map((read) => read.input)).toEqual([{ agentId: "agent-1" }]);
         projectReads[0]?.answer({
             status: "ok",
-            value: { agentId: "agent-1", revision: 3, assigned: [], choices: [], isTerminal: true, terminalPath: "/work" },
+            value: { agentId: "agent-1", revision: 3, assigned: [], choices: [], isTerminal: true, terminalPath: "/work", terminalHost: "Host" },
         });
         await flushPromises();
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Routes;
 
 use App\Http\Events\PageChanged;
-use App\Http\Pages\Projects\ProjectListItem;
+use App\Http\View\Projects\ProjectListItemData;
 use App\Inboxes\Models\Inbox;
 use App\Profiles\Data\ProfileBase;
 use Domain\Chat\ChatDomain;
@@ -29,7 +29,7 @@ final class ChatControllerNewChatGetTest extends GuardedRouteEntryTestCase
     {
         $this->journal->owner()->installProfiles()->project('Library');
         $project = $this->journal->projectCalled('Library');
-        $item = ProjectListItem::of($project->id, 'Library', null);
+        $item = ProjectListItemData::fromFolder($project->id, 'Library', null);
 
         $this->actingAs($this->journal->ownerUser())->get(route('chat.new-chat'))->assertInertia(
             fn (AssertableInertia $page) => $page->where('projectChoices.0.item', $item->toArray())->etc(),
@@ -40,7 +40,7 @@ final class ChatControllerNewChatGetTest extends GuardedRouteEntryTestCase
     {
         $this->journal->owner()->installProfiles();
         $folder = $this->journal->linkedFolder('/Users/lee/tunler', 'lees-mac');
-        $item = ProjectListItem::of($folder->project_id, 'tunler', 'lees-mac: /Users/lee/tunler');
+        $item = ProjectListItemData::fromFolder($folder->project_id, 'tunler', 'lees-mac: /Users/lee/tunler');
 
         $this->actingAs($this->journal->ownerUser())->get(route('chat.new-chat'))->assertInertia(
             fn (AssertableInertia $page) => $page->where('projectChoices.0.item', $item->toArray())->etc(),

@@ -9,6 +9,7 @@ use App\Accounts\Models\Account;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Profiles\AccountPageRequest;
 use App\Http\View\Accounts\AccountPageTargetData;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Routing\Redirector;
 
@@ -18,6 +19,7 @@ use Illuminate\Routing\Redirector;
  *
  * @extends Resolver<AccountPageTargetData>
  */
+#[Scoped]
 final class AccountPageTargetResolver extends Resolver
 {
     public function __construct(
@@ -26,7 +28,7 @@ final class AccountPageTargetResolver extends Resolver
         private readonly Redirector $redirects,
     ) {}
 
-    public function resolve(): AccountPageTargetData
+    protected function resolveValue(): AccountPageTargetData
     {
         $account = Account::query()->whereKey($this->request->targetId())->first();
 

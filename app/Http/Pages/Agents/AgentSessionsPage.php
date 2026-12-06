@@ -6,9 +6,9 @@ namespace App\Http\Pages\Agents;
 
 use App\Agents\Data\AgentSessionListItemData;
 use App\Agents\Models\AgentSession;
+use App\Http\Attributes\Resolver;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\Agents\Resolvers\AgentSessionItemsResolver;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;

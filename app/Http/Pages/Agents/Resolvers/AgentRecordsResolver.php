@@ -6,12 +6,14 @@ namespace App\Http\Pages\Agents\Resolvers;
 
 use App\Agents\Contracts\AgentRecordList;
 use App\Agents\Data\AgentItemPageData;
+use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Contracts\ScrollPages;
 use App\Http\Layouts\Agents\AgentRecordsPageLayout;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Agents\AgentsRequest;
 use App\Support\Reflection\Contracts\ReflectorFactory;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\ItemNotFoundException;
 use Inertia\ScrollMetadata;
 
@@ -23,14 +25,16 @@ use Inertia\ScrollMetadata;
  *
  * @implements ScrollPages<AgentItemPageData>
  */
+#[Scoped]
 final class AgentRecordsResolver extends Resolver implements ScrollPages
 {
     public function __construct(
+        private readonly ChildPageRegistry $children,
         private readonly AgentsRequest $request,
         private readonly ReflectorFactory $reflectors,
     ) {}
 
-    public function resolve(): AgentItemPageData
+    protected function resolveValue(): AgentItemPageData
     {
         $search = $this->request->searchWords();
         $list = $this->shownList();
@@ -66,13 +70,13 @@ final class AgentRecordsResolver extends Resolver implements ScrollPages
      */
     private function shownList(): AgentRecordList
     {
-        foreach (AgentShowPageLayout::childPages() as $tab) {
+        foreach ($this->children->childrenOf(AgentShowPageLayout::class) as $tab) {
             $reflector = $this->reflectors->make($tab);
 
             if ($reflector->isSubclassOf(AgentRecordsPageLayout::class) && $this->request->routeIs($tab::route())) {
                 $layout = $reflector->name();
 
-                return $layout::recordList();
+                return $this->children->recordListOf($layout);
             }
         }
 

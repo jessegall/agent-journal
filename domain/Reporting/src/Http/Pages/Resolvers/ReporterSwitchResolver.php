@@ -10,11 +10,13 @@ use App\Settings\Contracts\SettingsRepository;
 use App\Settings\DisabledSettingsGroup;
 use Domain\Reporting\Http\Pages\Data\ReporterSwitchData;
 use Domain\Reporting\Settings\ReporterSettings;
+use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
 
 /**
  * @extends Resolver<ReporterSwitchData>
  */
+#[Scoped]
 final class ReporterSwitchResolver extends Resolver
 {
     public function __construct(
@@ -22,7 +24,7 @@ final class ReporterSwitchResolver extends Resolver
         private readonly ReporterSettings $settings,
     ) {}
 
-    public function resolve(): ReporterSwitchData
+    protected function resolveValue(): ReporterSwitchData
     {
         $snapshot = $this->values->snapshot($this->settings);
         $group = $snapshot->group($this->settings->reporter);

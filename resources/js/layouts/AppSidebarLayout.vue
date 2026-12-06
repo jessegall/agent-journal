@@ -47,7 +47,7 @@ const documentTitle = useDocumentTitle(() => tabTitle.value);
         <InstallationUpdateBar />
         <ReconnectingBand />
         <div class="flex min-h-0 flex-1">
-            <AppSidebar />
+            <AppSidebar :shell="page.props.shell" />
             <div class="relative flex min-w-0 flex-1 flex-col">
                 <template v-if="page.props.shell">
                     <FocusModeBar><AppTopbar :title="title" :shell="page.props.shell" /></FocusModeBar>

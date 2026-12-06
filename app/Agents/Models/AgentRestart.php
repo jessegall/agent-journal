@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Models;
 
 use App\Actors\ActorReference;
+use App\Agents\Data\AgentProjectChangeData;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Enums\RestartStage;
 use App\Agents\Events\AgentRestartApplied;
@@ -35,6 +36,8 @@ use Illuminate\Support\Str;
  * @property string $session_id
  * @property string|null $turn_id
  * @property Collection<int, RestartSetting> $settings
+ * @property AgentProjectChangeData|null $project_change
+ * @property bool|null $projects_restored
  * @property RestartStage $stage
  * @property CarbonImmutable $requested_at
  * @property CarbonImmutable $kill_due_at
@@ -64,6 +67,8 @@ final class AgentRestart extends JournalModel implements AuthoredModel, Readable
         return [
             'settings' => AsEnumCollection::of(RestartSetting::class),
             'stage' => RestartStage::class,
+            'project_change' => AgentProjectChangeData::class,
+            'projects_restored' => 'boolean',
             'requested_at' => 'immutable_datetime',
             'kill_due_at' => 'immutable_datetime',
             'kill_requested_at' => 'immutable_datetime',
@@ -77,10 +82,15 @@ final class AgentRestart extends JournalModel implements AuthoredModel, Readable
     /**
      * The running session is asked to restart on the changed settings, while the turn runs or at once when none does.
      */
-    public static function create(AgentSession $session, SessionTurn|null $turn, RestartSetting ...$settings): self
-    {
+    public static function create(
+        AgentSession $session,
+        SessionTurn|null $turn,
+        AgentProjectChangeData|null $projectChange,
+        RestartSetting ...$settings,
+    ): self {
         $restart = new self();
         $restart->setRequest($session, $turn, ...$settings);
+        $restart->project_change = $projectChange;
         $restart->saveAndAssert();
 
         $requested = new AgentRestartRequested(
@@ -101,8 +111,12 @@ final class AgentRestart extends JournalModel implements AuthoredModel, Readable
     /**
      * A further change while the restart waits: it joins this restart.
      */
-    public function widen(RestartSetting ...$settings): void
+    public function widen(AgentProjectChangeData|null $projectChange, RestartSetting ...$settings): void
     {
+        if ($projectChange !== null) {
+            $this->project_change = $projectChange->after($this->project_change);
+        }
+
         $this->settings = $this->settings->merge(array_values($settings))->unique()->values();
         $this->saveAndAssert();
         $this->raise(new AgentRestartWidened($this->id, $this->agent_id));
@@ -134,9 +148,10 @@ final class AgentRestart extends JournalModel implements AuthoredModel, Readable
     /**
      * The restart cannot be applied, and keeps the reason why.
      */
-    public function fail(string $reason): void
+    public function fail(string $reason, bool $projectsRestored): void
     {
         $this->stage = RestartStage::Failed;
+        $this->projects_restored = $projectsRestored;
         $this->failure = Str::limit($reason, self::FAILURE_CHARACTER_LIMIT);
         $this->settled_at = CarbonImmutable::now();
         $this->saveAndAssert();
@@ -161,6 +176,14 @@ final class AgentRestart extends JournalModel implements AuthoredModel, Readable
     public static function findLocked(string $id): self
     {
         return self::query()->lockForUpdate()->findOrFail($id);
+    }
+
+    public static function lockForSettlement(string $id): self
+    {
+        $restart = self::query()->findOrFail($id);
+        Agent::findLockedForFolderChange($restart->agent_id);
+
+        return self::findLocked($id);
     }
 
     public static function findOpenOfAgent(string $agentId): self|null

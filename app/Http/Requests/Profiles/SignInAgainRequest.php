@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Profiles;
 
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The owner's confirmed start of signing a saved account in again; the page's Idempotency-Key header names this
  * click, so a repeat answers the same attempt.
  */
+#[Scoped]
 final class SignInAgainRequest extends FormRequest
 {
     /**

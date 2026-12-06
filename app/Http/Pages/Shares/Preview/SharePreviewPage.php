@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Shares\Preview;
 
-use App\Http\Pages\Attributes\Resolver;
+use App\Http\Attributes\Resolver;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Shares\Preview\Resolvers\SharePreviewResolver;
 use App\Http\Requests\Sharing\SharePreviewPageRequest;

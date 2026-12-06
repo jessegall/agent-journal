@@ -7,11 +7,13 @@ namespace App\Http\Requests\Assignments;
 use App\Actors\Contracts\ActorTypes;
 use App\Assignments\Commands\DisableAutoAssignment\DisableAutoAssignmentCommand;
 use App\Http\Requests\Assignments\Concerns\ReadsAutoAssignmentInput;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * An auto-assignment to turn off, and the revision the caller read.
  */
+#[Scoped]
 final class DisableAutoAssignmentRequest extends FormRequest
 {
     use ReadsAutoAssignmentInput;

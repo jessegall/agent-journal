@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\ListPage\Contracts;
 
-use App\Http\Pages\ListPage\ItemQuery;
+use App\Http\ListPage\ItemQuery;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 

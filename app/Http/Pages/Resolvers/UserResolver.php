@@ -21,7 +21,7 @@ final class UserResolver extends Resolver
 {
     public function __construct(private readonly Guard $auth) {}
 
-    public function resolve(): Option
+    protected function resolveValue(): Option
     {
         $user = $this->auth->user();
 

@@ -8,12 +8,14 @@ use App\Assignments\Data\AutoAssignmentStatusData;
 use App\Assignments\Repositories\AutoAssignmentRepository;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Assignments\ShowAutoAssignmentRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The status of the requested automatic assignment.
  *
  * @extends Resolver<AutoAssignmentStatusData>
  */
+#[Scoped]
 final class AutoAssignmentStatusResolver extends Resolver
 {
     public function __construct(
@@ -21,7 +23,7 @@ final class AutoAssignmentStatusResolver extends Resolver
         private readonly AutoAssignmentRepository $assignments,
     ) {}
 
-    public function resolve(): AutoAssignmentStatusData
+    protected function resolveValue(): AutoAssignmentStatusData
     {
         return AutoAssignmentStatusData::of($this->assignments->status($this->request->key()));
     }

@@ -12,6 +12,7 @@ use Domain\Comments\Contracts\CommentRepository;
 use Domain\Comments\Data\CommentList;
 use Domain\Tasks\Http\Requests\TaskRequest;
 use Domain\Tasks\Models\Task;
+use Illuminate\Container\Attributes\Scoped;
 use Inertia\ScrollMetadata;
 
 /**
@@ -21,6 +22,7 @@ use Inertia\ScrollMetadata;
  *
  * @implements ScrollPages<CommentList>
  */
+#[Scoped]
 final class TaskCommentsResolver extends Resolver implements ScrollPages
 {
     public function __construct(
@@ -28,7 +30,7 @@ final class TaskCommentsResolver extends Resolver implements ScrollPages
         private readonly CommentRepository $comments,
     ) {}
 
-    public function resolve(): CommentList
+    protected function resolveValue(): CommentList
     {
         return $this->comments->list($this->record(), $this->page());
     }

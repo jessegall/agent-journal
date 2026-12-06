@@ -10,6 +10,7 @@ use App\Http\View\Sharing\ShareList;
 use App\Sharing\Data\ShareListItemData;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareGatewayConfiguration;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The owner's shares and proposals the Shares page's filters find, newest first, a page at a time, with their
@@ -17,13 +18,14 @@ use App\Sharing\Models\ShareGatewayConfiguration;
  *
  * @extends Resolver<ShareList>
  */
+#[Scoped]
 final class ShareListResolver extends Resolver
 {
     private const int ITEMS = 25;
 
     public function __construct(private readonly ShareListRequest $request) {}
 
-    public function resolve(): ShareList
+    protected function resolveValue(): ShareList
     {
         $found = Share::findListPage($this->request->toData()->toFilters(), self::ITEMS);
         $items = array_slice($found, 0, self::ITEMS);

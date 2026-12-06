@@ -7,7 +7,7 @@ import IconButton from "@components/button/IconButton.vue";
 import Popover from "@components/menu/Popover.vue";
 import Spinner from "@components/feedback/Spinner.vue";
 import { chatAgentProjects, load, LoaderCancelled } from "@shared/loaders";
-import type { AgentOptionData, AgentProjectsData, ChatPanelData, ChatWindowData } from "@generated/types/chat";
+import type { AgentOptionData, AgentProjectsData, ChatPanelData, ChatData } from "@generated/types/chat";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import AgentDispatchSettings from "./AgentDispatchSettings.vue";
 import AgentProjectsDialog from "./AgentProjectsDialog.vue";
@@ -136,7 +136,7 @@ const isEndRequested = ref(false);
 const sessionEnd = useSessionEnd();
 // The terminal and the recent activity are child pages of the chat at their own addresses: the menu visits one, and
 // visits the chat itself to hide the one shown.
-const page = usePage<{ panel?: ChatPanelData; chat?: ChatWindowData }>();
+const page = usePage<{ panel?: ChatPanelData; chat?: ChatData }>();
 const shownPanel = computed(() => (page.props.panel?.agentId === props.agent.id ? page.props.panel.key : null));
 const isLogShown = computed(() => shownPanel.value === "activity");
 const isTerminalShown = computed(() => shownPanel.value === "terminal");

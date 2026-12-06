@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Connections;
 
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The exported folder the owner connects, and the label its project gets.
  */
+#[Scoped]
 final class ConnectProjectFolderRequest extends FormRequest
 {
     /**

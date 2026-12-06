@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Setups;
 
+use App\Http\Attributes\Resolver;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\LiveEvents;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Resolvers\GithubAccountResolver;
 use App\Projects\Data\RepositoryAccountData;

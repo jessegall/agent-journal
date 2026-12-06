@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agents\Dtos;
 
+use App\Agents\Data\AgentProjectChoiceData;
+use App\Agents\Data\AgentProjectSetData;
 use App\Bus\Support\Validation\ValidationOnRead;
 use App\Data\Attributes\Rules\ChosenFrom;
 use App\Data\Attributes\Rules\DistinctList;
@@ -29,7 +31,7 @@ final class AgentStart extends Dto
     public const int NAME_CHARACTER_LIMIT = 80;
 
     /**
-     * @param  list<AgentProjectChoice>  $projects
+     * @param  list<AgentProjectChoiceData>  $projects
      */
     public function __construct(
         #[Required, Max(self::NAME_CHARACTER_LIMIT)]
@@ -44,14 +46,14 @@ final class AgentStart extends Dto
         public readonly string $effort,
         #[Required, Max(100)]
         public readonly string $profileKey,
-        #[DataCollectionOf(AgentProjectChoice::class), Max(20), DistinctList('projectId')]
+        #[DataCollectionOf(AgentProjectChoiceData::class), Max(20), DistinctList('projectId')]
         public readonly array $projects = [],
         #[Ulid, WithCast(LowercaseCast::class), RequiredWith('projects'), ChosenFrom('projects', 'projectId')]
         public readonly string|null $mainProjectId = null,
     ) {}
 
-    public function projectSet(): AgentProjectSet
+    public function projectSet(): AgentProjectSetData
     {
-        return new AgentProjectSet($this->projects, $this->mainProjectId);
+        return new AgentProjectSetData($this->projects, $this->mainProjectId);
     }
 }

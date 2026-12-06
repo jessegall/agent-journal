@@ -9,6 +9,7 @@ use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\Profile;
 use App\Profiles\Resources\ProfileResource;
 use App\Sessions\Contracts\ProfileRepository;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;
 
 /**
@@ -17,11 +18,12 @@ use Illuminate\Support\Collection;
  *
  * @extends Resolver<Collection<int, ProfileResource>>
  */
+#[Scoped]
 final class ProfilesResolver extends Resolver
 {
     public function __construct(private readonly ProfileRepository $profiles) {}
 
-    public function resolve(): Collection
+    protected function resolveValue(): Collection
     {
         return Profile::findCurrent()->map($this->startable(...))->filter()->values();
     }

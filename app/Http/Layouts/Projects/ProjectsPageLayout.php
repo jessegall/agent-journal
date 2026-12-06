@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\Projects;
 
+use App\Http\Attributes\Resolver;
 use App\Http\Layouts\ListPage\ListPageLayout;
+use App\Http\ListPage\ItemQuery;
 use App\Http\LiveEvents;
 use App\Http\Navigation\Enums\Icon;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\Enums\ItemMark;
-use App\Http\Pages\ListPage\ItemQuery;
-use App\Http\Pages\Projects\ProjectListItem;
 use App\Http\Pages\Projects\ProjectShowPage;
 use App\Http\Pages\Projects\Resolvers\GithubAccountResolver;
 use App\Http\Pages\Projects\Resolvers\MachineFoldersResolver;
@@ -22,6 +21,7 @@ use App\Http\Pages\Projects\Resolvers\ProjectExportAttemptResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectExportItemsResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectExportRefusalResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectsResolver;
+use App\Http\View\Projects\ProjectListItemData;
 use App\Projects\Data\ProjectData;
 use App\Projects\Data\ProjectExportAttemptData;
 use App\Projects\Data\ProjectExportListItemData;
@@ -173,6 +173,6 @@ abstract class ProjectsPageLayout extends ListPageLayout
     {
         $href = route(ProjectShowPage::ROUTE, ['project' => $id], false);
 
-        return ProjectListItem::of($id, $label, $folderPath, $href);
+        return ProjectListItemData::fromFolder($id, $label, $folderPath, $href);
     }
 }

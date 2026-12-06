@@ -9,6 +9,7 @@ use App\Drivers\Contracts\DriverAdapterRegistry;
 use App\Drivers\Exceptions\HookProtocolUnknown;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Hooks\HookRequest;
+use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -16,6 +17,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  *
  * @extends Resolver<DriverAdapter>
  */
+#[Scoped]
 final class HookAdapterResolver extends Resolver
 {
     public function __construct(
@@ -23,7 +25,7 @@ final class HookAdapterResolver extends Resolver
         private readonly DriverAdapterRegistry $adapters,
     ) {}
 
-    public function resolve(): DriverAdapter
+    protected function resolveValue(): DriverAdapter
     {
         $driver = $this->request->driver();
 

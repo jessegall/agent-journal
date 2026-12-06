@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\Agents;
 
+use App\Http\Attributes\Resolver;
 use App\Http\Pages\Agents\Data\AgentPageTargetData;
 use App\Http\Pages\Agents\Data\AgentSheetData;
 use App\Http\Pages\Agents\Resolvers\AgentPageTargetResolver;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ChildPages\Contracts\ChildPage;
 use App\Http\Pages\ChildPages\Contracts\TabPageProvider;
-use App\Http\Pages\ChildPages\ProvidesChildPages;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use App\Http\Requests\Agents\AgentsRequest;
 use Spatie\LaravelData\Attributes\Computed;
@@ -25,8 +24,6 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  */
 abstract class AgentShowPageLayout extends AgentsPageLayout implements ChildPage, TabPageProvider
 {
-    use ProvidesChildPages;
-
     /**
      * The agent the page is about: its header, actions and tabs, loaded once and kept while its pages change.
      */

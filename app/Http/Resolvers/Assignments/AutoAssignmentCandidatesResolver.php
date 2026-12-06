@@ -8,12 +8,14 @@ use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Data\CandidatesDefinitionData;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Assignments\AutoAssignmentCandidatesRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The candidates an automatic assignment of the requested record type may draw from.
  *
  * @extends Resolver<list<CandidatesDefinitionData>>
  */
+#[Scoped]
 final class AutoAssignmentCandidatesResolver extends Resolver
 {
     public function __construct(
@@ -24,7 +26,7 @@ final class AutoAssignmentCandidatesResolver extends Resolver
     /**
      * @return list<CandidatesDefinitionData>
      */
-    public function resolve(): array
+    protected function resolveValue(): array
     {
         $definitions = $this->providers->candidates($this->request->assignableType());
 

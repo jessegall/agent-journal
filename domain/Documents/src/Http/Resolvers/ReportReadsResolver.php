@@ -11,10 +11,12 @@ use App\Support\RecordReference;
 use Domain\Comments\Contracts\CommentRepository;
 use Domain\Documents\Http\Requests\RecordPageRequest;
 use Domain\Documents\Http\Requests\ReportPageRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The extra reads a report's page asked for.
  */
+#[Scoped]
 final class ReportReadsResolver extends RecordReadsResolver
 {
     public function __construct(

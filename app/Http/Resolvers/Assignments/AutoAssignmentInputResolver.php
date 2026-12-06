@@ -11,6 +11,7 @@ use App\Support\AutoAssignmentInput;
 use App\Support\Data\CandidatesReference;
 use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * An auto assignment as the request asks for it, with every named record turned into its id; a name that reads as no
@@ -18,6 +19,7 @@ use App\Support\RecordReference;
  *
  * @extends Resolver<AutoAssignmentInput>
  */
+#[Scoped]
 final class AutoAssignmentInputResolver extends Resolver
 {
     public function __construct(
@@ -25,7 +27,7 @@ final class AutoAssignmentInputResolver extends Resolver
         private readonly RecordRepository $records,
     ) {}
 
-    public function resolve(): AutoAssignmentInput
+    protected function resolveValue(): AutoAssignmentInput
     {
         $ids = array_map($this->idOf(...), $this->request->recordReferences());
         $candidates = new CandidatesReference($this->request->candidatesKey(), $this->target(), $ids);

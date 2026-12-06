@@ -55,7 +55,7 @@ export function useAppContext(): AppContext {
         navigation: computed(() => page.props.navigation),
         navigationCounts: computed(() => page.props.navigationCounts),
         refusalCode: computed(() => page.props.refusalCode),
-        startAccounts: computed(() => page.props.startAccounts ?? []),
+        startAccounts: computed(() => page.props.startAccounts),
     };
 }
 

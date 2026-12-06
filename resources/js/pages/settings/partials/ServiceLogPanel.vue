@@ -12,7 +12,8 @@ import CopyButton from "@components/button/CopyButton.vue";
 import { serviceState } from "../../../settings/services";
 
 const props = defineProps<{
-    service: ServiceListItemData;
+    name: string;
+    service?: ServiceListItemData;
     group: ServiceGroup;
     log: ServiceLogData | null;
     failed: boolean;
@@ -21,7 +22,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ close: []; retry: [] }>();
 const screen = useTemplateRef<InstanceType<typeof TerminalScreen>>("screen");
-const state = computed(() => serviceState(props.service, props.isReported, props.isUpdating));
+const state = computed(() => props.service && serviceState(props.service, props.isReported, props.isUpdating));
 const lines = computed(() => props.log?.text?.trimEnd().split("\n") ?? []);
 const origin = computed(() => props.group === "engine" ? "updater snapshot" : "agent daemon");
 const isFull = computed(() => props.log !== null && lines.value.length >= props.log.lineLimit);
@@ -37,12 +38,13 @@ watch(() => props.log, async () => {
 </script>
 
 <template>
-    <aside :aria-label="`Log for ${service.name}`" class="flex min-h-0 w-full flex-none flex-col border-l border-line bg-bg md:w-[min(540px,64%)]">
+    <aside :aria-label="`Log for ${name}`" class="flex min-h-0 w-full flex-none flex-col border-l border-line bg-bg md:w-[min(540px,64%)]">
         <header class="flex shrink-0 items-start gap-2 border-b border-line px-4 py-3">
             <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-2">
-                    <h3 class="font-mono font-medium [overflow-wrap:anywhere]">{{ service.name }}</h3>
-                    <StateBadge v-bind="state" />
+                    <h3 class="font-mono font-medium [overflow-wrap:anywhere]">{{ name }}</h3>
+                    <StateBadge v-if="state" v-bind="state" />
+                    <StateBadge v-else label="Status unavailable" />
                 </div>
                 <p class="text-badge text-text-3 tabular-nums">
                     {{ lines.length }} {{ lines.length === 1 ? "line" : "lines" }} · {{ origin }}
@@ -72,7 +74,7 @@ watch(() => props.log, async () => {
                 <div class="flex items-center justify-between gap-2 border-t border-line px-4 py-2 text-small text-text-3">
                     <template v-if="group === 'engine'">
                         <span>
-                            For older lines, run <code class="font-mono">docker compose logs {{ service.name }}</code>.
+                            For older lines, run <code class="font-mono">docker compose logs {{ name }}</code>.
                         </span>
                     </template>
                     <template v-else>

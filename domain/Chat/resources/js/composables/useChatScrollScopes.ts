@@ -16,10 +16,9 @@ function makeChatScrollHost() {
     const selectors = new Map<string, TerminalSelectorData>();
     let registration = 0;
     let active = false;
+    let needsRegistration = false;
     let disposed = false;
     let cancel: (() => void) | undefined;
-    let retryTimer: ReturnType<typeof setTimeout> | undefined;
-    let retryDelay = 1_000;
 
     function register(): void {
         if (active || disposed || slots.size + selectors.size === 0 || !navigator.onLine) return;
@@ -43,6 +42,7 @@ function makeChatScrollHost() {
         });
 
         active = true;
+        needsRegistration = false;
         router.reload({
             only: ["chatScrollScopes"],
             preserveUrl: true,
@@ -50,11 +50,15 @@ function makeChatScrollHost() {
             data: { registration: requested, slots: [...positions, ...outputPlacements] },
             onCancelToken: (token) => (cancel = token.cancel),
             onSuccess: () => {
-                const response = page.props.chatScrollScopes;
-                if (requested !== registration || response?.registration !== requested) return;
-                scopes.value = response.scopes;
-                terminals.value = response.terminals;
-                retryDelay = 1_000;
+                if (requested !== registration) return;
+
+                const scopesFromPage = page.props.chatScrollScopes;
+                if (scopesFromPage?.registration !== requested) {
+                    needsRegistration = true;
+                    return;
+                }
+                scopes.value = scopesFromPage.scopes;
+                terminals.value = scopesFromPage.terminals;
             },
             onHttpException: retryRegistration,
             onNetworkError: retryRegistration,
@@ -67,9 +71,7 @@ function makeChatScrollHost() {
     }
 
     function retryRegistration(): false {
-        clearTimeout(retryTimer);
-        retryTimer = setTimeout(register, retryDelay);
-        retryDelay = Math.min(30_000, retryDelay * 2);
+        needsRegistration = true;
         return false;
     }
 
@@ -121,6 +123,9 @@ function makeChatScrollHost() {
 
     watch(() => new URL(page.url, "http://journal.local").pathname, renew);
     watch(protectedViewGeneration, renew);
+    const stopListening = router.on("navigate", () => {
+        if (needsRegistration) register();
+    });
     watch(() => page.props?.chatScrollScopes, (snapshot) => {
         if (snapshot?.registration === 0 && (scopes.value.length > 0 || terminals.value.length > 0)) renew();
     });
@@ -133,7 +138,7 @@ function makeChatScrollHost() {
     onScopeDispose(() => {
         disposed = true;
         cancel?.();
-        clearTimeout(retryTimer);
+        stopListening();
         window.removeEventListener("online", retry);
         window.removeEventListener("pagehide", hide);
         window.removeEventListener("pageshow", restored);

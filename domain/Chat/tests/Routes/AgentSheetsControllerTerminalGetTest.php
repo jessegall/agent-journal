@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
+use App\Http\ChildPages\ChildPageVisit;
 use App\Http\Layouts\Agents\AgentsPageLayout;
-use App\Http\Pages\ChildPages\ChildPageVisit;
 use Domain\Chat\ChatDomain;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
@@ -52,7 +52,7 @@ final class AgentSheetsControllerTerminalGetTest extends GuardedRouteEntryTestCa
             ->assertInertia(fn (AssertableInertia $page) => $page->reload(
                 fn (AssertableInertia $sheet) => $sheet->where('sheet.key', 'terminal')
                     ->has('terminal')
-                    ->has('facts')
+                    ->missing('facts')
                     ->missing('target')
                     ->missing('layout')
                     ->etc(),

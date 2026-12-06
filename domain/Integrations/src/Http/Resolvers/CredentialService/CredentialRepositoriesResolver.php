@@ -7,11 +7,13 @@ namespace Domain\Integrations\Http\Resolvers\CredentialService;
 use App\Http\Pages\Resolver;
 use Domain\Integrations\Http\Requests\CredentialServiceRequest;
 use Domain\Integrations\Support\CredentialService\GithubCredentialOperations;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\JsonResponse;
 
 /**
  * @extends Resolver<JsonResponse>
  */
+#[Scoped]
 final class CredentialRepositoriesResolver extends Resolver
 {
     public function __construct(
@@ -19,7 +21,7 @@ final class CredentialRepositoriesResolver extends Resolver
         private readonly GithubCredentialOperations $operations,
     ) {}
 
-    public function resolve(): JsonResponse
+    protected function resolveValue(): JsonResponse
     {
         $repositories = $this->operations->repositories(
             $this->request->heldCredential(),

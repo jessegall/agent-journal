@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Commands;
 
 use App\Actors\ActorReference;
-use App\Agents\Dtos\AgentProjectChoice;
+use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Dtos\AgentStart;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
@@ -55,8 +55,8 @@ final class StartAgentChatTest extends TestCase
         $profile = ProfileBase::agent();
 
         $projects = [
-            new AgentProjectChoice($other->project_id, WorkspaceMode::Worktree),
-            new AgentProjectChoice($main->project_id, WorkspaceMode::Direct),
+            new AgentProjectChoiceData($other->project_id, WorkspaceMode::Worktree),
+            new AgentProjectChoiceData($main->project_id, WorkspaceMode::Direct),
         ];
         $start = new AgentStart('Writer', 'claude', $account->id, 'haiku', 'low', $profile->key, $projects, $main->project_id);
         $command = new StartAgentChatCommand($start);

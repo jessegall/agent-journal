@@ -6,12 +6,14 @@ namespace Domain\Plans\Http\Requests;
 
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use Domain\Plans\Models\Plan;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Which plan to start, named by the route; by the record's number; a number no record has is not found.
  */
+#[Scoped]
 final class StartPlanRequest extends FormRequest
 {
     use ReadsRouteNumber;

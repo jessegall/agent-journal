@@ -10,18 +10,20 @@ use App\Http\View\Processes\RequestList;
 use App\Processes\Data\RequestListItemData;
 use App\Shell\Enums\RequestStatus;
 use App\Shell\Models\ShellRequest;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
  * @extends Resolver<RequestList>
  */
+#[Scoped]
 final class ShellRequestsResolver extends Resolver
 {
     private const int PAGE_SIZE = 25;
 
     public function __construct(private readonly ShellRequestsRequest $request) {}
 
-    public function resolve(): RequestList
+    protected function resolveValue(): RequestList
     {
         $matching = $this->matchingRequests();
         $total = (clone $matching)->count();

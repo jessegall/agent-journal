@@ -10,12 +10,14 @@ use App\Assignments\Data\AutoAssignmentPage;
 use App\Assignments\Repositories\AutoAssignmentRepository;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Assignments\ListAutoAssignmentsRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The page of automatic assignments of the requested actor, once the current actor may read them.
  *
  * @extends Resolver<AutoAssignmentPage>
  */
+#[Scoped]
 final class AutoAssignmentPageResolver extends Resolver
 {
     public function __construct(
@@ -25,7 +27,7 @@ final class AutoAssignmentPageResolver extends Resolver
         private readonly AutoAssignmentRepository $assignments,
     ) {}
 
-    public function resolve(): AutoAssignmentPage
+    protected function resolveValue(): AutoAssignmentPage
     {
         $actor = $this->request->actor();
         $this->access->assertCanRead($this->actors->actor(), $actor);

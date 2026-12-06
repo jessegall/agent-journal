@@ -14,13 +14,13 @@ import RuleActions from "./RuleActions.vue";
 const data = defineProps<RequestWindowData>();
 
 const page = usePage<{ errors: Record<string, string> }>();
-const refusal = computed(() => page.props.errors.review ?? "");
+const refusal = computed(() => page.props.errors.review);
 </script>
 
 <template>
     <div class="flex flex-col gap-4">
         <p>Sorting a command into kinds does not allow it to run, and a sample run only shows what the command does.</p>
-        <template v-if="refusal !== ''">
+        <template v-if="refusal">
             <p role="alert">{{ refusal }}</p>
         </template>
         <DataSection :data="data" />

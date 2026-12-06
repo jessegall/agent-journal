@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\LazyPageObjects;
 
-use App\Http\Pages\Attributes\Resolver;
+use App\Http\Attributes\Resolver;
 use App\Http\Pages\PageObject;
 use Illuminate\Http\Request;
 use Inertia\OptionalProp;
@@ -34,7 +34,7 @@ final class NotePage extends PageObject
 
     public string $title;
 
-    public ?int $count;
+    public int|null $count;
 
     public static NoteData $example;
 

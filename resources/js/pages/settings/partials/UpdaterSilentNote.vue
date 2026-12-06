@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import Icon from "@components/icon/Icon.vue";
-import NoteBox from "./NoteBox.vue";
+import NoteBox from "@components/feedback/NoteBox.vue";
 import { timeOfDayToTheSecond } from "@shared/format";
 
 /**

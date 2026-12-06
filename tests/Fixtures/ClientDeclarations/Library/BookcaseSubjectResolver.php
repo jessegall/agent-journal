@@ -13,7 +13,7 @@ use App\Http\Pages\Resolver;
  */
 final class BookcaseSubjectResolver extends Resolver
 {
-    public function resolve(): BookcaseSubject
+    protected function resolveValue(): BookcaseSubject
     {
         return new BookcaseSubject('bookcase-1');
     }

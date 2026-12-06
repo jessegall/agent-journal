@@ -7,8 +7,9 @@ namespace Domain\Tasks\Providers;
 use App\Access\Contracts\ReadEntitlements;
 use App\Access\Contracts\SystemEntryPolicies;
 use App\Access\Dtos\ReadEntitlement;
+use App\Http\ChildPages\ChildPageRegistry;
+use App\Http\Home\HomeSourceRegistry;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
-use App\Http\Pages\Home\HomeSourceRegistry;
 use App\Records\Contracts\ChangeFeed;
 use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use Domain\Tasks\Contracts\TaskActivityRepository as TaskActivityResolverContract;
@@ -58,6 +59,7 @@ final class TasksServiceProvider extends ServiceProvider
     }
 
     public function boot(
+        ChildPageRegistry $children,
         ReadEntitlements $reads,
         RecordSummaryRegistryContract $summaries,
         SystemEntryPolicies $systemEntries,
@@ -72,7 +74,7 @@ final class TasksServiceProvider extends ServiceProvider
         $this->declareReads($reads, $readGrant);
         $systemEntries->allowAccesses(BindTaskCheckResults::ENTRY, TaskPolicy::class, TaskPolicy::AUTHOR_ACCESSES);
         $homeSources->add(TasksHomeSource::class);
-        $this->registerChildPages();
+        $this->registerChildPages($children);
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
     }
 
@@ -83,13 +85,13 @@ final class TasksServiceProvider extends ServiceProvider
         $reads->declare('tasks_assigned', $grant);
     }
 
-    private function registerChildPages(): void
+    private function registerChildPages(ChildPageRegistry $children): void
     {
-        AgentShowPageLayout::registerChild(AgentTasksPage::class);
-        TaskShowPageLayout::registerChild(TaskWaitsPage::class);
-        TaskShowPageLayout::registerChild(TaskLogsPage::class);
-        TaskShowPageLayout::registerChild(TaskProofsPage::class);
-        TaskShowPageLayout::registerChild(TaskCommentsPage::class);
-        TaskShowPageLayout::registerChild(TaskBriefPage::class);
+        $children->add(AgentShowPageLayout::class, AgentTasksPage::class);
+        $children->add(TaskShowPageLayout::class, TaskWaitsPage::class);
+        $children->add(TaskShowPageLayout::class, TaskLogsPage::class);
+        $children->add(TaskShowPageLayout::class, TaskProofsPage::class);
+        $children->add(TaskShowPageLayout::class, TaskCommentsPage::class);
+        $children->add(TaskShowPageLayout::class, TaskBriefPage::class);
     }
 }

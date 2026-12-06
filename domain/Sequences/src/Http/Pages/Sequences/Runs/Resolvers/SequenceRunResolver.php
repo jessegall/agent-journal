@@ -9,6 +9,7 @@ use Domain\Sequences\Exceptions\SequenceRunMissing;
 use Domain\Sequences\Http\Requests\SequenceRunsRequest;
 use Domain\Sequences\Models\SequenceRun;
 use Domain\Sequences\Repositories\Support\SequenceRunReader;
+use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -17,6 +18,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  *
  * @extends Resolver<SequenceRun|null>
  */
+#[Scoped]
 final class SequenceRunResolver extends Resolver
 {
     private SequenceRun|null $run = null;
@@ -26,7 +28,7 @@ final class SequenceRunResolver extends Resolver
         private readonly SequenceRunsRequest $request,
     ) {}
 
-    public function resolve(): SequenceRun|null
+    protected function resolveValue(): SequenceRun|null
     {
         $number = $this->request->runNumber();
 

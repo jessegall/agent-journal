@@ -107,11 +107,11 @@ final readonly class RecordMenus implements RecordMenusContract
             $groupKeys,
         );
 
-        return LayoutMenuData::build()
-            ->key($menu->key)
-            ->label($menu->label)
-            ->groups($groups)
-            ->finish();
+        return LayoutMenuData::from([
+            'key' => $menu->key,
+            'label' => $menu->label,
+            'groups' => $groups,
+        ]);
     }
 
     /**
@@ -179,7 +179,7 @@ final readonly class RecordMenus implements RecordMenusContract
     {
         $itemData = array_map(fn (ChosenMenuItem $item) => $this->itemData($item, $routeValues), $items);
 
-        return LayoutMenuGroupData::build()->key((string) $group)->items($itemData)->finish();
+        return LayoutMenuGroupData::from(['key' => (string) $group, 'items' => $itemData]);
     }
 
     /**
@@ -202,14 +202,14 @@ final readonly class RecordMenus implements RecordMenusContract
     {
         $choice = $chosen->choice;
 
-        return LayoutMenuItemData::build()
-            ->key($chosen->key())
-            ->label($chosen->label())
-            ->operation($this->operationOf($choice, $routeValues))
-            ->icon($chosen->icon())
-            ->disabledReason($choice->disabledReason)
-            ->confirmation($choice->confirmation)
-            ->finish();
+        return LayoutMenuItemData::from([
+            'key' => $chosen->key(),
+            'label' => $chosen->label(),
+            'operation' => $this->operationOf($choice, $routeValues),
+            'icon' => $chosen->icon(),
+            'disabledReason' => $choice->disabledReason,
+            'confirmation' => $choice->confirmation,
+        ]);
     }
 
     /**

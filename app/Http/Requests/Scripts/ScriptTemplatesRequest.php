@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Scripts;
 
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
+#[Scoped]
 final class ScriptTemplatesRequest extends FormRequest
 {
     /**

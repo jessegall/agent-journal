@@ -11,6 +11,7 @@ use App\Projects\Data\ProjectExportListItemData;
 use App\Projects\Dtos\ProjectExport;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Project\ProjectExportCatalogue;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Every folder the agent daemon holds, with the project each belongs to once connected, then those the owner asked for
@@ -18,6 +19,7 @@ use App\Projects\Project\ProjectExportCatalogue;
  *
  * @extends Resolver<list<ProjectExportListItemData>>
  */
+#[Scoped]
 final class ProjectExportItemsResolver extends Resolver
 {
     public function __construct(
@@ -29,7 +31,7 @@ final class ProjectExportItemsResolver extends Resolver
     /**
      * @return list<ProjectExportListItemData>
      */
-    public function resolve(): array
+    protected function resolveValue(): array
     {
         $exports = $this->catalogue->all();
         $waiting = $this->catalogue->waiting();

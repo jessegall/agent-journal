@@ -16,6 +16,7 @@ use App\Projects\Enums\ProjectFolderDiagnostic;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Models\ProjectWorktree;
+use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -25,6 +26,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  *
  * @extends Resolver<ProjectPageTargetData>
  */
+#[Scoped]
 final class ProjectPageTargetResolver extends Resolver
 {
     public function __construct(
@@ -32,7 +34,7 @@ final class ProjectPageTargetResolver extends Resolver
         private readonly ProjectsRequest $request,
     ) {}
 
-    public function resolve(): ProjectPageTargetData
+    protected function resolveValue(): ProjectPageTargetData
     {
         $targetId = $this->request->targetId();
         $project = array_find($this->projects->resolve(), fn (ProjectData $listed) => $listed->id === $targetId);

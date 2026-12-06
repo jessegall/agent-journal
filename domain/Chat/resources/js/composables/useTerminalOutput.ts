@@ -1,10 +1,9 @@
-import { router, usePage, usePoll, useProp } from "@inertiajs/vue3";
+import { router, usePage, useProp } from "@inertiajs/vue3";
 import type { InfiniteScrollRef, ReloadOptions } from "@inertiajs/core";
 import { computed, onMounted, onScopeDispose, ref, watch } from "vue";
 import type { Ref } from "vue";
 import type { StreamPositionData, TerminalFragmentData, TerminalLinesPageData, TerminalStatusData } from "@generated/types/chat";
 import type { ScrollReadFailureData, TerminalScrollScopeData } from "@generated/types/chat";
-import { listenOnUserChannel } from "@shared/liveEvents";
 import { onReconnected } from "@shared/retainedPages";
 import { terminalLines } from "./terminalLines";
 
@@ -12,7 +11,6 @@ const outputChanged = "process.output-changed";
 const nextReadBudget = 16 * 1024;
 const hostByteBudget = 256 * 1024;
 const initialLineLimit = 100;
-const statusInterval = 5_000;
 const byteReads = new Set<string>();
 
 export type TerminalAnchor = StreamPositionData & { top: number };
@@ -35,17 +33,14 @@ export function useTerminalOutput(
     let cancel: (() => void) | undefined;
     let active = false;
     let dirty = false;
-    let finalReadWanted = false;
-    let pollingDelay = statusInterval;
-    let retryAt = 0;
+    let waitingForOutput = false;
+    let seededSegment: string | null | undefined;
     const restore = ref<TerminalAnchor>();
     const position = ref<TerminalAnchor>();
 
     const current = computed(() => {
         const response = output.value;
-        const isRefused = refused.value || status.value?.status === "refused";
-        const hasFragments = response?.status === "ready" && "fragments" in response;
-        if (isRefused || !hasFragments) return undefined;
+        if (refused.value || status.value?.status === "refused" || response?.status !== "ready" || !("fragments" in response)) return undefined;
         return response.scope === scope.output && page.scrollProps?.[scope.output] !== undefined ? response : undefined;
     });
     const run = computed(() => {
@@ -83,22 +78,18 @@ export function useTerminalOutput(
     function fail(): false {
         failed.value = true;
         dirty = true;
-        retryAt = Date.now() + pollingDelay;
-        pollingDelay = Math.min(30_000, pollingDelay * 2);
         return false;
     }
 
     function succeed(): void {
         failed.value = false;
-        pollingDelay = statusInterval;
-        retryAt = 0;
     }
 
     function finish(): void {
         byteReads.delete(scope.output);
         active = false;
         cancel = undefined;
-        if (!refused.value && Date.now() >= retryAt) drain();
+        drain();
     }
 
     function seed(anchor?: TerminalAnchor): void {
@@ -109,14 +100,23 @@ export function useTerminalOutput(
         }
 
         finalized.value = false;
-        finalReadWanted = false;
+        waitingForOutput = false;
         router.reload({
             ...parameters,
-            only: [scope.output],
+            only: [scope.output, scope.status],
             reset: [scope.output],
             preserveUrl: true,
             data: { occurrence: scope.token, terminalStream: anchor?.stream, terminalByte: anchor?.byte },
             onSuccess: () => {
+                if (current.value === undefined || run.value === undefined) {
+                    failed.value = true;
+                    return;
+                }
+                seededSegment = run.value.segmentId;
+                if (current.value.segmentId !== seededSegment) {
+                    failed.value = true;
+                    return;
+                }
                 succeed();
                 restore.value = anchor;
             },
@@ -128,29 +128,20 @@ export function useTerminalOutput(
         router.remember(anchor, rememberKey);
     }
 
-    function statusOptions(): ReloadOptions {
-        return {
+    function readStatus(): void {
+        if (active || refused.value) return;
+
+        dirty = false;
+        waitingForOutput = false;
+        router.reload({
             ...parameters,
             only: [scope.status],
             onStart: () => (active = true),
             preserveUrl: true,
-            onBefore: () => !refused.value && !active && Date.now() >= retryAt,
             onSuccess: () => {
-                dirty = false;
-                succeed();
-                if (finalReadWanted && run.value?.isFinished && !hasUnseenBytes()) {
-                    finalized.value = true;
-                    poll.stop();
-                }
+                failed.value = run.value === undefined;
             },
-        };
-    }
-
-    const poll = usePoll(statusInterval, statusOptions, { autoStart: false, mode: "rest", background: "pause" });
-
-    function readStatus(): void {
-        if (active || refused.value || Date.now() < retryAt) return;
-        router.reload(statusOptions());
+        });
     }
 
     function hasUnseenBytes(): boolean {
@@ -174,17 +165,17 @@ export function useTerminalOutput(
         const observed = run.value;
         const shown = current.value;
 
-        const isStopped = refused.value || finalized.value || failed.value;
-        if (active || isStopped) return;
-        if (shown === undefined || (observed !== undefined && shown.segmentId !== observed.segmentId)) {
-            seed();
+        if (active || refused.value || finalized.value || failed.value) return;
+        if (shown === undefined) return;
+        if (observed !== undefined && shown.segmentId !== observed.segmentId) {
+            if (shown.segmentId === seededSegment) seed();
             return;
         }
         if (dirty || observed === undefined) {
             readStatus();
             return;
         }
-        if (hasUnseenBytes() && scroll.value?.hasNext()) {
+        if (!waitingForOutput && hasUnseenBytes() && scroll.value?.hasNext()) {
             if (!hasCapacity()) {
                 seed(position.value);
                 return;
@@ -192,13 +183,12 @@ export function useTerminalOutput(
             const before = size();
             scroll.value.fetchNext({ onSuccess: () => {
                 succeed();
-                if (size() <= before) retryAt = Date.now() + statusInterval;
+                waitingForOutput = size() <= before;
             } });
             return;
         }
-        if (observed.isFinished && !hasUnseenBytes() && !finalReadWanted) {
-            finalReadWanted = true;
-            readStatus();
+        if (observed.isFinished && !hasUnseenBytes()) {
+            finalized.value = true;
         }
     }
 
@@ -217,7 +207,7 @@ export function useTerminalOutput(
 
     function wake(): void {
         finalized.value = false;
-        finalReadWanted = false;
+        waitingForOutput = false;
         dirty = true;
         if (!active) readStatus();
     }
@@ -233,22 +223,26 @@ export function useTerminalOutput(
         if (bytes?.status === "refused" || state?.status === "refused") {
             refused.value = true;
             cancel?.();
-            poll.stop();
             router.clearHistory();
         }
         if (bytes?.status === "expired") renew();
+        drain();
     });
-    const stopListening = listenOnUserChannel(outputChanged, (payload) => {
-        if ((payload as { runId?: string }).runId === scope.runId) wake();
+    const stopListening = router.on("live", ({ detail }) => {
+        if (detail.event !== outputChanged || !detail.props.includes(scope.status)) return;
+
+        const payload = detail.payload;
+        if (typeof payload === "object" && payload !== null && "runId" in payload && payload.runId === scope.runId) {
+            wake();
+        }
+
+        // The signed occurrence belongs to this terminal and travels only on its own reload.
+        return false;
     });
     onReconnected(wake);
-    onMounted(() => {
-        seed(router.restore<TerminalAnchor>(rememberKey));
-        poll.start();
-    });
+    onMounted(() => seed(router.restore<TerminalAnchor>(rememberKey)));
     onScopeDispose(() => {
         refused.value = true;
-        poll.stop();
         cancel?.();
         stopListening();
         byteReads.delete(scope.output);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\ApplyAgentRestart;
 
 use App\Actors\Contracts\AgentTextRenderer;
+use App\Agents\AgentProjectAssignment;
 use App\Agents\Contracts\AgentNotices;
 use App\Agents\Data\AgentText;
 use App\Agents\Enums\RestartFailure;
@@ -19,6 +20,7 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
 {
     public function __construct(
         private ProjectService $projects,
+        private AgentProjectAssignment $assignment,
         private AgentNotices $notices,
         private AgentTextRenderer $texts,
     ) {}
@@ -29,7 +31,7 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
      */
     public function handle(ApplyAgentRestartCommand $command): void
     {
-        $restart = AgentRestart::findLocked($command->restartId);
+        $restart = AgentRestart::lockForSettlement($command->restartId);
 
         if (! $restart->stage->isOpen()) {
             return;
@@ -40,18 +42,31 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
         try {
             $this->projects->reconcile($session);
         } catch (ProjectFolderRefused $refused) {
-            $restart->fail($refused->getMessage());
+            $restart->fail($refused->getMessage(), $this->restoreProjects($restart));
 
             return;
         }
 
         if ($restart->turn_id !== null && ! $this->wake($restart)) {
-            $restart->fail(RestartFailure::NotWoken->sentence());
+            $restored = $this->restoreProjects($restart);
+
+            if ($restored) {
+                $this->projects->reconcile($session);
+            }
+
+            $restart->fail(RestartFailure::NotWoken->sentence(), $restored);
 
             return;
         }
 
         $restart->markApplied();
+    }
+
+    private function restoreProjects(AgentRestart $restart): bool
+    {
+        $change = $restart->project_change;
+
+        return $change !== null && $this->assignment->restore($restart->agent_id, $change);
     }
 
     private function wake(AgentRestart $restart): bool

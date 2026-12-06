@@ -41,6 +41,7 @@ final readonly class AgentProjectsLoader
             'choices' => $this->choices->resolve(),
             'isTerminal' => $folderId !== null,
             'terminalPath' => $folder?->path,
+            'terminalHost' => $folder?->host_machine_name,
         ]);
     }
 }

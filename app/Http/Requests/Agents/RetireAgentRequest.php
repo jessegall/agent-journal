@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Agents;
 
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Which agent to retire; who retires it comes from the request's actor alone.
  */
+#[Scoped]
 final class RetireAgentRequest extends FormRequest
 {
     /**

@@ -9,6 +9,7 @@ use Domain\Sequences\Data\SequenceEditorSectionData;
 use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Http\Requests\NewSequenceRequest;
 use Domain\Sequences\Models\Sequence;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Str;
 use Spatie\LaravelData\Optional;
 
@@ -17,11 +18,12 @@ use Spatie\LaravelData\Optional;
  *
  * @extends Resolver<SequenceEditorSectionData|Optional>
  */
+#[Scoped]
 final class SequenceEditorResolver extends Resolver
 {
     public function __construct(private readonly NamedSequenceResolver $named, private readonly NewSequenceRequest $request) {}
 
-    public function resolve(): SequenceEditorSectionData|Optional
+    protected function resolveValue(): SequenceEditorSectionData|Optional
     {
         if (! $this->request->isEditing()) {
             return Optional::create();

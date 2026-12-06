@@ -8,10 +8,10 @@ use App\Access\Contracts\ReadEntitlements;
 use App\Access\Dtos\ReadEntitlement;
 use App\Agents\Models\AgentRestart;
 use App\Bus\FactCodecs;
+use App\Http\ChildPages\ChildPageRegistry;
+use App\Http\Home\HomeSourceRegistry;
 use App\Http\Layouts\Agents\AgentSheetPageLayout;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
-use App\Http\Pages\ChildPages\ChildPageRegistry;
-use App\Http\Pages\Home\HomeSourceRegistry;
 use App\Http\Pages\Profiles\Script\ProfileScriptPage;
 use App\Inboxes\Contracts\DepartingInboxes;
 use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
@@ -33,9 +33,9 @@ use Domain\Chat\Http\Pages\Agents\Sheets\AgentTerminalSheetPage;
 use Domain\Chat\Http\Pages\Chat\ChatActivityPage;
 use Domain\Chat\Http\Pages\Chat\ChatPage;
 use Domain\Chat\Http\Pages\Chat\ChatTerminalPage;
-use Domain\Chat\Http\Pages\Scripts\ScriptEditorChatPanel;
 use Domain\Chat\Http\Support\ChatHomeSource;
 use Domain\Chat\Http\Support\ChatOfAgent;
+use Domain\Chat\Http\Support\ScriptEditorChatPanel;
 use Domain\Chat\Listeners\RecordChatMark;
 use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Policies\MessagePinPolicy;
@@ -133,11 +133,11 @@ final class ChatServiceProvider extends ServiceProvider
         $children->addPanel(ProfileScriptPage::class, ScriptEditorChatPanel::class);
         $children->addActions(AgentShowPageLayout::class, ChatOfAgent::class);
 
-        AgentShowPageLayout::registerChild(AgentChatsPage::class);
-        ChatPage::registerParentRoute(ChatPage::ROUTE);
-        ChatPage::registerChild(ChatTerminalPage::class);
-        ChatPage::registerChild(ChatActivityPage::class);
-        AgentSheetPageLayout::registerChild(AgentTerminalSheetPage::class);
-        AgentSheetPageLayout::registerChild(AgentActivitySheetPage::class);
+        $children->add(AgentShowPageLayout::class, AgentChatsPage::class);
+        $children->registerParentRoute(ChatPage::class, ChatPage::ROUTE);
+        $children->add(ChatPage::class, ChatTerminalPage::class);
+        $children->add(ChatPage::class, ChatActivityPage::class);
+        $children->add(AgentSheetPageLayout::class, AgentTerminalSheetPage::class);
+        $children->add(AgentSheetPageLayout::class, AgentActivitySheetPage::class);
     }
 }

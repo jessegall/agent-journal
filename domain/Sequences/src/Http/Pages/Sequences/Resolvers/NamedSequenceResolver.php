@@ -8,6 +8,7 @@ use App\Http\Pages\Resolver;
 use Domain\Sequences\Exceptions\SequenceMissing;
 use Domain\Sequences\Http\Requests\NewSequenceRequest;
 use Domain\Sequences\Models\Sequence;
+use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -16,13 +17,14 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  *
  * @extends Resolver<Sequence|null>
  */
+#[Scoped]
 final class NamedSequenceResolver extends Resolver
 {
     private Sequence|null $sequence = null;
 
     public function __construct(private readonly NewSequenceRequest $request) {}
 
-    public function resolve(): Sequence|null
+    protected function resolveValue(): Sequence|null
     {
         $id = $this->request->sequenceId();
 

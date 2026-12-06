@@ -10,10 +10,12 @@ use App\Projects\Data\ProjectData;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Project\ProjectExportCatalogue;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * @extends Resolver<list<ProjectChoiceData>>
  */
+#[Scoped]
 final class ProjectChoicesResolver extends Resolver
 {
     public function __construct(
@@ -24,7 +26,7 @@ final class ProjectChoicesResolver extends Resolver
     /**
      * @return list<ProjectChoiceData>
      */
-    public function resolve(): array
+    protected function resolveValue(): array
     {
         $projects = $this->projects->resolve();
 

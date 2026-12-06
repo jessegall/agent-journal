@@ -7,12 +7,14 @@ namespace App\Http\Requests\Processes;
 use App\Http\Requests\Concerns\ReadsOptionalInput;
 use App\Processes\Enums\RequestSort;
 use App\Shell\Enums\RequestStatus;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
  * The command requests page's query: the exact operation searched for, the state, the order and the page.
  */
+#[Scoped]
 final class ShellRequestsRequest extends FormRequest
 {
     use ReadsOptionalInput;

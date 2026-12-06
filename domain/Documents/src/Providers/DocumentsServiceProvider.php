@@ -7,6 +7,7 @@ namespace Domain\Documents\Providers;
 use App\Access\Contracts\ReadEntitlements;
 use App\Access\Dtos\ReadEntitlement;
 use App\Agents\Enums\AccessType;
+use App\Http\ChildPages\ChildPageRegistry;
 use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
 use App\Records\Contracts\ChangeFeed;
 use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
@@ -70,6 +71,7 @@ final class DocumentsServiceProvider extends ServiceProvider
     }
 
     public function boot(
+        ChildPageRegistry $children,
         ReadEntitlements $reads,
         RecordSummaryRegistryContract $summaries,
         NotificationTargetRegistryContract $notificationTargets,
@@ -88,7 +90,7 @@ final class DocumentsServiceProvider extends ServiceProvider
         );
 
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
-        $this->registerChildPages();
+        $this->registerChildPages($children);
         $this->commands(ProjectCode::consoleCommandsBeside(__DIR__));
     }
 
@@ -142,14 +144,14 @@ final class DocumentsServiceProvider extends ServiceProvider
         RetainedDraft::addGlobalScope(RetainedDraft::DRAFT_SCOPE, $this->limitDrafts(...));
     }
 
-    private function registerChildPages(): void
+    private function registerChildPages(ChildPageRegistry $children): void
     {
-        DocumentShowPageLayout::registerChild(DocumentTextPage::class);
-        DocumentShowPageLayout::registerChild(DocumentHistoryPage::class);
-        DocumentShowPageLayout::registerChild(DocumentLinksPage::class);
-        DocumentShowPageLayout::registerChild(DocumentDetailsPage::class);
-        ReportShowPageLayout::registerChild(ReportTextPage::class);
-        ReportShowPageLayout::registerChild(ReportLinksPage::class);
-        ReportShowPageLayout::registerChild(ReportDetailsPage::class);
+        $children->add(DocumentShowPageLayout::class, DocumentTextPage::class);
+        $children->add(DocumentShowPageLayout::class, DocumentHistoryPage::class);
+        $children->add(DocumentShowPageLayout::class, DocumentLinksPage::class);
+        $children->add(DocumentShowPageLayout::class, DocumentDetailsPage::class);
+        $children->add(ReportShowPageLayout::class, ReportTextPage::class);
+        $children->add(ReportShowPageLayout::class, ReportLinksPage::class);
+        $children->add(ReportShowPageLayout::class, ReportDetailsPage::class);
     }
 }

@@ -9,11 +9,13 @@ use App\Assignments\Commands\ConfigureAutoAssignment\ConfigureAutoAssignmentComm
 use App\Assignments\Commands\EnableAutoAssignment\EnableAutoAssignmentCommand;
 use App\Http\Requests\Assignments\Concerns\ReadsAutoAssignmentInput;
 use App\Support\AutoAssignmentInput;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * An auto-assignment to enable or configure: whose, for which record type, its candidates, size and the revision read.
  */
+#[Scoped]
 final class ChangeAutoAssignmentRequest extends FormRequest
 {
     use ReadsAutoAssignmentInput;

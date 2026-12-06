@@ -6,12 +6,14 @@ namespace Domain\Comments\Http\Requests;
 
 use App\Http\Requests\DataFormRequest;
 use Domain\Comments\Dtos\CommentLocationRead;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Where one comment of a record points, with an optional span of lines to read instead of the default window.
  *
  * @extends DataFormRequest<CommentLocationRead>
  */
+#[Scoped]
 final class CommentLocationRequest extends DataFormRequest
 {
     protected function dataClass(): string

@@ -9,12 +9,14 @@ use App\Agents\Models\AgentSession;
 use App\Drivers\DriverService;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Agents\AgentsRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Every session the agent the address names ran under, newest first.
  *
  * @extends Resolver<list<AgentSessionListItemData>>
  */
+#[Scoped]
 final class AgentSessionItemsResolver extends Resolver
 {
     public function __construct(
@@ -25,7 +27,7 @@ final class AgentSessionItemsResolver extends Resolver
     /**
      * @return list<AgentSessionListItemData>
      */
-    public function resolve(): array
+    protected function resolveValue(): array
     {
         $sessions = AgentSession::findHistoryOf($this->request->targetId());
 

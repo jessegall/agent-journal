@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use Domain\Integrations\Data\HeldCredentialData;
 use Domain\Integrations\Enums\CredentialServiceOperation;
 use Domain\Integrations\Enums\GitBodyEncoding;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,6 +16,7 @@ use Illuminate\Validation\Rule;
  * One request to the credential service: the operation its path names, and the held credential, token, page or
  * repository that operation reads.
  */
+#[Scoped]
 final class CredentialServiceRequest extends FormRequest
 {
     /**

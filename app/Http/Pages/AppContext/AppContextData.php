@@ -15,6 +15,7 @@ use App\Drivers\Data\DriverLookData;
 use App\Drivers\DriverService;
 use App\Http\Actors\CurrentUser;
 use App\Http\AppContextFreshness;
+use App\Http\Attributes\Resolver;
 use App\Http\ContextLazy;
 use App\Http\Contracts\LivePageProps;
 use App\Http\Data\InstallationData;
@@ -27,10 +28,9 @@ use App\Http\InstallationUpdates;
 use App\Http\Navigation\Contracts\NavigationRecords;
 use App\Http\Navigation\Data\NavigationCountsData;
 use App\Http\Navigation\Data\NavigationData;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageActionData;
-use App\Http\Pages\Projects\ProjectChoices;
 use App\Http\Pages\Resolvers\UserResolver;
+use App\Http\Projects\ProjectChoices;
 use App\Installation\Contracts\AppContext;
 use App\Notifications\Data\NotificationPage;
 use App\Notifications\Repositories\Support\NotificationFeed;
@@ -82,9 +82,9 @@ final class AppContextData extends Data
     /**
      * For the owner, each driver's accounts a new agent may start on, with the model and effort each starts at.
      *
-     * @var Lazy|list<EligibleAccountsData>|Optional
+     * @var Lazy|list<EligibleAccountsData>
      */
-    public Lazy|array|Optional $startAccounts;
+    public Lazy|array $startAccounts;
 
     // The stable code of the refusal the last form was answered with, when it was refused.
     public string|Optional $refusalCode;
@@ -94,10 +94,10 @@ final class AppContextData extends Data
     public Lazy|NavigationCountsData|Optional $navigationCounts;
 
     /**
-     * @var list<ProjectData>|Optional
+     * @var list<ProjectData>
      */
     #[DataCollectionOf(ProjectData::class)]
-    public array|Optional $projects;
+    public array $projects;
 
     // The chosen project's id; null while All projects are shown.
     public string|Optional|null $selectedProject;
@@ -198,10 +198,14 @@ final class AppContextData extends Data
             'filteredPlaceholder' => 'Search {type}',
             'searchHint' => 'Type at least two characters to search.',
             'commandsLabel' => 'Open commands',
-            'keyboardHelpLabel' => 'Keyboard help',
-            'showPageNames' => 'Show the page names',
-            'hidePageNames' => 'Hide the page names',
-            'schemeLabel' => 'Color scheme',
+            'keyboardHelpLabel' => 'Keyboard shortcuts',
+            'expandSidebar' => 'Expand sidebar',
+            'collapseSidebar' => 'Collapse sidebar',
+            'accountLabel' => 'Account',
+            'pagesLabel' => 'Pages',
+            'ownerLabel' => 'Owner',
+            'memberLabel' => 'Inbox member',
+            'schemeLabel' => 'Appearance',
             'schemes' => ['system' => 'System', 'light' => 'Light', 'dark' => 'Dark'],
             'fullScreenLabel' => 'Full screen',
             'focusModeLabel' => 'Focus mode',
@@ -302,12 +306,12 @@ final class AppContextData extends Data
     /**
      * The projects the owner may choose; no one else chooses.
      *
-     * @return list<ProjectData>|Optional
+     * @return list<ProjectData>
      */
-    private function resolveProjects(): array|Optional
+    private function resolveProjects(): array
     {
         if ($this->type !== ViewerType::Owner) {
-            return Optional::create();
+            return [];
         }
 
         return $this->projectChoices->listed();
@@ -330,11 +334,12 @@ final class AppContextData extends Data
 
     // ----------[ Internals ]----------
 
-    private function resolveStartAccounts(): Lazy|Optional
+    /** @return Lazy|list<EligibleAccountsData> */
+    private function resolveStartAccounts(): Lazy|array
     {
         return $this->ownerUser()
             ->map($this->liveStartAccounts(...))
-            ->getOrElse(Optional::create());
+            ->getOrElse([]);
     }
 
     /**

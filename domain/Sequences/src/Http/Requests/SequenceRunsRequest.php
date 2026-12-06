@@ -6,11 +6,13 @@ namespace Domain\Sequences\Http\Requests;
 
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use Domain\Sequences\Http\Requests\Concerns\ReadsRunsListAddress;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The runs list's address: the actor whose runs it shows, when one was chosen, and the page.
  */
+#[Scoped]
 final class SequenceRunsRequest extends FormRequest
 {
     use ReadsRouteNumber;

@@ -17,12 +17,14 @@ use App\Skills\FrontMatter;
 use App\Skills\Models\DisabledSkill;
 use App\Skills\Models\ProfileSkill;
 use App\Support\MarkdownText;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The skill a skill's page is about, read with what each profile gets of it.
  *
  * @extends Resolver<SkillPageTargetData>
  */
+#[Scoped]
 final class SkillPageTargetResolver extends Resolver
 {
     public function __construct(
@@ -31,7 +33,7 @@ final class SkillPageTargetResolver extends Resolver
         private readonly SkillItems $records,
     ) {}
 
-    public function resolve(): SkillPageTargetData
+    protected function resolveValue(): SkillPageTargetData
     {
         $key = $this->request->targetSkillKey();
         $entry = $this->catalogue->find($key);

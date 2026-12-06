@@ -11,6 +11,7 @@ use Domain\Tasks\Data\TaskText;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Http\Requests\TaskRequest;
 use Domain\Tasks\Http\View\TaskBriefExcerpt;
+use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -18,6 +19,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  *
  * @extends Resolver<TaskBriefExcerpt>
  */
+#[Scoped]
 final class TaskBriefExcerptResolver extends Resolver
 {
     public function __construct(
@@ -26,7 +28,7 @@ final class TaskBriefExcerptResolver extends Resolver
         private readonly TaskBriefLocationResolver $location,
     ) {}
 
-    public function resolve(): TaskBriefExcerpt
+    protected function resolveValue(): TaskBriefExcerpt
     {
         try {
             $details = $this->tasks->details($this->request->targetId(), ReadView::Context);

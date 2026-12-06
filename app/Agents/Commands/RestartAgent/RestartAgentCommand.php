@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\RestartAgent;
 
+use App\Agents\Data\AgentProjectChangeData;
 use App\Agents\Enums\AccessType;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Policies\AgentPolicy;
@@ -22,5 +23,9 @@ final readonly class RestartAgentCommand extends Command
     /**
      * @param  list<RestartSetting>  $settings
      */
-    public function __construct(public string $agentId, public array $settings) {}
+    public function __construct(
+        public string $agentId,
+        public array $settings,
+        public AgentProjectChangeData|null $projectChange = null,
+    ) {}
 }

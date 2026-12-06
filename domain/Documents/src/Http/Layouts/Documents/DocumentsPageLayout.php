@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Layouts\Documents;
 
+use App\Http\Attributes\Resolver;
 use App\Http\Layouts\ListPage\ListPageLayout;
+use App\Http\ListPage\ProjectItemLabel;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\CreationFieldData;
 use App\Http\Pages\ListPage\Data\FormData;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
-use App\Http\Pages\ListPage\ProjectItemLabel;
 use App\Projects\Dtos\ProjectOwner;
 use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Contracts\Reports\ReportRepository;
@@ -47,6 +47,9 @@ abstract class DocumentsPageLayout extends ListPageLayout
     public const string NEW_DOCUMENT = 'document';
 
     public const string NEW_REPORT = 'report';
+
+    #[Hidden, FromContainer(LibrarySearch::class)]
+    public LibrarySearch $search;
 
     /**
      * The documents page, with what it reads the documents and reports from.
@@ -159,9 +162,9 @@ abstract class DocumentsPageLayout extends ListPageLayout
         return null;
     }
 
-    protected function searchProvider(): string
+    protected function searchProvider(): LibrarySearch
     {
-        return LibrarySearch::class;
+        return $this->search;
     }
 
     protected function filterType(): string
@@ -206,7 +209,7 @@ abstract class DocumentsPageLayout extends ListPageLayout
 
     private function reportItem(PublicationCard $card): ListPageItemData
     {
-        return $this->itemOf($card, LibraryEntry::REPORT, 'documents.report', Icon::File, Optional::create());
+        return $this->itemOf($card, LibraryEntry::REPORT, 'documents.report', Icon::Report, Optional::create());
     }
 
     /**

@@ -68,11 +68,12 @@ final readonly class ScriptEditorChat
         $option = AgentOptionData::fromAgentOption($agent, $activity, '', false, false, []);
         $conversation = $this->pages->pageFor($agent, $inbox);
 
-        $chat = ChatData::build()->selectedAgents([$option])
-            ->selectedAgentId($agent->agentId)
-            ->selectedInboxId($inbox->id)
-            ->conversation($conversation)
-            ->finish();
+        $chat = ChatData::from([
+            'selectedAgents' => [$option],
+            'selectedAgentId' => $agent->agentId,
+            'selectedInboxId' => $inbox->id,
+            'conversation' => $conversation,
+        ]);
 
         $replace = $this->urls->route('chat.script-editor.replace', $position, false);
         $remove = $this->urls->route('chat.script-editor.remove', $position, false);

@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Layouts\Documents;
 
-use App\Http\Pages\Attributes\Resolver;
+use App\Http\Attributes\Resolver;
 use App\Http\Pages\ChildPages\Contracts\ChildPage;
 use App\Http\Pages\ChildPages\Contracts\TabPageProvider;
-use App\Http\Pages\ChildPages\ProvidesChildPages;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Domain\Documents\Http\Pages\Documents\Data\ReportPageTargetData;
 use Domain\Documents\Http\Pages\Documents\Resolvers\ReportPageTargetResolver;
@@ -25,8 +24,6 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  */
 abstract class ReportShowPageLayout extends DocumentsPageLayout implements ChildPage, TabPageProvider
 {
-    use ProvidesChildPages;
-
     #[Resolver(ReportPageTargetResolver::class)]
     public ClosureLazy|ReportPageTargetData $target;
 

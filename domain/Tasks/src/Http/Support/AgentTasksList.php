@@ -21,16 +21,20 @@ use Domain\Tasks\Repositories\TaskRepository;
  */
 final readonly class AgentTasksList implements AgentRecordList
 {
+    public const string KEY = 'tasks';
+
+    public const string LABEL = 'Tasks';
+
     public function __construct(private TaskRepository $tasks) {}
 
     public function key(): string
     {
-        return 'tasks';
+        return self::KEY;
     }
 
     public function label(): string
     {
-        return 'Tasks';
+        return self::LABEL;
     }
 
     public function emptyNotice(): string

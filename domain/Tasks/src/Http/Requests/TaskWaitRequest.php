@@ -7,6 +7,7 @@ namespace Domain\Tasks\Http\Requests;
 use App\Http\Requests\Concerns\ReadsIdempotencyKey;
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use Domain\Tasks\Models\Task;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -14,6 +15,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * A change of a task page's wait: the task by its route number, the other task by its number, the reason when the
  * wait is skipped, and the request key the Idempotency-Key header carries.
  */
+#[Scoped]
 final class TaskWaitRequest extends FormRequest
 {
     use ReadsIdempotencyKey;

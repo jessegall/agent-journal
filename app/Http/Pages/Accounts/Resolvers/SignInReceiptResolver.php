@@ -10,6 +10,7 @@ use App\Http\Accounts\SignInReceiptQuery;
 use App\Http\Contracts\LiveSubject;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Accounts\SignInReceiptRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * What became of the sign-in start the address follows, read for the owner's own start only; none while it follows
@@ -17,6 +18,7 @@ use App\Http\Requests\Accounts\SignInReceiptRequest;
  *
  * @extends Resolver<SignInReceiptData|null>
  */
+#[Scoped]
 final class SignInReceiptResolver extends Resolver implements LiveSubject
 {
     public function __construct(
@@ -24,7 +26,7 @@ final class SignInReceiptResolver extends Resolver implements LiveSubject
         private readonly SignInReceiptQuery $receipts,
     ) {}
 
-    public function resolve(): SignInReceiptData|null
+    protected function resolveValue(): SignInReceiptData|null
     {
         if ($this->request->receiptKey() === null) {
             return null;

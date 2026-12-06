@@ -9,17 +9,19 @@ use App\Http\Requests\Setups\SetupRequest;
 use App\Projects\Data\ProjectExportAttemptData;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Setups\Models\SetupRun;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The folder request the viewer's run waits on, as the page follows it; none before its command is shown.
  *
  * @extends Resolver<ProjectExportAttemptData|null>
  */
+#[Scoped]
 final class AwaitedAttemptResolver extends Resolver
 {
     public function __construct(private readonly SetupRequest $request) {}
 
-    public function resolve(): ProjectExportAttemptData|null
+    protected function resolveValue(): ProjectExportAttemptData|null
     {
         $run = SetupRun::findOfOwner($this->request->runId());
 

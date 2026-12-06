@@ -6,6 +6,7 @@ namespace App\Http\Requests\Profiles;
 
 use App\Accounts\Dtos\SignInCode;
 use App\Http\Requests\DataFormRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The code the owner typed for the sign-in the route names; the sign-in's own rules check it, and a repeat of one code
@@ -13,6 +14,7 @@ use App\Http\Requests\DataFormRequest;
  *
  * @extends DataFormRequest<SignInCode>
  */
+#[Scoped]
 final class SubmitSignInCodeRequest extends DataFormRequest
 {
     protected function dataClass(): string

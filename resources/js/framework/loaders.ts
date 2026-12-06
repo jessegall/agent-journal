@@ -31,6 +31,13 @@ export class LoaderFailed extends Error {
     }
 }
 
+export class LoaderReplyInvalid extends LoaderFailed {
+    constructor() {
+        super(null);
+        this.message = "The loader reply is malformed.";
+    }
+}
+
 /**
  * A loader call cancelled before it was answered, such as by leaving the page; a component leaves it unshown.
  */
@@ -41,13 +48,6 @@ export class LoaderCancelled extends Error {
 }
 
 const FAILURE = "loaderFailure";
-
-type Reply = {
-    token: string;
-    status: "ok" | "invalid" | "unavailable";
-    value?: unknown;
-    errors?: Record<string, string>;
-};
 
 /**
  * One loader call by a same-page partial reload of the loader's prop alone: nothing else on the page is held up,
@@ -76,7 +76,9 @@ export function loadAfter<I, O>(
             router.replaceProp(FAILURE, undefined);
             isSettled = true;
 
-            if (reply === undefined) {
+            if (reply instanceof LoaderFailed) {
+                refuse(reply);
+            } else if (reply === undefined) {
                 refuse(new LoaderFailed(null));
             } else {
                 resolve(reply);
@@ -123,19 +125,61 @@ export function loadAfter<I, O>(
  * The answer a page carries for this call alone: under the loader's prop when it answered, under loaderFailure when it
  * did not; another call's answer, by its token, is none of this call's.
  */
-function replyFor<O>(loader: Loader<unknown, O>, token: string, props: Page["props"]): LoaderReply<O> | undefined {
-    const replied = props[loader.replyKey] as Reply | undefined;
-    const failed = props[FAILURE] as Reply | undefined;
+function replyFor<O>(
+    loader: Loader<unknown, O>,
+    token: string,
+    props: Page["props"],
+): LoaderReply<O> | LoaderReplyInvalid | undefined {
+    const replied: unknown = props[loader.replyKey];
+    const failed: unknown = props[FAILURE];
 
-    if (replied?.token === token) {
-        return { status: "ok", value: replied.value as O };
+    if (hasToken(replied, token)) {
+        return decodeReply<O>(replied);
     }
 
-    if (failed?.token !== token) {
-        return undefined;
+    if (hasToken(failed, token)) {
+        return decodeReply<O>(failed);
     }
 
-    return failed.status === "invalid" ? { status: "invalid", errors: failed.errors ?? {} } : { status: "unavailable" };
+    return isMalformedReply(replied) || isMalformedReply(failed) ? new LoaderReplyInvalid() : undefined;
+}
+
+function isReplyObject(reply: unknown): reply is Record<string, unknown> {
+    return typeof reply === "object" && reply !== null && !Array.isArray(reply);
+}
+
+function hasToken(reply: unknown, token: string): reply is Record<string, unknown> {
+    return isReplyObject(reply) && reply.token === token;
+}
+
+function isMalformedReply(reply: unknown): boolean {
+    return reply !== undefined && (!isReplyObject(reply) || typeof reply.token !== "string");
+}
+
+/** The generated loader declares the success payload type. The reply tag and required fields are checked here. */
+function decodeReply<O>(reply: Record<string, unknown>): LoaderReply<O> | LoaderReplyInvalid;
+function decodeReply(reply: Record<string, unknown>): LoaderReply<unknown> | LoaderReplyInvalid {
+    switch (reply.status) {
+        case "ok":
+            if (Object.hasOwn(reply, "value") && reply.value !== undefined) {
+                return { status: "ok", value: reply.value };
+            }
+            break;
+        case "invalid":
+            if (isFieldErrors(reply.errors)) {
+                return { status: "invalid", errors: reply.errors };
+            }
+            break;
+        case "unavailable":
+            return { status: "unavailable" };
+    }
+
+    return new LoaderReplyInvalid();
+}
+
+function isFieldErrors(value: unknown): value is Record<string, string> {
+    return typeof value === "object" && value !== null && !Array.isArray(value)
+        && Object.values(value).every((message) => typeof message === "string");
 }
 
 function nextToken(): string {

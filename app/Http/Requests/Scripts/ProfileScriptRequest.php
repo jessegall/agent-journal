@@ -6,11 +6,13 @@ namespace App\Http\Requests\Scripts;
 
 use App\Http\Requests\Web\Concerns\ReadsRouteValue;
 use App\Profiles\Data\ProfileKey;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The profile whose script page is read, by its key in the address.
  */
+#[Scoped]
 final class ProfileScriptRequest extends FormRequest
 {
     use ReadsRouteValue;

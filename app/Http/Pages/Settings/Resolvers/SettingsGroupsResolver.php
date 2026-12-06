@@ -40,7 +40,7 @@ final class SettingsGroupsResolver extends Resolver
     /**
      * @return list<SettingsGroupView>
      */
-    public function resolve(): array
+    protected function resolveValue(): array
     {
         return once($this->read(...));
     }
