@@ -42,11 +42,11 @@ final class ChangeAgentProjectsTest extends TestCase
 
         $restart = AgentRestart::query()->sole();
         $this->assertSame(RestartStage::Waiting, $restart->stage);
-        $this->assertCount(1, array_values(AgentProjectResolver::ofAgent($writer->id)->many()->resolve()->all()));
+        $this->assertCount(1, array_values(AgentProjectResolver::forAgent($writer->id)->many()->resolve()->all()));
 
         $this->journal->asOwner(new FailAgentRestartCommand($restart->id, 'The turn was lost.'));
 
-        $this->assertSame([], array_values(AgentProjectResolver::ofAgent($writer->id)->many()->resolve()->all()));
+        $this->assertSame([], array_values(AgentProjectResolver::forAgent($writer->id)->many()->resolve()->all()));
         $this->assertTrue($restart->refresh()->projects_restored);
     }
 
@@ -64,6 +64,6 @@ final class ChangeAgentProjectsTest extends TestCase
         $stale = new ChangeAgentProjectsCommand($writer->id, $revision, $scratch);
 
         $this->assertThrows(fn () => $this->journal->asOwner($stale), AgentProjectsStale::class);
-        $this->assertSame([$folder->project_id], array_column(array_values(AgentProjectResolver::ofAgent($writer->id)->many()->resolve()->all()), 'project_id'));
+        $this->assertSame([$folder->project_id], array_column(array_values(AgentProjectResolver::forAgent($writer->id)->many()->resolve()->all()), 'project_id'));
     }
 }

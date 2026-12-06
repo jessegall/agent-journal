@@ -69,7 +69,7 @@ final readonly class FixtureInboxes
         $number = $locked->takeMessageNumber();
 
         $from = ActorReference::of($sender);
-        $session = AgentSessionResolver::newestRunningFor($from->id)->optional()->resolve();
+        $session = AgentSessionResolver::liveFor($from->id)->optional()->resolve();
         $driverKey = $session->map(static fn (AgentSession $running) => $running->driver_key);
 
         return Message::create($locked, $number, $from, $body, null, MessagePurpose::Message, $driverKey);

@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static UserPresenceResolver<Option<UserPresence>> & OptionResolver<UserPresence> optionalById(string $id)
  * @method static UserPresenceResolver<Collection<int, UserPresence>> & CollectionResolver<UserPresence> manyById(string ...$ids)
  * @method static UserPresenceResolver<LengthAwarePaginator<int, UserPresence>> & PaginatorResolver<UserPresence> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<UserPresence, UserPresenceResolver<UserPresence> & RecordResolver<UserPresence>, UserPresenceResolver<Option<UserPresence>> & OptionResolver<UserPresence>, UserPresenceResolver<Collection<int, UserPresence>> & CollectionResolver<UserPresence>, UserPresenceResolver<LengthAwarePaginator<int, UserPresence>> & PaginatorResolver<UserPresence>> ofUser(string $userId)
+ * @method static ScopedRecords<UserPresence, UserPresenceResolver<UserPresence> & RecordResolver<UserPresence>, UserPresenceResolver<Option<UserPresence>> & OptionResolver<UserPresence>, UserPresenceResolver<Collection<int, UserPresence>> & CollectionResolver<UserPresence>, UserPresenceResolver<LengthAwarePaginator<int, UserPresence>> & PaginatorResolver<UserPresence>> forUser(string $userId)
  * @method static UserPresenceResolver<int> countFreshAmong(CarbonImmutable $observedAt, PresenceWindow $window, list<string> $ids)
  */
 class UserPresenceResolver extends ModelResolver implements SubjectResolver
@@ -50,7 +50,7 @@ class UserPresenceResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<UserPresence, UserPresenceResolver<UserPresence> & RecordResolver<UserPresence>, UserPresenceResolver<Option<UserPresence>> & OptionResolver<UserPresence>, UserPresenceResolver<Collection<int, UserPresence>> & CollectionResolver<UserPresence>, UserPresenceResolver<LengthAwarePaginator<int, UserPresence>> & PaginatorResolver<UserPresence>>
      */
-    protected static function scopeOfUser(string $userId): ScopedRecords
+    protected static function scopeForUser(string $userId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofUser($userId));
     }

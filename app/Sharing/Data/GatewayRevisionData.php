@@ -69,7 +69,7 @@ final class GatewayRevisionData extends Data
             'isDisabled' => $configuration->isDisabled(),
             'setupProblems' => $gateways->setupProblemsOf($configuration),
             'isHealthy' => self::endpointHealthOf($configuration),
-            'dependentShares' => ShareResolver::openOf($configuration->id)->resolve(),
+            'dependentShares' => ShareResolver::openFor($configuration->id)->resolve(),
         ]);
     }
 
@@ -78,7 +78,7 @@ final class GatewayRevisionData extends Data
      */
     private static function endpointHealthOf(ShareGatewayConfiguration $configuration): bool|null
     {
-        $endpoint = ShareGatewayEndpointResolver::newestRunningOf($configuration->id)->optional()->resolve();
+        $endpoint = ShareGatewayEndpointResolver::newestRunningFor($configuration->id)->optional()->resolve();
 
         return $endpoint->map(static fn (ShareGatewayEndpoint $running) => $running->isHealthy())->getOrElse(null);
     }

@@ -57,7 +57,7 @@ final class RemoveProjectTest extends TestCase
 
         $this->assertSame(ProjectFolderStatus::Removed, $this->folder->refresh()->status);
         $this->assertNull($reader->refresh()->project_id);
-        $this->assertSame([], array_values(AgentProjectResolver::ofAgent($reader->id)->many()->resolve()->all()));
+        $this->assertSame([], array_values(AgentProjectResolver::forAgent($reader->id)->many()->resolve()->all()));
         $this->assertTrue(Project::query()->whereKey($projectId)->exists());
     }
 

@@ -70,7 +70,7 @@ final readonly class AgentProjectAssignment
      */
     public function change(Agent $agent, AgentProjectSetData $projects): bool
     {
-        $session = $this->agentSessionResolver->latestOf($agent->id)->optional()->resolve();
+        $session = $this->agentSessionResolver->latestFor($agent->id)->optional()->resolve();
         $inTerminal = $session->filter(static fn (AgentSession $latest) => $latest->host_machine_folder_id !== null);
 
         if ($inTerminal->isDefined()) {
@@ -125,7 +125,7 @@ final readonly class AgentProjectAssignment
     private function assertUsable(AgentProjectChoiceData $choice): void
     {
         $refusal = ProjectFolderRefused::notReady($choice->projectId);
-        $folder = $this->projectFolderResolver->ofProject($choice->projectId)->resolveOrThrow($refusal);
+        $folder = $this->projectFolderResolver->forProject($choice->projectId)->resolveOrThrow($refusal);
 
         $folder->assertUsableIn($choice->mode);
     }
@@ -136,7 +136,7 @@ final readonly class AgentProjectAssignment
      */
     private function writeRecords(Agent $agent, AgentProjectSetData $projects): void
     {
-        $records = array_values($this->agentProjectResolver->ofAgent($agent->id)->many()->resolve()->all());
+        $records = array_values($this->agentProjectResolver->forAgent($agent->id)->many()->resolve()->all());
         $kept = [];
 
         foreach ($records as $record) {

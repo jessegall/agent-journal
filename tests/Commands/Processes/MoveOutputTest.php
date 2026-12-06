@@ -85,7 +85,7 @@ final class MoveOutputTest extends TestCase
         $number = ProcessOutput::create($journal->createProcessRun('Read', 'cat composer.json'))->number;
         $access = $this->app->make(ProcessOutputAccess::class);
 
-        $this->assertSame($number, ProcessOutputResolver::ofRun($access->runOf($number)->id)->optional()->resolve()->getOrElse(null)?->number);
+        $this->assertSame($number, ProcessOutputResolver::forRun($access->runOf($number)->id)->optional()->resolve()->getOrElse(null)?->number);
 
         $journal->actAs('Peer');
 

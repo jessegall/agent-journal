@@ -84,7 +84,7 @@ final class MemoryState extends AgentState implements BaseState, SubjectState, U
      */
     private function memoryLines(): Generator
     {
-        foreach (MemoryResolver::textsOf(ActorReference::forAgent($this->agentId))->resolve() as $text) {
+        foreach (MemoryResolver::textsFor(ActorReference::forAgent($this->agentId))->resolve() as $text) {
             yield new ContextLine(AgentText::of('memory.reminder', ['text' => $text]), isOptional: true);
         }
     }

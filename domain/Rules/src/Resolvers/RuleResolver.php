@@ -36,7 +36,7 @@ use PhpOption\Option;
  * @method static RuleResolver<Option<Rule>> & OptionResolver<Rule> optionalById(string $id)
  * @method static RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule> manyById(string ...$ids)
  * @method static RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule> pageById(RecordPage $page, string ...$ids)
- * @method static RuleResolver<string> ownerKeyOf(string $id)
+ * @method static RuleResolver<string> ownerKeyFor(string $id)
  * @method static RuleResolver<list<Rule>> activeOldestFirst()
  * @method static ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>> numbered(int $number)
  * @method static ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>> newestFirst()
@@ -57,15 +57,15 @@ class RuleResolver extends ModelResolver implements SubjectResolver
      *
      * @return RuleResolver<string>
      */
-    protected static function scopeOwnerKeyOf(string $id): self
+    protected static function scopeOwnerKeyFor(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readOwnerKeyOf($query, $id));
+        return new self(static fn (JournalBuilder $query) => self::readOwnerKeyFor($query, $id));
     }
 
     /**
      * @param  JournalBuilder<Rule>  $query
      */
-    private static function readOwnerKeyOf(JournalBuilder $query, string $id): string
+    private static function readOwnerKeyFor(JournalBuilder $query, string $id): string
     {
         $record = $query->findOrFail($id);
 

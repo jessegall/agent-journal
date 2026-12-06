@@ -16,7 +16,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use Exception;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -35,8 +35,6 @@ use PhpOption\Option;
  * @method static SharePreviewResolver<Option<SharePreview>> & OptionResolver<SharePreview> optionalById(string $id)
  * @method static SharePreviewResolver<Collection<int, SharePreview>> & CollectionResolver<SharePreview> manyById(string ...$ids)
  * @method static SharePreviewResolver<LengthAwarePaginator<int, SharePreview>> & PaginatorResolver<SharePreview> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<SharePreview, SharePreviewResolver<SharePreview> & RecordResolver<SharePreview>, SharePreviewResolver<Option<SharePreview>> & OptionResolver<SharePreview>, SharePreviewResolver<Collection<int, SharePreview>> & CollectionResolver<SharePreview>, SharePreviewResolver<LengthAwarePaginator<int, SharePreview>> & PaginatorResolver<SharePreview>> of(string $previewId)
- * @method static ScopedRecords<SharePreview, SharePreviewResolver<SharePreview> & RecordResolver<SharePreview>, SharePreviewResolver<Option<SharePreview>> & OptionResolver<SharePreview>, SharePreviewResolver<Collection<int, SharePreview>> & CollectionResolver<SharePreview>, SharePreviewResolver<LengthAwarePaginator<int, SharePreview>> & PaginatorResolver<SharePreview>> for(string $previewId)
  * @method static SharePreviewResolver<Option<SharePreview>> openFor(string $ownerUserId, RecordIdentity $root)
  */
 class SharePreviewResolver extends ModelResolver implements SubjectResolver
@@ -45,29 +43,6 @@ class SharePreviewResolver extends ModelResolver implements SubjectResolver
      * @use SharePreviewResolverMakers<T>
      */
     use SharePreviewResolverMakers;
-
-    /**
-     * The preview of this id, read without a lock to learn which configuration to lock first.
-     *
-     * @return ScopedRecords<SharePreview, SharePreviewResolver<SharePreview> & RecordResolver<SharePreview>, SharePreviewResolver<Option<SharePreview>> & OptionResolver<SharePreview>, SharePreviewResolver<Collection<int, SharePreview>> & CollectionResolver<SharePreview>, SharePreviewResolver<LengthAwarePaginator<int, SharePreview>> & PaginatorResolver<SharePreview>>
-     */
-    protected static function scopeOf(string $previewId): ScopedRecords
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($previewId))
-            ->refusing(SharePreviewRefused::unknown($previewId));
-    }
-
-    /**
-     * The preview of this id, locked until the transaction ends so it is consumed once.
-     *
-     * @return ScopedRecords<SharePreview, SharePreviewResolver<SharePreview> & RecordResolver<SharePreview>, SharePreviewResolver<Option<SharePreview>> & OptionResolver<SharePreview>, SharePreviewResolver<Collection<int, SharePreview>> & CollectionResolver<SharePreview>, SharePreviewResolver<LengthAwarePaginator<int, SharePreview>> & PaginatorResolver<SharePreview>>
-     */
-    protected static function scopeFor(string $previewId): ScopedRecords
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->whereKey($previewId))
-            ->refusing(SharePreviewRefused::unknown($previewId));
-    }
 
     /**
      * The owner's newest preview of the root that is neither used nor expired, if there is one.
@@ -90,5 +65,10 @@ class SharePreviewResolver extends ModelResolver implements SubjectResolver
         return Option::fromValue(
             $sharePreview,
         );
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return SharePreviewRefused::unknown($id);
     }
 }

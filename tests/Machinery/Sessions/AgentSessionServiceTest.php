@@ -32,7 +32,7 @@ final class AgentSessionServiceTest extends TestCase
     public function test_a_start_freezes_its_profile_revisions_policy(): void
     {
         $session = $this->journal->owner()->createAgent('Main')->latestSession()->sole();
-        $current = ProfileRevisionResolver::currentOf($this->journal->profileCalled(ProfileKey::fromString('agent')))->one()->resolve()->revision;
+        $current = ProfileRevisionResolver::currentFor($this->journal->profileCalled(ProfileKey::fromString('agent')))->one()->resolve()->revision;
 
         $policy = $this->app->make(SessionPolicyReader::class)->policyFor($session->id);
 
@@ -50,7 +50,7 @@ final class AgentSessionServiceTest extends TestCase
 
         $this->journal->openSession('Main', 'First');
 
-        $records = array_values(SessionProjectResolver::ofSession($this->journal->sessionOf('Main')->id)->many()->resolve()->all());
+        $records = array_values(SessionProjectResolver::forSession($this->journal->sessionOf('Main')->id)->many()->resolve()->all());
         $this->assertSame(
             [[$orchard, WorkspaceMode::Direct, true, false], [$books, WorkspaceMode::Worktree, false, true]],
             array_map(fn (SessionProject $record) => [$record->project_id, $record->mode, $record->is_main, $record->worktree !== null], $records),

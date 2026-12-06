@@ -41,7 +41,7 @@ final readonly class DraftReader implements DraftReaderContract
     {
         $this->actors->actor();
         $unavailable = DraftMissing::unavailable();
-        $draft = $this->retainedDraftResolver->forRecovery($id)->refusing($unavailable)->one()->resolve();
+        $draft = $this->retainedDraftResolver->recoverableWithId($id)->refusing($unavailable)->one()->resolve();
 
         if (! $this->canAdminister() && ! $this->provenance->isFromCurrentSession($draft)) {
             throw DraftMissing::unavailable();

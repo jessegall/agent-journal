@@ -39,7 +39,7 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
      */
     public function handle(CleanProcessOutputCommand $command): CleanPreview
     {
-        $runs = $this->processRunResolver->anyActorAmong($command->runIds, 100)->many()->resolve();
+        $runs = $this->processRunResolver->forAnyoneAmong($command->runIds, 100)->many()->resolve();
 
         $this->assertRunsEnded($runs);
 
@@ -65,7 +65,7 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
     {
         $runIds = array_values($runs->map(static fn (ProcessRun $run) => $run->id)->all());
 
-        return $this->segmentRunResolver->ofRunsAtMost($runIds, 5_000)->many()->resolve();
+        return $this->segmentRunResolver->forRunsAtMost($runIds, 5_000)->many()->resolve();
     }
 
     /**
@@ -76,7 +76,7 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
     {
         $segmentIds = array_values($segments->map(static fn (SegmentRun $segment) => $segment->id)->all());
 
-        return $this->outputChunkResolver->ofSegmentRunsAtMost($segmentIds, 100_000)->many()->resolve();
+        return $this->outputChunkResolver->forSegmentRunsAtMost($segmentIds, 100_000)->many()->resolve();
     }
 
     /** @param Collection<int, ProcessRun> $runs */

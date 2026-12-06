@@ -43,11 +43,11 @@ use PhpOption\Option;
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> forId(string $id)
  * @method static TaskResolver<list<Task>> madeByDuring(ActorReference $creator, CarbonImmutable $from, CarbonImmutable $until, int $limit)
  * @method static TaskResolver<array<string, Task>> forIds(list<string> $ids)
- * @method static TaskResolver<int> numberOf(string $id)
+ * @method static TaskResolver<int> numberFor(string $id)
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> numbered(int $number)
  * @method static TaskResolver<int> finishedCountSince(CarbonImmutable $since)
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> blockedLongestFirst(int $limit)
- * @method static TaskResolver<array<string, string>> projectIdsOf(list<string> $ids)
+ * @method static TaskResolver<array<string, string>> projectIdsFor(list<string> $ids)
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> listed(string|null $search, list<TaskStatus> $states)
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> listedAmong(QueryBuilder $ids, string|null $search, list<TaskStatus> $states)
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> listedOutside(QueryBuilder $ids, string|null $search, list<TaskStatus> $states)
@@ -150,15 +150,15 @@ class TaskResolver extends ModelResolver implements SubjectResolver
      *
      * @return TaskResolver<int>
      */
-    protected static function scopeNumberOf(string $id): self
+    protected static function scopeNumberFor(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNumberOf($query, $id));
+        return new self(static fn (JournalBuilder $query) => self::readNumberFor($query, $id));
     }
 
     /**
      * @param  JournalBuilder<Task>  $query
      */
-    private static function readNumberOf(JournalBuilder $query, string $id): int
+    private static function readNumberFor(JournalBuilder $query, string $id): int
     {
         return (int) $query->whereKey($id)->value('number');
     }
@@ -207,9 +207,9 @@ class TaskResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return TaskResolver<array<string, string>>
      */
-    protected static function scopeProjectIdsOf(array $ids): self
+    protected static function scopeProjectIdsFor(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readProjectIdsOf($query, $ids));
+        return new self(static fn (JournalBuilder $query) => self::readProjectIdsFor($query, $ids));
     }
 
     /**
@@ -217,7 +217,7 @@ class TaskResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return array<string, string>
      */
-    private static function readProjectIdsOf(JournalBuilder $query, array $ids): array
+    private static function readProjectIdsFor(JournalBuilder $query, array $ids): array
     {
         return $query->whereKey($ids)->pluck('project_id', 'id')->all();
     }

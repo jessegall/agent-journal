@@ -31,6 +31,6 @@ final class DocumentMenuSubjectResolver extends AbstractResolver
      */
     protected function resolveValue(): DocumentMenuSubject
     {
-        return new DocumentMenuSubject($this->documentResolver->numberOf($this->target->id)->resolve());
+        return new DocumentMenuSubject($this->documentResolver->numberFor($this->target->id)->resolve());
     }
 }

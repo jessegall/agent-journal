@@ -83,7 +83,7 @@ final readonly class TaskWaitGuard
             throw TaskWaitRefused::dependentEnded($dependent->number, $dependent->status->value);
         }
 
-        $wait = $this->taskWaitResolver->between($dependent->id, $prerequisiteId)->resolveOrThrow(TaskWaitRefused::noWait($dependent->number, $this->taskResolver->numberOf($prerequisiteId)->resolve()));
+        $wait = $this->taskWaitResolver->between($dependent->id, $prerequisiteId)->resolveOrThrow(TaskWaitRefused::noWait($dependent->number, $this->taskResolver->numberFor($prerequisiteId)->resolve()));
 
         return $wait;
     }
@@ -97,7 +97,7 @@ final readonly class TaskWaitGuard
         $lastShown = [$prerequisite->id];
 
         while ($lastShown !== []) {
-            $prerequisiteIds = $this->taskWaitResolver->prerequisiteIdsOf($lastShown, self::MOST_TASKS_WALKED)->resolve();
+            $prerequisiteIds = $this->taskWaitResolver->prerequisiteIdsFor($lastShown, self::MOST_TASKS_WALKED)->resolve();
             $next = $this->notSeenYet($prerequisiteIds, $seen);
 
             $this->assertNotCycling($dependent, $prerequisite, $next);

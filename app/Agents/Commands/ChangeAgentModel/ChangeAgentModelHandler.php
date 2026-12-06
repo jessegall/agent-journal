@@ -34,7 +34,7 @@ final readonly class ChangeAgentModelHandler implements CommandHandler
      */
     public function handle(ChangeAgentModelCommand $command): Generator
     {
-        $session = $this->agentSessionResolver->liveSession($command->agentId, $command->sessionId)->resolve();
+        $session = $this->agentSessionResolver->liveForAgentWithId($command->agentId, $command->sessionId)->resolve();
 
         if ($session === null) {
             throw SessionSettingRefused::sessionEnded($command->sessionId);

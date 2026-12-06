@@ -22,7 +22,7 @@ final readonly class IssueSetupCommandLineHandler implements CommandHandler
      */
     public function handle(IssueSetupCommandLineCommand $command): Generator
     {
-        $run = $this->setupRunResolver->ofOwnerLocked($command->runId)->resolve();
+        $run = $this->setupRunResolver->forOwnerLocked($command->runId)->resolve();
         $run->assertRevision($command->revision);
 
         $attemptId = yield new IssueProjectExportAttemptCommand($command->codeDigest, null);

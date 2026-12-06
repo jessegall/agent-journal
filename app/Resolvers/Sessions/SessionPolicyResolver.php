@@ -34,8 +34,8 @@ use PhpOption\Option;
  * @method static SessionPolicyResolver<Option<SessionPolicy>> & OptionResolver<SessionPolicy> optionalById(string $id)
  * @method static SessionPolicyResolver<Collection<int, SessionPolicy>> & CollectionResolver<SessionPolicy> manyById(string ...$ids)
  * @method static SessionPolicyResolver<LengthAwarePaginator<int, SessionPolicy>> & PaginatorResolver<SessionPolicy> pageById(RecordPage $page, string ...$ids)
- * @method static SessionPolicyResolver<SessionPolicy> frozenOf(string $sessionId)
- * @method static ScopedRecords<SessionPolicy, SessionPolicyResolver<SessionPolicy> & RecordResolver<SessionPolicy>, SessionPolicyResolver<Option<SessionPolicy>> & OptionResolver<SessionPolicy>, SessionPolicyResolver<Collection<int, SessionPolicy>> & CollectionResolver<SessionPolicy>, SessionPolicyResolver<LengthAwarePaginator<int, SessionPolicy>> & PaginatorResolver<SessionPolicy>> ofSession(string $sessionId)
+ * @method static SessionPolicyResolver<SessionPolicy> frozenFor(string $sessionId)
+ * @method static ScopedRecords<SessionPolicy, SessionPolicyResolver<SessionPolicy> & RecordResolver<SessionPolicy>, SessionPolicyResolver<Option<SessionPolicy>> & OptionResolver<SessionPolicy>, SessionPolicyResolver<Collection<int, SessionPolicy>> & CollectionResolver<SessionPolicy>, SessionPolicyResolver<LengthAwarePaginator<int, SessionPolicy>> & PaginatorResolver<SessionPolicy>> forSession(string $sessionId)
  * @method static SessionPolicyResolver<bool> isFrozenFor(string $sessionId)
  */
 class SessionPolicyResolver extends ModelResolver implements SubjectResolver
@@ -51,9 +51,9 @@ class SessionPolicyResolver extends ModelResolver implements SubjectResolver
      *
      * @return SessionPolicyResolver<SessionPolicy>
      */
-    protected static function scopeFrozenOf(string $sessionId): self
+    protected static function scopeFrozenFor(string $sessionId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readFrozenOf($query, $sessionId));
+        return new self(static fn (JournalBuilder $query) => self::readFrozenFor($query, $sessionId));
     }
 
     /**
@@ -61,7 +61,7 @@ class SessionPolicyResolver extends ModelResolver implements SubjectResolver
      *
      * @throws StartRefused when the session has no frozen policy
      */
-    private static function readFrozenOf(JournalBuilder $query, string $sessionId): SessionPolicy
+    private static function readFrozenFor(JournalBuilder $query, string $sessionId): SessionPolicy
     {
         return $query->ofSession($sessionId)->firstOr(StartRefused::throwing()->withoutFrozenPolicy($sessionId));
     }
@@ -71,7 +71,7 @@ class SessionPolicyResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<SessionPolicy, SessionPolicyResolver<SessionPolicy> & RecordResolver<SessionPolicy>, SessionPolicyResolver<Option<SessionPolicy>> & OptionResolver<SessionPolicy>, SessionPolicyResolver<Collection<int, SessionPolicy>> & CollectionResolver<SessionPolicy>, SessionPolicyResolver<LengthAwarePaginator<int, SessionPolicy>> & PaginatorResolver<SessionPolicy>>
      */
-    protected static function scopeOfSession(string $sessionId): ScopedRecords
+    protected static function scopeForSession(string $sessionId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofSession($sessionId));
     }

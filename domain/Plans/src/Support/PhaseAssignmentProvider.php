@@ -103,7 +103,7 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
     {
         $taskGroups = array_fill_keys($ids, []);
 
-        $phaseTasks = $this->phaseTaskResolver->ofPhasesByPosition($ids)->many()->resolve();
+        $phaseTasks = $this->phaseTaskResolver->forPhasesByPosition($ids)->many()->resolve();
 
         foreach ($phaseTasks as $phaseTask) {
             $taskGroups[$phaseTask->phase_id][] = $phaseTask->task_id;

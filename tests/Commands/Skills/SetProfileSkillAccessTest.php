@@ -77,6 +77,6 @@ final class SetProfileSkillAccessTest extends TestCase
      */
     private function accessesOfMainAgent(): array
     {
-        return ProfileSkillResolver::accessesOf(ProfileResolver::byKey(ProfileKey::fromString('agent'))->one()->resolve()->id)->resolve();
+        return ProfileSkillResolver::accessesFor(ProfileResolver::byKey(ProfileKey::fromString('agent'))->one()->resolve()->id)->resolve();
     }
 }

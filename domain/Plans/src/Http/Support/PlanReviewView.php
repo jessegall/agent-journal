@@ -44,9 +44,9 @@ final readonly class PlanReviewView
 
         $canEdit = $this->authorizer->isAuthorized($plan, AccessType::Edit);
         $canDecide = $this->authorizer->isAuthorized($plan, AccessType::Admin);
-        $requested = $this->planReviewEditionResolver->requestedOf($plan->id)->optional()->resolve()->getOrElse(null);
-        $latest = $this->planReviewEditionResolver->latestOf($plan->id)->optional()->resolve()->getOrElse(null);
-        $approval = $this->planReviewEditionResolver->latestApprovalOf($plan->id)->optional()->resolve()->getOrElse(null);
+        $requested = $this->planReviewEditionResolver->requestedFor($plan->id)->optional()->resolve()->getOrElse(null);
+        $latest = $this->planReviewEditionResolver->latestFor($plan->id)->optional()->resolve()->getOrElse(null);
+        $approval = $this->planReviewEditionResolver->latestApprovalFor($plan->id)->optional()->resolve()->getOrElse(null);
 
         return PlanReviewData::from([
             'canRequest' => $canEdit && $plan->status === PlanStatus::Planned,

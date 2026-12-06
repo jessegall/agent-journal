@@ -34,8 +34,8 @@ use PhpOption\Option;
  * @method static ShellRequestResolver<Option<ShellRequest>> & OptionResolver<ShellRequest> optionalById(string $id)
  * @method static ShellRequestResolver<Collection<int, ShellRequest>> & CollectionResolver<ShellRequest> manyById(string ...$ids)
  * @method static ShellRequestResolver<LengthAwarePaginator<int, ShellRequest>> & PaginatorResolver<ShellRequest> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<ShellRequest, ShellRequestResolver<ShellRequest> & RecordResolver<ShellRequest>, ShellRequestResolver<Option<ShellRequest>> & OptionResolver<ShellRequest>, ShellRequestResolver<Collection<int, ShellRequest>> & CollectionResolver<ShellRequest>, ShellRequestResolver<LengthAwarePaginator<int, ShellRequest>> & PaginatorResolver<ShellRequest>> forChange(string $id)
- * @method static ScopedRecords<ShellRequest, ShellRequestResolver<ShellRequest> & RecordResolver<ShellRequest>, ShellRequestResolver<Option<ShellRequest>> & OptionResolver<ShellRequest>, ShellRequestResolver<Collection<int, ShellRequest>> & CollectionResolver<ShellRequest>, ShellRequestResolver<LengthAwarePaginator<int, ShellRequest>> & PaginatorResolver<ShellRequest>> openOfOperation(string $operation)
+ * @method static ScopedRecords<ShellRequest, ShellRequestResolver<ShellRequest> & RecordResolver<ShellRequest>, ShellRequestResolver<Option<ShellRequest>> & OptionResolver<ShellRequest>, ShellRequestResolver<Collection<int, ShellRequest>> & CollectionResolver<ShellRequest>, ShellRequestResolver<LengthAwarePaginator<int, ShellRequest>> & PaginatorResolver<ShellRequest>> withIdAndProject(string $id)
+ * @method static ScopedRecords<ShellRequest, ShellRequestResolver<ShellRequest> & RecordResolver<ShellRequest>, ShellRequestResolver<Option<ShellRequest>> & OptionResolver<ShellRequest>, ShellRequestResolver<Collection<int, ShellRequest>> & CollectionResolver<ShellRequest>, ShellRequestResolver<LengthAwarePaginator<int, ShellRequest>> & PaginatorResolver<ShellRequest>> openForOperation(string $operation)
  * @method static ScopedRecords<ShellRequest, ShellRequestResolver<ShellRequest> & RecordResolver<ShellRequest>, ShellRequestResolver<Option<ShellRequest>> & OptionResolver<ShellRequest>, ShellRequestResolver<Collection<int, ShellRequest>> & CollectionResolver<ShellRequest>, ShellRequestResolver<LengthAwarePaginator<int, ShellRequest>> & PaginatorResolver<ShellRequest>> openFor(ActorReference $actor, string $operation, string $bindingDigest)
  */
 class ShellRequestResolver extends ModelResolver implements SubjectResolver
@@ -50,7 +50,7 @@ class ShellRequestResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<ShellRequest, ShellRequestResolver<ShellRequest> & RecordResolver<ShellRequest>, ShellRequestResolver<Option<ShellRequest>> & OptionResolver<ShellRequest>, ShellRequestResolver<Collection<int, ShellRequest>> & CollectionResolver<ShellRequest>, ShellRequestResolver<LengthAwarePaginator<int, ShellRequest>> & PaginatorResolver<ShellRequest>>
      */
-    protected static function scopeForChange(string $id): ScopedRecords
+    protected static function scopeWithIdAndProject(string $id): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->with('project')->whereKey($id));
     }
@@ -60,7 +60,7 @@ class ShellRequestResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<ShellRequest, ShellRequestResolver<ShellRequest> & RecordResolver<ShellRequest>, ShellRequestResolver<Option<ShellRequest>> & OptionResolver<ShellRequest>, ShellRequestResolver<Collection<int, ShellRequest>> & CollectionResolver<ShellRequest>, ShellRequestResolver<LengthAwarePaginator<int, ShellRequest>> & PaginatorResolver<ShellRequest>>
      */
-    protected static function scopeOpenOfOperation(string $operation): ScopedRecords
+    protected static function scopeOpenForOperation(string $operation): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withOperation($operation)->stillOpen()->newestFirst());
     }

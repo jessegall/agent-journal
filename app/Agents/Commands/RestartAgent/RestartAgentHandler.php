@@ -42,7 +42,7 @@ final readonly class RestartAgentHandler implements CommandHandler
             return null;
         }
 
-        $open = $this->agentRestartResolver->openOfAgent($command->agentId)->optional()->resolve();
+        $open = $this->agentRestartResolver->openForAgent($command->agentId)->optional()->resolve();
 
         if ($open->isDefined()) {
             return $this->widened($open->get(), $command);
@@ -65,7 +65,7 @@ final readonly class RestartAgentHandler implements CommandHandler
      */
     private function restart(AgentSession $session, RestartAgentCommand $command): Generator
     {
-        $turn = $this->sessionTurnResolver->liveOf($session->id)->optional()->resolve();
+        $turn = $this->sessionTurnResolver->liveFor($session->id)->optional()->resolve();
         $restart = AgentRestart::create($session, $turn, $command->projectChange, ...$command->settings);
 
         if ($turn->isEmpty()) {
@@ -82,6 +82,6 @@ final readonly class RestartAgentHandler implements CommandHandler
     {
         $this->agentResolver->oneById($agentId)->resolve();
 
-        return $this->agentSessionResolver->liveOf($agentId)->optional()->resolve();
+        return $this->agentSessionResolver->liveFor($agentId)->optional()->resolve();
     }
 }

@@ -20,6 +20,6 @@ final class GithubAccountResolver extends PageDataResolver
 
     protected function resolveValue(): IntegrationAccount|null
     {
-        return once(fn () => IntegrationAccountResolver::githubOf($this->actors->actor())->optional()->resolve()->getOrElse(null));
+        return once(fn () => IntegrationAccountResolver::githubFor($this->actors->actor())->optional()->resolve()->getOrElse(null));
     }
 }

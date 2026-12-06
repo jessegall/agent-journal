@@ -42,7 +42,7 @@ final class OpenInboxTest extends TestCase
 
         $this->assertSame(
             [$this->journal->actorCalled('Owner')->text()],
-            array_map(fn (ActorReference $member) => $member->text(), InboxMemberResolver::activeActorsOf($inboxId)->resolve()),
+            array_map(fn (ActorReference $member) => $member->text(), InboxMemberResolver::activeActorsFor($inboxId)->resolve()),
         );
     }
 

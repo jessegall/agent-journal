@@ -31,9 +31,9 @@ final readonly class LogTaskRunHandler extends TaskCommandHandler
     public function handle(LogTaskRunCommand $command, Task $task): string
     {
         $this->assertCurrentTaskRun($task, $command->runNumber);
-        $run = $this->taskRunResolver->numberedOf($task, $command->runNumber)->one()->resolve();
+        $run = $this->taskRunResolver->numberedFor($task, $command->runNumber)->one()->resolve();
 
-        $sequence = $this->taskLogEntryResolver->nextSequenceOf($task)->resolve();
+        $sequence = $this->taskLogEntryResolver->nextSequenceFor($task)->resolve();
 
         return TaskLogEntry::create($task, $run, $command->dispatchedBy(), $command->text, $sequence)->getKey();
     }

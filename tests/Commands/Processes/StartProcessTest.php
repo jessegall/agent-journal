@@ -82,7 +82,7 @@ final class StartProcessTest extends TestCase
         $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', 'read the composer file', ShellCommandGroup::Tool))->output;
         $run = $this->journal->runOfOutput($number);
 
-        $this->assertTrue(ProcessOutputResolver::ofRun($run->id)->optional()->resolve()->getOrElse(null)?->hasMovedOn());
+        $this->assertTrue(ProcessOutputResolver::forRun($run->id)->optional()->resolve()->getOrElse(null)?->hasMovedOn());
         $this->journal->stateOn('Builder', $this->outputState($run, $number), fn (StateHandle $output) => $output);
     }
 

@@ -87,7 +87,7 @@ final readonly class StartTurnHandler implements CommandHandler
      */
     private function newTurn(TurnRequest $request): SessionTurn|null
     {
-        $this->sessionPolicyResolver->frozenOf($request->sessionId)->resolve();
+        $this->sessionPolicyResolver->frozenFor($request->sessionId)->resolve();
 
         return SessionTurn::create($request);
     }

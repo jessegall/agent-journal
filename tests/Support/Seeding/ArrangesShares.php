@@ -34,7 +34,7 @@ trait ArrangesShares
      */
     public function gatewayRevision(GatewaySettings $settings): ShareGatewayConfiguration
     {
-        $version = ShareGatewayConfigurationResolver::nextVersionOf($settings->gatewayKey)->resolve();
+        $version = ShareGatewayConfigurationResolver::nextVersionFor($settings->gatewayKey)->resolve();
 
         return ShareGatewayConfiguration::create($settings, $version);
     }

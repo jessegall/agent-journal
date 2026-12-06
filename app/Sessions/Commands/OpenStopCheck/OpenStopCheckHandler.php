@@ -25,7 +25,7 @@ final readonly class OpenStopCheckHandler implements CommandHandler
     {
         $policy = $this->policies->policyFor($command->sessionId);
         StopCheck::create($command->stop(), $policy);
-        $attempt = $this->stopCheckResolver->ofStop($command->stop())->one()->resolve();
+        $attempt = $this->stopCheckResolver->forStop($command->stop())->one()->resolve();
 
         // A stop with no conditions has nothing to wait on: it passes as it opens.
         if ($policy->stopConditions->isEmpty() && ! $attempt->isSettled()) {

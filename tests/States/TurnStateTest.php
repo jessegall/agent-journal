@@ -142,7 +142,7 @@ final class TurnStateTest extends TestCase
         $turnId = $this->lastRequestId();
         // A brief left unread or unanswered refuses the stop, and a refused stop never ends the turn.
         $this->journal->runAs('Scribe', new ReadUnreadMessagesCommand());
-        $inbox = InboxResolver::sharedWithParentOf($this->journal->agentCalled('Scribe'))->resolve()->get();
+        $inbox = InboxResolver::sharedWithParentFor($this->journal->agentCalled('Scribe'))->resolve()->get();
         $this->journal->runAs('Scribe', new SendMessageCommand($inbox->id, $reply, 1));
 
         $this->journal->stateOn('Scribe', $this->turnState('Scribe'), fn (StateHandle $turns) => $turns
@@ -229,7 +229,7 @@ final class TurnStateTest extends TestCase
         $this->journal->stateOn('Chat', $this->turnState('Chat'), fn (StateHandle $turns) => $turns
             ->event(new TerminalSessionRegistered($session->id, 'folder'), fn (StateAssert $state) => $state->isLive())
             ->steps([SessionHook::prompt('Fix the build.')], fn (StateAssert $state) => $state->isLive()));
-        $turn = SessionTurnResolver::liveOf($session->id)->optional()->resolve()->getOrElse(null);
+        $turn = SessionTurnResolver::liveFor($session->id)->optional()->resolve()->getOrElse(null);
 
         $this->journal->stateOn('Chat', $this->turnState('Chat'), fn (StateHandle $turns) => $turns
             ->steps([SessionHook::stop((string) $turn?->id)], fn (StateAssert $state) => $state->isLive()));
@@ -247,7 +247,7 @@ final class TurnStateTest extends TestCase
             ->event(new TerminalSessionRegistered($session->id, 'folder'), fn (StateAssert $state) => $state->isLive())
             ->event($work, fn (StateAssert $state) => $state->isLive())
             ->steps([SessionHook::prompt('Fix the build.')], fn (StateAssert $state) => $state->isLive()));
-        $turn = SessionTurnResolver::liveOf($session->id)->optional()->resolve()->getOrElse(null);
+        $turn = SessionTurnResolver::liveFor($session->id)->optional()->resolve()->getOrElse(null);
 
         $this->journal->stateOn('Chat', $this->turnState('Chat'), fn (StateHandle $turns) => $turns
             ->steps([SessionHook::stop((string) $turn?->id)], fn (StateAssert $state) => $state->refuses($work->prompt))

@@ -36,7 +36,7 @@ final readonly class AgentFocusStore implements AgentFocusStoreContract
 
     public function focusOf(ActorReference $agent): Option
     {
-        $focus = $this->agentFocusResolver->ofAgent($agent->id)->optional()->resolve();
+        $focus = $this->agentFocusResolver->forAgent($agent->id)->optional()->resolve();
 
         return $focus->map(static fn (AgentFocus $held) => $held->record);
     }
@@ -61,7 +61,7 @@ final readonly class AgentFocusStore implements AgentFocusStoreContract
      */
     private function lockedFocusOf(ActorReference $agent): AgentFocus
     {
-        $focus = $this->agentFocusResolver->ofAgent($agent->id)->locked()->optional()->resolve();
+        $focus = $this->agentFocusResolver->forAgent($agent->id)->locked()->optional()->resolve();
 
         return $focus->getOrCall(fn (): AgentFocus => AgentFocus::create($agent->id));
     }

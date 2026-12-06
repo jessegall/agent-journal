@@ -26,7 +26,7 @@ final class RevokeProfilesTest extends TestCase
     {
         $key = ProfileKey::fromString('agent');
         $this->journal->owner()->installProfiles();
-        $current = ProfileRevisionResolver::currentOf($this->journal->profileCalled($key))->one()->resolve()->revision;
+        $current = ProfileRevisionResolver::currentFor($this->journal->profileCalled($key))->one()->resolve()->revision;
 
         $this->journal->asOwner(new RevokeProfilesCommand([$key]));
 

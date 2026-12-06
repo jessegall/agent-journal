@@ -185,7 +185,7 @@ final readonly class AgentList
         $waiting = $this->waitingIn($inboxIds);
         $scratchFolder = $this->projects->scratchFolderDescription();
         $isOwner = $this->admission->isOwner($this->actors->actor());
-        $restarts = $this->agentRestartResolver->openOfAgents(array_keys($byAgent))->resolve();
+        $restarts = $this->agentRestartResolver->openForAgents(array_keys($byAgent))->resolve();
         $canEditProjects = $this->projectAccess->isGranted();
 
         return array_map(function (ChatAgent $agent) use (

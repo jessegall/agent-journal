@@ -34,7 +34,7 @@ use PhpOption\Option;
  * @method static ShellCommandClassificationResolver<Option<ShellCommandClassification>> & OptionResolver<ShellCommandClassification> optionalById(string $id)
  * @method static ShellCommandClassificationResolver<Collection<int, ShellCommandClassification>> & CollectionResolver<ShellCommandClassification> manyById(string ...$ids)
  * @method static ShellCommandClassificationResolver<LengthAwarePaginator<int, ShellCommandClassification>> & PaginatorResolver<ShellCommandClassification> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<ShellCommandClassification, ShellCommandClassificationResolver<ShellCommandClassification> & RecordResolver<ShellCommandClassification>, ShellCommandClassificationResolver<Option<ShellCommandClassification>> & OptionResolver<ShellCommandClassification>, ShellCommandClassificationResolver<Collection<int, ShellCommandClassification>> & CollectionResolver<ShellCommandClassification>, ShellCommandClassificationResolver<LengthAwarePaginator<int, ShellCommandClassification>> & PaginatorResolver<ShellCommandClassification>> ofProgram(string $program)
+ * @method static ScopedRecords<ShellCommandClassification, ShellCommandClassificationResolver<ShellCommandClassification> & RecordResolver<ShellCommandClassification>, ShellCommandClassificationResolver<Option<ShellCommandClassification>> & OptionResolver<ShellCommandClassification>, ShellCommandClassificationResolver<Collection<int, ShellCommandClassification>> & CollectionResolver<ShellCommandClassification>, ShellCommandClassificationResolver<LengthAwarePaginator<int, ShellCommandClassification>> & PaginatorResolver<ShellCommandClassification>> forProgram(string $program)
  * @method static ShellCommandClassificationResolver<list<string>> classifiedAmong(list<string> $programs)
  */
 class ShellCommandClassificationResolver extends ModelResolver implements SubjectResolver
@@ -49,7 +49,7 @@ class ShellCommandClassificationResolver extends ModelResolver implements Subjec
      *
      * @return ScopedRecords<ShellCommandClassification, ShellCommandClassificationResolver<ShellCommandClassification> & RecordResolver<ShellCommandClassification>, ShellCommandClassificationResolver<Option<ShellCommandClassification>> & OptionResolver<ShellCommandClassification>, ShellCommandClassificationResolver<Collection<int, ShellCommandClassification>> & CollectionResolver<ShellCommandClassification>, ShellCommandClassificationResolver<LengthAwarePaginator<int, ShellCommandClassification>> & PaginatorResolver<ShellCommandClassification>>
      */
-    protected static function scopeOfProgram(string $program): ScopedRecords
+    protected static function scopeForProgram(string $program): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofProgram($program));
     }

@@ -81,7 +81,7 @@ final readonly class AgentSessionService
      */
     public function reserveStart(Agent $agent): void
     {
-        $isRunning = $this->lockForStart($agent, fn () => $this->agentSessionResolver->hasRunningOf($agent->id)->resolve());
+        $isRunning = $this->lockForStart($agent, fn () => $this->agentSessionResolver->hasRunningFor($agent->id)->resolve());
 
         if ($isRunning) {
             throw AgentBusy::forAgent($agent->id);
@@ -119,7 +119,7 @@ final readonly class AgentSessionService
         string $effort,
     ): AgentSession {
         $profile = $this->profileResolver->byKey($agent->profile_key)->one()->resolve();
-        $revision = $this->profileRevisionResolver->currentOf($profile)->one()->resolve();
+        $revision = $this->profileRevisionResolver->currentFor($profile)->one()->resolve();
 
         if ($this->profileRevisionRetirementResolver->isRetired($profile->key, $revision->revision)->resolve()) {
             throw StartRefused::retiredProfileRevision($profile->key, $revision->revision);
@@ -155,7 +155,7 @@ final readonly class AgentSessionService
         $session = AgentSession::create($agent, $driver, $accountId, $model, $effort, $pin);
         SessionPolicy::create($session, $policy);
 
-        foreach ($this->agentProjectResolver->desiredWorkspacesOf($agent->id)->resolve() as $index => $workspace) {
+        foreach ($this->agentProjectResolver->desiredWorkspacesFor($agent->id)->resolve() as $index => $workspace) {
             SessionProject::create($session, $workspace, $index === 0);
         }
 

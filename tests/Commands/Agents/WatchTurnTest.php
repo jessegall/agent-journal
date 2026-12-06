@@ -24,7 +24,7 @@ final class WatchTurnTest extends TestCase
 
     public function test_a_turn_not_running_needs_no_watching(): void
     {
-        $session = AgentSessionResolver::liveOf($this->journal->owner()->createAgent('Main')->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('No session.');
+        $session = AgentSessionResolver::liveFor($this->journal->owner()->createAgent('Main')->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('No session.');
         $request = TurnRequest::forSession($session, 'Go on.', []);
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
 

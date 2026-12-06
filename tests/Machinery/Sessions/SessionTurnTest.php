@@ -31,7 +31,7 @@ final class SessionTurnTest extends TestCase
     {
         parent::setUp();
 
-        $this->session = AgentSessionResolver::liveOf($this->journal->owner()->createAgent('Main')->id)->optional()->resolve()->getOrElse(null)
+        $this->session = AgentSessionResolver::liveFor($this->journal->owner()->createAgent('Main')->id)->optional()->resolve()->getOrElse(null)
             ?? $this->fail('The agent runs no session.');
     }
 

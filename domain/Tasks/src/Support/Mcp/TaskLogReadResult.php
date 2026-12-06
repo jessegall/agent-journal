@@ -41,7 +41,7 @@ final readonly class TaskLogReadResult
     {
         $task = $this->tasks->details($taskId, ReadView::Summary);
         $unavailable = TaskLocationUnavailable::make();
-        $entry = $this->taskLogEntryResolver->ofTaskWithId($taskId, $entryId)->refusing($unavailable)->one()->resolve();
+        $entry = $this->taskLogEntryResolver->forTaskWithId($taskId, $entryId)->refusing($unavailable)->one()->resolve();
 
         $line = $entry->line;
 

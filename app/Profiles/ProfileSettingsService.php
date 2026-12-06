@@ -42,7 +42,7 @@ final readonly class ProfileSettingsService
     {
         $resource = $profile->asResource();
         $key = $resource->key;
-        $draft = $this->profileDraftResolver->forProfile($key)->resolve();
+        $draft = $this->profileDraftResolver->forProfileOrNew($key)->resolve();
         $draftResource = $draft->asResource();
         $active = $this->activeSnapshot($profile);
 
@@ -59,7 +59,7 @@ final readonly class ProfileSettingsService
 
         $this->assertDriverAndGrantsOffered($settings, $active);
 
-        $accesses = $this->profileSkillResolver->accessesOf($profile->id)->resolve();
+        $accesses = $this->profileSkillResolver->accessesFor($profile->id)->resolve();
 
         foreach ($settings->skills as $change) {
             if (($accesses[$change->skill] ?? SkillAccess::Access) !== $change->expected) {

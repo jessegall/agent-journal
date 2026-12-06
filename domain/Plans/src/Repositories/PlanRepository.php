@@ -142,7 +142,7 @@ final readonly class PlanRepository implements PlanResolverContract
         $missing = PhaseMissing::withId($phaseId);
         $phase = $this->phaseResolver->ofId($phaseId)->refusing($missing)->one()->resolve();
 
-        $taskIds = $this->phaseTaskResolver->taskIdsOfPhase($phase->id)->resolve();
+        $taskIds = $this->phaseTaskResolver->taskIdsForPhase($phase->id)->resolve();
 
         return $phase->details($taskIds);
     }
@@ -198,7 +198,7 @@ final readonly class PlanRepository implements PlanResolverContract
     private function cardsOf(Collection $plans, Option $focused): array
     {
         $planIds = array_values($plans->map(static fn (Plan $plan) => $plan->id)->all());
-        $currentPhaseOf = $this->phaseResolver->currentNumbersOf($planIds)->resolve();
+        $currentPhaseOf = $this->phaseResolver->currentNumbersFor($planIds)->resolve();
 
         $holders = $this->assignees->holdersOfRecords(
             array_values($plans->map(fn (Plan $plan) => $plan->assignmentIdentity())->all()),

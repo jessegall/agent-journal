@@ -32,10 +32,10 @@ use PhpOption\Option;
  * @method static SetupRunResolver<Option<SetupRun>> & OptionResolver<SetupRun> optionalById(string $id)
  * @method static SetupRunResolver<Collection<int, SetupRun>> & CollectionResolver<SetupRun> manyById(string ...$ids)
  * @method static SetupRunResolver<LengthAwarePaginator<int, SetupRun>> & PaginatorResolver<SetupRun> pageById(RecordPage $page, string ...$ids)
- * @method static SetupRunResolver<SetupRun> ofOwner(string $id)
- * @method static SetupRunResolver<list<string>> setupKeysOfOwner()
- * @method static SetupRunResolver<list<string>> openRunIdsOfOwner()
- * @method static SetupRunResolver<SetupRun> ofOwnerLocked(string $id)
+ * @method static SetupRunResolver<SetupRun> ownedWithId(string $id)
+ * @method static SetupRunResolver<list<string>> setupKeysForOwner()
+ * @method static SetupRunResolver<list<string>> openRunIdsForOwner()
+ * @method static SetupRunResolver<SetupRun> forOwnerLocked(string $id)
  */
 class SetupRunResolver extends ModelResolver implements SubjectResolver
 {
@@ -49,15 +49,15 @@ class SetupRunResolver extends ModelResolver implements SubjectResolver
      *
      * @return SetupRunResolver<SetupRun>
      */
-    protected static function scopeOfOwner(string $id): self
+    protected static function scopeOwnedWithId(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readOfOwner($query, $id));
+        return new self(static fn (JournalBuilder $query) => self::readOwnedWithId($query, $id));
     }
 
     /**
      * @param  JournalBuilder<SetupRun>  $query
      */
-    private static function readOfOwner(JournalBuilder $query, string $id): SetupRun
+    private static function readOwnedWithId(JournalBuilder $query, string $id): SetupRun
     {
         return $query->whereKey($id)->firstOrFail();
     }
@@ -67,16 +67,16 @@ class SetupRunResolver extends ModelResolver implements SubjectResolver
      *
      * @return SetupRunResolver<list<string>>
      */
-    protected static function scopeSetupKeysOfOwner(): self
+    protected static function scopeSetupKeysForOwner(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readSetupKeysOfOwner($query));
+        return new self(static fn (JournalBuilder $query) => self::readSetupKeysForOwner($query));
     }
 
     /**
      * @param  JournalBuilder<SetupRun>  $query
      * @return list<string>
      */
-    private static function readSetupKeysOfOwner(JournalBuilder $query): array
+    private static function readSetupKeysForOwner(JournalBuilder $query): array
     {
         return array_values($query->limit(SetupRun::MOST_SETUPS)->pluck('setup_key')->all());
     }
@@ -86,16 +86,16 @@ class SetupRunResolver extends ModelResolver implements SubjectResolver
      *
      * @return SetupRunResolver<list<string>>
      */
-    protected static function scopeOpenRunIdsOfOwner(): self
+    protected static function scopeOpenRunIdsForOwner(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readOpenRunIdsOfOwner($query));
+        return new self(static fn (JournalBuilder $query) => self::readOpenRunIdsForOwner($query));
     }
 
     /**
      * @param  JournalBuilder<SetupRun>  $query
      * @return list<string>
      */
-    private static function readOpenRunIdsOfOwner(JournalBuilder $query): array
+    private static function readOpenRunIdsForOwner(JournalBuilder $query): array
     {
         $runs = $query->stillOpen()->inSetupOrder()->limit(SetupRun::MOST_SETUPS);
 
@@ -107,15 +107,15 @@ class SetupRunResolver extends ModelResolver implements SubjectResolver
      *
      * @return SetupRunResolver<SetupRun>
      */
-    protected static function scopeOfOwnerLocked(string $id): self
+    protected static function scopeForOwnerLocked(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readOfOwnerLocked($query, $id));
+        return new self(static fn (JournalBuilder $query) => self::readForOwnerLocked($query, $id));
     }
 
     /**
      * @param  JournalBuilder<SetupRun>  $query
      */
-    private static function readOfOwnerLocked(JournalBuilder $query, string $id): SetupRun
+    private static function readForOwnerLocked(JournalBuilder $query, string $id): SetupRun
     {
         return $query->locked()->whereKey($id)->firstOrFail();
     }

@@ -49,9 +49,9 @@ final class CertifyPassedStopsTest extends TestCase
 
         $this->pass($this->sweep(...));
 
-        $this->assertTrue(StopCheckResolver::ofStop($this->stop('stop-passed'))->one()->resolve()->isCertified());
-        $this->assertFalse(StopCheckResolver::ofStop($this->stop('stop-failed'))->one()->resolve()->isCertified());
-        $this->assertFalse(StopCheckResolver::ofStop($this->stop('stop-pending'))->one()->resolve()->isCertified());
+        $this->assertTrue(StopCheckResolver::forStop($this->stop('stop-passed'))->one()->resolve()->isCertified());
+        $this->assertFalse(StopCheckResolver::forStop($this->stop('stop-failed'))->one()->resolve()->isCertified());
+        $this->assertFalse(StopCheckResolver::forStop($this->stop('stop-pending'))->one()->resolve()->isCertified());
     }
 
     private function sweep(): void
@@ -65,7 +65,7 @@ final class CertifyPassedStopsTest extends TestCase
         $session = $this->journal->sessionCalled('Writer');
         $policy = $this->app->make(SessionPolicyReader::class)->policyFor($session->id);
         StopCheck::create($this->stop($stopId), $policy);
-        $check = StopCheckResolver::ofStop($this->stop($stopId))->one()->resolve();
+        $check = StopCheckResolver::forStop($this->stop($stopId))->one()->resolve();
 
         if ($status !== StopCheckStatus::Pending) {
             $check->settle($status, 'submission', '');

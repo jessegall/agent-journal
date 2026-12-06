@@ -34,7 +34,7 @@ use PhpOption\Option;
  * @method static ActivityMarkResolver<Option<ActivityMark>> & OptionResolver<ActivityMark> optionalById(string $id)
  * @method static ActivityMarkResolver<Collection<int, ActivityMark>> & CollectionResolver<ActivityMark> manyById(string ...$ids)
  * @method static ActivityMarkResolver<LengthAwarePaginator<int, ActivityMark>> & PaginatorResolver<ActivityMark> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<ActivityMark, ActivityMarkResolver<ActivityMark> & RecordResolver<ActivityMark>, ActivityMarkResolver<Option<ActivityMark>> & OptionResolver<ActivityMark>, ActivityMarkResolver<Collection<int, ActivityMark>> & CollectionResolver<ActivityMark>, ActivityMarkResolver<LengthAwarePaginator<int, ActivityMark>> & PaginatorResolver<ActivityMark>> forChange(MarkChange $change)
+ * @method static ScopedRecords<ActivityMark, ActivityMarkResolver<ActivityMark> & RecordResolver<ActivityMark>, ActivityMarkResolver<Option<ActivityMark>> & OptionResolver<ActivityMark>, ActivityMarkResolver<Collection<int, ActivityMark>> & CollectionResolver<ActivityMark>, ActivityMarkResolver<LengthAwarePaginator<int, ActivityMark>> & PaginatorResolver<ActivityMark>> forChangedSource(MarkChange $change)
  */
 class ActivityMarkResolver extends ModelResolver implements SubjectResolver
 {
@@ -48,7 +48,7 @@ class ActivityMarkResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<ActivityMark, ActivityMarkResolver<ActivityMark> & RecordResolver<ActivityMark>, ActivityMarkResolver<Option<ActivityMark>> & OptionResolver<ActivityMark>, ActivityMarkResolver<Collection<int, ActivityMark>> & CollectionResolver<ActivityMark>, ActivityMarkResolver<LengthAwarePaginator<int, ActivityMark>> & PaginatorResolver<ActivityMark>>
      */
-    protected static function scopeForChange(MarkChange $change): ScopedRecords
+    protected static function scopeForChangedSource(MarkChange $change): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->inChat($change->chatId())

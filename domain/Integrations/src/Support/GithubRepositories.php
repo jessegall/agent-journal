@@ -172,7 +172,7 @@ final readonly class GithubRepositories
      */
     public function connectedAccountOf(ActorReference $owner): IntegrationAccount
     {
-        return $this->integrationAccountResolver->githubOf($owner)->resolveOrThrow(IntegrationNotConnected::of(IntegrationProvider::Github));
+        return $this->integrationAccountResolver->githubFor($owner)->resolveOrThrow(IntegrationNotConnected::of(IntegrationProvider::Github));
     }
 
     private function heldOf(ActorReference $owner): HeldCredentialData

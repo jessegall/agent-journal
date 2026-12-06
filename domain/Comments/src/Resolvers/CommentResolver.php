@@ -41,8 +41,8 @@ use PhpOption\Option;
  * @method static ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>> onTargetWithId(string $type, string $id, string $commentId)
  * @method static ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>> publicExcerpts(string $type, string $id, int $characters, int $limit)
  * @method static ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>> publicExcerptsAfter(string $type, string $id, CarbonImmutable $writtenAt, string $afterId, int $characters, int $limit)
- * @method static ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>> targetsAmong(list<string> $ids)
- * @method static ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>> anchoredAmong(list<string> $ids)
+ * @method static ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>> amongWithTargets(list<string> $ids)
+ * @method static ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>> amongWithAnchors(list<string> $ids)
  */
 class CommentResolver extends ModelResolver implements SubjectResolver
 {
@@ -140,7 +140,7 @@ class CommentResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>>
      */
-    protected static function scopeTargetsAmong(array $ids): ScopedRecords
+    protected static function scopeAmongWithTargets(array $ids): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->whereKey($ids)
@@ -153,7 +153,7 @@ class CommentResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>>
      */
-    protected static function scopeAnchoredAmong(array $ids): ScopedRecords
+    protected static function scopeAmongWithAnchors(array $ids): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->withAnchor());
     }

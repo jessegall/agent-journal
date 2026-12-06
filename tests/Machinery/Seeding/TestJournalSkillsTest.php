@@ -105,7 +105,7 @@ final class TestJournalSkillsTest extends TestCase
 
         $this->assertSame(
             $this->journal->processRunCalled('Read')->id,
-            ProcessOutputResolver::ofRun($this->journal->processRunCalled('Read')->id)->optional()->resolve()->getOrElse(null)?->process_run_id,
+            ProcessOutputResolver::forRun($this->journal->processRunCalled('Read')->id)->optional()->resolve()->getOrElse(null)?->process_run_id,
         );
     }
 }

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Processes\Dtos\ReplayedOutput;
 use App\Bus\Results\ResultFrames;
 use App\Processes\Data\OutputProblem;
 use App\Processes\Data\ReaderCheckpoint;
 use App\Processes\Dtos\ApprovedPair;
 use App\Processes\Dtos\OutputValidation;
+use App\Processes\Dtos\ReplayedOutput;
 use App\Processes\Enums\PositionPurpose;
 use App\Processes\Events\EvidenceFoundInvalid;
 use App\Processes\Models\OutputAssessment;
@@ -76,7 +76,7 @@ final readonly class SegmentAssessments
         $replayed = $this->replays->replay($pair->reader, $pair->contract, $segment);
         $this->rewindReader($segment, $pair, $replayed->consumed);
         $validation = $this->validator->validate($segment, $replayed->result, $replayed->consumed, $pair->contract);
-        $run = $this->processRunResolver->forAnyActor($segment->process_run_id)->one()->resolve();
+        $run = $this->processRunResolver->forAnyoneWithId($segment->process_run_id)->one()->resolve();
         $result = $this->newAssessment($run, $segment, $pair, $replayed, $validation);
         $this->updates->settled($segment);
 
@@ -99,7 +99,7 @@ final readonly class SegmentAssessments
         ReplayedOutput $replayed,
         OutputValidation $validation,
     ): OutputAssessment {
-        $previous = $this->outputAssessmentResolver->latestOf($segment)->optional()->resolve();
+        $previous = $this->outputAssessmentResolver->latestFor($segment)->optional()->resolve();
 
         return OutputAssessment::create($run, $segment, $pair->declaration, $pair->reader, $replayed, $validation, $previous);
     }

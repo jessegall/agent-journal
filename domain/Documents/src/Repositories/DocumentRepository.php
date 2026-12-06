@@ -84,12 +84,12 @@ final readonly class DocumentRepository implements DocumentResolverContract
     public function cardsOf(array $ids, string $words): array
     {
         if ($words === '') {
-            $documents = $this->documentResolver->cardsAmong($ids)->many()->resolve();
+            $documents = $this->documentResolver->amongWithRevisionCards($ids)->many()->resolve();
 
             return $documents->mapWithKeys(fn (Document $document) => [$document->id => $document->card])->all();
         }
 
-        $documents = $this->documentResolver->revisionsAmong($ids)->many()->resolve();
+        $documents = $this->documentResolver->amongWithCurrentRevision($ids)->many()->resolve();
 
         return $documents->mapWithKeys(
             fn (Document $document) => [$document->id => $document->searchResult($words, 'currentRevision')],
@@ -281,7 +281,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
      */
     private static function closeCardsOf(string $documentId): array
     {
-        $closes = DocumentCloseResolver::lastClosedFirstOf($documentId)->many()->resolve();
+        $closes = DocumentCloseResolver::lastClosedFirstFor($documentId)->many()->resolve();
 
         return array_values($closes->map(static fn (DocumentClose $close) => $close->card)->all());
     }

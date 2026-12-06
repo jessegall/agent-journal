@@ -64,6 +64,6 @@ trait AssertsReceipts
         $actor = $this->app->make(CurrentActor::class)->actor();
         $caller = $this->app->make(ReceiptCallers::class)->forCommand($command::class, $actor);
 
-        return ShellReceiptResolver::readFor($caller, $command::class, $requestKey)->resolve();
+        return ShellReceiptResolver::forCallerRequest($caller, $command::class, $requestKey)->resolve();
     }
 }

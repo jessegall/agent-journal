@@ -57,7 +57,7 @@ final class AdmitTurnDispatchTest extends TestCase
     {
         $agent = $this->journal->owner()->createAgent('Main');
 
-        return AgentSessionResolver::liveOf($agent->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('No session.');
+        return AgentSessionResolver::liveFor($agent->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('No session.');
     }
 
     private function requested(AgentSession $session, string $prompt): TurnRequest

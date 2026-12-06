@@ -38,10 +38,10 @@ use PhpOption\Option;
  * @method static AccountResolver<Option<Account>> & OptionResolver<Account> optionalById(string $id)
  * @method static AccountResolver<Collection<int, Account>> & CollectionResolver<Account> manyById(string ...$ids)
  * @method static AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<Account, AccountResolver<Account> & RecordResolver<Account>, AccountResolver<Option<Account>> & OptionResolver<Account>, AccountResolver<Collection<int, Account>> & CollectionResolver<Account>, AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account>> defaultsOf(DriverKey $driver)
+ * @method static ScopedRecords<Account, AccountResolver<Account> & RecordResolver<Account>, AccountResolver<Option<Account>> & OptionResolver<Account>, AccountResolver<Collection<int, Account>> & CollectionResolver<Account>, AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account>> defaultsFor(DriverKey $driver)
  * @method static ScopedRecords<Account, AccountResolver<Account> & RecordResolver<Account>, AccountResolver<Option<Account>> & OptionResolver<Account>, AccountResolver<Collection<int, Account>> & CollectionResolver<Account>, AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account>> listed()
  * @method static AccountResolver<LengthAwarePaginator<int, Account>> listedPage(int $page, int $size)
- * @method static AccountResolver<bool> hasAnyOf(DriverKey $driver)
+ * @method static AccountResolver<bool> hasAnyFor(DriverKey $driver)
  * @method static AccountResolver<bool> hasAny()
  * @method static AccountResolver<bool> isKept(string $accountId)
  * @method static AccountResolver<Account|null> terminal(TerminalDriver $driver, string $hostMachineName)
@@ -58,7 +58,7 @@ class AccountResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<Account, AccountResolver<Account> & RecordResolver<Account>, AccountResolver<Option<Account>> & OptionResolver<Account>, AccountResolver<Collection<int, Account>> & CollectionResolver<Account>, AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account>>
      */
-    protected static function scopeDefaultsOf(DriverKey $driver): ScopedRecords
+    protected static function scopeDefaultsFor(DriverKey $driver): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofDriver($driver)->startDefault()->limit(10));
     }
@@ -97,15 +97,15 @@ class AccountResolver extends ModelResolver implements SubjectResolver
      *
      * @return AccountResolver<bool>
      */
-    protected static function scopeHasAnyOf(DriverKey $driver): self
+    protected static function scopeHasAnyFor(DriverKey $driver): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasAnyOf($query, $driver));
+        return new self(static fn (JournalBuilder $query) => self::readHasAnyFor($query, $driver));
     }
 
     /**
      * @param  JournalBuilder<Account>  $query
      */
-    private static function readHasAnyOf(JournalBuilder $query, DriverKey $driver): bool
+    private static function readHasAnyFor(JournalBuilder $query, DriverKey $driver): bool
     {
         return $query->withoutGlobalScope(AccountOwnerScope::class)->ofDriver($driver)->exists();
     }

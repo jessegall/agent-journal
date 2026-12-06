@@ -26,7 +26,7 @@ final readonly class AgentSubagents
         $parent = $this->agentResolver->oneById($agentId)->resolve();
         $childCounts = [];
 
-        foreach ($this->agentResolver->listedChildrenOf($parent)->resolve() as $child) {
+        foreach ($this->agentResolver->listedChildrenFor($parent)->resolve() as $child) {
             $childCounts[$child->id] = $child->children_count;
         }
 

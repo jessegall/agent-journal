@@ -23,7 +23,7 @@ final class AwaitedAttemptResolver extends PageDataResolver
 
     protected function resolveValue(): ProjectExportAttemptData|null
     {
-        $run = SetupRunResolver::ofOwner($this->request->runId())->resolve();
+        $run = SetupRunResolver::ownedWithId($this->request->runId())->resolve();
 
         if ($run->wait_id === null) {
             return null;

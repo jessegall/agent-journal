@@ -29,7 +29,7 @@ final class PhaseHeadingsResolver extends PageDataResolver implements ScrollPage
     protected function resolveValue(): PlanOutlineData
     {
         $plan = $this->request->targetId();
-        $current = PhaseResolver::currentNumbersOf([$plan])->resolve()[$plan] ?? null;
+        $current = PhaseResolver::currentNumbersFor([$plan])->resolve()[$plan] ?? null;
         $after = $this->request->outlinePageRequest()->phasesAfter;
         $headings = PhaseResolver::headingsIn($plan, $after, PlanOutline::PHASES_PER_PAGE + 1)->resolve();
 

@@ -65,7 +65,7 @@ final readonly class CommentRecordProvider implements RecordProvider
     public function visibleCards(array $records): array
     {
         $requestedIds = array_map(fn (RecordIdentity $record) => $record->id, $records);
-        $targets = $this->commentResolver->targetsAmong($requestedIds)->many()->resolve();
+        $targets = $this->commentResolver->amongWithTargets($requestedIds)->many()->resolve();
 
         $visibleTargets = $this->visibleTargets($targets);
         $comments = $this->shownCommentsOf($targets, $visibleTargets);
@@ -96,7 +96,7 @@ final readonly class CommentRecordProvider implements RecordProvider
         );
 
         $shown = array_values($shownComments->map(static fn (Comment $comment) => $comment->id)->all());
-        $anchored = $this->commentResolver->anchoredAmong($shown)->many()->resolve();
+        $anchored = $this->commentResolver->amongWithAnchors($shown)->many()->resolve();
 
         return $anchored->keyBy('id');
     }

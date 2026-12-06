@@ -15,7 +15,7 @@ final readonly class CertifyStopCheckHandler implements CommandHandler
 
     public function handle(CertifyStopCheckCommand $command): void
     {
-        $stopCheck = $this->stopCheckResolver->ofStop($command->stop())->one()->resolve();
+        $stopCheck = $this->stopCheckResolver->forStop($command->stop())->one()->resolve();
         $stopCheck->certify();
     }
 }

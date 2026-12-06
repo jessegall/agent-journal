@@ -33,7 +33,7 @@ use PhpOption\Option;
  * @method static TaskHistoryEntryResolver<Option<TaskHistoryEntry>> & OptionResolver<TaskHistoryEntry> optionalById(string $id)
  * @method static TaskHistoryEntryResolver<Collection<int, TaskHistoryEntry>> & CollectionResolver<TaskHistoryEntry> manyById(string ...$ids)
  * @method static TaskHistoryEntryResolver<LengthAwarePaginator<int, TaskHistoryEntry>> & PaginatorResolver<TaskHistoryEntry> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<TaskHistoryEntry, TaskHistoryEntryResolver<TaskHistoryEntry> & RecordResolver<TaskHistoryEntry>, TaskHistoryEntryResolver<Option<TaskHistoryEntry>> & OptionResolver<TaskHistoryEntry>, TaskHistoryEntryResolver<Collection<int, TaskHistoryEntry>> & CollectionResolver<TaskHistoryEntry>, TaskHistoryEntryResolver<LengthAwarePaginator<int, TaskHistoryEntry>> & PaginatorResolver<TaskHistoryEntry>> pageOf(string $taskId, int|null $beforeSequence, int $limit)
+ * @method static ScopedRecords<TaskHistoryEntry, TaskHistoryEntryResolver<TaskHistoryEntry> & RecordResolver<TaskHistoryEntry>, TaskHistoryEntryResolver<Option<TaskHistoryEntry>> & OptionResolver<TaskHistoryEntry>, TaskHistoryEntryResolver<Collection<int, TaskHistoryEntry>> & CollectionResolver<TaskHistoryEntry>, TaskHistoryEntryResolver<LengthAwarePaginator<int, TaskHistoryEntry>> & PaginatorResolver<TaskHistoryEntry>> pageFor(string $taskId, int|null $beforeSequence, int $limit)
  */
 class TaskHistoryEntryResolver extends ModelResolver implements SubjectResolver
 {
@@ -47,7 +47,7 @@ class TaskHistoryEntryResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<TaskHistoryEntry, TaskHistoryEntryResolver<TaskHistoryEntry> & RecordResolver<TaskHistoryEntry>, TaskHistoryEntryResolver<Option<TaskHistoryEntry>> & OptionResolver<TaskHistoryEntry>, TaskHistoryEntryResolver<Collection<int, TaskHistoryEntry>> & CollectionResolver<TaskHistoryEntry>, TaskHistoryEntryResolver<LengthAwarePaginator<int, TaskHistoryEntry>> & PaginatorResolver<TaskHistoryEntry>>
      */
-    protected static function scopePageOf(string $taskId, int|null $beforeSequence, int $limit): ScopedRecords
+    protected static function scopePageFor(string $taskId, int|null $beforeSequence, int $limit): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofTask($taskId)
             ->before($beforeSequence)

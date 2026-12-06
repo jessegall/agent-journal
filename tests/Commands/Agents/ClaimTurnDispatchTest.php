@@ -25,7 +25,7 @@ final class ClaimTurnDispatchTest extends TestCase
     public function test_the_dispatcher_takes_the_due_turn_and_holds_it_against_a_second_take(): void
     {
         $agent = $this->journal->owner()->createAgent('Main');
-        $session = AgentSessionResolver::liveOf($agent->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('No session.');
+        $session = AgentSessionResolver::liveFor($agent->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('No session.');
         $request = TurnRequest::forSession($session, 'Go on.', []);
         TurnDispatch::create($request);
 

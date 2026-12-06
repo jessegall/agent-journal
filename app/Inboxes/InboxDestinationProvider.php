@@ -22,7 +22,7 @@ final readonly class InboxDestinationProvider implements DestinationProvider
 
     public function destinationsFor(AssigneeIdentity $requested): AssignmentDestinationContract
     {
-        $inbox = $this->inboxResolver->assignee($requested)->one()->resolve();
+        $inbox = $this->inboxResolver->namedForAssignee($requested)->one()->resolve();
 
         return AssignmentDestination::resolved($inbox, $inbox);
     }

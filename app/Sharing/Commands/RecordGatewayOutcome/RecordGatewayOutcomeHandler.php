@@ -48,10 +48,10 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
     public function handle(RecordGatewayOutcomeCommand $command): void
     {
         $this->assertCurrentGatewayRun(ShareInstallation::create(), $command->runId);
-        $claimed = $this->shareGatewayOperationResolver->of($command->operationId)->one()->resolve();
+        $claimed = $this->shareGatewayOperationResolver->oneById($command->operationId)->resolve();
         $configuration = $this->shareGatewayConfigurationResolver->ofId($claimed->share_gateway_configuration_id)->locked()->one()->resolve();
 
-        $endpoint = $this->shareGatewayEndpointResolver->heldBy(
+        $endpoint = $this->shareGatewayEndpointResolver->forConfigurationVersionAndRun(
             $configuration->id,
             $command->endpointVersion,
             $command->runId,
@@ -118,7 +118,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
             return [];
         }
 
-        return $this->shareResolver->lockedAwaitingGatewayOf($configuration->id)->resolve();
+        return $this->shareResolver->lockedAwaitingGatewayFor($configuration->id)->resolve();
     }
 
     /** @param list<Share> $shares */

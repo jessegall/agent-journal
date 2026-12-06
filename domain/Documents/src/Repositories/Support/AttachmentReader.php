@@ -26,11 +26,11 @@ final readonly class AttachmentReader implements AttachmentReaderContract
 
     public function attachment(string $id, string|null $continuation): ToolResult
     {
-        $upload = $this->textUploadResolver->sealed($id)->one()->resolve();
+        $upload = $this->textUploadResolver->sealedWithId($id)->one()->resolve();
 
         $position = $this->position($continuation, $id);
 
-        return $this->chunks->page(TextUploadChunkResolver::bodyOf($upload)->resolve(), $position, 'attachment_id', ['attachment_id' => $id]);
+        return $this->chunks->page(TextUploadChunkResolver::bodyFor($upload)->resolve(), $position, 'attachment_id', ['attachment_id' => $id]);
     }
 
     private function position(string|null $continuation, string $id): McpReadContinuation

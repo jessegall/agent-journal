@@ -33,7 +33,7 @@ final readonly class MessageWorkAccess
 
         return $message->expectsReply()
             && $this->inboxMemberResolver->isAttached($message->inbox_id, $actor)->resolve()
-            && $this->messageReadEntryResolver->ofReader($message, $reader)->optional()->resolve()->isDefined()
+            && $this->messageReadEntryResolver->forReader($message, $reader)->optional()->resolve()->isDefined()
             && $this->policy->actionFor($actor) === $action;
     }
 }

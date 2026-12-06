@@ -39,7 +39,7 @@ final readonly class ReadQuestionHandler extends QuestionCommandHandler
         }
 
         // Only the asker's own read of the answered question counts as the answer reaching it.
-        $notice = $this->questionAnswerNoticeResolver->ofQuestion($question)->optional()->resolve();
+        $notice = $this->questionAnswerNoticeResolver->forQuestion($question)->optional()->resolve();
 
         if ($question->sender->isSameAs($reader) && $question->answered_at !== null) {
             $now = CarbonImmutable::now();

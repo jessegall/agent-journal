@@ -73,7 +73,7 @@ final readonly class PlanSummaries implements SummaryProvider
         $titles = [];
 
         $planIds = array_values($plans->map(static fn (Plan $plan) => $plan->id)->all());
-        $phases = $this->phaseResolver->titlesOfPlans($planIds)->many()->resolve();
+        $phases = $this->phaseResolver->forPlans($planIds)->many()->resolve();
 
         foreach ($phases as $phase) {
             $titles["{$phase->plan_id}:{$phase->number}"] = $phase->title;

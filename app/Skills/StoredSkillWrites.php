@@ -55,7 +55,7 @@ final readonly class StoredSkillWrites
     public function once(string $requestId, string $inputDigest, Closure $write): SkillRevisionResult
     {
         $author = $this->author();
-        $found = $this->skillRequestResolver->earlier($author, $requestId)->optional()->resolve();
+        $found = $this->skillRequestResolver->forActorRequest($author, $requestId)->optional()->resolve();
 
         if ($found->isDefined()) {
             $earlier = $found->get();
@@ -86,7 +86,7 @@ final readonly class StoredSkillWrites
         string|null $sourceKey = null,
         string|null $sourceDigest = null,
     ): SkillRevision {
-        $number = $this->skillRevisionResolver->nextRevisionOf($skill)->resolve();
+        $number = $this->skillRevisionResolver->nextNumberFor($skill)->resolve();
         $revision = SkillRevision::create($skill, $draft, $condition, $author, $sourceKey, $sourceDigest, $number);
         $skill->makeCurrent($revision);
 

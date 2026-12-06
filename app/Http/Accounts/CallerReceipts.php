@@ -26,7 +26,7 @@ final readonly class CallerReceipts
     public function resultFor(string $command, string $requestKey, string $target): array
     {
         $caller = $this->callers->forCommand($command, $this->callers->current()->actor);
-        $receipt = $this->shellReceiptResolver->readFor($caller, $command, $requestKey)->resolve();
+        $receipt = $this->shellReceiptResolver->forCallerRequest($caller, $command, $requestKey)->resolve();
 
         if ($receipt === null || ! $receipt->isForTarget($target)) {
             return [];

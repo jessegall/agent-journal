@@ -33,7 +33,7 @@ use PhpOption\Option;
  * @method static ReaderProofResolver<Option<ReaderProof>> & OptionResolver<ReaderProof> optionalById(string $id)
  * @method static ReaderProofResolver<Collection<int, ReaderProof>> & CollectionResolver<ReaderProof> manyById(string ...$ids)
  * @method static ReaderProofResolver<LengthAwarePaginator<int, ReaderProof>> & PaginatorResolver<ReaderProof> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<ReaderProof, ReaderProofResolver<ReaderProof> & RecordResolver<ReaderProof>, ReaderProofResolver<Option<ReaderProof>> & OptionResolver<ReaderProof>, ReaderProofResolver<Collection<int, ReaderProof>> & CollectionResolver<ReaderProof>, ReaderProofResolver<LengthAwarePaginator<int, ReaderProof>> & PaginatorResolver<ReaderProof>> ofReaderRevisionWithId(string $revisionId, string $proofId)
+ * @method static ScopedRecords<ReaderProof, ReaderProofResolver<ReaderProof> & RecordResolver<ReaderProof>, ReaderProofResolver<Option<ReaderProof>> & OptionResolver<ReaderProof>, ReaderProofResolver<Collection<int, ReaderProof>> & CollectionResolver<ReaderProof>, ReaderProofResolver<LengthAwarePaginator<int, ReaderProof>> & PaginatorResolver<ReaderProof>> forReaderRevisionWithId(string $revisionId, string $proofId)
  */
 class ReaderProofResolver extends ModelResolver implements SubjectResolver
 {
@@ -47,7 +47,7 @@ class ReaderProofResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<ReaderProof, ReaderProofResolver<ReaderProof> & RecordResolver<ReaderProof>, ReaderProofResolver<Option<ReaderProof>> & OptionResolver<ReaderProof>, ReaderProofResolver<Collection<int, ReaderProof>> & CollectionResolver<ReaderProof>, ReaderProofResolver<LengthAwarePaginator<int, ReaderProof>> & PaginatorResolver<ReaderProof>>
      */
-    protected static function scopeOfReaderRevisionWithId(string $revisionId, string $proofId): ScopedRecords
+    protected static function scopeForReaderRevisionWithId(string $revisionId, string $proofId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofReaderRevision($revisionId)->whereKey($proofId));
     }

@@ -35,12 +35,12 @@ use PhpOption\Option;
  * @method static PlanReviewEditionResolver<Option<PlanReviewEdition>> & OptionResolver<PlanReviewEdition> optionalById(string $id)
  * @method static PlanReviewEditionResolver<Collection<int, PlanReviewEdition>> & CollectionResolver<PlanReviewEdition> manyById(string ...$ids)
  * @method static PlanReviewEditionResolver<LengthAwarePaginator<int, PlanReviewEdition>> & PaginatorResolver<PlanReviewEdition> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<PlanReviewEdition, PlanReviewEditionResolver<PlanReviewEdition> & RecordResolver<PlanReviewEdition>, PlanReviewEditionResolver<Option<PlanReviewEdition>> & OptionResolver<PlanReviewEdition>, PlanReviewEditionResolver<Collection<int, PlanReviewEdition>> & CollectionResolver<PlanReviewEdition>, PlanReviewEditionResolver<LengthAwarePaginator<int, PlanReviewEdition>> & PaginatorResolver<PlanReviewEdition>> requestedOf(string $planId)
+ * @method static ScopedRecords<PlanReviewEdition, PlanReviewEditionResolver<PlanReviewEdition> & RecordResolver<PlanReviewEdition>, PlanReviewEditionResolver<Option<PlanReviewEdition>> & OptionResolver<PlanReviewEdition>, PlanReviewEditionResolver<Collection<int, PlanReviewEdition>> & CollectionResolver<PlanReviewEdition>, PlanReviewEditionResolver<LengthAwarePaginator<int, PlanReviewEdition>> & PaginatorResolver<PlanReviewEdition>> requestedFor(string $planId)
  * @method static ScopedRecords<PlanReviewEdition, PlanReviewEditionResolver<PlanReviewEdition> & RecordResolver<PlanReviewEdition>, PlanReviewEditionResolver<Option<PlanReviewEdition>> & OptionResolver<PlanReviewEdition>, PlanReviewEditionResolver<Collection<int, PlanReviewEdition>> & CollectionResolver<PlanReviewEdition>, PlanReviewEditionResolver<LengthAwarePaginator<int, PlanReviewEdition>> & PaginatorResolver<PlanReviewEdition>> numberedIn(string $planId, int $number)
- * @method static ScopedRecords<PlanReviewEdition, PlanReviewEditionResolver<PlanReviewEdition> & RecordResolver<PlanReviewEdition>, PlanReviewEditionResolver<Option<PlanReviewEdition>> & OptionResolver<PlanReviewEdition>, PlanReviewEditionResolver<Collection<int, PlanReviewEdition>> & CollectionResolver<PlanReviewEdition>, PlanReviewEditionResolver<LengthAwarePaginator<int, PlanReviewEdition>> & PaginatorResolver<PlanReviewEdition>> latestOf(string $planId)
- * @method static ScopedRecords<PlanReviewEdition, PlanReviewEditionResolver<PlanReviewEdition> & RecordResolver<PlanReviewEdition>, PlanReviewEditionResolver<Option<PlanReviewEdition>> & OptionResolver<PlanReviewEdition>, PlanReviewEditionResolver<Collection<int, PlanReviewEdition>> & CollectionResolver<PlanReviewEdition>, PlanReviewEditionResolver<LengthAwarePaginator<int, PlanReviewEdition>> & PaginatorResolver<PlanReviewEdition>> latestApprovalOf(string $planId)
- * @method static ScopedRecords<PlanReviewEdition, PlanReviewEditionResolver<PlanReviewEdition> & RecordResolver<PlanReviewEdition>, PlanReviewEditionResolver<Option<PlanReviewEdition>> & OptionResolver<PlanReviewEdition>, PlanReviewEditionResolver<Collection<int, PlanReviewEdition>> & CollectionResolver<PlanReviewEdition>, PlanReviewEditionResolver<LengthAwarePaginator<int, PlanReviewEdition>> & PaginatorResolver<PlanReviewEdition>> currentApprovalOf(string $planId)
- * @method static PlanReviewEditionResolver<int> nextNumberOf(Plan $plan)
+ * @method static ScopedRecords<PlanReviewEdition, PlanReviewEditionResolver<PlanReviewEdition> & RecordResolver<PlanReviewEdition>, PlanReviewEditionResolver<Option<PlanReviewEdition>> & OptionResolver<PlanReviewEdition>, PlanReviewEditionResolver<Collection<int, PlanReviewEdition>> & CollectionResolver<PlanReviewEdition>, PlanReviewEditionResolver<LengthAwarePaginator<int, PlanReviewEdition>> & PaginatorResolver<PlanReviewEdition>> latestFor(string $planId)
+ * @method static ScopedRecords<PlanReviewEdition, PlanReviewEditionResolver<PlanReviewEdition> & RecordResolver<PlanReviewEdition>, PlanReviewEditionResolver<Option<PlanReviewEdition>> & OptionResolver<PlanReviewEdition>, PlanReviewEditionResolver<Collection<int, PlanReviewEdition>> & CollectionResolver<PlanReviewEdition>, PlanReviewEditionResolver<LengthAwarePaginator<int, PlanReviewEdition>> & PaginatorResolver<PlanReviewEdition>> latestApprovalFor(string $planId)
+ * @method static ScopedRecords<PlanReviewEdition, PlanReviewEditionResolver<PlanReviewEdition> & RecordResolver<PlanReviewEdition>, PlanReviewEditionResolver<Option<PlanReviewEdition>> & OptionResolver<PlanReviewEdition>, PlanReviewEditionResolver<Collection<int, PlanReviewEdition>> & CollectionResolver<PlanReviewEdition>, PlanReviewEditionResolver<LengthAwarePaginator<int, PlanReviewEdition>> & PaginatorResolver<PlanReviewEdition>> currentApprovalFor(string $planId)
+ * @method static PlanReviewEditionResolver<int> nextNumberFor(Plan $plan)
  */
 class PlanReviewEditionResolver extends ModelResolver implements SubjectResolver
 {
@@ -54,7 +54,7 @@ class PlanReviewEditionResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<PlanReviewEdition, PlanReviewEditionResolver<PlanReviewEdition> & RecordResolver<PlanReviewEdition>, PlanReviewEditionResolver<Option<PlanReviewEdition>> & OptionResolver<PlanReviewEdition>, PlanReviewEditionResolver<Collection<int, PlanReviewEdition>> & CollectionResolver<PlanReviewEdition>, PlanReviewEditionResolver<LengthAwarePaginator<int, PlanReviewEdition>> & PaginatorResolver<PlanReviewEdition>>
      */
-    protected static function scopeRequestedOf(string $planId): ScopedRecords
+    protected static function scopeRequestedFor(string $planId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->ofPlan($planId)
@@ -77,7 +77,7 @@ class PlanReviewEditionResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<PlanReviewEdition, PlanReviewEditionResolver<PlanReviewEdition> & RecordResolver<PlanReviewEdition>, PlanReviewEditionResolver<Option<PlanReviewEdition>> & OptionResolver<PlanReviewEdition>, PlanReviewEditionResolver<Collection<int, PlanReviewEdition>> & CollectionResolver<PlanReviewEdition>, PlanReviewEditionResolver<LengthAwarePaginator<int, PlanReviewEdition>> & PaginatorResolver<PlanReviewEdition>>
      */
-    protected static function scopeLatestOf(string $planId): ScopedRecords
+    protected static function scopeLatestFor(string $planId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofPlan($planId)->newestNumberFirst());
     }
@@ -87,7 +87,7 @@ class PlanReviewEditionResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<PlanReviewEdition, PlanReviewEditionResolver<PlanReviewEdition> & RecordResolver<PlanReviewEdition>, PlanReviewEditionResolver<Option<PlanReviewEdition>> & OptionResolver<PlanReviewEdition>, PlanReviewEditionResolver<Collection<int, PlanReviewEdition>> & CollectionResolver<PlanReviewEdition>, PlanReviewEditionResolver<LengthAwarePaginator<int, PlanReviewEdition>> & PaginatorResolver<PlanReviewEdition>>
      */
-    protected static function scopeLatestApprovalOf(string $planId): ScopedRecords
+    protected static function scopeLatestApprovalFor(string $planId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->ofPlan($planId)
@@ -100,7 +100,7 @@ class PlanReviewEditionResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<PlanReviewEdition, PlanReviewEditionResolver<PlanReviewEdition> & RecordResolver<PlanReviewEdition>, PlanReviewEditionResolver<Option<PlanReviewEdition>> & OptionResolver<PlanReviewEdition>, PlanReviewEditionResolver<Collection<int, PlanReviewEdition>> & CollectionResolver<PlanReviewEdition>, PlanReviewEditionResolver<LengthAwarePaginator<int, PlanReviewEdition>> & PaginatorResolver<PlanReviewEdition>>
      */
-    protected static function scopeCurrentApprovalOf(string $planId): ScopedRecords
+    protected static function scopeCurrentApprovalFor(string $planId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofPlan($planId)->inState(PlanReviewStatus::Approved)->current()
             ->newestNumberFirst());
@@ -111,15 +111,15 @@ class PlanReviewEditionResolver extends ModelResolver implements SubjectResolver
      *
      * @return PlanReviewEditionResolver<int>
      */
-    protected static function scopeNextNumberOf(Plan $plan): self
+    protected static function scopeNextNumberFor(Plan $plan): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNextNumberOf($query, $plan));
+        return new self(static fn (JournalBuilder $query) => self::readNextNumberFor($query, $plan));
     }
 
     /**
      * @param  JournalBuilder<PlanReviewEdition>  $query
      */
-    private static function readNextNumberOf(JournalBuilder $query, Plan $plan): int
+    private static function readNextNumberFor(JournalBuilder $query, Plan $plan): int
     {
         return (int) $query->ofPlan($plan->id)->max('number') + 1;
     }

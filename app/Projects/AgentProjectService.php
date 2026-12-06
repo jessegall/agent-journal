@@ -25,6 +25,6 @@ final readonly class AgentProjectService implements AgentProjectServiceContract
 
     public function projectsOf(array $ids): array
     {
-        return $this->agentResolver->projectOwnersOf($ids)->resolve();
+        return $this->agentResolver->projectOwnersFor($ids)->resolve();
     }
 }

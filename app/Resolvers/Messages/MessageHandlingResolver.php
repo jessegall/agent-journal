@@ -34,7 +34,7 @@ use PhpOption\Option;
  * @method static MessageHandlingResolver<Option<MessageHandling>> & OptionResolver<MessageHandling> optionalById(string $id)
  * @method static MessageHandlingResolver<Collection<int, MessageHandling>> & CollectionResolver<MessageHandling> manyById(string ...$ids)
  * @method static MessageHandlingResolver<LengthAwarePaginator<int, MessageHandling>> & PaginatorResolver<MessageHandling> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<MessageHandling, MessageHandlingResolver<MessageHandling> & RecordResolver<MessageHandling>, MessageHandlingResolver<Option<MessageHandling>> & OptionResolver<MessageHandling>, MessageHandlingResolver<Collection<int, MessageHandling>> & CollectionResolver<MessageHandling>, MessageHandlingResolver<LengthAwarePaginator<int, MessageHandling>> & PaginatorResolver<MessageHandling>> ofReader(string $messageId, ActorReference $reader)
+ * @method static ScopedRecords<MessageHandling, MessageHandlingResolver<MessageHandling> & RecordResolver<MessageHandling>, MessageHandlingResolver<Option<MessageHandling>> & OptionResolver<MessageHandling>, MessageHandlingResolver<Collection<int, MessageHandling>> & CollectionResolver<MessageHandling>, MessageHandlingResolver<LengthAwarePaginator<int, MessageHandling>> & PaginatorResolver<MessageHandling>> forMessageAndReader(string $messageId, ActorReference $reader)
  */
 class MessageHandlingResolver extends ModelResolver implements SubjectResolver
 {
@@ -48,7 +48,7 @@ class MessageHandlingResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<MessageHandling, MessageHandlingResolver<MessageHandling> & RecordResolver<MessageHandling>, MessageHandlingResolver<Option<MessageHandling>> & OptionResolver<MessageHandling>, MessageHandlingResolver<Collection<int, MessageHandling>> & CollectionResolver<MessageHandling>, MessageHandlingResolver<LengthAwarePaginator<int, MessageHandling>> & PaginatorResolver<MessageHandling>>
      */
-    protected static function scopeOfReader(string $messageId, ActorReference $reader): ScopedRecords
+    protected static function scopeForMessageAndReader(string $messageId, ActorReference $reader): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofMessage($messageId)->ofReader($reader));
     }

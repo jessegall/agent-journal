@@ -29,7 +29,7 @@ final readonly class ResumeAgentHandler implements CommandHandler
     public function handle(ResumeAgentCommand $command): TurnRequest
     {
         $request = $command->request;
-        $found = $this->agentSessionResolver->liveOf($request->agentId)->optional()->resolve();
+        $found = $this->agentSessionResolver->liveFor($request->agentId)->optional()->resolve();
 
         if ($found->isDefined()) {
             $live = $found->get();
@@ -37,7 +37,7 @@ final readonly class ResumeAgentHandler implements CommandHandler
             return $request->inSession($live);
         }
 
-        $found = $this->agentSessionResolver->latestOf($request->agentId)->optional()->resolve();
+        $found = $this->agentSessionResolver->latestFor($request->agentId)->optional()->resolve();
         $agent = $this->agentResolver->oneById($request->agentId)->resolve();
 
         if ($found->isEmpty() || $agent->isRetired()) {

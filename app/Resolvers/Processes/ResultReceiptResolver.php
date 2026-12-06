@@ -34,7 +34,7 @@ use PhpOption\Option;
  * @method static ResultReceiptResolver<Collection<int, ResultReceipt>> & CollectionResolver<ResultReceipt> manyById(string ...$ids)
  * @method static ResultReceiptResolver<LengthAwarePaginator<int, ResultReceipt>> & PaginatorResolver<ResultReceipt> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<ResultReceipt, ResultReceiptResolver<ResultReceipt> & RecordResolver<ResultReceipt>, ResultReceiptResolver<Option<ResultReceipt>> & OptionResolver<ResultReceipt>, ResultReceiptResolver<Collection<int, ResultReceipt>> & CollectionResolver<ResultReceipt>, ResultReceiptResolver<LengthAwarePaginator<int, ResultReceipt>> & PaginatorResolver<ResultReceipt>> current(string $receiptId)
- * @method static ScopedRecords<ResultReceipt, ResultReceiptResolver<ResultReceipt> & RecordResolver<ResultReceipt>, ResultReceiptResolver<Option<ResultReceipt>> & OptionResolver<ResultReceipt>, ResultReceiptResolver<Collection<int, ResultReceipt>> & CollectionResolver<ResultReceipt>, ResultReceiptResolver<LengthAwarePaginator<int, ResultReceipt>> & PaginatorResolver<ResultReceipt>> currentOfSegment(string $runId)
+ * @method static ScopedRecords<ResultReceipt, ResultReceiptResolver<ResultReceipt> & RecordResolver<ResultReceipt>, ResultReceiptResolver<Option<ResultReceipt>> & OptionResolver<ResultReceipt>, ResultReceiptResolver<Collection<int, ResultReceipt>> & CollectionResolver<ResultReceipt>, ResultReceiptResolver<LengthAwarePaginator<int, ResultReceipt>> & PaginatorResolver<ResultReceipt>> currentForSegment(string $runId)
  */
 class ResultReceiptResolver extends ModelResolver implements SubjectResolver
 {
@@ -58,7 +58,7 @@ class ResultReceiptResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<ResultReceipt, ResultReceiptResolver<ResultReceipt> & RecordResolver<ResultReceipt>, ResultReceiptResolver<Option<ResultReceipt>> & OptionResolver<ResultReceipt>, ResultReceiptResolver<Collection<int, ResultReceipt>> & CollectionResolver<ResultReceipt>, ResultReceiptResolver<LengthAwarePaginator<int, ResultReceipt>> & PaginatorResolver<ResultReceipt>>
      */
-    protected static function scopeCurrentOfSegment(string $runId): ScopedRecords
+    protected static function scopeCurrentForSegment(string $runId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->current()->ofSegmentRun($runId));
     }

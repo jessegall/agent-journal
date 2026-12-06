@@ -48,7 +48,7 @@ final class GiveProjectToAgentTest extends TestCase
         $this->journal->asOwner(new GiveProjectToAgentCommand($this->projectId, $reader->id, WorkspaceMode::Worktree));
 
         $reader->refresh();
-        $records = array_values(AgentProjectResolver::ofAgent($reader->id)->many()->resolve()->all());
+        $records = array_values(AgentProjectResolver::forAgent($reader->id)->many()->resolve()->all());
         $this->assertSame($this->projectId, $reader->project_id);
         $this->assertSame([[$this->projectId, WorkspaceMode::Worktree, true]], array_map(self::recordOf(...), $records));
         $this->assertSame($revision + 1, $reader->project_revision);
@@ -68,7 +68,7 @@ final class GiveProjectToAgentTest extends TestCase
             count: 2,
         );
 
-        $records = array_values(AgentProjectResolver::ofAgent($reader->id)->many()->resolve()->all());
+        $records = array_values(AgentProjectResolver::forAgent($reader->id)->many()->resolve()->all());
         $this->assertSame(
             [[$this->projectId, WorkspaceMode::Direct, true], [$plain->project_id, WorkspaceMode::Direct, false]],
             array_map(self::recordOf(...), $records),
@@ -94,7 +94,7 @@ final class GiveProjectToAgentTest extends TestCase
         $this->journal->asOwner(new GiveProjectToAgentCommand($this->projectId, $writer->id, WorkspaceMode::Direct));
 
         $restart = AgentRestart::query()->sole();
-        $sessionProjects = array_values(SessionProjectResolver::ofSession($restart->session_id)->many()->resolve()->all());
+        $sessionProjects = array_values(SessionProjectResolver::forSession($restart->session_id)->many()->resolve()->all());
         $this->assertEquals([RestartSetting::Projects], $restart->settings->all());
         $this->assertSame([$this->projectId], array_column($sessionProjects, 'project_id'));
     }

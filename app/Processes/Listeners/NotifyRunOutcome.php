@@ -30,7 +30,7 @@ final readonly class NotifyRunOutcome implements Listener
 
     public function handle(RunOutcomeRecorded $fact): void
     {
-        $processRun = $this->processRunResolver->forAnyActor($fact->runId)->one()->resolve();
+        $processRun = $this->processRunResolver->forAnyoneWithId($fact->runId)->one()->resolve();
         $recipients = $processRun->outcomeRecipients($fact->result);
 
         if ($recipients === []) {

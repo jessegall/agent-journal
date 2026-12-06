@@ -140,12 +140,12 @@ final class TaskFixtures
 
     public function runOf(string $task, int $number): TaskRun
     {
-        return TaskRunResolver::forTask($this->taskCalled($task), $number)->optional()->resolve()->getOrElse(null) ?? Assert::fail("{$task} has no run {$number}.");
+        return TaskRunResolver::numberedFor($this->taskCalled($task), $number)->optional()->resolve()->getOrElse(null) ?? Assert::fail("{$task} has no run {$number}.");
     }
 
     public function currentRunOf(string $task): TaskRun
     {
-        $run = TaskRunResolver::currentOf($this->taskCalled($task))->resolve();
+        $run = TaskRunResolver::currentFor($this->taskCalled($task))->resolve();
 
         return $run->getOrCall(static fn () => Assert::fail("{$task} was never started."));
     }

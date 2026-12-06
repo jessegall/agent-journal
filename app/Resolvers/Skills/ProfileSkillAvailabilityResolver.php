@@ -40,7 +40,7 @@ final class ProfileSkillAvailabilityResolver extends AbstractResolver
     {
         $disabledKeys = DisabledSkillResolver::keys()->resolve();
         $profile = $this->profileResolver->resolve();
-        $accesses = ProfileSkillResolver::accessesOf($profile->id)->resolve();
+        $accesses = ProfileSkillResolver::accessesFor($profile->id)->resolve();
 
         return SkillAvailability::of($disabledKeys, $accesses);
     }

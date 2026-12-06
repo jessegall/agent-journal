@@ -50,7 +50,7 @@ final readonly class FinishSessionStopHandler implements CommandHandler
 
     private function finishDeparture(AgentSession $session): void
     {
-        $turn = $this->sessionTurnResolver->liveOf($session->id)->optional()->resolve();
+        $turn = $this->sessionTurnResolver->liveFor($session->id)->optional()->resolve();
         $turn->forAll(static fn (SessionTurn $live) => $live->exit());
         $this->projects->release($session);
         $this->sessions->end($session);

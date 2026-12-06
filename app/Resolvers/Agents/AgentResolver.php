@@ -37,17 +37,16 @@ use PhpOption\Option;
  * @method static AgentResolver<Option<Agent>> & OptionResolver<Agent> optionalById(string $id)
  * @method static AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent> manyById(string ...$ids)
  * @method static AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent> pageById(RecordPage $page, string ...$ids)
- * @method static AgentResolver<string|null> projectOf(string $id)
- * @method static AgentResolver<list<Agent>> subagentsOf(string $id)
- * @method static AgentResolver<array<string, ProjectOwner>> projectOwnersOf(list<string> $ids)
- * @method static AgentResolver<list<Agent>> listedChildrenOf(Agent $parent)
+ * @method static AgentResolver<list<Agent>> subagentsFor(string $id)
+ * @method static AgentResolver<array<string, ProjectOwner>> projectOwnersFor(list<string> $ids)
+ * @method static AgentResolver<list<Agent>> listedChildrenFor(Agent $parent)
  * @method static AgentResolver<LengthAwarePaginator<int, Agent>> listedInProject(string $projectId, int $page)
  * @method static AgentResolver<list<Agent>> workingIn(string $projectId)
  * @method static AgentResolver<LengthAwarePaginator<int, Agent>> listedOutsideProject(string $projectId, int $page)
- * @method static AgentResolver<list<string>> namesOf(list<string> $ids)
- * @method static ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> unretired(string $id)
+ * @method static AgentResolver<list<string>> namesFor(list<string> $ids)
+ * @method static ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> unretiredWithId(string $id)
  * @method static ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> oldestFirstAmong(list<string> $ids)
- * @method static AgentResolver<list<string>> childIdsOf(string $agentId)
+ * @method static AgentResolver<list<string>> childIdsFor(string $agentId)
  * @method static AgentResolver<array<string, string>> namesById(list<string> $ids)
  * @method static ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> holdingDefaultInbox(string $inboxId)
  * @method static ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> unretiredOnPage(IdListPage $page)
@@ -72,38 +71,20 @@ class AgentResolver extends ModelResolver implements SubjectResolver
     private const int PROJECT_LIST_MAXIMUM = 100;
 
     /**
-     * The project the agent of this id works in now, or none.
-     *
-     * @return AgentResolver<string|null>
-     */
-    protected static function scopeProjectOf(string $id): self
-    {
-        return new self(static fn (JournalBuilder $query) => self::readProjectOf($query, $id));
-    }
-
-    /**
-     * @param  JournalBuilder<Agent>  $query
-     */
-    private static function readProjectOf(JournalBuilder $query, string $id): string|null
-    {
-        return $query->whereKey($id)->value('project_id');
-    }
-
-    /**
      * The subagents the agent started that are not deleted, newest first, at most SUBAGENT_LIST_MAXIMUM of them.
      *
      * @return AgentResolver<list<Agent>>
      */
-    protected static function scopeSubagentsOf(string $id): self
+    protected static function scopeSubagentsFor(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readSubagentsOf($query, $id));
+        return new self(static fn (JournalBuilder $query) => self::readSubagentsFor($query, $id));
     }
 
     /**
      * @param  JournalBuilder<Agent>  $query
      * @return list<Agent>
      */
-    private static function readSubagentsOf(JournalBuilder $query, string $id): array
+    private static function readSubagentsFor(JournalBuilder $query, string $id): array
     {
         $subagents = $query
             ->childrenOf([$id])
@@ -123,9 +104,9 @@ class AgentResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return AgentResolver<array<string, ProjectOwner>>
      */
-    protected static function scopeProjectOwnersOf(array $ids): self
+    protected static function scopeProjectOwnersFor(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readProjectOwnersOf($query, $ids));
+        return new self(static fn (JournalBuilder $query) => self::readProjectOwnersFor($query, $ids));
     }
 
     /**
@@ -133,7 +114,7 @@ class AgentResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return array<string, ProjectOwner>
      */
-    private static function readProjectOwnersOf(JournalBuilder $query, array $ids): array
+    private static function readProjectOwnersFor(JournalBuilder $query, array $ids): array
     {
         return $query
             ->whereKey($ids)
@@ -148,16 +129,16 @@ class AgentResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentResolver<list<Agent>>
      */
-    protected static function scopeListedChildrenOf(Agent $parent): self
+    protected static function scopeListedChildrenFor(Agent $parent): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readListedChildrenOf($query, $parent));
+        return new self(static fn (JournalBuilder $query) => self::readListedChildrenFor($query, $parent));
     }
 
     /**
      * @param  JournalBuilder<Agent>  $query
      * @return list<Agent>
      */
-    private static function readListedChildrenOf(JournalBuilder $query, Agent $parent): array
+    private static function readListedChildrenFor(JournalBuilder $query, Agent $parent): array
     {
         $children = $query->childrenOf([$parent->id])->notDeleted()
             ->withCount(['children' => self::shownChildren(...)])
@@ -260,9 +241,9 @@ class AgentResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return AgentResolver<list<string>>
      */
-    protected static function scopeNamesOf(array $ids): self
+    protected static function scopeNamesFor(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNamesOf($query, $ids));
+        return new self(static fn (JournalBuilder $query) => self::readNamesFor($query, $ids));
     }
 
     /**
@@ -270,7 +251,7 @@ class AgentResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return list<string>
      */
-    private static function readNamesOf(JournalBuilder $query, array $ids): array
+    private static function readNamesFor(JournalBuilder $query, array $ids): array
     {
         $found = $query->whereKey($ids)->get()->keyBy('id')->all();
         sort($ids, SORT_STRING);
@@ -292,7 +273,7 @@ class AgentResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>>
      */
-    protected static function scopeUnretired(string $id): ScopedRecords
+    protected static function scopeUnretiredWithId(string $id): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id)->unretired());
     }
@@ -313,16 +294,16 @@ class AgentResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentResolver<list<string>>
      */
-    protected static function scopeChildIdsOf(string $agentId): self
+    protected static function scopeChildIdsFor(string $agentId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readChildIdsOf($query, $agentId));
+        return new self(static fn (JournalBuilder $query) => self::readChildIdsFor($query, $agentId));
     }
 
     /**
      * @param  JournalBuilder<Agent>  $query
      * @return list<string>
      */
-    private static function readChildIdsOf(JournalBuilder $query, string $agentId): array
+    private static function readChildIdsFor(JournalBuilder $query, string $agentId): array
     {
         $childIds = $query->childrenOf([$agentId])->pluck('id')->all();
 

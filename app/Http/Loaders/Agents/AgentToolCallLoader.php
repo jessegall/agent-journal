@@ -19,6 +19,6 @@ final readonly class AgentToolCallLoader
 
     public function __invoke(AgentToolCallInput $input): AgentToolCallDetailData
     {
-        return AgentToolCallDetailData::from($this->agentToolCallResolver->requiredOf($input->agentId, $input->callId)->resolve());
+        return AgentToolCallDetailData::from($this->agentToolCallResolver->requiredFor($input->agentId, $input->callId)->resolve());
     }
 }

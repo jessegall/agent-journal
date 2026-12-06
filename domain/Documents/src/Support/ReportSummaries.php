@@ -37,7 +37,7 @@ final readonly class ReportSummaries implements SummaryProvider
     public function requireReadable(string $id): RecordSummary
     {
         $unavailable = RecordUnavailable::forModel(Report::class, $id);
-        $report = $this->reportResolver->sharedPublished($id)->refusing($unavailable)->one()->resolve();
+        $report = $this->reportResolver->sharedPublishedWithId($id)->refusing($unavailable)->one()->resolve();
 
         return self::summary($report);
     }

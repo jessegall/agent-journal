@@ -32,7 +32,7 @@ final class PlanPhasePageTargetResolver extends PageDataResolver
     {
         $phase = $this->request->phase();
         $progress = $phase->progress;
-        $currentNumber = PhaseResolver::currentNumbersOf([$phase->plan_id])->resolve()[$phase->plan_id] ?? null;
+        $currentNumber = PhaseResolver::currentNumbersFor([$phase->plan_id])->resolve()[$phase->plan_id] ?? null;
 
         return PlanPhasePageTargetData::from([
             'planNumber' => (string) $phase->plan->number,

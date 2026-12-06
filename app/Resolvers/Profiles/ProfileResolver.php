@@ -136,7 +136,7 @@ class ProfileResolver extends ModelResolver implements SubjectResolver
         $record = $query->locked()->withKey($profile)->firstOr(ProfileMissing::throwing()->for($profile));
 
         if (ActorAbility::EditsScriptsThroughBinding->isHeldBy($actor)) {
-            ScriptEditorBindingResolver::boundEditorOf($profile, $actor)->resolve();
+            ScriptEditorBindingResolver::boundEditorFor($profile, $actor)->resolve();
         }
 
         return $record;

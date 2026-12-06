@@ -24,6 +24,6 @@ final readonly class AgentActorProvider implements ActorProvider
     {
         $unavailable = ActorUnavailable::forIdentity($identity);
 
-        return $this->agentResolver->unretired($identity->id)->refusing($unavailable)->one()->resolve();
+        return $this->agentResolver->unretiredWithId($identity->id)->refusing($unavailable)->one()->resolve();
     }
 }

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\StartSample;
 
-use App\Shell\Models\EvidencePermit;
-use App\Shell\Models\ShellRequest;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\EvidenceRuns;
 use App\Resolvers\Shell\EvidencePermitResolver;
@@ -14,6 +12,8 @@ use App\Shell\Enums\RequestStatus;
 use App\Shell\Exceptions\EvidencePermitRefused;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\SampleRefused;
+use App\Shell\Models\EvidencePermit;
+use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Resolver;
 
 /**
@@ -37,9 +37,9 @@ final readonly class StartSampleHandler implements CommandHandler
      */
     public function handle(StartSampleCommand $command): string
     {
-        $request = $this->shellRequestResolver->forChange($command->shellRequestId)->one()->resolve();
+        $request = $this->shellRequestResolver->withIdAndProject($command->shellRequestId)->one()->resolve();
 
-        $requestPermit = $this->evidencePermitResolver->ofRequestWithId($command->permitId, $request->id);
+        $requestPermit = $this->evidencePermitResolver->forRequestWithId($command->permitId, $request->id);
         $found = $requestPermit->locked()->optional()->resolve();
 
         if ($found->isDefined() && $found->get()->wasStartedBy($command->requestKey)) {

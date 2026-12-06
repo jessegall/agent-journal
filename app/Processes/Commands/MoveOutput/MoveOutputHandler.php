@@ -32,13 +32,13 @@ final readonly class MoveOutputHandler implements CommandHandler
      */
     public function handle(MoveOutputCommand $command): int|null
     {
-        $run = $this->processRunResolver->acrossActors($command->runId)->one()->resolve();
+        $run = $this->processRunResolver->forAnyoneWithId($command->runId)->one()->resolve();
 
         if (! $run->isByActor($command->dispatchedBy())) {
             throw MoveRefused::ofAnotherActor($run->id);
         }
 
-        $numbered = $this->processOutputResolver->ofRun($run->id)->optional()->resolve();
+        $numbered = $this->processOutputResolver->forRun($run->id)->optional()->resolve();
         $movedOn = $numbered->filter(static fn (ProcessOutput $output) => $output->hasMovedOn());
 
         if ($movedOn->isDefined()) {

@@ -23,7 +23,7 @@ final readonly class AttachUploadsHandler implements CommandHandler
      */
     public function handle(AttachUploadsCommand $command): void
     {
-        $uploads = array_values($this->uploadResolver->unsentOfActor($command->uploadIds)->many()->resolve()->all());
+        $uploads = array_values($this->uploadResolver->unsentAmong($command->uploadIds)->many()->resolve()->all());
         $found = array_map(fn (Upload $upload) => $upload->id, $uploads);
 
         foreach (array_diff($command->uploadIds, $found) as $missing) {

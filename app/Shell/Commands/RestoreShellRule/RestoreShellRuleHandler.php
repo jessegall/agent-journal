@@ -58,7 +58,7 @@ final readonly class RestoreShellRuleHandler implements CommandHandler
 
     private function proposalForRevision(ClassificationRule $rule, int $revision): ProposedRule
     {
-        $earlier = $this->ruleRevisionResolver->revisionOfRule($rule, $revision)->one()->resolve();
+        $earlier = $this->ruleRevisionResolver->numberedForRule($rule, $revision)->one()->resolve();
         $declaration = $this->ruleProposalRevisionResolver->oneById($earlier->rule_proposal_revision_id)->resolve();
         $evidence = "Restore of approved revision {$earlier->revision}: {$declaration->evidence}";
 

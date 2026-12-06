@@ -37,7 +37,7 @@ final class ProjectExportItemsResolver extends PageDataResolver
         $exports = $this->catalogue->all();
         $waiting = $this->catalogue->waiting();
         $ids = array_map(fn (ProjectExport $export) => $export->id, [...$exports, ...$waiting]);
-        $folders = ProjectFolderResolver::ofExports($ids)->resolve();
+        $folders = ProjectFolderResolver::forExports($ids)->resolve();
         $actor = $this->actors->actor();
         $reserved = $this->repositories->reservedExports($actor, $ids);
 

@@ -117,7 +117,7 @@ final readonly class AccountSignInService
             return $this->signInAttemptResolver->liveFor($driver, $method, null)->optional()->resolve();
         }
 
-        return $this->signInAttemptResolver->liveOfAccount($accountId)->optional()->resolve();
+        return $this->signInAttemptResolver->liveForAccount($accountId)->optional()->resolve();
     }
 
     /**

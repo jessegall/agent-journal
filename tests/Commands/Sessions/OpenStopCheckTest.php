@@ -35,7 +35,7 @@ final class OpenStopCheckTest extends TestCase
     {
         $this->journal->asOwner($this->openCommand());
 
-        $check = StopCheckResolver::ofStop($this->stop())->one()->resolve();
+        $check = StopCheckResolver::forStop($this->stop())->one()->resolve();
         $this->assertSame(StopCheckStatus::Passed, $check->status);
         $this->assertTrue($check->isCertified());
     }

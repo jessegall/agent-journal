@@ -32,7 +32,7 @@ final readonly class DocumentSummaries implements SummaryProvider
     public function requireReadable(string $id): RecordSummary
     {
         $unavailable = RecordUnavailable::forModel(Document::class, $id);
-        $document = $this->documentResolver->sharedWithCurrentRevision($id)->refusing($unavailable)->one()->resolve();
+        $document = $this->documentResolver->sharedWithIdAndCurrentRevision($id)->refusing($unavailable)->one()->resolve();
 
         return self::summary($document);
     }

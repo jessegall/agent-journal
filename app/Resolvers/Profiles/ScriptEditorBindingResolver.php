@@ -51,7 +51,7 @@ use PhpOption\Option;
  * @method static ScriptEditorBindingResolver<Builder<ScriptEditorBinding>> inboxIds()
  * @method static ScriptEditorBindingResolver<Builder<ScriptEditorBinding>> agentIds()
  * @method static ScriptEditorBindingResolver<bool> hasSaveMessageReached(ScriptEditorBinding $binding)
- * @method static ScriptEditorBindingResolver<ScriptEditorBinding> boundEditorOf(ProfileKey $profile, ActorReference $actor)
+ * @method static ScriptEditorBindingResolver<ScriptEditorBinding> boundEditorFor(ProfileKey $profile, ActorReference $actor)
  */
 class ScriptEditorBindingResolver extends ModelResolver implements SubjectResolver
 {
@@ -218,13 +218,13 @@ class ScriptEditorBindingResolver extends ModelResolver implements SubjectResolv
     private static function readHasSaveMessageReached(ScriptEditorBinding $binding): bool
     {
         $messageId = $binding->save_message_id;
-        $session = AgentSessionResolver::liveOf($binding->agent_id)->optional()->resolve();
+        $session = AgentSessionResolver::liveFor($binding->agent_id)->optional()->resolve();
 
         if ($messageId === null || $session->isEmpty()) {
             return false;
         }
 
-        $found = SessionTurnResolver::liveOf($session->get()->id)->optional()->resolve();
+        $found = SessionTurnResolver::liveFor($session->get()->id)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return false;
@@ -247,9 +247,9 @@ class ScriptEditorBindingResolver extends ModelResolver implements SubjectResolv
      *
      * @return ScriptEditorBindingResolver<ScriptEditorBinding>
      */
-    protected static function scopeBoundEditorOf(ProfileKey $profile, ActorReference $actor): self
+    protected static function scopeBoundEditorFor(ProfileKey $profile, ActorReference $actor): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readBoundEditorOf($query, $profile, $actor));
+        return new self(static fn (JournalBuilder $query) => self::readBoundEditorFor($query, $profile, $actor));
     }
 
     /**
@@ -257,7 +257,7 @@ class ScriptEditorBindingResolver extends ModelResolver implements SubjectResolv
      *
      * @throws ProfileDraftRefused
      */
-    private static function readBoundEditorOf(
+    private static function readBoundEditorFor(
         JournalBuilder $query,
         ProfileKey $profile,
         ActorReference $actor,

@@ -31,7 +31,7 @@ final readonly class NotifySignInReceipts implements Listener
             return;
         }
 
-        foreach ($this->shellReceiptResolver->readableKeysOf([$receipt->receiptId])->resolve() as $requestKey) {
+        foreach ($this->shellReceiptResolver->readableKeysFor([$receipt->receiptId])->resolve() as $requestKey) {
             $this->events->dispatch(new PageDataChanged(PageData::SignInReceipts, $requestKey));
         }
     }

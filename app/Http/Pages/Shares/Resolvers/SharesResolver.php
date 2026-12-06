@@ -32,12 +32,12 @@ final class SharesResolver extends PageDataResolver implements ScrollPages
 
     protected function resolveValue(): ShareList
     {
-        $found = array_values(ShareResolver::listPage($this->request->toData()->toFilters(), self::ITEMS)->many()->resolve()->all());
+        $found = array_values(ShareResolver::filteredNewestFirst($this->request->toData()->toFilters(), self::ITEMS)->many()->resolve()->all());
         $items = array_slice($found, 0, self::ITEMS);
 
         $ids = $this->gatewayIds($items);
 
-        $gatewayKeys = ShareGatewayConfigurationResolver::gatewayKeysOf($ids)->resolve();
+        $gatewayKeys = ShareGatewayConfigurationResolver::gatewayKeysFor($ids)->resolve();
 
         $last = $this->last($items);
 

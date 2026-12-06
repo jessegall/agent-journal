@@ -32,7 +32,7 @@ final class StartProjectIdResolver extends PageDataResolver
         }
 
         $projectId = $selection->projectId();
-        $folder = $this->projectFolderResolver->readyOfProject($projectId)->optional()->resolve()->getOrElse(null);
+        $folder = $this->projectFolderResolver->readyForProject($projectId)->optional()->resolve()->getOrElse(null);
 
         return $folder?->project_id;
     }

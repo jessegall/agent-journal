@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static ModuleRuleBundleResolver<Option<ModuleRuleBundle>> & OptionResolver<ModuleRuleBundle> optionalById(string $id)
  * @method static ModuleRuleBundleResolver<Collection<int, ModuleRuleBundle>> & CollectionResolver<ModuleRuleBundle> manyById(string ...$ids)
  * @method static ModuleRuleBundleResolver<LengthAwarePaginator<int, ModuleRuleBundle>> & PaginatorResolver<ModuleRuleBundle> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<ModuleRuleBundle, ModuleRuleBundleResolver<ModuleRuleBundle> & RecordResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<Option<ModuleRuleBundle>> & OptionResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<Collection<int, ModuleRuleBundle>> & CollectionResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<LengthAwarePaginator<int, ModuleRuleBundle>> & PaginatorResolver<ModuleRuleBundle>> ofBundle(Project $project, RuleBundle $bundle)
+ * @method static ScopedRecords<ModuleRuleBundle, ModuleRuleBundleResolver<ModuleRuleBundle> & RecordResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<Option<ModuleRuleBundle>> & OptionResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<Collection<int, ModuleRuleBundle>> & CollectionResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<LengthAwarePaginator<int, ModuleRuleBundle>> & PaginatorResolver<ModuleRuleBundle>> forBundle(Project $project, RuleBundle $bundle)
  * @method static ScopedRecords<ModuleRuleBundle, ModuleRuleBundleResolver<ModuleRuleBundle> & RecordResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<Option<ModuleRuleBundle>> & OptionResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<Collection<int, ModuleRuleBundle>> & CollectionResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<LengthAwarePaginator<int, ModuleRuleBundle>> & PaginatorResolver<ModuleRuleBundle>> atMost(int $limit)
  */
 class ModuleRuleBundleResolver extends ModelResolver implements SubjectResolver
@@ -50,7 +50,7 @@ class ModuleRuleBundleResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<ModuleRuleBundle, ModuleRuleBundleResolver<ModuleRuleBundle> & RecordResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<Option<ModuleRuleBundle>> & OptionResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<Collection<int, ModuleRuleBundle>> & CollectionResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<LengthAwarePaginator<int, ModuleRuleBundle>> & PaginatorResolver<ModuleRuleBundle>>
      */
-    protected static function scopeOfBundle(Project $project, RuleBundle $bundle): ScopedRecords
+    protected static function scopeForBundle(Project $project, RuleBundle $bundle): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->inProject($project->id)->ofBundle($bundle));
     }

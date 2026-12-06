@@ -44,7 +44,7 @@ final readonly class EvidenceValidator
         ReaderCheckpoint $consumed,
         VerificationContract $contract,
     ): OutputValidation {
-        $run = $this->processRunResolver->forAnyActor($segment->process_run_id)->one()->resolve();
+        $run = $this->processRunResolver->forAnyoneWithId($segment->process_run_id)->one()->resolve();
 
         $problems = [
             ...$this->runProblems($run, $segment),
@@ -70,7 +70,7 @@ final readonly class EvidenceValidator
     public function verify(OutputAssessment $result): VerifiedOutput
     {
         $segment = SegmentRunResolver::oneById($result->segment_run_id)->resolve();
-        $run = $this->processRunResolver->forAnyActor($segment->process_run_id)->one()->resolve();
+        $run = $this->processRunResolver->forAnyoneWithId($segment->process_run_id)->one()->resolve();
 
         if (! $result->isValid() || $this->runProblems($run, $segment) !== []) {
             throw EvidenceRefused::notValid($result->id);

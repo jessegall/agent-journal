@@ -46,7 +46,7 @@ final readonly class ChatHomeSource implements HomeUnreadSource
     public function unread(): HomeUnreadData|Optional
     {
         $reader = $this->participants->reader($this->actors->actor());
-        $count = $this->messageResolver->unreadCountOf($reader)->resolve();
+        $count = $this->messageResolver->unreadCountFor($reader)->resolve();
 
         if ($count === 0) {
             return Optional::create();

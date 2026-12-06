@@ -27,7 +27,7 @@ final class FailTurnTest extends TestCase
 
     public function test_a_reserved_turn_fails_and_frees_the_session(): void
     {
-        $session = AgentSessionResolver::liveOf($this->journal->owner()->createAgent('Main')->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('No session.');
+        $session = AgentSessionResolver::liveFor($this->journal->owner()->createAgent('Main')->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('No session.');
         $request = TurnRequest::forSession($session, 'Go on.', []);
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
 
@@ -35,7 +35,7 @@ final class FailTurnTest extends TestCase
 
         $this->assertSame(SessionTurnStatus::Failed, SessionTurnResolver::optionalById($request->id)->resolve()->getOrElse(null)?->status);
         $this->assertSame(TurnStatus::Failed, $session->refresh()->turn_status);
-        $this->assertNull(SessionTurnResolver::liveOf($session->id)->optional()->resolve()->getOrElse(null));
+        $this->assertNull(SessionTurnResolver::liveFor($session->id)->optional()->resolve()->getOrElse(null));
     }
 
     public function test_a_request_never_reserved_fails_nothing(): void

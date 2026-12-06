@@ -32,8 +32,8 @@ use PhpOption\Option;
  * @method static DocumentRevisionResolver<Option<DocumentRevision>> & OptionResolver<DocumentRevision> optionalById(string $id)
  * @method static DocumentRevisionResolver<Collection<int, DocumentRevision>> & CollectionResolver<DocumentRevision> manyById(string ...$ids)
  * @method static DocumentRevisionResolver<LengthAwarePaginator<int, DocumentRevision>> & PaginatorResolver<DocumentRevision> pageById(RecordPage $page, string ...$ids)
- * @method static DocumentRevisionResolver<int> bodyBytesOf(string $id)
- * @method static DocumentRevisionResolver<string> bodyOf(string $id)
+ * @method static DocumentRevisionResolver<int> bodyBytesFor(string $id)
+ * @method static DocumentRevisionResolver<string> bodyFor(string $id)
  */
 class DocumentRevisionResolver extends ModelResolver implements SubjectResolver
 {
@@ -47,15 +47,15 @@ class DocumentRevisionResolver extends ModelResolver implements SubjectResolver
      *
      * @return DocumentRevisionResolver<int>
      */
-    protected static function scopeBodyBytesOf(string $id): self
+    protected static function scopeBodyBytesFor(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readBodyBytesOf($query, $id));
+        return new self(static fn (JournalBuilder $query) => self::readBodyBytesFor($query, $id));
     }
 
     /**
      * @param  JournalBuilder<DocumentRevision>  $query
      */
-    private static function readBodyBytesOf(JournalBuilder $query, string $id): int
+    private static function readBodyBytesFor(JournalBuilder $query, string $id): int
     {
         return (int) $query->whereKey($id)->withBodyBytes()->value('body_bytes');
     }
@@ -65,15 +65,15 @@ class DocumentRevisionResolver extends ModelResolver implements SubjectResolver
      *
      * @return DocumentRevisionResolver<string>
      */
-    protected static function scopeBodyOf(string $id): self
+    protected static function scopeBodyFor(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readBodyOf($query, $id));
+        return new self(static fn (JournalBuilder $query) => self::readBodyFor($query, $id));
     }
 
     /**
      * @param  JournalBuilder<DocumentRevision>  $query
      */
-    private static function readBodyOf(JournalBuilder $query, string $id): string
+    private static function readBodyFor(JournalBuilder $query, string $id): string
     {
         return (string) $query->whereKey($id)->value('body');
     }

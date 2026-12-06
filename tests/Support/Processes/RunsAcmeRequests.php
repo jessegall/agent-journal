@@ -140,7 +140,7 @@ trait RunsAcmeRequests
         $this->journal->actAsAgentIds($this->start->agent->id, $this->start->session->id);
         $segments = ProcessRun::query()->withoutGlobalScopes()->findOrFail($runId)->segments()->pluck('id');
         $envelopes = array_values($segments->map(EvidenceRange::message(...))->all());
-        $shown = RunOutcomeResolver::versionOf($runId)->resolve();
+        $shown = RunOutcomeResolver::versionFor($runId)->resolve();
         $this->journal->runAsStart($this->start, new RecordEvidenceReadsCommand($runId, $envelopes, $shown));
         $this->journal->runAsStart($this->start, new ReadOutputTailCommand($runId, 1, OutputStream::Stdout, 50));
     }

@@ -83,7 +83,7 @@ final readonly class ShareGrants
     ): Share {
         $consumed = $this->consume($owner, $previewId, $previewDigest);
         $this->assertLiveSlotFree();
-        $proposal = $this->shareResolver->proposal($proposalId)->locked()->one()->resolve();
+        $proposal = $this->shareResolver->proposedWithId($proposalId)->locked()->one()->resolve();
 
         if (! $proposal->root->isSameAs($consumed->root)) {
             throw ShareProposalUnavailable::forOtherRoot($proposalId);
@@ -131,11 +131,11 @@ final readonly class ShareGrants
     private function consume(Actor $owner, string $previewId, string $previewDigest): ConsumedPreview
     {
         $this->policy->assertEditor($owner);
-        $configurationId = $this->sharePreviewResolver->of($previewId)->one()->resolve()->share_gateway_configuration_id;
+        $configurationId = $this->sharePreviewResolver->oneById($previewId)->resolve()->share_gateway_configuration_id;
 
         ShareInstallation::create();
         $configuration = $this->shareGatewayConfigurationResolver->enabledWithId($configurationId)->one()->resolve();
-        $preview = $this->sharePreviewResolver->for($previewId)->locked()->one()->resolve();
+        $preview = SharePreviewResolver::locking()->oneById($previewId)->resolve();
         $candidates = $this->scope->discover($preview->root, ShareBudget::forPreview($this->meter));
         $selection = $preview->consumeFor($owner->actorId(), $previewDigest, $candidates, $configuration);
 

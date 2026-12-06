@@ -50,7 +50,7 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
 
     private function openForEditor(Document $document, DocumentRevision $baseRevision, ActorReference $editor): DraftReference
     {
-        $open = $this->documentDraftResolver->ofDocument($document->id)->optional()->resolve();
+        $open = $this->documentDraftResolver->forDocument($document->id)->optional()->resolve();
 
         if ($open->isDefined()) {
             return $this->rejoined($open->get(), $document);

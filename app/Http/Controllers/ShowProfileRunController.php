@@ -20,7 +20,7 @@ final readonly class ShowProfileRunController
     public function __invoke(ShowProfileRunPayload $call): ProfileRunData
     {
         $runId = strtolower($call->id);
-        $profileRun = $this->profileRunResolver->withResults($runId)->one()->resolve();
+        $profileRun = $this->profileRunResolver->withIdAndResults($runId)->one()->resolve();
 
         return ProfileRunData::from($profileRun);
     }

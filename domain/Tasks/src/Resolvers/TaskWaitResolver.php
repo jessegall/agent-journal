@@ -33,11 +33,11 @@ use PhpOption\Option;
  * @method static TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait> optionalById(string $id)
  * @method static TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait> manyById(string ...$ids)
  * @method static TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<TaskWait, TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>, TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>, TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>, TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>> waitsOf(string $dependentId, int $limit)
- * @method static ScopedRecords<TaskWait, TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>, TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>, TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>, TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>> holdersOf(string $prerequisiteId, int $limit)
- * @method static ScopedRecords<TaskWait, TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>, TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>, TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>, TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>> waitsOfTasks(list<string> $dependentIds)
+ * @method static ScopedRecords<TaskWait, TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>, TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>, TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>, TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>> forDependent(string $dependentId, int $limit)
+ * @method static ScopedRecords<TaskWait, TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>, TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>, TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>, TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>> onPrerequisite(string $prerequisiteId, int $limit)
+ * @method static ScopedRecords<TaskWait, TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>, TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>, TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>, TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>> forDependents(list<string> $dependentIds)
  * @method static ScopedRecords<TaskWait, TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>, TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>, TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>, TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>> between(string $dependentId, string $prerequisiteId)
- * @method static TaskWaitResolver<list<string>> prerequisiteIdsOf(list<string> $dependentIds, int $limit)
+ * @method static TaskWaitResolver<list<string>> prerequisiteIdsFor(list<string> $dependentIds, int $limit)
  * @method static TaskWaitResolver<list<string>> dependentIdsAmong(list<string> $ids)
  * @method static TaskWaitResolver<list<TaskWait>> within(list<string> $ids)
  */
@@ -53,7 +53,7 @@ class TaskWaitResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<TaskWait, TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>, TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>, TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>, TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>>
      */
-    protected static function scopeWaitsOf(string $dependentId, int $limit): ScopedRecords
+    protected static function scopeForDependent(string $dependentId, int $limit): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->ofDependents([$dependentId])
@@ -66,7 +66,7 @@ class TaskWaitResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<TaskWait, TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>, TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>, TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>, TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>>
      */
-    protected static function scopeHoldersOf(string $prerequisiteId, int $limit): ScopedRecords
+    protected static function scopeOnPrerequisite(string $prerequisiteId, int $limit): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->onPrerequisite($prerequisiteId)
@@ -80,7 +80,7 @@ class TaskWaitResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $dependentIds
      * @return ScopedRecords<TaskWait, TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>, TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>, TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>, TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>>
      */
-    protected static function scopeWaitsOfTasks(array $dependentIds): ScopedRecords
+    protected static function scopeForDependents(array $dependentIds): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofDependents($dependentIds));
     }
@@ -103,10 +103,10 @@ class TaskWaitResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $dependentIds
      * @return TaskWaitResolver<list<string>>
      */
-    protected static function scopePrerequisiteIdsOf(array $dependentIds, int $limit): self
+    protected static function scopePrerequisiteIdsFor(array $dependentIds, int $limit): self
     {
         return new self(
-            static fn (JournalBuilder $query) => self::readPrerequisiteIdsOf($query, $dependentIds, $limit),
+            static fn (JournalBuilder $query) => self::readPrerequisiteIdsFor($query, $dependentIds, $limit),
         );
     }
 
@@ -115,7 +115,7 @@ class TaskWaitResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $dependentIds
      * @return list<string>
      */
-    private static function readPrerequisiteIdsOf(JournalBuilder $query, array $dependentIds, int $limit): array
+    private static function readPrerequisiteIdsFor(JournalBuilder $query, array $dependentIds, int $limit): array
     {
         $ids = $query
             ->ofDependents($dependentIds)

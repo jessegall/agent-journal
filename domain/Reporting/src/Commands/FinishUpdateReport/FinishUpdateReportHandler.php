@@ -22,7 +22,7 @@ final readonly class FinishUpdateReportHandler extends ReportingCommandHandler
      */
     public function handle(FinishUpdateReportCommand $command): Generator
     {
-        $found = $this->reporterRunResolver->runningOf($command->author)->optional()->resolve();
+        $found = $this->reporterRunResolver->runningFor($command->author)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return null;

@@ -33,7 +33,7 @@ final readonly class EnsureScenarioAccountHandler implements CommandHandler
     {
         $scenarioDriver = DriverKey::fromString(ScenarioDriver::KEY);
 
-        if ($this->accountResolver->hasAnyOf($scenarioDriver)->resolve()) {
+        if ($this->accountResolver->hasAnyFor($scenarioDriver)->resolve()) {
             return;
         }
 

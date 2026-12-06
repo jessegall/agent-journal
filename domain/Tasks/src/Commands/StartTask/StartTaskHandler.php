@@ -129,7 +129,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
      */
     private function currentRunOf(Task $task, ActorReference $starter): TaskRun
     {
-        $current = $this->taskRunResolver->forTask($task, $task->run_number)->optional()->resolve();
+        $current = $this->taskRunResolver->numberedFor($task, $task->run_number)->optional()->resolve();
 
         return $current->getOrCall(fn (): TaskRun => TaskRun::create($task, $starter));
     }

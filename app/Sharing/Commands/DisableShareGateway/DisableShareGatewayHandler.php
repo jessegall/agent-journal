@@ -62,17 +62,17 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
      */
     private function cancelOpensOf(ShareGatewayConfiguration $configuration): void
     {
-        foreach ($this->shareGatewayOperationResolver->unfinishedOpensOf($configuration->id)->many()->resolve() as $open) {
+        foreach ($this->shareGatewayOperationResolver->unfinishedOpensFor($configuration->id)->many()->resolve() as $open) {
             $open->finish(GatewayOutcome::Failed);
         }
     }
 
     private function closeAffected(ShareGatewayConfiguration $configuration, ActorReference $actor): void
     {
-        $this->endings->revokeAll($this->shareResolver->lockedOpenOf($configuration->id)->resolve(), $actor);
+        $this->endings->revokeAll($this->shareResolver->lockedOpenFor($configuration->id)->resolve(), $actor);
         $this->cancelOpensOf($configuration);
 
-        if ($this->shareGatewayEndpointResolver->hasAnyRunningOf($configuration)->resolve()) {
+        if ($this->shareGatewayEndpointResolver->hasAnyRunningFor($configuration)->resolve()) {
             ShareGatewayOperation::create($configuration, GatewayOperationType::Close);
         }
     }

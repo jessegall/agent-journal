@@ -26,7 +26,7 @@ final readonly class VerifyRestoredOutputHandler implements CommandHandler
 
     public function handle(VerifyRestoredOutputCommand $command): RestoredCaptures
     {
-        $run = $this->processRunResolver->forAnyActor($command->runId)->one()->resolve();
+        $run = $this->processRunResolver->forAnyoneWithId($command->runId)->one()->resolve();
         $captures = [];
 
         foreach ($run->segments()->limit(ProcessRun::SEGMENT_LIMIT)->get() as $segment) {

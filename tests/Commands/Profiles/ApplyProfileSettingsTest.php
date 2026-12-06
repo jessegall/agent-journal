@@ -29,7 +29,7 @@ final class ApplyProfileSettingsTest extends TestCase
     {
         $this->journal->owner()->installProfiles();
         $key = ProfileKey::fromString('agent');
-        $current = ProfileRevisionResolver::currentOf(ProfileResolver::byKey($key)->one()->resolve())->one()->resolve();
+        $current = ProfileRevisionResolver::currentFor(ProfileResolver::byKey($key)->one()->resolve())->one()->resolve();
         $working = 'CHECK-NOT-A-VALID-SCRIPT';
         $this->journal->asOwner(new EditScriptDraftCommand($key, new DraftReplacement(0, 0, '', $working)));
         $settings = ProfileSettingsData::from([
@@ -47,11 +47,11 @@ final class ApplyProfileSettingsTest extends TestCase
 
         $profile = ProfileResolver::byKey($key)->one()->resolve();
         $this->assertSame('Writer', $profile->label);
-        $active = ProfileRevisionResolver::currentOf($profile)->one()->resolve();
+        $active = ProfileRevisionResolver::currentFor($profile)->one()->resolve();
         $this->assertEquals($current->script_source, $active->script_source);
         $snapshot = $active->snapshot($key);
         $this->assertSame(ModelTier::Exceptional, $snapshot->preferredTier);
         $this->assertNull($snapshot->start->preferredDriver);
-        $this->assertSame($working, ProfileDraftResolver::forProfile($key)->resolve()->workingSource()->text);
+        $this->assertSame($working, ProfileDraftResolver::forProfileOrNew($key)->resolve()->workingSource()->text);
     }
 }

@@ -103,7 +103,7 @@ final readonly class WatchedProcessService
             return;
         }
 
-        $run = $this->processRunResolver->forAnyActor($runId)->one()->resolve();
+        $run = $this->processRunResolver->forAnyoneWithId($runId)->one()->resolve();
 
         $command = $run->plan->watchedCommand();
         $report = $this->queueReport($run, $command);

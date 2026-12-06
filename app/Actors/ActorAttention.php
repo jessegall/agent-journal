@@ -116,12 +116,12 @@ final readonly class ActorAttention implements ActorAttentionContract
             return None::create();
         }
 
-        $live = AgentSessionResolver::liveOf($agentId)->optional()->resolve();
+        $live = AgentSessionResolver::liveFor($agentId)->optional()->resolve();
 
         if ($live->isDefined()) {
             return $live;
         }
 
-        return AgentSessionResolver::latestOf($agentId)->optional()->resolve();
+        return AgentSessionResolver::latestFor($agentId)->optional()->resolve();
     }
 }

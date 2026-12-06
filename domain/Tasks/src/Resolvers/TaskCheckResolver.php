@@ -33,7 +33,7 @@ use PhpOption\Option;
  * @method static TaskCheckResolver<Option<TaskCheck>> & OptionResolver<TaskCheck> optionalById(string $id)
  * @method static TaskCheckResolver<Collection<int, TaskCheck>> & CollectionResolver<TaskCheck> manyById(string ...$ids)
  * @method static TaskCheckResolver<LengthAwarePaginator<int, TaskCheck>> & PaginatorResolver<TaskCheck> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<TaskCheck, TaskCheckResolver<TaskCheck> & RecordResolver<TaskCheck>, TaskCheckResolver<Option<TaskCheck>> & OptionResolver<TaskCheck>, TaskCheckResolver<Collection<int, TaskCheck>> & CollectionResolver<TaskCheck>, TaskCheckResolver<LengthAwarePaginator<int, TaskCheck>> & PaginatorResolver<TaskCheck>> pageOf(string $taskId, string|null $afterId, int $limit)
+ * @method static ScopedRecords<TaskCheck, TaskCheckResolver<TaskCheck> & RecordResolver<TaskCheck>, TaskCheckResolver<Option<TaskCheck>> & OptionResolver<TaskCheck>, TaskCheckResolver<Collection<int, TaskCheck>> & CollectionResolver<TaskCheck>, TaskCheckResolver<LengthAwarePaginator<int, TaskCheck>> & PaginatorResolver<TaskCheck>> pageFor(string $taskId, string|null $afterId, int $limit)
  * @method static ScopedRecords<TaskCheck, TaskCheckResolver<TaskCheck> & RecordResolver<TaskCheck>, TaskCheckResolver<Option<TaskCheck>> & OptionResolver<TaskCheck>, TaskCheckResolver<Collection<int, TaskCheck>> & CollectionResolver<TaskCheck>, TaskCheckResolver<LengthAwarePaginator<int, TaskCheck>> & PaginatorResolver<TaskCheck>> forProcessRun(string $runId)
  */
 class TaskCheckResolver extends ModelResolver implements SubjectResolver
@@ -48,7 +48,7 @@ class TaskCheckResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<TaskCheck, TaskCheckResolver<TaskCheck> & RecordResolver<TaskCheck>, TaskCheckResolver<Option<TaskCheck>> & OptionResolver<TaskCheck>, TaskCheckResolver<Collection<int, TaskCheck>> & CollectionResolver<TaskCheck>, TaskCheckResolver<LengthAwarePaginator<int, TaskCheck>> & PaginatorResolver<TaskCheck>>
      */
-    protected static function scopePageOf(string $taskId, string|null $afterId, int $limit): ScopedRecords
+    protected static function scopePageFor(string $taskId, string|null $afterId, int $limit): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->ofTask($taskId)

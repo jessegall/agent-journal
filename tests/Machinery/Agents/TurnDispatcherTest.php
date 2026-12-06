@@ -71,7 +71,7 @@ final class TurnDispatcherTest extends TestCase
     private function requested(): TurnRequest
     {
         $agent = $this->journal->owner()->createAgent('Main');
-        $session = AgentSessionResolver::liveOf($agent->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('No session.');
+        $session = AgentSessionResolver::liveFor($agent->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('No session.');
         $request = TurnRequest::forSession($session, 'Go on.', []);
         TurnDispatch::create($request);
 

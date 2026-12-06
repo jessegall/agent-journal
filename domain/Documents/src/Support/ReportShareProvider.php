@@ -62,9 +62,9 @@ final readonly class ReportShareProvider implements ShareRecordProvider
     public function content(ShareContentRequest $read, ShareBudget $budget): SharedContent
     {
         $unavailable = RecordUnavailable::forActor($read->record);
-        $report = $this->reportResolver->sharedPublished($read->record->id)->refusing($unavailable)->one()->resolve();
+        $report = $this->reportResolver->sharedPublishedWithId($read->record->id)->refusing($unavailable)->one()->resolve();
 
-        $bytes = $this->reportResolver->bodyBytesOf($report->id)->resolve();
+        $bytes = $this->reportResolver->bodyBytesFor($report->id)->resolve();
 
         if ($bytes > MarkdownText::BODY_BYTES) {
             throw ContentTooLarge::field("body of report {$report->number}", '1 MiB');
@@ -72,7 +72,7 @@ final readonly class ReportShareProvider implements ShareRecordProvider
 
         $budget->chargeText($bytes);
 
-        $body = $this->reportResolver->bodyOf($report->id)->resolve();
+        $body = $this->reportResolver->bodyFor($report->id)->resolve();
 
         return new SharedContent($report->shareCard, $body);
     }
@@ -84,7 +84,7 @@ final readonly class ReportShareProvider implements ShareRecordProvider
 
     private function cardsOf(array $ids): array
     {
-        $reports = $this->reportResolver->sharedCardsAmong($ids, self::CARD_COLUMNS)->many()->resolve();
+        $reports = $this->reportResolver->sharedPublishedAmongWithColumns($ids, self::CARD_COLUMNS)->many()->resolve();
 
         return array_values($reports->map(fn (Report $report) => $report->share_card)->all());
     }

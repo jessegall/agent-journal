@@ -38,8 +38,8 @@ final readonly class TaskWaitRepository implements TaskWaitResolverContract
     public function waitsOf(string $taskId): TaskWaitRelationships
     {
         $this->visibility->requireVisible($taskId);
-        $waits = $this->taskWaitResolver->waitsOf($taskId, self::MOST_WAITS_SHOWN)->many()->resolve();
-        $holds = $this->taskWaitResolver->holdersOf($taskId, self::MOST_WAITS_SHOWN)->many()->resolve();
+        $waits = $this->taskWaitResolver->forDependent($taskId, self::MOST_WAITS_SHOWN)->many()->resolve();
+        $holds = $this->taskWaitResolver->onPrerequisite($taskId, self::MOST_WAITS_SHOWN)->many()->resolve();
 
         $others = $this->relatedTasks($waits, $holds);
 
@@ -64,7 +64,7 @@ final readonly class TaskWaitRepository implements TaskWaitResolverContract
     public function readyAmong(array $ids): array
     {
         $this->actors->actor();
-        $waits = $this->taskWaitResolver->waitsOfTasks($ids)->many()->resolve();
+        $waits = $this->taskWaitResolver->forDependents($ids)->many()->resolve();
 
         $idsOfPrerequisites = self::prerequisiteIds($waits);
         $prerequisites = $this->taskResolver->forIds($idsOfPrerequisites)->resolve();

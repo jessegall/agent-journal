@@ -34,7 +34,7 @@ use PhpOption\Option;
  * @method static DocumentDraftResolver<Option<DocumentDraft>> & OptionResolver<DocumentDraft> optionalById(string $id)
  * @method static DocumentDraftResolver<Collection<int, DocumentDraft>> & CollectionResolver<DocumentDraft> manyById(string ...$ids)
  * @method static DocumentDraftResolver<LengthAwarePaginator<int, DocumentDraft>> & PaginatorResolver<DocumentDraft> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<DocumentDraft, DocumentDraftResolver<DocumentDraft> & RecordResolver<DocumentDraft>, DocumentDraftResolver<Option<DocumentDraft>> & OptionResolver<DocumentDraft>, DocumentDraftResolver<Collection<int, DocumentDraft>> & CollectionResolver<DocumentDraft>, DocumentDraftResolver<LengthAwarePaginator<int, DocumentDraft>> & PaginatorResolver<DocumentDraft>> ofDocument(string $documentId)
+ * @method static ScopedRecords<DocumentDraft, DocumentDraftResolver<DocumentDraft> & RecordResolver<DocumentDraft>, DocumentDraftResolver<Option<DocumentDraft>> & OptionResolver<DocumentDraft>, DocumentDraftResolver<Collection<int, DocumentDraft>> & CollectionResolver<DocumentDraft>, DocumentDraftResolver<LengthAwarePaginator<int, DocumentDraft>> & PaginatorResolver<DocumentDraft>> forDocument(string $documentId)
  * @method static ScopedRecords<DocumentDraft, DocumentDraftResolver<DocumentDraft> & RecordResolver<DocumentDraft>, DocumentDraftResolver<Option<DocumentDraft>> & OptionResolver<DocumentDraft>, DocumentDraftResolver<Collection<int, DocumentDraft>> & CollectionResolver<DocumentDraft>, DocumentDraftResolver<LengthAwarePaginator<int, DocumentDraft>> & PaginatorResolver<DocumentDraft>> withToken(string $documentId, string $token)
  * @method static ScopedRecords<DocumentDraft, DocumentDraftResolver<DocumentDraft> & RecordResolver<DocumentDraft>, DocumentDraftResolver<Option<DocumentDraft>> & OptionResolver<DocumentDraft>, DocumentDraftResolver<Collection<int, DocumentDraft>> & CollectionResolver<DocumentDraft>, DocumentDraftResolver<LengthAwarePaginator<int, DocumentDraft>> & PaginatorResolver<DocumentDraft>> heldBy(ActorReference $author)
  * @method static DocumentDraftResolver<bool> isBeingEdited(string $documentId)
@@ -51,7 +51,7 @@ class DocumentDraftResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<DocumentDraft, DocumentDraftResolver<DocumentDraft> & RecordResolver<DocumentDraft>, DocumentDraftResolver<Option<DocumentDraft>> & OptionResolver<DocumentDraft>, DocumentDraftResolver<Collection<int, DocumentDraft>> & CollectionResolver<DocumentDraft>, DocumentDraftResolver<LengthAwarePaginator<int, DocumentDraft>> & PaginatorResolver<DocumentDraft>>
      */
-    protected static function scopeOfDocument(string $documentId): ScopedRecords
+    protected static function scopeForDocument(string $documentId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofDocument($documentId));
     }

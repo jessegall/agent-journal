@@ -64,7 +64,7 @@ final class StartTurnTest extends TestCase
     public function test_a_session_without_a_frozen_policy_takes_no_turn(): void
     {
         $session = $this->sessionOf($this->journal->owner()->createAgent('Main')->id);
-        SessionPolicyResolver::ofSession($session->id)->one()->resolve()->delete();
+        SessionPolicyResolver::forSession($session->id)->one()->resolve()->delete();
 
         $this->expectException(StartRefused::class);
 
@@ -73,7 +73,7 @@ final class StartTurnTest extends TestCase
 
     private function sessionOf(string $agentId): AgentSession
     {
-        return AgentSessionResolver::liveOf($agentId)->optional()->resolve()->getOrElse(null) ?? $this->fail('The agent runs no session.');
+        return AgentSessionResolver::liveFor($agentId)->optional()->resolve()->getOrElse(null) ?? $this->fail('The agent runs no session.');
     }
 
     private function admit(TurnRequest $request): TurnAdmission

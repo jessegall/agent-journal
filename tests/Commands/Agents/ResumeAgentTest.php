@@ -25,12 +25,12 @@ final class ResumeAgentTest extends TestCase
     public function test_an_ended_agent_gets_a_new_session_like_its_last(): void
     {
         $agent = $this->journal->owner()->createAgent('Main');
-        $ended = AgentSessionResolver::latestOf($agent->id)->optional()->resolve()->getOrElse(null);
+        $ended = AgentSessionResolver::latestFor($agent->id)->optional()->resolve()->getOrElse(null);
         $this->journal->asOwner(new StopAgentCommand($agent->id));
 
         $request = $this->resume(TurnRequest::forSession($ended ?? $this->fail('No session.'), 'Go on.', []));
 
-        $resumed = AgentSessionResolver::liveOf($agent->id)->optional()->resolve()->getOrElse(null);
+        $resumed = AgentSessionResolver::liveFor($agent->id)->optional()->resolve()->getOrElse(null);
         $this->assertNotNull($resumed);
         $this->assertNotSame($ended->id, $resumed->id);
         $this->assertSame($resumed->id, $request->sessionId);
@@ -43,11 +43,11 @@ final class ResumeAgentTest extends TestCase
     public function test_a_running_session_is_kept(): void
     {
         $agent = $this->journal->owner()->createAgent('Main');
-        $running = AgentSessionResolver::liveOf($agent->id)->optional()->resolve()->getOrElse(null);
+        $running = AgentSessionResolver::liveFor($agent->id)->optional()->resolve()->getOrElse(null);
 
         $this->resume(TurnRequest::forSession($running ?? $this->fail('No session.'), 'Go on.', []));
 
-        $this->assertSame($running->id, AgentSessionResolver::liveOf($agent->id)->optional()->resolve()->getOrElse(null)?->id);
+        $this->assertSame($running->id, AgentSessionResolver::liveFor($agent->id)->optional()->resolve()->getOrElse(null)?->id);
     }
 
     private function resume(TurnRequest $request): TurnRequest

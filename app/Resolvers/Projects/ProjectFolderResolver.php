@@ -33,12 +33,12 @@ use PhpOption\Option;
  * @method static ProjectFolderResolver<Option<ProjectFolder>> & OptionResolver<ProjectFolder> optionalById(string $id)
  * @method static ProjectFolderResolver<Collection<int, ProjectFolder>> & CollectionResolver<ProjectFolder> manyById(string ...$ids)
  * @method static ProjectFolderResolver<LengthAwarePaginator<int, ProjectFolder>> & PaginatorResolver<ProjectFolder> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<ProjectFolder, ProjectFolderResolver<ProjectFolder> & RecordResolver<ProjectFolder>, ProjectFolderResolver<Option<ProjectFolder>> & OptionResolver<ProjectFolder>, ProjectFolderResolver<Collection<int, ProjectFolder>> & CollectionResolver<ProjectFolder>, ProjectFolderResolver<LengthAwarePaginator<int, ProjectFolder>> & PaginatorResolver<ProjectFolder>> ofProject(string $projectId)
- * @method static ScopedRecords<ProjectFolder, ProjectFolderResolver<ProjectFolder> & RecordResolver<ProjectFolder>, ProjectFolderResolver<Option<ProjectFolder>> & OptionResolver<ProjectFolder>, ProjectFolderResolver<Collection<int, ProjectFolder>> & CollectionResolver<ProjectFolder>, ProjectFolderResolver<LengthAwarePaginator<int, ProjectFolder>> & PaginatorResolver<ProjectFolder>> ofExport(string $export)
- * @method static ScopedRecords<ProjectFolder, ProjectFolderResolver<ProjectFolder> & RecordResolver<ProjectFolder>, ProjectFolderResolver<Option<ProjectFolder>> & OptionResolver<ProjectFolder>, ProjectFolderResolver<Collection<int, ProjectFolder>> & CollectionResolver<ProjectFolder>, ProjectFolderResolver<LengthAwarePaginator<int, ProjectFolder>> & PaginatorResolver<ProjectFolder>> readyOfProject(string $projectId)
- * @method static ProjectFolderResolver<array<string, ProjectFolder>> ofExports(list<string> $exports)
+ * @method static ScopedRecords<ProjectFolder, ProjectFolderResolver<ProjectFolder> & RecordResolver<ProjectFolder>, ProjectFolderResolver<Option<ProjectFolder>> & OptionResolver<ProjectFolder>, ProjectFolderResolver<Collection<int, ProjectFolder>> & CollectionResolver<ProjectFolder>, ProjectFolderResolver<LengthAwarePaginator<int, ProjectFolder>> & PaginatorResolver<ProjectFolder>> forProject(string $projectId)
+ * @method static ScopedRecords<ProjectFolder, ProjectFolderResolver<ProjectFolder> & RecordResolver<ProjectFolder>, ProjectFolderResolver<Option<ProjectFolder>> & OptionResolver<ProjectFolder>, ProjectFolderResolver<Collection<int, ProjectFolder>> & CollectionResolver<ProjectFolder>, ProjectFolderResolver<LengthAwarePaginator<int, ProjectFolder>> & PaginatorResolver<ProjectFolder>> forExport(string $export)
+ * @method static ScopedRecords<ProjectFolder, ProjectFolderResolver<ProjectFolder> & RecordResolver<ProjectFolder>, ProjectFolderResolver<Option<ProjectFolder>> & OptionResolver<ProjectFolder>, ProjectFolderResolver<Collection<int, ProjectFolder>> & CollectionResolver<ProjectFolder>, ProjectFolderResolver<LengthAwarePaginator<int, ProjectFolder>> & PaginatorResolver<ProjectFolder>> readyForProject(string $projectId)
+ * @method static ProjectFolderResolver<array<string, ProjectFolder>> forExports(list<string> $exports)
  * @method static ProjectFolderResolver<bool> hasWorktreesIn(string $projectId)
- * @method static ProjectFolderResolver<array<string, ProjectFolder>> readyOfProjects(list<string> $ids)
+ * @method static ProjectFolderResolver<array<string, ProjectFolder>> readyForProjects(list<string> $ids)
  */
 class ProjectFolderResolver extends ModelResolver implements SubjectResolver
 {
@@ -52,7 +52,7 @@ class ProjectFolderResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<ProjectFolder, ProjectFolderResolver<ProjectFolder> & RecordResolver<ProjectFolder>, ProjectFolderResolver<Option<ProjectFolder>> & OptionResolver<ProjectFolder>, ProjectFolderResolver<Collection<int, ProjectFolder>> & CollectionResolver<ProjectFolder>, ProjectFolderResolver<LengthAwarePaginator<int, ProjectFolder>> & PaginatorResolver<ProjectFolder>>
      */
-    protected static function scopeOfProject(string $projectId): ScopedRecords
+    protected static function scopeForProject(string $projectId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofProject($projectId));
     }
@@ -62,7 +62,7 @@ class ProjectFolderResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<ProjectFolder, ProjectFolderResolver<ProjectFolder> & RecordResolver<ProjectFolder>, ProjectFolderResolver<Option<ProjectFolder>> & OptionResolver<ProjectFolder>, ProjectFolderResolver<Collection<int, ProjectFolder>> & CollectionResolver<ProjectFolder>, ProjectFolderResolver<LengthAwarePaginator<int, ProjectFolder>> & PaginatorResolver<ProjectFolder>>
      */
-    protected static function scopeOfExport(string $export): ScopedRecords
+    protected static function scopeForExport(string $export): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofExport($export));
     }
@@ -72,7 +72,7 @@ class ProjectFolderResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<ProjectFolder, ProjectFolderResolver<ProjectFolder> & RecordResolver<ProjectFolder>, ProjectFolderResolver<Option<ProjectFolder>> & OptionResolver<ProjectFolder>, ProjectFolderResolver<Collection<int, ProjectFolder>> & CollectionResolver<ProjectFolder>, ProjectFolderResolver<LengthAwarePaginator<int, ProjectFolder>> & PaginatorResolver<ProjectFolder>>
      */
-    protected static function scopeReadyOfProject(string $projectId): ScopedRecords
+    protected static function scopeReadyForProject(string $projectId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofProject($projectId)->ready());
     }
@@ -83,9 +83,9 @@ class ProjectFolderResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $exports
      * @return ProjectFolderResolver<array<string, ProjectFolder>>
      */
-    protected static function scopeOfExports(array $exports): self
+    protected static function scopeForExports(array $exports): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readOfExports($query, $exports));
+        return new self(static fn (JournalBuilder $query) => self::readForExports($query, $exports));
     }
 
     /**
@@ -93,7 +93,7 @@ class ProjectFolderResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $exports
      * @return array<string, ProjectFolder>
      */
-    private static function readOfExports(JournalBuilder $query, array $exports): array
+    private static function readForExports(JournalBuilder $query, array $exports): array
     {
         return $query->ofExports($exports)->with('project')->limit(count($exports))->get()->keyBy('export_id')->all();
     }
@@ -122,9 +122,9 @@ class ProjectFolderResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return ProjectFolderResolver<array<string, ProjectFolder>>
      */
-    protected static function scopeReadyOfProjects(array $ids): self
+    protected static function scopeReadyForProjects(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readReadyOfProjects($query, $ids));
+        return new self(static fn (JournalBuilder $query) => self::readReadyForProjects($query, $ids));
     }
 
     /**
@@ -132,7 +132,7 @@ class ProjectFolderResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return array<string, ProjectFolder>
      */
-    private static function readReadyOfProjects(JournalBuilder $query, array $ids): array
+    private static function readReadyForProjects(JournalBuilder $query, array $ids): array
     {
         return $query->ofProjects($ids)->ready()->limit(count($ids))->get()->keyBy('project_id')->all();
     }

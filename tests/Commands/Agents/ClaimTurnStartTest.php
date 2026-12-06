@@ -76,7 +76,7 @@ final class ClaimTurnStartTest extends TestCase
 
     private function admitted(string $agentId): TurnRequest
     {
-        $session = AgentSessionResolver::liveOf($agentId)->optional()->resolve()->getOrElse(null) ?? $this->fail('No session.');
+        $session = AgentSessionResolver::liveFor($agentId)->optional()->resolve()->getOrElse(null) ?? $this->fail('No session.');
         $request = TurnRequest::forSession($session, 'Go on.', []);
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
 

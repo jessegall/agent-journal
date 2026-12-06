@@ -29,7 +29,7 @@ final class ScriptTestPanelResolver extends PageDataResolver
         $inputs = $this->recordings->playInputs();
         $recordings = array_map(array_keys(...), $inputs);
         $profile = $this->request->profileKey();
-        $runs = ScriptTestRunResolver::recentOf($profile, self::RUN_LIMIT)->resolve();
+        $runs = ScriptTestRunResolver::recentFor($profile, self::RUN_LIMIT)->resolve();
 
         return ScriptTestPanelData::from(['recordings' => $recordings, 'runs' => $runs, 'hookInputs' => $inputs]);
     }

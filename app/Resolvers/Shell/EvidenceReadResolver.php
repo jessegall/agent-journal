@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static EvidenceReadResolver<Option<EvidenceRead>> & OptionResolver<EvidenceRead> optionalById(string $id)
  * @method static EvidenceReadResolver<Collection<int, EvidenceRead>> & CollectionResolver<EvidenceRead> manyById(string ...$ids)
  * @method static EvidenceReadResolver<LengthAwarePaginator<int, EvidenceRead>> & PaginatorResolver<EvidenceRead> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<EvidenceRead, EvidenceReadResolver<EvidenceRead> & RecordResolver<EvidenceRead>, EvidenceReadResolver<Option<EvidenceRead>> & OptionResolver<EvidenceRead>, EvidenceReadResolver<Collection<int, EvidenceRead>> & CollectionResolver<EvidenceRead>, EvidenceReadResolver<LengthAwarePaginator<int, EvidenceRead>> & PaginatorResolver<EvidenceRead>> ofRunReadBy(ProcessRun $run, ActorReference $reader, int $limit)
+ * @method static ScopedRecords<EvidenceRead, EvidenceReadResolver<EvidenceRead> & RecordResolver<EvidenceRead>, EvidenceReadResolver<Option<EvidenceRead>> & OptionResolver<EvidenceRead>, EvidenceReadResolver<Collection<int, EvidenceRead>> & CollectionResolver<EvidenceRead>, EvidenceReadResolver<LengthAwarePaginator<int, EvidenceRead>> & PaginatorResolver<EvidenceRead>> forRunReadBy(ProcessRun $run, ActorReference $reader, int $limit)
  */
 class EvidenceReadResolver extends ModelResolver implements SubjectResolver
 {
@@ -49,7 +49,7 @@ class EvidenceReadResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<EvidenceRead, EvidenceReadResolver<EvidenceRead> & RecordResolver<EvidenceRead>, EvidenceReadResolver<Option<EvidenceRead>> & OptionResolver<EvidenceRead>, EvidenceReadResolver<Collection<int, EvidenceRead>> & CollectionResolver<EvidenceRead>, EvidenceReadResolver<LengthAwarePaginator<int, EvidenceRead>> & PaginatorResolver<EvidenceRead>>
      */
-    protected static function scopeOfRunReadBy(ProcessRun $run, ActorReference $reader, int $limit): ScopedRecords
+    protected static function scopeForRunReadBy(ProcessRun $run, ActorReference $reader, int $limit): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofRunReadBy($run, $reader)->limit($limit));
     }

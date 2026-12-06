@@ -88,7 +88,7 @@ final class CancelPlanTest extends TestCase
             [$plan->fresh()?->status, $plan->fresh()?->cancel_reason],
         );
 
-        $taskIds = PhaseTaskResolver::taskIdsOfPlan($plan->id)->resolve();
+        $taskIds = PhaseTaskResolver::taskIdsForPlan($plan->id)->resolve();
         $task = Task::query()->whereKey($taskIds)->orderBy('number')->pluck('status');
 
         $this->assertSame(

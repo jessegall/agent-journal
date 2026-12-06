@@ -52,7 +52,7 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
             return;
         }
 
-        $inbox = $this->inboxResolver->sharedWithParentOf($agent)->resolve();
+        $inbox = $this->inboxResolver->sharedWithParentFor($agent)->resolve();
 
         if ($inbox->isDefined()) {
             yield new SendMessageCommand($inbox->get()->id, $command->closingWords);

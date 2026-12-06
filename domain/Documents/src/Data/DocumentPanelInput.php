@@ -28,6 +28,6 @@ final class DocumentPanelInput extends Data
             return (int) $this->recordKey;
         }
 
-        return DocumentResolver::numberOf($this->recordKey)->resolve();
+        return DocumentResolver::numberFor($this->recordKey)->resolve();
     }
 }

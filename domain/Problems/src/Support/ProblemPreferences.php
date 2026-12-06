@@ -38,7 +38,7 @@ final readonly class ProblemPreferences
     public function ignore(ActorReference $owner, ProblemVersion $shown): void
     {
         $problem = $this->current($shown);
-        $ignore = $this->problemIgnoreResolver->ofOwnerForProblem($owner, $problem)->optional()->resolve();
+        $ignore = $this->problemIgnoreResolver->forOwnerForProblem($owner, $problem)->optional()->resolve();
 
         if ($ignore->isEmpty()) {
             ProblemIgnore::create($problem, $owner);
@@ -57,7 +57,7 @@ final readonly class ProblemPreferences
     public function show(ActorReference $owner, ProblemVersion $shown): void
     {
         $problem = $this->current($shown);
-        $ignore = $this->problemIgnoreResolver->ofOwnerForProblem($owner, $problem)->optional()->resolve();
+        $ignore = $this->problemIgnoreResolver->forOwnerForProblem($owner, $problem)->optional()->resolve();
         $ignore->forAll(static fn (ProblemIgnore $kept) => $kept->show());
     }
 

@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Agents;
 
-use App\Actors\ActorReference;
-use App\Agents\Enums\StackStatus;
 use App\Agents\Exceptions\StackMissing;
 use App\Agents\Models\AgentStackRecord;
 use App\Resolvers\Agents\Generated\AgentStackRecordResolverMakers;
 use App\Resolvers\Contracts\SubjectResolver;
 use App\States\Data\StackTarget;
-use App\Support\Eloquent\AgentSessionScope;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -40,12 +37,10 @@ use PhpOption\Some;
  * @method static AgentStackRecordResolver<Option<AgentStackRecord>> & OptionResolver<AgentStackRecord> optionalById(string $id)
  * @method static AgentStackRecordResolver<Collection<int, AgentStackRecord>> & CollectionResolver<AgentStackRecord> manyById(string ...$ids)
  * @method static AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> & PaginatorResolver<AgentStackRecord> pageById(RecordPage $page, string ...$ids)
- * @method static AgentStackRecordResolver<list<AgentStackRecord>> activeOfSessionsHolding(list<string> $ids, string $typeKey)
  * @method static AgentStackRecordResolver<list<StackTarget>> targetsHolding(list<string> $typeKeys)
  * @method static AgentStackRecordResolver<list<StackTarget>> targetsWithBottomOtherThan(string $typeKey)
  * @method static AgentStackRecordResolver<AgentStackRecord> lockedFor(StackTarget $target)
  * @method static AgentStackRecordResolver<AgentStackRecord> lockedAuthorizedFor(StackTarget $target)
- * @method static AgentStackRecordResolver<list<AgentStackRecord>> lockedActiveOf(ActorReference $actor, list<string> $sessions)
  * @method static AgentStackRecordResolver<Option<AgentStackRecord>> activeFor(StackTarget $target)
  * @method static AgentStackRecordResolver<Option<AgentStackRecord>> lockedActiveAuthorizedFor(StackTarget $target)
  * @method static AgentStackRecordResolver<AgentStackRecord> lockedForHold(StackTarget $target)
@@ -59,35 +54,6 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
      * @use AgentStackRecordResolverMakers<T>
      */
     use AgentStackRecordResolverMakers;
-
-    /**
-     * The active stacks of these sessions that hold a frame of the state type, live or finished: the stacks worth
-     * restoring to see whether that frame is still live.
-     *
-     * @param  list<string>  $ids
-     * @return AgentStackRecordResolver<list<AgentStackRecord>>
-     */
-    protected static function scopeActiveOfSessionsHolding(array $ids, string $typeKey): self
-    {
-        return new self(static fn (JournalBuilder $query) => self::readActiveOfSessionsHolding($query, $ids, $typeKey));
-    }
-
-    /**
-     * @param  JournalBuilder<AgentStackRecord>  $query
-     * @param  list<string>  $ids
-     * @return list<AgentStackRecord>
-     */
-    private static function readActiveOfSessionsHolding(JournalBuilder $query, array $ids, string $typeKey): array
-    {
-        $stacks = $query->withoutGlobalScope(AgentSessionScope::class)
-            ->ofSessions($ids)
-            ->inStatus(StackStatus::Active)
-            ->limit(max(count($ids), 1))
-            ->get()
-            ->filter(fn (AgentStackRecord $record) => $record->frames->holdAnyOf([$typeKey]));
-
-        return array_values($stacks->all());
-    }
 
     /**
      * The targets of every active stack whose session runs and that holds a frame of one of the state types, of any
@@ -198,35 +164,6 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
         $record->assertOpen($target);
 
         return $record;
-    }
-
-    /**
-     * The actor's active stacks in these sessions, locked, in session order.
-     *
-     * @param  list<string>  $sessions
-     * @return AgentStackRecordResolver<list<AgentStackRecord>>
-     */
-    protected static function scopeLockedActiveOf(ActorReference $actor, array $sessions): self
-    {
-        return new self(static fn (JournalBuilder $query) => self::readLockedActiveOf($query, $actor, $sessions));
-    }
-
-    /**
-     * @param  JournalBuilder<AgentStackRecord>  $query
-     * @param  list<string>  $sessions
-     * @return list<AgentStackRecord>
-     */
-    private static function readLockedActiveOf(JournalBuilder $query, ActorReference $actor, array $sessions): array
-    {
-        if ($sessions === []) {
-            return [];
-        }
-
-        $stacks = $query->locked()->historyOf($actor)->ofSessions($sessions)
-            ->inStatus(StackStatus::Active)
-            ->inSessionOrder()->get();
-
-        return array_values($stacks->all());
     }
 
     /**

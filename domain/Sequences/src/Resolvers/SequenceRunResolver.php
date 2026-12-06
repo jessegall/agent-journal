@@ -40,8 +40,8 @@ use PhpOption\Option;
  * @method static SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun> numbered(int $number)
  * @method static SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun> followedBy(ActorReference $follower, string $runId)
  * @method static SequenceRunResolver<SequenceRun> lockedById(string $id)
- * @method static ScopedRecords<SequenceRun, SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun>, SequenceRunResolver<Option<SequenceRun>> & OptionResolver<SequenceRun>, SequenceRunResolver<Collection<int, SequenceRun>> & CollectionResolver<SequenceRun>, SequenceRunResolver<LengthAwarePaginator<int, SequenceRun>> & PaginatorResolver<SequenceRun>> forAnyActor(string $id)
- * @method static ScopedRecords<SequenceRun, SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun>, SequenceRunResolver<Option<SequenceRun>> & OptionResolver<SequenceRun>, SequenceRunResolver<Collection<int, SequenceRun>> & CollectionResolver<SequenceRun>, SequenceRunResolver<LengthAwarePaginator<int, SequenceRun>> & PaginatorResolver<SequenceRun>> amongForAnyActor(list<string> $ids)
+ * @method static ScopedRecords<SequenceRun, SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun>, SequenceRunResolver<Option<SequenceRun>> & OptionResolver<SequenceRun>, SequenceRunResolver<Collection<int, SequenceRun>> & CollectionResolver<SequenceRun>, SequenceRunResolver<LengthAwarePaginator<int, SequenceRun>> & PaginatorResolver<SequenceRun>> forAnyoneWithId(string $id)
+ * @method static ScopedRecords<SequenceRun, SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun>, SequenceRunResolver<Option<SequenceRun>> & OptionResolver<SequenceRun>, SequenceRunResolver<Collection<int, SequenceRun>> & CollectionResolver<SequenceRun>, SequenceRunResolver<LengthAwarePaginator<int, SequenceRun>> & PaginatorResolver<SequenceRun>> forAnyoneAmong(list<string> $ids)
  */
 class SequenceRunResolver extends ModelResolver implements SubjectResolver
 {
@@ -106,7 +106,7 @@ class SequenceRunResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<SequenceRun, SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun>, SequenceRunResolver<Option<SequenceRun>> & OptionResolver<SequenceRun>, SequenceRunResolver<Collection<int, SequenceRun>> & CollectionResolver<SequenceRun>, SequenceRunResolver<LengthAwarePaginator<int, SequenceRun>> & PaginatorResolver<SequenceRun>>
      */
-    protected static function scopeForAnyActor(string $id): ScopedRecords
+    protected static function scopeForAnyoneWithId(string $id): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->whereKey($id));
     }
@@ -117,7 +117,7 @@ class SequenceRunResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return ScopedRecords<SequenceRun, SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun>, SequenceRunResolver<Option<SequenceRun>> & OptionResolver<SequenceRun>, SequenceRunResolver<Collection<int, SequenceRun>> & CollectionResolver<SequenceRun>, SequenceRunResolver<LengthAwarePaginator<int, SequenceRun>> & PaginatorResolver<SequenceRun>>
      */
-    protected static function scopeAmongForAnyActor(array $ids): ScopedRecords
+    protected static function scopeForAnyoneAmong(array $ids): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->whereKey($ids));
     }

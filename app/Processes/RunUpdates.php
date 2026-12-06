@@ -55,9 +55,9 @@ final readonly class RunUpdates
 
     private function send(SegmentRun $segment): void
     {
-        $run = $this->processRunResolver->forAnyActor($segment->process_run_id)->one()->resolve();
-        $position = $this->readerPositionResolver->newestOfSegment($segment->id)->optional()->resolve();
-        $result = $this->outputAssessmentResolver->latestOf($segment)->optional()->resolve();
+        $run = $this->processRunResolver->forAnyoneWithId($segment->process_run_id)->one()->resolve();
+        $position = $this->readerPositionResolver->newestForSegment($segment->id)->optional()->resolve();
+        $result = $this->outputAssessmentResolver->latestFor($segment)->optional()->resolve();
         $revisionId = $position->map(static fn (ReaderPosition $read) => $read->reader_revision_id);
         $readerRevisionId = $revisionId->getOrElse('');
         $resultId = $result->map(static fn (OutputAssessment $latest) => $latest->id)->getOrElse('');

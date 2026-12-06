@@ -50,7 +50,7 @@ final class SettleTurnDispatchTest extends TestCase
     private function admitted(): TurnDispatchClaim
     {
         $agent = $this->journal->owner()->createAgent('Main');
-        $session = AgentSessionResolver::liveOf($agent->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('No session.');
+        $session = AgentSessionResolver::liveFor($agent->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('No session.');
         TurnDispatch::create(TurnRequest::forSession($session, 'Go on.', []));
         $claim = $this->journal->runAsJournal(
             CommandEntry::DriverWorker,

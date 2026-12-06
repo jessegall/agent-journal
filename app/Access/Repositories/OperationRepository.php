@@ -17,7 +17,7 @@ final readonly class OperationRepository implements OperationResolverContract
     public function operation(string $requestKey): RecordedWrite
     {
         $unavailable = OperationUnavailable::for($requestKey);
-        $receipt = ShellReceiptResolver::operationOf($requestKey)->refusing($unavailable)->one()->resolve();
+        $receipt = ShellReceiptResolver::currentWithRequestKey($requestKey)->refusing($unavailable)->one()->resolve();
 
         return $receipt->toOperation;
     }

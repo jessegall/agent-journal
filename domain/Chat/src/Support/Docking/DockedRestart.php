@@ -89,8 +89,8 @@ final readonly class DockedRestart implements Dockable
             return 'The agent could not restart';
         }
 
-        $projects = array_values(AgentProjectResolver::ofAgent($this->restart->agent_id)->many()->resolve()->all());
-        $labels = ProjectResolver::labelsOf(array_map(fn (AgentProject $project) => $project->project_id, $projects))->resolve();
+        $projects = array_values(AgentProjectResolver::forAgent($this->restart->agent_id)->many()->resolve()->all());
+        $labels = ProjectResolver::labelsFor(array_map(fn (AgentProject $project) => $project->project_id, $projects))->resolve();
 
         $projectLines = array_map(
             fn (AgentProject $project) => "{$labels[$project->project_id]} {$project->mode->value}",

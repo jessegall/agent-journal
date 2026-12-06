@@ -39,9 +39,9 @@ use PhpOption\Option;
  * @method static ScopedRecords<ShareGatewayConfiguration, ShareGatewayConfigurationResolver<ShareGatewayConfiguration> & RecordResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>> & OptionResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>> & CollectionResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<LengthAwarePaginator<int, ShareGatewayConfiguration>> & PaginatorResolver<ShareGatewayConfiguration>> allById(list<string> $ids)
  * @method static ScopedRecords<ShareGatewayConfiguration, ShareGatewayConfigurationResolver<ShareGatewayConfiguration> & RecordResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>> & OptionResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>> & CollectionResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<LengthAwarePaginator<int, ShareGatewayConfiguration>> & PaginatorResolver<ShareGatewayConfiguration>> usableDefault()
  * @method static ShareGatewayConfigurationResolver<list<ShareGatewayConfiguration>> allRevisions()
- * @method static ShareGatewayConfigurationResolver<array<string, string>> gatewayKeysOf(list<string> $ids)
- * @method static ShareGatewayConfigurationResolver<int> nextVersionOf(string $gatewayKey)
- * @method static ShareGatewayConfigurationResolver<string> gatewayKeyOf(string $configurationId)
+ * @method static ShareGatewayConfigurationResolver<array<string, string>> gatewayKeysFor(list<string> $ids)
+ * @method static ShareGatewayConfigurationResolver<int> nextVersionFor(string $gatewayKey)
+ * @method static ShareGatewayConfigurationResolver<string> gatewayKeyFor(string $configurationId)
  */
 class ShareGatewayConfigurationResolver extends ModelResolver implements SubjectResolver
 {
@@ -124,9 +124,9 @@ class ShareGatewayConfigurationResolver extends ModelResolver implements Subject
      * @param  list<string>  $ids
      * @return ShareGatewayConfigurationResolver<array<string, string>>
      */
-    protected static function scopeGatewayKeysOf(array $ids): self
+    protected static function scopeGatewayKeysFor(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readGatewayKeysOf($query, $ids));
+        return new self(static fn (JournalBuilder $query) => self::readGatewayKeysFor($query, $ids));
     }
 
     /**
@@ -134,7 +134,7 @@ class ShareGatewayConfigurationResolver extends ModelResolver implements Subject
      * @param  list<string>  $ids
      * @return array<string, string>
      */
-    private static function readGatewayKeysOf(JournalBuilder $query, array $ids): array
+    private static function readGatewayKeysFor(JournalBuilder $query, array $ids): array
     {
         $gatewayKeys = $query->whereKey($ids)->pluck('gateway_key', 'id')->all();
 
@@ -146,15 +146,15 @@ class ShareGatewayConfigurationResolver extends ModelResolver implements Subject
      *
      * @return ShareGatewayConfigurationResolver<int>
      */
-    protected static function scopeNextVersionOf(string $gatewayKey): self
+    protected static function scopeNextVersionFor(string $gatewayKey): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNextVersionOf($query, $gatewayKey));
+        return new self(static fn (JournalBuilder $query) => self::readNextVersionFor($query, $gatewayKey));
     }
 
     /**
      * @param  JournalBuilder<ShareGatewayConfiguration>  $query
      */
-    private static function readNextVersionOf(JournalBuilder $query, string $gatewayKey): int
+    private static function readNextVersionFor(JournalBuilder $query, string $gatewayKey): int
     {
         return (int) $query->forGateway($gatewayKey)->max('configuration_version') + 1;
     }
@@ -164,15 +164,15 @@ class ShareGatewayConfigurationResolver extends ModelResolver implements Subject
      *
      * @return ShareGatewayConfigurationResolver<string>
      */
-    protected static function scopeGatewayKeyOf(string $configurationId): self
+    protected static function scopeGatewayKeyFor(string $configurationId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readGatewayKeyOf($query, $configurationId));
+        return new self(static fn (JournalBuilder $query) => self::readGatewayKeyFor($query, $configurationId));
     }
 
     /**
      * @param  JournalBuilder<ShareGatewayConfiguration>  $query
      */
-    private static function readGatewayKeyOf(JournalBuilder $query, string $configurationId): string
+    private static function readGatewayKeyFor(JournalBuilder $query, string $configurationId): string
     {
         return $query->findOrFail($configurationId)->gateway_key;
     }

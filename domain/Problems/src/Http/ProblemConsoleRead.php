@@ -217,7 +217,7 @@ final readonly class ProblemConsoleRead
         }
 
         $messageIds = array_values(array_map(strval(...), $messages));
-        $entries = $this->messageReadEntryResolver->readersOfMessages($messageIds)->many()->resolve();
+        $entries = $this->messageReadEntryResolver->forMessages($messageIds)->many()->resolve();
 
         return $entries
             ->map(fn (MessageReadEntry $entry) => "{$entry->message_id}|{$entry->reader_type}|{$entry->reader_id}")

@@ -24,7 +24,7 @@ final readonly class RemoveDeletedSource implements Listener
     {
         $source = new DockIdentity($fact->recordType(), $fact->recordId());
 
-        foreach ($this->dockEntryResolver->ofSource($source)->many()->resolve() as $entry) {
+        foreach ($this->dockEntryResolver->forSource($source)->many()->resolve() as $entry) {
             $entry->remove();
         }
     }

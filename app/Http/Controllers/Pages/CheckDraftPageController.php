@@ -30,7 +30,7 @@ final readonly class CheckDraftPageController
         ProfileDraftReader $drafts,
         PageActionResponses $responses,
     ): RedirectResponse {
-        $revision = $this->profileDraftResolver->forProfile($call->profile)->resolve()->revision;
+        $revision = $this->profileDraftResolver->forProfileOrNew($call->profile)->resolve()->revision;
 
         $checked = $drafts->checked($call->profile, $revision, $call->scriptSource());
 

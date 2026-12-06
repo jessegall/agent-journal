@@ -27,6 +27,6 @@ final class RuleOwnerResolver extends AbstractResolver
 
     private function ruleOwner(): string
     {
-        return RuleResolver::ownerKeyOf($this->request->ruleId())->resolve();
+        return RuleResolver::ownerKeyFor($this->request->ruleId())->resolve();
     }
 }

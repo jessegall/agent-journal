@@ -64,7 +64,7 @@ final readonly class ProjectFolderService
     public function connect(string $export, string $label): ProjectFolder
     {
         $this->exports->find($export)->getOrThrow(ProjectFolderRefused::unknownExport($export));
-        $folder = $this->projectFolderResolver->ofExport($export)->optional()->resolve()->getOrCall(fn () => $this->reserve($export, $label));
+        $folder = $this->projectFolderResolver->forExport($export)->optional()->resolve()->getOrCall(fn () => $this->reserve($export, $label));
 
         if ($folder->isRemoved()) {
             throw ProjectFolderRefused::removed($export);

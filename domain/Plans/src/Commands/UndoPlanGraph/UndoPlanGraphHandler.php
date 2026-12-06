@@ -40,7 +40,7 @@ final readonly class UndoPlanGraphHandler extends PlanCommandHandler
         $actorId = $command->dispatchedBy()->id;
         $undo = $this->changes->undo($plan->id, $actorId)->getOrThrow(PlanGraphChangeMissing::undo());
 
-        $taskIds = $this->phaseTaskResolver->taskIdsOfPlan($plan->id)->resolve();
+        $taskIds = $this->phaseTaskResolver->taskIdsForPlan($plan->id)->resolve();
 
         yield new ApplyTaskWaitsCommand($taskIds, $undo->version, $undo->added, $undo->removed);
 

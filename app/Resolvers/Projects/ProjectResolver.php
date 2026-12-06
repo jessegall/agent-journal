@@ -37,7 +37,7 @@ use PhpOption\Option;
  * @method static ScopedRecords<Project, ProjectResolver<Project> & RecordResolver<Project>, ProjectResolver<Option<Project>> & OptionResolver<Project>, ProjectResolver<Collection<int, Project>> & CollectionResolver<Project>, ProjectResolver<LengthAwarePaginator<int, Project>> & PaginatorResolver<Project>> cataloguePage(string|null $afterId, int $limit)
  * @method static ScopedRecords<Project, ProjectResolver<Project> & RecordResolver<Project>, ProjectResolver<Option<Project>> & OptionResolver<Project>, ProjectResolver<Collection<int, Project>> & CollectionResolver<Project>, ProjectResolver<LengthAwarePaginator<int, Project>> & PaginatorResolver<Project>> withKey(string $key)
  * @method static ProjectResolver<Option<Project>> localWhenMade()
- * @method static ProjectResolver<array<string, string>> labelsOf(list<string> $ids)
+ * @method static ProjectResolver<array<string, string>> labelsFor(list<string> $ids)
  * @method static ProjectResolver<bool> existsWithKey(string $key)
  */
 class ProjectResolver extends ModelResolver implements SubjectResolver
@@ -102,9 +102,9 @@ class ProjectResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return ProjectResolver<array<string, string>>
      */
-    protected static function scopeLabelsOf(array $ids): self
+    protected static function scopeLabelsFor(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLabelsOf($query, $ids));
+        return new self(static fn (JournalBuilder $query) => self::readLabelsFor($query, $ids));
     }
 
     /**
@@ -112,7 +112,7 @@ class ProjectResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return array<string, string>
      */
-    private static function readLabelsOf(JournalBuilder $query, array $ids): array
+    private static function readLabelsFor(JournalBuilder $query, array $ids): array
     {
         return $query->whereKey($ids)->limit(max(count($ids), 1))->pluck('label', 'id')->all();
     }

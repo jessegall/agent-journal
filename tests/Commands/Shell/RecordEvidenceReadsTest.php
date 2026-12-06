@@ -132,8 +132,8 @@ final class RecordEvidenceReadsTest extends TestCase
 
     private function hasReadEvidence(ProcessRun $run): bool
     {
-        $reads = EvidenceReadResolver::ofRunReadBy($run, $this->request->actor(), 1_000)->many()->resolve();
-        $segments = SegmentRunResolver::ofRunAtMost($run->id, ProcessRun::SEGMENT_LIMIT)->many()->resolve();
+        $reads = EvidenceReadResolver::forRunReadBy($run, $this->request->actor(), 1_000)->many()->resolve();
+        $segments = SegmentRunResolver::forRunAtMost($run->id, ProcessRun::SEGMENT_LIMIT)->many()->resolve();
 
         return $this->request->hasReadEvidence($reads, $segments);
     }

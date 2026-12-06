@@ -24,7 +24,7 @@ final readonly class WriteShellCommandReaderHandler implements CommandHandler
     public function handle(WriteShellCommandReaderCommand $command): string
     {
         $refusal = ShellCommandUnclassified::program($command->program);
-        $classification = $this->shellCommandClassificationResolver->ofProgram($command->program)->resolveOrThrow($refusal);
+        $classification = $this->shellCommandClassificationResolver->forProgram($command->program)->resolveOrThrow($refusal);
 
         $classification->writeReader($command->reader, $command->dispatchedBy());
 

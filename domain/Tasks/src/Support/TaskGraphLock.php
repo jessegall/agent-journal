@@ -57,7 +57,7 @@ final readonly class TaskGraphLock
         $distinct = array_unique($ids);
         $unique = array_values($distinct);
 
-        $projectOf = $this->taskResolver->projectIdsOf($unique)->resolve();
+        $projectOf = $this->taskResolver->projectIdsFor($unique)->resolve();
         $graphs = $this->graphKeys($projectOf);
         sort($graphs);
 

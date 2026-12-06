@@ -34,7 +34,7 @@ use PhpOption\Option;
  * @method static ScriptTestRunResolver<Option<ScriptTestRun>> & OptionResolver<ScriptTestRun> optionalById(string $id)
  * @method static ScriptTestRunResolver<Collection<int, ScriptTestRun>> & CollectionResolver<ScriptTestRun> manyById(string ...$ids)
  * @method static ScriptTestRunResolver<LengthAwarePaginator<int, ScriptTestRun>> & PaginatorResolver<ScriptTestRun> pageById(RecordPage $page, string ...$ids)
- * @method static ScriptTestRunResolver<list<ScriptTestRunResource>> recentOf(ProfileKey $profile, int $limit)
+ * @method static ScriptTestRunResolver<list<ScriptTestRunResource>> recentFor(ProfileKey $profile, int $limit)
  */
 class ScriptTestRunResolver extends ModelResolver implements SubjectResolver
 {
@@ -48,16 +48,16 @@ class ScriptTestRunResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScriptTestRunResolver<list<ScriptTestRunResource>>
      */
-    protected static function scopeRecentOf(ProfileKey $profile, int $limit): self
+    protected static function scopeRecentFor(ProfileKey $profile, int $limit): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readRecentOf($query, $profile, $limit));
+        return new self(static fn (JournalBuilder $query) => self::readRecentFor($query, $profile, $limit));
     }
 
     /**
      * @param  JournalBuilder<ScriptTestRun>  $query
      * @return list<ScriptTestRunResource>
      */
-    private static function readRecentOf(JournalBuilder $query, ProfileKey $profile, int $limit): array
+    private static function readRecentFor(JournalBuilder $query, ProfileKey $profile, int $limit): array
     {
         $runs = $query->with('steps')->ofProfile($profile)->newestFirst()->limit($limit)->get();
 

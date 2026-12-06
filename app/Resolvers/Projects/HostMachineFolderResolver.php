@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static HostMachineFolderResolver<LengthAwarePaginator<int, HostMachineFolder>> & PaginatorResolver<HostMachineFolder> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<HostMachineFolder, HostMachineFolderResolver<HostMachineFolder> & RecordResolver<HostMachineFolder>, HostMachineFolderResolver<Option<HostMachineFolder>> & OptionResolver<HostMachineFolder>, HostMachineFolderResolver<Collection<int, HostMachineFolder>> & CollectionResolver<HostMachineFolder>, HostMachineFolderResolver<LengthAwarePaginator<int, HostMachineFolder>> & PaginatorResolver<HostMachineFolder>> linked()
  * @method static ScopedRecords<HostMachineFolder, HostMachineFolderResolver<HostMachineFolder> & RecordResolver<HostMachineFolder>, HostMachineFolderResolver<Option<HostMachineFolder>> & OptionResolver<HostMachineFolder>, HostMachineFolderResolver<Collection<int, HostMachineFolder>> & CollectionResolver<HostMachineFolder>, HostMachineFolderResolver<LengthAwarePaginator<int, HostMachineFolder>> & PaginatorResolver<HostMachineFolder>> linkedWithId(string $id)
- * @method static ScopedRecords<HostMachineFolder, HostMachineFolderResolver<HostMachineFolder> & RecordResolver<HostMachineFolder>, HostMachineFolderResolver<Option<HostMachineFolder>> & OptionResolver<HostMachineFolder>, HostMachineFolderResolver<Collection<int, HostMachineFolder>> & CollectionResolver<HostMachineFolder>, HostMachineFolderResolver<LengthAwarePaginator<int, HostMachineFolder>> & PaginatorResolver<HostMachineFolder>> linkedOfProject(string $projectId)
+ * @method static ScopedRecords<HostMachineFolder, HostMachineFolderResolver<HostMachineFolder> & RecordResolver<HostMachineFolder>, HostMachineFolderResolver<Option<HostMachineFolder>> & OptionResolver<HostMachineFolder>, HostMachineFolderResolver<Collection<int, HostMachineFolder>> & CollectionResolver<HostMachineFolder>, HostMachineFolderResolver<LengthAwarePaginator<int, HostMachineFolder>> & PaginatorResolver<HostMachineFolder>> linkedForProject(string $projectId)
  * @method static ScopedRecords<HostMachineFolder, HostMachineFolderResolver<HostMachineFolder> & RecordResolver<HostMachineFolder>, HostMachineFolderResolver<Option<HostMachineFolder>> & OptionResolver<HostMachineFolder>, HostMachineFolderResolver<Collection<int, HostMachineFolder>> & CollectionResolver<HostMachineFolder>, HostMachineFolderResolver<LengthAwarePaginator<int, HostMachineFolder>> & PaginatorResolver<HostMachineFolder>> linkedByKeyDigest(string $digest)
  */
 class HostMachineFolderResolver extends ModelResolver implements SubjectResolver
@@ -70,7 +70,7 @@ class HostMachineFolderResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<HostMachineFolder, HostMachineFolderResolver<HostMachineFolder> & RecordResolver<HostMachineFolder>, HostMachineFolderResolver<Option<HostMachineFolder>> & OptionResolver<HostMachineFolder>, HostMachineFolderResolver<Collection<int, HostMachineFolder>> & CollectionResolver<HostMachineFolder>, HostMachineFolderResolver<LengthAwarePaginator<int, HostMachineFolder>> & PaginatorResolver<HostMachineFolder>>
      */
-    protected static function scopeLinkedOfProject(string $projectId): ScopedRecords
+    protected static function scopeLinkedForProject(string $projectId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->linked()->ofProject($projectId));
     }

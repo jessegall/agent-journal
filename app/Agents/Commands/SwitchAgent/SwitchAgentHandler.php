@@ -126,7 +126,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
 
     private function changeableSession(Agent $agent): AgentSession|null
     {
-        $session = $this->agentSessionResolver->liveOf($agent->id)->optional()->resolve()->getOrElse(null);
+        $session = $this->agentSessionResolver->liveFor($agent->id)->optional()->resolve()->getOrElse(null);
         $this->assertChangeable($session);
 
         return $session;

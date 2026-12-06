@@ -28,7 +28,7 @@ final class ShareCreateCommand extends Command
     {
         return $owner->withinKeyed($this->optionalOption('request-key'), function (string $key) use ($commands): int {
 
-            $preview = SharePreviewResolver::of((string) $this->argument('preview'))->one()->resolve();
+            $preview = SharePreviewResolver::oneById((string) $this->argument('preview'))->resolve();
             $minutes = $this->minutes();
             $summary = $commands->run(new CreateShareCommand($preview->id, $preview->checksum, $minutes, $key));
 

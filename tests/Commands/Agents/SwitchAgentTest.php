@@ -38,7 +38,7 @@ final class SwitchAgentTest extends TestCase
 
         $this->journal->asOwner(new SwitchAgentCommand($session->agent_id, DriverKey::fromString('claude'), $session->account_id, 'opus'));
 
-        $this->assertSame($session->id, AgentSessionResolver::liveOf($session->agent_id)->optional()->resolve()->getOrElse(null)?->id);
+        $this->assertSame($session->id, AgentSessionResolver::liveFor($session->agent_id)->optional()->resolve()->getOrElse(null)?->id);
         $this->assertSame('opus', $session->refresh()->model);
     }
 
@@ -51,11 +51,11 @@ final class SwitchAgentTest extends TestCase
         $this->journal->asOwner(new SwitchAgentCommand($session->agent_id, DriverKey::fromString('claude'), $home->id, 'sonnet'));
 
         $this->assertTrue($session->refresh()->isDeparting());
-        $this->assertSame($session->id, AgentSessionResolver::liveOf($session->agent_id)->optional()->resolve()->getOrElse(null)?->id);
+        $this->assertSame($session->id, AgentSessionResolver::liveFor($session->agent_id)->optional()->resolve()->getOrElse(null)?->id);
 
         $this->journal->asSystem(new FinishSessionStopCommand($session->id));
 
-        $live = AgentSessionResolver::liveOf($session->agent_id)->optional()->resolve()->getOrElse(null);
+        $live = AgentSessionResolver::liveFor($session->agent_id)->optional()->resolve()->getOrElse(null);
         $this->assertNotSame($session->id, $live?->id);
         $this->assertSame($home->id, $live?->account_id);
         $this->assertSame($session->effort, $live?->effort);

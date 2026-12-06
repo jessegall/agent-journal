@@ -105,7 +105,7 @@ final readonly class ChatWindowReader
      */
     private function runningCommandOf(ChatAgent $agent): RunningCommandData|Optional
     {
-        return $this->agentRunningToolResolver->shownOf($agent->agentId)->optional()->resolve()
+        return $this->agentRunningToolResolver->shownFor($agent->agentId)->optional()->resolve()
             ->map(function (AgentRunningTool $tool) {
                 $toolResource = $tool->asResource();
 
@@ -145,7 +145,7 @@ final readonly class ChatWindowReader
 
     public function entriesAround(string $inboxId, string $anchorId): ChatItemsPageData
     {
-        $anchor = $this->chatMessageResolver->inInboxWithSource($inboxId, $anchorId)->one()->resolve();
+        $anchor = $this->chatMessageResolver->inInboxWithIdAndSource($inboxId, $anchorId)->one()->resolve();
         $half = intdiv(ChatMessage::PAGE_SIZE, 2);
         $before = $this->chatMessageResolver->pageBeforeWithSource($inboxId, $anchor, $half + 1)->many()->resolve();
         $after = $this->chatMessageResolver->pageAfterWithSource($anchor, $half + 1)->many()->resolve();

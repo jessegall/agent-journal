@@ -29,7 +29,7 @@ final readonly class BroadcastRunningCommand implements Listener
     public function handle(RunningToolChanged $change): void
     {
         $agent = ActorReference::forAgent($change->agentId);
-        $inboxIds = $this->inboxMemberResolver->activeInboxIdsOf($agent)->resolve();
+        $inboxIds = $this->inboxMemberResolver->activeInboxIdsFor($agent)->resolve();
 
         $resolveAttachedTo = $this->inboxMemberResolver->attachedTo($inboxIds, User::class)->resolve();
 

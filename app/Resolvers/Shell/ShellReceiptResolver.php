@@ -36,12 +36,12 @@ use PhpOption\Option;
  * @method static ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt> manyById(string ...$ids)
  * @method static ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>> pastRetention(CarbonImmutable $now, int $batch)
- * @method static ShellReceiptResolver<array<string, string>> readableKeysOf(list<string> $ids)
+ * @method static ShellReceiptResolver<array<string, string>> readableKeysFor(list<string> $ids)
  * @method static ShellReceiptResolver<bool> hasCommandBySince(string $command, string $authorId, CarbonImmutable $since)
- * @method static ShellReceiptResolver<ShellReceipt|null> readFor(ReceiptCaller $caller, string $command, string $requestKey)
+ * @method static ShellReceiptResolver<ShellReceipt|null> forCallerRequest(ReceiptCaller $caller, string $command, string $requestKey)
  * @method static ShellReceiptResolver<ShellReceipt|null> lockedFor(ReceiptCaller $caller, class-string $command, string $requestKey)
  * @method static ScopedRecords<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>> withRequestKey(string $requestKey)
- * @method static ScopedRecords<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>> operationOf(string $requestKey)
+ * @method static ScopedRecords<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>> currentWithRequestKey(string $requestKey)
  */
 class ShellReceiptResolver extends ModelResolver implements SubjectResolver
 {
@@ -70,9 +70,9 @@ class ShellReceiptResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return ShellReceiptResolver<array<string, string>>
      */
-    protected static function scopeReadableKeysOf(array $ids): self
+    protected static function scopeReadableKeysFor(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readReadableKeysOf($query, $ids));
+        return new self(static fn (JournalBuilder $query) => self::readReadableKeysFor($query, $ids));
     }
 
     /**
@@ -80,7 +80,7 @@ class ShellReceiptResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return array<string, string>
      */
-    private static function readReadableKeysOf(JournalBuilder $query, array $ids): array
+    private static function readReadableKeysFor(JournalBuilder $query, array $ids): array
     {
         if ($ids === []) {
             return [];
@@ -120,15 +120,15 @@ class ShellReceiptResolver extends ModelResolver implements SubjectResolver
      *
      * @return ShellReceiptResolver<ShellReceipt|null>
      */
-    protected static function scopeReadFor(ReceiptCaller $caller, string $command, string $requestKey): self
+    protected static function scopeForCallerRequest(ReceiptCaller $caller, string $command, string $requestKey): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readReadFor($query, $caller, $command, $requestKey));
+        return new self(static fn (JournalBuilder $query) => self::readForCallerRequest($query, $caller, $command, $requestKey));
     }
 
     /**
      * @param  JournalBuilder<ShellReceipt>  $query
      */
-    private static function readReadFor(
+    private static function readForCallerRequest(
         JournalBuilder $query,
         ReceiptCaller $caller,
         string $command,
@@ -184,7 +184,7 @@ class ShellReceiptResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>>
      */
-    protected static function scopeOperationOf(string $requestKey): ScopedRecords
+    protected static function scopeCurrentWithRequestKey(string $requestKey): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->withContractMajor(ShellReceipt::CONTRACT_MAJOR)

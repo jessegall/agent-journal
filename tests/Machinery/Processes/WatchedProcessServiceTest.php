@@ -66,6 +66,6 @@ final class WatchedProcessServiceTest extends TestCase
 
         $this->app->make(WatchedProcessService::class)->supervise($runId);
 
-        $this->assertSame(LifecycleStatus::Stopped, ProcessRunResolver::forAnyActor($runId)->one()->resolve()->lifecycle);
+        $this->assertSame(LifecycleStatus::Stopped, ProcessRunResolver::forAnyoneWithId($runId)->one()->resolve()->lifecycle);
     }
 }

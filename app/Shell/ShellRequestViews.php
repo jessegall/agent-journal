@@ -32,8 +32,8 @@ final readonly class ShellRequestViews
         $request = $this->shellRequestResolver->oneById($requestId)->resolve();
 
         $next = $request->nextStep;
-        $proposals = $this->ruleProposalResolver->ofShellRequestUpTo($request->id, 50)->many()->resolve();
-        $readers = $this->readerRevisionResolver->ofShellRequest($request->id, 50)->many()->resolve();
+        $proposals = $this->ruleProposalResolver->forShellRequestUpTo($request->id, 50)->many()->resolve();
+        $readers = $this->readerRevisionResolver->forShellRequest($request->id, 50)->many()->resolve();
 
         return ShellRequestShown::from([
             'requestId' => $request->id,

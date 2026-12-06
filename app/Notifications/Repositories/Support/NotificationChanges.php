@@ -73,7 +73,7 @@ final readonly class NotificationChanges
             return false;
         }
 
-        return $this->notificationChangeResolver->oldestVersionOf($scope->id)->resolve()
+        return $this->notificationChangeResolver->oldestVersionFor($scope->id)->resolve()
             ->map(fn (int $oldest) => $oldest > $afterVersion + 1)
             ->getOrElse(true);
     }
@@ -98,7 +98,7 @@ final readonly class NotificationChanges
      */
     private function itemsOf(array $changes): array
     {
-        $receipts = $this->notificationReceiptResolver->withOccurrences(
+        $receipts = $this->notificationReceiptResolver->amongWithOccurrences(
             array_values(array_unique(array_map(fn (NotificationChange $change) => $change->receipt_id, $changes))),
         )->resolve();
 

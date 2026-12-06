@@ -66,7 +66,7 @@ final class StartAgentChatTest extends TestCase
         $this->journal->asOwner($command);
 
         $agent = Agent::query()->where('name', 'Writer')->sole();
-        $records = array_values(AgentProjectResolver::ofAgent($agent->id)->many()->resolve()->all());
+        $records = array_values(AgentProjectResolver::forAgent($agent->id)->many()->resolve()->all());
         $this->assertSame([$main->project_id, $other->project_id], array_column($records, 'project_id'));
         $this->assertSame([WorkspaceMode::Direct, WorkspaceMode::Worktree], array_column($records, 'mode'));
     }

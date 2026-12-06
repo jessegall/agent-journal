@@ -21,7 +21,7 @@ final class SetupMenuSubjectResolver extends AbstractResolver
 
     protected function resolveValue(): SetupMenuSubject
     {
-        $run = SetupRunResolver::ofOwner($this->target->id)->resolve();
+        $run = SetupRunResolver::ownedWithId($this->target->id)->resolve();
 
         return new SetupMenuSubject($run->id, $run->status, $run->revision);
     }

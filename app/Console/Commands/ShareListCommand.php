@@ -44,7 +44,7 @@ final class ShareListCommand extends Command
     {
         $state = $this->state();
         $after = $this->optionalOption('after');
-        $found = array_values(ShareResolver::listPage(new ShareListFilters($state, null, null, null, $after), self::RECORDS)->many()->resolve()->all());
+        $found = array_values(ShareResolver::filteredNewestFirst(new ShareListFilters($state, null, null, null, $after), self::RECORDS)->many()->resolve()->all());
         $records = array_slice($found, 0, self::RECORDS);
 
         $tableRecords = array_map(

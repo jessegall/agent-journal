@@ -33,7 +33,7 @@ use PhpOption\Option;
  * @method static RetainedDraftResolver<Option<RetainedDraft>> & OptionResolver<RetainedDraft> optionalById(string $id)
  * @method static RetainedDraftResolver<Collection<int, RetainedDraft>> & CollectionResolver<RetainedDraft> manyById(string ...$ids)
  * @method static RetainedDraftResolver<LengthAwarePaginator<int, RetainedDraft>> & PaginatorResolver<RetainedDraft> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<RetainedDraft, RetainedDraftResolver<RetainedDraft> & RecordResolver<RetainedDraft>, RetainedDraftResolver<Option<RetainedDraft>> & OptionResolver<RetainedDraft>, RetainedDraftResolver<Collection<int, RetainedDraft>> & CollectionResolver<RetainedDraft>, RetainedDraftResolver<LengthAwarePaginator<int, RetainedDraft>> & PaginatorResolver<RetainedDraft>> forRecovery(string $id)
+ * @method static ScopedRecords<RetainedDraft, RetainedDraftResolver<RetainedDraft> & RecordResolver<RetainedDraft>, RetainedDraftResolver<Option<RetainedDraft>> & OptionResolver<RetainedDraft>, RetainedDraftResolver<Collection<int, RetainedDraft>> & CollectionResolver<RetainedDraft>, RetainedDraftResolver<LengthAwarePaginator<int, RetainedDraft>> & PaginatorResolver<RetainedDraft>> recoverableWithId(string $id)
  */
 class RetainedDraftResolver extends ModelResolver implements SubjectResolver
 {
@@ -47,7 +47,7 @@ class RetainedDraftResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<RetainedDraft, RetainedDraftResolver<RetainedDraft> & RecordResolver<RetainedDraft>, RetainedDraftResolver<Option<RetainedDraft>> & OptionResolver<RetainedDraft>, RetainedDraftResolver<Collection<int, RetainedDraft>> & CollectionResolver<RetainedDraft>, RetainedDraftResolver<LengthAwarePaginator<int, RetainedDraft>> & PaginatorResolver<RetainedDraft>>
      */
-    protected static function scopeForRecovery(string $id): ScopedRecords
+    protected static function scopeRecoverableWithId(string $id): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->forRecovery()->whereKey($id));
     }

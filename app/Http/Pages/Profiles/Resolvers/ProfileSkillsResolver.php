@@ -30,7 +30,7 @@ final class ProfileSkillsResolver extends PageDataResolver
 
     protected function resolveValue(): ProfileSkills
     {
-        $accesses = ProfileSkillResolver::accessesOf(ProfileResolver::byKey($this->request->targetProfileKey())->one()->resolve()->id)->resolve();
+        $accesses = ProfileSkillResolver::accessesFor(ProfileResolver::byKey($this->request->targetProfileKey())->one()->resolve()->id)->resolve();
         $given = [];
         $addable = [];
 

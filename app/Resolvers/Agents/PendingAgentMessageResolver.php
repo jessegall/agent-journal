@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static PendingAgentMessageResolver<LengthAwarePaginator<int, PendingAgentMessage>> & PaginatorResolver<PendingAgentMessage> pageById(RecordPage $page, string ...$ids)
  * @method static PendingAgentMessageResolver<int> countFor(ActorReference $agent)
  * @method static PendingAgentMessageResolver<list<PendingAgentMessage>> lockedWaitingFor(ActorReference $agent)
- * @method static PendingAgentMessageResolver<PendingAgentMessage|null> lockedOfReceipt(string $receiptKey)
+ * @method static PendingAgentMessageResolver<PendingAgentMessage|null> lockedForReceipt(string $receiptKey)
  */
 class PendingAgentMessageResolver extends ModelResolver implements SubjectResolver
 {
@@ -92,15 +92,15 @@ class PendingAgentMessageResolver extends ModelResolver implements SubjectResolv
      *
      * @return PendingAgentMessageResolver<PendingAgentMessage|null>
      */
-    protected static function scopeLockedOfReceipt(string $receiptKey): self
+    protected static function scopeLockedForReceipt(string $receiptKey): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLockedOfReceipt($query, $receiptKey));
+        return new self(static fn (JournalBuilder $query) => self::readLockedForReceipt($query, $receiptKey));
     }
 
     /**
      * @param  JournalBuilder<PendingAgentMessage>  $query
      */
-    private static function readLockedOfReceipt(JournalBuilder $query, string $receiptKey): PendingAgentMessage|null
+    private static function readLockedForReceipt(JournalBuilder $query, string $receiptKey): PendingAgentMessage|null
     {
         if (! str_starts_with($receiptKey, PendingAgentMessage::RECEIPT_PREFIX)) {
             return null;

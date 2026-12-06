@@ -29,7 +29,7 @@ final readonly class RecordQuestionAnswerNoticeHandler extends QuestionCommandHa
         $question = $this->questionResolver->oneById($command->questionId)->resolve();
         $sender = $question->sender;
 
-        $written = $this->questionAnswerNoticeResolver->ofQuestion($question)->optional()->resolve();
+        $written = $this->questionAnswerNoticeResolver->forQuestion($question)->optional()->resolve();
 
         if ($sender->isAgent() && $written->isEmpty()) {
             QuestionAnswerNotice::create($question, $sender);

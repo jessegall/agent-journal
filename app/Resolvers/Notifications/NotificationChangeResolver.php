@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static NotificationChangeResolver<Collection<int, NotificationChange>> & CollectionResolver<NotificationChange> manyById(string ...$ids)
  * @method static NotificationChangeResolver<LengthAwarePaginator<int, NotificationChange>> & PaginatorResolver<NotificationChange> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<NotificationChange, NotificationChangeResolver<NotificationChange> & RecordResolver<NotificationChange>, NotificationChangeResolver<Option<NotificationChange>> & OptionResolver<NotificationChange>, NotificationChangeResolver<Collection<int, NotificationChange>> & CollectionResolver<NotificationChange>, NotificationChangeResolver<LengthAwarePaginator<int, NotificationChange>> & PaginatorResolver<NotificationChange>> between(string $scopeId, int $afterVersion, int $throughVersion, int $limit)
- * @method static NotificationChangeResolver<Option<int>> oldestVersionOf(string $scopeId)
+ * @method static NotificationChangeResolver<Option<int>> oldestVersionFor(string $scopeId)
  */
 class NotificationChangeResolver extends ModelResolver implements SubjectResolver
 {
@@ -67,16 +67,16 @@ class NotificationChangeResolver extends ModelResolver implements SubjectResolve
      *
      * @return NotificationChangeResolver<Option<int>>
      */
-    protected static function scopeOldestVersionOf(string $scopeId): self
+    protected static function scopeOldestVersionFor(string $scopeId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readOldestVersionOf($query, $scopeId));
+        return new self(static fn (JournalBuilder $query) => self::readOldestVersionFor($query, $scopeId));
     }
 
     /**
      * @param  JournalBuilder<NotificationChange>  $query
      * @return Option<int>
      */
-    private static function readOldestVersionOf(JournalBuilder $query, string $scopeId): Option
+    private static function readOldestVersionFor(JournalBuilder $query, string $scopeId): Option
     {
         $version = $query->ofScope($scopeId)->min('version');
 

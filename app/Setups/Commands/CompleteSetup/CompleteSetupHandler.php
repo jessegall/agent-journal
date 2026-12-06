@@ -19,7 +19,7 @@ final readonly class CompleteSetupHandler implements CommandHandler
 
     public function handle(CompleteSetupCommand $command): void
     {
-        $run = $this->setupRunResolver->ofOwnerLocked($command->runId)->resolve();
+        $run = $this->setupRunResolver->forOwnerLocked($command->runId)->resolve();
         $run->assertRevision($command->revision);
         $step = $this->setups->find($run->setup_key)->step($run->step_key);
         $run->complete($step);

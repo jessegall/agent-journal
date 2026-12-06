@@ -34,7 +34,7 @@ use PhpOption\Option;
  * @method static PhaseCheckResolver<Option<PhaseCheck>> & OptionResolver<PhaseCheck> optionalById(string $id)
  * @method static PhaseCheckResolver<Collection<int, PhaseCheck>> & CollectionResolver<PhaseCheck> manyById(string ...$ids)
  * @method static PhaseCheckResolver<LengthAwarePaginator<int, PhaseCheck>> & PaginatorResolver<PhaseCheck> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<PhaseCheck, PhaseCheckResolver<PhaseCheck> & RecordResolver<PhaseCheck>, PhaseCheckResolver<Option<PhaseCheck>> & OptionResolver<PhaseCheck>, PhaseCheckResolver<Collection<int, PhaseCheck>> & CollectionResolver<PhaseCheck>, PhaseCheckResolver<LengthAwarePaginator<int, PhaseCheck>> & PaginatorResolver<PhaseCheck>> ofReceipt(Phase $phase, string $receiptId)
+ * @method static ScopedRecords<PhaseCheck, PhaseCheckResolver<PhaseCheck> & RecordResolver<PhaseCheck>, PhaseCheckResolver<Option<PhaseCheck>> & OptionResolver<PhaseCheck>, PhaseCheckResolver<Collection<int, PhaseCheck>> & CollectionResolver<PhaseCheck>, PhaseCheckResolver<LengthAwarePaginator<int, PhaseCheck>> & PaginatorResolver<PhaseCheck>> forReceipt(Phase $phase, string $receiptId)
  */
 class PhaseCheckResolver extends ModelResolver implements SubjectResolver
 {
@@ -48,7 +48,7 @@ class PhaseCheckResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<PhaseCheck, PhaseCheckResolver<PhaseCheck> & RecordResolver<PhaseCheck>, PhaseCheckResolver<Option<PhaseCheck>> & OptionResolver<PhaseCheck>, PhaseCheckResolver<Collection<int, PhaseCheck>> & CollectionResolver<PhaseCheck>, PhaseCheckResolver<LengthAwarePaginator<int, PhaseCheck>> & PaginatorResolver<PhaseCheck>>
      */
-    protected static function scopeOfReceipt(Phase $phase, string $receiptId): ScopedRecords
+    protected static function scopeForReceipt(Phase $phase, string $receiptId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofPhase($phase)->ofReceipt($receiptId));
     }

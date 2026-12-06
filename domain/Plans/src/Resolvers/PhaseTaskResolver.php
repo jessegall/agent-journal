@@ -35,13 +35,13 @@ use PhpOption\Option;
  * @method static PhaseTaskResolver<LengthAwarePaginator<int, PhaseTask>> & PaginatorResolver<PhaseTask> pageById(RecordPage $page, string ...$ids)
  * @method static PhaseTaskResolver<array<string, int>> phaseNumbersInPlan(string $planId)
  * @method static PhaseTaskResolver<array<string, list<string>>> taskIdsByPhase(list<string> $ids)
- * @method static PhaseTaskResolver<array<int, string>> pageOf(string $phaseId, int $afterPosition, int $limit)
+ * @method static PhaseTaskResolver<array<int, string>> pageFor(string $phaseId, int $afterPosition, int $limit)
  * @method static PhaseTaskResolver<int> countInPhase(string $phaseId)
- * @method static ScopedRecords<PhaseTask, PhaseTaskResolver<PhaseTask> & RecordResolver<PhaseTask>, PhaseTaskResolver<Option<PhaseTask>> & OptionResolver<PhaseTask>, PhaseTaskResolver<Collection<int, PhaseTask>> & CollectionResolver<PhaseTask>, PhaseTaskResolver<LengthAwarePaginator<int, PhaseTask>> & PaginatorResolver<PhaseTask>> ofTasks(list<string> $ids)
- * @method static PhaseTaskResolver<list<string>> taskIdsOfPhases(list<string> $ids)
- * @method static PhaseTaskResolver<list<string>> taskIdsOfPlan(string $planId)
- * @method static PhaseTaskResolver<list<string>> taskIdsOfPhase(string $phaseId)
- * @method static ScopedRecords<PhaseTask, PhaseTaskResolver<PhaseTask> & RecordResolver<PhaseTask>, PhaseTaskResolver<Option<PhaseTask>> & OptionResolver<PhaseTask>, PhaseTaskResolver<Collection<int, PhaseTask>> & CollectionResolver<PhaseTask>, PhaseTaskResolver<LengthAwarePaginator<int, PhaseTask>> & PaginatorResolver<PhaseTask>> ofPhasesByPosition(list<string> $ids)
+ * @method static ScopedRecords<PhaseTask, PhaseTaskResolver<PhaseTask> & RecordResolver<PhaseTask>, PhaseTaskResolver<Option<PhaseTask>> & OptionResolver<PhaseTask>, PhaseTaskResolver<Collection<int, PhaseTask>> & CollectionResolver<PhaseTask>, PhaseTaskResolver<LengthAwarePaginator<int, PhaseTask>> & PaginatorResolver<PhaseTask>> forTasks(list<string> $ids)
+ * @method static PhaseTaskResolver<list<string>> taskIdsForPhases(list<string> $ids)
+ * @method static PhaseTaskResolver<list<string>> taskIdsForPlan(string $planId)
+ * @method static PhaseTaskResolver<list<string>> taskIdsForPhase(string $phaseId)
+ * @method static ScopedRecords<PhaseTask, PhaseTaskResolver<PhaseTask> & RecordResolver<PhaseTask>, PhaseTaskResolver<Option<PhaseTask>> & OptionResolver<PhaseTask>, PhaseTaskResolver<Collection<int, PhaseTask>> & CollectionResolver<PhaseTask>, PhaseTaskResolver<LengthAwarePaginator<int, PhaseTask>> & PaginatorResolver<PhaseTask>> forPhasesByPosition(list<string> $ids)
  */
 class PhaseTaskResolver extends ModelResolver implements SubjectResolver
 {
@@ -109,10 +109,10 @@ class PhaseTaskResolver extends ModelResolver implements SubjectResolver
      *
      * @return PhaseTaskResolver<array<int, string>>
      */
-    protected static function scopePageOf(string $phaseId, int $afterPosition, int $limit): self
+    protected static function scopePageFor(string $phaseId, int $afterPosition, int $limit): self
     {
         return new self(
-            static fn (JournalBuilder $query) => self::readPageOf($query, $phaseId, $afterPosition, $limit),
+            static fn (JournalBuilder $query) => self::readPageFor($query, $phaseId, $afterPosition, $limit),
         );
     }
 
@@ -120,7 +120,7 @@ class PhaseTaskResolver extends ModelResolver implements SubjectResolver
      * @param  JournalBuilder<PhaseTask>  $query
      * @return array<int, string>
      */
-    private static function readPageOf(JournalBuilder $query, string $phaseId, int $afterPosition, int $limit): array
+    private static function readPageFor(JournalBuilder $query, string $phaseId, int $afterPosition, int $limit): array
     {
         return $query->ofPhase($phaseId)->placedAfter($afterPosition)->inPositionOrder()->limit($limit)
             ->pluck('task_id', 'position')
@@ -152,7 +152,7 @@ class PhaseTaskResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return ScopedRecords<PhaseTask, PhaseTaskResolver<PhaseTask> & RecordResolver<PhaseTask>, PhaseTaskResolver<Option<PhaseTask>> & OptionResolver<PhaseTask>, PhaseTaskResolver<Collection<int, PhaseTask>> & CollectionResolver<PhaseTask>, PhaseTaskResolver<LengthAwarePaginator<int, PhaseTask>> & PaginatorResolver<PhaseTask>>
      */
-    protected static function scopeOfTasks(array $ids): ScopedRecords
+    protected static function scopeForTasks(array $ids): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofTasks($ids));
     }
@@ -163,9 +163,9 @@ class PhaseTaskResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return PhaseTaskResolver<list<string>>
      */
-    protected static function scopeTaskIdsOfPhases(array $ids): self
+    protected static function scopeTaskIdsForPhases(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readTaskIdsOfPhases($query, $ids));
+        return new self(static fn (JournalBuilder $query) => self::readTaskIdsForPhases($query, $ids));
     }
 
     /**
@@ -173,7 +173,7 @@ class PhaseTaskResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $phaseIds
      * @return list<string>
      */
-    private static function readTaskIdsOfPhases(JournalBuilder $query, array $phaseIds): array
+    private static function readTaskIdsForPhases(JournalBuilder $query, array $phaseIds): array
     {
         $taskIds = $query->ofPhases($phaseIds)->byPhaseIdThenPosition()->pluck('task_id')->all();
 
@@ -185,16 +185,16 @@ class PhaseTaskResolver extends ModelResolver implements SubjectResolver
      *
      * @return PhaseTaskResolver<list<string>>
      */
-    protected static function scopeTaskIdsOfPlan(string $planId): self
+    protected static function scopeTaskIdsForPlan(string $planId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readTaskIdsOfPlan($query, $planId));
+        return new self(static fn (JournalBuilder $query) => self::readTaskIdsForPlan($query, $planId));
     }
 
     /**
      * @param  JournalBuilder<PhaseTask>  $query
      * @return list<string>
      */
-    private static function readTaskIdsOfPlan(JournalBuilder $query, string $planId): array
+    private static function readTaskIdsForPlan(JournalBuilder $query, string $planId): array
     {
         $taskIds = $query->inPlanOrder($planId)->pluck('phase_tasks.task_id')->all();
 
@@ -206,16 +206,16 @@ class PhaseTaskResolver extends ModelResolver implements SubjectResolver
      *
      * @return PhaseTaskResolver<list<string>>
      */
-    protected static function scopeTaskIdsOfPhase(string $phaseId): self
+    protected static function scopeTaskIdsForPhase(string $phaseId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readTaskIdsOfPhase($query, $phaseId));
+        return new self(static fn (JournalBuilder $query) => self::readTaskIdsForPhase($query, $phaseId));
     }
 
     /**
      * @param  JournalBuilder<PhaseTask>  $query
      * @return list<string>
      */
-    private static function readTaskIdsOfPhase(JournalBuilder $query, string $phaseId): array
+    private static function readTaskIdsForPhase(JournalBuilder $query, string $phaseId): array
     {
         $taskIds = $query->ofPhase($phaseId)->inPositionOrder()->pluck('task_id')->all();
 
@@ -228,7 +228,7 @@ class PhaseTaskResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return ScopedRecords<PhaseTask, PhaseTaskResolver<PhaseTask> & RecordResolver<PhaseTask>, PhaseTaskResolver<Option<PhaseTask>> & OptionResolver<PhaseTask>, PhaseTaskResolver<Collection<int, PhaseTask>> & CollectionResolver<PhaseTask>, PhaseTaskResolver<LengthAwarePaginator<int, PhaseTask>> & PaginatorResolver<PhaseTask>>
      */
-    protected static function scopeOfPhasesByPosition(array $ids): ScopedRecords
+    protected static function scopeForPhasesByPosition(array $ids): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofPhases($ids)->byPosition());
     }

@@ -105,7 +105,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
     private function draftSources(ProfileProposal $proposal, DraftExpectations $expected, array $keys): array
     {
         ProfileDraft::createForKeys($keys);
-        $drafts = $this->profileDraftResolver->lockedOfProfiles($keys)->resolve();
+        $drafts = $this->profileDraftResolver->lockedForProfiles($keys)->resolve();
         $sources = [];
 
         foreach ($proposal->profiles as $profile) {
@@ -176,7 +176,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
         $profile = $known->getOrCall(fn () => self::createdProfile($definition));
 
         $profile->activateAs($definition->label, $definition->description);
-        $number = $this->profileRevisionResolver->nextRevisionOf($profile)->resolve();
+        $number = $this->profileRevisionResolver->nextRevisionFor($profile)->resolve();
         $revision = ProfileRevision::create($profile, $definition, $author, $source, $compiled, $number);
         $profile->useRevision($revision);
 

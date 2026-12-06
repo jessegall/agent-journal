@@ -114,7 +114,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
 
         $actor = $this->actors->actor();
         // A request key answers once for its own actor in the selected project; another's same key is its own.
-        $earlier = $this->processRunResolver->ofAdmission($actor, $requestKey)->optional()->resolve();
+        $earlier = $this->processRunResolver->forAdmission($actor, $requestKey)->optional()->resolve();
 
         if ($earlier->isDefined()) {
             return $this->repeated($earlier->get(), $tree, $line, $admitting, $actor);
@@ -404,7 +404,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
                 fn () => $this->createdRun($actor, $requestKey, $tree, $classification, $context, $plan, $policy),
             );
         } catch (UniqueConstraintViolationException) {
-            $earlier = $this->processRunResolver->ofAdmission($actor, $requestKey)->one()->resolve();
+            $earlier = $this->processRunResolver->forAdmission($actor, $requestKey)->one()->resolve();
 
             return $this->repeated($earlier, $tree, $tree->source, $context, $actor);
         }

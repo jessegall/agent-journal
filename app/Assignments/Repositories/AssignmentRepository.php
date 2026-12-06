@@ -57,7 +57,7 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
 
         $limit = $this->assignmentLimit($visibleIdsByType);
 
-        $assignments = $this->assignmentRecordResolver->ofAnyRecordsOldest($visibleIdsByType, $limit)->many()->resolve();
+        $assignments = $this->assignmentRecordResolver->forAnyRecordsOldest($visibleIdsByType, $limit)->many()->resolve();
 
         $held = $assignments->map(fn (AssignmentRecord $assignment) => $assignment->to_assignment)->all();
 

@@ -15,7 +15,7 @@ final readonly class DismissSetupHandler implements CommandHandler
 
     public function handle(DismissSetupCommand $command): void
     {
-        $run = $this->setupRunResolver->ofOwnerLocked($command->runId)->resolve();
+        $run = $this->setupRunResolver->forOwnerLocked($command->runId)->resolve();
         $run->assertRevision($command->revision);
         $run->dismiss();
     }

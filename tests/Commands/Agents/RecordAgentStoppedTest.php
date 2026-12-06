@@ -58,7 +58,7 @@ final class RecordAgentStoppedTest extends TestCase
         $this->journal->runAs('Lead', new ReadUnreadMessagesCommand());
 
         $parent = ActorReference::of($this->journal->agentCalled('Lead'));
-        $this->assertNull(MessageHandlingResolver::ofReader($this->parentNotices()[0]->id, $parent)->optional()->resolve()->getOrElse(null));
+        $this->assertNull(MessageHandlingResolver::forMessageAndReader($this->parentNotices()[0]->id, $parent)->optional()->resolve()->getOrElse(null));
     }
 
     public function test_a_second_stop_notifies_the_parent_again(): void
@@ -81,7 +81,7 @@ final class RecordAgentStoppedTest extends TestCase
 
     private function stopOf(string $agentId, string $turn): RecordAgentStoppedCommand
     {
-        $session = AgentSessionResolver::latestOf($agentId)->optional()->resolve()->getOrElse(null);
+        $session = AgentSessionResolver::latestFor($agentId)->optional()->resolve()->getOrElse(null);
         $seed = "{$agentId}-{$turn}";
         $turnId = substr(md5($seed), 0, 26);
 

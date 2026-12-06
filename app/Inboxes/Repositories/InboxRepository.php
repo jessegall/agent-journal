@@ -55,7 +55,7 @@ final readonly class InboxRepository implements InboxRepositoryContract
     {
         $this->assertAttached($inboxId);
 
-        return $this->inboxMemberResolver->activeActorsOf($inboxId)->resolve();
+        return $this->inboxMemberResolver->activeActorsFor($inboxId)->resolve();
     }
 
     public function assertCanEdit(string $inboxId): void

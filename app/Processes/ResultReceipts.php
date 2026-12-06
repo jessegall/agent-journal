@@ -33,14 +33,14 @@ final readonly class ResultReceipts implements ResultReceiptsContract
 
     public function forSegment(string $runId): Option
     {
-        $receipt = $this->resultReceiptResolver->currentOfSegment($runId)->optional()->resolve();
+        $receipt = $this->resultReceiptResolver->currentForSegment($runId)->optional()->resolve();
 
         return $receipt->map($this->publishedOf(...));
     }
 
     private function publishedOf(ResultReceipt $receipt): PublishedResult
     {
-        $operation = $this->segmentRunResolver->operationOf($receipt->segment_run_id)->resolve();
+        $operation = $this->segmentRunResolver->operationFor($receipt->segment_run_id)->resolve();
 
         return $receipt->published($operation);
     }

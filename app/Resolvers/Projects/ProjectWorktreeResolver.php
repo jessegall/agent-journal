@@ -34,9 +34,9 @@ use PhpOption\Option;
  * @method static ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree> optionalById(string $id)
  * @method static ProjectWorktreeResolver<Collection<int, ProjectWorktree>> & CollectionResolver<ProjectWorktree> manyById(string ...$ids)
  * @method static ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> & PaginatorResolver<ProjectWorktree> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<ProjectWorktree, ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree>, ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree>, ProjectWorktreeResolver<Collection<int, ProjectWorktree>> & CollectionResolver<ProjectWorktree>, ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> & PaginatorResolver<ProjectWorktree>> ofAgentIn(string $projectId, string $agentId)
+ * @method static ScopedRecords<ProjectWorktree, ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree>, ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree>, ProjectWorktreeResolver<Collection<int, ProjectWorktree>> & CollectionResolver<ProjectWorktree>, ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> & PaginatorResolver<ProjectWorktree>> forAgentIn(string $projectId, string $agentId)
  * @method static ScopedRecords<ProjectWorktree, ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree>, ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree>, ProjectWorktreeResolver<Collection<int, ProjectWorktree>> & CollectionResolver<ProjectWorktree>, ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> & PaginatorResolver<ProjectWorktree>> removingByOperation(string $treeId, string $operationId)
- * @method static ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> pageOfProject(string $projectId, int $page)
+ * @method static ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> pageForProject(string $projectId, int $page)
  * @method static ProjectWorktreeResolver<bool> hasRetainedIn(string $projectId)
  * @method static ProjectWorktreeResolver<list<ProjectWorktree>> pendingRemovals()
  */
@@ -59,7 +59,7 @@ class ProjectWorktreeResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<ProjectWorktree, ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree>, ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree>, ProjectWorktreeResolver<Collection<int, ProjectWorktree>> & CollectionResolver<ProjectWorktree>, ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> & PaginatorResolver<ProjectWorktree>>
      */
-    protected static function scopeOfAgentIn(string $projectId, string $agentId): ScopedRecords
+    protected static function scopeForAgentIn(string $projectId, string $agentId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofAgentIn($projectId, $agentId));
     }
@@ -82,16 +82,16 @@ class ProjectWorktreeResolver extends ModelResolver implements SubjectResolver
      *
      * @return ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>>
      */
-    protected static function scopePageOfProject(string $projectId, int $page): self
+    protected static function scopePageForProject(string $projectId, int $page): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readPageOfProject($query, $projectId, $page));
+        return new self(static fn (JournalBuilder $query) => self::readPageForProject($query, $projectId, $page));
     }
 
     /**
      * @param  JournalBuilder<ProjectWorktree>  $query
      * @return LengthAwarePaginator<int, ProjectWorktree>
      */
-    private static function readPageOfProject(JournalBuilder $query, string $projectId, int $page): LengthAwarePaginator
+    private static function readPageForProject(JournalBuilder $query, string $projectId, int $page): LengthAwarePaginator
     {
         $query = $query->inProject($projectId)->with('agent')->newestFirst();
         $total = $query->count();

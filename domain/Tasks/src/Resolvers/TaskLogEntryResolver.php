@@ -36,8 +36,8 @@ use PhpOption\Option;
  * @method static TaskLogEntryResolver<LengthAwarePaginator<int, TaskLogEntry>> & PaginatorResolver<TaskLogEntry> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<TaskLogEntry, TaskLogEntryResolver<TaskLogEntry> & RecordResolver<TaskLogEntry>, TaskLogEntryResolver<Option<TaskLogEntry>> & OptionResolver<TaskLogEntry>, TaskLogEntryResolver<Collection<int, TaskLogEntry>> & CollectionResolver<TaskLogEntry>, TaskLogEntryResolver<LengthAwarePaginator<int, TaskLogEntry>> & PaginatorResolver<TaskLogEntry>> pageAfter(string $taskId, int $sequence, int $limit)
  * @method static ScopedRecords<TaskLogEntry, TaskLogEntryResolver<TaskLogEntry> & RecordResolver<TaskLogEntry>, TaskLogEntryResolver<Option<TaskLogEntry>> & OptionResolver<TaskLogEntry>, TaskLogEntryResolver<Collection<int, TaskLogEntry>> & CollectionResolver<TaskLogEntry>, TaskLogEntryResolver<LengthAwarePaginator<int, TaskLogEntry>> & PaginatorResolver<TaskLogEntry>> pageBefore(string $taskId, int|null $sequence, int $limit)
- * @method static TaskLogEntryResolver<int> nextSequenceOf(Task $task)
- * @method static ScopedRecords<TaskLogEntry, TaskLogEntryResolver<TaskLogEntry> & RecordResolver<TaskLogEntry>, TaskLogEntryResolver<Option<TaskLogEntry>> & OptionResolver<TaskLogEntry>, TaskLogEntryResolver<Collection<int, TaskLogEntry>> & CollectionResolver<TaskLogEntry>, TaskLogEntryResolver<LengthAwarePaginator<int, TaskLogEntry>> & PaginatorResolver<TaskLogEntry>> ofTaskWithId(string $taskId, string $entryId)
+ * @method static TaskLogEntryResolver<int> nextSequenceFor(Task $task)
+ * @method static ScopedRecords<TaskLogEntry, TaskLogEntryResolver<TaskLogEntry> & RecordResolver<TaskLogEntry>, TaskLogEntryResolver<Option<TaskLogEntry>> & OptionResolver<TaskLogEntry>, TaskLogEntryResolver<Collection<int, TaskLogEntry>> & CollectionResolver<TaskLogEntry>, TaskLogEntryResolver<LengthAwarePaginator<int, TaskLogEntry>> & PaginatorResolver<TaskLogEntry>> forTaskWithId(string $taskId, string $entryId)
  */
 class TaskLogEntryResolver extends ModelResolver implements SubjectResolver
 {
@@ -80,15 +80,15 @@ class TaskLogEntryResolver extends ModelResolver implements SubjectResolver
      *
      * @return TaskLogEntryResolver<int>
      */
-    protected static function scopeNextSequenceOf(Task $task): self
+    protected static function scopeNextSequenceFor(Task $task): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNextSequenceOf($query, $task));
+        return new self(static fn (JournalBuilder $query) => self::readNextSequenceFor($query, $task));
     }
 
     /**
      * @param  JournalBuilder<TaskLogEntry>  $query
      */
-    private static function readNextSequenceOf(JournalBuilder $query, Task $task): int
+    private static function readNextSequenceFor(JournalBuilder $query, Task $task): int
     {
         return (int) $query->ofTask($task->id)->max('sequence') + 1;
     }
@@ -98,7 +98,7 @@ class TaskLogEntryResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<TaskLogEntry, TaskLogEntryResolver<TaskLogEntry> & RecordResolver<TaskLogEntry>, TaskLogEntryResolver<Option<TaskLogEntry>> & OptionResolver<TaskLogEntry>, TaskLogEntryResolver<Collection<int, TaskLogEntry>> & CollectionResolver<TaskLogEntry>, TaskLogEntryResolver<LengthAwarePaginator<int, TaskLogEntry>> & PaginatorResolver<TaskLogEntry>>
      */
-    protected static function scopeOfTaskWithId(string $taskId, string $entryId): ScopedRecords
+    protected static function scopeForTaskWithId(string $taskId, string $entryId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofTask($taskId)->whereKey($entryId));
     }

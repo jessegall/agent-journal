@@ -62,12 +62,12 @@ final class ReadQuestionTest extends TestCase
         $this->journal->run(new AnswerQuestionCommand($this->question->id, 'Postgres.'));
         $this->journal->run(new ReadQuestionCommand($this->question->id));
 
-        $this->assertNull(QuestionAnswerNoticeResolver::ofQuestion($this->question)->optional()->resolve()->getOrElse(null)?->read_at);
+        $this->assertNull(QuestionAnswerNoticeResolver::forQuestion($this->question)->optional()->resolve()->getOrElse(null)?->read_at);
 
         $this->journal->actAs('Planner');
         $this->journal->run(new ReadQuestionCommand($this->question->id));
 
-        $this->assertNotNull(QuestionAnswerNoticeResolver::ofQuestion($this->question)->optional()->resolve()->getOrElse(null)?->read_at);
+        $this->assertNotNull(QuestionAnswerNoticeResolver::forQuestion($this->question)->optional()->resolve()->getOrElse(null)?->read_at);
     }
 
     public function test_anyone_else_is_refused(): void

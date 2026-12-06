@@ -26,7 +26,7 @@ final readonly class RecordReplyDeliveryHandler implements CommandHandler
     public function handle(RecordReplyDeliveryCommand $command): void
     {
         $message = $this->messageResolver->ofId($command->messageId)->locked()->one()->resolve();
-        $found = $this->messageHandlingResolver->ofReader($message->id, $command->reader)->optional()->resolve();
+        $found = $this->messageHandlingResolver->forMessageAndReader($message->id, $command->reader)->optional()->resolve();
         $undelivered = $found->filter(static fn (MessageHandling $handling) => $handling->delivered_at === null);
 
         if ($undelivered->isEmpty()) {
@@ -36,7 +36,7 @@ final readonly class RecordReplyDeliveryHandler implements CommandHandler
         $grant = $undelivered->get();
 
         $reader = $this->participants->reader($command->reader);
-        $found = $this->messageResolver->grantedReply($reader, $message->inbox_id, $message->id)->optional()->resolve();
+        $found = $this->messageResolver->grantedUnansweredInInboxWithId($reader, $message->inbox_id, $message->id)->optional()->resolve();
 
         if ($found->isDefined()) {
             $eligible = $found->get();

@@ -29,7 +29,7 @@ final readonly class ReceiptPublisher
         $stored = $this->outputAssessmentResolver->oneById($verified->result->id)->resolve();
         $checked = $this->validator->verify($stored);
 
-        $earlier = $this->resultReceiptResolver->currentOfSegment($checked->segment->id)->optional()->resolve();
+        $earlier = $this->resultReceiptResolver->currentForSegment($checked->segment->id)->optional()->resolve();
         $receipt = ResultReceipt::create($checked, $this->exitPolicyDigest($checked));
         $earlier->forAll(static fn (ResultReceipt $superseded) => $superseded->supersedeBy($receipt));
 

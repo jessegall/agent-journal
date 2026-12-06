@@ -31,7 +31,7 @@ final class ProcessRunsControllerRunOutcomeGetTest extends GuardedRouteEntryTest
         $this->openAcmeRequest();
         $run = $this->normalRun(0, self::PASSED_OUTPUT)->process_run_id;
         $this->app->make(RunOutcomes::class)
-            ->record(ProcessRunResolver::forAnyActor($run)->one()->resolve(), RunLogicalResult::Succeeded, RunResultSource::Signed);
+            ->record(ProcessRunResolver::forAnyoneWithId($run)->one()->resolve(), RunLogicalResult::Succeeded, RunResultSource::Signed);
 
         $this->actingAs($this->journal->ownerUser())->get(route('processes.run-outcome', ['run' => $run]).'?run=ignored')
             ->assertInertia(fn (AssertableInertia $page) => $page

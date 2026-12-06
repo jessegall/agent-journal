@@ -34,7 +34,7 @@ use PhpOption\Option;
  * @method static MessagePinResolver<Option<MessagePin>> & OptionResolver<MessagePin> optionalById(string $id)
  * @method static MessagePinResolver<Collection<int, MessagePin>> & CollectionResolver<MessagePin> manyById(string ...$ids)
  * @method static MessagePinResolver<LengthAwarePaginator<int, MessagePin>> & PaginatorResolver<MessagePin> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<MessagePin, MessagePinResolver<MessagePin> & RecordResolver<MessagePin>, MessagePinResolver<Option<MessagePin>> & OptionResolver<MessagePin>, MessagePinResolver<Collection<int, MessagePin>> & CollectionResolver<MessagePin>, MessagePinResolver<LengthAwarePaginator<int, MessagePin>> & PaginatorResolver<MessagePin>> ownedOfMessage(ActorReference $owner, string $inboxId, string $messageId)
+ * @method static ScopedRecords<MessagePin, MessagePinResolver<MessagePin> & RecordResolver<MessagePin>, MessagePinResolver<Option<MessagePin>> & OptionResolver<MessagePin>, MessagePinResolver<Collection<int, MessagePin>> & CollectionResolver<MessagePin>, MessagePinResolver<LengthAwarePaginator<int, MessagePin>> & PaginatorResolver<MessagePin>> ownedForMessage(ActorReference $owner, string $inboxId, string $messageId)
  * @method static ScopedRecords<MessagePin, MessagePinResolver<MessagePin> & RecordResolver<MessagePin>, MessagePinResolver<Option<MessagePin>> & OptionResolver<MessagePin>, MessagePinResolver<Collection<int, MessagePin>> & CollectionResolver<MessagePin>, MessagePinResolver<LengthAwarePaginator<int, MessagePin>> & PaginatorResolver<MessagePin>> newestOwned(ActorReference $owner, int $limit)
  */
 class MessagePinResolver extends ModelResolver implements SubjectResolver
@@ -49,7 +49,7 @@ class MessagePinResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<MessagePin, MessagePinResolver<MessagePin> & RecordResolver<MessagePin>, MessagePinResolver<Option<MessagePin>> & OptionResolver<MessagePin>, MessagePinResolver<Collection<int, MessagePin>> & CollectionResolver<MessagePin>, MessagePinResolver<LengthAwarePaginator<int, MessagePin>> & PaginatorResolver<MessagePin>>
      */
-    protected static function scopeOwnedOfMessage(
+    protected static function scopeOwnedForMessage(
         ActorReference $owner,
         string $inboxId,
         string $messageId,

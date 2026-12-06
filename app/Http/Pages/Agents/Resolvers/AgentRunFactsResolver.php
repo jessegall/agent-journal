@@ -33,7 +33,7 @@ final class AgentRunFactsResolver extends PageDataResolver
         $agent = $this->agentWithSession();
         $resource = $agent->asResource();
         $session = $agent->latestSession?->asResource();
-        $liveSession = AgentSessionResolver::liveResourceOf($resource->id)->resolve();
+        $liveSession = AgentSessionResolver::liveResourceFor($resource->id)->resolve();
         $driverLabel = $this->driverLabelOf($session?->driverKey);
         $project = AgentListItemData::projectOf($agent);
         $parentName = $this->parentNameOf($agent);

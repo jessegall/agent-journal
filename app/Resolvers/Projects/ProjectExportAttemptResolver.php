@@ -34,11 +34,11 @@ use PhpOption\Option;
  * @method static ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt> optionalById(string $id)
  * @method static ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> & CollectionResolver<ProjectExportAttempt> manyById(string ...$ids)
  * @method static ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>> & PaginatorResolver<ProjectExportAttempt> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<ProjectExportAttempt, ProjectExportAttemptResolver<ProjectExportAttempt> & RecordResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> & CollectionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>> & PaginatorResolver<ProjectExportAttempt>> openOfActor()
+ * @method static ScopedRecords<ProjectExportAttempt, ProjectExportAttemptResolver<ProjectExportAttempt> & RecordResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> & CollectionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>> & PaginatorResolver<ProjectExportAttempt>> openForActor()
  * @method static ScopedRecords<ProjectExportAttempt, ProjectExportAttemptResolver<ProjectExportAttempt> & RecordResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> & CollectionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>> & PaginatorResolver<ProjectExportAttempt>> waitingByDigest(string $codeDigest)
  * @method static ProjectExportAttemptResolver<bool> isWaitingFor(string $codeDigest)
  * @method static ProjectExportAttemptResolver<FolderReportStatus> folderReportStatus(string $codeDigest)
- * @method static ProjectExportAttemptResolver<ProjectExportAttempt|null> liveOfActor()
+ * @method static ProjectExportAttemptResolver<ProjectExportAttempt|null> liveForActor()
  */
 class ProjectExportAttemptResolver extends ModelResolver implements SubjectResolver
 {
@@ -52,7 +52,7 @@ class ProjectExportAttemptResolver extends ModelResolver implements SubjectResol
      *
      * @return ScopedRecords<ProjectExportAttempt, ProjectExportAttemptResolver<ProjectExportAttempt> & RecordResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> & CollectionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>> & PaginatorResolver<ProjectExportAttempt>>
      */
-    protected static function scopeOpenOfActor(): ScopedRecords
+    protected static function scopeOpenForActor(): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->open()->limit(50));
     }
@@ -120,15 +120,15 @@ class ProjectExportAttemptResolver extends ModelResolver implements SubjectResol
      *
      * @return ProjectExportAttemptResolver<ProjectExportAttempt|null>
      */
-    protected static function scopeLiveOfActor(): self
+    protected static function scopeLiveForActor(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLiveOfActor($query));
+        return new self(static fn (JournalBuilder $query) => self::readLiveForActor($query));
     }
 
     /**
      * @param  JournalBuilder<ProjectExportAttempt>  $query
      */
-    private static function readLiveOfActor(JournalBuilder $query): ProjectExportAttempt|null
+    private static function readLiveForActor(JournalBuilder $query): ProjectExportAttempt|null
     {
         $newest = $query->newestFirst()->first();
 

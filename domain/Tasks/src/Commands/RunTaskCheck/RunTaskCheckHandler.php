@@ -39,7 +39,7 @@ final readonly class RunTaskCheckHandler extends TaskCommandHandler
     public function handle(RunTaskCheckCommand $command, Task $task): string
     {
         $this->assertCurrentTaskRun($task, $command->runNumber);
-        $run = $this->taskRunResolver->numberedOf($task, $command->runNumber)->one()->resolve();
+        $run = $this->taskRunResolver->numberedFor($task, $command->runNumber)->one()->resolve();
         $caller = $command->dispatchedBy();
 
         $this->processRuns->actorOf($command->processRunId)

@@ -31,7 +31,7 @@ final readonly class DraftRepository implements DraftResolverContract
     public function current(int $documentNumber): DraftView
     {
         $missing = DraftMissing::forDocument($documentNumber);
-        $document = $this->documentResolver->publishedDraft($documentNumber)->refusing($missing)->one()->resolve();
+        $document = $this->documentResolver->publishedNumberedWithDraft($documentNumber)->refusing($missing)->one()->resolve();
 
         $draft = $document->draft ?? throw DraftMissing::forDocument($documentNumber);
 
@@ -45,7 +45,7 @@ final readonly class DraftRepository implements DraftResolverContract
     public function stateOf(int $documentNumber): DraftState
     {
         $missing = DraftMissing::forDocument($documentNumber);
-        $document = $this->documentResolver->publishedDraft($documentNumber)->refusing($missing)->one()->resolve();
+        $document = $this->documentResolver->publishedNumberedWithDraft($documentNumber)->refusing($missing)->one()->resolve();
 
         $draft = $document->draft;
 

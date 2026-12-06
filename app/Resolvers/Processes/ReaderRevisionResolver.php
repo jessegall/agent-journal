@@ -33,8 +33,8 @@ use PhpOption\Option;
  * @method static ReaderRevisionResolver<Option<ReaderRevision>> & OptionResolver<ReaderRevision> optionalById(string $id)
  * @method static ReaderRevisionResolver<Collection<int, ReaderRevision>> & CollectionResolver<ReaderRevision> manyById(string ...$ids)
  * @method static ReaderRevisionResolver<LengthAwarePaginator<int, ReaderRevision>> & PaginatorResolver<ReaderRevision> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<ReaderRevision, ReaderRevisionResolver<ReaderRevision> & RecordResolver<ReaderRevision>, ReaderRevisionResolver<Option<ReaderRevision>> & OptionResolver<ReaderRevision>, ReaderRevisionResolver<Collection<int, ReaderRevision>> & CollectionResolver<ReaderRevision>, ReaderRevisionResolver<LengthAwarePaginator<int, ReaderRevision>> & PaginatorResolver<ReaderRevision>> ofShellRequest(string $requestId, int $limit)
- * @method static ScopedRecords<ReaderRevision, ReaderRevisionResolver<ReaderRevision> & RecordResolver<ReaderRevision>, ReaderRevisionResolver<Option<ReaderRevision>> & OptionResolver<ReaderRevision>, ReaderRevisionResolver<Collection<int, ReaderRevision>> & CollectionResolver<ReaderRevision>, ReaderRevisionResolver<LengthAwarePaginator<int, ReaderRevision>> & PaginatorResolver<ReaderRevision>> ofShellRequestWithId(string $requestId, string $readerId)
+ * @method static ScopedRecords<ReaderRevision, ReaderRevisionResolver<ReaderRevision> & RecordResolver<ReaderRevision>, ReaderRevisionResolver<Option<ReaderRevision>> & OptionResolver<ReaderRevision>, ReaderRevisionResolver<Collection<int, ReaderRevision>> & CollectionResolver<ReaderRevision>, ReaderRevisionResolver<LengthAwarePaginator<int, ReaderRevision>> & PaginatorResolver<ReaderRevision>> forShellRequest(string $requestId, int $limit)
+ * @method static ScopedRecords<ReaderRevision, ReaderRevisionResolver<ReaderRevision> & RecordResolver<ReaderRevision>, ReaderRevisionResolver<Option<ReaderRevision>> & OptionResolver<ReaderRevision>, ReaderRevisionResolver<Collection<int, ReaderRevision>> & CollectionResolver<ReaderRevision>, ReaderRevisionResolver<LengthAwarePaginator<int, ReaderRevision>> & PaginatorResolver<ReaderRevision>> forShellRequestWithId(string $requestId, string $readerId)
  */
 class ReaderRevisionResolver extends ModelResolver implements SubjectResolver
 {
@@ -48,7 +48,7 @@ class ReaderRevisionResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<ReaderRevision, ReaderRevisionResolver<ReaderRevision> & RecordResolver<ReaderRevision>, ReaderRevisionResolver<Option<ReaderRevision>> & OptionResolver<ReaderRevision>, ReaderRevisionResolver<Collection<int, ReaderRevision>> & CollectionResolver<ReaderRevision>, ReaderRevisionResolver<LengthAwarePaginator<int, ReaderRevision>> & PaginatorResolver<ReaderRevision>>
      */
-    protected static function scopeOfShellRequest(string $requestId, int $limit): ScopedRecords
+    protected static function scopeForShellRequest(string $requestId, int $limit): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofShellRequest($requestId)->limit($limit));
     }
@@ -58,7 +58,7 @@ class ReaderRevisionResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<ReaderRevision, ReaderRevisionResolver<ReaderRevision> & RecordResolver<ReaderRevision>, ReaderRevisionResolver<Option<ReaderRevision>> & OptionResolver<ReaderRevision>, ReaderRevisionResolver<Collection<int, ReaderRevision>> & CollectionResolver<ReaderRevision>, ReaderRevisionResolver<LengthAwarePaginator<int, ReaderRevision>> & PaginatorResolver<ReaderRevision>>
      */
-    protected static function scopeOfShellRequestWithId(string $requestId, string $readerId): ScopedRecords
+    protected static function scopeForShellRequestWithId(string $requestId, string $readerId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofShellRequest($requestId)->whereKey($readerId));
     }

@@ -56,7 +56,7 @@ final class HandOverGithubLoginControllerGithubHandoverPostTest extends RouteEnt
 
         $this->handOver(IntegrationFixtures::HANDOVER_CODE)->assertUnprocessable();
 
-        $this->assertNull(IntegrationAccountResolver::githubOf($journal->actorCalled('Owner'))->optional()->resolve()->getOrElse(null));
+        $this->assertNull(IntegrationAccountResolver::githubFor($journal->actorCalled('Owner'))->optional()->resolve()->getOrElse(null));
     }
 
     public function test_a_code_no_handover_waits_on_is_refused_before_github_is_requested(): void

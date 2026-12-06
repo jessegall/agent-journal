@@ -76,7 +76,7 @@ final readonly class InboxMembershipService
 
         $change();
 
-        $actors = $this->inboxMemberResolver->activeActorsOf($inbox->id)->resolve();
+        $actors = $this->inboxMemberResolver->activeActorsFor($inbox->id)->resolve();
 
         if ($actors === []) {
             return;

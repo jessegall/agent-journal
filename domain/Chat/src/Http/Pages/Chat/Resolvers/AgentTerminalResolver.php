@@ -35,7 +35,7 @@ final class AgentTerminalResolver extends PageDataResolver
     {
         $agentId = $this->request->targetId();
         $agent = $this->agents->visibleAgent($agentId);
-        $runs = ProcessRunResolver::newestOfActor($agentId, self::COMMAND_LIMIT)->many()->resolve();
+        $runs = ProcessRunResolver::newestForActor($agentId, self::COMMAND_LIMIT)->many()->resolve();
         $oldestFirst = array_reverse($runs->all());
         $displayed = array_map($this->commandOf(...), $oldestFirst);
         $commands = array_values($displayed);

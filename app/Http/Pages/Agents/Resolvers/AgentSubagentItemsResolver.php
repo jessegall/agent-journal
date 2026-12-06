@@ -31,7 +31,7 @@ final class AgentSubagentItemsResolver extends PageDataResolver
      */
     protected function resolveValue(): array
     {
-        $subagents = AgentResolver::subagentsOf($this->request->targetId())->resolve();
+        $subagents = AgentResolver::subagentsFor($this->request->targetId())->resolve();
 
         return array_map(fn (Agent $agent) => AgentListItemData::fromAgent($agent, $this->drivers), $subagents);
     }

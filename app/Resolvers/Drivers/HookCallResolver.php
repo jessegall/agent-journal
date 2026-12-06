@@ -15,7 +15,6 @@ use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
-use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -34,7 +33,6 @@ use PhpOption\Option;
  * @method static HookCallResolver<Option<HookCall>> & OptionResolver<HookCall> optionalById(string $id)
  * @method static HookCallResolver<Collection<int, HookCall>> & CollectionResolver<HookCall> manyById(string ...$ids)
  * @method static HookCallResolver<LengthAwarePaginator<int, HookCall>> & PaginatorResolver<HookCall> pageById(RecordPage $page, string ...$ids)
- * @method static HookCallResolver<CarbonImmutable|null> lastAtOf(string $sessionId)
  * @method static ScopedRecords<HookCall, HookCallResolver<HookCall> & RecordResolver<HookCall>, HookCallResolver<Option<HookCall>> & OptionResolver<HookCall>, HookCallResolver<Collection<int, HookCall>> & CollectionResolver<HookCall>, HookCallResolver<LengthAwarePaginator<int, HookCall>> & PaginatorResolver<HookCall>> forHookId(string $hookId)
  */
 class HookCallResolver extends ModelResolver implements SubjectResolver
@@ -43,30 +41,6 @@ class HookCallResolver extends ModelResolver implements SubjectResolver
      * @use HookCallResolverMakers<T>
      */
     use HookCallResolverMakers;
-
-    /**
-     * When the session's driver last called a hook, none before its first.
-     *
-     * @return HookCallResolver<CarbonImmutable|null>
-     */
-    protected static function scopeLastAtOf(string $sessionId): self
-    {
-        return new self(static fn (JournalBuilder $query) => self::readLastAtOf($query, $sessionId));
-    }
-
-    /**
-     * @param  JournalBuilder<HookCall>  $query
-     */
-    private static function readLastAtOf(JournalBuilder $query, string $sessionId): CarbonImmutable|null
-    {
-        $last = $query->acrossEveryAgent()->forSession($sessionId)->max('created_at');
-
-        if ($last === null) {
-            return null;
-        }
-
-        return CarbonImmutable::parse((string) $last);
-    }
 
     /**
      * The recorded call of this hook id.

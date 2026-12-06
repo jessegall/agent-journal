@@ -34,9 +34,9 @@ use PhpOption\Option;
  * @method static MemoryResolver<Option<Memory>> & OptionResolver<Memory> optionalById(string $id)
  * @method static MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory> manyById(string ...$ids)
  * @method static MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>> ownedForUpdate()
- * @method static MemoryResolver<list<string>> textsOf(ActorReference $owner)
- * @method static MemoryResolver<bool> hasAnyOf(ActorReference $owner)
+ * @method static ScopedRecords<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>> owned()
+ * @method static MemoryResolver<list<string>> textsFor(ActorReference $owner)
+ * @method static MemoryResolver<bool> hasAnyFor(ActorReference $owner)
  * @method static ScopedRecords<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>> ownedPage(ActorReference $owner, int $page, int $size)
  * @method static MemoryResolver<int> countOwned(ActorReference $owner)
  * @method static ScopedRecords<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>> ownedWithId(ActorReference $owner, string $id)
@@ -53,7 +53,7 @@ class MemoryResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>>
      */
-    protected static function scopeOwnedForUpdate(): ScopedRecords
+    protected static function scopeOwned(): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query);
     }
@@ -63,16 +63,16 @@ class MemoryResolver extends ModelResolver implements SubjectResolver
      *
      * @return MemoryResolver<list<string>>
      */
-    protected static function scopeTextsOf(ActorReference $owner): self
+    protected static function scopeTextsFor(ActorReference $owner): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readTextsOf($query, $owner));
+        return new self(static fn (JournalBuilder $query) => self::readTextsFor($query, $owner));
     }
 
     /**
      * @param  JournalBuilder<Memory>  $query
      * @return list<string>
      */
-    private static function readTextsOf(JournalBuilder $query, ActorReference $owner): array
+    private static function readTextsFor(JournalBuilder $query, ActorReference $owner): array
     {
         return array_values($query->ownedBy($owner)->byWeightDescendingThenId()->pluck('text')->all());
     }
@@ -82,15 +82,15 @@ class MemoryResolver extends ModelResolver implements SubjectResolver
      *
      * @return MemoryResolver<bool>
      */
-    protected static function scopeHasAnyOf(ActorReference $owner): self
+    protected static function scopeHasAnyFor(ActorReference $owner): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasAnyOf($query, $owner));
+        return new self(static fn (JournalBuilder $query) => self::readHasAnyFor($query, $owner));
     }
 
     /**
      * @param  JournalBuilder<Memory>  $query
      */
-    private static function readHasAnyOf(JournalBuilder $query, ActorReference $owner): bool
+    private static function readHasAnyFor(JournalBuilder $query, ActorReference $owner): bool
     {
         return $query->ownedBy($owner)->exists();
     }

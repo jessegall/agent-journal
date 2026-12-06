@@ -148,7 +148,7 @@ trait ArrangesProcessRuns
     {
         $id = $this->processRunIds[$name] ?? throw FixtureRefused::missingAlias('process run', $name, self::OWNER);
 
-        return ProcessRunResolver::forAnyActor($id)->one()->resolve();
+        return ProcessRunResolver::forAnyoneWithId($id)->one()->resolve();
     }
 
     /**
@@ -204,7 +204,7 @@ trait ArrangesProcessRuns
         $runId = $this->runOfOutput($number)->id;
         Event::listen($moment, function (ProcessRunConsumed|ProcessRunSpawned $event) use ($runId, $reason): void {
             if ($event->runId === $runId) {
-                ProcessRunResolver::forAnyActor($runId)->one()->resolve()->requestStop($reason);
+                ProcessRunResolver::forAnyoneWithId($runId)->one()->resolve()->requestStop($reason);
             }
         });
 
@@ -215,6 +215,6 @@ trait ArrangesProcessRuns
     {
         $output = ProcessOutputResolver::byNumber($number)->resolveOrThrow(FixtureRefused::missingAlias('numbered output', (string) $number, self::OWNER));
 
-        return ProcessRunResolver::forAnyActor($output->process_run_id)->one()->resolve();
+        return ProcessRunResolver::forAnyoneWithId($output->process_run_id)->one()->resolve();
     }
 }

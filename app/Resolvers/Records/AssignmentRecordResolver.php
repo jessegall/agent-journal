@@ -39,10 +39,10 @@ use PhpOption\Option;
  * @method static AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord> manyById(string ...$ids)
  * @method static AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<AssignmentRecord, AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>, AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>, AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>, AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>> forRecords(string $type, list<string> $ids)
- * @method static AssignmentRecordResolver<array<string, AssigneeIdentity>> holdersOf(list<string> $ids)
- * @method static AssignmentRecordResolver<array<string, Assignment>> assignmentsOf(list<string> $ids)
+ * @method static AssignmentRecordResolver<array<string, AssigneeIdentity>> holdersFor(list<string> $ids)
+ * @method static AssignmentRecordResolver<array<string, Assignment>> assignmentsFor(list<string> $ids)
  * @method static ScopedRecords<AssignmentRecord, AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>, AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>, AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>, AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>> forRecord(RecordIdentity $record)
- * @method static ScopedRecords<AssignmentRecord, AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>, AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>, AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>, AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>> ofAnyRecordsOldest(array<string, list<string>> $idsByType, int $limit)
+ * @method static ScopedRecords<AssignmentRecord, AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>, AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>, AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>, AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>> forAnyRecordsOldest(array<string, list<string>> $idsByType, int $limit)
  * @method static AssignmentRecordResolver<list<string>> heldOrSharedRecordIds(AssigneeIdentity $holder, array<string, Builder<*>> $shared, string $type, string|null $after, int $limit)
  * @method static ScopedRecords<AssignmentRecord, AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>, AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>, AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>, AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>> heldForRetirement(AssigneeIdentity $holder)
  */
@@ -72,9 +72,9 @@ class AssignmentRecordResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return AssignmentRecordResolver<array<string, AssigneeIdentity>>
      */
-    protected static function scopeHoldersOf(array $ids): self
+    protected static function scopeHoldersFor(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHoldersOf($query, $ids));
+        return new self(static fn (JournalBuilder $query) => self::readHoldersFor($query, $ids));
     }
 
     /**
@@ -82,7 +82,7 @@ class AssignmentRecordResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return array<string, AssigneeIdentity>
      */
-    private static function readHoldersOf(JournalBuilder $query, array $ids): array
+    private static function readHoldersFor(JournalBuilder $query, array $ids): array
     {
         return $query
             ->withoutGlobalScope(SignedInScope::class)
@@ -98,9 +98,9 @@ class AssignmentRecordResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return AssignmentRecordResolver<array<string, Assignment>>
      */
-    protected static function scopeAssignmentsOf(array $ids): self
+    protected static function scopeAssignmentsFor(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readAssignmentsOf($query, $ids));
+        return new self(static fn (JournalBuilder $query) => self::readAssignmentsFor($query, $ids));
     }
 
     /**
@@ -108,7 +108,7 @@ class AssignmentRecordResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return array<string, Assignment>
      */
-    private static function readAssignmentsOf(JournalBuilder $query, array $ids): array
+    private static function readAssignmentsFor(JournalBuilder $query, array $ids): array
     {
         return $query
             ->withoutGlobalScope(SignedInScope::class)
@@ -134,7 +134,7 @@ class AssignmentRecordResolver extends ModelResolver implements SubjectResolver
      * @param  array<string, list<string>>  $idsByType
      * @return ScopedRecords<AssignmentRecord, AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>, AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>, AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>, AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>>
      */
-    protected static function scopeOfAnyRecordsOldest(array $idsByType, int $limit): ScopedRecords
+    protected static function scopeForAnyRecordsOldest(array $idsByType, int $limit): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofAnyRecords($idsByType)->limit($limit)->oldestFirst());
     }

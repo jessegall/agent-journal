@@ -144,7 +144,7 @@ final readonly class SendMessageHandler implements CommandHandler
      */
     private function senderDriverKey(ActorReference $sender): Option
     {
-        $session = $this->agentSessionResolver->newestRunningFor($sender->id)->optional()->resolve();
+        $session = $this->agentSessionResolver->liveFor($sender->id)->optional()->resolve();
 
         return $session->map(static fn (AgentSession $running) => $running->driver_key);
     }

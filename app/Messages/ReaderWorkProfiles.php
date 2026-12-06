@@ -45,10 +45,10 @@ final class ReaderWorkProfiles
             return ReaderAction::Observe;
         }
 
-        $found = $this->agentSessionResolver->liveOf($reader->id)->optional()->resolve();
+        $found = $this->agentSessionResolver->liveFor($reader->id)->optional()->resolve();
 
         if ($found->isEmpty()) {
-            $found = $this->agentSessionResolver->latestOf($reader->id)->optional()->resolve();
+            $found = $this->agentSessionResolver->latestFor($reader->id)->optional()->resolve();
         }
 
         if ($found->isEmpty()) {

@@ -25,13 +25,13 @@ final class SaveProfileSettingsDraftTest extends TestCase
     {
         $this->journal->owner()->installProfiles();
         $key = ProfileKey::fromString('agent');
-        $active = ProfileRevisionResolver::currentOf(ProfileResolver::byKey($key)->one()->resolve())->one()->resolve()->revision;
+        $active = ProfileRevisionResolver::currentFor(ProfileResolver::byKey($key)->one()->resolve())->one()->resolve()->revision;
         $settings = new ProfileSettingsData('Writer', '', new ProfileDriverDefaults(), [], []);
 
         $command = new SaveProfileSettingsDraftCommand($key, 0, $active, $settings);
 
         $this->assertSame(1, $this->journal->asOwner($command));
-        $this->assertSame(0, ProfileDraftResolver::forProfile($key)->resolve()->working_version);
+        $this->assertSame(0, ProfileDraftResolver::forProfileOrNew($key)->resolve()->working_version);
         $stale = new SaveProfileSettingsDraftCommand(
             $key,
             0,

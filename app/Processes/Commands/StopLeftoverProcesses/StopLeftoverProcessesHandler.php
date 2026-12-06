@@ -19,7 +19,7 @@ final readonly class StopLeftoverProcessesHandler implements CommandHandler
      */
     public function handle(StopLeftoverProcessesCommand $command): string
     {
-        $run = $this->processRunResolver->acrossActors($command->runId)->one()->resolve();
+        $run = $this->processRunResolver->forAnyoneWithId($command->runId)->one()->resolve();
         $run->stopLeftoverProcesses();
 
         return $run->getKey();

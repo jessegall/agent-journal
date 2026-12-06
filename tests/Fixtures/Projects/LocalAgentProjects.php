@@ -24,7 +24,7 @@ final class LocalAgentProjects implements AgentProjects
 
     public function projectsOf(array $agentIds): array
     {
-        $owners = AgentResolver::projectOwnersOf($agentIds)->resolve();
+        $owners = AgentResolver::projectOwnersFor($agentIds)->resolve();
         $local = ProjectOwner::ofProject(TestProjects::local()->id);
 
         return array_replace(array_fill_keys($agentIds, $local), $owners);

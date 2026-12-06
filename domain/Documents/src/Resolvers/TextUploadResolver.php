@@ -35,8 +35,8 @@ use PhpOption\Option;
  * @method static TextUploadResolver<Option<TextUpload>> & OptionResolver<TextUpload> optionalById(string $id)
  * @method static TextUploadResolver<Collection<int, TextUpload>> & CollectionResolver<TextUpload> manyById(string ...$ids)
  * @method static TextUploadResolver<LengthAwarePaginator<int, TextUpload>> & PaginatorResolver<TextUpload> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<TextUpload, TextUploadResolver<TextUpload> & RecordResolver<TextUpload>, TextUploadResolver<Option<TextUpload>> & OptionResolver<TextUpload>, TextUploadResolver<Collection<int, TextUpload>> & CollectionResolver<TextUpload>, TextUploadResolver<LengthAwarePaginator<int, TextUpload>> & PaginatorResolver<TextUpload>> all(string $id)
- * @method static ScopedRecords<TextUpload, TextUploadResolver<TextUpload> & RecordResolver<TextUpload>, TextUploadResolver<Option<TextUpload>> & OptionResolver<TextUpload>, TextUploadResolver<Collection<int, TextUpload>> & CollectionResolver<TextUpload>, TextUploadResolver<LengthAwarePaginator<int, TextUpload>> & PaginatorResolver<TextUpload>> sealed(string $id)
+ * @method static ScopedRecords<TextUpload, TextUploadResolver<TextUpload> & RecordResolver<TextUpload>, TextUploadResolver<Option<TextUpload>> & OptionResolver<TextUpload>, TextUploadResolver<Collection<int, TextUpload>> & CollectionResolver<TextUpload>, TextUploadResolver<LengthAwarePaginator<int, TextUpload>> & PaginatorResolver<TextUpload>> unexpiredWithId(string $id)
+ * @method static ScopedRecords<TextUpload, TextUploadResolver<TextUpload> & RecordResolver<TextUpload>, TextUploadResolver<Option<TextUpload>> & OptionResolver<TextUpload>, TextUploadResolver<Collection<int, TextUpload>> & CollectionResolver<TextUpload>, TextUploadResolver<LengthAwarePaginator<int, TextUpload>> & PaginatorResolver<TextUpload>> sealedWithId(string $id)
  * @method static TextUploadResolver<TextUpload> sealedFor(SessionProvenance $sessions, string $sessionId, string $id)
  * @method static TextUploadResolver<int> countActive()
  */
@@ -52,7 +52,7 @@ class TextUploadResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<TextUpload, TextUploadResolver<TextUpload> & RecordResolver<TextUpload>, TextUploadResolver<Option<TextUpload>> & OptionResolver<TextUpload>, TextUploadResolver<Collection<int, TextUpload>> & CollectionResolver<TextUpload>, TextUploadResolver<LengthAwarePaginator<int, TextUpload>> & PaginatorResolver<TextUpload>>
      */
-    protected static function scopeAll(string $id): ScopedRecords
+    protected static function scopeUnexpiredWithId(string $id): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->unexpired()
@@ -65,7 +65,7 @@ class TextUploadResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<TextUpload, TextUploadResolver<TextUpload> & RecordResolver<TextUpload>, TextUploadResolver<Option<TextUpload>> & OptionResolver<TextUpload>, TextUploadResolver<Collection<int, TextUpload>> & CollectionResolver<TextUpload>, TextUploadResolver<LengthAwarePaginator<int, TextUpload>> & PaginatorResolver<TextUpload>>
      */
-    protected static function scopeSealed(string $id): ScopedRecords
+    protected static function scopeSealedWithId(string $id): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->unexpired()->alreadySealed()->whereKey($id))
             ->refusing(UploadExpired::forUpload());

@@ -20,7 +20,7 @@ final readonly class ReattachProjectFolderHandler implements CommandHandler
 
     public function handle(ReattachProjectFolderCommand $command): void
     {
-        $folder = $this->projectFolderResolver->ofProject($command->projectId)->one()->resolve();
+        $folder = $this->projectFolderResolver->forProject($command->projectId)->one()->resolve();
 
         $folder->reattach();
         $this->jobs->dispatch(new PrepareProjectFolder($folder->id));

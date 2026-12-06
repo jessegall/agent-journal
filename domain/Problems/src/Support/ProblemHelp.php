@@ -131,7 +131,7 @@ final readonly class ProblemHelp
     private function recipientsOf(array $agents): array
     {
         $ids = array_map(fn (Agent $agent) => $agent->id, $agents);
-        $sessions = $this->agentSessionResolver->runningOfAgents($ids)->many()->resolve()->keyBy('agent_id');
+        $sessions = $this->agentSessionResolver->runningForAgents($ids)->many()->resolve()->keyBy('agent_id');
 
         $recipients = [];
 

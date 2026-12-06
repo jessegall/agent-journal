@@ -64,14 +64,14 @@ final readonly class OutputSummaries
             return SegmentResult::recorded($receipt->get()->outcome->value, $receipt->get()->receiptId);
         }
 
-        $found = $this->outputAssessmentResolver->latestOf($segment)->optional()->resolve();
+        $found = $this->outputAssessmentResolver->latestFor($segment)->optional()->resolve();
 
         if ($found->isEmpty()) {
             if ($this->assessments->pairOf($segment) !== []) {
                 return SegmentResult::reading();
             }
 
-            $request = $this->shellRequestResolver->openOfOperation($segment->operation)->optional()->resolve();
+            $request = $this->shellRequestResolver->openForOperation($segment->operation)->optional()->resolve();
 
             if ($this->rules->registry()->needsReader($segment->operation) && $request->isDefined()) {
                 return SegmentResult::noReader($request->get()->id);

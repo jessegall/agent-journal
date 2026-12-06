@@ -202,7 +202,7 @@ final class ShellRequestDetailResolver extends PageDataResolver
     private function unsampledOf(ShellRequest $request, ShellRule|null $declared): array
     {
         $statuses = [];
-        $endCodes = SegmentRunResolver::sampledEndCodesOf($request)->resolve();
+        $endCodes = SegmentRunResolver::sampledEndCodesFor($request)->resolve();
 
         foreach ($declared === null ? [] : $declared->contracts as $contract) {
             foreach ($contract->exits->branchesMissing($endCodes) as $branch) {

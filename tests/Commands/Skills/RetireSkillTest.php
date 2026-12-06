@@ -65,7 +65,7 @@ final class RetireSkillTest extends TestCase
             'user-review-notes',
             array_column(json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR), 'key'),
         );
-        $this->assertCount(1, array_values(SkillRevisionResolver::historyOf(Skill::query()->whereKey($created->skillId)->firstOrFail(), 10)->many()->resolve()->all()));
+        $this->assertCount(1, array_values(SkillRevisionResolver::historyFor(Skill::query()->whereKey($created->skillId)->firstOrFail(), 10)->many()->resolve()->all()));
     }
 
     public function test_another_owner_cannot_retire_it(): void

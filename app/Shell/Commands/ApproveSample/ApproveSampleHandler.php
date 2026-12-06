@@ -39,7 +39,7 @@ final readonly class ApproveSampleHandler implements CommandHandler
      */
     public function handle(ApproveSampleCommand $command): string
     {
-        $request = $this->shellRequestResolver->forChange($command->shellRequestId)->one()->resolve();
+        $request = $this->shellRequestResolver->withIdAndProject($command->shellRequestId)->one()->resolve();
 
         if ($command->commandDigest !== $request->source_digest) {
             throw SampleRefused::otherCommand($request->id);

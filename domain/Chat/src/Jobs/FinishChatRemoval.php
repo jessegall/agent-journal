@@ -42,7 +42,7 @@ final class FinishChatRemoval implements ShouldQueueAfterCommit
             fn (Collection $sessions) => $this->finishAll($stops, $sessions),
         );
 
-        if (AgentSessionResolver::isAnyRunningOf($this->agentIds)->resolve()) {
+        if (AgentSessionResolver::isAnyRunningFor($this->agentIds)->resolve()) {
             throw ChatRemovalUnfinished::sessionStillRunning();
         }
 

@@ -60,7 +60,7 @@ final readonly class ChatFixtures
 
     public function pinOf(Inbox $inbox, Message $message, string $member): MessagePin|null
     {
-        return MessagePinResolver::ownedOfMessage($this->journal->actorCalled($member), $inbox->id, $message->id)->optional()->resolve()->getOrElse(null);
+        return MessagePinResolver::ownedForMessage($this->journal->actorCalled($member), $inbox->id, $message->id)->optional()->resolve()->getOrElse(null);
     }
 
     public function assertPinned(Inbox $inbox, Message $message, string $member): self

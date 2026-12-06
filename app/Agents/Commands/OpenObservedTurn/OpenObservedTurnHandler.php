@@ -25,7 +25,7 @@ final readonly class OpenObservedTurnHandler implements CommandHandler
     public function handle(OpenObservedTurnCommand $command): void
     {
         $session = $this->agentSessionResolver->oneById($command->request->sessionId)->resolve();
-        $this->sessionPolicyResolver->frozenOf($command->request->sessionId)->resolve();
+        $this->sessionPolicyResolver->frozenFor($command->request->sessionId)->resolve();
         $turn = SessionTurn::create($command->request);
 
         if ($turn === null) {

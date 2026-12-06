@@ -106,7 +106,7 @@ final class ShareGatewayRegistry
      */
     public function healthOf(ShareGatewayEndpoint $endpoint): GatewayHealth
     {
-        $gatewayKey = ShareGatewayConfigurationResolver::gatewayKeyOf($endpoint->share_gateway_configuration_id)->resolve();
+        $gatewayKey = ShareGatewayConfigurationResolver::gatewayKeyFor($endpoint->share_gateway_configuration_id)->resolve();
 
         return $this->get($gatewayKey)->health($endpoint->to_gateway_endpoint);
     }

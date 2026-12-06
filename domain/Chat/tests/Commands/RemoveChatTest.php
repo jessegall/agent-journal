@@ -31,8 +31,8 @@ final class RemoveChatTest extends TestCase
             ->agent('Lead')->subagent('Lead', 'Reader')->subagent('Reader', 'Scout')->idleAgent('Writer');
         $chat = $this->chatWith('Lead');
         $kept = $this->chatWith('Writer');
-        $childChat = InboxResolver::sharedWithParentOf($this->journal->agentCalled('Reader'))->resolve()->get();
-        $grandchildChat = InboxResolver::sharedWithParentOf($this->journal->agentCalled('Scout'))->resolve()->get();
+        $childChat = InboxResolver::sharedWithParentFor($this->journal->agentCalled('Reader'))->resolve()->get();
+        $grandchildChat = InboxResolver::sharedWithParentFor($this->journal->agentCalled('Scout'))->resolve()->get();
         $this->assertNotNull($childChat);
         $this->assertNotNull($grandchildChat);
 
@@ -57,7 +57,7 @@ final class RemoveChatTest extends TestCase
         $this->assertFalse(Agent::query()->notDeleted()->whereKey($removal->agentIds)->exists());
 
         foreach (['Lead', 'Reader', 'Scout'] as $name) {
-            $this->assertNull(AgentSessionResolver::liveOf($this->journal->agentCalled($name)->id)->optional()->resolve()->getOrElse(null));
+            $this->assertNull(AgentSessionResolver::liveFor($this->journal->agentCalled($name)->id)->optional()->resolve()->getOrElse(null));
         }
     }
 

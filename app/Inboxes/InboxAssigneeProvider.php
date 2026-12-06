@@ -34,7 +34,7 @@ final readonly class InboxAssigneeProvider implements AssigneeProvider
     {
         $this->actors->actor();
 
-        return $this->inboxResolver->assignee($recipient)->one()->resolve();
+        return $this->inboxResolver->namedForAssignee($recipient)->one()->resolve();
     }
 
     /**
@@ -44,7 +44,7 @@ final readonly class InboxAssigneeProvider implements AssigneeProvider
     {
         $this->actors->actor();
 
-        return $this->inboxResolver->assignee($recipient)->one()->resolve();
+        return $this->inboxResolver->namedForAssignee($recipient)->one()->resolve();
     }
 
     /**

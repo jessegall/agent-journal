@@ -50,7 +50,7 @@ final class AgentSessionsPage extends AgentShowPageLayout
 
     public static function countFor(string $targetId): int
     {
-        return count(AgentSessionResolver::historyOf($targetId)->resolve());
+        return count(AgentSessionResolver::historyFor($targetId)->resolve());
     }
 
     protected function tabComponent(): PageComponentData

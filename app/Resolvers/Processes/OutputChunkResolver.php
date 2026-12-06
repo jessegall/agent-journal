@@ -34,8 +34,8 @@ use PhpOption\Option;
  * @method static OutputChunkResolver<Collection<int, OutputChunk>> & CollectionResolver<OutputChunk> manyById(string ...$ids)
  * @method static OutputChunkResolver<LengthAwarePaginator<int, OutputChunk>> & PaginatorResolver<OutputChunk> pageById(RecordPage $page, string ...$ids)
  * @method static OutputChunkResolver<Collection<int, OutputChunk>> pageAfter(string $id)
- * @method static ScopedRecords<OutputChunk, OutputChunkResolver<OutputChunk> & RecordResolver<OutputChunk>, OutputChunkResolver<Option<OutputChunk>> & OptionResolver<OutputChunk>, OutputChunkResolver<Collection<int, OutputChunk>> & CollectionResolver<OutputChunk>, OutputChunkResolver<LengthAwarePaginator<int, OutputChunk>> & PaginatorResolver<OutputChunk>> newestOfSegment(string $runId)
- * @method static ScopedRecords<OutputChunk, OutputChunkResolver<OutputChunk> & RecordResolver<OutputChunk>, OutputChunkResolver<Option<OutputChunk>> & OptionResolver<OutputChunk>, OutputChunkResolver<Collection<int, OutputChunk>> & CollectionResolver<OutputChunk>, OutputChunkResolver<LengthAwarePaginator<int, OutputChunk>> & PaginatorResolver<OutputChunk>> ofSegmentRunsAtMost(list<string> $ids, int $limit)
+ * @method static ScopedRecords<OutputChunk, OutputChunkResolver<OutputChunk> & RecordResolver<OutputChunk>, OutputChunkResolver<Option<OutputChunk>> & OptionResolver<OutputChunk>, OutputChunkResolver<Collection<int, OutputChunk>> & CollectionResolver<OutputChunk>, OutputChunkResolver<LengthAwarePaginator<int, OutputChunk>> & PaginatorResolver<OutputChunk>> newestForSegment(string $runId)
+ * @method static ScopedRecords<OutputChunk, OutputChunkResolver<OutputChunk> & RecordResolver<OutputChunk>, OutputChunkResolver<Option<OutputChunk>> & OptionResolver<OutputChunk>, OutputChunkResolver<Collection<int, OutputChunk>> & CollectionResolver<OutputChunk>, OutputChunkResolver<LengthAwarePaginator<int, OutputChunk>> & PaginatorResolver<OutputChunk>> forSegmentRunsAtMost(list<string> $ids, int $limit)
  */
 class OutputChunkResolver extends ModelResolver implements SubjectResolver
 {
@@ -73,7 +73,7 @@ class OutputChunkResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<OutputChunk, OutputChunkResolver<OutputChunk> & RecordResolver<OutputChunk>, OutputChunkResolver<Option<OutputChunk>> & OptionResolver<OutputChunk>, OutputChunkResolver<Collection<int, OutputChunk>> & CollectionResolver<OutputChunk>, OutputChunkResolver<LengthAwarePaginator<int, OutputChunk>> & PaginatorResolver<OutputChunk>>
      */
-    protected static function scopeNewestOfSegment(string $runId): ScopedRecords
+    protected static function scopeNewestForSegment(string $runId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofSegmentRun($runId)->byOffsetDescending());
     }
@@ -84,7 +84,7 @@ class OutputChunkResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return ScopedRecords<OutputChunk, OutputChunkResolver<OutputChunk> & RecordResolver<OutputChunk>, OutputChunkResolver<Option<OutputChunk>> & OptionResolver<OutputChunk>, OutputChunkResolver<Collection<int, OutputChunk>> & CollectionResolver<OutputChunk>, OutputChunkResolver<LengthAwarePaginator<int, OutputChunk>> & PaginatorResolver<OutputChunk>>
      */
-    protected static function scopeOfSegmentRunsAtMost(array $ids, int $limit): ScopedRecords
+    protected static function scopeForSegmentRunsAtMost(array $ids, int $limit): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->ofSegmentRuns($ids)

@@ -69,7 +69,7 @@ final readonly class TaskActivityRepository implements TaskActivityResolverContr
     {
         $this->visibility->requireVisible($taskId);
         $size = self::sizeOf($limit);
-        $entries = $this->taskHistoryEntryResolver->pageOf($taskId, $beforeSequence, $size + 1)->many()->resolve();
+        $entries = $this->taskHistoryEntryResolver->pageFor($taskId, $beforeSequence, $size + 1)->many()->resolve();
         $shown = $entries->take($size);
 
         $transitions = array_values($shown->map(fn (TaskHistoryEntry $entry) => $entry->transition)->all());
@@ -81,7 +81,7 @@ final readonly class TaskActivityRepository implements TaskActivityResolverContr
     {
         $this->visibility->requireVisible($taskId);
         $size = self::sizeOf($limit);
-        $checks = $this->taskCheckResolver->pageOf($taskId, $afterId, $size + 1)->many()->resolve();
+        $checks = $this->taskCheckResolver->pageFor($taskId, $afterId, $size + 1)->many()->resolve();
         $shown = $checks->take($size);
 
         $proofs = array_values($shown->map(fn (TaskCheck $check) => $check->proof)->all());

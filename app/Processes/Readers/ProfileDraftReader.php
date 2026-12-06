@@ -25,7 +25,7 @@ final readonly class ProfileDraftReader
 
     public function draft(ProfileKey $profile): ProfileDraftData
     {
-        $draft = $this->profileDraftResolver->forProfile($profile)->resolve();
+        $draft = $this->profileDraftResolver->forProfileOrNew($profile)->resolve();
 
         return $this->workingCopy($draft);
     }

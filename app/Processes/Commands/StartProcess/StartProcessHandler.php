@@ -124,7 +124,7 @@ final readonly class StartProcessHandler implements CommandHandler
             return $outcome;
         }
 
-        $run = $this->processRunResolver->forAnyActor($outcome->runId)->one()->resolve();
+        $run = $this->processRunResolver->forAnyoneWithId($outcome->runId)->one()->resolve();
         $run->watchIn($session->id, CarbonImmutable::now(), $command->name);
         $output = ProcessOutput::create($run);
         $output->moveOn(0);

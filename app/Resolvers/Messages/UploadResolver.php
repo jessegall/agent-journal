@@ -33,8 +33,7 @@ use PhpOption\Option;
  * @method static UploadResolver<Option<Upload>> & OptionResolver<Upload> optionalById(string $id)
  * @method static UploadResolver<Collection<int, Upload>> & CollectionResolver<Upload> manyById(string ...$ids)
  * @method static UploadResolver<LengthAwarePaginator<int, Upload>> & PaginatorResolver<Upload> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<Upload, UploadResolver<Upload> & RecordResolver<Upload>, UploadResolver<Option<Upload>> & OptionResolver<Upload>, UploadResolver<Collection<int, Upload>> & CollectionResolver<Upload>, UploadResolver<LengthAwarePaginator<int, Upload>> & PaginatorResolver<Upload>> unsentOfActor(list<string> $ids)
- * @method static ScopedRecords<Upload, UploadResolver<Upload> & RecordResolver<Upload>, UploadResolver<Option<Upload>> & OptionResolver<Upload>, UploadResolver<Collection<int, Upload>> & CollectionResolver<Upload>, UploadResolver<LengthAwarePaginator<int, Upload>> & PaginatorResolver<Upload>> sent(string $uploadId)
+ * @method static ScopedRecords<Upload, UploadResolver<Upload> & RecordResolver<Upload>, UploadResolver<Option<Upload>> & OptionResolver<Upload>, UploadResolver<Collection<int, Upload>> & CollectionResolver<Upload>, UploadResolver<LengthAwarePaginator<int, Upload>> & PaginatorResolver<Upload>> unsentAmong(list<string> $ids)
  */
 class UploadResolver extends ModelResolver implements SubjectResolver
 {
@@ -49,22 +48,8 @@ class UploadResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return ScopedRecords<Upload, UploadResolver<Upload> & RecordResolver<Upload>, UploadResolver<Option<Upload>> & OptionResolver<Upload>, UploadResolver<Collection<int, Upload>> & CollectionResolver<Upload>, UploadResolver<LengthAwarePaginator<int, Upload>> & PaginatorResolver<Upload>>
      */
-    protected static function scopeUnsentOfActor(array $ids): ScopedRecords
+    protected static function scopeUnsentAmong(array $ids): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->unsent());
-    }
-
-    /**
-     * An upload of any actor a message carries, for a reader of that message's inbox to download.
-     *
-     * @return ScopedRecords<Upload, UploadResolver<Upload> & RecordResolver<Upload>, UploadResolver<Option<Upload>> & OptionResolver<Upload>, UploadResolver<Collection<int, Upload>> & CollectionResolver<Upload>, UploadResolver<LengthAwarePaginator<int, Upload>> & PaginatorResolver<Upload>>
-     */
-    protected static function scopeSent(string $uploadId): ScopedRecords
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->acrossActors()
-            ->whereKey($uploadId)
-            ->sent()
-            ->with('message'));
     }
 }

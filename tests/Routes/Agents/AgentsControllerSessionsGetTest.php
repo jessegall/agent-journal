@@ -24,7 +24,7 @@ final class AgentsControllerSessionsGetTest extends GuardedRouteEntryTestCase
     {
         $this->journal->owner()->installProfiles()->installInboxes()->agent('Writer')->subagent('Writer', 'Reader');
         $writer = $this->journal->agentCalled('Writer');
-        $session = AgentSessionResolver::liveOf($writer->id)->optional()->resolve()->getOrElse(null);
+        $session = AgentSessionResolver::liveFor($writer->id)->optional()->resolve()->getOrElse(null);
 
         $address = route('agents.sessions', ['agent' => $writer->id]);
 

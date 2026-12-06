@@ -35,8 +35,8 @@ use PhpOption\Option;
  * @method static ProcessEventResolver<Collection<int, ProcessEvent>> & CollectionResolver<ProcessEvent> manyById(string ...$ids)
  * @method static ProcessEventResolver<LengthAwarePaginator<int, ProcessEvent>> & PaginatorResolver<ProcessEvent> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<ProcessEvent, ProcessEventResolver<ProcessEvent> & RecordResolver<ProcessEvent>, ProcessEventResolver<Option<ProcessEvent>> & OptionResolver<ProcessEvent>, ProcessEventResolver<Collection<int, ProcessEvent>> & CollectionResolver<ProcessEvent>, ProcessEventResolver<LengthAwarePaginator<int, ProcessEvent>> & PaginatorResolver<ProcessEvent>> atSequence(ProcessRun $run, int $sequence)
- * @method static ProcessEventResolver<int> nextSequenceOf(ProcessRun $run)
- * @method static ProcessEventResolver<Option<ProcessEvent>> atSequenceOf(ProcessRun $run, int $sequence)
+ * @method static ProcessEventResolver<int> nextSequenceFor(ProcessRun $run)
+ * @method static ProcessEventResolver<Option<ProcessEvent>> atSequenceFor(ProcessRun $run, int $sequence)
  */
 class ProcessEventResolver extends ModelResolver implements SubjectResolver
 {
@@ -60,15 +60,15 @@ class ProcessEventResolver extends ModelResolver implements SubjectResolver
      *
      * @return ProcessEventResolver<int>
      */
-    protected static function scopeNextSequenceOf(ProcessRun $run): self
+    protected static function scopeNextSequenceFor(ProcessRun $run): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNextSequenceOf($query, $run));
+        return new self(static fn (JournalBuilder $query) => self::readNextSequenceFor($query, $run));
     }
 
     /**
      * @param  JournalBuilder<ProcessEvent>  $query
      */
-    private static function readNextSequenceOf(JournalBuilder $query, ProcessRun $run): int
+    private static function readNextSequenceFor(JournalBuilder $query, ProcessRun $run): int
     {
         return (int) $query->ofRun($run)->max('sequence') + 1;
     }
@@ -78,16 +78,16 @@ class ProcessEventResolver extends ModelResolver implements SubjectResolver
      *
      * @return ProcessEventResolver<Option<ProcessEvent>>
      */
-    protected static function scopeAtSequenceOf(ProcessRun $run, int $sequence): self
+    protected static function scopeAtSequenceFor(ProcessRun $run, int $sequence): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readAtSequenceOf($query, $run, $sequence));
+        return new self(static fn (JournalBuilder $query) => self::readAtSequenceFor($query, $run, $sequence));
     }
 
     /**
      * @param  JournalBuilder<ProcessEvent>  $query
      * @return Option<ProcessEvent>
      */
-    private static function readAtSequenceOf(JournalBuilder $query, ProcessRun $run, int $sequence): Option
+    private static function readAtSequenceFor(JournalBuilder $query, ProcessRun $run, int $sequence): Option
     {
         return $query->ofRun($run)->atSequence($sequence)->option();
     }

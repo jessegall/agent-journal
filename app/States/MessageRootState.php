@@ -82,7 +82,7 @@ final class MessageRootState extends SessionRootState
     private function recoverGranted(string $inboxId, string $messageId): Generator
     {
         $agent = AgentResolver::oneById($this->target->agentId)->resolve();
-        $found = MessageResolver::grantedReply($agent, $inboxId, $messageId)->optional()->resolve();
+        $found = MessageResolver::grantedUnansweredInInboxWithId($agent, $inboxId, $messageId)->optional()->resolve();
 
         if ($found->isDefined()) {
             $read = $found->get();
@@ -158,7 +158,7 @@ final class MessageRootState extends SessionRootState
      */
     private function recoverReplies(Agent $agent): Generator
     {
-        $messages = MessageResolver::grantedReplyPage($agent, $this->lastReply, self::REPLY_PAGE_LIMIT)->resolve();
+        $messages = MessageResolver::grantedUnansweredAfter($agent, $this->lastReply, self::REPLY_PAGE_LIMIT)->resolve();
 
         foreach ($messages as $message) {
             $start = new ReplyMessageStart($message, $agent->id);

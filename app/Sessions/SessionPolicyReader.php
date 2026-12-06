@@ -19,7 +19,7 @@ final readonly class SessionPolicyReader implements SessionPolicyReaderContract
 
     public function policyFor(string $sessionId): StartPolicy
     {
-        return $this->sessionPolicyResolver->ofSession($sessionId)->one()->resolve()->policy;
+        return $this->sessionPolicyResolver->forSession($sessionId)->one()->resolve()->policy;
     }
 
     public function isFrozenFor(string $sessionId): bool

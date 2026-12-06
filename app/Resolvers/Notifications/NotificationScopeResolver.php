@@ -37,7 +37,7 @@ use PhpOption\Option;
  * @method static NotificationScopeResolver<Collection<int, NotificationScope>> & CollectionResolver<NotificationScope> manyById(string ...$ids)
  * @method static NotificationScopeResolver<LengthAwarePaginator<int, NotificationScope>> & PaginatorResolver<NotificationScope> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<NotificationScope, NotificationScopeResolver<NotificationScope> & RecordResolver<NotificationScope>, NotificationScopeResolver<Option<NotificationScope>> & OptionResolver<NotificationScope>, NotificationScopeResolver<Collection<int, NotificationScope>> & CollectionResolver<NotificationScope>, NotificationScopeResolver<LengthAwarePaginator<int, NotificationScope>> & PaginatorResolver<NotificationScope>> for(string $key, ActorReference $recipient)
- * @method static NotificationScopeResolver<Option<string>> userOf(string $id)
+ * @method static NotificationScopeResolver<Option<string>> userFor(string $id)
  * @method static NotificationScopeResolver<list<string>> pendingMarkAllIds()
  * @method static NotificationScopeResolver<NotificationScope> lockedFor(string $key, ActorReference $recipient)
  */
@@ -65,16 +65,16 @@ class NotificationScopeResolver extends ModelResolver implements SubjectResolver
      *
      * @return NotificationScopeResolver<Option<string>>
      */
-    protected static function scopeUserOf(string $id): self
+    protected static function scopeUserFor(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readUserOf($query, $id));
+        return new self(static fn (JournalBuilder $query) => self::readUserFor($query, $id));
     }
 
     /**
      * @param  JournalBuilder<NotificationScope>  $query
      * @return Option<string>
      */
-    private static function readUserOf(JournalBuilder $query, string $id): Option
+    private static function readUserFor(JournalBuilder $query, string $id): Option
     {
         $scope = $query->whereKey($id)->ofUsers()->first();
 

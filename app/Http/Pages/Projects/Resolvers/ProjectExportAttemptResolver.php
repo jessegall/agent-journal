@@ -18,7 +18,7 @@ final class ProjectExportAttemptResolver extends PageDataResolver
 {
     protected function resolveValue(): ProjectExportAttemptData|null
     {
-        $attempt = \App\Resolvers\Projects\ProjectExportAttemptResolver::liveOfActor()->resolve();
+        $attempt = \App\Resolvers\Projects\ProjectExportAttemptResolver::liveForActor()->resolve();
 
         if ($attempt === null) {
             return null;

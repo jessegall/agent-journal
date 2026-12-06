@@ -34,7 +34,7 @@ use PhpOption\Option;
  * @method static EvidencePermitResolver<Option<EvidencePermit>> & OptionResolver<EvidencePermit> optionalById(string $id)
  * @method static EvidencePermitResolver<Collection<int, EvidencePermit>> & CollectionResolver<EvidencePermit> manyById(string ...$ids)
  * @method static EvidencePermitResolver<LengthAwarePaginator<int, EvidencePermit>> & PaginatorResolver<EvidencePermit> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<EvidencePermit, EvidencePermitResolver<EvidencePermit> & RecordResolver<EvidencePermit>, EvidencePermitResolver<Option<EvidencePermit>> & OptionResolver<EvidencePermit>, EvidencePermitResolver<Collection<int, EvidencePermit>> & CollectionResolver<EvidencePermit>, EvidencePermitResolver<LengthAwarePaginator<int, EvidencePermit>> & PaginatorResolver<EvidencePermit>> ofRequestWithId(string $permitId, string $requestId)
+ * @method static ScopedRecords<EvidencePermit, EvidencePermitResolver<EvidencePermit> & RecordResolver<EvidencePermit>, EvidencePermitResolver<Option<EvidencePermit>> & OptionResolver<EvidencePermit>, EvidencePermitResolver<Collection<int, EvidencePermit>> & CollectionResolver<EvidencePermit>, EvidencePermitResolver<LengthAwarePaginator<int, EvidencePermit>> & PaginatorResolver<EvidencePermit>> forRequestWithId(string $permitId, string $requestId)
  * @method static ScopedRecords<EvidencePermit, EvidencePermitResolver<EvidencePermit> & RecordResolver<EvidencePermit>, EvidencePermitResolver<Option<EvidencePermit>> & OptionResolver<EvidencePermit>, EvidencePermitResolver<Collection<int, EvidencePermit>> & CollectionResolver<EvidencePermit>, EvidencePermitResolver<LengthAwarePaginator<int, EvidencePermit>> & PaginatorResolver<EvidencePermit>> newestConsumedSampling(ShellRequest $request)
  */
 class EvidencePermitResolver extends ModelResolver implements SubjectResolver
@@ -49,7 +49,7 @@ class EvidencePermitResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<EvidencePermit, EvidencePermitResolver<EvidencePermit> & RecordResolver<EvidencePermit>, EvidencePermitResolver<Option<EvidencePermit>> & OptionResolver<EvidencePermit>, EvidencePermitResolver<Collection<int, EvidencePermit>> & CollectionResolver<EvidencePermit>, EvidencePermitResolver<LengthAwarePaginator<int, EvidencePermit>> & PaginatorResolver<EvidencePermit>>
      */
-    protected static function scopeOfRequestWithId(string $permitId, string $requestId): ScopedRecords
+    protected static function scopeForRequestWithId(string $permitId, string $requestId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($permitId)->ofShellRequest($requestId));
     }

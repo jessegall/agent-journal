@@ -59,7 +59,7 @@ final readonly class PresentProcessCard implements Listener
             return;
         }
 
-        $run = $this->processRunResolver->forAnyActor($event->runId)->one()->resolve();
+        $run = $this->processRunResolver->forAnyoneWithId($event->runId)->one()->resolve();
         $visibleAt = $run->started_at?->addSeconds(self::QUICK_RUN_SECONDS_LIMIT);
 
         if ($visibleAt !== null && $visibleAt->isPast()) {
@@ -97,7 +97,7 @@ final readonly class PresentProcessCard implements Listener
 
     private function presentRun(ProcessCard $card, RunPresentation $next): void
     {
-        $run = $this->processRunResolver->forAnyActor($card->id)->one()->resolve();
+        $run = $this->processRunResolver->forAnyoneWithId($card->id)->one()->resolve();
         $card->present($run, $next);
     }
 }

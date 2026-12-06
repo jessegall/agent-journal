@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static ReporterRunResolver<Option<ReporterRun>> & OptionResolver<ReporterRun> optionalById(string $id)
  * @method static ReporterRunResolver<Collection<int, ReporterRun>> & CollectionResolver<ReporterRun> manyById(string ...$ids)
  * @method static ReporterRunResolver<LengthAwarePaginator<int, ReporterRun>> & PaginatorResolver<ReporterRun> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<ReporterRun, ReporterRunResolver<ReporterRun> & RecordResolver<ReporterRun>, ReporterRunResolver<Option<ReporterRun>> & OptionResolver<ReporterRun>, ReporterRunResolver<Collection<int, ReporterRun>> & CollectionResolver<ReporterRun>, ReporterRunResolver<LengthAwarePaginator<int, ReporterRun>> & PaginatorResolver<ReporterRun>> runningOf(ActorReference $reporter)
+ * @method static ScopedRecords<ReporterRun, ReporterRunResolver<ReporterRun> & RecordResolver<ReporterRun>, ReporterRunResolver<Option<ReporterRun>> & OptionResolver<ReporterRun>, ReporterRunResolver<Collection<int, ReporterRun>> & CollectionResolver<ReporterRun>, ReporterRunResolver<LengthAwarePaginator<int, ReporterRun>> & PaginatorResolver<ReporterRun>> runningFor(ActorReference $reporter)
  * @method static ScopedRecords<ReporterRun, ReporterRunResolver<ReporterRun> & RecordResolver<ReporterRun>, ReporterRunResolver<Option<ReporterRun>> & OptionResolver<ReporterRun>, ReporterRunResolver<Collection<int, ReporterRun>> & CollectionResolver<ReporterRun>, ReporterRunResolver<LengthAwarePaginator<int, ReporterRun>> & PaginatorResolver<ReporterRun>> newestFiled()
  * @method static ReporterRunResolver<bool> hasStartedSince(CarbonImmutable $moment)
  * @method static ReporterRunResolver<CarbonImmutable> nextWindowStart(CarbonImmutable $firstStart)
@@ -52,7 +52,7 @@ class ReporterRunResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<ReporterRun, ReporterRunResolver<ReporterRun> & RecordResolver<ReporterRun>, ReporterRunResolver<Option<ReporterRun>> & OptionResolver<ReporterRun>, ReporterRunResolver<Collection<int, ReporterRun>> & CollectionResolver<ReporterRun>, ReporterRunResolver<LengthAwarePaginator<int, ReporterRun>> & PaginatorResolver<ReporterRun>>
      */
-    protected static function scopeRunningOf(ActorReference $reporter): ScopedRecords
+    protected static function scopeRunningFor(ActorReference $reporter): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofReporter($reporter)->running());
     }

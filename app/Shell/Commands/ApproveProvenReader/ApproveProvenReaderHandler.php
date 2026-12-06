@@ -29,9 +29,9 @@ final readonly class ApproveProvenReaderHandler implements CommandHandler
 
     public function handle(ApproveProvenReaderCommand $command): ApprovalReceipt
     {
-        $proposal = $this->ruleProposalResolver->ofShellRequest($command->requestId)->one()->resolve();
-        $reader = $this->readerRevisionResolver->ofShellRequestWithId($command->requestId, $command->readerId)->one()->resolve();
-        $this->readerProofResolver->ofReaderRevisionWithId($reader->id, $command->proofId)->one()->resolve();
+        $proposal = $this->ruleProposalResolver->forShellRequest($command->requestId)->one()->resolve();
+        $reader = $this->readerRevisionResolver->forShellRequestWithId($command->requestId, $command->readerId)->one()->resolve();
+        $this->readerProofResolver->forReaderRevisionWithId($reader->id, $command->proofId)->one()->resolve();
 
         return $this->approvals->approve($proposal, $command->approval, $command->dispatchedBy());
     }

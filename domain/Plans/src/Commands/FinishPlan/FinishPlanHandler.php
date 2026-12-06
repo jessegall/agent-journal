@@ -34,7 +34,7 @@ final readonly class FinishPlanHandler extends PlanCommandHandler
             throw PlanHasUnfinishedTasks::notStarted($plan->number, $plan->status->value);
         }
 
-        $taskIds = $this->phaseTaskResolver->taskIdsOfPlan($plan->id)->resolve();
+        $taskIds = $this->phaseTaskResolver->taskIdsForPlan($plan->id)->resolve();
         $unfinished = $this->progress->progressOf($taskIds)->unfinished();
 
         if ($unfinished > 0) {

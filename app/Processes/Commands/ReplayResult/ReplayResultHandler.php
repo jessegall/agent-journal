@@ -41,7 +41,7 @@ final readonly class ReplayResultHandler implements CommandHandler
     public function handle(ReplayResultCommand $command): string
     {
         $segment = SegmentRun::ownedForUpdate($command->segmentRunId);
-        $run = $this->processRunResolver->forAnyActor($segment->process_run_id)->one()->resolve();
+        $run = $this->processRunResolver->forAnyoneWithId($segment->process_run_id)->one()->resolve();
         $this->assertReplayable($command, $segment, $run);
 
         $pairs = $this->assessments->pairOf($segment);
@@ -60,7 +60,7 @@ final readonly class ReplayResultHandler implements CommandHandler
      */
     private function assertSameContract(SegmentRun $segment, ApprovedPair $pair): void
     {
-        $found = $this->outputAssessmentResolver->latestOf($segment)->optional()->resolve();
+        $found = $this->outputAssessmentResolver->latestFor($segment)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return;

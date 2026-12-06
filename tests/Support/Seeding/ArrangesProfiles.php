@@ -49,7 +49,7 @@ trait ArrangesProfiles
      */
     public function savedProfileDraft(ProfileKey $key, ScriptSource $source): self
     {
-        $this->run(new SaveProfileDraftCommand($key, ProfileDraftResolver::forProfile($key)->resolve()->revision, $source));
+        $this->run(new SaveProfileDraftCommand($key, ProfileDraftResolver::forProfileOrNew($key)->resolve()->revision, $source));
 
         return $this;
     }
@@ -61,7 +61,7 @@ trait ArrangesProfiles
 
     public function profileDraftOf(ProfileKey $key): ProfileDraft
     {
-        return ProfileDraftResolver::ofProfile($key)->resolveOrThrow(FixtureRefused::missingAlias(
+        return ProfileDraftResolver::forProfile($key)->resolveOrThrow(FixtureRefused::missingAlias(
             'profile draft',
             $key->key,
             self::OWNER,

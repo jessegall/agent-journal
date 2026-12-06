@@ -26,7 +26,7 @@ final readonly class BroadcastNotificationChanges implements Listener
 
     public function handle(NotificationsChanged $fact): void
     {
-        $this->notificationScopeResolver->userOf($fact->scopeId)->resolve()->forAll(
+        $this->notificationScopeResolver->userFor($fact->scopeId)->resolve()->forAll(
             fn (string $userId) => $this->events->dispatch(new NotificationsInvalidated([$userId])),
         );
     }

@@ -24,7 +24,7 @@ final readonly class AgentNoticeSender implements AgentNoticesContract
 
     public function notify(string $agentId, string $text, string $key): bool
     {
-        $found = $this->agentSessionResolver->liveOf($agentId)->optional()->resolve();
+        $found = $this->agentSessionResolver->liveFor($agentId)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return false;

@@ -31,7 +31,7 @@ final readonly class PlanGraphEditor
 
     public function suggest(Plan $plan): void
     {
-        $taskIds = $this->phaseTaskResolver->taskIdsOfPlan($plan->id)->resolve();
+        $taskIds = $this->phaseTaskResolver->taskIdsForPlan($plan->id)->resolve();
         $graph = $this->graphs->graphOf($plan->id, $taskIds, '', '');
 
         $this->changes->keepSuggestion($plan->id, $this->actorId(), $this->suggester->suggestionFor($graph));

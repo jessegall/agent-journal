@@ -34,7 +34,7 @@ use PhpOption\Option;
  * @method static OutputAssessmentResolver<Option<OutputAssessment>> & OptionResolver<OutputAssessment> optionalById(string $id)
  * @method static OutputAssessmentResolver<Collection<int, OutputAssessment>> & CollectionResolver<OutputAssessment> manyById(string ...$ids)
  * @method static OutputAssessmentResolver<LengthAwarePaginator<int, OutputAssessment>> & PaginatorResolver<OutputAssessment> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<OutputAssessment, OutputAssessmentResolver<OutputAssessment> & RecordResolver<OutputAssessment>, OutputAssessmentResolver<Option<OutputAssessment>> & OptionResolver<OutputAssessment>, OutputAssessmentResolver<Collection<int, OutputAssessment>> & CollectionResolver<OutputAssessment>, OutputAssessmentResolver<LengthAwarePaginator<int, OutputAssessment>> & PaginatorResolver<OutputAssessment>> latestOf(SegmentRun $segment)
+ * @method static ScopedRecords<OutputAssessment, OutputAssessmentResolver<OutputAssessment> & RecordResolver<OutputAssessment>, OutputAssessmentResolver<Option<OutputAssessment>> & OptionResolver<OutputAssessment>, OutputAssessmentResolver<Collection<int, OutputAssessment>> & CollectionResolver<OutputAssessment>, OutputAssessmentResolver<LengthAwarePaginator<int, OutputAssessment>> & PaginatorResolver<OutputAssessment>> latestFor(SegmentRun $segment)
  */
 class OutputAssessmentResolver extends ModelResolver implements SubjectResolver
 {
@@ -48,7 +48,7 @@ class OutputAssessmentResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<OutputAssessment, OutputAssessmentResolver<OutputAssessment> & RecordResolver<OutputAssessment>, OutputAssessmentResolver<Option<OutputAssessment>> & OptionResolver<OutputAssessment>, OutputAssessmentResolver<Collection<int, OutputAssessment>> & CollectionResolver<OutputAssessment>, OutputAssessmentResolver<LengthAwarePaginator<int, OutputAssessment>> & PaginatorResolver<OutputAssessment>>
      */
-    protected static function scopeLatestOf(SegmentRun $segment): ScopedRecords
+    protected static function scopeLatestFor(SegmentRun $segment): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofSegment($segment));
     }

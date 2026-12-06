@@ -102,7 +102,7 @@ final readonly class TaskHolderService
             return false;
         }
 
-        return $this->inboxMemberResolver->activeOf($held->holder()->id, $actor)->optional()->resolve()->isDefined();
+        return $this->inboxMemberResolver->activeFor($held->holder()->id, $actor)->optional()->resolve()->isDefined();
     }
 
     /**

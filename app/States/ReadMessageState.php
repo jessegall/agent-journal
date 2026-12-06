@@ -192,7 +192,7 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
     private function replyFor(string $messageId): ReplyMessageState|null
     {
         $agent = AgentResolver::oneById($this->agentId)->resolve();
-        $found = MessageResolver::grantedReply($agent, $this->inboxId, $messageId)->optional()->resolve();
+        $found = MessageResolver::grantedUnansweredInInboxWithId($agent, $this->inboxId, $messageId)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return null;

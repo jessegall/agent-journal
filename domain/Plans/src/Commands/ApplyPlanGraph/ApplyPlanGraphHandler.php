@@ -52,7 +52,7 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
 
     private function applySuggestion(Plan $plan, string $actorId, TaskGraphSuggestion $suggestion): Generator
     {
-        $ids = $this->phaseTaskResolver->taskIdsOfPlan($plan->id)->resolve();
+        $ids = $this->phaseTaskResolver->taskIdsForPlan($plan->id)->resolve();
         $now = $this->graphs->graphOf($plan->id, $ids, '', '')->edges;
         $added = $this->editor->pairsOnlyIn($suggestion->edges, $now);
         $removed = $this->editor->pairsOnlyIn($now, $suggestion->edges);

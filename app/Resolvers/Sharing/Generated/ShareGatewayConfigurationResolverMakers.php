@@ -50,7 +50,7 @@ trait ShareGatewayConfigurationResolverMakers
      */
     protected static function scopeOneById(string $id): ShareGatewayConfigurationResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader($id));
+        return self::makeRecord(self::oneByIdReader(strtolower($id)));
     }
 
     /**
@@ -58,7 +58,7 @@ trait ShareGatewayConfigurationResolverMakers
      */
     protected static function scopeOptionalById(string $id): ShareGatewayConfigurationResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader($id));
+        return self::makeOption(self::optionalByIdReader(strtolower($id)));
     }
 
     /**
@@ -66,7 +66,7 @@ trait ShareGatewayConfigurationResolverMakers
      */
     protected static function scopeManyById(string ...$ids): ShareGatewayConfigurationResolver&CollectionResolver
     {
-        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+        return self::makeCollection(self::manyByIdReader(self::keysOf($ids)));
     }
 
     /**
@@ -74,7 +74,7 @@ trait ShareGatewayConfigurationResolverMakers
      */
     protected static function scopePageById(RecordPage $page, string ...$ids): ShareGatewayConfigurationResolver&PaginatorResolver
     {
-        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+        return self::makePaginator(self::pageByIdReader($page, self::keysOf($ids)));
     }
 
     /**
@@ -113,6 +113,17 @@ trait ShareGatewayConfigurationResolverMakers
         callable|RecordScope $scope,
     ): ShareGatewayConfigurationResolver&PaginatorResolver {
         return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The ids as the records hold them: lower-case, in their order.
+     *
+     * @param  array<string>  $ids
+     * @return list<string>
+     */
+    private static function keysOf(array $ids): array
+    {
+        return array_values(array_map(strtolower(...), $ids));
     }
 
     /**

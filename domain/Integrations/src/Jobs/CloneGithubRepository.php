@@ -54,7 +54,7 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
         GithubRepositories $repositories,
         JournalCommands $commands,
     ): void {
-        $found = GithubImportResolver::ofAnyone($this->importId)->optional()->resolve();
+        $found = GithubImportResolver::forAnyoneWithId($this->importId)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return;
@@ -133,7 +133,7 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
 
     private function observe(JournalCommands $commands, string $output): bool
     {
-        $foundImport = GithubImportResolver::ofAnyone($this->importId)->optional()->resolve();
+        $foundImport = GithubImportResolver::forAnyoneWithId($this->importId)->optional()->resolve();
 
         if ($foundImport->isEmpty()) {
             return false;

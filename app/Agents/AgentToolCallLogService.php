@@ -29,7 +29,7 @@ final readonly class AgentToolCallLogService
     {
         AgentToolCall::create($agent, $call);
 
-        foreach ($this->agentToolCallResolver->pastLimitOf($agent)->resolve() as $older) {
+        foreach ($this->agentToolCallResolver->pastLimitFor($agent)->resolve() as $older) {
             $older->drop();
         }
 

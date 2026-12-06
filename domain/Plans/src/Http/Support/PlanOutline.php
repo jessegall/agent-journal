@@ -68,7 +68,7 @@ final readonly class PlanOutline
 
         $isRevisionChanged = $revision !== 0 && $revision !== $phaseResource->revision;
         $after = $isRevisionChanged ? 0 : $afterPosition;
-        $page = $this->phaseTaskResolver->pageOf($phaseResource->id, $after, self::TASKS_PER_PAGE + 1)->resolve();
+        $page = $this->phaseTaskResolver->pageFor($phaseResource->id, $after, self::TASKS_PER_PAGE + 1)->resolve();
         $shown = array_slice($page, 0, self::TASKS_PER_PAGE, true);
 
         return PhaseTaskPageData::from([

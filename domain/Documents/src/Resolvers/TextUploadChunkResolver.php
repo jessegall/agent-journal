@@ -33,7 +33,7 @@ use PhpOption\Option;
  * @method static TextUploadChunkResolver<Option<TextUploadChunk>> & OptionResolver<TextUploadChunk> optionalById(string $id)
  * @method static TextUploadChunkResolver<Collection<int, TextUploadChunk>> & CollectionResolver<TextUploadChunk> manyById(string ...$ids)
  * @method static TextUploadChunkResolver<LengthAwarePaginator<int, TextUploadChunk>> & PaginatorResolver<TextUploadChunk> pageById(RecordPage $page, string ...$ids)
- * @method static TextUploadChunkResolver<string> bodyOf(TextUpload $upload)
+ * @method static TextUploadChunkResolver<string> bodyFor(TextUpload $upload)
  * @method static TextUploadChunkResolver<Option<string>> storedTextAt(string $uploadId, int $position)
  */
 class TextUploadChunkResolver extends ModelResolver implements SubjectResolver
@@ -48,15 +48,15 @@ class TextUploadChunkResolver extends ModelResolver implements SubjectResolver
      *
      * @return TextUploadChunkResolver<string>
      */
-    protected static function scopeBodyOf(TextUpload $upload): self
+    protected static function scopeBodyFor(TextUpload $upload): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readBodyOf($query, $upload));
+        return new self(static fn (JournalBuilder $query) => self::readBodyFor($query, $upload));
     }
 
     /**
      * @param  JournalBuilder<TextUploadChunk>  $query
      */
-    private static function readBodyOf(JournalBuilder $query, TextUpload $upload): string
+    private static function readBodyFor(JournalBuilder $query, TextUpload $upload): string
     {
         return self::joinedChunks($query, $upload);
     }

@@ -37,8 +37,8 @@ use PhpOption\Option;
  * @method static AgentProjectResolver<Option<AgentProject>> & OptionResolver<AgentProject> optionalById(string $id)
  * @method static AgentProjectResolver<Collection<int, AgentProject>> & CollectionResolver<AgentProject> manyById(string ...$ids)
  * @method static AgentProjectResolver<LengthAwarePaginator<int, AgentProject>> & PaginatorResolver<AgentProject> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<AgentProject, AgentProjectResolver<AgentProject> & RecordResolver<AgentProject>, AgentProjectResolver<Option<AgentProject>> & OptionResolver<AgentProject>, AgentProjectResolver<Collection<int, AgentProject>> & CollectionResolver<AgentProject>, AgentProjectResolver<LengthAwarePaginator<int, AgentProject>> & PaginatorResolver<AgentProject>> ofAgent(string $agentId)
- * @method static AgentProjectResolver<list<ProjectWorkspace>> desiredWorkspacesOf(string $agentId)
+ * @method static ScopedRecords<AgentProject, AgentProjectResolver<AgentProject> & RecordResolver<AgentProject>, AgentProjectResolver<Option<AgentProject>> & OptionResolver<AgentProject>, AgentProjectResolver<Collection<int, AgentProject>> & CollectionResolver<AgentProject>, AgentProjectResolver<LengthAwarePaginator<int, AgentProject>> & PaginatorResolver<AgentProject>> forAgent(string $agentId)
+ * @method static AgentProjectResolver<list<ProjectWorkspace>> desiredWorkspacesFor(string $agentId)
  */
 class AgentProjectResolver extends ModelResolver implements SubjectResolver
 {
@@ -52,7 +52,7 @@ class AgentProjectResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<AgentProject, AgentProjectResolver<AgentProject> & RecordResolver<AgentProject>, AgentProjectResolver<Option<AgentProject>> & OptionResolver<AgentProject>, AgentProjectResolver<Collection<int, AgentProject>> & CollectionResolver<AgentProject>, AgentProjectResolver<LengthAwarePaginator<int, AgentProject>> & PaginatorResolver<AgentProject>>
      */
-    protected static function scopeOfAgent(string $agentId): ScopedRecords
+    protected static function scopeForAgent(string $agentId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofAgent($agentId)->mainFirst());
     }
@@ -63,9 +63,9 @@ class AgentProjectResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentProjectResolver<list<ProjectWorkspace>>
      */
-    protected static function scopeDesiredWorkspacesOf(string $agentId): self
+    protected static function scopeDesiredWorkspacesFor(string $agentId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readDesiredWorkspacesOf($query, $agentId));
+        return new self(static fn (JournalBuilder $query) => self::readDesiredWorkspacesFor($query, $agentId));
     }
 
     /**
@@ -74,11 +74,11 @@ class AgentProjectResolver extends ModelResolver implements SubjectResolver
      *
      * @throws ProjectFolderRefused naming the first project whose folder is not ready
      */
-    private static function readDesiredWorkspacesOf(JournalBuilder $query, string $agentId): array
+    private static function readDesiredWorkspacesFor(JournalBuilder $query, string $agentId): array
     {
         $records = array_values($query->ofAgent($agentId)->mainFirst()->get()->all());
         $projectIds = array_map(static fn (AgentProject $record) => $record->project_id, $records);
-        $folders = ProjectFolderResolver::readyOfProjects($projectIds)->resolve();
+        $folders = ProjectFolderResolver::readyForProjects($projectIds)->resolve();
         self::assertFoldersReady($projectIds, $folders);
 
         return array_map(static fn (AgentProject $project) => $folders[$project->project_id]->resolveWorkspace($project->mode), $records);

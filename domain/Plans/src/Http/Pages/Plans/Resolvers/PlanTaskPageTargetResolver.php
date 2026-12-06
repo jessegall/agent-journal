@@ -34,7 +34,7 @@ final class PlanTaskPageTargetResolver extends PageDataResolver
     protected function resolveValue(): PlanTaskPageTargetData
     {
         $plan = Plan::query()->findOrFail($this->request->planId());
-        $ids = PhaseTaskResolver::taskIdsOfPlan($plan->id)->resolve();
+        $ids = PhaseTaskResolver::taskIdsForPlan($plan->id)->resolve();
 
         $summaries = $this->visible->summaries($ids);
 

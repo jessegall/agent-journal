@@ -51,7 +51,7 @@ final class AgentSubagentsPage extends AgentShowPageLayout
 
     public static function countFor(string $targetId): int
     {
-        return count(AgentResolver::subagentsOf($targetId)->resolve());
+        return count(AgentResolver::subagentsFor($targetId)->resolve());
     }
 
     protected function tabComponent(): PageComponentData

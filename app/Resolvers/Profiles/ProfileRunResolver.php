@@ -34,7 +34,7 @@ use PhpOption\Option;
  * @method static ProfileRunResolver<Collection<int, ProfileRun>> & CollectionResolver<ProfileRun> manyById(string ...$ids)
  * @method static ProfileRunResolver<LengthAwarePaginator<int, ProfileRun>> & PaginatorResolver<ProfileRun> pageById(RecordPage $page, string ...$ids)
  * @method static ProfileRunResolver<ProfileRun> lockedForStep(string $runId)
- * @method static ScopedRecords<ProfileRun, ProfileRunResolver<ProfileRun> & RecordResolver<ProfileRun>, ProfileRunResolver<Option<ProfileRun>> & OptionResolver<ProfileRun>, ProfileRunResolver<Collection<int, ProfileRun>> & CollectionResolver<ProfileRun>, ProfileRunResolver<LengthAwarePaginator<int, ProfileRun>> & PaginatorResolver<ProfileRun>> withResults(string $id)
+ * @method static ScopedRecords<ProfileRun, ProfileRunResolver<ProfileRun> & RecordResolver<ProfileRun>, ProfileRunResolver<Option<ProfileRun>> & OptionResolver<ProfileRun>, ProfileRunResolver<Collection<int, ProfileRun>> & CollectionResolver<ProfileRun>, ProfileRunResolver<LengthAwarePaginator<int, ProfileRun>> & PaginatorResolver<ProfileRun>> withIdAndResults(string $id)
  */
 class ProfileRunResolver extends ModelResolver implements SubjectResolver
 {
@@ -66,7 +66,7 @@ class ProfileRunResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<ProfileRun, ProfileRunResolver<ProfileRun> & RecordResolver<ProfileRun>, ProfileRunResolver<Option<ProfileRun>> & OptionResolver<ProfileRun>, ProfileRunResolver<Collection<int, ProfileRun>> & CollectionResolver<ProfileRun>, ProfileRunResolver<LengthAwarePaginator<int, ProfileRun>> & PaginatorResolver<ProfileRun>>
      */
-    protected static function scopeWithResults(string $id): ScopedRecords
+    protected static function scopeWithIdAndResults(string $id): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withResults()->whereKey($id));
     }

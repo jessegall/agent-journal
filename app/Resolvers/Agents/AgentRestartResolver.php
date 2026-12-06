@@ -34,9 +34,9 @@ use PhpOption\Option;
  * @method static AgentRestartResolver<Option<AgentRestart>> & OptionResolver<AgentRestart> optionalById(string $id)
  * @method static AgentRestartResolver<Collection<int, AgentRestart>> & CollectionResolver<AgentRestart> manyById(string ...$ids)
  * @method static AgentRestartResolver<LengthAwarePaginator<int, AgentRestart>> & PaginatorResolver<AgentRestart> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<AgentRestart, AgentRestartResolver<AgentRestart> & RecordResolver<AgentRestart>, AgentRestartResolver<Option<AgentRestart>> & OptionResolver<AgentRestart>, AgentRestartResolver<Collection<int, AgentRestart>> & CollectionResolver<AgentRestart>, AgentRestartResolver<LengthAwarePaginator<int, AgentRestart>> & PaginatorResolver<AgentRestart>> openOfAgent(string $agentId)
+ * @method static ScopedRecords<AgentRestart, AgentRestartResolver<AgentRestart> & RecordResolver<AgentRestart>, AgentRestartResolver<Option<AgentRestart>> & OptionResolver<AgentRestart>, AgentRestartResolver<Collection<int, AgentRestart>> & CollectionResolver<AgentRestart>, AgentRestartResolver<LengthAwarePaginator<int, AgentRestart>> & PaginatorResolver<AgentRestart>> openForAgent(string $agentId)
  * @method static AgentRestartResolver<AgentRestart> lockedForSettlement(string $id)
- * @method static AgentRestartResolver<array<string, AgentRestart>> openOfAgents(list<string> $ids)
+ * @method static AgentRestartResolver<array<string, AgentRestart>> openForAgents(list<string> $ids)
  * @method static AgentRestartResolver<bool> isKilledTurn(string $turnId)
  */
 class AgentRestartResolver extends ModelResolver implements SubjectResolver
@@ -51,7 +51,7 @@ class AgentRestartResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<AgentRestart, AgentRestartResolver<AgentRestart> & RecordResolver<AgentRestart>, AgentRestartResolver<Option<AgentRestart>> & OptionResolver<AgentRestart>, AgentRestartResolver<Collection<int, AgentRestart>> & CollectionResolver<AgentRestart>, AgentRestartResolver<LengthAwarePaginator<int, AgentRestart>> & PaginatorResolver<AgentRestart>>
      */
-    protected static function scopeOpenOfAgent(string $agentId): ScopedRecords
+    protected static function scopeOpenForAgent(string $agentId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofAgent($agentId)->open());
     }
@@ -83,9 +83,9 @@ class AgentRestartResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return AgentRestartResolver<array<string, AgentRestart>>
      */
-    protected static function scopeOpenOfAgents(array $ids): self
+    protected static function scopeOpenForAgents(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readOpenOfAgents($query, $ids));
+        return new self(static fn (JournalBuilder $query) => self::readOpenForAgents($query, $ids));
     }
 
     /**
@@ -93,7 +93,7 @@ class AgentRestartResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return array<string, AgentRestart>
      */
-    private static function readOpenOfAgents(JournalBuilder $query, array $ids): array
+    private static function readOpenForAgents(JournalBuilder $query, array $ids): array
     {
         if ($ids === []) {
             return [];

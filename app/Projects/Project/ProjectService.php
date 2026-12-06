@@ -62,7 +62,7 @@ final readonly class ProjectService
      */
     public function mountsOf(AgentSession $session): array
     {
-        $records = array_values($this->sessionProjectResolver->ofSession($session->id)->many()->resolve()->all());
+        $records = array_values($this->sessionProjectResolver->forSession($session->id)->many()->resolve()->all());
 
         return array_map(fn (SessionProject $record) => $this->mountsOfRecord($session, $record), $records);
     }
@@ -73,7 +73,7 @@ final readonly class ProjectService
     private function mountsOfRecord(AgentSession $session, SessionProject $record): ProjectMountConfiguration
     {
         $refusal = ProjectFolderRefused::notReady($record->project_id);
-        $folder = $this->projectFolderResolver->readyOfProject($record->project_id)->resolveOrThrow($refusal);
+        $folder = $this->projectFolderResolver->readyForProject($record->project_id)->resolveOrThrow($refusal);
 
         // The start is recorded from the folder first, so a checkout is made at that commit even when the folder moved
         // on since.
@@ -117,7 +117,7 @@ final readonly class ProjectService
      */
     public function admit(AgentSession $session): void
     {
-        foreach (array_values($this->sessionProjectResolver->ofSession($session->id)->many()->resolve()->all()) as $record) {
+        foreach (array_values($this->sessionProjectResolver->forSession($session->id)->many()->resolve()->all()) as $record) {
             $record->admit($this->containerFolderOf($record->project_id));
         }
     }
@@ -129,7 +129,7 @@ final readonly class ProjectService
      */
     private function sessionProjectsByProject(AgentSession $session): array
     {
-        $records = $this->sessionProjectResolver->ofSession($session->id)->many()->resolve();
+        $records = $this->sessionProjectResolver->forSession($session->id)->many()->resolve();
 
         return $records->keyBy('project_id')->all();
     }
@@ -142,7 +142,7 @@ final readonly class ProjectService
      */
     public function reconcile(AgentSession $session): void
     {
-        $workspaces = $this->agentProjectResolver->desiredWorkspacesOf($session->agent_id)->resolve();
+        $workspaces = $this->agentProjectResolver->desiredWorkspacesFor($session->agent_id)->resolve();
         $records = $this->sessionProjectsByProject($session);
         $hasTaken = $this->sessionTurnResolver->hasAnyInSession($session->id)->resolve();
 
@@ -170,7 +170,7 @@ final readonly class ProjectService
             return;
         }
 
-        foreach (array_values($this->sessionProjectResolver->ofSession($session->id)->many()->resolve()->all()) as $record) {
+        foreach (array_values($this->sessionProjectResolver->forSession($session->id)->many()->resolve()->all()) as $record) {
             $record->release();
         }
     }
@@ -195,7 +195,7 @@ final readonly class ProjectService
         $blocking = $request->blockingAgentIds();
 
         if ($blocking !== []) {
-            throw ProjectInUse::forAgents($request->projectId, $this->agentResolver->namesOf($blocking)->resolve());
+            throw ProjectInUse::forAgents($request->projectId, $this->agentResolver->namesFor($blocking)->resolve());
         }
     }
 

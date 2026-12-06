@@ -76,7 +76,7 @@ final class AgentListingTest extends TestCase
     public function test_an_agent_with_no_running_session_shows_the_model_its_next_start_runs_on(): void
     {
         $agent = $this->journal->owner()->createAgent('Planner');
-        $ran = AgentSessionResolver::latestOf($agent->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('No session.');
+        $ran = AgentSessionResolver::latestFor($agent->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('No session.');
         $this->journal->asOwner(new StopAgentCommand($agent->id));
         $this->journal->actAs('Owner');
 

@@ -40,6 +40,6 @@ final readonly class CreateTaskPageController
             $projectId,
         ));
 
-        return $redirect->to(route('tasks.task', ['task' => $this->taskResolver->numberOf($id)->resolve()], false), 303);
+        return $redirect->to(route('tasks.task', ['task' => $this->taskResolver->numberFor($id)->resolve()], false), 303);
     }
 }

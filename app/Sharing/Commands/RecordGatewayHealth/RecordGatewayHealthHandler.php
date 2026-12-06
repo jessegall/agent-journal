@@ -29,7 +29,7 @@ final readonly class RecordGatewayHealthHandler extends SharingCommandHandler
         $this->assertCurrentGatewayRun($installation, $command->runId);
         $installation->pauseFor($command->runId);
 
-        $endpoint = $this->shareGatewayEndpointResolver->heldBy(
+        $endpoint = $this->shareGatewayEndpointResolver->forConfigurationVersionAndRun(
             $command->configurationId,
             $command->endpointVersion,
             $command->runId,

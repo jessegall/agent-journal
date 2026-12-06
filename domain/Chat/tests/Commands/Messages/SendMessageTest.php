@@ -251,7 +251,7 @@ final class SendMessageTest extends TestCase
 
         $this->assertNull(Message::query()->findOrFail($ownersId)->driver_key);
         $this->assertEquals(
-            AgentSessionResolver::liveOf($builder->id)->one()->resolve()->driver_key,
+            AgentSessionResolver::liveFor($builder->id)->one()->resolve()->driver_key,
             Message::query()->findOrFail($buildersId)->driver_key,
         );
         $this->assertNotNull(Message::query()->findOrFail($buildersId)->driver_key);

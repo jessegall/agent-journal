@@ -249,7 +249,7 @@ final class MemoryReviewState extends AgentState implements BaseState, Instructi
 
     private function hasMemories(): bool
     {
-        return MemoryResolver::hasAnyOf(ActorReference::forAgent($this->agentId))->resolve();
+        return MemoryResolver::hasAnyFor(ActorReference::forAgent($this->agentId))->resolve();
     }
 
     private function needsAnnouncing(): bool

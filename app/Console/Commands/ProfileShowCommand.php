@@ -56,7 +56,7 @@ final class ProfileShowCommand extends Command
     private function revision(Profile $profile): ProfileRevision
     {
         if ($this->option('revision') === null) {
-            return ProfileRevisionResolver::currentOf($profile)->one()->resolve();
+            return ProfileRevisionResolver::currentFor($profile)->one()->resolve();
         }
 
         return ProfileRevisionResolver::numbered(
@@ -75,7 +75,7 @@ final class ProfileShowCommand extends Command
 
     private function printSkills(Profile $profile): void
     {
-        $accesses = ProfileSkillResolver::accessesOf($profile->id)->resolve();
+        $accesses = ProfileSkillResolver::accessesFor($profile->id)->resolve();
         $this->line('Mandatory skills: '.$this->keysWith($accesses, SkillAccess::Mandatory));
         $this->line('Skills it does not get: '.$this->keysWith($accesses, SkillAccess::None));
     }

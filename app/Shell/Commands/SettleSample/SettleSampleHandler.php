@@ -36,7 +36,7 @@ final readonly class SettleSampleHandler implements CommandHandler
      */
     public function handle(SettleSampleCommand $command): SampleOutcome
     {
-        $request = $this->shellRequestResolver->forChange($command->shellRequestId)->one()->resolve();
+        $request = $this->shellRequestResolver->withIdAndProject($command->shellRequestId)->one()->resolve();
 
         if ($request->status !== RequestStatus::CapturingSample) {
             throw SampleRefused::notReady($request->nextStep->command);
@@ -65,7 +65,7 @@ final readonly class SettleSampleHandler implements CommandHandler
     private function unsampledStatuses(ShellRequest $request, EvidencePermit $permit): array
     {
         $statuses = [];
-        $endCodes = $this->segmentRunResolver->sampledEndCodesOf($request)->resolve();
+        $endCodes = $this->segmentRunResolver->sampledEndCodesFor($request)->resolve();
 
         foreach ($permit->candidate_rules as $rule) {
             foreach ($rule->contracts as $contract) {

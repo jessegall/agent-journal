@@ -69,7 +69,8 @@ final class ProfileDraft extends JournalModel
 
         foreach ($profiles as $profile) {
             $draft = new self();
-            $draft->setRawAttributes(['id' => (string) Str::ulid(), 'profile_key' => $profile]);
+            $id = strtolower((string) Str::ulid());
+            $draft->setRawAttributes(['id' => $id, 'profile_key' => $profile]);
             $draft->insertIfAbsent();
         }
     }

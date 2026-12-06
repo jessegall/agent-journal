@@ -45,7 +45,7 @@ final readonly class UploadStore
 
     public function append(string $uploadId, int $index, string $text, string $digest): void
     {
-        $upload = $this->textUploadResolver->all($uploadId)->one()->resolve();
+        $upload = $this->textUploadResolver->unexpiredWithId($uploadId)->one()->resolve();
 
         $storedText = TextUploadChunkResolver::storedTextAt($upload->id, $index)->resolve();
 
@@ -69,14 +69,14 @@ final readonly class UploadStore
 
     public function seal(string $uploadId): void
     {
-        $textUpload = $this->textUploadResolver->all($uploadId)->one()->resolve();
-        $body = TextUploadChunkResolver::bodyOf($textUpload)->resolve();
+        $textUpload = $this->textUploadResolver->unexpiredWithId($uploadId)->one()->resolve();
+        $body = TextUploadChunkResolver::bodyFor($textUpload)->resolve();
         $textUpload->seal($body);
     }
 
     public function discard(string $uploadId): void
     {
-        $textUpload = $this->textUploadResolver->all($uploadId)->one()->resolve();
+        $textUpload = $this->textUploadResolver->unexpiredWithId($uploadId)->one()->resolve();
         $textUpload->delete();
     }
 
@@ -84,9 +84,9 @@ final readonly class UploadStore
     {
         $this->transaction->assertRunning($this->database->connection());
 
-        $textUpload = $this->textUploadResolver->all($uploadId)->one()->resolve();
+        $textUpload = $this->textUploadResolver->unexpiredWithId($uploadId)->one()->resolve();
 
-        $body = TextUploadChunkResolver::bodyOf($textUpload)->resolve();
+        $body = TextUploadChunkResolver::bodyFor($textUpload)->resolve();
 
         return $textUpload->consume($type, $body);
     }

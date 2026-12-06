@@ -36,7 +36,7 @@ final readonly class RecordRunEventsHandler implements CommandHandler
      */
     public function handle(RecordRunEventsCommand $command): Generator
     {
-        $processRun = $this->processRunResolver->forAnyActor($command->processRunId)->one()->resolve();
+        $processRun = $this->processRunResolver->forAnyoneWithId($command->processRunId)->one()->resolve();
         $events = new RunEvents($processRun, $this->recorder);
         $batch = RunEventBatch::from(json_decode($command->events, true, flags: JSON_THROW_ON_ERROR))->events;
 
@@ -50,7 +50,7 @@ final readonly class RecordRunEventsHandler implements CommandHandler
             $event->applyTo($events->at($event->sequence));
         }
 
-        foreach ($this->segmentRunResolver->endedUnassessedOf($processRun, 100)->many()->resolve() as $ended) {
+        foreach ($this->segmentRunResolver->endedUnassessedFor($processRun, 100)->many()->resolve() as $ended) {
             yield new AssessSegmentOutputCommand($ended->id);
         }
 

@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static ProblemIgnoreResolver<Option<ProblemIgnore>> & OptionResolver<ProblemIgnore> optionalById(string $id)
  * @method static ProblemIgnoreResolver<Collection<int, ProblemIgnore>> & CollectionResolver<ProblemIgnore> manyById(string ...$ids)
  * @method static ProblemIgnoreResolver<LengthAwarePaginator<int, ProblemIgnore>> & PaginatorResolver<ProblemIgnore> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<ProblemIgnore, ProblemIgnoreResolver<ProblemIgnore> & RecordResolver<ProblemIgnore>, ProblemIgnoreResolver<Option<ProblemIgnore>> & OptionResolver<ProblemIgnore>, ProblemIgnoreResolver<Collection<int, ProblemIgnore>> & CollectionResolver<ProblemIgnore>, ProblemIgnoreResolver<LengthAwarePaginator<int, ProblemIgnore>> & PaginatorResolver<ProblemIgnore>> ofOwnerForProblem(ActorReference $owner, Problem $problem)
+ * @method static ScopedRecords<ProblemIgnore, ProblemIgnoreResolver<ProblemIgnore> & RecordResolver<ProblemIgnore>, ProblemIgnoreResolver<Option<ProblemIgnore>> & OptionResolver<ProblemIgnore>, ProblemIgnoreResolver<Collection<int, ProblemIgnore>> & CollectionResolver<ProblemIgnore>, ProblemIgnoreResolver<LengthAwarePaginator<int, ProblemIgnore>> & PaginatorResolver<ProblemIgnore>> forOwnerForProblem(ActorReference $owner, Problem $problem)
  * @method static ProblemIgnoreResolver<bool> isIgnoredBy(Problem $problem, ActorReference $owner)
  */
 class ProblemIgnoreResolver extends ModelResolver implements SubjectResolver
@@ -50,7 +50,7 @@ class ProblemIgnoreResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<ProblemIgnore, ProblemIgnoreResolver<ProblemIgnore> & RecordResolver<ProblemIgnore>, ProblemIgnoreResolver<Option<ProblemIgnore>> & OptionResolver<ProblemIgnore>, ProblemIgnoreResolver<Collection<int, ProblemIgnore>> & CollectionResolver<ProblemIgnore>, ProblemIgnoreResolver<LengthAwarePaginator<int, ProblemIgnore>> & PaginatorResolver<ProblemIgnore>>
      */
-    protected static function scopeOfOwnerForProblem(ActorReference $owner, Problem $problem): ScopedRecords
+    protected static function scopeForOwnerForProblem(ActorReference $owner, Problem $problem): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->byActor($owner)->forProblem($problem));
     }

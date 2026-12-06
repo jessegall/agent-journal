@@ -93,7 +93,7 @@ final class SharingSupervisor
      */
     public function checkHealth(): void
     {
-        foreach (array_values($this->shareGatewayEndpointResolver->openOfRun($this->runId)->many()->resolve()->all()) as $endpoint) {
+        foreach (array_values($this->shareGatewayEndpointResolver->openForRun($this->runId)->many()->resolve()->all()) as $endpoint) {
             $this->assertNoTransaction();
             $healthy = $this->gateways->healthOf($endpoint)->isHealthy();
 
@@ -133,8 +133,8 @@ final class SharingSupervisor
      */
     public function stopAll(): void
     {
-        foreach (array_values($this->shareGatewayEndpointResolver->openOfRun($this->runId)->many()->resolve()->all()) as $endpoint) {
-            $gatewayKey = ShareGatewayConfigurationResolver::gatewayKeyOf($endpoint->share_gateway_configuration_id)->resolve();
+        foreach (array_values($this->shareGatewayEndpointResolver->openForRun($this->runId)->many()->resolve()->all()) as $endpoint) {
+            $gatewayKey = ShareGatewayConfigurationResolver::gatewayKeyFor($endpoint->share_gateway_configuration_id)->resolve();
             $this->gateways->get($gatewayKey)->close($endpoint->toGatewayEndpoint);
         }
     }

@@ -51,6 +51,15 @@ final class UserResolverTest extends TestCase
         $this->assertSame(2, $page->total());
     }
 
+    public function test_an_id_in_capitals_reads_the_same_user(): void
+    {
+        $owner = User::factory()->create();
+        $capitalId = strtoupper($owner->id);
+
+        $this->assertSame($owner->id, UserResolver::oneById($capitalId)->resolve()->id);
+        $this->assertSame([$owner->id], UserResolver::manyById($capitalId)->resolve()->pluck('id')->all());
+    }
+
     public function test_an_id_no_user_has_is_left_out_or_refused(): void
     {
         $missingId = Str::lower((string) Str::ulid());

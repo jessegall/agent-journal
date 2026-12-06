@@ -48,6 +48,6 @@ final readonly class SubagentChatLoader
 
         $missing = ModelMissing::for(Inbox::class, $child->id);
 
-        return $this->inboxResolver->sharedWithParentOf($child)->resolve()->getOrThrow($missing);
+        return $this->inboxResolver->sharedWithParentFor($child)->resolve()->getOrThrow($missing);
     }
 }

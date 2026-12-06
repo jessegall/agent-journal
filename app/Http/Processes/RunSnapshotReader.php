@@ -66,9 +66,9 @@ final readonly class RunSnapshotReader
     {
         $activity = $this->activity->ofSegment($segment);
 
-        $position = $this->readerPositionResolver->liveOfSegment($segment->id)->optional()->resolve()->getOrElse(null);
+        $position = $this->readerPositionResolver->liveForSegment($segment->id)->optional()->resolve()->getOrElse(null);
 
-        $result = $this->outputAssessmentResolver->latestOf($segment)->optional()->resolve()->getOrElse(null);
+        $result = $this->outputAssessmentResolver->latestFor($segment)->optional()->resolve()->getOrElse(null);
         $receipt = $this->receipts->forSegment($segment->id);
         $receipt = $receipt->isDefined() ? $receipt->get()->receiptId : null;
 

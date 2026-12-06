@@ -24,7 +24,7 @@ final readonly class AgentProfiles
 
     public function profileAuthorizationOf(Agent $agent): ProfileAuthorization
     {
-        $found = $this->agentSessionResolver->liveOf($agent->id)->optional()->resolve();
+        $found = $this->agentSessionResolver->liveFor($agent->id)->optional()->resolve();
 
         if ($found->isEmpty()) {
             $key = $agent->profile_key;

@@ -34,7 +34,7 @@ final readonly class RunOutcomeSummaries
      */
     public function summaryOf(string $runId): Option
     {
-        $run = $this->processRunResolver->anyActorWithId($runId)->optional()->resolve();
+        $run = $this->processRunResolver->forAnyoneInProjectWithId($runId)->optional()->resolve();
 
         return $run
             ->filter(fn (ProcessRun $found) => $this->canHearOf($found))

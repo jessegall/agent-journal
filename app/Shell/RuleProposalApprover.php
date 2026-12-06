@@ -83,7 +83,7 @@ final readonly class RuleProposalApprover
         OwnerApproval $approval,
         ActorReference $approver,
     ): RuleRevision {
-        $number = $this->ruleRevisionResolver->nextRevisionOf($proposal->project, $declaration->payload)->resolve();
+        $number = $this->ruleRevisionResolver->nextRevisionFor($proposal->project, $declaration->payload)->resolve();
 
         return RuleRevision::create($declaration, $proposal->project, $approver, $approval->readers, [], $number);
     }
@@ -126,7 +126,7 @@ final readonly class RuleProposalApprover
             throw ApprovalRefused::proofMissing($rule->id);
         }
 
-        $found = $this->readerProofResolver->ofReaderRevisionWithId($readers[0]->readerRevisionId, $readers[0]->proofId)
+        $found = $this->readerProofResolver->forReaderRevisionWithId($readers[0]->readerRevisionId, $readers[0]->proofId)
             ->optional()
             ->resolve();
 

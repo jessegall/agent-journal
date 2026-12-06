@@ -32,7 +32,7 @@ final class DeleteAgentTest extends TestCase
         $deleted = AgentResolver::optionalById($writer->id)->resolve()->get();
         $this->assertTrue($deleted->isRetired());
         $this->assertTrue($deleted->isDeleted());
-        $this->assertNull(AgentSessionResolver::liveOf($writer->id)->optional()->resolve()->getOrElse(null));
+        $this->assertNull(AgentSessionResolver::liveFor($writer->id)->optional()->resolve()->getOrElse(null));
         $this->assertFalse(Agent::query()->notDeleted()->whereKey($writer->id)->exists());
     }
 

@@ -39,6 +39,6 @@ final class SaveScriptRevisionTest extends TestCase
             ProfileDraftRefused::class,
             fn () => $this->journal->run(new SaveScriptRevisionCommand($key, 1, 1)),
         );
-        $this->assertSame($valid, ProfileDraftResolver::forProfile($key)->resolve()->sourceAt(1)->text);
+        $this->assertSame($valid, ProfileDraftResolver::forProfileOrNew($key)->resolve()->sourceAt(1)->text);
     }
 }

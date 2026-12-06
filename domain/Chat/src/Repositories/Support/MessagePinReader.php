@@ -64,7 +64,7 @@ final readonly class MessagePinReader
     private function pinnedMessagesOf(ActorReference $actor, Collection $pins): Collection
     {
         $ids = array_values($pins->map(static fn (MessagePin $pin) => $pin->message_id)->all());
-        $pinnedMessages = $this->messageResolver->inInboxesOfAmong($actor, $ids)->many()->resolve();
+        $pinnedMessages = $this->messageResolver->inInboxesForAmong($actor, $ids)->many()->resolve();
 
         return $pinnedMessages->keyBy('id');
     }

@@ -23,7 +23,7 @@ final readonly class RecordUserHeartbeatHandler implements CommandHandler
         $now = $this->clock->now();
         $userId = $command->dispatchedBy()->id;
         UserPresence::create($userId, $now);
-        $presence = $this->userPresenceResolver->ofUser($userId)->locked()->one()->resolve();
+        $presence = $this->userPresenceResolver->forUser($userId)->locked()->one()->resolve();
         $presence->heartbeatAt($now);
     }
 }

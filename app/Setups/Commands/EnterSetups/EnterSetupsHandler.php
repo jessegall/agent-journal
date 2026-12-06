@@ -24,7 +24,7 @@ final readonly class EnterSetupsHandler implements CommandHandler
     public function handle(EnterSetupsCommand $command): Generator
     {
         yield new OfferSetupsCommand();
-        $openRunIds = $this->setupRunResolver->openRunIdsOfOwner()->resolve();
+        $openRunIds = $this->setupRunResolver->openRunIdsForOwner()->resolve();
 
         return new SetupEntryData($openRunIds);
     }

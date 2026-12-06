@@ -28,7 +28,7 @@ final readonly class ClassifyShellCommandHandler implements CommandHandler
     public function handle(ClassifyShellCommandCommand $command): string
     {
         $dispatcher = $command->dispatchedBy();
-        $found = $this->shellCommandClassificationResolver->ofProgram($command->program)->optional()->resolve();
+        $found = $this->shellCommandClassificationResolver->forProgram($command->program)->optional()->resolve();
 
         if ($found->isDefined()) {
             $earlier = $found->get();

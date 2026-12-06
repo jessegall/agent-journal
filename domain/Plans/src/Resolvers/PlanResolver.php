@@ -46,7 +46,7 @@ use PhpOption\Option;
  * @method static PlanResolver<bool> isListed(string $id, string|null $search)
  * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> keyShared(string $id)
  * @method static PlanResolver<list<string>> existingIdsAmong(list<string> $ids)
- * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> shareCardsAmong(list<string> $ids, list<string> $columns)
+ * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> amongWithColumns(list<string> $ids, list<string> $columns)
  */
 class PlanResolver extends ModelResolver implements SubjectResolver
 {
@@ -268,7 +268,7 @@ class PlanResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $columns
      * @return ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>>
      */
-    protected static function scopeShareCardsAmong(array $ids, array $columns): ScopedRecords
+    protected static function scopeAmongWithColumns(array $ids, array $columns): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->select($columns));
     }

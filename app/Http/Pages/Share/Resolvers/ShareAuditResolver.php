@@ -54,7 +54,7 @@ final class ShareAuditResolver extends PageDataResolver implements ScrollPages
 
     private function auditPage(Share $share, string|null $after): ShareAuditPage
     {
-        $found = array_values(ShareAuditSubject::pageOf($share, $after, self::ITEMS)->many()->resolve()->all());
+        $found = array_values(ShareAuditSubject::pageFor($share, $after, self::ITEMS)->many()->resolve()->all());
         $items = array_slice($found, 0, self::ITEMS);
 
         $auditEntries = array_map(fn (ShareAudit $audit) => $audit->entry, $items);

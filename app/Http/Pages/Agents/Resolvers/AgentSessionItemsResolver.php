@@ -30,7 +30,7 @@ final class AgentSessionItemsResolver extends PageDataResolver
      */
     protected function resolveValue(): array
     {
-        $sessions = AgentSessionResolver::historyOf($this->request->targetId())->resolve();
+        $sessions = AgentSessionResolver::historyFor($this->request->targetId())->resolve();
 
         return array_map($this->itemOf(...), $sessions);
     }

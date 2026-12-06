@@ -63,7 +63,7 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
         );
 
         $revisionId = (string) $document->current_revision_id;
-        $bytes = $this->documentRevisionResolver->bodyBytesOf($revisionId)->resolve();
+        $bytes = $this->documentRevisionResolver->bodyBytesFor($revisionId)->resolve();
 
         if ($bytes > MarkdownText::BODY_BYTES) {
             throw ContentTooLarge::field("body of doc {$document->number}", '1 MiB');
@@ -72,7 +72,7 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
         $budget->chargeText($bytes);
 
         $card = $document->share_card;
-        $revisionBody = $this->documentRevisionResolver->bodyOf($revisionId)->resolve();
+        $revisionBody = $this->documentRevisionResolver->bodyFor($revisionId)->resolve();
 
         return new SharedContent(
             $card,

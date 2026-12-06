@@ -145,7 +145,7 @@ final readonly class AgentContainerService
      */
     public function stop(AgentSession $session): void
     {
-        $live = $this->sessionTurnResolver->liveOf($session->id)->optional()->resolve();
+        $live = $this->sessionTurnResolver->liveFor($session->id)->optional()->resolve();
         $starting = $live->filter(self::isStartingWithoutContainer(...));
 
         if ($starting->isDefined()) {

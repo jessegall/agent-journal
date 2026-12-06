@@ -57,7 +57,7 @@ final class ConnectGithubTokenControllerGithubTokenPostTest extends GuardedRoute
         $this->actingAs($journal->ownerUser())->post(route('integrations.github-token'), ['token' => self::TOKEN])
             ->assertSessionHasErrors('token');
 
-        $this->assertNull(IntegrationAccountResolver::githubOf($journal->actorCalled('Owner'))->optional()->resolve()->getOrElse(null));
+        $this->assertNull(IntegrationAccountResolver::githubFor($journal->actorCalled('Owner'))->optional()->resolve()->getOrElse(null));
     }
 
     protected static function bootedDomains(): array

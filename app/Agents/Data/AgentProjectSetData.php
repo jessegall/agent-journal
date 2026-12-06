@@ -27,7 +27,7 @@ final class AgentProjectSetData extends Data
 
     public static function ofAgent(string $agentId): self
     {
-        $records = array_values(AgentProjectResolver::ofAgent($agentId)->many()->resolve()->all());
+        $records = array_values(AgentProjectResolver::forAgent($agentId)->many()->resolve()->all());
         $choices = array_map(self::choiceOfRecord(...), $records);
         $main = array_find($records, fn (AgentProject $record) => $record->is_main);
 

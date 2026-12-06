@@ -20,7 +20,7 @@ final readonly class OfferSetupsHandler implements CommandHandler
 
     public function handle(OfferSetupsCommand $command): void
     {
-        $offered = $this->setupRunResolver->setupKeysOfOwner()->resolve();
+        $offered = $this->setupRunResolver->setupKeysForOwner()->resolve();
 
         foreach ($this->setups->all() as $setup) {
             if (! in_array($setup->key, $offered, true)) {

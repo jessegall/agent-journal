@@ -36,7 +36,7 @@ final readonly class SequenceRunSummaryProvider implements SummaryProvider
     public function requireReadable(string $id): RecordSummary
     {
         $unavailable = RecordUnavailable::forModel(SequenceRun::class, $id);
-        $run = $this->sequenceRunResolver->forAnyActor($id)->refusing($unavailable)->one()->resolve();
+        $run = $this->sequenceRunResolver->forAnyoneWithId($id)->refusing($unavailable)->one()->resolve();
 
         return self::summary($run);
     }
@@ -51,7 +51,7 @@ final readonly class SequenceRunSummaryProvider implements SummaryProvider
 
     public function visibleSummaries(array $ids): array
     {
-        $runs = $this->sequenceRunResolver->amongForAnyActor($ids)->many()->resolve();
+        $runs = $this->sequenceRunResolver->forAnyoneAmong($ids)->many()->resolve();
 
         return array_values($runs->map(self::summary(...))->all());
     }

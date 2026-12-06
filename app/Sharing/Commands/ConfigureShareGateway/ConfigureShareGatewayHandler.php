@@ -74,7 +74,7 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
         );
 
         ShareInstallation::create();
-        $version = $this->shareGatewayConfigurationResolver->nextVersionOf($settings->gatewayKey)->resolve();
+        $version = $this->shareGatewayConfigurationResolver->nextVersionFor($settings->gatewayKey)->resolve();
 
         return ShareGatewayConfiguration::create($settings, $version);
     }

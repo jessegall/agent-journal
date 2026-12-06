@@ -22,7 +22,7 @@ final class ToolCallResolver extends PageDataResolver
 
     protected function resolveValue(): AgentToolCallDetailData
     {
-        $call = AgentToolCallResolver::requiredOf($this->request->targetId(), $this->request->toolCallId())->resolve();
+        $call = AgentToolCallResolver::requiredFor($this->request->targetId(), $this->request->toolCallId())->resolve();
 
         return AgentToolCallDetailData::from($call);
     }

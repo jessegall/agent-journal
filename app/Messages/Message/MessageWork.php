@@ -37,7 +37,7 @@ final readonly class MessageWork
             return false;
         }
 
-        if ($this->messageHandlingResolver->ofReader($message->id, $reader)->optional()->resolve()->isDefined()) {
+        if ($this->messageHandlingResolver->forMessageAndReader($message->id, $reader)->optional()->resolve()->isDefined()) {
             return true;
         }
 

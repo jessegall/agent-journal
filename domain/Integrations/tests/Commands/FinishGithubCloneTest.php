@@ -30,7 +30,7 @@ final class FinishGithubCloneTest extends TestCase
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'repository clone', new FinishGithubCloneCommand($import->id));
 
         $this->assertSame([GithubImportStatus::Cloned, null], [$import->refresh()->status, $import->credential_digest]);
-        $folder = ProjectFolderResolver::ofExport('clone-shop')->optional()->resolve()->getOrElse(null);
+        $folder = ProjectFolderResolver::forExport('clone-shop')->optional()->resolve()->getOrElse(null);
         $this->assertNotNull($folder);
         $this->assertSame('shop', ProjectResolver::oneById($folder->project_id)->resolve()->label);
     }

@@ -31,7 +31,7 @@ final class ShareDetailsResolver extends PageDataResolver
             'recordType' => $share->root_type,
             'gateway' => self::gatewayKeyOf($share),
             'expires' => $share->expires_at,
-            'members' => array_values(ShareMemberResolver::currentOf($share)->many()->resolve()->all()),
+            'members' => array_values(ShareMemberResolver::currentFor($share)->many()->resolve()->all()),
         ]);
     }
 
@@ -44,6 +44,6 @@ final class ShareDetailsResolver extends PageDataResolver
             return null;
         }
 
-        return ShareGatewayConfigurationResolver::gatewayKeyOf($share->share_gateway_configuration_id)->resolve();
+        return ShareGatewayConfigurationResolver::gatewayKeyFor($share->share_gateway_configuration_id)->resolve();
     }
 }

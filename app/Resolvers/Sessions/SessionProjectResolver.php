@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static SessionProjectResolver<Option<SessionProject>> & OptionResolver<SessionProject> optionalById(string $id)
  * @method static SessionProjectResolver<Collection<int, SessionProject>> & CollectionResolver<SessionProject> manyById(string ...$ids)
  * @method static SessionProjectResolver<LengthAwarePaginator<int, SessionProject>> & PaginatorResolver<SessionProject> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<SessionProject, SessionProjectResolver<SessionProject> & RecordResolver<SessionProject>, SessionProjectResolver<Option<SessionProject>> & OptionResolver<SessionProject>, SessionProjectResolver<Collection<int, SessionProject>> & CollectionResolver<SessionProject>, SessionProjectResolver<LengthAwarePaginator<int, SessionProject>> & PaginatorResolver<SessionProject>> ofSession(string $sessionId)
+ * @method static ScopedRecords<SessionProject, SessionProjectResolver<SessionProject> & RecordResolver<SessionProject>, SessionProjectResolver<Option<SessionProject>> & OptionResolver<SessionProject>, SessionProjectResolver<Collection<int, SessionProject>> & CollectionResolver<SessionProject>, SessionProjectResolver<LengthAwarePaginator<int, SessionProject>> & PaginatorResolver<SessionProject>> forSession(string $sessionId)
  * @method static SessionProjectResolver<list<string>> holderSessionIds(string $projectId)
  * @method static SessionProjectResolver<bool> hasVersion(SessionProjectVersion $version)
  * @method static SessionProjectResolver<bool> hasProject(string $sessionId, string $projectId)
@@ -52,7 +52,7 @@ class SessionProjectResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<SessionProject, SessionProjectResolver<SessionProject> & RecordResolver<SessionProject>, SessionProjectResolver<Option<SessionProject>> & OptionResolver<SessionProject>, SessionProjectResolver<Collection<int, SessionProject>> & CollectionResolver<SessionProject>, SessionProjectResolver<LengthAwarePaginator<int, SessionProject>> & PaginatorResolver<SessionProject>>
      */
-    protected static function scopeOfSession(string $sessionId): ScopedRecords
+    protected static function scopeForSession(string $sessionId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofSession($sessionId)->mainFirst());
     }

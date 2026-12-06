@@ -33,7 +33,7 @@ use PhpOption\Option;
  * @method static DocumentCloseResolver<Option<DocumentClose>> & OptionResolver<DocumentClose> optionalById(string $id)
  * @method static DocumentCloseResolver<Collection<int, DocumentClose>> & CollectionResolver<DocumentClose> manyById(string ...$ids)
  * @method static DocumentCloseResolver<LengthAwarePaginator<int, DocumentClose>> & PaginatorResolver<DocumentClose> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<DocumentClose, DocumentCloseResolver<DocumentClose> & RecordResolver<DocumentClose>, DocumentCloseResolver<Option<DocumentClose>> & OptionResolver<DocumentClose>, DocumentCloseResolver<Collection<int, DocumentClose>> & CollectionResolver<DocumentClose>, DocumentCloseResolver<LengthAwarePaginator<int, DocumentClose>> & PaginatorResolver<DocumentClose>> lastClosedFirstOf(string $documentId)
+ * @method static ScopedRecords<DocumentClose, DocumentCloseResolver<DocumentClose> & RecordResolver<DocumentClose>, DocumentCloseResolver<Option<DocumentClose>> & OptionResolver<DocumentClose>, DocumentCloseResolver<Collection<int, DocumentClose>> & CollectionResolver<DocumentClose>, DocumentCloseResolver<LengthAwarePaginator<int, DocumentClose>> & PaginatorResolver<DocumentClose>> lastClosedFirstFor(string $documentId)
  * @method static ScopedRecords<DocumentClose, DocumentCloseResolver<DocumentClose> & RecordResolver<DocumentClose>, DocumentCloseResolver<Option<DocumentClose>> & OptionResolver<DocumentClose>, DocumentCloseResolver<Collection<int, DocumentClose>> & CollectionResolver<DocumentClose>, DocumentCloseResolver<LengthAwarePaginator<int, DocumentClose>> & PaginatorResolver<DocumentClose>> withToken(string $documentId, string $token)
  */
 class DocumentCloseResolver extends ModelResolver implements SubjectResolver
@@ -48,7 +48,7 @@ class DocumentCloseResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<DocumentClose, DocumentCloseResolver<DocumentClose> & RecordResolver<DocumentClose>, DocumentCloseResolver<Option<DocumentClose>> & OptionResolver<DocumentClose>, DocumentCloseResolver<Collection<int, DocumentClose>> & CollectionResolver<DocumentClose>, DocumentCloseResolver<LengthAwarePaginator<int, DocumentClose>> & PaginatorResolver<DocumentClose>>
      */
-    protected static function scopeLastClosedFirstOf(string $documentId): ScopedRecords
+    protected static function scopeLastClosedFirstFor(string $documentId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofDocument($documentId)->lastClosedFirst());
     }

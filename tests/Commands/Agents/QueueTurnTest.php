@@ -41,6 +41,6 @@ final class QueueTurnTest extends TestCase
         $this->journal->asOwner(new QueueTurnCommand(TurnRequest::forSession($session, 'Go on.', [])));
 
         $this->assertSame(0, TurnDispatch::query()->count());
-        $this->assertNotNull(AgentSessionResolver::liveOf($session->agent_id)->optional()->resolve()->getOrElse(null));
+        $this->assertNotNull(AgentSessionResolver::liveFor($session->agent_id)->optional()->resolve()->getOrElse(null));
     }
 }

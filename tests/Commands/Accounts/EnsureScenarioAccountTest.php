@@ -37,7 +37,7 @@ final class EnsureScenarioAccountTest extends TestCase
         $this->journal->runAsJournal(CommandEntry::HostControl, 'scenario account', new EnsureScenarioAccountCommand());
         $this->journal->runAsJournal(CommandEntry::HostControl, 'scenario account', new EnsureScenarioAccountCommand());
 
-        $this->assertTrue(AccountResolver::hasAnyOf(DriverKey::fromString(ScenarioDriver::KEY))->resolve());
+        $this->assertTrue(AccountResolver::hasAnyFor(DriverKey::fromString(ScenarioDriver::KEY))->resolve());
         $this->assertDatabaseCount('accounts', 1);
     }
 }

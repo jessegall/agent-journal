@@ -41,9 +41,8 @@ use PhpOption\Option;
  * @method static StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck> manyById(string ...$ids)
  * @method static StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>> passedUncertified(int $limit)
- * @method static ScopedRecords<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>> openedFor(StopIdentity $stop)
- * @method static ScopedRecords<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>> ofStop(StopIdentity $stop)
- * @method static StopCheckResolver<ActorReference> agentOf(StopCheckReference $attempt)
+ * @method static ScopedRecords<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>> forStop(StopIdentity $stop)
+ * @method static StopCheckResolver<ActorReference> agentFor(StopCheckReference $attempt)
  * @method static ScopedRecords<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>> withIdAndResults(string $attemptId)
  */
 class StopCheckResolver extends ModelResolver implements SubjectResolver
@@ -69,23 +68,11 @@ class StopCheckResolver extends ModelResolver implements SubjectResolver
     }
 
     /**
-     * The check of this stop once it was opened, whichever session's.
-     *
-     * @return ScopedRecords<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>>
-     */
-    protected static function scopeOpenedFor(StopIdentity $stop): ScopedRecords
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->withoutGlobalScope(AgentSessionScope::class)
-            ->ofStop($stop));
-    }
-
-    /**
      * The check of this stop, whichever session's.
      *
      * @return ScopedRecords<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>>
      */
-    protected static function scopeOfStop(StopIdentity $stop): ScopedRecords
+    protected static function scopeForStop(StopIdentity $stop): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->withoutGlobalScope(AgentSessionScope::class)
@@ -97,15 +84,15 @@ class StopCheckResolver extends ModelResolver implements SubjectResolver
      *
      * @return StopCheckResolver<ActorReference>
      */
-    protected static function scopeAgentOf(StopCheckReference $attempt): self
+    protected static function scopeAgentFor(StopCheckReference $attempt): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readAgentOf($query, $attempt));
+        return new self(static fn (JournalBuilder $query) => self::readAgentFor($query, $attempt));
     }
 
     /**
      * @param  JournalBuilder<StopCheck>  $query
      */
-    private static function readAgentOf(JournalBuilder $query, StopCheckReference $attempt): ActorReference
+    private static function readAgentFor(JournalBuilder $query, StopCheckReference $attempt): ActorReference
     {
         $sessionId = $query->withoutGlobalScope(AgentSessionScope::class)->findOrFail($attempt->attemptId)
             ->session_id;

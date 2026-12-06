@@ -182,7 +182,7 @@ final class RunEvents implements RunEventsContract
 
     private function segment(SegmentKey $segment): SegmentRun
     {
-        return $this->segments[$segment->name()] ??= SegmentRunResolver::ofRunAt(
+        return $this->segments[$segment->name()] ??= SegmentRunResolver::forRunAt(
             $this->run->id,
             $segment->node,
             $segment->attempt,
@@ -210,7 +210,7 @@ final class RunEvents implements RunEventsContract
     private function note(ProcessEventFacts $facts): bool
     {
         $sequence = ++$this->sequence;
-        $existing = ProcessEventResolver::atSequenceOf($this->run, $sequence)->resolve();
+        $existing = ProcessEventResolver::atSequenceFor($this->run, $sequence)->resolve();
 
         if ($existing->isEmpty()) {
             ProcessEvent::create($this->run, $sequence, $facts);
@@ -219,7 +219,7 @@ final class RunEvents implements RunEventsContract
         }
 
         if ($existing->get()->payload->toArray() !== $facts->toArray()) {
-            $next = ProcessEventResolver::nextSequenceOf($this->run)->resolve();
+            $next = ProcessEventResolver::nextSequenceFor($this->run)->resolve();
             ProcessEvent::create($this->run, $next, ProcessEventFacts::conflict($sequence, $facts));
         }
 

@@ -106,7 +106,7 @@ final readonly class EvidenceRuns
         $permit->assertUsable($runner, $requestId, $this->digestOf($classification));
 
         if ($permit->wasStartedBy($requestId)) {
-            return $this->processRunResolver->forAnyActor($permit->process_run_id)->one()->resolve();
+            return $this->processRunResolver->forAnyoneWithId($permit->process_run_id)->one()->resolve();
         }
 
         $this->checkedClassification(

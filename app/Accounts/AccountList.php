@@ -141,8 +141,8 @@ final readonly class AccountList
     public function recordsOf(array $accounts): array
     {
         $ids = array_column($accounts, 'id');
-        $running = $this->agentSessionResolver->runningCountsOf($ids)->resolve();
-        $recent = $this->agentSessionResolver->recentOfAccounts($ids, self::RECENT_START_LIMIT)->resolve();
+        $running = $this->agentSessionResolver->runningCountsFor($ids)->resolve();
+        $recent = $this->agentSessionResolver->recentForAccounts($ids, self::RECENT_START_LIMIT)->resolve();
 
         return array_map(fn (Account $account) => $this->recordOf($account, $running, $recent), $accounts);
     }

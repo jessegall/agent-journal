@@ -42,7 +42,7 @@ final readonly class ReadOutputTailHandler implements CommandHandler
             $tail['end'],
         );
 
-        EvidenceRead::createMany($run, $command->dispatchedBy(), [$range], $this->runOutcomeResolver->versionOf($run->id)->resolve());
+        EvidenceRead::createMany($run, $command->dispatchedBy(), [$range], $this->runOutcomeResolver->versionFor($run->id)->resolve());
 
         return new OutputTail(
             'diagnostic output',

@@ -37,7 +37,7 @@ final class SkillRevisionsCommand extends Command
     {
         $skill = $console->storedSkill($this->skillNumber());
 
-        $findHistory = array_values(SkillRevisionResolver::historyOf($skill, self::RECORDS)->many()->resolve()->all());
+        $findHistory = array_values(SkillRevisionResolver::historyFor($skill, self::RECORDS)->many()->resolve()->all());
 
         $records = array_map(
             fn (SkillRevision $revision) => [

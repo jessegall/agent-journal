@@ -87,7 +87,7 @@ final readonly class PlanStructureEditor
         $counts = array_count_values($ids);
         $duplicates = array_filter($counts, fn (int $count) => $count > 1);
         $duplicateTaskIds = array_keys($duplicates);
-        $placed = $this->phaseTaskResolver->ofTasks($ids)->optional()->resolve();
+        $placed = $this->phaseTaskResolver->forTasks($ids)->optional()->resolve();
         $alreadyPlacedTaskId = $placed->map(static fn (PhaseTask $phaseTask) => $phaseTask->task_id);
 
         if ($duplicateTaskIds !== []) {

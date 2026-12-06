@@ -36,7 +36,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
     public function handle(ConfirmProjectExportAttemptCommand $command): Generator
     {
         $refusal = ProjectFolderRefused::attemptEnded();
-        $attempt = $this->projectExportAttemptResolver->byId($command->attemptId)->resolveOrThrow($refusal);
+        $attempt = $this->projectExportAttemptResolver->optionalById($command->attemptId)->resolve()->getOrThrow($refusal);
 
         if ($attempt->isFromHostMachine()) {
             return $this->linkFromHostMachine($attempt);

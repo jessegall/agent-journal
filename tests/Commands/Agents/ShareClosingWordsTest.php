@@ -42,7 +42,7 @@ final class ShareClosingWordsTest extends TestCase
         $this->journal->runAs('Reader', $this->sharing('Reader', $words));
 
         $reader = $this->journal->agentCalled('Reader');
-        $messages = $this->messagesIn(InboxResolver::sharedWithParentOf($reader)->resolve()->get()->id);
+        $messages = $this->messagesIn(InboxResolver::sharedWithParentFor($reader)->resolve()->get()->id);
 
         $this->assertSame([self::BRIEF, $words], array_column($messages, 'body'));
         $this->assertTrue($messages[1]->sender->isSameAs(ActorReference::of($reader)));
@@ -59,7 +59,7 @@ final class ShareClosingWordsTest extends TestCase
 
     public function test_tagged_closing_words_reply_to_their_message_without_the_tag(): void
     {
-        $inboxId = InboxResolver::sharedWithParentOf($this->journal->agentCalled('Reader'))->resolve()->get()->id;
+        $inboxId = InboxResolver::sharedWithParentFor($this->journal->agentCalled('Reader'))->resolve()->get()->id;
 
         $words = 'The code reads well.';
         $this->journal->runAs('Lead', $this->sharing('Lead', "[reply:{$inboxId}:1] {$words}"));
@@ -74,7 +74,7 @@ final class ShareClosingWordsTest extends TestCase
 
     public function test_tagged_closing_words_are_left_out_when_the_agent_already_replied_through_the_tool(): void
     {
-        $inboxId = InboxResolver::sharedWithParentOf($this->journal->agentCalled('Reader'))->resolve()->get()->id;
+        $inboxId = InboxResolver::sharedWithParentFor($this->journal->agentCalled('Reader'))->resolve()->get()->id;
         $words = 'Reading it now.';
         $this->journal->runAs('Reader', new SendMessageCommand($inboxId, $words, 1));
 
@@ -95,7 +95,7 @@ final class ShareClosingWordsTest extends TestCase
     private function sharing(string $agent, string $closingWords): ShareClosingWordsCommand
     {
         $agentId = $this->journal->agentCalled($agent)->id;
-        $session = AgentSessionResolver::latestOf($agentId)->optional()->resolve()->getOrElse(null);
+        $session = AgentSessionResolver::latestFor($agentId)->optional()->resolve()->getOrElse(null);
 
         return new ShareClosingWordsCommand(new StackTarget($agentId, $session->id), $closingWords);
     }

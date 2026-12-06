@@ -43,7 +43,7 @@ final readonly class AddressedStackPush
      */
     private function assertRunning(StackTarget $target): void
     {
-        $session = AgentSessionResolver::ofAgentWithId($target->agentId, $target->sessionId)->optional()->resolve();
+        $session = AgentSessionResolver::forAgentWithId($target->agentId, $target->sessionId)->optional()->resolve();
 
         if ($session->isEmpty() || ! $session->get()->isActive()) {
             throw StackTargetRefused::forTarget($target->description());

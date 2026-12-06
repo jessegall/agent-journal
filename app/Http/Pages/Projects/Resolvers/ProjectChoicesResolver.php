@@ -36,7 +36,7 @@ final class ProjectChoicesResolver extends PageDataResolver
         }
 
         $ids = array_map(fn (ProjectData $project) => $project->id, $projects);
-        $folders = ProjectFolderResolver::readyOfProjects($ids)->resolve();
+        $folders = ProjectFolderResolver::readyForProjects($ids)->resolve();
         $paths = $this->folderPaths();
         $machinePaths = $this->machineFolderPaths();
 

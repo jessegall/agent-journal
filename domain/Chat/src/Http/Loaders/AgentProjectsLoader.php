@@ -39,9 +39,9 @@ final readonly class AgentProjectsLoader
     {
         $this->agents->visibleAgent($input->agentId);
         $agent = $this->agentResolver->oneById($input->agentId)->resolve();
-        $session = $this->agentSessionResolver->latestOf($agent->id)->optional()->resolve()->getOrElse(null);
+        $session = $this->agentSessionResolver->latestFor($agent->id)->optional()->resolve()->getOrElse(null);
         $folderId = $session?->host_machine_folder_id;
-        $assigned = array_values($this->agentProjectResolver->ofAgent($agent->id)->many()->resolve()->all());
+        $assigned = array_values($this->agentProjectResolver->forAgent($agent->id)->many()->resolve()->all());
         $folder = null;
 
         if ($folderId !== null) {

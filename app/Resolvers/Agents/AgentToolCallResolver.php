@@ -17,7 +17,6 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -36,10 +35,9 @@ use PhpOption\Option;
  * @method static AgentToolCallResolver<Option<AgentToolCall>> & OptionResolver<AgentToolCall> optionalById(string $id)
  * @method static AgentToolCallResolver<Collection<int, AgentToolCall>> & CollectionResolver<AgentToolCall> manyById(string ...$ids)
  * @method static AgentToolCallResolver<LengthAwarePaginator<int, AgentToolCall>> & PaginatorResolver<AgentToolCall> pageById(RecordPage $page, string ...$ids)
- * @method static AgentToolCallResolver<Collection<int, AgentToolCall>> newestOf(ActorReference $agent)
- * @method static AgentToolCallResolver<list<AgentToolCall>> newestOfDuring(ActorReference $agent, CarbonImmutable $from, CarbonImmutable $until)
- * @method static AgentToolCallResolver<Collection<int, AgentToolCall>> pastLimitOf(ActorReference $agent)
- * @method static AgentToolCallResolver<AgentToolCall> requiredOf(string $agentId, string $id)
+ * @method static AgentToolCallResolver<Collection<int, AgentToolCall>> newestFor(ActorReference $agent)
+ * @method static AgentToolCallResolver<Collection<int, AgentToolCall>> pastLimitFor(ActorReference $agent)
+ * @method static AgentToolCallResolver<AgentToolCall> requiredFor(string $agentId, string $id)
  */
 class AgentToolCallResolver extends ModelResolver implements SubjectResolver
 {
@@ -53,44 +51,18 @@ class AgentToolCallResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentToolCallResolver<Collection<int, AgentToolCall>>
      */
-    protected static function scopeNewestOf(ActorReference $agent): self
+    protected static function scopeNewestFor(ActorReference $agent): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNewestOf($query, $agent));
+        return new self(static fn (JournalBuilder $query) => self::readNewestFor($query, $agent));
     }
 
     /**
      * @param  JournalBuilder<AgentToolCall>  $query
      * @return Collection<int, AgentToolCall>
      */
-    private static function readNewestOf(JournalBuilder $query, ActorReference $agent): Collection
+    private static function readNewestFor(JournalBuilder $query, ActorReference $agent): Collection
     {
         return $query->ownedBy($agent)->newestFirst()->limit(AgentToolCall::LOG_LIMIT)->get();
-    }
-
-    /**
-     * The agent's calls made between the two moments, newest first, at most a log's worth.
-     *
-     * @return AgentToolCallResolver<list<AgentToolCall>>
-     */
-    protected static function scopeNewestOfDuring(ActorReference $agent, CarbonImmutable $from, CarbonImmutable $until): self
-    {
-        return new self(static fn (JournalBuilder $query) => self::readNewestOfDuring($query, $agent, $from, $until));
-    }
-
-    /**
-     * @param  JournalBuilder<AgentToolCall>  $query
-     * @return list<AgentToolCall>
-     */
-    private static function readNewestOfDuring(
-        JournalBuilder $query,
-        ActorReference $agent,
-        CarbonImmutable $from,
-        CarbonImmutable $until,
-    ): array {
-        $calls = $query->ownedBy($agent)->madeBetween($from, $until)->newestFirst()->limit(AgentToolCall::LOG_LIMIT)
-            ->get();
-
-        return array_values($calls->all());
     }
 
     /**
@@ -98,16 +70,16 @@ class AgentToolCallResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentToolCallResolver<Collection<int, AgentToolCall>>
      */
-    protected static function scopePastLimitOf(ActorReference $agent): self
+    protected static function scopePastLimitFor(ActorReference $agent): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readPastLimitOf($query, $agent));
+        return new self(static fn (JournalBuilder $query) => self::readPastLimitFor($query, $agent));
     }
 
     /**
      * @param  JournalBuilder<AgentToolCall>  $query
      * @return Collection<int, AgentToolCall>
      */
-    private static function readPastLimitOf(JournalBuilder $query, ActorReference $agent): Collection
+    private static function readPastLimitFor(JournalBuilder $query, ActorReference $agent): Collection
     {
         return $query->ownedBy($agent)->newestFirst()->offset(AgentToolCall::LOG_LIMIT)->limit(AgentToolCall::LOG_LIMIT)->get();
     }
@@ -117,15 +89,15 @@ class AgentToolCallResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentToolCallResolver<AgentToolCall>
      */
-    protected static function scopeRequiredOf(string $agentId, string $id): self
+    protected static function scopeRequiredFor(string $agentId, string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readRequiredOf($query, $agentId, $id));
+        return new self(static fn (JournalBuilder $query) => self::readRequiredFor($query, $agentId, $id));
     }
 
     /**
      * @param  JournalBuilder<AgentToolCall>  $query
      */
-    private static function readRequiredOf(JournalBuilder $query, string $agentId, string $id): AgentToolCall
+    private static function readRequiredFor(JournalBuilder $query, string $agentId, string $id): AgentToolCall
     {
         $agent = ActorReference::of(AgentResolver::oneById($agentId)->resolve());
 

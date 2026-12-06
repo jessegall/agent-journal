@@ -45,10 +45,10 @@ final class ProjectPageTargetResolver extends PageDataResolver
         $assigned = $assignedPage->setPageName(ProjectsRequest::ASSIGNED_PAGE)->appends($query);
         $othersPage = AgentResolver::listedOutsideProject($project->id, $this->request->otherPage())->resolve();
         $others = $othersPage->setPageName(ProjectsRequest::OTHER_PAGE)->appends($query);
-        $worktreesPage = ProjectWorktreeResolver::pageOfProject($project->id, $this->request->worktreePage())->resolve();
+        $worktreesPage = ProjectWorktreeResolver::pageForProject($project->id, $this->request->worktreePage())->resolve();
         $worktrees = $worktreesPage->setPageName(ProjectsRequest::WORKTREE_PAGE)->appends($query);
-        $folder = ProjectFolderResolver::readyOfProject($project->id)->optional()->resolve()->getOrElse(null);
-        $linked = HostMachineFolderResolver::linkedOfProject($project->id)->optional()->resolve()->getOrElse(null);
+        $folder = ProjectFolderResolver::readyForProject($project->id)->optional()->resolve()->getOrElse(null);
+        $linked = HostMachineFolderResolver::linkedForProject($project->id)->optional()->resolve()->getOrElse(null);
 
         return ProjectPageTargetData::from([
             'project' => $project,

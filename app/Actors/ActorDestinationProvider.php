@@ -33,7 +33,7 @@ final readonly class ActorDestinationProvider implements DestinationProvider
     {
         $assignee = $this->providers->assigneeProvider($requested->type)->requireEligible($requested);
         $identity = ActorReference::fromStored($requested->type, $requested->id);
-        $found = $this->inboxResolver->oldestForwardingOf($identity)->optional()->resolve();
+        $found = $this->inboxResolver->oldestForwardingFor($identity)->optional()->resolve();
 
         if ($found->isDefined()) {
             $forwarding = $found->get();

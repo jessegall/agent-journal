@@ -37,13 +37,13 @@ use PhpOption\Option;
  * @method static ReportResolver<LengthAwarePaginator<int, Report>> & PaginatorResolver<Report> pageById(RecordPage $page, string ...$ids)
  * @method static ReportResolver<Report> published(int|string $reference)
  * @method static ReportResolver<Report> lockedForClosing(int|string $reference)
- * @method static ReportResolver<int> bodyBytesOf(string $id)
- * @method static ScopedRecords<Report, ReportResolver<Report> & RecordResolver<Report>, ReportResolver<Option<Report>> & OptionResolver<Report>, ReportResolver<Collection<int, Report>> & CollectionResolver<Report>, ReportResolver<LengthAwarePaginator<int, Report>> & PaginatorResolver<Report>> sharedPublished(string $id)
+ * @method static ReportResolver<int> bodyBytesFor(string $id)
+ * @method static ScopedRecords<Report, ReportResolver<Report> & RecordResolver<Report>, ReportResolver<Option<Report>> & OptionResolver<Report>, ReportResolver<Collection<int, Report>> & CollectionResolver<Report>, ReportResolver<LengthAwarePaginator<int, Report>> & PaginatorResolver<Report>> sharedPublishedWithId(string $id)
  * @method static ReportResolver<bool> isSharedPublished(string $id)
  * @method static ScopedRecords<Report, ReportResolver<Report> & RecordResolver<Report>, ReportResolver<Option<Report>> & OptionResolver<Report>, ReportResolver<Collection<int, Report>> & CollectionResolver<Report>, ReportResolver<LengthAwarePaginator<int, Report>> & PaginatorResolver<Report>> sharedPublishedAmong(list<string> $ids)
- * @method static ScopedRecords<Report, ReportResolver<Report> & RecordResolver<Report>, ReportResolver<Option<Report>> & OptionResolver<Report>, ReportResolver<Collection<int, Report>> & CollectionResolver<Report>, ReportResolver<LengthAwarePaginator<int, Report>> & PaginatorResolver<Report>> sharedCardsAmong(list<string> $ids, list<string> $columns)
+ * @method static ScopedRecords<Report, ReportResolver<Report> & RecordResolver<Report>, ReportResolver<Option<Report>> & OptionResolver<Report>, ReportResolver<Collection<int, Report>> & CollectionResolver<Report>, ReportResolver<LengthAwarePaginator<int, Report>> & PaginatorResolver<Report>> sharedPublishedAmongWithColumns(list<string> $ids, list<string> $columns)
  * @method static ScopedRecords<Report, ReportResolver<Report> & RecordResolver<Report>, ReportResolver<Option<Report>> & OptionResolver<Report>, ReportResolver<Collection<int, Report>> & CollectionResolver<Report>, ReportResolver<LengthAwarePaginator<int, Report>> & PaginatorResolver<Report>> sharedPublishedNumbered(list<int> $numbers)
- * @method static ReportResolver<string> bodyOf(string $id)
+ * @method static ReportResolver<string> bodyFor(string $id)
  * @method static ReportResolver<int> countOpen()
  */
 class ReportResolver extends ModelResolver implements SubjectResolver
@@ -110,15 +110,15 @@ class ReportResolver extends ModelResolver implements SubjectResolver
      *
      * @return ReportResolver<int>
      */
-    protected static function scopeBodyBytesOf(string $id): self
+    protected static function scopeBodyBytesFor(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readBodyBytesOf($query, $id));
+        return new self(static fn (JournalBuilder $query) => self::readBodyBytesFor($query, $id));
     }
 
     /**
      * @param  JournalBuilder<Report>  $query
      */
-    private static function readBodyBytesOf(JournalBuilder $query, string $id): int
+    private static function readBodyBytesFor(JournalBuilder $query, string $id): int
     {
         return (int) $query->whereKey($id)->withBodyBytes()->value('body_bytes');
     }
@@ -128,7 +128,7 @@ class ReportResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<Report, ReportResolver<Report> & RecordResolver<Report>, ReportResolver<Option<Report>> & OptionResolver<Report>, ReportResolver<Collection<int, Report>> & CollectionResolver<Report>, ReportResolver<LengthAwarePaginator<int, Report>> & PaginatorResolver<Report>>
      */
-    protected static function scopeSharedPublished(string $id): ScopedRecords
+    protected static function scopeSharedPublishedWithId(string $id): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->sharedPublished()->whereKey($id));
     }
@@ -169,7 +169,7 @@ class ReportResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $columns
      * @return ScopedRecords<Report, ReportResolver<Report> & RecordResolver<Report>, ReportResolver<Option<Report>> & OptionResolver<Report>, ReportResolver<Collection<int, Report>> & CollectionResolver<Report>, ReportResolver<LengthAwarePaginator<int, Report>> & PaginatorResolver<Report>>
      */
-    protected static function scopeSharedCardsAmong(array $ids, array $columns): ScopedRecords
+    protected static function scopeSharedPublishedAmongWithColumns(array $ids, array $columns): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->sharedPublished()->whereKey($ids)->select($columns));
     }
@@ -190,15 +190,15 @@ class ReportResolver extends ModelResolver implements SubjectResolver
      *
      * @return ReportResolver<string>
      */
-    protected static function scopeBodyOf(string $id): self
+    protected static function scopeBodyFor(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readBodyOf($query, $id));
+        return new self(static fn (JournalBuilder $query) => self::readBodyFor($query, $id));
     }
 
     /**
      * @param  JournalBuilder<Report>  $query
      */
-    private static function readBodyOf(JournalBuilder $query, string $id): string
+    private static function readBodyFor(JournalBuilder $query, string $id): string
     {
         return (string) $query->whereKey($id)->value('body');
     }

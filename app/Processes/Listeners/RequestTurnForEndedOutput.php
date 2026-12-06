@@ -30,7 +30,7 @@ final readonly class RequestTurnForEndedOutput implements Listener
 
     public function handle(RunOutcomeRecorded $event): void
     {
-        $run = $this->processRunResolver->forAnyActor($event->runId)->one()->resolve();
+        $run = $this->processRunResolver->forAnyoneWithId($event->runId)->one()->resolve();
         $actor = $run->owningActor();
 
         if ($actor->isAgent() && $this->processOutputResolver->hasMovedOnFor($run->id)->resolve()) {

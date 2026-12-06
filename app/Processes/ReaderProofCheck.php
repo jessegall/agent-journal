@@ -106,8 +106,8 @@ final readonly class ReaderProofCheck
             return ['its captured output is not complete'];
         }
 
-        $reads = EvidenceReadResolver::ofRunReadBy($run, $request->actor(), 1_000)->many()->resolve();
-        $segments = SegmentRunResolver::ofRunAtMost($run->id, ProcessRun::SEGMENT_LIMIT)->many()->resolve();
+        $reads = EvidenceReadResolver::forRunReadBy($run, $request->actor(), 1_000)->many()->resolve();
+        $segments = SegmentRunResolver::forRunAtMost($run->id, ProcessRun::SEGMENT_LIMIT)->many()->resolve();
 
         if (! $request->hasReadEvidence($reads, $segments)) {
             return ["the request's actor has not read its envelope and every stream it wrote"];

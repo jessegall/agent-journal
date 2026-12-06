@@ -39,12 +39,12 @@ final class CertifyStopCheckTest extends TestCase
         $this->passedCheck(self::STOP);
         $this->travelTo(CarbonImmutable::parse('2026-12-05 10:00:00'));
         $this->journal->asOwner($this->certifyCommand(self::STOP));
-        $first = StopCheckResolver::ofStop($this->stop(self::STOP))->one()->resolve()->certified_at;
+        $first = StopCheckResolver::forStop($this->stop(self::STOP))->one()->resolve()->certified_at;
 
         $this->travel(5)->minutes();
         $this->journal->asOwner($this->certifyCommand(self::STOP));
 
-        $this->assertEquals($first, StopCheckResolver::ofStop($this->stop(self::STOP))->one()->resolve()->certified_at);
+        $this->assertEquals($first, StopCheckResolver::forStop($this->stop(self::STOP))->one()->resolve()->certified_at);
         $this->assertEquals(CarbonImmutable::parse('2026-12-05 10:00:00'), $first);
     }
 
@@ -60,7 +60,7 @@ final class CertifyStopCheckTest extends TestCase
         $session = $this->journal->sessionCalled('Writer');
         $policy = $this->app->make(SessionPolicyReader::class)->policyFor($session->id);
         StopCheck::create($this->stop($stopId), $policy);
-        $check = StopCheckResolver::ofStop($this->stop($stopId))->one()->resolve();
+        $check = StopCheckResolver::forStop($this->stop($stopId))->one()->resolve();
         $check->settle(StopCheckStatus::Passed, 'submission', '');
     }
 

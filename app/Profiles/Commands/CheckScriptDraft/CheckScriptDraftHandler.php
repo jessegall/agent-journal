@@ -24,7 +24,7 @@ final readonly class CheckScriptDraftHandler implements CommandHandler
     public function handle(CheckScriptDraftCommand $command): ProfileDraftData
     {
         $this->profileResolver->lockedForScriptWork($command->profile, $command->dispatchedBy())->resolve();
-        $draft = $this->profileDraftResolver->forProfile($command->profile)->resolve();
+        $draft = $this->profileDraftResolver->forProfileOrNew($command->profile)->resolve();
         $draft->assertWorkingVersion($command->workingVersion);
 
         return $this->drafts->workingCopy($draft);

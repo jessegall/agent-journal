@@ -252,7 +252,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
             return [$open];
         }
 
-        return StopCheckResolver::openedFor(StopIdentity::ofHook($stop))->optional()->resolve()
+        return StopCheckResolver::forStop(StopIdentity::ofHook($stop))->optional()->resolve()
             ->map(fn (StopCheck $attempt) => $this->checkedReplies($attempt, $stop))
             ->getOrElse([$open, new MessageLine('core.stop.checks_running')]);
     }

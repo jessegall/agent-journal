@@ -49,7 +49,7 @@ final readonly class PlanAssignmentGroup
         $plan = $this->planResolver->oneById($root->id)->resolve();
         self::assertWithinLimit(1 + $plan->phases()->count() + $plan->total_tasks);
 
-        $phases = $this->phaseResolver->ofPlanByNumber($plan->id)->many()->resolve();
+        $phases = $this->phaseResolver->forPlanByNumber($plan->id)->many()->resolve();
 
         return $this->group($root, $plan->id, [
             ...array_values($phases->map(fn (Phase $phase) => $phase->assignmentIdentity())->all()),
@@ -82,7 +82,7 @@ final readonly class PlanAssignmentGroup
     {
         $phaseIds = array_values($phases->map(static fn (Phase $phase) => $phase->id)->all());
 
-        return $this->phaseTaskResolver->taskIdsOfPhases($phaseIds)->resolve();
+        return $this->phaseTaskResolver->taskIdsForPhases($phaseIds)->resolve();
     }
 
     /**

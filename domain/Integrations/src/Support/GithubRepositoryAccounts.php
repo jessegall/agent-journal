@@ -40,7 +40,7 @@ final readonly class GithubRepositoryAccounts implements RepositoryAccounts
 
     public function github(ActorReference $owner): RepositoryAccountData
     {
-        $found = $this->integrationAccountResolver->githubOf($owner)->optional()->resolve();
+        $found = $this->integrationAccountResolver->githubFor($owner)->optional()->resolve();
         $connectHref = route('integrations.list', absolute: false);
 
         if ($found->isEmpty()) {
@@ -52,7 +52,7 @@ final readonly class GithubRepositoryAccounts implements RepositoryAccounts
 
         $account = $found->get();
         $importAddress = route('integrations.github-imports', absolute: false);
-        $import = $this->githubImportResolver->latestOf($owner)->optional()->resolve();
+        $import = $this->githubImportResolver->latestFor($owner)->optional()->resolve();
         $latest = $import->map($this->latestImportView(...))->getOrCall(Optional::create(...));
 
         return RepositoryAccountData::connectedAs($account->login, $connectHref, $importAddress, $latest);
@@ -60,7 +60,7 @@ final readonly class GithubRepositoryAccounts implements RepositoryAccounts
 
     public function githubRepositories(ActorReference $owner, RepositoryPageInput $input): RepositoryPageData
     {
-        if ($this->integrationAccountResolver->githubOf($owner)->optional()->resolve()->isEmpty()) {
+        if ($this->integrationAccountResolver->githubFor($owner)->optional()->resolve()->isEmpty()) {
             return RepositoryPageData::none($input->page, $input->words);
         }
 

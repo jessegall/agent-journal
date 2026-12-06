@@ -30,7 +30,7 @@ final class OutputsReadToolTest extends McpToolEntryTestCase
             ->runningSegment('Read', new SegmentKey(1, 1, 'cat'))
             ->outputNumbered('Read')
             ->processRunCalled('Read');
-        $number = ProcessOutputResolver::ofRun($run->id)->optional()->resolve()->getOrElse(null)?->number;
+        $number = ProcessOutputResolver::forRun($run->id)->optional()->resolve()->getOrElse(null)?->number;
 
         return ToolCall::by($start)
             ->arguments(['output' => $number, 'stream' => 'stdout', 'request_key' => 'read-1'])

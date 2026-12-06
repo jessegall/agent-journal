@@ -35,7 +35,7 @@ final class ProjectRootStateTest extends TestCase
         $this->journal->asOwner(new GiveProjectToAgentCommand($folder->project_id, $writer->id, WorkspaceMode::Direct));
         $this->journal->startSession('Writer', 'Writer');
         $session = $this->journal->sessionOf('Writer');
-        $record = array_values(SessionProjectResolver::ofSession($session->id)->many()->resolve()->all())[0];
+        $record = array_values(SessionProjectResolver::forSession($session->id)->many()->resolve()->all())[0];
         $path = ProjectResolver::oneById($record->project_id)->resolve()->container_folder;
 
         $record->admit($path);

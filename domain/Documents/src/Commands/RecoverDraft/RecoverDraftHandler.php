@@ -37,7 +37,7 @@ final readonly class RecoverDraftHandler extends DocumentCommandHandler
     {
         $draft = $this->drafts->requireReadable($command->draftId);
         $document = $this->documentResolver->lockedForEditing($draft->document_id)->resolve();
-        $open = $this->documentDraftResolver->ofDocument($document->id)->optional()->resolve();
+        $open = $this->documentDraftResolver->forDocument($document->id)->optional()->resolve();
 
         if ($open->isDefined()) {
             throw DraftHeld::byOther($open->get()->holderLabel);
