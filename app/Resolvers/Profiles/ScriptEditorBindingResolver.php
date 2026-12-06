@@ -175,7 +175,7 @@ class ScriptEditorBindingResolver extends ModelResolver
      */
     private static function readInboxIds(JournalBuilder $query): Builder
     {
-        return $query->select('inbox_id');
+        return $query->select('chat_id');
     }
 
     /**

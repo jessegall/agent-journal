@@ -50,7 +50,7 @@ final readonly class ScriptEditorChat
 
         $binding = $found->get();
 
-        if (! InboxResolver::one($binding->inbox_id)->resolve()->hasActiveMember($owner)) {
+        if (! InboxResolver::one($binding->chat_id)->resolve()->hasActiveMember($owner)) {
             return null;
         }
 

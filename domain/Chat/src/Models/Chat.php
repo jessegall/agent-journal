@@ -91,7 +91,7 @@ final class Chat extends Inbox implements RootModel
      */
     public function scriptEditor(): HasOne
     {
-        return $this->hasOne(ScriptEditorBinding::class, 'inbox_id');
+        return $this->hasOne(ScriptEditorBinding::class, 'chat_id');
     }
 
     /**
