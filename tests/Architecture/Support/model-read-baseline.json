@@ -88,7 +88,6 @@
     "domain/Plans/src/Resolvers/PhaseTaskResolver.php: resolver of a child PhaseTask": 1,
     "domain/Plans/src/Resolvers/PlanReviewEditionResolver.php: resolver of a child PlanReviewEdition": 1,
     "domain/Problems/src/Resolvers/ProblemChangeResolver.php: resolver of a child ProblemChange": 1,
-    "domain/Problems/src/Resolvers/ProblemIgnoreResolver.php: resolver of a child ProblemIgnore": 1,
     "domain/Questions/src/Resolvers/QuestionAnswerNoticeResolver.php: resolver of a child QuestionAnswerNotice": 1,
     "domain/Reporting/src/Resolvers/ReporterRunResolver.php: resolver of a child ReporterRun": 1,
     "domain/Tasks/src/Models/TaskHistoryEntry.php: static read TaskHistoryEntry::lastSequenceOf": 1,

@@ -5,12 +5,20 @@ declare(strict_types=1);
 namespace Domain\Problems\Commands\ReconcileProblem;
 
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
 use Domain\Problems\Enums\ProblemCheckType;
 use Domain\Problems\Enums\ProblemStatus;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Resolvers\ProblemResolver;
+use Domain\Problems\Resolvers\Scopes\ProblemSubjectScope;
 use Domain\Problems\Support\InstallationProblemScanner;
+use PhpOption\Option;
+
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Problem::class, [new ProblemSubjectScope()])]
 
 /**
  * Locks the subject at its source, then its active occurrence: a repair no fact settled is settled, evidence that
@@ -20,13 +28,13 @@ use Domain\Problems\Support\InstallationProblemScanner;
 final readonly class ReconcileProblemHandler extends ProblemCommandHandler
 {
     /**
-     * @param  ProblemResolver<Problem>  $problem
+     * @param  ProblemResolver<Option<Problem>>  $problem
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Optional, Lock]
         private ProblemResolver $problem,
 
         // ----------[ Dependencies ]----------
@@ -38,7 +46,7 @@ final readonly class ReconcileProblemHandler extends ProblemCommandHandler
     public function handle(ReconcileProblemCommand $command): void
     {
         $check = $this->installation->lockSubject($command->subject, $command->scan);
-        $problem = $this->problem->active($command->subject)->optional()->resolve();
+        $problem = $this->problem->resolve();
 
         if ($check->type === ProblemCheckType::Unavailable) {
             return;
@@ -52,8 +60,8 @@ final readonly class ReconcileProblemHandler extends ProblemCommandHandler
             return;
         }
 
-        $clearedBecause = $check->clearedBecause();
-        $now = $command->scan->now();
-        $problem->forAll(static fn (Problem $open) => $open->close(ProblemStatus::Cleared, $clearedBecause, $now));
+        if ($problem->isDefined()) {
+            $problem->get()->close(ProblemStatus::Cleared, $check->clearedBecause(), $command->scan->now());
+        }
     }
 }

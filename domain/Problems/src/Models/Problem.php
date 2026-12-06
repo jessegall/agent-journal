@@ -24,6 +24,7 @@ use Domain\Problems\Resources\ProblemResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use PhpOption\Option;
 
 /**
  * One occurrence of a problem: open while its subject's active key is set, then fixed by the journal or cleared by
@@ -173,6 +174,14 @@ final class Problem extends JournalModel implements RootModel
         }
 
         return null;
+    }
+
+    /**
+     * @return Option<ProblemIgnore>
+     */
+    public function ignoreOf(ActorReference $owner): Option
+    {
+        return $this->ignores()->byActor($owner)->option();
     }
 
     // ----------[ Relations ]----------
