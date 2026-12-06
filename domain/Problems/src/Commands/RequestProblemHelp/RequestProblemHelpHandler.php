@@ -76,7 +76,6 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
         $text = $this->help->text($problem, $command->note);
 
         $messageId = yield from Child::result(new SendMessageCommand($inboxId, $text));
-
         yield new LinkRecordsCommand(
             new RecordIdentity(Problem::linkType(), $problem->id),
             new RecordIdentity(Message::linkType(), $messageId),

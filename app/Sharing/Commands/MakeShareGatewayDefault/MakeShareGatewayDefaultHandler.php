@@ -23,7 +23,6 @@ final readonly class MakeShareGatewayDefaultHandler extends SharingCommandHandle
     public function handle(MakeShareGatewayDefaultCommand $command): Generator
     {
         yield new SetDefaultShareGatewayCommand($command->configurationId);
-
         yield new RecordShareAuditCommand(ShareAuditType::GatewayChanged, 'default');
 
         return null;

@@ -43,7 +43,6 @@ final readonly class StartUpdateReportHandler extends ReportingCommandHandler
         $job = $this->jobFor($window);
 
         $inboxId = yield from Child::result(new OpenInboxCommand([$this->actor->actor(), $reporter]));
-
         yield new SendMessageCommand($inboxId, $job);
 
         return $run->id;

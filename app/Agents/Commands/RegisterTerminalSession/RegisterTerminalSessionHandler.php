@@ -88,7 +88,6 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         $agentActor = ActorReference::of($agent);
 
         yield new ProvisionActorInboxCommand($agentActor, $agent->name);
-
         yield new OpenInboxCommand([$agentActor, $folder->owningActor()]);
 
         $options = new SessionOptions($driver->key(), $account->id, $command->model, $command->effort);
