@@ -52,7 +52,7 @@ final readonly class GatewayRunHolder
      */
     private function stopAllButRun(string $runId): void
     {
-        foreach (array_values($this->endpoint->runningForOtherRuns($runId)->many()->resolve()->all()) as $endpoint) {
+        foreach ($this->endpoint->runningForOtherRuns($runId)->many()->resolve() as $endpoint) {
             $endpoint->moveTo(GatewayEndpointStatus::Closed);
         }
     }

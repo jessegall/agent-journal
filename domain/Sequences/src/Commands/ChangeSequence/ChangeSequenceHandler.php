@@ -6,10 +6,9 @@ namespace Domain\Sequences\Commands\ChangeSequence;
 
 use App\Resolvers\Scripts\ScriptTemplateResolver;
 use App\Scripts\Models\ScriptTemplate;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
 use Domain\Sequences\Exceptions\SequenceChangedMeanwhile;
@@ -34,10 +33,10 @@ final readonly class ChangeSequenceHandler extends SequenceCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[Bind(Bind::ONE), Locked]
         private SequenceResolver $sequence,
 
-        #[ResolvesAs(ModelResolver::COLLECTION)]
+        #[Bind(Bind::COLLECTION)]
         private ScriptTemplateResolver $templates,
 
         // ----------[ Dependencies ]----------

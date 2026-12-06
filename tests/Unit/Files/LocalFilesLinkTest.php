@@ -43,6 +43,7 @@ final class LocalFilesLinkTest extends TestCase
     {
         $outside = sys_get_temp_dir().'/link-outside-'.bin2hex(random_bytes(6));
         mkdir($outside);
+        file_put_contents("{$outside}/SKILL.md", self::FIRST_GENERATION);
         symlink($outside, "{$this->skills}/out");
 
         try {
@@ -51,6 +52,7 @@ final class LocalFilesLinkTest extends TestCase
         } catch (LinkLeavesRootFolder $refusal) {
             $this->assertStringNotContainsString($outside, $refusal->getMessage());
         } finally {
+            unlink("{$outside}/SKILL.md");
             rmdir($outside);
         }
     }

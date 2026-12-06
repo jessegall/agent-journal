@@ -9,8 +9,6 @@ use App\Projects\Models\ProjectExportAttempt;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 use PhpOption\Option;
 
 final readonly class CancelProjectExportAttemptHandler implements CommandHandler
@@ -22,7 +20,7 @@ final readonly class CancelProjectExportAttemptHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::OPTION), Bind('attemptId'), Locked]
+        #[Bind('attemptId', Bind::OPTIONAL), Locked]
         private ProjectExportAttemptResolver $attempt,
 
     ) {}

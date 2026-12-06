@@ -6,6 +6,7 @@ namespace App\Http\Requests\Log\Dtos;
 
 use App\Actors\ActorReference;
 use App\Http\Requests\Log\Data\RequestHeaderData;
+use App\Http\Requests\Log\Dtos\Support\RequestLogLine;
 use App\Http\Requests\Log\RequestMask;
 use App\Shell\Attributes\DecodesAnyJson;
 use App\Support\Reads\Dtos\ReadCount;

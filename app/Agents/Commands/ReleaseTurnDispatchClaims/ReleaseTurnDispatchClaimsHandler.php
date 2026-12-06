@@ -27,7 +27,7 @@ final readonly class ReleaseTurnDispatchClaimsHandler implements CommandHandler
 
     public function handle(ReleaseTurnDispatchClaimsCommand $command): void
     {
-        foreach (array_values($this->dispatch->claimed($this->settings->mostStarting())->many()->resolve()->all()) as $dispatch) {
+        foreach ($this->dispatch->claimed($this->settings->mostStarting())->many()->resolve() as $dispatch) {
             $dispatch->waitUntil(CarbonImmutable::now());
         }
     }

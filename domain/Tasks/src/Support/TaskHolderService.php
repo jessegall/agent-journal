@@ -75,7 +75,7 @@ final readonly class TaskHolderService
     public function holdersOf(array $tasks): array
     {
         $taskIds = array_map(fn (Task $task) => $task->id, $tasks);
-        $assignments = array_values($this->record->forRecords(Task::linkType(), $taskIds)->many()->resolve()->all());
+        $assignments = $this->record->forRecords(Task::linkType(), $taskIds)->many()->resolve();
         $holders = [];
 
         foreach ($assignments as $assignment) {

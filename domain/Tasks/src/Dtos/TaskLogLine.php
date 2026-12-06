@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Dtos;
 
 use Domain\Tasks\Data\Concerns\IncludesTaskActivity;
+use Domain\Tasks\Dtos\Support\TaskActivity;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Dto;
 

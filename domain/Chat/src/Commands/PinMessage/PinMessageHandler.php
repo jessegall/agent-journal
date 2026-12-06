@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\PinMessage;
 
-use App\Support\Resolver\Attributes\ResolvesAs;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
 use App\Support\Resolver\Scopes\EntryValue;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Models\MessagePin;
 use Domain\Chat\Repositories\Support\MessagePinReader;
 use Domain\Chat\Resolvers\MessagePinResolver;
-use Domain\Chat\Scopes\MessageScope;
+use Domain\Chat\Resolvers\Scopes\MessageScope;
 use Domain\Chat\Support\Exceptions\MessageMissing;
 use PhpOption\Option;
 
@@ -33,7 +32,7 @@ final readonly class PinMessageHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::OPTION)]
+        #[Bind(Bind::OPTIONAL)]
         private MessagePinResolver $pin,
 
         // ----------[ Dependencies ]----------

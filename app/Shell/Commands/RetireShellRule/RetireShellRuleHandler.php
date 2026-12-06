@@ -10,9 +10,8 @@ use App\Resolvers\Shell\ClassificationRuleResolver;
 use App\Shell\Events\RuleRetired;
 use App\Shell\Exceptions\ClassificationRuleRefused;
 use App\Shell\Models\ClassificationRule;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 use Generator;
 
 final readonly class RetireShellRuleHandler implements CommandHandler
@@ -24,7 +23,7 @@ final readonly class RetireShellRuleHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[Bind(Bind::ONE), Locked]
         private ClassificationRuleResolver $rule,
 
     ) {}

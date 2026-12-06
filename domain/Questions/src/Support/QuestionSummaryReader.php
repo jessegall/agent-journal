@@ -46,6 +46,6 @@ final readonly class QuestionSummaryReader implements QuestionSummaryReaderContr
      */
     private function questionsOf(array $ids): array
     {
-        return array_values($this->question->collection(...$ids)->resolve()->all());
+        return $this->question->collection(...$ids)->resolve()->values()->all();
     }
 }

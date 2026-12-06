@@ -47,7 +47,6 @@ use App\Sessions\Events\SessionTurnPromptAccepted;
 use App\Sessions\Events\SessionTurnRecorded;
 use App\Sessions\Events\SessionTurnStartClaimed;
 use App\Sessions\Events\SessionTurnWatched;
-use App\Sessions\Events\StartSettingsRequested;
 use App\Sessions\Events\StopCheckCertified;
 use App\Sessions\Events\StopCheckOpened;
 use App\Sessions\Events\StopCheckSettled;
@@ -130,12 +129,6 @@ return [
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new SessionOpened('agent', 'session'),
-    ],
-    StartSettingsRequested::class => [
-        'role' => EventRole::Request,
-        'migrated' => false,
-        'builders' => [
-        ],
     ],
     AgentRuntimeAdopted::class => [
         'role' => EventRole::RecordFact,

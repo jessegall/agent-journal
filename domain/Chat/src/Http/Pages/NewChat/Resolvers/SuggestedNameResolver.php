@@ -9,7 +9,7 @@ use App\Records\Models\NumberGroup;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Chat\Enums\NumberedName;
 use Domain\Chat\Resolvers\NumberGroupResolver;
-use Domain\Chat\Scopes\NameScope;
+use Domain\Chat\Resolvers\Scopes\NameScope;
 use Illuminate\Container\Attributes\Scoped as RequestScope;
 
 // ----------[ Resolver Scopes ]----------

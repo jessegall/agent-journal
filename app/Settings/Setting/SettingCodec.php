@@ -17,8 +17,6 @@ use App\Settings\Exceptions\DecimalInvalid;
 use App\Settings\Exceptions\SettingStorageInvalid;
 use App\Settings\Exceptions\SettingValueInvalid;
 use App\Settings\Storage\EncodedValue;
-use App\Support\Reflection\Reflector;
-use BackedEnum;
 use PhpOption\Option;
 
 /**
@@ -84,22 +82,6 @@ final readonly class SettingCodec
         }
 
         throw SettingValueInvalid::for($owner, $setting->key(), $setting->type());
-    }
-
-    /**
-     * Stores the case's backing value.
-     *
-     * @param  EnumSetting<BackedEnum>  $setting
-     *
-     * @throws SettingValueInvalid
-     */
-    public function encodeEnum(string $owner, EnumSetting $setting, BackedEnum $input): EncodedValue
-    {
-        if (Reflector::of($setting->enum)->asInstance($input)->isDefined() && $setting->accepts($input->value)) {
-            return EncodedValue::of($input->value);
-        }
-
-        throw SettingValueInvalid::for($owner, $setting->key, $setting->type());
     }
 
     /**

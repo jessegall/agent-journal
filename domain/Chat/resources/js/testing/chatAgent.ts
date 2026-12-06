@@ -41,6 +41,7 @@ export function chatAgent(id: string, name: string, fields: Partial<AgentOptionD
         lastActiveAt: null,
         waitsOnYou: false,
         canEditProjects: false,
+        renameUrl: "/agents/agent/rename",
         pendingRestart: [],
         scratchFolderDescription: "An empty folder of its own, in its container.",
         canDispatch: true,

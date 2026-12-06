@@ -8,15 +8,14 @@ use App\Actors\ActorReference;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Bus\Child;
 use App\Records\Models\NumberGroup;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\ModelResolver;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Enums\NumberedName;
 use Domain\Chat\Resolvers\NumberGroupResolver;
-use Domain\Chat\Scopes\NameScope;
+use Domain\Chat\Resolvers\Scopes\NameScope;
 use Generator;
 
 // ----------[ Resolver Scopes ]----------
@@ -40,10 +39,10 @@ final readonly class StartAgentChatHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[Bind(Bind::ONE), Locked]
         private NumberGroupResolver $agentNames,
 
-        #[ResolvesAs(ModelResolver::ONE), Locked, Scoped([new NameScope(NumberedName::Chat->value)])]
+        #[Bind(Bind::ONE), Locked, Scoped([new NameScope(NumberedName::Chat->value)])]
         private NumberGroupResolver $chatNames,
 
     ) {}

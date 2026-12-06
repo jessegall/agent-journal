@@ -74,7 +74,7 @@ final readonly class ProjectService
      */
     public function mountsOf(AgentSession $session): array
     {
-        $records = array_values($this->project->forSession($session->id)->many()->resolve()->all());
+        $records = $this->project->forSession($session->id)->many()->resolve()->values();
 
         return [...$records->map(fn (SessionProject $record) => $this->mountsOfRecord($session, $record))];
     }
@@ -129,7 +129,7 @@ final readonly class ProjectService
      */
     public function admit(AgentSession $session): void
     {
-        foreach (array_values($this->project->forSession($session->id)->many()->resolve()->all()) as $record) {
+        foreach ($this->project->forSession($session->id)->many()->resolve()->values()->all() as $record) {
             $record->admit($this->containerFolderOf($record->project_id));
         }
     }
@@ -182,7 +182,7 @@ final readonly class ProjectService
             return;
         }
 
-        foreach (array_values($this->project->forSession($session->id)->many()->resolve()->all()) as $record) {
+        foreach ($this->project->forSession($session->id)->many()->resolve()->values()->all() as $record) {
             $record->release();
         }
     }

@@ -61,9 +61,7 @@ final readonly class ProjectRuleReader
     public function approvedBundles(): array
     {
         try {
-            return array_values(
-                $this->bundle->atMost(500)->many()->resolve()->all(),
-            );
+            return $this->bundle->atMost(500)->many()->resolve()->values()->all();
         } catch (QueryException $failure) {
             throw ClassificationUnavailable::storeFailed($failure, $this->texts);
         }

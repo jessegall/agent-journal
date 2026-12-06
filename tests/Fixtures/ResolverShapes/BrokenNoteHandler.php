@@ -7,7 +7,7 @@ namespace Tests\Fixtures\ResolverShapes;
 use RuntimeException;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Delegates\OneResolver;
-use App\Support\Resolver\Attributes\ResolvesAs;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Scoped;
@@ -23,15 +23,15 @@ final readonly class BrokenNoteHandler
         private NoteRecordResolver $noteResolver,
         #[Resolver]
         #[Scoped([AuthenticatedActor::class])]
-        #[ResolvesAs(ModelResolver::ONE)]
+        #[Bind(Bind::ONE)]
         private NoteRecordResolver $notes,
-        #[ResolvesAs(ModelResolver::OPTION)]
+        #[Bind(Bind::OPTIONAL)]
         private NoteRecordResolver $absentNote,
         #[Locked]
         private string $title,
     ) {}
 
-    public function handle(#[ResolvesAs(ModelResolver::ONE)] NoteRecordResolver $note, string $id): void
+    public function handle(#[Bind(Bind::ONE)] NoteRecordResolver $note, string $id): void
     {
         $this->notes->locked()->resolve();
         $this->absentNote->resolve()->getOrThrow(new RuntimeException());

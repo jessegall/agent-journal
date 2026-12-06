@@ -26,11 +26,6 @@ final class AdmittedConstraint extends Dto
         return new self(AllowedNameList::all(), AllowedNameList::all(), AllowedNameList::all(), AllowedNameList::all());
     }
 
-    public function admitsRecord(string $id): bool
-    {
-        return $this->recordIds->admits($id);
-    }
-
     public function admitsField(string $field): bool
     {
         return $this->fields->admits($field);

@@ -288,10 +288,12 @@ final class SettingsPage extends ListPageLayout
      */
     private function listedGroups(array $groups, array $descriptions): array
     {
-        return array_values(array_map(
+        $items = array_map(
             fn (SettingsGroupView $group) => $this->itemOf($group, $descriptions[$group->key] ?? null),
             $groups,
-        ));
+        );
+
+        return array_values($items);
     }
 
     private function itemOf(SettingsGroupView $group, string|null $description): ListPageItemData

@@ -32,7 +32,7 @@ final readonly class Locked implements ContextualAttribute
     public static function forParameter(self $attribute, Container $container, object $parameter): ModelResolver
     {
         $reflected = Reflector::containerParameter($parameter);
-        $refusal = ResolverInjectionRefused::withoutResolvesAs($reflected->name());
+        $refusal = ResolverInjectionRefused::untypedParameter($reflected->name());
         $type = $reflected->type()->getOrThrow($refusal);
 
         if (! $type->namesClass() || ! ResolverFactory::isTargetResolver($type->name())) {

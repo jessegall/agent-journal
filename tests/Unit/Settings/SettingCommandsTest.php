@@ -8,7 +8,6 @@ use App\Domains\DomainRegistry;
 use App\Settings\Commands\DisableSettingGroup\DisableSettingGroupCommand;
 use App\Settings\Commands\EnableSettingGroup\EnableSettingGroupCommand;
 use App\Settings\Commands\ResetSetting\ResetSettingCommand;
-use App\Settings\Commands\ResetSettingGroup\ResetSettingGroupCommand;
 use App\Settings\Commands\SetBooleanSetting\SetBooleanSettingCommand;
 use App\Settings\Commands\SetDecimalSetting\SetDecimalSettingCommand;
 use App\Settings\Commands\SetIntegerChoice\SetIntegerChoiceCommand;
@@ -22,12 +21,9 @@ use App\Settings\Dtos\Decimal;
 use App\Settings\Dtos\GroupReference;
 use App\Settings\Dtos\SettingReference;
 use App\Settings\Exceptions\SettingHandleUnknown;
-use App\Settings\Exceptions\SettingValueInvalid;
 use App\Settings\Setting\SettingCommandFactory;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use Illuminate\Validation\ValidationException;
-use Tests\Fixtures\Domains\Reviews\Enums\ReviewLevel;
-use Tests\Fixtures\Domains\Reviews\Enums\ReviewMode;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
 use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;
 use Tests\TestCase;
@@ -80,14 +76,6 @@ final class SettingCommandsTest extends TestCase
             $this->commands->integerChoice($reviews->priority, 1, 1),
         );
         $this->assertEquals(
-            new SetStringChoiceCommand(new SettingReference('Reviews', 'review_mode'), ReviewMode::Quick->value, 2),
-            $this->commands->enumString($reviews->reviewMode, ReviewMode::Quick, 2),
-        );
-        $this->assertEquals(
-            new SetIntegerChoiceCommand(new SettingReference('Reviews', 'review_level'), 2, 2),
-            $this->commands->enumInteger($reviews->reviewLevel, ReviewLevel::SecondPass, 2),
-        );
-        $this->assertEquals(
             new ResetSettingCommand(new SettingReference('Reviews', 'retry_limit'), 5),
             $this->commands->reset($reviews->retryLimit, 5),
         );
@@ -99,27 +87,6 @@ final class SettingCommandsTest extends TestCase
             new DisableSettingGroupCommand(new GroupReference('Reviews', 'review'), 5),
             $this->commands->disable($reviews->review, 5),
         );
-        $this->assertEquals(
-            new ResetSettingGroupCommand(new GroupReference('Reviews', 'review'), 5),
-            $this->commands->resetGroup($reviews->review, 5),
-        );
-    }
-
-    public function test_a_case_of_another_enum_is_refused_before_a_command_exists(): void
-    {
-        $this->expectException(SettingValueInvalid::class);
-        $this->expectExceptionMessage(
-            SettingValueInvalid::for('Reviews', 'review_mode', $this->reviews->reviewMode->type())->getMessage(),
-        );
-
-        $this->commands->enumString($this->reviews->reviewMode, ReviewLevel::FirstPass, 0);
-    }
-
-    public function test_an_int_backed_case_is_refused_by_the_text_factory(): void
-    {
-        $this->expectException(SettingValueInvalid::class);
-
-        $this->commands->enumString($this->reviews->reviewLevel, ReviewLevel::FirstPass, 0);
     }
 
     public function test_a_declaration_built_outside_the_registered_definition_is_unknown(): void

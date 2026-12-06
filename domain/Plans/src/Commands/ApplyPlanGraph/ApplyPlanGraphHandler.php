@@ -6,10 +6,9 @@ namespace Domain\Plans\Commands\ApplyPlanGraph;
 
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Child;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Dtos\PlanGraphUndo;
 use Domain\Plans\Exceptions\PlanGraphChangeMissing;
@@ -37,7 +36,7 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::ONE), Locked]
+        #[Bind(Bind::ONE), Locked]
         private PlanResolver $plan,
 
         #[Resolver]

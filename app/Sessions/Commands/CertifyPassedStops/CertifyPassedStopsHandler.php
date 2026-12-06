@@ -36,7 +36,7 @@ final readonly class CertifyPassedStopsHandler implements CommandHandler
     {
         $this->access->assertCleanupGranted(CertifyPassedStopsCommand::CLEANUP_SCOPE);
 
-        foreach (array_values($this->check->passedUncertified(self::PASS_LIMIT)->many()->resolve()->all()) as $attempt) {
+        foreach ($this->check->passedUncertified(self::PASS_LIMIT)->many()->resolve() as $attempt) {
             $attempt->certify();
         }
     }

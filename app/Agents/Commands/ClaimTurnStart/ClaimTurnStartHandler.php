@@ -18,8 +18,6 @@ use App\Skills\SessionSkillService;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 use PhpOption\Option;
 
 final readonly class ClaimTurnStartHandler implements CommandHandler
@@ -32,10 +30,10 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::OPTION), Bind('turnId')]
+        #[Bind('turnId', Bind::OPTIONAL)]
         private SessionTurnResolver $found,
 
-        #[ResolvesAs(ModelResolver::OPTION), Bind('turnId'), Locked]
+        #[Bind('turnId', Bind::OPTIONAL), Locked]
         private SessionTurnResolver $turn,
 
         #[Resolver]

@@ -79,7 +79,7 @@ final readonly class AccountList
 
         return AccountListData::from([
             'records' => $this->recordsOf(array_values($accounts)),
-            'attempts' => array_values($this->attempt->shown()->many()->resolve()->all()),
+            'attempts' => $this->attempt->shown()->many()->resolve()->values()->all(),
             'methods' => $this->drivers->containerDrivers(),
         ]);
     }
@@ -106,7 +106,7 @@ final readonly class AccountList
      */
     public function forStarts(): array
     {
-        $accounts = array_values($this->account->listed()->many()->resolve()->all());
+        $accounts = $this->account->listed()->many()->resolve()->values()->all();
 
         $drivers = $this->drivers->containerDrivers();
 
@@ -214,7 +214,6 @@ final readonly class AccountList
     private function signedInAccountsOf(DriverKey $driver): array
     {
         $accounts = $this->account->listed()->many()->resolve();
-        $listed = array_values($accounts->all());
 
         return [...$accounts
             ->filter(fn (Account $account) => $account->driver->equals($driver) && $this->hasLogin($account))];

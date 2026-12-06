@@ -11,8 +11,6 @@ use App\States\Data\StackTarget;
 use App\States\Exceptions\StackTargetRefused;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\ModelResolver;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
 use Domain\Sequences\Events\SequenceWorkAccepted;
 use Domain\Sequences\Resolvers\SequenceRunResolver;
@@ -34,7 +32,7 @@ final readonly class StartSequenceHandler extends SequenceCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[ResolvesAs(ModelResolver::OPTION), Bind('sessionId')]
+        #[Bind('sessionId', Bind::OPTIONAL)]
         private AgentSessionResolver $session,
 
         #[Resolver]

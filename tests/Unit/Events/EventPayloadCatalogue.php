@@ -21,7 +21,6 @@ use App\Records\Events\LinksRemoved;
 use App\Sessions\Events\SessionClosed;
 use App\Sessions\Events\SessionOpened;
 use App\Sessions\Events\SessionSkillsHanded;
-use App\Sessions\Events\StartSettingsRequested;
 use App\Settings\Events\SettingsChanged;
 use App\Sharing\Events\ShareActivated;
 use App\Sharing\Events\ShareCreated;
@@ -245,7 +244,6 @@ final class EventPayloadCatalogue
     public static function skipped(): array
     {
         return [
-            StartSettingsRequested::class => 'request',
             ContextStarted::class => 'request',
             StateTypesRequested::class => 'request',
             ToolCallFinished::class => 'request',

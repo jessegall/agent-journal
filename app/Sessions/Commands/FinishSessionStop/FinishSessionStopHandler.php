@@ -18,9 +18,7 @@ use App\Sessions\SessionTokenService;
 use App\Support\Lifecycle\AgentLockService;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\SessionScope;
 use PhpOption\Option;
@@ -53,10 +51,10 @@ final readonly class FinishSessionStopHandler implements CommandHandler
         #[Bind('sessionId'), Locked]
         private AgentSessionResolver $latestSession,
 
-        #[ResolvesAs(ModelResolver::OPTION)]
+        #[Bind(Bind::OPTIONAL)]
         private SessionTurnResolver $turn,
 
-        #[ResolvesAs(ModelResolver::OPTION)]
+        #[Bind(Bind::OPTIONAL)]
         private SessionSwitchResolver $switch,
 
         // ----------[ Dependencies ]----------

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Dtos;
 
 use App\Processes\Concerns\IncludesAdmittedRunPlan;
+use App\Processes\Dtos\Support\AdmittedRunPlan;
 use App\Processes\Enums\RunRequestIntent;
 use App\Processes\Enums\ShellDialect;
 use App\States\Data\FactAddress;

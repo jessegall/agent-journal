@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Scopes;
+namespace Domain\Chat\Resolvers\Scopes;
 
 use App\Messages\Models\Message;
 use App\Support\Eloquent\JournalBuilder;
