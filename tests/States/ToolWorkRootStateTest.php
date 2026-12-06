@@ -7,7 +7,6 @@ namespace Tests\States;
 use App\Processes\Events\ProcessOutputNumbered;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
-use App\Resolvers\Skills\Scopes\NewestSessionReadsScope;
 use App\Resolvers\Skills\SkillReadEntryResolver;
 use App\Skills\SessionSkillService;
 use App\States\AgentState;
@@ -22,6 +21,7 @@ use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\Seeding\SessionHook;
 use Tests\Support\Seeding\StateHandle;
+use Tests\Support\Skills\NewestSessionReadsScope;
 use Tests\TestCase;
 
 /**

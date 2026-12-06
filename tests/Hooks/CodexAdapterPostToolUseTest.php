@@ -10,7 +10,6 @@ use App\Drivers\Codex\CodexDriver;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\Drivers\Hooks\Enums\ToolOutcome;
 use App\Drivers\Hooks\GuardedCall;
-use App\Resolvers\Skills\Scopes\NewestSessionReadsScope;
 use App\Resolvers\Skills\SkillReadEntryResolver;
 use App\Skills\SessionSkillService;
 use App\Support\Files\Contracts\FileService;
@@ -20,6 +19,7 @@ use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsHook;
 use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\ProgramFixture;
+use Tests\Support\Skills\NewestSessionReadsScope;
 use Tests\Support\TestId;
 use Tests\TestCase;
 

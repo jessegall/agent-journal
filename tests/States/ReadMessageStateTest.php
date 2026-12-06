@@ -8,7 +8,6 @@ use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Dtos\AgentText;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
-use App\Resolvers\Skills\Scopes\NewestSessionReadsScope;
 use App\Resolvers\Skills\SkillReadEntryResolver;
 use App\Skills\SessionSkillService;
 use App\States\ReadMessageState;
@@ -21,6 +20,7 @@ use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\Seeding\SessionHook;
 use Tests\Support\Seeding\StateHandle;
+use Tests\Support\Skills\NewestSessionReadsScope;
 use Tests\TestCase;
 
 #[TestsState(ReadMessageState::class)]

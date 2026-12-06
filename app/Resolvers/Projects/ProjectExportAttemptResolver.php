@@ -28,7 +28,6 @@ use PhpOption\Option;
  * @method ProjectExportAttemptResolver collection(string ...$ids)
  * @method ProjectExportAttemptResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection openForActor()
- * @method ScopedRecordSelection waitingByDigest(string $codeDigest)
  * @method ProjectExportAttemptResolver isWaitingFor(string $codeDigest)
  * @method ProjectExportAttemptResolver folderReportStatus(string $codeDigest)
  * @method ProjectExportAttemptResolver liveForActor()
@@ -59,17 +58,6 @@ class ProjectExportAttemptResolver extends ModelResolver
     protected static function scopeOpenForActor(): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->open()->limit(50));
-    }
-
-    /**
-     * The waiting request whose one-time code has this digest, whoever made it, locked for its report.
-     *
-     * @return ScopedRecordSelection<ProjectExportAttempt>
-     */
-    protected static function scopeWaitingByDigest(string $codeDigest): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()
-            ->waitingOn($codeDigest));
     }
 
     /**

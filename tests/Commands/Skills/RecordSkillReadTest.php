@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Skills;
 
-use App\Resolvers\Skills\Scopes\NewestSessionReadsScope;
 use App\Resolvers\Skills\Scopes\ReadyGenerationScope;
 use App\Resolvers\Skills\SkillGenerationResolver;
 use App\Resolvers\Skills\SkillReadEntryResolver;
@@ -15,6 +14,7 @@ use App\Skills\Enums\ReadEvidence;
 use App\Skills\Models\SkillReadEntry;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
+use Tests\Support\Skills\NewestSessionReadsScope;
 use Tests\TestCase;
 
 /**
@@ -38,7 +38,6 @@ final class RecordSkillReadTest extends TestCase
             '',
         ))->refreshSkills();
         $generation = SkillGenerationResolver::withScope(new ReadyGenerationScope())->one()->resolve();
-        $this->assertNotNull($generation);
         $this->journal->sessionOf('Writer')->handSkills($generation, [self::HANDED], []);
     }
 

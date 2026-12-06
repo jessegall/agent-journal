@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Resolvers\Skills\Scopes;
+namespace Tests\Support\Skills;
 
 use App\Skills\Models\SkillReadEntry;
 use App\Support\Eloquent\JournalBuilder;

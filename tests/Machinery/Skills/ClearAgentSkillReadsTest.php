@@ -7,7 +7,6 @@ namespace Tests\Machinery\Skills;
 use App\Agents\Events\ContextStarted;
 use App\Agents\Models\AgentSession;
 use App\Drivers\Hooks\Enums\ContextStartType;
-use App\Resolvers\Skills\Scopes\NewestSessionReadsScope;
 use App\Resolvers\Skills\SkillReadEntryResolver;
 use App\Skills\Enums\ReadEvidence;
 use App\Skills\Listeners\ClearAgentSkillRead;
@@ -16,6 +15,7 @@ use App\States\Data\StackTarget;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
+use Tests\Support\Skills\NewestSessionReadsScope;
 use Tests\TestCase;
 
 /**

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Skills;
 
-use App\Resolvers\Skills\Scopes\NewestSessionReadsScope;
 use App\Resolvers\Skills\SkillReadEntryResolver;
 use App\Skills\Enums\ReadEvidence;
 use App\Skills\Events\SkillRead;
@@ -12,6 +11,7 @@ use App\Skills\Models\SkillReadEntry;
 use App\Support\Eloquent\JournalBuilder;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
+use Tests\Support\Skills\NewestSessionReadsScope;
 use Tests\TestCase;
 
 /**
