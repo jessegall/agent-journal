@@ -21,7 +21,6 @@ use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Events\RuleApproved;
 use Domain\Rules\Events\RuleRefused;
 use Domain\Rules\Events\RuleRemoved;
-use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Exceptions\RuleNotProposed;
 use Domain\Rules\Exceptions\RuleSelfApproval;
 use Domain\Rules\Resources\RuleResource;
@@ -270,14 +269,6 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned
     public static function findActiveOldestFirst(): array
     {
         return array_values(self::query()->active()->oldestFirst()->get(['id', 'number', 'text'])->all());
-    }
-
-    /**
-     * The rule read under its row lock, for a change that must happen once.
-     */
-    public static function findLockedById(string $ruleId): self
-    {
-        return self::locked()->whereKey($ruleId)->firstOr(RuleMissing::throwing()->withId($ruleId));
     }
 
     // ----------[ Scopes ]----------

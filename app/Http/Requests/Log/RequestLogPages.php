@@ -8,6 +8,7 @@ use App\Http\Models\RequestLogEntry;
 use App\Http\Requests\Log\Data\RequestLogPageData;
 use App\Http\Requests\Log\Data\RequestLogPageInput;
 use App\Http\Requests\Log\Dtos\RequestLogFilter;
+use App\Resolvers\Http\RequestLogEntryResolver;
 use Illuminate\Container\Attributes\Config;
 
 /**
@@ -35,7 +36,7 @@ final readonly class RequestLogPages
 
     private function page(RequestLogFilter $filter, string|null $beforeId): RequestLogPageData
     {
-        $entries = RequestLogEntry::findPage($filter, $beforeId, self::PAGE_LIMIT + 1);
+        $entries = array_values(RequestLogEntryResolver::page($filter, $beforeId, self::PAGE_LIMIT + 1)->many()->resolve()->all());
         $page = array_slice($entries, 0, self::PAGE_LIMIT);
         $hasOlder = count($entries) > self::PAGE_LIMIT && $page !== [];
 

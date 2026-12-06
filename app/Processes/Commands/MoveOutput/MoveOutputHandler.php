@@ -8,6 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Exceptions\MoveRefused;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
+use App\Resolvers\Processes\ProcessRunResolver;
 use Carbon\CarbonImmutable;
 
 /**
@@ -21,7 +22,7 @@ final readonly class MoveOutputHandler implements CommandHandler
      */
     public function handle(MoveOutputCommand $command): int|null
     {
-        $run = ProcessRun::findLockedAcrossActors($command->runId);
+        $run = ProcessRunResolver::acrossActors($command->runId)->locked()->one()->resolve();
 
         if (! $run->isByActor($command->dispatchedBy())) {
             throw MoveRefused::ofAnotherActor($run->id);

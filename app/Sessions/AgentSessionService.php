@@ -10,9 +10,10 @@ use App\Agents\Models\AgentSession;
 use App\Bus\AdvisoryLock;
 use App\Drivers\DriverKey;
 use App\Profiles\Models\Profile;
-use App\Profiles\Models\ProfileRevision;
 use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Profiles\StartProfilePin;
+use App\Resolvers\Profiles\ProfileResolver;
+use App\Resolvers\Profiles\ProfileRevisionResolver;
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Exceptions\AgentBusy;
 use App\Sessions\Exceptions\AgentNotAvailable;
@@ -104,8 +105,8 @@ final readonly class AgentSessionService
         string $model,
         string $effort,
     ): AgentSession {
-        $profile = Profile::findByKey($agent->profile_key);
-        $revision = ProfileRevision::findCurrentOf($profile);
+        $profile = ProfileResolver::byKey($agent->profile_key)->one()->resolve();
+        $revision = ProfileRevisionResolver::currentOf($profile)->one()->resolve();
 
         if (ProfileRevisionRetirement::isRetired($profile->key, $revision->revision)) {
             throw StartRefused::retiredProfileRevision($profile->key, $revision->revision);

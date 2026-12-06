@@ -177,26 +177,6 @@ final class Account extends JournalModel implements EventSource
     // ----------[ Queries ]----------
 
     /**
-     * The driver's default accounts: one, or none before the owner chose one.
-     *
-     * @return list<self>
-     */
-    public static function findDefaultsOf(DriverKey $driver): array
-    {
-        return array_values(self::query()->ofDriver($driver)->startDefault()->limit(10)->get()->all());
-    }
-
-    /**
-     * Every account, by label.
-     *
-     * @return list<self>
-     */
-    public static function findListed(): array
-    {
-        return array_values(self::query()->byLabel()->get()->all());
-    }
-
-    /**
      * One page of the accounts, by label.
      *
      * @return LengthAwarePaginator<int, self>

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\OpenObservedTurn;
 
-use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Models\SessionTurn;
 
 final readonly class OpenObservedTurnHandler implements CommandHandler
@@ -15,7 +15,7 @@ final readonly class OpenObservedTurnHandler implements CommandHandler
      */
     public function handle(OpenObservedTurnCommand $command): void
     {
-        $session = AgentSession::findLockedForUpdate($command->request->sessionId);
+        $session = AgentSessionResolver::forUpdate($command->request->sessionId)->locked()->one()->resolve();
         $turn = SessionTurn::create($command->request);
 
         if ($turn === null) {

@@ -10,6 +10,7 @@ use App\Processes\Dtos\PublishedResult;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
+use Domain\Plans\Resolvers\PhaseCheckResolver;
 use Domain\Plans\Resources\PhaseCheckResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -55,7 +56,7 @@ final class PhaseCheck extends JournalModel
 
         $check->insertIfAbsent();
 
-        return self::findOfReceipt($phase, $receipt->receiptId);
+        return PhaseCheckResolver::ofReceipt($phase, $receipt->receiptId)->one()->resolve();
     }
 
     // ----------[ Transformers ]----------
@@ -81,14 +82,6 @@ final class PhaseCheck extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The phase's check recorded from this receipt.
-     */
-    public static function findOfReceipt(Phase $phase, string $receiptId): self
-    {
-        return self::query()->ofPhase($phase)->ofReceipt($receiptId)->sole();
-    }
 
     // ----------[ Scopes ]----------
 

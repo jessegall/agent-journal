@@ -581,47 +581,6 @@ final class AgentSession extends JournalModel
     }
 
     /**
-     * The newest sessions of every agent, for a user's status.
-     *
-     * @return list<self>
-     */
-    public static function findNewestSessions(int $limit): array
-    {
-        return array_values(self::query()->newestFirst()->limit($limit)->get()->all());
-    }
-
-    /**
-     * The agent's own newest sessions, for the agent's status.
-     *
-     * @return list<self>
-     */
-    public static function findNewestSessionsOfAgent(string $agentId, int $limit): array
-    {
-        return array_values(self::query()->ofAgents([$agentId])->newestFirst()->limit($limit)->get()->all());
-    }
-
-    /**
-     * The running sessions started from one profile revision.
-     *
-     * @return list<self>
-     */
-    public static function findRunningFromRevision(ProfileKey $key, int $revision, int $limit): array
-    {
-        $sessions = self::query()
-            ->running()
-            ->fromProfileRevision($key, $revision)
-            ->limit($limit)
-            ->get();
-
-        return array_values($sessions->all());
-    }
-
-    public static function findLockedForUpdate(string $sessionId): self
-    {
-        return self::locked()->findOrFail($sessionId);
-    }
-
-    /**
      * Locks the session's row, with its start token and agent, so a heartbeat waits for an end or a retirement.
      */
     public static function findLockedForHeartbeat(string $sessionId): self

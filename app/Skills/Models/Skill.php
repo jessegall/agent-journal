@@ -181,18 +181,6 @@ final class Skill extends JournalModel implements Numbered
         return self::query()->withKey($key)->exists();
     }
 
-    /**
-     * Every unretired skill visible in the environment, by key.
-     *
-     * @return list<self>
-     */
-    public static function findActiveIn(string $environment, int $limit): array
-    {
-        $skills = self::query()->visibleIn($environment)->unretired()->inKeyOrder()->limit($limit)->get();
-
-        return array_values($skills->all());
-    }
-
     // ----------[ Scopes ]----------
 
     /**

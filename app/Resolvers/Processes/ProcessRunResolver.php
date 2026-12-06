@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Processes;
+
+use App\Processes\Models\ProcessRun;
+use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Processes\Generated\ProcessRunResolverMakers;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The ProcessRun records a caller may read: every method reads within them. Its own makers go here; the standard
+ * ones are in ProcessRunResolverMakers, which make:resolver rewrites.
+ *
+ * @template T
+ *
+ * @extends ModelResolver<T>
+ *
+ * @implements ResolvesRecordsContract<ProcessRun>
+ */
+class ProcessRunResolver extends ModelResolver implements ResolvesRecordsContract
+{
+    /**
+     * @use ProcessRunResolverMakers<T>
+     */
+    use ProcessRunResolverMakers;
+
+    /**
+     * The run of this id locked for a change, whoever started it; the system stops and moves any actor's runs.
+     *
+     * @return ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>>
+     */
+    public static function acrossActors(string $runId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->acrossProjects()->whereKey($runId));
+    }
+
+    /**
+     * The run with that id whichever actor owns it and in whichever project, for the journal's own work on a run it was handed, such as its supervisor, which runs with no project chosen.
+     *
+     * @return ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>>
+     */
+    public static function forAnyActor(string $id): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->acrossProjects()->whereKey($id));
+    }
+
+    /**
+     * The actor's newest runs, with their segments, newest first.
+     *
+     * @return ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>>
+     */
+    public static function newestOfActor(string $actorId, int $limit): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->acrossActors()
+            ->ofActorId($actorId)
+            ->newestFirst()
+            ->withAllSegments()
+            ->limit($limit));
+    }
+}

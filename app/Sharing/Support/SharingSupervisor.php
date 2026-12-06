@@ -8,6 +8,7 @@ use App\Bus\Contracts\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommands;
 use App\Bus\Transaction;
+use App\Resolvers\Sharing\ShareGatewayEndpointResolver;
 use App\Sharing\Commands\ClaimGatewayOperation\ClaimGatewayOperationCommand;
 use App\Sharing\Commands\ExpireShares\ExpireSharesCommand;
 use App\Sharing\Commands\PruneShareAudit\PruneShareAuditCommand;
@@ -21,7 +22,6 @@ use App\Sharing\Exceptions\GatewayLeaseRefused;
 use App\Sharing\Exceptions\GatewayOpenFailed;
 use App\Sharing\Exceptions\GatewayRunStale;
 use App\Sharing\Exceptions\SupervisorInsideTransaction;
-use App\Sharing\Models\ShareGatewayEndpoint;
 use App\Sharing\Support\Gateways\GatewayEndpoint;
 use App\Sharing\Support\Gateways\GatewayOperation;
 use Illuminate\Support\Str;
@@ -89,7 +89,7 @@ final class SharingSupervisor
      */
     public function checkHealth(): void
     {
-        foreach (ShareGatewayEndpoint::findOpenOfRun($this->runId) as $endpoint) {
+        foreach (array_values(ShareGatewayEndpointResolver::openOfRun($this->runId)->many()->resolve()->all()) as $endpoint) {
             $this->assertNoTransaction();
             $healthy = $this->gateways->healthOf($endpoint)->isHealthy();
 
@@ -129,7 +129,7 @@ final class SharingSupervisor
      */
     public function stopAll(): void
     {
-        foreach (ShareGatewayEndpoint::findOpenOfRun($this->runId) as $endpoint) {
+        foreach (array_values(ShareGatewayEndpointResolver::openOfRun($this->runId)->many()->resolve()->all()) as $endpoint) {
             $this->gateways->get($endpoint->gatewayKey())->close($endpoint->toGatewayEndpoint);
         }
     }

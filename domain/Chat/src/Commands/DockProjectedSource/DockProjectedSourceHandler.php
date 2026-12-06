@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\DockProjectedSource;
 
-use App\Inboxes\Models\Inbox;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
+use App\Resolvers\Inboxes\InboxResolver;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
@@ -21,7 +21,7 @@ final readonly class DockProjectedSourceHandler extends ChatCommandHandler
      */
     public function handle(DockProjectedSourceCommand $command): string
     {
-        $inbox = Inbox::findLockedById($command->chatId);
+        $inbox = InboxResolver::byId($command->chatId)->locked()->one()->resolve();
         $existing = DockEntry::findDocked($inbox, $command->source);
 
         if ($existing !== null) {

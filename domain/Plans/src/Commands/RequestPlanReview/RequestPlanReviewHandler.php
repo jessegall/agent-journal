@@ -8,6 +8,7 @@ use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PlanReviewRefused;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Models\PlanReviewEdition;
+use Domain\Plans\Resolvers\PlanResolver;
 
 final readonly class RequestPlanReviewHandler extends PlanCommandHandler
 {
@@ -18,7 +19,7 @@ final readonly class RequestPlanReviewHandler extends PlanCommandHandler
      */
     public function handle(RequestPlanReviewCommand $command): string
     {
-        $plan = Plan::findLockedStructure($command->planId);
+        $plan = PlanResolver::structure($command->planId)->locked()->one()->resolve();
         $review = PlanReviewEdition::create($plan, $command->dispatchedBy());
         $plan->openReview($review->id, $command->reviewers);
 

@@ -315,16 +315,6 @@ final class Message extends JournalModel implements AuthoredModel
     }
 
     /**
-     * The newest messages sent in the window, in any inbox, newest first.
-     *
-     * @return Collection<int, self>
-     */
-    public static function findSentBetween(CarbonImmutable $from, CarbonImmutable $until, int $limit): Collection
-    {
-        return self::query()->sentBetween($from, $until)->newestNumberFirst()->limit($limit)->get();
-    }
-
-    /**
      * The reader's unread messages in each of the inboxes, counted in one query; an inbox with none is left out.
      *
      * @param  list<string>  $inboxIds
@@ -367,27 +357,9 @@ final class Message extends JournalModel implements AuthoredModel
         return array_values(self::query()->grantedUnansweredBy($reader)->replyPage($after)->limit($limit)->get()->all());
     }
 
-    /**
-     * @return Collection<int, self>
-     */
-    public static function findUnreadIn(string $inboxId, MessageParticipant $reader, int $limit): Collection
-    {
-        return self::query()->inInbox($inboxId)->unreadBy($reader)->limit($limit)->get();
-    }
-
     public static function countUnreadIn(string $inboxId, MessageParticipant $reader): int
     {
         return self::query()->inInbox($inboxId)->unreadBy($reader)->count();
-    }
-
-    /**
-     * @param  list<string>  $ids
-     * @return Collection<int, self>
-     */
-    public static function findLockedUnreadPage(string $inboxId, MessageParticipant $reader, array $ids): Collection
-    {
-        return self::locked()->inInbox($inboxId)->unreadBy($reader)->whereKey($ids)
-            ->reorder('id')->get();
     }
 
     /**

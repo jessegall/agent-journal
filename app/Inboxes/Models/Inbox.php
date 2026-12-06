@@ -6,7 +6,6 @@ namespace App\Inboxes\Models;
 
 use App\Actors\ActorReference;
 use App\Assignments\Contracts\Assignee;
-use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Inboxes\Contracts\LabelledInbox;
 use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Events\InboxForwardingStarted;
@@ -16,7 +15,6 @@ use App\Inboxes\Events\InboxOpened;
 use App\Inboxes\Events\InboxRemovalRequested;
 use App\Inboxes\Resources\InboxResource;
 use App\Mcp\Concerns\Linkable;
-use App\Messages\Exceptions\InboxUnavailable;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\JournalModel;
@@ -27,7 +25,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use PhpOption\Option;
 
 /**
  * @property string $id
@@ -138,16 +135,6 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox
     // ----------[ Queries ]----------
 
     /**
-     * @return Option<self>
-     */
-    public static function findNamed(string $name): Option
-    {
-        $inbox = self::query()->withName($name)->first();
-
-        return Option::fromValue($inbox);
-    }
-
-    /**
      * The inbox the member set's address names; none while no inbox holds it.
      */
     public static function findAddressedTo(InboxMembers $members): self|null
@@ -164,33 +151,6 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox
             ->withExactly($members)
             ->oldestFirst()
             ->first();
-    }
-
-    public static function findById(string $id): self
-    {
-        return self::query()->whereKey($id)->firstOr(InboxUnavailable::throwing()->forId($id));
-    }
-
-    /**
-     * The inbox row locked for update until the transaction ends; a missing inbox is refused by its id.
-     *
-     * @throws InboxUnavailable
-     */
-    /**
-     * The named inbox an assignment goes to, locked until the transaction ends; one that is gone refuses the assignee.
-     *
-     * @throws AssigneeUnavailable
-     */
-    public static function findLockedAssignee(AssigneeIdentity $assignee): self
-    {
-        return self::locked()->named()->whereKey($assignee->id)->firstOr(
-            AssigneeUnavailable::throwing()->forActor($assignee),
-        );
-    }
-
-    public static function findLockedById(string $id): self
-    {
-        return self::locked()->whereKey($id)->firstOr(InboxUnavailable::throwing()->forId($id));
     }
 
     public function inboxId(): string

@@ -4,10 +4,21 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Profiles;
 
+use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\Models\Profile;
+use App\Profiles\ProfileKey;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Resolvers\Profiles\Generated\ProfileResolverMakers;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The Profile records a caller may read: every method reads within them.
@@ -24,4 +35,46 @@ class ProfileResolver extends ModelResolver implements ResolvesRecordsContract
      * @use ProfileResolverMakers<T>
      */
     use ProfileResolverMakers;
+
+    /**
+     * The profile with this key, retired or not, locked until the transaction ends.
+     *
+     * @return ScopedRecords<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>>
+     */
+    public static function byKey(ProfileKey $key): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->withKey($key))
+            ->refusing(ProfileMissing::for($key));
+    }
+
+    /**
+     * Every current profile the user picks, by key: the system profiles only the journal runs are left out.
+     *
+     * @return ScopedRecords<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>>
+     */
+    public static function current(): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->listed()->unretired()->inKeyOrder());
+    }
+
+    /**
+     * The current profiles among these keys, by key; a retired or unknown key is left out.
+     *
+     * @param  list<string>  $keys
+     * @return ScopedRecords<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>>
+     */
+    public static function currentWithKeys(array $keys): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->withKeys($keys)->unretired()->inKeyOrder());
+    }
+
+    /**
+     * Every profile the user sees, current ones and retired ones, by key; the system profiles are left out.
+     *
+     * @return ScopedRecords<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>>
+     */
+    public static function listed(int $limit): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->listed()->inKeyOrder()->limit($limit));
+    }
 }

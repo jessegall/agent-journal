@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support\Resolver;
+
+use App\Support\Eloquent\JournalBuilder;
+use Closure;
+use Exception;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * A scope with the refusal one() throws when it picks out no record, such as GatewayUnavailable for a gateway that is
+ * gone; locked() keeps the refusal.
+ *
+ * @template M of Model
+ *
+ * @implements RefusingScope<M>
+ */
+final readonly class RefusingRecordScope implements RefusingScope
+{
+    /**
+     * @param  Closure | RecordScope<*>  $scope
+     */
+    public function __construct(private Closure|RecordScope $scope, private Exception $missing) {}
+
+    public function accepts(Model $model): bool
+    {
+        return ! $this->scope instanceof RecordScope || $this->scope->accepts($model);
+    }
+
+    /**
+     * @param  JournalBuilder<M>  $query
+     */
+    public function apply(JournalBuilder $query): void
+    {
+        ScopedRecords::apply($query, $this->scope);
+    }
+
+    public function missing(): Exception
+    {
+        return $this->missing;
+    }
+}

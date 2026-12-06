@@ -273,19 +273,6 @@ final class TextUpload extends JournalModel implements ProjectOwned
 
     // ----------[ Queries ]----------
 
-    public static function findLocked(string $id): self
-    {
-        return self::locked()
-            ->unexpired()
-            ->whereKey($id)
-            ->firstOr(UploadExpired::throwing()->forUpload());
-    }
-
-    public static function findSealed(string $id): self
-    {
-        return self::query()->unexpired()->alreadySealed()->findOr($id, UploadExpired::throwing()->forUpload());
-    }
-
     /**
      * The sealed upload as the given session reads it: its own uploads only.
      *

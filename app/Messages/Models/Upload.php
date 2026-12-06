@@ -111,19 +111,6 @@ final class Upload extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * The acting actor's uploads no message carries yet, by id, locked for their message.
-     *
-     * @param  list<string>  $ids
-     * @return list<self>
-     */
-    public static function findUnsentOfActor(array $ids): array
-    {
-        $uploads = self::locked()->whereKey($ids)->unsent()->get();
-
-        return array_values($uploads->all());
-    }
-
-    /**
      * An upload of any actor a message carries, for a reader of that message's inbox to download.
      */
     public static function findSent(string $uploadId): self|null

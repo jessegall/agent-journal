@@ -8,10 +8,10 @@ use App\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftComma
 use App\Profiles\Data\ProfileDriverDefaults;
 use App\Profiles\Data\ProfileSettingsData;
 use App\Profiles\Exceptions\ProfileDraftRefused;
-use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileDraft;
-use App\Profiles\Models\ProfileRevision;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Profiles\ProfileResolver;
+use App\Resolvers\Profiles\ProfileRevisionResolver;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -25,7 +25,7 @@ final class SaveProfileSettingsDraftTest extends TestCase
     {
         $this->journal->owner()->installProfiles();
         $key = ProfileKey::fromString('agent');
-        $active = ProfileRevision::findCurrentOf(Profile::findByKey($key))->revision;
+        $active = ProfileRevisionResolver::currentOf(ProfileResolver::byKey($key)->one()->resolve())->one()->resolve()->revision;
         $settings = new ProfileSettingsData('Writer', '', new ProfileDriverDefaults(), [], []);
 
         $command = new SaveProfileSettingsDraftCommand($key, 0, $active, $settings);

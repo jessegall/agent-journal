@@ -11,6 +11,7 @@ use Domain\Tasks\Enums\TaskStartWaitEnd;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskStartWait;
+use Domain\Tasks\Resolvers\TaskResolver;
 
 /**
  * Agents' waits to start a task: one is kept when an agent's start is refused on unfinished prerequisites, and read
@@ -26,7 +27,7 @@ final readonly class TaskStartWaitService
      */
     public function remember(string $taskId, ActorReference $agent): void
     {
-        $task = $this->lock->lockForStart(Task::findForId($taskId));
+        $task = $this->lock->lockForStart(TaskResolver::forId($taskId)->one()->resolve());
         $unmet = $this->unmetOf($task);
 
         if (! $this->isWaitingToStart($task) || $unmet === []) {
@@ -46,7 +47,7 @@ final readonly class TaskStartWaitService
      */
     public function review(TaskStartWait $wait): void
     {
-        $task = $this->lock->lockForStart(Task::findForId($wait->task_id));
+        $task = $this->lock->lockForStart(TaskResolver::forId($wait->task_id)->one()->resolve());
 
         match (true) {
             $task->status === TaskStatus::Started => $wait->endWith(TaskStartWaitEnd::Started),

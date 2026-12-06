@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
+use App\Resolvers\Shell\ModuleRuleBundleResolver;
 use App\Shell\Dtos\RuleBundle;
 use App\Shell\Resources\ModuleRuleBundleResource;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
@@ -55,7 +56,7 @@ final class ModuleRuleBundle extends JournalModel implements ProjectOwned
         $approval->setApproval($project, $bundle, $approver);
         $approval->insertIfAbsent();
 
-        return self::findOfBundle($project, $bundle);
+        return ModuleRuleBundleResolver::ofBundle($project, $bundle)->one()->resolve();
     }
 
     // ----------[ Predicates ]----------
@@ -90,14 +91,6 @@ final class ModuleRuleBundle extends JournalModel implements ProjectOwned
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The project's approval of this bundle.
-     */
-    public static function findOfBundle(Project $project, RuleBundle $bundle): self
-    {
-        return self::query()->inProject($project->id)->ofBundle($bundle)->sole();
-    }
 
     // ----------[ Scopes ]----------
 

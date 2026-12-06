@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\ReopenSharedGateways;
 
+use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Models\Share;
@@ -22,7 +23,7 @@ final readonly class ReopenSharedGatewaysHandler extends SharingCommandHandler
     public function handle(ReopenSharedGatewaysCommand $command): int
     {
         $this->runs->hold($command->runId);
-        $configurations = ShareGatewayConfiguration::findLockedAllById(Share::resolveReopenableConfigurations());
+        $configurations = array_values(ShareGatewayConfigurationResolver::allById(Share::resolveReopenableConfigurations())->locked()->many()->resolve()->all());
 
         $ids = array_map(
             fn (ShareGatewayConfiguration $configuration) => $configuration->id,

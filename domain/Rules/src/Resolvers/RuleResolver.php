@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Rules\Resolvers;
+
+use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
+use Domain\Rules\Exceptions\RuleMissing;
+use Domain\Rules\Models\Rule;
+use Domain\Rules\Resolvers\Generated\RuleResolverMakers;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The Rule records a caller may read: every method reads within them. Its own makers go here; the standard
+ * ones are in RuleResolverMakers, which make:resolver rewrites.
+ *
+ * @template T
+ *
+ * @extends ModelResolver<T>
+ *
+ * @implements ResolvesRecordsContract<Rule>
+ */
+class RuleResolver extends ModelResolver implements ResolvesRecordsContract
+{
+    /**
+     * @use RuleResolverMakers<T>
+     */
+    use RuleResolverMakers;
+
+    /**
+     * The rule read under its row lock, for a change that must happen once.
+     *
+     * @return ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>>
+     */
+    public static function byId(string $ruleId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ruleId))
+            ->refusing(RuleMissing::withId($ruleId));
+    }
+}

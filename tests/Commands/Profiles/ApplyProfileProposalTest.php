@@ -12,6 +12,8 @@ use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;
 use App\Profiles\ProfileKey;
 use App\Profiles\ProfileProposal;
+use App\Resolvers\Profiles\ProfileResolver;
+use App\Resolvers\Profiles\ProfileRevisionResolver;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -82,8 +84,8 @@ final class ApplyProfileProposalTest extends TestCase
 
     private function authorizationOf(ProfileKey $key): ProfileAuthorization
     {
-        $profile = Profile::findByKey($key);
+        $profile = ProfileResolver::byKey($key)->one()->resolve();
 
-        return ProfileRevision::findCurrentOf($profile)->authorization;
+        return ProfileRevisionResolver::currentOf($profile)->one()->resolve()->authorization;
     }
 }

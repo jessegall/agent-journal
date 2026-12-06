@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\SaveSharePreview;
 
 use App\Access\Contracts\SharePolicy;
+use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\SharePreview;
@@ -39,9 +40,9 @@ final readonly class SaveSharePreviewHandler extends SharingCommandHandler
     private function configuration(SaveSharePreviewCommand $command): ShareGatewayConfiguration
     {
         if ($command->gatewayConfigurationId === null) {
-            return ShareGatewayConfiguration::findUsableDefault();
+            return ShareGatewayConfigurationResolver::usableDefault()->one()->resolve();
         }
 
-        return ShareGatewayConfiguration::findUsable($command->gatewayConfigurationId);
+        return ShareGatewayConfigurationResolver::usable($command->gatewayConfigurationId)->one()->resolve();
     }
 }

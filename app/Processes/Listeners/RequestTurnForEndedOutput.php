@@ -9,7 +9,7 @@ use App\Actors\Contracts\ActorAttention;
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
 use App\Processes\Events\RunOutcomeRecorded;
-use App\Processes\Models\ProcessRun;
+use App\Resolvers\Processes\ProcessRunResolver;
 
 /**
  * Asks the agent whose command went on past its wait under a number for its attention once that command ended, so an
@@ -22,7 +22,7 @@ final readonly class RequestTurnForEndedOutput implements Listener
 
     public function handle(RunOutcomeRecorded $event): void
     {
-        $run = ProcessRun::findForAnyActor($event->runId);
+        $run = ProcessRunResolver::forAnyActor($event->runId)->one()->resolve();
         $actor = $run->owningActor();
 
         if ($actor->isAgent() && $run->hasMovedOn()) {

@@ -16,7 +16,6 @@ use App\Profiles\Data\ProfileStartPolicy;
 use App\Profiles\Dtos\ProfileDefinition;
 use App\Profiles\Dtos\ProfileScript;
 use App\Profiles\Enums\ModelTier;
-use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\ProfileKey;
 use App\Profiles\ProfileSnapshotFactory;
 use App\Profiles\Resources\ProfileRevisionResource;
@@ -165,19 +164,6 @@ final class ProfileRevision extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The profile's current revision; a profile without an activated revision is missing.
-     *
-     * @throws ProfileMissing
-     */
-    public static function findCurrentOf(Profile $profile): self
-    {
-        return self::query()
-            ->ofProfile($profile)
-            ->whereKey($profile->current_revision_id)
-            ->firstOr(ProfileMissing::throwing()->for($profile->key));
-    }
 
     /**
      * The profile's revision with this number.

@@ -9,7 +9,6 @@ use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\GatewayOutcome;
 use App\Sharing\Events\ShareGatewayOperationClaimed;
 use App\Sharing\Events\ShareGatewayOperationFinished;
-use App\Sharing\Exceptions\GatewayLeaseRefused;
 use App\Sharing\Resources\ShareGatewayOperationResource;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayOperation;
@@ -19,7 +18,6 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
 /**
@@ -242,37 +240,6 @@ final class ShareGatewayOperation extends JournalModel
         $unique = array_unique($configurationIds);
 
         return array_values($unique);
-    }
-
-    /**
-     * The unfinished requests to open the configuration's endpoint, locked for a change.
-     *
-     * @return Collection<int, self>
-     */
-    public static function findLockedUnfinishedOpensOf(string $configurationId): Collection
-    {
-        return self::locked()->unfinished()->ofConfiguration($configurationId)->ofType(GatewayOperationType::Open)
-            ->get();
-    }
-
-    /**
-     * The unfinished operations another run holds, locked for a change.
-     *
-     * @return Collection<int, self>
-     */
-    public static function findLockedUnfinishedClaimedByOtherThan(string $runId): Collection
-    {
-        return self::locked()->unfinished()->claimedByOtherThan($runId)->get();
-    }
-
-    /**
-     * The operation of this id, read without a lock to learn which configuration to lock first.
-     *
-     * @throws GatewayLeaseRefused
-     */
-    public static function findOf(string $id): self
-    {
-        return self::query()->whereKey($id)->firstOr(GatewayLeaseRefused::throwing()->forOperation($id));
     }
 
     // ----------[ Scopes ]----------

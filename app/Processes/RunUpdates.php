@@ -7,9 +7,9 @@ namespace App\Processes;
 use App\Processes\Data\SegmentProjection;
 use App\Processes\Events\RunChanged;
 use App\Processes\Models\OutputAssessment;
-use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ReaderPosition;
 use App\Processes\Models\SegmentRun;
+use App\Resolvers\Processes\ProcessRunResolver;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Events\Dispatcher;
 
@@ -43,7 +43,7 @@ final readonly class RunUpdates
 
     private function send(SegmentRun $segment): void
     {
-        $run = ProcessRun::findForAnyActor($segment->process_run_id);
+        $run = ProcessRunResolver::forAnyActor($segment->process_run_id)->one()->resolve();
         $position = ReaderPosition::query()->ofSegmentRun($segment->id)->newestUpdatedFirst()->first();
         $result = OutputAssessment::findLatestOf($segment);
 

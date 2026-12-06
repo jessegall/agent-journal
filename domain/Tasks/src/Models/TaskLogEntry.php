@@ -17,7 +17,6 @@ use Domain\Tasks\Resources\TaskLogEntryResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Collection;
 
 /**
  * @property string $id
@@ -120,29 +119,6 @@ final class TaskLogEntry extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * At most limit of the task's lines after the sequence, oldest first, or before it, newest first.
-     *
-     * @return Collection<int, self>
-     */
-    public static function findPageAfter(string $taskId, int $sequence, int $limit): Collection
-    {
-        return self::query()->ofTask($taskId)->after($sequence)->inSequenceOrder()->oldestFirst()->limit($limit)->get();
-    }
-
-    /**
-     * @return Collection<int, self>
-     */
-    public static function findPageBefore(string $taskId, int|null $sequence, int $limit): Collection
-    {
-        return self::query()->ofTask($taskId)
-            ->before($sequence)
-            ->newestSequenceFirst()
-            ->newestFirst()
-            ->limit($limit)
-            ->get();
-    }
 
     /**
      * The sequence the task's next log entry takes: one past its newest.

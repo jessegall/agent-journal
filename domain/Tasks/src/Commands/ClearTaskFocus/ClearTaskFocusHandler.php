@@ -6,7 +6,7 @@ namespace Domain\Tasks\Commands\ClearTaskFocus;
 
 use App\States\Contracts\Work\AgentFocusStore;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
-use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resolvers\TaskResolver;
 
 final readonly class ClearTaskFocusHandler extends TaskCommandHandler
 {
@@ -14,6 +14,6 @@ final readonly class ClearTaskFocusHandler extends TaskCommandHandler
 
     public function handle(ClearTaskFocusCommand $command): void
     {
-        $this->focuses->clearFocus($command->dispatchedBy(), Task::findLockedById($command->taskId));
+        $this->focuses->clearFocus($command->dispatchedBy(), TaskResolver::byId($command->taskId)->locked()->one()->resolve());
     }
 }

@@ -9,6 +9,7 @@ use App\Http\Processes\RunSnapshotReader;
 use App\Processes\Data\RunOutcomeSummaryData;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\RunOutcome;
+use App\Resolvers\Processes\RunOutcomeResolver;
 use PhpOption\Option;
 
 /**
@@ -78,7 +79,7 @@ final readonly class RunOutcomeSummaries
      */
     private function outcomeSummaryOf(ProcessRun $found): Option
     {
-        return RunOutcome::findForRun($found)
+        return RunOutcomeResolver::forRun($found)->optional()->resolve()
             ->map(fn (RunOutcome $outcome) => $this->summary($found, $outcome));
     }
 }

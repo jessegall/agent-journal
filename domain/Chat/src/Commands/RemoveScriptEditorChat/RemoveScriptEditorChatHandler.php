@@ -9,8 +9,8 @@ use App\Agents\Commands\RetireAgent\RetireAgentCommand;
 use App\Bus\Attributes\AtomicChildren;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Profiles\Exceptions\ProfileDraftRefused;
-use App\Profiles\Models\Profile;
 use App\Profiles\Models\ScriptEditorBinding;
+use App\Resolvers\Profiles\ProfileResolver;
 use App\Support\AssignmentResult;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
@@ -26,7 +26,7 @@ final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
      */
     public function handle(RemoveScriptEditorChatCommand $command): Generator
     {
-        Profile::findLockedByKey($command->profile);
+        ProfileResolver::byKey($command->profile)->locked()->one()->resolve();
         $owner = $command->dispatchedBy();
         $binding = ScriptEditorBinding::findLockedCurrentFor($command->profile, $owner->id);
 

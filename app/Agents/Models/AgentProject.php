@@ -82,16 +82,6 @@ final class AgentProject extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * The agent's projects, its main one first, then by when it was given each.
-     *
-     * @return list<self>
-     */
-    public static function findOfAgent(string $agentId): array
-    {
-        return array_values(self::query()->ofAgent($agentId)->mainFirst()->get()->all());
-    }
-
     public function asResource(): AgentProjectResource
     {
         return AgentProjectResource::from($this);

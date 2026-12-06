@@ -14,7 +14,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use PhpOption\Option;
 
 /**
  * The tool call an agent's activity line names: the newest one its hooks let run, whether it still runs, and when that
@@ -130,18 +129,6 @@ final class AgentRunningTool extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The agent's running-tool row; none before its first tool call.
-     *
-     * @return Option<self>
-     */
-    public static function findShownOf(string $agentId): Option
-    {
-        $tool = self::query()->ofAgent($agentId)->first();
-
-        return Option::fromValue($tool);
-    }
 
     /**
      * The agent's row, locked, if a tool call has been recorded.

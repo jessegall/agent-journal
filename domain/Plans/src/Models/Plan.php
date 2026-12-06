@@ -45,6 +45,7 @@ use Domain\Plans\Exceptions\PlanReviewRefused;
 use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Exceptions\StartRefused;
 use Domain\Plans\Policies\PlanPolicy;
+use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Resources\PlanResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -510,16 +511,6 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     // ----------[ Queries ]----------
 
     /**
-     * Locks a plan's row for update, so its phases and their tasks hold still until the transaction ends. Every change
-     * of a plan's membership and every cascade over it takes this lock first; a future move between plans takes both
-     * plans' locks in id order.
-     */
-    public static function findLockedStructure(string $planId): self
-    {
-        return self::locked()->findOrFail($planId);
-    }
-
-    /**
      * Locks the plan as lockStructure does for a change of its content, its phases or its tasks, which a plan under
      * review refuses.
      *
@@ -527,7 +518,7 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
      */
     public static function findLockedForChange(string $planId): self
     {
-        $plan = self::findLockedStructure($planId);
+        $plan = PlanResolver::structure($planId)->locked()->one()->resolve();
         $plan->assertNotUnderReview();
 
         return $plan;

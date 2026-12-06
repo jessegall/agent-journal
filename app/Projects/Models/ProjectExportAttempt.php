@@ -334,16 +334,4 @@ final class ProjectExportAttempt extends JournalModel
 
         return null;
     }
-
-    /**
-     * The acting owner's requests that still wait, which a new request replaces.
-     *
-     * @return list<self>
-     */
-    public static function findOpenOfActor(): array
-    {
-        $open = self::locked()->open()->limit(50)->get();
-
-        return array_values($open->all());
-    }
 }

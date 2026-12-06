@@ -28,7 +28,6 @@ use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Collection;
 
 /**
  * @property string $id
@@ -301,16 +300,6 @@ final class ShellReceipt extends JournalModel
     {
         return self::query()->withoutGlobalScope('caller')->ofCommandBy($command, $authorId)->createdSince($since)
             ->exists();
-    }
-
-    /**
-     * The next receipts past their retention, at most the batch given, locked for a change.
-     *
-     * @return Collection<int, self>
-     */
-    public static function findLockedPastRetention(CarbonImmutable $now, int $batch): Collection
-    {
-        return self::locked()->pastRetention($now)->oldestFirst()->limit($batch)->get();
     }
 
     /**

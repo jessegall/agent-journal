@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Agents\Generated;
+
+use App\Agents\Models\AgentRestart;
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Agents\AgentRestartResolver;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of AgentRestartResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type AgentRestartRecordResult AgentRestartResolver<AgentRestart>&RecordResolver<AgentRestart>
+ * @phpstan-type AgentRestartOptionResult AgentRestartResolver<Option<AgentRestart>>&OptionResolver<AgentRestart>
+ * @phpstan-type AgentRestartCollectionResult AgentRestartResolver<Collection<int, AgentRestart>>&CollectionResolver<AgentRestart>
+ * @phpstan-type AgentRestartPaginatorResult AgentRestartResolver<LengthAwarePaginator<int, AgentRestart>>&PaginatorResolver<AgentRestart>
+ */
+trait AgentRestartResolverMakers
+{
+    /**
+     * @use ResolvesRecords<AgentRestart, AgentRestartRecordResult, AgentRestartOptionResult, AgentRestartCollectionResult, AgentRestartPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return AgentRestartResolver<AgentRestart> & RecordResolver<AgentRestart>
+     */
+    public static function oneById(string $id): AgentRestartResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return AgentRestartResolver<Option<AgentRestart>> & OptionResolver<AgentRestart>
+     */
+    public static function optionalById(string $id): AgentRestartResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return AgentRestartResolver<Collection<int, AgentRestart>> & CollectionResolver<AgentRestart>
+     */
+    public static function manyById(string ...$ids): AgentRestartResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return AgentRestartResolver<LengthAwarePaginator<int, AgentRestart>> & PaginatorResolver<AgentRestart>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): AgentRestartResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<AgentRestart>): mixed) | RecordScope<AgentRestart>  $scope
+     * @return AgentRestartResolver<AgentRestart> & RecordResolver<AgentRestart>
+     */
+    public static function oneInScope(callable|RecordScope $scope): AgentRestartResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<AgentRestart>): mixed) | RecordScope<AgentRestart>  $scope
+     * @return AgentRestartResolver<Option<AgentRestart>> & OptionResolver<AgentRestart>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): AgentRestartResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<AgentRestart>): mixed) | RecordScope<AgentRestart>  $scope
+     * @return AgentRestartResolver<Collection<int, AgentRestart>> & CollectionResolver<AgentRestart>
+     */
+    public static function manyInScope(callable|RecordScope $scope): AgentRestartResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<AgentRestart>): mixed) | RecordScope<AgentRestart>  $scope
+     * @return AgentRestartResolver<LengthAwarePaginator<int, AgentRestart>> & PaginatorResolver<AgentRestart>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): AgentRestartResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the AgentRestart records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<AgentRestart>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<AgentRestart>
+     */
+    public static function modelClass(): string
+    {
+        return AgentRestart::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(AgentRestart::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(AgentRestart::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<AgentRestart>): AgentRestart  $read
+     * @return AgentRestartResolver<AgentRestart>&RecordResolver<AgentRestart>
+     */
+    protected static function makeRecord(Closure $read): AgentRestartResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends AgentRestartResolver<AgentRestart>
+             *
+             * @implements RecordResolver<AgentRestart>
+             */
+            class($read) extends AgentRestartResolver implements RecordResolver
+            {
+                final public function resolve(): AgentRestart
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<AgentRestart>): Option<AgentRestart>  $read
+     * @return AgentRestartResolver<Option<AgentRestart>>&OptionResolver<AgentRestart>
+     */
+    protected static function makeOption(Closure $read): AgentRestartResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends AgentRestartResolver<Option<AgentRestart>>
+             *
+             * @implements OptionResolver<AgentRestart>
+             */
+            class($read) extends AgentRestartResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<AgentRestart>): Collection<int, AgentRestart>  $read
+     * @return AgentRestartResolver<Collection<int, AgentRestart>>&CollectionResolver<AgentRestart>
+     */
+    protected static function makeCollection(Closure $read): AgentRestartResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends AgentRestartResolver<Collection<int, AgentRestart>>
+             *
+             * @implements CollectionResolver<AgentRestart>
+             */
+            class($read) extends AgentRestartResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<AgentRestart>): LengthAwarePaginator<int, AgentRestart>  $read
+     * @return AgentRestartResolver<LengthAwarePaginator<int, AgentRestart>>&PaginatorResolver<AgentRestart>
+     */
+    protected static function makePaginator(Closure $read): AgentRestartResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends AgentRestartResolver<LengthAwarePaginator<int, AgentRestart>>
+             *
+             * @implements PaginatorResolver<AgentRestart>
+             */
+            class($read) extends AgentRestartResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(AgentRestart::query());
+    }
+}

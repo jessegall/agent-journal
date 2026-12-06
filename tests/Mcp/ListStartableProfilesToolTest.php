@@ -6,6 +6,7 @@ namespace Tests\Mcp;
 
 use App\Mcp\Tools\ListStartableProfilesTool;
 use App\Profiles\Models\Profile;
+use App\Resolvers\Profiles\ProfileResolver;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
 use Tests\Support\Entries\ToolCall;
@@ -29,7 +30,7 @@ final class ListStartableProfilesToolTest extends McpToolEntryTestCase
 
         $response = $this->journal->mcpTool($start, ListStartableProfilesTool::NAME, []);
         $listed = json_decode((string) $response->json('result.content.0.text'), true, flags: JSON_THROW_ON_ERROR);
-        $current = Profile::findCurrent()->pluck('key')->all();
+        $current = ProfileResolver::current()->many()->resolve()->pluck('key')->all();
 
         $this->assertSame($current, array_column($listed['profiles'], 'key'));
         $this->assertSame(

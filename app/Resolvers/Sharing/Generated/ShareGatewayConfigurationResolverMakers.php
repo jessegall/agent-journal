@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Sharing\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
+use App\Sharing\Models\ShareGatewayConfiguration;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of ShareGatewayConfigurationResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type ShareGatewayConfigurationRecordResult ShareGatewayConfigurationResolver<ShareGatewayConfiguration>&RecordResolver<ShareGatewayConfiguration>
+ * @phpstan-type ShareGatewayConfigurationOptionResult ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>>&OptionResolver<ShareGatewayConfiguration>
+ * @phpstan-type ShareGatewayConfigurationCollectionResult ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>>&CollectionResolver<ShareGatewayConfiguration>
+ * @phpstan-type ShareGatewayConfigurationPaginatorResult ShareGatewayConfigurationResolver<LengthAwarePaginator<int, ShareGatewayConfiguration>>&PaginatorResolver<ShareGatewayConfiguration>
+ */
+trait ShareGatewayConfigurationResolverMakers
+{
+    /**
+     * @use ResolvesRecords<ShareGatewayConfiguration, ShareGatewayConfigurationRecordResult, ShareGatewayConfigurationOptionResult, ShareGatewayConfigurationCollectionResult, ShareGatewayConfigurationPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return ShareGatewayConfigurationResolver<ShareGatewayConfiguration> & RecordResolver<ShareGatewayConfiguration>
+     */
+    public static function oneById(string $id): ShareGatewayConfigurationResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>> & OptionResolver<ShareGatewayConfiguration>
+     */
+    public static function optionalById(string $id): ShareGatewayConfigurationResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>> & CollectionResolver<ShareGatewayConfiguration>
+     */
+    public static function manyById(string ...$ids): ShareGatewayConfigurationResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return ShareGatewayConfigurationResolver<LengthAwarePaginator<int, ShareGatewayConfiguration>> & PaginatorResolver<ShareGatewayConfiguration>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): ShareGatewayConfigurationResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ShareGatewayConfiguration>): mixed) | RecordScope<ShareGatewayConfiguration>  $scope
+     * @return ShareGatewayConfigurationResolver<ShareGatewayConfiguration> & RecordResolver<ShareGatewayConfiguration>
+     */
+    public static function oneInScope(callable|RecordScope $scope): ShareGatewayConfigurationResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ShareGatewayConfiguration>): mixed) | RecordScope<ShareGatewayConfiguration>  $scope
+     * @return ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>> & OptionResolver<ShareGatewayConfiguration>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): ShareGatewayConfigurationResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ShareGatewayConfiguration>): mixed) | RecordScope<ShareGatewayConfiguration>  $scope
+     * @return ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>> & CollectionResolver<ShareGatewayConfiguration>
+     */
+    public static function manyInScope(callable|RecordScope $scope): ShareGatewayConfigurationResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ShareGatewayConfiguration>): mixed) | RecordScope<ShareGatewayConfiguration>  $scope
+     * @return ShareGatewayConfigurationResolver<LengthAwarePaginator<int, ShareGatewayConfiguration>> & PaginatorResolver<ShareGatewayConfiguration>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): ShareGatewayConfigurationResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the ShareGatewayConfiguration records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<ShareGatewayConfiguration>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<ShareGatewayConfiguration>
+     */
+    public static function modelClass(): string
+    {
+        return ShareGatewayConfiguration::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(ShareGatewayConfiguration::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(ShareGatewayConfiguration::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ShareGatewayConfiguration>): ShareGatewayConfiguration  $read
+     * @return ShareGatewayConfigurationResolver<ShareGatewayConfiguration>&RecordResolver<ShareGatewayConfiguration>
+     */
+    protected static function makeRecord(Closure $read): ShareGatewayConfigurationResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends ShareGatewayConfigurationResolver<ShareGatewayConfiguration>
+             *
+             * @implements RecordResolver<ShareGatewayConfiguration>
+             */
+            class($read) extends ShareGatewayConfigurationResolver implements RecordResolver
+            {
+                final public function resolve(): ShareGatewayConfiguration
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ShareGatewayConfiguration>): Option<ShareGatewayConfiguration>  $read
+     * @return ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>>&OptionResolver<ShareGatewayConfiguration>
+     */
+    protected static function makeOption(Closure $read): ShareGatewayConfigurationResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>>
+             *
+             * @implements OptionResolver<ShareGatewayConfiguration>
+             */
+            class($read) extends ShareGatewayConfigurationResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ShareGatewayConfiguration>): Collection<int, ShareGatewayConfiguration>  $read
+     * @return ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>>&CollectionResolver<ShareGatewayConfiguration>
+     */
+    protected static function makeCollection(Closure $read): ShareGatewayConfigurationResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>>
+             *
+             * @implements CollectionResolver<ShareGatewayConfiguration>
+             */
+            class($read) extends ShareGatewayConfigurationResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ShareGatewayConfiguration>): LengthAwarePaginator<int, ShareGatewayConfiguration>  $read
+     * @return ShareGatewayConfigurationResolver<LengthAwarePaginator<int, ShareGatewayConfiguration>>&PaginatorResolver<ShareGatewayConfiguration>
+     */
+    protected static function makePaginator(Closure $read): ShareGatewayConfigurationResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends ShareGatewayConfigurationResolver<LengthAwarePaginator<int, ShareGatewayConfiguration>>
+             *
+             * @implements PaginatorResolver<ShareGatewayConfiguration>
+             */
+            class($read) extends ShareGatewayConfigurationResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(ShareGatewayConfiguration::query());
+    }
+}

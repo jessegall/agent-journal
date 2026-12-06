@@ -12,6 +12,7 @@ use App\Inboxes\Models\InboxMember;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
+use App\Resolvers\Access\UserResolver;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\ParticipatesInMessages;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
@@ -129,7 +130,7 @@ class User extends Authenticatable implements
             return $owner;
         }
 
-        return self::findWithEmail($email);
+        return UserResolver::withEmail($email)->one()->resolve();
     }
 
     // ----------[ Mutations ]----------
@@ -237,14 +238,6 @@ class User extends Authenticatable implements
         ]);
 
         return array_merge(...$values->all());
-    }
-
-    /**
-     * The user with this email; a missing one fails the read.
-     */
-    public static function findWithEmail(string $email): self
-    {
-        return self::query()->withEmail($email)->sole();
     }
 
     /**

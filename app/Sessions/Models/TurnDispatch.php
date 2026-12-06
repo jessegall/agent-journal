@@ -133,16 +133,6 @@ final class TurnDispatch extends JournalModel
         return self::locked()->whereKey($id)->heldBy($claim)->first();
     }
 
-    /**
-     * The dispatches a claim still holds, locked, at most the most a dispatcher holds at once.
-     *
-     * @return list<self>
-     */
-    public static function findClaimedLocked(int $limit): array
-    {
-        return array_values(self::locked()->claimed()->limit($limit)->get()->all());
-    }
-
     // ----------[ Scopes ]----------
 
     /**

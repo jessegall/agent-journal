@@ -146,22 +146,6 @@ final class AssignmentRecord extends MorphPivot implements Identifiable, Locking
             ->all();
     }
 
-    /**
-     * The current assignments of these records of one type, read by a trusted provider path.
-     *
-     * @param  list<string>  $ids
-     * @return list<self>
-     */
-    public static function findForRecords(string $type, array $ids): array
-    {
-        $assignments = self::query()
-            ->withoutGlobalScope(SignedInScope::class)
-            ->ofRecordIds($type, $ids)
-            ->get();
-
-        return array_values($assignments->all());
-    }
-
     // ----------[ Scopes ]----------
 
     /**

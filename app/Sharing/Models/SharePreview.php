@@ -216,28 +216,6 @@ final class SharePreview extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * The preview of this id, read without a lock to learn which configuration to lock first.
-     *
-     * @throws SharePreviewRefused
-     */
-    public static function findOf(string $previewId): self
-    {
-        return self::query()->whereKey($previewId)->firstOr(SharePreviewRefused::throwing()->unknown($previewId));
-    }
-
-    /**
-     * The preview of this id, locked until the transaction ends so it is consumed once.
-     *
-     * @throws SharePreviewRefused
-     */
-    public static function findLockedFor(string $previewId): self
-    {
-        return self::locked()
-            ->whereKey($previewId)
-            ->firstOr(SharePreviewRefused::throwing()->unknown($previewId));
-    }
-
-    /**
      * The owner's newest preview of the root that is neither used nor expired, if there is one.
      *
      * @return Option<self>

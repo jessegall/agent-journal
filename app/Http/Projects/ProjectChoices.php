@@ -6,6 +6,7 @@ namespace App\Http\Projects;
 
 use App\Projects\Data\ProjectData;
 use App\Projects\Models\Project;
+use App\Resolvers\Projects\ProjectResolver;
 
 /**
  * The journal's projects as a browser may choose them, read from the project rows, and the folder an agent with no
@@ -34,7 +35,7 @@ final readonly class ProjectChoices
      */
     public function listed(): array
     {
-        return array_values(ProjectData::collect(Project::findListed()));
+        return array_values(ProjectData::collect(array_values(ProjectResolver::listed()->many()->resolve()->all())));
     }
 
     public function scratchFolderDescription(): string

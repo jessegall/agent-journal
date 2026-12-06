@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Shell;
+
+use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Shell\Generated\ShellRequestResolverMakers;
+use App\Shell\Models\ShellRequest;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The ShellRequest records a caller may read: every method reads within them. Its own makers go here; the standard
+ * ones are in ShellRequestResolverMakers, which make:resolver rewrites.
+ *
+ * @template T
+ *
+ * @extends ModelResolver<T>
+ *
+ * @implements ResolvesRecordsContract<ShellRequest>
+ */
+class ShellRequestResolver extends ModelResolver implements ResolvesRecordsContract
+{
+    /**
+     * @use ShellRequestResolverMakers<T>
+     */
+    use ShellRequestResolverMakers;
+
+    /**
+     * The ShellRequest records named forChange.
+     *
+     * @return ScopedRecords<ShellRequest, ShellRequestResolver<ShellRequest> & RecordResolver<ShellRequest>, ShellRequestResolver<Option<ShellRequest>> & OptionResolver<ShellRequest>, ShellRequestResolver<Collection<int, ShellRequest>> & CollectionResolver<ShellRequest>, ShellRequestResolver<LengthAwarePaginator<int, ShellRequest>> & PaginatorResolver<ShellRequest>>
+     */
+    public static function forChange(string $id): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->with('project')->whereKey($id));
+    }
+}

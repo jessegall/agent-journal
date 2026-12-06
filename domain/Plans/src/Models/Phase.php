@@ -8,7 +8,6 @@ use App\Assignments\Contracts\Assignable;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Records\Contracts\Numbered;
-use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Accessor;
@@ -247,19 +246,6 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
             ->phases()
             ->numbered($number)
             ->firstOr(PhaseMissing::throwing()->numbered($plan->number, $number));
-    }
-
-    /**
-     * The phase with this number in the plan, counted within the plan; none is refused as unavailable.
-     *
-     * @throws RecordUnavailable
-     */
-    public static function findNumberedInPlanId(string $planId, int $number): self
-    {
-        return self::query()
-            ->ofPlan($planId)
-            ->numbered($number)
-            ->firstOr(RecordUnavailable::throwing()->numbered('phase', $number));
     }
 
     /**

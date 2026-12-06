@@ -12,6 +12,8 @@ use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
 use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
+use App\Resolvers\Notifications\NotificationReceiptResolver;
+use App\Resolvers\Notifications\NotificationScopeResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -58,7 +60,7 @@ final readonly class NotificationService implements NotificationServiceContract
 
     public function cancelTargets(string $targetType, Builder $ids, ActorReference $recipient, int $limit): int
     {
-        $scope = NotificationScope::findFor($this->scopes->keyFor($recipient), $recipient);
+        $scope = NotificationScopeResolver::for($this->scopes->keyFor($recipient), $recipient)->optional()->resolve();
 
         if ($scope->isEmpty()) {
             return 0;
@@ -92,13 +94,13 @@ final readonly class NotificationService implements NotificationServiceContract
      */
     private function receiptsOf(NotificationTarget $target, ActorReference $recipient): array
     {
-        return NotificationScope::findFor($this->scopes->keyFor($recipient), $recipient)
-            ->map(fn (NotificationScope $scope) => NotificationReceipt::findAllForTarget(
+        return NotificationScopeResolver::for($this->scopes->keyFor($recipient), $recipient)->optional()->resolve()
+            ->map(fn (NotificationScope $scope) => array_values(NotificationReceiptResolver::allForTarget(
                 $scope->id,
                 $target->key,
                 $target->id,
                 self::RECEIPTS_PER_TARGET_LIMIT,
-            ))
+            )->many()->resolve()->all()))
             ->getOrElse([]);
     }
 }

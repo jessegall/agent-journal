@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Projects;
 
-use App\Agents\Models\AgentProject;
 use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
 use App\Projects\Commands\TakeProjectFromAgent\TakeProjectFromAgentCommand;
 use App\Projects\Enums\WorkspaceMode;
+use App\Resolvers\Agents\AgentProjectResolver;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -28,7 +28,7 @@ final class TakeProjectFromAgentTest extends TestCase
         $this->journal->asOwner(new GiveProjectToAgentCommand($library->project_id, $writer->id, WorkspaceMode::Direct));
         $this->journal->asOwner(new TakeProjectFromAgentCommand($manual->project_id, $writer->id));
 
-        $records = AgentProject::findOfAgent($writer->id);
+        $records = array_values(AgentProjectResolver::ofAgent($writer->id)->many()->resolve()->all());
         $this->assertSame([$library->project_id], array_column($records, 'project_id'));
         $this->assertSame($library->project_id, $writer->refresh()->project_id);
     }

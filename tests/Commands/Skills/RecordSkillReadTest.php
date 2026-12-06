@@ -73,7 +73,7 @@ final class RecordSkillReadTest extends TestCase
     {
         return array_map(
             fn (SkillReadEntry $entry) => $entry->skill_key,
-            SkillReadEntryResolver::withScope(new NewestSessionReadsScope($sessionId, 10))->many()->resolve()->all(),
+            array_values(SkillReadEntryResolver::withScope(new NewestSessionReadsScope($sessionId, 10))->many()->resolve()->all()),
         );
     }
 }

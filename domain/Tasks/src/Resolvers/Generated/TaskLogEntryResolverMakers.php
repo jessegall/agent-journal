@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Resolvers\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Domain\Tasks\Models\TaskLogEntry;
+use Domain\Tasks\Resolvers\TaskLogEntryResolver;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of TaskLogEntryResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type TaskLogEntryRecordResult TaskLogEntryResolver<TaskLogEntry>&RecordResolver<TaskLogEntry>
+ * @phpstan-type TaskLogEntryOptionResult TaskLogEntryResolver<Option<TaskLogEntry>>&OptionResolver<TaskLogEntry>
+ * @phpstan-type TaskLogEntryCollectionResult TaskLogEntryResolver<Collection<int, TaskLogEntry>>&CollectionResolver<TaskLogEntry>
+ * @phpstan-type TaskLogEntryPaginatorResult TaskLogEntryResolver<LengthAwarePaginator<int, TaskLogEntry>>&PaginatorResolver<TaskLogEntry>
+ */
+trait TaskLogEntryResolverMakers
+{
+    /**
+     * @use ResolvesRecords<TaskLogEntry, TaskLogEntryRecordResult, TaskLogEntryOptionResult, TaskLogEntryCollectionResult, TaskLogEntryPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return TaskLogEntryResolver<TaskLogEntry> & RecordResolver<TaskLogEntry>
+     */
+    public static function oneById(string $id): TaskLogEntryResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return TaskLogEntryResolver<Option<TaskLogEntry>> & OptionResolver<TaskLogEntry>
+     */
+    public static function optionalById(string $id): TaskLogEntryResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return TaskLogEntryResolver<Collection<int, TaskLogEntry>> & CollectionResolver<TaskLogEntry>
+     */
+    public static function manyById(string ...$ids): TaskLogEntryResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return TaskLogEntryResolver<LengthAwarePaginator<int, TaskLogEntry>> & PaginatorResolver<TaskLogEntry>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): TaskLogEntryResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<TaskLogEntry>): mixed) | RecordScope<TaskLogEntry>  $scope
+     * @return TaskLogEntryResolver<TaskLogEntry> & RecordResolver<TaskLogEntry>
+     */
+    public static function oneInScope(callable|RecordScope $scope): TaskLogEntryResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<TaskLogEntry>): mixed) | RecordScope<TaskLogEntry>  $scope
+     * @return TaskLogEntryResolver<Option<TaskLogEntry>> & OptionResolver<TaskLogEntry>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): TaskLogEntryResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<TaskLogEntry>): mixed) | RecordScope<TaskLogEntry>  $scope
+     * @return TaskLogEntryResolver<Collection<int, TaskLogEntry>> & CollectionResolver<TaskLogEntry>
+     */
+    public static function manyInScope(callable|RecordScope $scope): TaskLogEntryResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<TaskLogEntry>): mixed) | RecordScope<TaskLogEntry>  $scope
+     * @return TaskLogEntryResolver<LengthAwarePaginator<int, TaskLogEntry>> & PaginatorResolver<TaskLogEntry>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): TaskLogEntryResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the TaskLogEntry records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<TaskLogEntry>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<TaskLogEntry>
+     */
+    public static function modelClass(): string
+    {
+        return TaskLogEntry::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(TaskLogEntry::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(TaskLogEntry::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<TaskLogEntry>): TaskLogEntry  $read
+     * @return TaskLogEntryResolver<TaskLogEntry>&RecordResolver<TaskLogEntry>
+     */
+    protected static function makeRecord(Closure $read): TaskLogEntryResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends TaskLogEntryResolver<TaskLogEntry>
+             *
+             * @implements RecordResolver<TaskLogEntry>
+             */
+            class($read) extends TaskLogEntryResolver implements RecordResolver
+            {
+                final public function resolve(): TaskLogEntry
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<TaskLogEntry>): Option<TaskLogEntry>  $read
+     * @return TaskLogEntryResolver<Option<TaskLogEntry>>&OptionResolver<TaskLogEntry>
+     */
+    protected static function makeOption(Closure $read): TaskLogEntryResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends TaskLogEntryResolver<Option<TaskLogEntry>>
+             *
+             * @implements OptionResolver<TaskLogEntry>
+             */
+            class($read) extends TaskLogEntryResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<TaskLogEntry>): Collection<int, TaskLogEntry>  $read
+     * @return TaskLogEntryResolver<Collection<int, TaskLogEntry>>&CollectionResolver<TaskLogEntry>
+     */
+    protected static function makeCollection(Closure $read): TaskLogEntryResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends TaskLogEntryResolver<Collection<int, TaskLogEntry>>
+             *
+             * @implements CollectionResolver<TaskLogEntry>
+             */
+            class($read) extends TaskLogEntryResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<TaskLogEntry>): LengthAwarePaginator<int, TaskLogEntry>  $read
+     * @return TaskLogEntryResolver<LengthAwarePaginator<int, TaskLogEntry>>&PaginatorResolver<TaskLogEntry>
+     */
+    protected static function makePaginator(Closure $read): TaskLogEntryResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends TaskLogEntryResolver<LengthAwarePaginator<int, TaskLogEntry>>
+             *
+             * @implements PaginatorResolver<TaskLogEntry>
+             */
+            class($read) extends TaskLogEntryResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(TaskLogEntry::query());
+    }
+}

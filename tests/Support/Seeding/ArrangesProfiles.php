@@ -12,6 +12,7 @@ use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\ProfileKey;
 use App\Profiles\ProfileProposal;
+use App\Resolvers\Profiles\ProfileResolver;
 use App\Scripts\Data\ScriptSource;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
@@ -54,7 +55,7 @@ trait ArrangesProfiles
 
     public function profileCalled(ProfileKey $key): Profile
     {
-        return Profile::findByKey($key);
+        return ProfileResolver::byKey($key)->one()->resolve();
     }
 
     public function profileDraftOf(ProfileKey $key): ProfileDraft

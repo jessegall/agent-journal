@@ -8,6 +8,7 @@ use App\Agents\Models\AgentSession;
 use App\Drivers\DriverKey;
 use App\Profiles\Models\Profile;
 use App\Profiles\Resources\ProfileResource;
+use App\Resolvers\Profiles\ProfileResolver;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapOutputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -40,7 +41,7 @@ final class DispatchOptionsData extends Data
     public static function ofSession(string $sessionId): self
     {
         $session = AgentSession::findById($sessionId);
-        $current = Profile::findCurrent();
+        $current = ProfileResolver::current()->many()->resolve();
 
         return self::from([
             'profiles' => $current->values(),

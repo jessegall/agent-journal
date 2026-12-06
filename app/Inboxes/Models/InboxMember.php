@@ -17,7 +17,6 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
-use PhpOption\Option;
 
 /**
  * @property string $id
@@ -127,18 +126,6 @@ final class InboxMember extends JournalModel
         }
 
         return array_values(self::query()->active()->whereKey($ids)->pluck('id')->all());
-    }
-
-    /**
-     * The actor's active membership of the inbox.
-     *
-     * @return Option<self>
-     */
-    public static function findActiveOf(string $inboxId, ActorReference $actor): Option
-    {
-        $inboxMember = self::query()->active()->ofInbox($inboxId)->ofActor($actor)->first();
-
-        return Option::fromValue($inboxMember);
     }
 
     /**

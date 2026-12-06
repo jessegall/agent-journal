@@ -7,6 +7,8 @@ namespace App\Console\Commands;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Profiles\ProfileResolver;
+use App\Resolvers\Profiles\ProfileRevisionResolver;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Models\ProfileSkill;
 use Illuminate\Console\Command;
@@ -22,7 +24,7 @@ final class ProfileShowCommand extends Command
 
     public function handle(): int
     {
-        $profile = Profile::findByKey(ProfileKey::fromString((string) $this->argument('key')));
+        $profile = ProfileResolver::byKey(ProfileKey::fromString((string) $this->argument('key')))->one()->resolve();
 
         $revision = $this->revision($profile);
 
@@ -54,7 +56,7 @@ final class ProfileShowCommand extends Command
     private function revision(Profile $profile): ProfileRevision
     {
         if ($this->option('revision') === null) {
-            return ProfileRevision::findCurrentOf($profile);
+            return ProfileRevisionResolver::currentOf($profile)->one()->resolve();
         }
 
         return ProfileRevision::findNumbered(

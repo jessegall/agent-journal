@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
 use App\Processes\Models\ProcessRun;
+use App\Resolvers\Processes\ProcessRunResolver;
 use Domain\Chat\Data\AgentTerminalData;
 use Domain\Chat\Data\TerminalCommandData;
 use Domain\Chat\Http\Requests\ChatAgentPageRequest;
@@ -34,7 +35,7 @@ final class AgentTerminalResolver extends PageDataResolver
     {
         $agentId = $this->request->targetId();
         $agent = $this->agents->visibleAgent($agentId);
-        $runs = ProcessRun::findNewestOfActor($agentId, self::COMMAND_LIMIT);
+        $runs = ProcessRunResolver::newestOfActor($agentId, self::COMMAND_LIMIT)->many()->resolve();
         $oldestFirst = array_reverse($runs->all());
         $displayed = array_map($this->commandOf(...), $oldestFirst);
         $commands = array_values($displayed);

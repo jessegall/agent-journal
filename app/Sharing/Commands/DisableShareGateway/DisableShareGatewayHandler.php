@@ -6,6 +6,7 @@ namespace App\Sharing\Commands\DisableShareGateway;
 
 use App\Access\Contracts\SharePolicy;
 use App\Actors\ActorReference;
+use App\Resolvers\Sharing\ShareGatewayOperationResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\GatewayOutcome;
@@ -51,7 +52,7 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
      */
     private function cancelOpensOf(ShareGatewayConfiguration $configuration): void
     {
-        foreach (ShareGatewayOperation::findLockedUnfinishedOpensOf($configuration->id) as $open) {
+        foreach (ShareGatewayOperationResolver::unfinishedOpensOf($configuration->id)->locked()->many()->resolve() as $open) {
             $open->finish(GatewayOutcome::Failed);
         }
     }

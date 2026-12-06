@@ -68,7 +68,7 @@ final class ReadMessageStateTest extends TestCase
             ->steps([SessionHook::skillLoaded('journal')], fn (StateAssert $stack) => $stack->isLive()));
 
         $sessionReads = new NewestSessionReadsScope($session->id, 5);
-        $reads = SkillReadEntryResolver::withScope($sessionReads)->many()->resolve()->all();
+        $reads = array_values(SkillReadEntryResolver::withScope($sessionReads)->many()->resolve()->all());
         $this->assertSame(['journal'], array_column($reads, 'skill_key'));
     }
 

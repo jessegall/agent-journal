@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Resolvers\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Domain\Tasks\Models\TaskCheck;
+use Domain\Tasks\Resolvers\TaskCheckResolver;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of TaskCheckResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type TaskCheckRecordResult TaskCheckResolver<TaskCheck>&RecordResolver<TaskCheck>
+ * @phpstan-type TaskCheckOptionResult TaskCheckResolver<Option<TaskCheck>>&OptionResolver<TaskCheck>
+ * @phpstan-type TaskCheckCollectionResult TaskCheckResolver<Collection<int, TaskCheck>>&CollectionResolver<TaskCheck>
+ * @phpstan-type TaskCheckPaginatorResult TaskCheckResolver<LengthAwarePaginator<int, TaskCheck>>&PaginatorResolver<TaskCheck>
+ */
+trait TaskCheckResolverMakers
+{
+    /**
+     * @use ResolvesRecords<TaskCheck, TaskCheckRecordResult, TaskCheckOptionResult, TaskCheckCollectionResult, TaskCheckPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return TaskCheckResolver<TaskCheck> & RecordResolver<TaskCheck>
+     */
+    public static function oneById(string $id): TaskCheckResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return TaskCheckResolver<Option<TaskCheck>> & OptionResolver<TaskCheck>
+     */
+    public static function optionalById(string $id): TaskCheckResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return TaskCheckResolver<Collection<int, TaskCheck>> & CollectionResolver<TaskCheck>
+     */
+    public static function manyById(string ...$ids): TaskCheckResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return TaskCheckResolver<LengthAwarePaginator<int, TaskCheck>> & PaginatorResolver<TaskCheck>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): TaskCheckResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<TaskCheck>): mixed) | RecordScope<TaskCheck>  $scope
+     * @return TaskCheckResolver<TaskCheck> & RecordResolver<TaskCheck>
+     */
+    public static function oneInScope(callable|RecordScope $scope): TaskCheckResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<TaskCheck>): mixed) | RecordScope<TaskCheck>  $scope
+     * @return TaskCheckResolver<Option<TaskCheck>> & OptionResolver<TaskCheck>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): TaskCheckResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<TaskCheck>): mixed) | RecordScope<TaskCheck>  $scope
+     * @return TaskCheckResolver<Collection<int, TaskCheck>> & CollectionResolver<TaskCheck>
+     */
+    public static function manyInScope(callable|RecordScope $scope): TaskCheckResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<TaskCheck>): mixed) | RecordScope<TaskCheck>  $scope
+     * @return TaskCheckResolver<LengthAwarePaginator<int, TaskCheck>> & PaginatorResolver<TaskCheck>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): TaskCheckResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the TaskCheck records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<TaskCheck>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<TaskCheck>
+     */
+    public static function modelClass(): string
+    {
+        return TaskCheck::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(TaskCheck::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(TaskCheck::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<TaskCheck>): TaskCheck  $read
+     * @return TaskCheckResolver<TaskCheck>&RecordResolver<TaskCheck>
+     */
+    protected static function makeRecord(Closure $read): TaskCheckResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends TaskCheckResolver<TaskCheck>
+             *
+             * @implements RecordResolver<TaskCheck>
+             */
+            class($read) extends TaskCheckResolver implements RecordResolver
+            {
+                final public function resolve(): TaskCheck
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<TaskCheck>): Option<TaskCheck>  $read
+     * @return TaskCheckResolver<Option<TaskCheck>>&OptionResolver<TaskCheck>
+     */
+    protected static function makeOption(Closure $read): TaskCheckResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends TaskCheckResolver<Option<TaskCheck>>
+             *
+             * @implements OptionResolver<TaskCheck>
+             */
+            class($read) extends TaskCheckResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<TaskCheck>): Collection<int, TaskCheck>  $read
+     * @return TaskCheckResolver<Collection<int, TaskCheck>>&CollectionResolver<TaskCheck>
+     */
+    protected static function makeCollection(Closure $read): TaskCheckResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends TaskCheckResolver<Collection<int, TaskCheck>>
+             *
+             * @implements CollectionResolver<TaskCheck>
+             */
+            class($read) extends TaskCheckResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<TaskCheck>): LengthAwarePaginator<int, TaskCheck>  $read
+     * @return TaskCheckResolver<LengthAwarePaginator<int, TaskCheck>>&PaginatorResolver<TaskCheck>
+     */
+    protected static function makePaginator(Closure $read): TaskCheckResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends TaskCheckResolver<LengthAwarePaginator<int, TaskCheck>>
+             *
+             * @implements PaginatorResolver<TaskCheck>
+             */
+            class($read) extends TaskCheckResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(TaskCheck::query());
+    }
+}

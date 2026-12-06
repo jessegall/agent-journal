@@ -8,10 +8,10 @@ use App\Processes\Commands\StartProcess\StartProcessCommand;
 use App\Processes\Commands\StopProcessRun\StopProcessRunCommand;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Events\ProcessRunConsumed;
-use App\Processes\Models\ProcessRun;
 use App\Processes\Watched\WatchedProcessService;
 use App\Projects\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\Enums\ShellCommandGroup;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -66,6 +66,6 @@ final class WatchedProcessServiceTest extends TestCase
 
         $this->app->make(WatchedProcessService::class)->supervise($runId);
 
-        $this->assertSame(LifecycleStatus::Stopped, ProcessRun::findForAnyActor($runId)->lifecycle);
+        $this->assertSame(LifecycleStatus::Stopped, ProcessRunResolver::forAnyActor($runId)->one()->resolve()->lifecycle);
     }
 }

@@ -6,6 +6,7 @@ namespace App\Shell\Commands\ApproveSample;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\EvidenceRuns;
+use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Exceptions\EvidencePermitRefused;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\SampleRefused;
@@ -28,7 +29,7 @@ final readonly class ApproveSampleHandler implements CommandHandler
      */
     public function handle(ApproveSampleCommand $command): string
     {
-        $request = ShellRequest::findLockedForChange($command->shellRequestId);
+        $request = ShellRequestResolver::forChange($command->shellRequestId)->locked()->one()->resolve();
 
         if ($command->commandDigest !== $request->source_digest) {
             throw SampleRefused::otherCommand($request->id);

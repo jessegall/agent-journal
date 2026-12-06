@@ -10,6 +10,7 @@ use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Contracts\MessageParticipant;
 use App\Messages\Contracts\MessageReceiver;
+use App\Resolvers\Inboxes\InboxResolver;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -45,6 +46,6 @@ trait ParticipatesInMessages
         $identity = ActorReference::of($this);
 
         return Inbox::query()->forwarding()->attachedTo($identity)->oldestFirst()->first()
-            ?? Inbox::findById($this->defaultInboxId());
+            ?? InboxResolver::byId($this->defaultInboxId())->one()->resolve();
     }
 }

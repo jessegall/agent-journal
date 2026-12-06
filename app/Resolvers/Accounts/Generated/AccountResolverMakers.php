@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Accounts\Generated;
+
+use App\Accounts\Models\Account;
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Accounts\AccountResolver;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of AccountResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type AccountRecordResult AccountResolver<Account>&RecordResolver<Account>
+ * @phpstan-type AccountOptionResult AccountResolver<Option<Account>>&OptionResolver<Account>
+ * @phpstan-type AccountCollectionResult AccountResolver<Collection<int, Account>>&CollectionResolver<Account>
+ * @phpstan-type AccountPaginatorResult AccountResolver<LengthAwarePaginator<int, Account>>&PaginatorResolver<Account>
+ */
+trait AccountResolverMakers
+{
+    /**
+     * @use ResolvesRecords<Account, AccountRecordResult, AccountOptionResult, AccountCollectionResult, AccountPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return AccountResolver<Account> & RecordResolver<Account>
+     */
+    public static function oneById(string $id): AccountResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return AccountResolver<Option<Account>> & OptionResolver<Account>
+     */
+    public static function optionalById(string $id): AccountResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return AccountResolver<Collection<int, Account>> & CollectionResolver<Account>
+     */
+    public static function manyById(string ...$ids): AccountResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): AccountResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Account>): mixed) | RecordScope<Account>  $scope
+     * @return AccountResolver<Account> & RecordResolver<Account>
+     */
+    public static function oneInScope(callable|RecordScope $scope): AccountResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Account>): mixed) | RecordScope<Account>  $scope
+     * @return AccountResolver<Option<Account>> & OptionResolver<Account>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): AccountResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Account>): mixed) | RecordScope<Account>  $scope
+     * @return AccountResolver<Collection<int, Account>> & CollectionResolver<Account>
+     */
+    public static function manyInScope(callable|RecordScope $scope): AccountResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Account>): mixed) | RecordScope<Account>  $scope
+     * @return AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): AccountResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the Account records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<Account>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<Account>
+     */
+    public static function modelClass(): string
+    {
+        return Account::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(Account::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(Account::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Account>): Account  $read
+     * @return AccountResolver<Account>&RecordResolver<Account>
+     */
+    protected static function makeRecord(Closure $read): AccountResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends AccountResolver<Account>
+             *
+             * @implements RecordResolver<Account>
+             */
+            class($read) extends AccountResolver implements RecordResolver
+            {
+                final public function resolve(): Account
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Account>): Option<Account>  $read
+     * @return AccountResolver<Option<Account>>&OptionResolver<Account>
+     */
+    protected static function makeOption(Closure $read): AccountResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends AccountResolver<Option<Account>>
+             *
+             * @implements OptionResolver<Account>
+             */
+            class($read) extends AccountResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Account>): Collection<int, Account>  $read
+     * @return AccountResolver<Collection<int, Account>>&CollectionResolver<Account>
+     */
+    protected static function makeCollection(Closure $read): AccountResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends AccountResolver<Collection<int, Account>>
+             *
+             * @implements CollectionResolver<Account>
+             */
+            class($read) extends AccountResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Account>): LengthAwarePaginator<int, Account>  $read
+     * @return AccountResolver<LengthAwarePaginator<int, Account>>&PaginatorResolver<Account>
+     */
+    protected static function makePaginator(Closure $read): AccountResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends AccountResolver<LengthAwarePaginator<int, Account>>
+             *
+             * @implements PaginatorResolver<Account>
+             */
+            class($read) extends AccountResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(Account::query());
+    }
+}

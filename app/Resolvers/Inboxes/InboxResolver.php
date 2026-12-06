@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Inboxes;
+
+use App\Assignments\Exceptions\AssigneeUnavailable;
+use App\Inboxes\Models\Inbox;
+use App\Messages\Exceptions\InboxUnavailable;
+use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Inboxes\Generated\InboxResolverMakers;
+use App\Support\Assign\AssigneeIdentity;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The Inbox records a caller may read: every method reads within them. Its own makers go here; the standard
+ * ones are in InboxResolverMakers, which make:resolver rewrites.
+ *
+ * @template T
+ *
+ * @extends ModelResolver<T>
+ *
+ * @implements ResolvesRecordsContract<Inbox>
+ */
+class InboxResolver extends ModelResolver implements ResolvesRecordsContract
+{
+    /**
+     * @use InboxResolverMakers<T>
+     */
+    use InboxResolverMakers;
+
+    /**
+     * The Inbox records named named.
+     *
+     * @return ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>>
+     */
+    public static function named(string $name): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->withName($name));
+    }
+
+    /**
+     * The Inbox records named byId.
+     *
+     * @return ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>>
+     */
+    public static function byId(string $id): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id))
+            ->refusing(InboxUnavailable::forId($id));
+    }
+
+    /**
+     * The named inbox an assignment goes to, locked until the transaction ends; one that is gone refuses the assignee.
+     *
+     * @return ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>>
+     */
+    public static function assignee(AssigneeIdentity $assignee): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->named()->whereKey($assignee->id))
+            ->refusing(AssigneeUnavailable::forActor($assignee));
+    }
+}

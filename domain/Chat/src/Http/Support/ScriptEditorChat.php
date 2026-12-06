@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Inboxes\InboxResolver;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\ChatData;
 use Domain\Chat\Data\ScriptEditorChatData;
@@ -63,7 +63,7 @@ final readonly class ScriptEditorChat
         ];
 
         $agent = $this->agents->visibleAgent($resource->agentId);
-        $inbox = Inbox::findById($resource->inboxId);
+        $inbox = InboxResolver::byId($resource->inboxId)->one()->resolve();
         $activity = new AgentChatSummary($inbox->id, 0, null, false);
         $option = AgentOptionData::fromAgentOption($agent, $activity, '', false, false, []);
         $conversation = $this->pages->pageFor($agent, $inbox);

@@ -10,10 +10,10 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Dtos\CapturedChunk;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
-use App\Processes\Models\ProcessRun;
 use App\Processes\Models\RunOutcome;
 use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\Commands\ApproveSample\ApproveSampleCommand;
 use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
 use App\Shell\Commands\SettleSample\SettleSampleCommand;
@@ -54,7 +54,7 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
     {
         $reader = $command->reader;
         $sample = $command->sample;
-        $run = ProcessRun::findForAnyActor($runId);
+        $run = ProcessRunResolver::forAnyActor($runId)->one()->resolve();
         $bytes = $reader->outputOf($sample);
         $segment = SegmentRun::create($run, new SegmentKey(1, 1, $reader->invocation));
         $segment->start('shipped');

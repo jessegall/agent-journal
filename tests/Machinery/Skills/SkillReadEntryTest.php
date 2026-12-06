@@ -51,7 +51,7 @@ final class SkillReadEntryTest extends TestCase
         $second = SkillReadEntry::create($session, 'journal', ReadEvidence::ClaudeSkillTool, null);
 
         $sessionReads = new NewestSessionReadsScope($session->id, 10);
-        $entries = SkillReadEntryResolver::withScope($sessionReads)->many()->resolve()->all();
+        $entries = array_values(SkillReadEntryResolver::withScope($sessionReads)->many()->resolve()->all());
         $this->assertCount(2, $entries);
         $this->assertSame($second->id, $entries[0]->id);
     }
@@ -75,8 +75,8 @@ final class SkillReadEntryTest extends TestCase
         }
 
         $writerReads = new NewestSessionReadsScope($writer->id, 10);
-        $this->assertSame([], SkillReadEntryResolver::withScope($writerReads)->many()->resolve()->all());
+        $this->assertSame([], array_values(SkillReadEntryResolver::withScope($writerReads)->many()->resolve()->all()));
         $readerReads = new NewestSessionReadsScope($reader->id, 10);
-        $this->assertCount(1, SkillReadEntryResolver::withScope($readerReads)->many()->resolve()->all());
+        $this->assertCount(1, array_values(SkillReadEntryResolver::withScope($readerReads)->many()->resolve()->all()));
     }
 }

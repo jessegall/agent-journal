@@ -10,6 +10,7 @@ use App\Access\Models\User;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Models\Inbox;
+use App\Resolvers\Inboxes\InboxResolver;
 use Illuminate\Support\Facades\Hash;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -34,7 +35,7 @@ final class EnsureInstallationOwnerTest extends TestCase
 
         $owner = User::query()->findOrFail($result->userId);
         $this->assertTrue($result->wasCreated);
-        $this->assertTrue(Inbox::findById($owner->refresh()->defaultInboxId())->exists);
+        $this->assertTrue(InboxResolver::byId($owner->refresh()->defaultInboxId())->one()->resolve()->exists);
     }
 
     public function test_an_owner_without_an_inbox_gets_one_and_a_changed_password_is_set(): void
@@ -45,7 +46,7 @@ final class EnsureInstallationOwnerTest extends TestCase
 
         $this->assertSame([$owner->id, false, true], [$result->userId, $result->wasCreated, $result->hasChangedPassword]);
         $this->assertTrue(Hash::check('second-secret', $owner->refresh()->password));
-        $this->assertTrue(Inbox::findById($owner->refresh()->defaultInboxId())->exists);
+        $this->assertTrue(InboxResolver::byId($owner->refresh()->defaultInboxId())->one()->resolve()->exists);
     }
 
     private function ensure(string $password): InstallationOwnerResult

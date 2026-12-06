@@ -88,23 +88,6 @@ final class NotificationChange extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * The scope's changes after one version up to another, oldest first, at most the limit.
-     *
-     * @return list<self>
-     */
-    public static function findBetween(string $scopeId, int $afterVersion, int $throughVersion, int $limit): array
-    {
-        $changes = self::query()
-            ->ofScope($scopeId)
-            ->versionedBetween($afterVersion, $throughVersion)
-            ->inVersionOrder()
-            ->limit($limit)
-            ->get();
-
-        return array_values($changes->all());
-    }
-
-    /**
      * The oldest version the scope still keeps a change of, when it keeps any.
      *
      * @return Option<int>

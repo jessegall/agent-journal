@@ -10,6 +10,7 @@ use App\Messages\Models\Message;
 use App\Records\Contracts\ChangeSource;
 use App\Records\Dtos\RecordChange;
 use App\Records\Enums\RecordChangeType;
+use App\Resolvers\Messages\MessageResolver;
 use Carbon\CarbonImmutable;
 
 /**
@@ -25,7 +26,7 @@ final readonly class MessageChanges implements ChangeSource
 
     public function changesBetween(CarbonImmutable $from, CarbonImmutable $until): array
     {
-        $messages = Message::findSentBetween($from, $until, self::CHANGE_LIMIT);
+        $messages = MessageResolver::sentBetween($from, $until, self::CHANGE_LIMIT)->many()->resolve();
         $messageSenders = array_map(self::senderOf(...), $messages->all());
         $senders = array_values($messageSenders);
         $names = $this->labels->labelsFor($senders);

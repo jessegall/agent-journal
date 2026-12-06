@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Settings\Repositories;
 
 use App\Records\Models\SettingsRecord;
+use App\Resolvers\Records\SettingsRecordResolver;
 use App\Settings\Contracts\EnabledSettingsGroup;
 use App\Settings\Contracts\Setting;
 use App\Settings\Contracts\SettingsDefinition;
@@ -126,7 +127,7 @@ final class SettingsRepository implements SettingsResolverContract
         }
 
         try {
-            $record = SettingsRecord::findSharedRuntimeForOwner($owner);
+            $record = SettingsRecordResolver::sharedRuntimeForOwner($owner)->optional()->resolve();
         } catch (QueryException|LostConnectionException $failure) {
             throw SettingsUnavailable::for($owner, $failure);
         }

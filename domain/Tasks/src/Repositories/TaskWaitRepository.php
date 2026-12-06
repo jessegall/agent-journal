@@ -13,7 +13,9 @@ use Domain\Tasks\Dtos\TaskWaitLink;
 use Domain\Tasks\Dtos\TaskWaitRelationships;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskWait;
-use Illuminate\Database\Eloquent\Collection;
+use Domain\Tasks\Resolvers\TaskResolver;
+use Domain\Tasks\Resolvers\TaskWaitResolver;
+use Illuminate\Support\Collection;
 
 /**
  * Reads the waits between tasks with a fixed number of queries: the waits, then the other tasks of the page in one
@@ -31,12 +33,12 @@ final readonly class TaskWaitRepository implements TaskWaitResolverContract
     public function waitsOf(string $taskId): TaskWaitRelationships
     {
         $this->visibility->requireVisible($taskId);
-        $waits = TaskWait::findWaitsOf($taskId, self::MOST_WAITS_SHOWN);
-        $holds = TaskWait::findHoldersOf($taskId, self::MOST_WAITS_SHOWN);
+        $waits = TaskWaitResolver::waitsOf($taskId, self::MOST_WAITS_SHOWN)->many()->resolve();
+        $holds = TaskWaitResolver::holdersOf($taskId, self::MOST_WAITS_SHOWN)->many()->resolve();
 
         $others = $this->relatedTasks($waits, $holds);
 
-        $self = Task::findForId($taskId);
+        $self = TaskResolver::forId($taskId)->one()->resolve();
 
         $waitsFor = self::prerequisiteLinks($waits, $others);
         $holdsUp = self::dependentLinks($holds, $others, $self);
@@ -57,7 +59,7 @@ final readonly class TaskWaitRepository implements TaskWaitResolverContract
     public function readyAmong(array $ids): array
     {
         $this->actors->actor();
-        $waits = TaskWait::findWaitsOfTasks($ids);
+        $waits = TaskWaitResolver::waitsOfTasks($ids)->many()->resolve();
 
         $idsOfPrerequisites = self::prerequisiteIds($waits);
         $prerequisites = Task::findForIds($idsOfPrerequisites);

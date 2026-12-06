@@ -6,8 +6,8 @@ namespace Domain\Chat\Commands\DockRestart;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
-use App\Agents\Models\AgentRestart;
 use App\Bus\Attributes\AtomicChildren;
+use App\Resolvers\Agents\AgentRestartResolver;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
@@ -29,7 +29,7 @@ final readonly class DockRestartHandler extends ChatCommandHandler
      */
     public function handle(DockRestartCommand $command): Generator
     {
-        $restart = AgentRestart::findLocked($command->restartId);
+        $restart = AgentRestartResolver::all($command->restartId)->locked()->one()->resolve();
         $agent = ActorReference::forAgent($restart->agent_id);
         $inbox = $this->chats->existingOf([$this->actors->actor(), $agent]);
 

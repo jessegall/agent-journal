@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Projects\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Projects\Models\HostMachineFolder;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Projects\HostMachineFolderResolver;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of HostMachineFolderResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type HostMachineFolderRecordResult HostMachineFolderResolver<HostMachineFolder>&RecordResolver<HostMachineFolder>
+ * @phpstan-type HostMachineFolderOptionResult HostMachineFolderResolver<Option<HostMachineFolder>>&OptionResolver<HostMachineFolder>
+ * @phpstan-type HostMachineFolderCollectionResult HostMachineFolderResolver<Collection<int, HostMachineFolder>>&CollectionResolver<HostMachineFolder>
+ * @phpstan-type HostMachineFolderPaginatorResult HostMachineFolderResolver<LengthAwarePaginator<int, HostMachineFolder>>&PaginatorResolver<HostMachineFolder>
+ */
+trait HostMachineFolderResolverMakers
+{
+    /**
+     * @use ResolvesRecords<HostMachineFolder, HostMachineFolderRecordResult, HostMachineFolderOptionResult, HostMachineFolderCollectionResult, HostMachineFolderPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return HostMachineFolderResolver<HostMachineFolder> & RecordResolver<HostMachineFolder>
+     */
+    public static function oneById(string $id): HostMachineFolderResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return HostMachineFolderResolver<Option<HostMachineFolder>> & OptionResolver<HostMachineFolder>
+     */
+    public static function optionalById(string $id): HostMachineFolderResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return HostMachineFolderResolver<Collection<int, HostMachineFolder>> & CollectionResolver<HostMachineFolder>
+     */
+    public static function manyById(string ...$ids): HostMachineFolderResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return HostMachineFolderResolver<LengthAwarePaginator<int, HostMachineFolder>> & PaginatorResolver<HostMachineFolder>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): HostMachineFolderResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<HostMachineFolder>): mixed) | RecordScope<HostMachineFolder>  $scope
+     * @return HostMachineFolderResolver<HostMachineFolder> & RecordResolver<HostMachineFolder>
+     */
+    public static function oneInScope(callable|RecordScope $scope): HostMachineFolderResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<HostMachineFolder>): mixed) | RecordScope<HostMachineFolder>  $scope
+     * @return HostMachineFolderResolver<Option<HostMachineFolder>> & OptionResolver<HostMachineFolder>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): HostMachineFolderResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<HostMachineFolder>): mixed) | RecordScope<HostMachineFolder>  $scope
+     * @return HostMachineFolderResolver<Collection<int, HostMachineFolder>> & CollectionResolver<HostMachineFolder>
+     */
+    public static function manyInScope(callable|RecordScope $scope): HostMachineFolderResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<HostMachineFolder>): mixed) | RecordScope<HostMachineFolder>  $scope
+     * @return HostMachineFolderResolver<LengthAwarePaginator<int, HostMachineFolder>> & PaginatorResolver<HostMachineFolder>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): HostMachineFolderResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the HostMachineFolder records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<HostMachineFolder>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<HostMachineFolder>
+     */
+    public static function modelClass(): string
+    {
+        return HostMachineFolder::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(HostMachineFolder::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(HostMachineFolder::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<HostMachineFolder>): HostMachineFolder  $read
+     * @return HostMachineFolderResolver<HostMachineFolder>&RecordResolver<HostMachineFolder>
+     */
+    protected static function makeRecord(Closure $read): HostMachineFolderResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends HostMachineFolderResolver<HostMachineFolder>
+             *
+             * @implements RecordResolver<HostMachineFolder>
+             */
+            class($read) extends HostMachineFolderResolver implements RecordResolver
+            {
+                final public function resolve(): HostMachineFolder
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<HostMachineFolder>): Option<HostMachineFolder>  $read
+     * @return HostMachineFolderResolver<Option<HostMachineFolder>>&OptionResolver<HostMachineFolder>
+     */
+    protected static function makeOption(Closure $read): HostMachineFolderResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends HostMachineFolderResolver<Option<HostMachineFolder>>
+             *
+             * @implements OptionResolver<HostMachineFolder>
+             */
+            class($read) extends HostMachineFolderResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<HostMachineFolder>): Collection<int, HostMachineFolder>  $read
+     * @return HostMachineFolderResolver<Collection<int, HostMachineFolder>>&CollectionResolver<HostMachineFolder>
+     */
+    protected static function makeCollection(Closure $read): HostMachineFolderResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends HostMachineFolderResolver<Collection<int, HostMachineFolder>>
+             *
+             * @implements CollectionResolver<HostMachineFolder>
+             */
+            class($read) extends HostMachineFolderResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<HostMachineFolder>): LengthAwarePaginator<int, HostMachineFolder>  $read
+     * @return HostMachineFolderResolver<LengthAwarePaginator<int, HostMachineFolder>>&PaginatorResolver<HostMachineFolder>
+     */
+    protected static function makePaginator(Closure $read): HostMachineFolderResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends HostMachineFolderResolver<LengthAwarePaginator<int, HostMachineFolder>>
+             *
+             * @implements PaginatorResolver<HostMachineFolder>
+             */
+            class($read) extends HostMachineFolderResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(HostMachineFolder::query());
+    }
+}

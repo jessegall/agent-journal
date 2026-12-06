@@ -9,6 +9,7 @@ use App\Http\Pages\PageDataResolver;
 use App\Http\Pages\Resolvers\ShareResolver;
 use App\Http\Requests\Sharing\ShareRequest;
 use App\Http\Sharing\ShareAuditPage;
+use App\Resolvers\Sharing\ShareAuditResolver as ShareAuditSubject;
 use App\Sharing\Data\ShareAuditData;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareAudit;
@@ -53,7 +54,7 @@ final class ShareAuditResolver extends PageDataResolver implements ScrollPages
 
     private function auditPage(Share $share, string|null $after): ShareAuditPage
     {
-        $found = ShareAudit::findPageOf($share, $after, self::ITEMS);
+        $found = array_values(ShareAuditSubject::pageOf($share, $after, self::ITEMS)->many()->resolve()->all());
         $items = array_slice($found, 0, self::ITEMS);
 
         $auditEntries = array_map(fn (ShareAudit $audit) => $audit->entry, $items);

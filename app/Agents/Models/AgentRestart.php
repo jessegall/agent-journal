@@ -16,6 +16,8 @@ use App\Agents\Events\AgentRunKillRequested;
 use App\Agents\Resources\AgentRestartResource;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\AuthoredModel;
+use App\Resolvers\Agents\AgentResolver;
+use App\Resolvers\Agents\AgentRestartResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -170,17 +172,12 @@ final class AgentRestart extends JournalModel implements AuthoredModel
 
     // ----------[ Queries ]----------
 
-    public static function findLocked(string $id): self
-    {
-        return self::locked()->findOrFail($id);
-    }
-
     public static function findLockedForSettlement(string $id): self
     {
         $restart = self::query()->findOrFail($id);
-        Agent::findLockedForFolderChange($restart->agent_id);
+        AgentResolver::forFolderChange($restart->agent_id)->locked()->one()->resolve();
 
-        return self::findLocked($id);
+        return AgentRestartResolver::all($id)->locked()->one()->resolve();
     }
 
     public static function findOpenOfAgent(string $agentId): self|null

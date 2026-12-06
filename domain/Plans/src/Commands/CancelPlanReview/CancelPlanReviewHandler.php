@@ -9,6 +9,7 @@ use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Exceptions\PlanReviewRefused;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Models\PlanReviewEdition;
+use Domain\Plans\Resolvers\PlanResolver;
 
 final readonly class CancelPlanReviewHandler extends PlanCommandHandler
 {
@@ -19,7 +20,7 @@ final readonly class CancelPlanReviewHandler extends PlanCommandHandler
      */
     public function handle(CancelPlanReviewCommand $command): void
     {
-        $plan = Plan::findLockedStructure($command->planId);
+        $plan = PlanResolver::structure($command->planId)->locked()->one()->resolve();
         $edition = PlanReviewEdition::findRequestedOf($plan->id);
 
         if ($plan->status !== PlanStatus::Reviewing || $edition === null) {

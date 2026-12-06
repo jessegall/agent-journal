@@ -20,6 +20,7 @@ use App\Profiles\Data\ProfileBase;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
+use App\Resolvers\Projects\HostMachineFolderResolver;
 use App\Sessions\AgentSessionService;
 use App\Sessions\SessionTokenService;
 use App\Skills\SessionSkillService;
@@ -79,7 +80,7 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
 
     private function linkedFolder(string $id): HostMachineFolder
     {
-        $linked = HostMachineFolder::findLinkedWithId($id);
+        $linked = HostMachineFolderResolver::linkedWithId($id)->optional()->resolve();
 
         return $linked->getOrThrow(ProjectFolderRefused::folderUnlinked());
     }

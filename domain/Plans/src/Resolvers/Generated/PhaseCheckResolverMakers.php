@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plans\Resolvers\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Domain\Plans\Models\PhaseCheck;
+use Domain\Plans\Resolvers\PhaseCheckResolver;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of PhaseCheckResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type PhaseCheckRecordResult PhaseCheckResolver<PhaseCheck>&RecordResolver<PhaseCheck>
+ * @phpstan-type PhaseCheckOptionResult PhaseCheckResolver<Option<PhaseCheck>>&OptionResolver<PhaseCheck>
+ * @phpstan-type PhaseCheckCollectionResult PhaseCheckResolver<Collection<int, PhaseCheck>>&CollectionResolver<PhaseCheck>
+ * @phpstan-type PhaseCheckPaginatorResult PhaseCheckResolver<LengthAwarePaginator<int, PhaseCheck>>&PaginatorResolver<PhaseCheck>
+ */
+trait PhaseCheckResolverMakers
+{
+    /**
+     * @use ResolvesRecords<PhaseCheck, PhaseCheckRecordResult, PhaseCheckOptionResult, PhaseCheckCollectionResult, PhaseCheckPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return PhaseCheckResolver<PhaseCheck> & RecordResolver<PhaseCheck>
+     */
+    public static function oneById(string $id): PhaseCheckResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return PhaseCheckResolver<Option<PhaseCheck>> & OptionResolver<PhaseCheck>
+     */
+    public static function optionalById(string $id): PhaseCheckResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return PhaseCheckResolver<Collection<int, PhaseCheck>> & CollectionResolver<PhaseCheck>
+     */
+    public static function manyById(string ...$ids): PhaseCheckResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return PhaseCheckResolver<LengthAwarePaginator<int, PhaseCheck>> & PaginatorResolver<PhaseCheck>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): PhaseCheckResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<PhaseCheck>): mixed) | RecordScope<PhaseCheck>  $scope
+     * @return PhaseCheckResolver<PhaseCheck> & RecordResolver<PhaseCheck>
+     */
+    public static function oneInScope(callable|RecordScope $scope): PhaseCheckResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<PhaseCheck>): mixed) | RecordScope<PhaseCheck>  $scope
+     * @return PhaseCheckResolver<Option<PhaseCheck>> & OptionResolver<PhaseCheck>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): PhaseCheckResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<PhaseCheck>): mixed) | RecordScope<PhaseCheck>  $scope
+     * @return PhaseCheckResolver<Collection<int, PhaseCheck>> & CollectionResolver<PhaseCheck>
+     */
+    public static function manyInScope(callable|RecordScope $scope): PhaseCheckResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<PhaseCheck>): mixed) | RecordScope<PhaseCheck>  $scope
+     * @return PhaseCheckResolver<LengthAwarePaginator<int, PhaseCheck>> & PaginatorResolver<PhaseCheck>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): PhaseCheckResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the PhaseCheck records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<PhaseCheck>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<PhaseCheck>
+     */
+    public static function modelClass(): string
+    {
+        return PhaseCheck::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(PhaseCheck::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(PhaseCheck::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<PhaseCheck>): PhaseCheck  $read
+     * @return PhaseCheckResolver<PhaseCheck>&RecordResolver<PhaseCheck>
+     */
+    protected static function makeRecord(Closure $read): PhaseCheckResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends PhaseCheckResolver<PhaseCheck>
+             *
+             * @implements RecordResolver<PhaseCheck>
+             */
+            class($read) extends PhaseCheckResolver implements RecordResolver
+            {
+                final public function resolve(): PhaseCheck
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<PhaseCheck>): Option<PhaseCheck>  $read
+     * @return PhaseCheckResolver<Option<PhaseCheck>>&OptionResolver<PhaseCheck>
+     */
+    protected static function makeOption(Closure $read): PhaseCheckResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends PhaseCheckResolver<Option<PhaseCheck>>
+             *
+             * @implements OptionResolver<PhaseCheck>
+             */
+            class($read) extends PhaseCheckResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<PhaseCheck>): Collection<int, PhaseCheck>  $read
+     * @return PhaseCheckResolver<Collection<int, PhaseCheck>>&CollectionResolver<PhaseCheck>
+     */
+    protected static function makeCollection(Closure $read): PhaseCheckResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends PhaseCheckResolver<Collection<int, PhaseCheck>>
+             *
+             * @implements CollectionResolver<PhaseCheck>
+             */
+            class($read) extends PhaseCheckResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<PhaseCheck>): LengthAwarePaginator<int, PhaseCheck>  $read
+     * @return PhaseCheckResolver<LengthAwarePaginator<int, PhaseCheck>>&PaginatorResolver<PhaseCheck>
+     */
+    protected static function makePaginator(Closure $read): PhaseCheckResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends PhaseCheckResolver<LengthAwarePaginator<int, PhaseCheck>>
+             *
+             * @implements PaginatorResolver<PhaseCheck>
+             */
+            class($read) extends PhaseCheckResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(PhaseCheck::query());
+    }
+}

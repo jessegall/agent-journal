@@ -13,6 +13,7 @@ use App\Bus\Contracts\RecordCommand;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Policies\TaskPolicy;
+use Domain\Tasks\Resolvers\TaskResolver;
 
 /**
  * Takes up an unfinished run whose task the actor no longer held, such as after a seat change, keeping its number and
@@ -29,6 +30,6 @@ final readonly class ResumeTaskRunCommand extends Command implements RecordComma
 
     public function subject(): Task
     {
-        return Task::findLockedById(TaskRun::ownedForUpdate($this->runId)->task_id);
+        return TaskResolver::byId(TaskRun::ownedForUpdate($this->runId)->task_id)->locked()->one()->resolve();
     }
 }

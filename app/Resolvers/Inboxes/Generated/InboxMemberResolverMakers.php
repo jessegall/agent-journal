@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Inboxes\Generated;
+
+use App\Inboxes\Models\InboxMember;
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Inboxes\InboxMemberResolver;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of InboxMemberResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type InboxMemberRecordResult InboxMemberResolver<InboxMember>&RecordResolver<InboxMember>
+ * @phpstan-type InboxMemberOptionResult InboxMemberResolver<Option<InboxMember>>&OptionResolver<InboxMember>
+ * @phpstan-type InboxMemberCollectionResult InboxMemberResolver<Collection<int, InboxMember>>&CollectionResolver<InboxMember>
+ * @phpstan-type InboxMemberPaginatorResult InboxMemberResolver<LengthAwarePaginator<int, InboxMember>>&PaginatorResolver<InboxMember>
+ */
+trait InboxMemberResolverMakers
+{
+    /**
+     * @use ResolvesRecords<InboxMember, InboxMemberRecordResult, InboxMemberOptionResult, InboxMemberCollectionResult, InboxMemberPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return InboxMemberResolver<InboxMember> & RecordResolver<InboxMember>
+     */
+    public static function oneById(string $id): InboxMemberResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>
+     */
+    public static function optionalById(string $id): InboxMemberResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return InboxMemberResolver<Collection<int, InboxMember>> & CollectionResolver<InboxMember>
+     */
+    public static function manyById(string ...$ids): InboxMemberResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return InboxMemberResolver<LengthAwarePaginator<int, InboxMember>> & PaginatorResolver<InboxMember>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): InboxMemberResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<InboxMember>): mixed) | RecordScope<InboxMember>  $scope
+     * @return InboxMemberResolver<InboxMember> & RecordResolver<InboxMember>
+     */
+    public static function oneInScope(callable|RecordScope $scope): InboxMemberResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<InboxMember>): mixed) | RecordScope<InboxMember>  $scope
+     * @return InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): InboxMemberResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<InboxMember>): mixed) | RecordScope<InboxMember>  $scope
+     * @return InboxMemberResolver<Collection<int, InboxMember>> & CollectionResolver<InboxMember>
+     */
+    public static function manyInScope(callable|RecordScope $scope): InboxMemberResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<InboxMember>): mixed) | RecordScope<InboxMember>  $scope
+     * @return InboxMemberResolver<LengthAwarePaginator<int, InboxMember>> & PaginatorResolver<InboxMember>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): InboxMemberResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the InboxMember records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<InboxMember>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<InboxMember>
+     */
+    public static function modelClass(): string
+    {
+        return InboxMember::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(InboxMember::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(InboxMember::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<InboxMember>): InboxMember  $read
+     * @return InboxMemberResolver<InboxMember>&RecordResolver<InboxMember>
+     */
+    protected static function makeRecord(Closure $read): InboxMemberResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends InboxMemberResolver<InboxMember>
+             *
+             * @implements RecordResolver<InboxMember>
+             */
+            class($read) extends InboxMemberResolver implements RecordResolver
+            {
+                final public function resolve(): InboxMember
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<InboxMember>): Option<InboxMember>  $read
+     * @return InboxMemberResolver<Option<InboxMember>>&OptionResolver<InboxMember>
+     */
+    protected static function makeOption(Closure $read): InboxMemberResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends InboxMemberResolver<Option<InboxMember>>
+             *
+             * @implements OptionResolver<InboxMember>
+             */
+            class($read) extends InboxMemberResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<InboxMember>): Collection<int, InboxMember>  $read
+     * @return InboxMemberResolver<Collection<int, InboxMember>>&CollectionResolver<InboxMember>
+     */
+    protected static function makeCollection(Closure $read): InboxMemberResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends InboxMemberResolver<Collection<int, InboxMember>>
+             *
+             * @implements CollectionResolver<InboxMember>
+             */
+            class($read) extends InboxMemberResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<InboxMember>): LengthAwarePaginator<int, InboxMember>  $read
+     * @return InboxMemberResolver<LengthAwarePaginator<int, InboxMember>>&PaginatorResolver<InboxMember>
+     */
+    protected static function makePaginator(Closure $read): InboxMemberResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends InboxMemberResolver<LengthAwarePaginator<int, InboxMember>>
+             *
+             * @implements PaginatorResolver<InboxMember>
+             */
+            class($read) extends InboxMemberResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(InboxMember::query());
+    }
+}

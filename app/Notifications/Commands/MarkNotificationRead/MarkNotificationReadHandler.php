@@ -6,8 +6,8 @@ namespace App\Notifications\Commands\MarkNotificationRead;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Notifications\Exceptions\NotificationUnavailable;
-use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\NotificationReceiptService;
+use App\Resolvers\Notifications\NotificationReceiptResolver;
 use Carbon\CarbonImmutable;
 
 final readonly class MarkNotificationReadHandler implements CommandHandler
@@ -21,7 +21,7 @@ final readonly class MarkNotificationReadHandler implements CommandHandler
     {
         $receipt = $this->receipts->ownedBy(
             $command->dispatchedBy(),
-            fn (string $scopeId) => NotificationReceipt::findInScope($scopeId, $command->receiptId),
+            fn (string $scopeId) => NotificationReceiptResolver::inScope($scopeId, $command->receiptId)->optional()->resolve(),
         );
 
         $this->receipts->markRead($receipt, CarbonImmutable::now());

@@ -12,7 +12,8 @@ use App\Agents\Models\AgentRestart;
 use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Sessions\Models\SessionProject;
+use App\Resolvers\Agents\AgentProjectResolver;
+use App\Resolvers\Sessions\SessionProjectResolver;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -47,7 +48,7 @@ final class GiveProjectToAgentTest extends TestCase
         $this->journal->asOwner(new GiveProjectToAgentCommand($this->projectId, $reader->id, WorkspaceMode::Worktree));
 
         $reader->refresh();
-        $records = AgentProject::findOfAgent($reader->id);
+        $records = array_values(AgentProjectResolver::ofAgent($reader->id)->many()->resolve()->all());
         $this->assertSame($this->projectId, $reader->project_id);
         $this->assertSame([[$this->projectId, WorkspaceMode::Worktree, true]], array_map(self::recordOf(...), $records));
         $this->assertSame($revision + 1, $reader->project_revision);
@@ -67,7 +68,7 @@ final class GiveProjectToAgentTest extends TestCase
             count: 2,
         );
 
-        $records = AgentProject::findOfAgent($reader->id);
+        $records = array_values(AgentProjectResolver::ofAgent($reader->id)->many()->resolve()->all());
         $this->assertSame(
             [[$this->projectId, WorkspaceMode::Direct, true], [$plain->project_id, WorkspaceMode::Direct, false]],
             array_map(self::recordOf(...), $records),
@@ -93,7 +94,7 @@ final class GiveProjectToAgentTest extends TestCase
         $this->journal->asOwner(new GiveProjectToAgentCommand($this->projectId, $writer->id, WorkspaceMode::Direct));
 
         $restart = AgentRestart::query()->sole();
-        $sessionProjects = SessionProject::findOfSession($restart->session_id);
+        $sessionProjects = array_values(SessionProjectResolver::ofSession($restart->session_id)->many()->resolve()->all());
         $this->assertEquals([RestartSetting::Projects], $restart->settings->all());
         $this->assertSame([$this->projectId], array_column($sessionProjects, 'project_id'));
     }

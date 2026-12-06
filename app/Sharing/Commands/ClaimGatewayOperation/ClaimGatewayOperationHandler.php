@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\ClaimGatewayOperation;
 
+use App\Resolvers\Sharing\ShareGatewayEndpointResolver;
+use App\Resolvers\Sharing\ShareGatewayOperationResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\GatewayEndpointStatus;
 use App\Sharing\Enums\GatewayOperationType;
@@ -35,10 +37,10 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
         }
 
         $configuration = ShareGatewayConfiguration::locked()->findOrFail(
-            ShareGatewayOperation::findOf($operationId)->share_gateway_configuration_id,
+            ShareGatewayOperationResolver::of($operationId)->one()->resolve()->share_gateway_configuration_id,
         );
 
-        $running = ShareGatewayEndpoint::findLockedRunningOf($configuration, $command->runId);
+        $running = ShareGatewayEndpointResolver::runningOf($configuration, $command->runId)->locked()->optional()->resolve();
         $operation = ShareGatewayOperation::locked()->findOrFail($operationId);
 
         return $this->claim($operation, $running, $configuration, $command->runId);

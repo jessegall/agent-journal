@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Inboxes;
 
 use App\Inboxes\Models\Inbox;
+use App\Resolvers\Inboxes\InboxResolver;
 
 /**
  * The inboxes Core installs, ordinary inboxes bound to operational names even with no members: main, where the main
@@ -33,7 +34,7 @@ final readonly class BuiltInInboxes
      */
     private static function installNamed(string $name, string $label): Inbox
     {
-        return Inbox::findNamed($name)->getOrCall(static function () use ($name, $label): Inbox {
+        return InboxResolver::named($name)->optional()->resolve()->getOrCall(static function () use ($name, $label): Inbox {
             $inbox = Inbox::create($label);
             $inbox->bindName($name);
 

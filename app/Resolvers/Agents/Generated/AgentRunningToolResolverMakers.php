@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Agents\Generated;
+
+use App\Agents\Models\AgentRunningTool;
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Agents\AgentRunningToolResolver;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of AgentRunningToolResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type AgentRunningToolRecordResult AgentRunningToolResolver<AgentRunningTool>&RecordResolver<AgentRunningTool>
+ * @phpstan-type AgentRunningToolOptionResult AgentRunningToolResolver<Option<AgentRunningTool>>&OptionResolver<AgentRunningTool>
+ * @phpstan-type AgentRunningToolCollectionResult AgentRunningToolResolver<Collection<int, AgentRunningTool>>&CollectionResolver<AgentRunningTool>
+ * @phpstan-type AgentRunningToolPaginatorResult AgentRunningToolResolver<LengthAwarePaginator<int, AgentRunningTool>>&PaginatorResolver<AgentRunningTool>
+ */
+trait AgentRunningToolResolverMakers
+{
+    /**
+     * @use ResolvesRecords<AgentRunningTool, AgentRunningToolRecordResult, AgentRunningToolOptionResult, AgentRunningToolCollectionResult, AgentRunningToolPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return AgentRunningToolResolver<AgentRunningTool> & RecordResolver<AgentRunningTool>
+     */
+    public static function oneById(string $id): AgentRunningToolResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return AgentRunningToolResolver<Option<AgentRunningTool>> & OptionResolver<AgentRunningTool>
+     */
+    public static function optionalById(string $id): AgentRunningToolResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return AgentRunningToolResolver<Collection<int, AgentRunningTool>> & CollectionResolver<AgentRunningTool>
+     */
+    public static function manyById(string ...$ids): AgentRunningToolResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return AgentRunningToolResolver<LengthAwarePaginator<int, AgentRunningTool>> & PaginatorResolver<AgentRunningTool>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): AgentRunningToolResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<AgentRunningTool>): mixed) | RecordScope<AgentRunningTool>  $scope
+     * @return AgentRunningToolResolver<AgentRunningTool> & RecordResolver<AgentRunningTool>
+     */
+    public static function oneInScope(callable|RecordScope $scope): AgentRunningToolResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<AgentRunningTool>): mixed) | RecordScope<AgentRunningTool>  $scope
+     * @return AgentRunningToolResolver<Option<AgentRunningTool>> & OptionResolver<AgentRunningTool>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): AgentRunningToolResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<AgentRunningTool>): mixed) | RecordScope<AgentRunningTool>  $scope
+     * @return AgentRunningToolResolver<Collection<int, AgentRunningTool>> & CollectionResolver<AgentRunningTool>
+     */
+    public static function manyInScope(callable|RecordScope $scope): AgentRunningToolResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<AgentRunningTool>): mixed) | RecordScope<AgentRunningTool>  $scope
+     * @return AgentRunningToolResolver<LengthAwarePaginator<int, AgentRunningTool>> & PaginatorResolver<AgentRunningTool>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): AgentRunningToolResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the AgentRunningTool records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<AgentRunningTool>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<AgentRunningTool>
+     */
+    public static function modelClass(): string
+    {
+        return AgentRunningTool::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(AgentRunningTool::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(AgentRunningTool::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<AgentRunningTool>): AgentRunningTool  $read
+     * @return AgentRunningToolResolver<AgentRunningTool>&RecordResolver<AgentRunningTool>
+     */
+    protected static function makeRecord(Closure $read): AgentRunningToolResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends AgentRunningToolResolver<AgentRunningTool>
+             *
+             * @implements RecordResolver<AgentRunningTool>
+             */
+            class($read) extends AgentRunningToolResolver implements RecordResolver
+            {
+                final public function resolve(): AgentRunningTool
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<AgentRunningTool>): Option<AgentRunningTool>  $read
+     * @return AgentRunningToolResolver<Option<AgentRunningTool>>&OptionResolver<AgentRunningTool>
+     */
+    protected static function makeOption(Closure $read): AgentRunningToolResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends AgentRunningToolResolver<Option<AgentRunningTool>>
+             *
+             * @implements OptionResolver<AgentRunningTool>
+             */
+            class($read) extends AgentRunningToolResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<AgentRunningTool>): Collection<int, AgentRunningTool>  $read
+     * @return AgentRunningToolResolver<Collection<int, AgentRunningTool>>&CollectionResolver<AgentRunningTool>
+     */
+    protected static function makeCollection(Closure $read): AgentRunningToolResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends AgentRunningToolResolver<Collection<int, AgentRunningTool>>
+             *
+             * @implements CollectionResolver<AgentRunningTool>
+             */
+            class($read) extends AgentRunningToolResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<AgentRunningTool>): LengthAwarePaginator<int, AgentRunningTool>  $read
+     * @return AgentRunningToolResolver<LengthAwarePaginator<int, AgentRunningTool>>&PaginatorResolver<AgentRunningTool>
+     */
+    protected static function makePaginator(Closure $read): AgentRunningToolResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends AgentRunningToolResolver<LengthAwarePaginator<int, AgentRunningTool>>
+             *
+             * @implements PaginatorResolver<AgentRunningTool>
+             */
+            class($read) extends AgentRunningToolResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(AgentRunningTool::query());
+    }
+}

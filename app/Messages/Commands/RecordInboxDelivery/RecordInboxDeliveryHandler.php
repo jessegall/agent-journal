@@ -6,7 +6,7 @@ namespace App\Messages\Commands\RecordInboxDelivery;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Message\MessageParticipants;
-use App\Messages\Models\Message;
+use App\Resolvers\Messages\MessageResolver;
 use App\Support\Time\Contracts\ServerClock;
 
 final readonly class RecordInboxDeliveryHandler implements CommandHandler
@@ -16,7 +16,7 @@ final readonly class RecordInboxDeliveryHandler implements CommandHandler
     public function handle(RecordInboxDeliveryCommand $command): void
     {
         $reader = $this->participants->reader($command->reader);
-        $page = Message::findLockedUnreadPage($command->inboxId, $reader, $command->messageIds);
+        $page = MessageResolver::unreadPage($command->inboxId, $reader, $command->messageIds)->locked()->many()->resolve();
         $at = $this->clock->now();
 
         foreach ($page as $message) {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Sessions;
 
 use App\Bus\Enums\CommandEntry;
+use App\Resolvers\Sessions\StopCheckResolver;
 use App\Sessions\Commands\CertifyPassedStops\CertifyPassedStopsCommand;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Dtos\StopIdentity;
@@ -48,9 +49,9 @@ final class CertifyPassedStopsTest extends TestCase
 
         $this->pass($this->sweep(...));
 
-        $this->assertTrue(StopCheck::findOfStop($this->stop('stop-passed'))->isCertified());
-        $this->assertFalse(StopCheck::findOfStop($this->stop('stop-failed'))->isCertified());
-        $this->assertFalse(StopCheck::findOfStop($this->stop('stop-pending'))->isCertified());
+        $this->assertTrue(StopCheckResolver::ofStop($this->stop('stop-passed'))->one()->resolve()->isCertified());
+        $this->assertFalse(StopCheckResolver::ofStop($this->stop('stop-failed'))->one()->resolve()->isCertified());
+        $this->assertFalse(StopCheckResolver::ofStop($this->stop('stop-pending'))->one()->resolve()->isCertified());
     }
 
     private function sweep(): void

@@ -10,6 +10,7 @@ use App\Http\View\Profiles\GivenSkill;
 use App\Http\View\Profiles\ProfileSkills;
 use App\Http\View\Skills\SkillItemBuilder;
 use App\Profiles\Models\Profile;
+use App\Resolvers\Profiles\ProfileResolver;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Models\ProfileSkill;
 use Illuminate\Container\Attributes\Scoped;
@@ -29,7 +30,7 @@ final class ProfileSkillsResolver extends PageDataResolver
 
     protected function resolveValue(): ProfileSkills
     {
-        $accesses = ProfileSkill::resolveAccessesOf(Profile::findByKey($this->request->targetProfileKey())->id);
+        $accesses = ProfileSkill::resolveAccessesOf(ProfileResolver::byKey($this->request->targetProfileKey())->one()->resolve()->id);
         $given = [];
         $addable = [];
 

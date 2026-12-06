@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\RecordGatewayHealth;
 
+use App\Resolvers\Sharing\ShareGatewayEndpointResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Concerns\RefusesStaleGatewayRuns;
-use App\Sharing\Models\ShareGatewayEndpoint;
 use App\Sharing\Models\ShareInstallation;
 
 /**
@@ -23,11 +23,11 @@ final readonly class RecordGatewayHealthHandler extends SharingCommandHandler
         $this->assertCurrentGatewayRun($installation, $command->runId);
         $installation->pauseFor($command->runId);
 
-        $endpoint = ShareGatewayEndpoint::findLockedHeldBy(
+        $endpoint = ShareGatewayEndpointResolver::heldBy(
             $command->configurationId,
             $command->endpointVersion,
             $command->runId,
-        );
+        )->locked()->one()->resolve();
 
         if ($command->isHealthy) {
             $endpoint->recordHealthy();

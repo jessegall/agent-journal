@@ -22,6 +22,7 @@ use Domain\Tasks\Http\Layouts\Tasks\TaskShowPageLayout;
 use Domain\Tasks\Http\Pages\Tasks\Data\TaskPageTargetData;
 use Domain\Tasks\Http\Requests\TaskRequest;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -77,7 +78,7 @@ final class TaskPageTargetResolver extends PageDataResolver
      */
     private function actionsOf(string $taskId): TaskActionsData
     {
-        $task = Task::findForId($taskId);
+        $task = TaskResolver::forId($taskId)->one()->resolve();
 
         $canCreate = $this->authorizer->isAuthorized($task, AccessType::StartTaskRun);
         $canEditRun = $this->authorizer->isAuthorized($task, AccessType::ChangeTaskRun);

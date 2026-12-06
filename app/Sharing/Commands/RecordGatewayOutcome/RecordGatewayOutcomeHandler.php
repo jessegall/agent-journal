@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\RecordGatewayOutcome;
 
 use App\Actors\ActorReference;
+use App\Resolvers\Sharing\ShareGatewayEndpointResolver;
+use App\Resolvers\Sharing\ShareGatewayOperationResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Concerns\RefusesStaleGatewayRuns;
 use App\Sharing\Enums\GatewayEndpointStatus;
@@ -32,14 +34,14 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
     public function handle(RecordGatewayOutcomeCommand $command): void
     {
         $this->assertCurrentGatewayRun(ShareInstallation::create(), $command->runId);
-        $claimed = ShareGatewayOperation::findOf($command->operationId);
+        $claimed = ShareGatewayOperationResolver::of($command->operationId)->one()->resolve();
         $configuration = ShareGatewayConfiguration::locked()->findOrFail($claimed->share_gateway_configuration_id);
 
-        $endpoint = ShareGatewayEndpoint::findLockedHeldBy(
+        $endpoint = ShareGatewayEndpointResolver::heldBy(
             $configuration->id,
             $command->endpointVersion,
             $command->runId,
-        );
+        )->locked()->one()->resolve();
 
         $opens = $claimed->type === GatewayOperationType::Open;
         $shares = $this->shares($opens, $configuration);

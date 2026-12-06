@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Sessions\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Sessions\UserPresenceResolver;
+use App\Sessions\Models\UserPresence;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of UserPresenceResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type UserPresenceRecordResult UserPresenceResolver<UserPresence>&RecordResolver<UserPresence>
+ * @phpstan-type UserPresenceOptionResult UserPresenceResolver<Option<UserPresence>>&OptionResolver<UserPresence>
+ * @phpstan-type UserPresenceCollectionResult UserPresenceResolver<Collection<int, UserPresence>>&CollectionResolver<UserPresence>
+ * @phpstan-type UserPresencePaginatorResult UserPresenceResolver<LengthAwarePaginator<int, UserPresence>>&PaginatorResolver<UserPresence>
+ */
+trait UserPresenceResolverMakers
+{
+    /**
+     * @use ResolvesRecords<UserPresence, UserPresenceRecordResult, UserPresenceOptionResult, UserPresenceCollectionResult, UserPresencePaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return UserPresenceResolver<UserPresence> & RecordResolver<UserPresence>
+     */
+    public static function oneById(string $id): UserPresenceResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return UserPresenceResolver<Option<UserPresence>> & OptionResolver<UserPresence>
+     */
+    public static function optionalById(string $id): UserPresenceResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return UserPresenceResolver<Collection<int, UserPresence>> & CollectionResolver<UserPresence>
+     */
+    public static function manyById(string ...$ids): UserPresenceResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return UserPresenceResolver<LengthAwarePaginator<int, UserPresence>> & PaginatorResolver<UserPresence>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): UserPresenceResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<UserPresence>): mixed) | RecordScope<UserPresence>  $scope
+     * @return UserPresenceResolver<UserPresence> & RecordResolver<UserPresence>
+     */
+    public static function oneInScope(callable|RecordScope $scope): UserPresenceResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<UserPresence>): mixed) | RecordScope<UserPresence>  $scope
+     * @return UserPresenceResolver<Option<UserPresence>> & OptionResolver<UserPresence>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): UserPresenceResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<UserPresence>): mixed) | RecordScope<UserPresence>  $scope
+     * @return UserPresenceResolver<Collection<int, UserPresence>> & CollectionResolver<UserPresence>
+     */
+    public static function manyInScope(callable|RecordScope $scope): UserPresenceResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<UserPresence>): mixed) | RecordScope<UserPresence>  $scope
+     * @return UserPresenceResolver<LengthAwarePaginator<int, UserPresence>> & PaginatorResolver<UserPresence>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): UserPresenceResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the UserPresence records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<UserPresence>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<UserPresence>
+     */
+    public static function modelClass(): string
+    {
+        return UserPresence::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(UserPresence::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(UserPresence::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<UserPresence>): UserPresence  $read
+     * @return UserPresenceResolver<UserPresence>&RecordResolver<UserPresence>
+     */
+    protected static function makeRecord(Closure $read): UserPresenceResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends UserPresenceResolver<UserPresence>
+             *
+             * @implements RecordResolver<UserPresence>
+             */
+            class($read) extends UserPresenceResolver implements RecordResolver
+            {
+                final public function resolve(): UserPresence
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<UserPresence>): Option<UserPresence>  $read
+     * @return UserPresenceResolver<Option<UserPresence>>&OptionResolver<UserPresence>
+     */
+    protected static function makeOption(Closure $read): UserPresenceResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends UserPresenceResolver<Option<UserPresence>>
+             *
+             * @implements OptionResolver<UserPresence>
+             */
+            class($read) extends UserPresenceResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<UserPresence>): Collection<int, UserPresence>  $read
+     * @return UserPresenceResolver<Collection<int, UserPresence>>&CollectionResolver<UserPresence>
+     */
+    protected static function makeCollection(Closure $read): UserPresenceResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends UserPresenceResolver<Collection<int, UserPresence>>
+             *
+             * @implements CollectionResolver<UserPresence>
+             */
+            class($read) extends UserPresenceResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<UserPresence>): LengthAwarePaginator<int, UserPresence>  $read
+     * @return UserPresenceResolver<LengthAwarePaginator<int, UserPresence>>&PaginatorResolver<UserPresence>
+     */
+    protected static function makePaginator(Closure $read): UserPresenceResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends UserPresenceResolver<LengthAwarePaginator<int, UserPresence>>
+             *
+             * @implements PaginatorResolver<UserPresence>
+             */
+            class($read) extends UserPresenceResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(UserPresence::query());
+    }
+}

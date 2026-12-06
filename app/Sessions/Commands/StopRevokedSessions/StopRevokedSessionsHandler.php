@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Sessions\Commands\StopRevokedSessions;
 
 use App\Agents\AgentStopService;
-use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Models\ProfileRevisionRetirement;
+use App\Resolvers\Agents\AgentSessionResolver;
 
 final readonly class StopRevokedSessionsHandler implements CommandHandler
 {
@@ -24,11 +24,11 @@ final readonly class StopRevokedSessionsHandler implements CommandHandler
             return 0;
         }
 
-        $sessions = AgentSession::findRunningFromRevision(
+        $sessions = array_values(AgentSessionResolver::runningFromRevision(
             $command->profileKey,
             $command->revision,
             self::SESSION_LIMIT,
-        );
+        )->many()->resolve()->all());
 
         foreach ($sessions as $session) {
             $this->stops->stop($session);

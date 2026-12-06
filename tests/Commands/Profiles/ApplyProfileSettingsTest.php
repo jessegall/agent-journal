@@ -12,10 +12,10 @@ use App\Profiles\Data\ProfileDriverPreference;
 use App\Profiles\Data\ProfileSettingsData;
 use App\Profiles\Dtos\DraftReplacement;
 use App\Profiles\Enums\ModelTier;
-use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileDraft;
-use App\Profiles\Models\ProfileRevision;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Profiles\ProfileResolver;
+use App\Resolvers\Profiles\ProfileRevisionResolver;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -29,7 +29,7 @@ final class ApplyProfileSettingsTest extends TestCase
     {
         $this->journal->owner()->installProfiles();
         $key = ProfileKey::fromString('agent');
-        $current = ProfileRevision::findCurrentOf(Profile::findByKey($key));
+        $current = ProfileRevisionResolver::currentOf(ProfileResolver::byKey($key)->one()->resolve())->one()->resolve();
         $working = 'CHECK-NOT-A-VALID-SCRIPT';
         $this->journal->asOwner(new EditScriptDraftCommand($key, new DraftReplacement(0, 0, '', $working)));
         $settings = ProfileSettingsData::from([
@@ -45,9 +45,9 @@ final class ApplyProfileSettingsTest extends TestCase
 
         $this->journal->asOwner(new ApplyProfileSettingsCommand($key, $version, $current->revision));
 
-        $profile = Profile::findByKey($key);
+        $profile = ProfileResolver::byKey($key)->one()->resolve();
         $this->assertSame('Writer', $profile->label);
-        $active = ProfileRevision::findCurrentOf($profile);
+        $active = ProfileRevisionResolver::currentOf($profile)->one()->resolve();
         $this->assertEquals($current->script_source, $active->script_source);
         $snapshot = $active->snapshot($key);
         $this->assertSame(ModelTier::Exceptional, $snapshot->preferredTier);

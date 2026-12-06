@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Resolvers\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Domain\Tasks\Models\TaskHistoryEntry;
+use Domain\Tasks\Resolvers\TaskHistoryEntryResolver;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of TaskHistoryEntryResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type TaskHistoryEntryRecordResult TaskHistoryEntryResolver<TaskHistoryEntry>&RecordResolver<TaskHistoryEntry>
+ * @phpstan-type TaskHistoryEntryOptionResult TaskHistoryEntryResolver<Option<TaskHistoryEntry>>&OptionResolver<TaskHistoryEntry>
+ * @phpstan-type TaskHistoryEntryCollectionResult TaskHistoryEntryResolver<Collection<int, TaskHistoryEntry>>&CollectionResolver<TaskHistoryEntry>
+ * @phpstan-type TaskHistoryEntryPaginatorResult TaskHistoryEntryResolver<LengthAwarePaginator<int, TaskHistoryEntry>>&PaginatorResolver<TaskHistoryEntry>
+ */
+trait TaskHistoryEntryResolverMakers
+{
+    /**
+     * @use ResolvesRecords<TaskHistoryEntry, TaskHistoryEntryRecordResult, TaskHistoryEntryOptionResult, TaskHistoryEntryCollectionResult, TaskHistoryEntryPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return TaskHistoryEntryResolver<TaskHistoryEntry> & RecordResolver<TaskHistoryEntry>
+     */
+    public static function oneById(string $id): TaskHistoryEntryResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return TaskHistoryEntryResolver<Option<TaskHistoryEntry>> & OptionResolver<TaskHistoryEntry>
+     */
+    public static function optionalById(string $id): TaskHistoryEntryResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return TaskHistoryEntryResolver<Collection<int, TaskHistoryEntry>> & CollectionResolver<TaskHistoryEntry>
+     */
+    public static function manyById(string ...$ids): TaskHistoryEntryResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return TaskHistoryEntryResolver<LengthAwarePaginator<int, TaskHistoryEntry>> & PaginatorResolver<TaskHistoryEntry>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): TaskHistoryEntryResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<TaskHistoryEntry>): mixed) | RecordScope<TaskHistoryEntry>  $scope
+     * @return TaskHistoryEntryResolver<TaskHistoryEntry> & RecordResolver<TaskHistoryEntry>
+     */
+    public static function oneInScope(callable|RecordScope $scope): TaskHistoryEntryResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<TaskHistoryEntry>): mixed) | RecordScope<TaskHistoryEntry>  $scope
+     * @return TaskHistoryEntryResolver<Option<TaskHistoryEntry>> & OptionResolver<TaskHistoryEntry>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): TaskHistoryEntryResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<TaskHistoryEntry>): mixed) | RecordScope<TaskHistoryEntry>  $scope
+     * @return TaskHistoryEntryResolver<Collection<int, TaskHistoryEntry>> & CollectionResolver<TaskHistoryEntry>
+     */
+    public static function manyInScope(callable|RecordScope $scope): TaskHistoryEntryResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<TaskHistoryEntry>): mixed) | RecordScope<TaskHistoryEntry>  $scope
+     * @return TaskHistoryEntryResolver<LengthAwarePaginator<int, TaskHistoryEntry>> & PaginatorResolver<TaskHistoryEntry>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): TaskHistoryEntryResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the TaskHistoryEntry records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<TaskHistoryEntry>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<TaskHistoryEntry>
+     */
+    public static function modelClass(): string
+    {
+        return TaskHistoryEntry::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(TaskHistoryEntry::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(TaskHistoryEntry::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<TaskHistoryEntry>): TaskHistoryEntry  $read
+     * @return TaskHistoryEntryResolver<TaskHistoryEntry>&RecordResolver<TaskHistoryEntry>
+     */
+    protected static function makeRecord(Closure $read): TaskHistoryEntryResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends TaskHistoryEntryResolver<TaskHistoryEntry>
+             *
+             * @implements RecordResolver<TaskHistoryEntry>
+             */
+            class($read) extends TaskHistoryEntryResolver implements RecordResolver
+            {
+                final public function resolve(): TaskHistoryEntry
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<TaskHistoryEntry>): Option<TaskHistoryEntry>  $read
+     * @return TaskHistoryEntryResolver<Option<TaskHistoryEntry>>&OptionResolver<TaskHistoryEntry>
+     */
+    protected static function makeOption(Closure $read): TaskHistoryEntryResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends TaskHistoryEntryResolver<Option<TaskHistoryEntry>>
+             *
+             * @implements OptionResolver<TaskHistoryEntry>
+             */
+            class($read) extends TaskHistoryEntryResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<TaskHistoryEntry>): Collection<int, TaskHistoryEntry>  $read
+     * @return TaskHistoryEntryResolver<Collection<int, TaskHistoryEntry>>&CollectionResolver<TaskHistoryEntry>
+     */
+    protected static function makeCollection(Closure $read): TaskHistoryEntryResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends TaskHistoryEntryResolver<Collection<int, TaskHistoryEntry>>
+             *
+             * @implements CollectionResolver<TaskHistoryEntry>
+             */
+            class($read) extends TaskHistoryEntryResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<TaskHistoryEntry>): LengthAwarePaginator<int, TaskHistoryEntry>  $read
+     * @return TaskHistoryEntryResolver<LengthAwarePaginator<int, TaskHistoryEntry>>&PaginatorResolver<TaskHistoryEntry>
+     */
+    protected static function makePaginator(Closure $read): TaskHistoryEntryResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends TaskHistoryEntryResolver<LengthAwarePaginator<int, TaskHistoryEntry>>
+             *
+             * @implements PaginatorResolver<TaskHistoryEntry>
+             */
+            class($read) extends TaskHistoryEntryResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(TaskHistoryEntry::query());
+    }
+}

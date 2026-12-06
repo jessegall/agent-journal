@@ -12,10 +12,10 @@ use Carbon\CarbonImmutable;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Enums\TaskWaitChange;
 use Domain\Tasks\Events\TaskWaitChanged;
+use Domain\Tasks\Resolvers\TaskWaitResolver;
 use Domain\Tasks\Resources\TaskWaitResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
 
 /**
  * @property string $id
@@ -182,22 +182,6 @@ final class TaskWait extends JournalModel
     }
 
     /**
-     * @return Collection<int, self>
-     */
-    public static function findWaitsOf(string $dependentId, int $limit): Collection
-    {
-        return self::query()->ofDependents([$dependentId])->oldestFirst()->limit($limit)->get();
-    }
-
-    /**
-     * @return Collection<int, self>
-     */
-    public static function findHoldersOf(string $prerequisiteId, int $limit): Collection
-    {
-        return self::query()->onPrerequisite($prerequisiteId)->oldestFirst()->limit($limit)->get();
-    }
-
-    /**
      * The waits among these tasks only: both the task that waits and the task it waits on are among them.
      *
      * @param  list<string>  $ids
@@ -211,20 +195,11 @@ final class TaskWait extends JournalModel
 
         $among = array_flip($ids);
 
-        $waits = self::findWaitsOfTasks($ids);
+        $waits = TaskWaitResolver::waitsOfTasks($ids)->many()->resolve();
 
         $within = array_filter($waits->all(), fn (self $wait) => isset($among[$wait->prerequisite_task_id]));
 
         return array_values($within);
-    }
-
-    /**
-     * @param  list<string>  $dependentIds
-     * @return Collection<int, self>
-     */
-    public static function findWaitsOfTasks(array $dependentIds): Collection
-    {
-        return self::query()->ofDependents($dependentIds)->get();
     }
 
     // ----------[ Scopes ]----------

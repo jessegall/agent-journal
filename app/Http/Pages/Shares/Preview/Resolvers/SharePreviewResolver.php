@@ -8,6 +8,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Sharing\SharePreviewPageRequest;
 use App\Records\Contracts\RecordRepository;
+use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Data\RootShareData;
 use App\Sharing\Data\SavedSharePreviewData;
 use App\Sharing\Data\ShareCandidateData;
@@ -43,7 +44,7 @@ final class SharePreviewResolver extends PageDataResolver
     {
         $root = $this->records->identify(RecordReference::parse($this->request->rootReference()));
         $candidates = $this->scope->discover($root, ShareBudget::forPreview($this->meter));
-        $live = Share::findLiveFor($root);
+        $live = ShareResolver::liveFor($root)->optional()->resolve();
         $approved = $live->map(fn (Share $share) => ShareMember::resolveApprovedLinkIdsOf($share))->getOrElse([]);
         $saved = SharePreview::findOpenFor($this->actors->actor()->actorId(), $root);
 

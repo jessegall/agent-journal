@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Agents\Generated;
+
+use App\Agents\Models\AgentProject;
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Agents\AgentProjectResolver;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of AgentProjectResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type AgentProjectRecordResult AgentProjectResolver<AgentProject>&RecordResolver<AgentProject>
+ * @phpstan-type AgentProjectOptionResult AgentProjectResolver<Option<AgentProject>>&OptionResolver<AgentProject>
+ * @phpstan-type AgentProjectCollectionResult AgentProjectResolver<Collection<int, AgentProject>>&CollectionResolver<AgentProject>
+ * @phpstan-type AgentProjectPaginatorResult AgentProjectResolver<LengthAwarePaginator<int, AgentProject>>&PaginatorResolver<AgentProject>
+ */
+trait AgentProjectResolverMakers
+{
+    /**
+     * @use ResolvesRecords<AgentProject, AgentProjectRecordResult, AgentProjectOptionResult, AgentProjectCollectionResult, AgentProjectPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return AgentProjectResolver<AgentProject> & RecordResolver<AgentProject>
+     */
+    public static function oneById(string $id): AgentProjectResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return AgentProjectResolver<Option<AgentProject>> & OptionResolver<AgentProject>
+     */
+    public static function optionalById(string $id): AgentProjectResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return AgentProjectResolver<Collection<int, AgentProject>> & CollectionResolver<AgentProject>
+     */
+    public static function manyById(string ...$ids): AgentProjectResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return AgentProjectResolver<LengthAwarePaginator<int, AgentProject>> & PaginatorResolver<AgentProject>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): AgentProjectResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<AgentProject>): mixed) | RecordScope<AgentProject>  $scope
+     * @return AgentProjectResolver<AgentProject> & RecordResolver<AgentProject>
+     */
+    public static function oneInScope(callable|RecordScope $scope): AgentProjectResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<AgentProject>): mixed) | RecordScope<AgentProject>  $scope
+     * @return AgentProjectResolver<Option<AgentProject>> & OptionResolver<AgentProject>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): AgentProjectResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<AgentProject>): mixed) | RecordScope<AgentProject>  $scope
+     * @return AgentProjectResolver<Collection<int, AgentProject>> & CollectionResolver<AgentProject>
+     */
+    public static function manyInScope(callable|RecordScope $scope): AgentProjectResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<AgentProject>): mixed) | RecordScope<AgentProject>  $scope
+     * @return AgentProjectResolver<LengthAwarePaginator<int, AgentProject>> & PaginatorResolver<AgentProject>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): AgentProjectResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the AgentProject records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<AgentProject>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<AgentProject>
+     */
+    public static function modelClass(): string
+    {
+        return AgentProject::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(AgentProject::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(AgentProject::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<AgentProject>): AgentProject  $read
+     * @return AgentProjectResolver<AgentProject>&RecordResolver<AgentProject>
+     */
+    protected static function makeRecord(Closure $read): AgentProjectResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends AgentProjectResolver<AgentProject>
+             *
+             * @implements RecordResolver<AgentProject>
+             */
+            class($read) extends AgentProjectResolver implements RecordResolver
+            {
+                final public function resolve(): AgentProject
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<AgentProject>): Option<AgentProject>  $read
+     * @return AgentProjectResolver<Option<AgentProject>>&OptionResolver<AgentProject>
+     */
+    protected static function makeOption(Closure $read): AgentProjectResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends AgentProjectResolver<Option<AgentProject>>
+             *
+             * @implements OptionResolver<AgentProject>
+             */
+            class($read) extends AgentProjectResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<AgentProject>): Collection<int, AgentProject>  $read
+     * @return AgentProjectResolver<Collection<int, AgentProject>>&CollectionResolver<AgentProject>
+     */
+    protected static function makeCollection(Closure $read): AgentProjectResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends AgentProjectResolver<Collection<int, AgentProject>>
+             *
+             * @implements CollectionResolver<AgentProject>
+             */
+            class($read) extends AgentProjectResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<AgentProject>): LengthAwarePaginator<int, AgentProject>  $read
+     * @return AgentProjectResolver<LengthAwarePaginator<int, AgentProject>>&PaginatorResolver<AgentProject>
+     */
+    protected static function makePaginator(Closure $read): AgentProjectResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends AgentProjectResolver<LengthAwarePaginator<int, AgentProject>>
+             *
+             * @implements PaginatorResolver<AgentProject>
+             */
+            class($read) extends AgentProjectResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(AgentProject::query());
+    }
+}

@@ -11,6 +11,7 @@ use App\Http\Requests\Profiles\ProfilesRequest;
 use App\Profiles\Data\ProfileSettingsEditorData;
 use App\Profiles\Models\Profile;
 use App\Profiles\ProfileSettingsService;
+use App\Resolvers\Profiles\ProfileResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
 
@@ -32,7 +33,7 @@ final class ProfileSettingsEditorResolver extends PageDataResolver
             return Optional::create();
         }
 
-        $profile = Profile::findByKey($this->request->targetProfileKey());
+        $profile = ProfileResolver::byKey($this->request->targetProfileKey())->one()->resolve();
 
         if ($profile->isRetired()) {
             return Optional::create();

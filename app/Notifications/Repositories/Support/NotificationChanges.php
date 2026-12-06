@@ -15,6 +15,8 @@ use App\Notifications\Models\NotificationScope;
 use App\Notifications\NotificationChangeCursor;
 use App\Notifications\NotificationScopes;
 use App\Notifications\Resources\NotificationScopeResource;
+use App\Resolvers\Notifications\NotificationChangeResolver;
+use App\Resolvers\Notifications\NotificationScopeResolver;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
@@ -35,7 +37,7 @@ final readonly class NotificationChanges
      */
     public function since(ActorReference $actor, string $cursor): NotificationChangePage
     {
-        $scope = NotificationScope::findFor($this->scopes->keyFor($actor), $actor)
+        $scope = NotificationScopeResolver::for($this->scopes->keyFor($actor), $actor)->optional()->resolve()
             ->getOrThrow(NotificationCursorInvalid::create());
 
         $read = NotificationChangeCursor::read($cursor, $scope->id);
@@ -134,12 +136,12 @@ final readonly class NotificationChanges
         NotificationChangeCursor $read,
         int $upper,
     ): NotificationChangePage {
-        $examined = NotificationChange::findBetween(
+        $examined = array_values(NotificationChangeResolver::between(
             $scope->id,
             $read->afterVersion,
             $upper,
             NotificationChangePage::SIZE,
-        );
+        )->many()->resolve()->all());
 
         $last = $this->last($examined, $upper);
         $isDone = $examined === [] || $last >= $upper || count($examined) < NotificationChangePage::SIZE;

@@ -15,6 +15,7 @@ use Domain\Tasks\Dtos\TaskCard;
 use Domain\Tasks\Dtos\TaskFilters;
 use Domain\Tasks\Http\Requests\TaskRequest;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
 
@@ -46,7 +47,7 @@ final class TaskWaitActionsResolver extends PageDataResolver
      */
     private function waitActionsOf(TaskRequest $input, string $taskId): TaskWaitActionsData
     {
-        $task = Task::findForId($taskId);
+        $task = TaskResolver::forId($taskId)->one()->resolve();
 
         $canEdit = $this->authorizer->isAuthorized($task, AccessType::Edit);
         $canSkip = $this->authorizer->isAuthorized($task, AccessType::Admin);

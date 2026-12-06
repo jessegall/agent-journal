@@ -38,6 +38,7 @@ use App\Projects\Exceptions\ModelMissing;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
+use App\Resolvers\Agents\AgentProjectResolver;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\OrdersByCreation;
 use App\Support\Concerns\OrdersById;
@@ -322,7 +323,7 @@ final class Agent extends JournalModel implements
      */
     public function desiredWorkspaces(): array
     {
-        $records = AgentProject::findOfAgent($this->id);
+        $records = array_values(AgentProjectResolver::ofAgent($this->id)->many()->resolve()->all());
         $projectIds = array_map(fn (AgentProject $record) => $record->project_id, $records);
         $folders = ProjectFolder::findReadyOfProjects($projectIds);
         self::assertFoldersReady($projectIds, $folders);
@@ -442,22 +443,6 @@ final class Agent extends JournalModel implements
         $agent = self::findExisting($agentId);
 
         return $agent->desiredWorkspaces();
-    }
-
-    /**
-     * The agent of this id, locked until the transaction ends while the owner sets its dispatch rights.
-     */
-    public static function findLockedForSettings(string $id): self
-    {
-        return self::locked()->findOrFail($id);
-    }
-
-    /**
-     * The agent of this id, locked until the transaction ends while its folder changes.
-     */
-    public static function findLockedForFolderChange(string $id): self
-    {
-        return self::locked()->findOrFail($id);
     }
 
     /**

@@ -289,27 +289,6 @@ final class ProjectFolder extends JournalModel
     }
 
     /**
-     * The folder with this id, locked until the transaction ends.
-     */
-    public static function findLocked(string $id): self
-    {
-        return self::locked()->whereKey($id)->sole();
-    }
-
-    /**
-     * The project's folder, locked for the change; a project made otherwise has none, and asking for it fails.
-     */
-    public static function findLockedOfProject(string $projectId): self
-    {
-        return self::locked()->ofProject($projectId)->sole();
-    }
-
-    public static function findOfProject(string $projectId): self
-    {
-        return self::query()->ofProject($projectId)->sole();
-    }
-
-    /**
      * The project's folder, locked while an agent is given it, whatever its state; none for a project without one.
      */
     public static function findLockedDestination(string $projectId): self|null

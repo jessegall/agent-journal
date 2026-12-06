@@ -8,6 +8,7 @@ use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Support\Plan\PlanProgressCount;
 use Domain\Tasks\Contracts\TaskStateEvent;
 
@@ -33,7 +34,7 @@ final readonly class CountPhaseTaskStates implements Listener
             return;
         }
 
-        $plan = Plan::findLockedStructure((string) $planId);
+        $plan = PlanResolver::structure((string) $planId)->locked()->one()->resolve();
         $phase = Phase::query()->holdingTask($event->taskId)->sole();
 
         $phase->recordProgress(PlanProgressCount::afterMove($phase->progress, $event->previousStatus, $enteredState));

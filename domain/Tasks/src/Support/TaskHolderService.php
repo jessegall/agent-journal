@@ -8,8 +8,8 @@ use App\Actors\ActorReference;
 use App\Assignments\AssignmentRelease;
 use App\Assignments\Contracts\AssignmentStorage;
 use App\Inboxes\Models\Inbox;
-use App\Inboxes\Models\InboxMember;
-use App\Records\Models\AssignmentRecord;
+use App\Resolvers\Inboxes\InboxMemberResolver;
+use App\Resolvers\Records\AssignmentRecordResolver;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
 use App\Support\Data\RecordIdentity;
@@ -62,7 +62,7 @@ final readonly class TaskHolderService
     public function holdersOf(array $tasks): array
     {
         $taskIds = array_map(fn (Task $task) => $task->id, $tasks);
-        $assignments = AssignmentRecord::findForRecords(Task::linkType(), $taskIds);
+        $assignments = array_values(AssignmentRecordResolver::forRecords(Task::linkType(), $taskIds)->many()->resolve()->all());
         $holders = [];
 
         foreach ($assignments as $assignment) {
@@ -97,7 +97,7 @@ final readonly class TaskHolderService
             return false;
         }
 
-        return InboxMember::findActiveOf($held->holder()->id, $actor)->isDefined();
+        return InboxMemberResolver::activeOf($held->holder()->id, $actor)->optional()->resolve()->isDefined();
     }
 
     /**

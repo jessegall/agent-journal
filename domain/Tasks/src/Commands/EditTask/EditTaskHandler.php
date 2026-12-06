@@ -7,7 +7,7 @@ namespace Domain\Tasks\Commands\EditTask;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Exceptions\TaskRevisionChanged;
-use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resolvers\TaskResolver;
 
 final readonly class EditTaskHandler extends TaskCommandHandler
 {
@@ -17,7 +17,7 @@ final readonly class EditTaskHandler extends TaskCommandHandler
      */
     public function handle(EditTaskCommand $command): int
     {
-        $task = Task::findLockedById($command->taskId);
+        $task = TaskResolver::byId($command->taskId)->locked()->one()->resolve();
 
         if ($task->revision !== $command->expectedRevision) {
             throw TaskRevisionChanged::for($task->number, $command->expectedRevision, $task->revision);

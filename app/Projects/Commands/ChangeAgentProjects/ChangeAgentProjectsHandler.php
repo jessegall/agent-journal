@@ -9,10 +9,10 @@ use App\Agents\Commands\RestartAgent\RestartAgentCommand;
 use App\Agents\Data\AgentProjectChangeData;
 use App\Agents\Data\AgentProjectSetData;
 use App\Agents\Enums\RestartSetting;
-use App\Agents\Models\Agent;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Exceptions\AgentProjectsStale;
+use App\Resolvers\Agents\AgentResolver;
 use Generator;
 
 #[AtomicChildren('Project changes and the restart that applies them commit together.')]
@@ -25,7 +25,7 @@ final readonly class ChangeAgentProjectsHandler implements CommandHandler
      */
     public function handle(ChangeAgentProjectsCommand $command): Generator
     {
-        $agent = Agent::findLockedForFolderChange($command->agentId);
+        $agent = AgentResolver::forFolderChange($command->agentId)->locked()->one()->resolve();
 
         if ($agent->project_revision !== $command->readAtRevision) {
             throw AgentProjectsStale::readAgain();

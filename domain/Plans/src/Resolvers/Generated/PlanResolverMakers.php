@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plans\Resolvers\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\PlanResolver;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of PlanResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type PlanRecordResult PlanResolver<Plan>&RecordResolver<Plan>
+ * @phpstan-type PlanOptionResult PlanResolver<Option<Plan>>&OptionResolver<Plan>
+ * @phpstan-type PlanCollectionResult PlanResolver<Collection<int, Plan>>&CollectionResolver<Plan>
+ * @phpstan-type PlanPaginatorResult PlanResolver<LengthAwarePaginator<int, Plan>>&PaginatorResolver<Plan>
+ */
+trait PlanResolverMakers
+{
+    /**
+     * @use ResolvesRecords<Plan, PlanRecordResult, PlanOptionResult, PlanCollectionResult, PlanPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return PlanResolver<Plan> & RecordResolver<Plan>
+     */
+    public static function oneById(string $id): PlanResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return PlanResolver<Option<Plan>> & OptionResolver<Plan>
+     */
+    public static function optionalById(string $id): PlanResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>
+     */
+    public static function manyById(string ...$ids): PlanResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): PlanResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Plan>): mixed) | RecordScope<Plan>  $scope
+     * @return PlanResolver<Plan> & RecordResolver<Plan>
+     */
+    public static function oneInScope(callable|RecordScope $scope): PlanResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Plan>): mixed) | RecordScope<Plan>  $scope
+     * @return PlanResolver<Option<Plan>> & OptionResolver<Plan>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): PlanResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Plan>): mixed) | RecordScope<Plan>  $scope
+     * @return PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>
+     */
+    public static function manyInScope(callable|RecordScope $scope): PlanResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Plan>): mixed) | RecordScope<Plan>  $scope
+     * @return PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): PlanResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the Plan records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<Plan>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<Plan>
+     */
+    public static function modelClass(): string
+    {
+        return Plan::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(Plan::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(Plan::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Plan>): Plan  $read
+     * @return PlanResolver<Plan>&RecordResolver<Plan>
+     */
+    protected static function makeRecord(Closure $read): PlanResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends PlanResolver<Plan>
+             *
+             * @implements RecordResolver<Plan>
+             */
+            class($read) extends PlanResolver implements RecordResolver
+            {
+                final public function resolve(): Plan
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Plan>): Option<Plan>  $read
+     * @return PlanResolver<Option<Plan>>&OptionResolver<Plan>
+     */
+    protected static function makeOption(Closure $read): PlanResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends PlanResolver<Option<Plan>>
+             *
+             * @implements OptionResolver<Plan>
+             */
+            class($read) extends PlanResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Plan>): Collection<int, Plan>  $read
+     * @return PlanResolver<Collection<int, Plan>>&CollectionResolver<Plan>
+     */
+    protected static function makeCollection(Closure $read): PlanResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends PlanResolver<Collection<int, Plan>>
+             *
+             * @implements CollectionResolver<Plan>
+             */
+            class($read) extends PlanResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Plan>): LengthAwarePaginator<int, Plan>  $read
+     * @return PlanResolver<LengthAwarePaginator<int, Plan>>&PaginatorResolver<Plan>
+     */
+    protected static function makePaginator(Closure $read): PlanResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends PlanResolver<LengthAwarePaginator<int, Plan>>
+             *
+             * @implements PaginatorResolver<Plan>
+             */
+            class($read) extends PlanResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(Plan::query());
+    }
+}

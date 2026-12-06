@@ -62,7 +62,7 @@ final class ToolWorkRootStateTest extends TestCase
             ->steps([SessionHook::skillLoaded('journal')], fn (StateAssert $stack) => $stack->isLive()));
 
         $targetReads = new NewestSessionReadsScope($target->sessionId, 5);
-        $reads = SkillReadEntryResolver::withScope($targetReads)->many()->resolve()->all();
+        $reads = array_values(SkillReadEntryResolver::withScope($targetReads)->many()->resolve()->all());
 
         $this->assertSame(['journal'], array_column($reads, 'skill_key'));
     }

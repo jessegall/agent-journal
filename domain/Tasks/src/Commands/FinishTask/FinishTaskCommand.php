@@ -10,6 +10,7 @@ use App\Bus\Command;
 use App\Bus\Contracts\RecordCommand;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Spatie\LaravelData\Attributes\Validation\Max;
 
 /**
@@ -30,6 +31,6 @@ final readonly class FinishTaskCommand extends Command implements RecordCommand
 
     public function subject(): Task
     {
-        return Task::findLockedById($this->taskId);
+        return TaskResolver::byId($this->taskId)->locked()->one()->resolve();
     }
 }

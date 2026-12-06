@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Resolvers;
+
+use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
+use Domain\Tasks\Models\TaskLogEntry;
+use Domain\Tasks\Resolvers\Generated\TaskLogEntryResolverMakers;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The TaskLogEntry records a caller may read: every method reads within them. Its own makers go here; the standard
+ * ones are in TaskLogEntryResolverMakers, which make:resolver rewrites.
+ *
+ * @template T
+ *
+ * @extends ModelResolver<T>
+ *
+ * @implements ResolvesRecordsContract<TaskLogEntry>
+ */
+class TaskLogEntryResolver extends ModelResolver implements ResolvesRecordsContract
+{
+    /**
+     * @use TaskLogEntryResolverMakers<T>
+     */
+    use TaskLogEntryResolverMakers;
+
+    /**
+     * At most limit of the task's lines after the sequence, oldest first, or before it, newest first.
+     *
+     * @return ScopedRecords<TaskLogEntry, TaskLogEntryResolver<TaskLogEntry> & RecordResolver<TaskLogEntry>, TaskLogEntryResolver<Option<TaskLogEntry>> & OptionResolver<TaskLogEntry>, TaskLogEntryResolver<Collection<int, TaskLogEntry>> & CollectionResolver<TaskLogEntry>, TaskLogEntryResolver<LengthAwarePaginator<int, TaskLogEntry>> & PaginatorResolver<TaskLogEntry>>
+     */
+    public static function pageAfter(string $taskId, int $sequence, int $limit): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofTask($taskId)->after($sequence)->inSequenceOrder()->oldestFirst()->limit($limit));
+    }
+
+    /**
+     * The TaskLogEntry records named pageBefore.
+     *
+     * @return ScopedRecords<TaskLogEntry, TaskLogEntryResolver<TaskLogEntry> & RecordResolver<TaskLogEntry>, TaskLogEntryResolver<Option<TaskLogEntry>> & OptionResolver<TaskLogEntry>, TaskLogEntryResolver<Collection<int, TaskLogEntry>> & CollectionResolver<TaskLogEntry>, TaskLogEntryResolver<LengthAwarePaginator<int, TaskLogEntry>> & PaginatorResolver<TaskLogEntry>>
+     */
+    public static function pageBefore(string $taskId, int|null $sequence, int $limit): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofTask($taskId)
+            ->before($sequence)
+            ->newestSequenceFirst()
+            ->newestFirst()
+            ->limit($limit));
+    }
+}

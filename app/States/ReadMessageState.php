@@ -14,6 +14,7 @@ use App\Messages\Commands\RecordInboxDelivery\RecordInboxDeliveryCommand;
 use App\Messages\Events\MessageRead;
 use App\Messages\Events\MessageSent;
 use App\Messages\Models\Message;
+use App\Resolvers\Messages\MessageResolver;
 use App\States\Attributes\StateType;
 use App\States\Behaviors\PreventsToolUse;
 use App\States\Behaviors\RefusesStop;
@@ -180,8 +181,8 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
     private function readUnreadPage(): RecordInboxDeliveryCommand
     {
         $agent = Agent::findExisting($this->agentId);
-        $unread = Message::findUnreadIn($this->inboxId, $agent, self::UNREAD_PAGE_LIMIT);
-        $this->unreadIds = array_values($unread->modelKeys());
+        $unread = MessageResolver::unreadIn($this->inboxId, $agent, self::UNREAD_PAGE_LIMIT)->many()->resolve();
+        $this->unreadIds = array_values($unread->pluck('id')->map(strval(...))->all());
         $reader = ActorReference::of($agent);
 
         return new RecordInboxDeliveryCommand($this->inboxId, $reader, $this->unreadIds);

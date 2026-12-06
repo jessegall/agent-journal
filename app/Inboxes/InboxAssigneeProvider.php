@@ -10,6 +10,7 @@ use App\Assignments\Contracts\AssigneeProvider;
 use App\Assignments\CursorPage;
 use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Inboxes\Models\Inbox;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssigneeName;
 use App\Support\IdListPage;
@@ -28,7 +29,7 @@ final readonly class InboxAssigneeProvider implements AssigneeProvider
     {
         $this->actors->actor();
 
-        return Inbox::findLockedAssignee($recipient);
+        return InboxResolver::assignee($recipient)->locked()->one()->resolve();
     }
 
     /**
@@ -38,7 +39,7 @@ final readonly class InboxAssigneeProvider implements AssigneeProvider
     {
         $this->actors->actor();
 
-        return Inbox::findLockedAssignee($recipient);
+        return InboxResolver::assignee($recipient)->locked()->one()->resolve();
     }
 
     /**

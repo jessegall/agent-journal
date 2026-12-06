@@ -6,7 +6,7 @@ namespace App\Agents\Commands\ReleaseTurnDispatchClaims;
 
 use App\Agents\TurnDispatchSettings;
 use App\Bus\Contracts\CommandHandler;
-use App\Sessions\Models\TurnDispatch;
+use App\Resolvers\Sessions\TurnDispatchResolver;
 use Carbon\CarbonImmutable;
 
 final readonly class ReleaseTurnDispatchClaimsHandler implements CommandHandler
@@ -15,7 +15,7 @@ final readonly class ReleaseTurnDispatchClaimsHandler implements CommandHandler
 
     public function handle(ReleaseTurnDispatchClaimsCommand $command): void
     {
-        foreach (TurnDispatch::findClaimedLocked($this->settings->mostStarting()) as $dispatch) {
+        foreach (array_values(TurnDispatchResolver::claimedLocked($this->settings->mostStarting())->locked()->many()->resolve()->all()) as $dispatch) {
             $dispatch->waitUntil(CarbonImmutable::now());
         }
     }

@@ -8,9 +8,9 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
 use App\Processes\Exceptions\StopRefused;
-use App\Processes\Models\ProcessRun;
 use App\Processes\ProcessAdministration;
 use App\Processes\RunOutcomes;
+use App\Resolvers\Processes\ProcessRunResolver;
 
 /**
  * Asks a claimed run to stop: it is stale for its supervisor, which starts no further segment, stops its process group
@@ -25,7 +25,7 @@ final readonly class StopProcessRunHandler implements CommandHandler
      */
     public function handle(StopProcessRunCommand $command): string
     {
-        $run = ProcessRun::findLockedAcrossActors($command->runId);
+        $run = ProcessRunResolver::acrossActors($command->runId)->locked()->one()->resolve();
         $actor = $command->dispatchedBy();
 
         if (! $this->administration->isGrantedToCaller() && ! $run->isByActor($actor)) {

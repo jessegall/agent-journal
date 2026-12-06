@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support;
 
+use App\Resolvers\Sharing\ShareGatewayEndpointResolver;
+use App\Resolvers\Sharing\ShareGatewayOperationResolver;
 use App\Sharing\Enums\GatewayEndpointStatus;
 use App\Sharing\Exceptions\GatewayRunStale;
-use App\Sharing\Models\ShareGatewayEndpoint;
-use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Models\ShareInstallation;
 
 /**
@@ -39,7 +39,7 @@ final readonly class GatewayRuns
      */
     private function stopAllButRun(string $runId): void
     {
-        foreach (ShareGatewayEndpoint::findLockedRunningOfOtherRuns($runId) as $endpoint) {
+        foreach (array_values(ShareGatewayEndpointResolver::runningOfOtherRuns($runId)->locked()->many()->resolve()->all()) as $endpoint) {
             $endpoint->moveTo(GatewayEndpointStatus::Closed);
         }
     }
@@ -50,7 +50,7 @@ final readonly class GatewayRuns
      */
     private function releaseAllButRun(string $runId): void
     {
-        foreach (ShareGatewayOperation::findLockedUnfinishedClaimedByOtherThan($runId) as $operation) {
+        foreach (ShareGatewayOperationResolver::unfinishedClaimedByOtherThan($runId)->locked()->many()->resolve() as $operation) {
             $operation->releaseLease();
         }
     }

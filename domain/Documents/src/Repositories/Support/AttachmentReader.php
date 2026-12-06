@@ -8,7 +8,7 @@ use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\McpReadContinuation;
 use Domain\Documents\Contracts\Attachments\AttachmentReader as AttachmentReaderContract;
-use Domain\Documents\Models\TextUpload;
+use Domain\Documents\Resolvers\TextUploadResolver;
 use Domain\Documents\Support\Mcp\PublicationChunks;
 
 final readonly class AttachmentReader implements AttachmentReaderContract
@@ -19,7 +19,7 @@ final readonly class AttachmentReader implements AttachmentReaderContract
 
     public function attachment(string $id, string|null $continuation): ToolResult
     {
-        $upload = TextUpload::findSealed($id);
+        $upload = TextUploadResolver::sealed($id)->one()->resolve();
 
         $position = $this->position($continuation, $id);
 

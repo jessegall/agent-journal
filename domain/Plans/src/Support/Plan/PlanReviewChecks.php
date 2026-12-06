@@ -8,6 +8,7 @@ use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Exceptions\PlanReviewRefused;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Models\PlanReviewEdition;
+use Domain\Plans\Resolvers\PlanResolver;
 
 /**
  * The checks every review decision passes, in order: the plan's structure lock first, then the review the decider
@@ -23,7 +24,7 @@ final readonly class PlanReviewChecks
      */
     public function certified(string $planId, int $editionNumber): array
     {
-        $plan = Plan::findLockedStructure($planId);
+        $plan = PlanResolver::structure($planId)->locked()->one()->resolve();
         $edition = PlanReviewEdition::findNumberedIn($plan->id, $editionNumber);
 
         if ($edition === null) {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Profiles\Models\Profile;
+use App\Resolvers\Profiles\ProfileResolver;
 use Illuminate\Console\Command;
 
 /**
@@ -20,7 +21,7 @@ final class ProfileListCommand extends Command
 
     public function handle(): int
     {
-        $profiles = Profile::findListed(self::RECORDS);
+        $profiles = array_values(ProfileResolver::listed(self::RECORDS)->many()->resolve()->all());
 
         $records = array_map(
             fn (Profile $profile) => [

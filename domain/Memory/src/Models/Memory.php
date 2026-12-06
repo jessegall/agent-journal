@@ -144,16 +144,6 @@ final class Memory extends JournalModel implements Numbered
         return self::query()->ownedBy($owner)->exists();
     }
 
-    /**
-     * The calling actor's memories, locked for a change to each.
-     *
-     * @return list<self>
-     */
-    public static function findOwnedForUpdate(): array
-    {
-        return array_values(self::locked()->get()->all());
-    }
-
     public function saveFor(ActorReference $actor): void
     {
         $this->belongTo($actor);

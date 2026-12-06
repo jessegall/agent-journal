@@ -12,7 +12,7 @@ use App\Processes\Events\ProcessRunLost;
 use App\Processes\Events\ProcessRunSpawned;
 use App\Processes\Events\ProcessRunWatched;
 use App\Processes\Events\RunOutcomeRecorded;
-use App\Processes\Models\ProcessRun;
+use App\Resolvers\Processes\ProcessRunResolver;
 use Domain\Chat\Enums\RunPresentation;
 use Domain\Chat\Models\ProcessCard;
 
@@ -44,7 +44,7 @@ final readonly class PresentProcessCard implements Listener
             return;
         }
 
-        $run = ProcessRun::findForAnyActor($event->runId);
+        $run = ProcessRunResolver::forAnyActor($event->runId)->one()->resolve();
         $visibleAt = $run->started_at?->addSeconds(self::QUICK_RUN_SECONDS_LIMIT);
 
         if ($visibleAt !== null && $visibleAt->isPast()) {
@@ -83,7 +83,7 @@ final readonly class PresentProcessCard implements Listener
 
     private function presentRun(ProcessCard $card, RunPresentation $next): void
     {
-        $run = ProcessRun::findForAnyActor($card->id);
+        $run = ProcessRunResolver::forAnyActor($card->id)->one()->resolve();
         $card->present($run, $next);
     }
 }

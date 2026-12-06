@@ -7,6 +7,7 @@ namespace Domain\Integrations\Http\Resolvers;
 use App\Support\Resolver\AbstractResolver;
 use Domain\Integrations\Exceptions\GithubHandoverRefused;
 use Domain\Integrations\Models\GithubHandover;
+use Domain\Integrations\Resolvers\GithubHandoverResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -24,7 +25,7 @@ final class WaitingGithubHandoverResolver extends AbstractResolver
      */
     protected function resolveValue(): GithubHandover
     {
-        $waiting = GithubHandover::findWaitingOn($this->codeDigest->resolve());
+        $waiting = GithubHandoverResolver::waitingOn($this->codeDigest->resolve())->optional()->resolve();
 
         return $waiting->getOrThrow(GithubHandoverRefused::codeUnknown());
     }

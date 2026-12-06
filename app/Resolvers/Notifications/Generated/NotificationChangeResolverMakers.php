@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Notifications\Generated;
+
+use App\Notifications\Models\NotificationChange;
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Notifications\NotificationChangeResolver;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of NotificationChangeResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type NotificationChangeRecordResult NotificationChangeResolver<NotificationChange>&RecordResolver<NotificationChange>
+ * @phpstan-type NotificationChangeOptionResult NotificationChangeResolver<Option<NotificationChange>>&OptionResolver<NotificationChange>
+ * @phpstan-type NotificationChangeCollectionResult NotificationChangeResolver<Collection<int, NotificationChange>>&CollectionResolver<NotificationChange>
+ * @phpstan-type NotificationChangePaginatorResult NotificationChangeResolver<LengthAwarePaginator<int, NotificationChange>>&PaginatorResolver<NotificationChange>
+ */
+trait NotificationChangeResolverMakers
+{
+    /**
+     * @use ResolvesRecords<NotificationChange, NotificationChangeRecordResult, NotificationChangeOptionResult, NotificationChangeCollectionResult, NotificationChangePaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return NotificationChangeResolver<NotificationChange> & RecordResolver<NotificationChange>
+     */
+    public static function oneById(string $id): NotificationChangeResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return NotificationChangeResolver<Option<NotificationChange>> & OptionResolver<NotificationChange>
+     */
+    public static function optionalById(string $id): NotificationChangeResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return NotificationChangeResolver<Collection<int, NotificationChange>> & CollectionResolver<NotificationChange>
+     */
+    public static function manyById(string ...$ids): NotificationChangeResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return NotificationChangeResolver<LengthAwarePaginator<int, NotificationChange>> & PaginatorResolver<NotificationChange>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): NotificationChangeResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<NotificationChange>): mixed) | RecordScope<NotificationChange>  $scope
+     * @return NotificationChangeResolver<NotificationChange> & RecordResolver<NotificationChange>
+     */
+    public static function oneInScope(callable|RecordScope $scope): NotificationChangeResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<NotificationChange>): mixed) | RecordScope<NotificationChange>  $scope
+     * @return NotificationChangeResolver<Option<NotificationChange>> & OptionResolver<NotificationChange>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): NotificationChangeResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<NotificationChange>): mixed) | RecordScope<NotificationChange>  $scope
+     * @return NotificationChangeResolver<Collection<int, NotificationChange>> & CollectionResolver<NotificationChange>
+     */
+    public static function manyInScope(callable|RecordScope $scope): NotificationChangeResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<NotificationChange>): mixed) | RecordScope<NotificationChange>  $scope
+     * @return NotificationChangeResolver<LengthAwarePaginator<int, NotificationChange>> & PaginatorResolver<NotificationChange>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): NotificationChangeResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the NotificationChange records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<NotificationChange>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<NotificationChange>
+     */
+    public static function modelClass(): string
+    {
+        return NotificationChange::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(NotificationChange::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(NotificationChange::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<NotificationChange>): NotificationChange  $read
+     * @return NotificationChangeResolver<NotificationChange>&RecordResolver<NotificationChange>
+     */
+    protected static function makeRecord(Closure $read): NotificationChangeResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends NotificationChangeResolver<NotificationChange>
+             *
+             * @implements RecordResolver<NotificationChange>
+             */
+            class($read) extends NotificationChangeResolver implements RecordResolver
+            {
+                final public function resolve(): NotificationChange
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<NotificationChange>): Option<NotificationChange>  $read
+     * @return NotificationChangeResolver<Option<NotificationChange>>&OptionResolver<NotificationChange>
+     */
+    protected static function makeOption(Closure $read): NotificationChangeResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends NotificationChangeResolver<Option<NotificationChange>>
+             *
+             * @implements OptionResolver<NotificationChange>
+             */
+            class($read) extends NotificationChangeResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<NotificationChange>): Collection<int, NotificationChange>  $read
+     * @return NotificationChangeResolver<Collection<int, NotificationChange>>&CollectionResolver<NotificationChange>
+     */
+    protected static function makeCollection(Closure $read): NotificationChangeResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends NotificationChangeResolver<Collection<int, NotificationChange>>
+             *
+             * @implements CollectionResolver<NotificationChange>
+             */
+            class($read) extends NotificationChangeResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<NotificationChange>): LengthAwarePaginator<int, NotificationChange>  $read
+     * @return NotificationChangeResolver<LengthAwarePaginator<int, NotificationChange>>&PaginatorResolver<NotificationChange>
+     */
+    protected static function makePaginator(Closure $read): NotificationChangeResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends NotificationChangeResolver<LengthAwarePaginator<int, NotificationChange>>
+             *
+             * @implements PaginatorResolver<NotificationChange>
+             */
+            class($read) extends NotificationChangeResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(NotificationChange::query());
+    }
+}

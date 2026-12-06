@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Agents\Commands\RestartAgent;
 
 use App\Agents\Commands\ApplyAgentRestart\ApplyAgentRestartCommand;
-use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Models\SessionTurn;
 use Generator;
 
@@ -47,7 +47,7 @@ final readonly class RestartAgentHandler implements CommandHandler
 
     private function lockedLiveSession(string $agentId): AgentSession|null
     {
-        Agent::findLockedForFolderChange($agentId);
+        AgentResolver::forFolderChange($agentId)->locked()->one()->resolve();
 
         return AgentSession::findLiveOf($agentId);
     }

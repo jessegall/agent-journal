@@ -7,6 +7,7 @@ namespace App\Http\Pages\Resolvers;
 use App\Http\Pages\PageDataResolver;
 use App\Profiles\Models\Profile;
 use App\Profiles\Resources\ProfileResource;
+use App\Resolvers\Profiles\ProfileResolver;
 use App\Sessions\Contracts\ProfileRepository;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;
@@ -24,7 +25,7 @@ final class ProfilesResolver extends PageDataResolver
 
     protected function resolveValue(): Collection
     {
-        return Profile::findCurrent()->map($this->startable(...))->filter()->values();
+        return ProfileResolver::current()->many()->resolve()->map($this->startable(...))->filter()->values();
     }
 
     private function startable(Profile $profile): ProfileResource|null

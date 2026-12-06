@@ -10,6 +10,7 @@ use App\Http\View\Skills\SkillItemBuilder;
 use App\Http\View\Skills\SkillPageTargetData;
 use App\Http\View\Skills\SkillProfileAccess;
 use App\Profiles\Models\Profile;
+use App\Resolvers\Profiles\ProfileResolver;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
@@ -60,7 +61,7 @@ final class SkillPageTargetResolver extends PageDataResolver
 
                 return new SkillProfileAccess($resource->key, $resource->label, $access);
             },
-            Profile::findListed(SkillItemBuilder::PROFILES),
+            array_values(ProfileResolver::listed(SkillItemBuilder::PROFILES)->many()->resolve()->all()),
         );
     }
 }

@@ -6,8 +6,8 @@ namespace App\Shell\Commands\CancelShellRequest;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\ProcessAdministration;
+use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Exceptions\RequestTransitionRefused;
-use App\Shell\Models\ShellRequest;
 
 final readonly class CancelShellRequestHandler implements CommandHandler
 {
@@ -19,7 +19,7 @@ final readonly class CancelShellRequestHandler implements CommandHandler
     public function handle(CancelShellRequestCommand $command): string
     {
         $actor = $command->dispatchedBy();
-        $request = ShellRequest::findLockedForChange($command->requestId);
+        $request = ShellRequestResolver::forChange($command->requestId)->locked()->one()->resolve();
 
         if (! $this->administration->isGrantedToCaller() && ! $request->isByActor($actor)) {
             throw RequestTransitionRefused::notTheRequester();

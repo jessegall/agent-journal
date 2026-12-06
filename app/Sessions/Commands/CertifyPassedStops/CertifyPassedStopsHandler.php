@@ -6,7 +6,7 @@ namespace App\Sessions\Commands\CertifyPassedStops;
 
 use App\Access\Contracts\CleanupAdmission;
 use App\Bus\Contracts\CommandHandler;
-use App\Sessions\Models\StopCheck;
+use App\Resolvers\Sessions\StopCheckResolver;
 
 /**
  * Certifies a bounded batch of passed, uncertified stops under the engine's hooks.certify grant.
@@ -24,7 +24,7 @@ final readonly class CertifyPassedStopsHandler implements CommandHandler
     {
         $this->access->assertCleanupGranted(CertifyPassedStopsCommand::CLEANUP_SCOPE);
 
-        foreach (StopCheck::findPassedUncertified(self::PASS_LIMIT) as $attempt) {
+        foreach (array_values(StopCheckResolver::passedUncertified(self::PASS_LIMIT)->many()->resolve()->all()) as $attempt) {
             $attempt->certify();
         }
     }

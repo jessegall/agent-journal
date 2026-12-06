@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Resolvers;
+
+use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
+use Domain\Tasks\Models\TaskWait;
+use Domain\Tasks\Resolvers\Generated\TaskWaitResolverMakers;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The TaskWait records a caller may read: every method reads within them. Its own makers go here; the standard
+ * ones are in TaskWaitResolverMakers, which make:resolver rewrites.
+ *
+ * @template T
+ *
+ * @extends ModelResolver<T>
+ *
+ * @implements ResolvesRecordsContract<TaskWait>
+ */
+class TaskWaitResolver extends ModelResolver implements ResolvesRecordsContract
+{
+    /**
+     * @use TaskWaitResolverMakers<T>
+     */
+    use TaskWaitResolverMakers;
+
+    /**
+     * The TaskWait records named waitsOf.
+     *
+     * @return ScopedRecords<TaskWait, TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>, TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>, TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>, TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>>
+     */
+    public static function waitsOf(string $dependentId, int $limit): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofDependents([$dependentId])->oldestFirst()->limit($limit));
+    }
+
+    /**
+     * The TaskWait records named holdersOf.
+     *
+     * @return ScopedRecords<TaskWait, TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>, TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>, TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>, TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>>
+     */
+    public static function holdersOf(string $prerequisiteId, int $limit): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->onPrerequisite($prerequisiteId)->oldestFirst()->limit($limit));
+    }
+
+    /**
+     * The TaskWait records named waitsOfTasks.
+     *
+     * @param  list<string>  $dependentIds
+     * @return ScopedRecords<TaskWait, TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>, TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>, TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>, TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>>
+     */
+    public static function waitsOfTasks(array $dependentIds): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofDependents($dependentIds));
+    }
+}

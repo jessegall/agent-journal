@@ -8,6 +8,7 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Project\ProjectService;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\AgentSessionService;
 use App\Sessions\Models\SessionSwitch;
 use App\Sessions\Models\SessionTurn;
@@ -28,7 +29,7 @@ final readonly class FinishSessionStopHandler implements CommandHandler
         $subject = AgentSession::findById($command->sessionId);
         $agent = $this->lifecycle->lockExclusive($subject->agent_id);
         $this->sessions->holdChangeLock($agent->id);
-        $session = AgentSession::findLockedForUpdate($subject->id);
+        $session = AgentSessionResolver::forUpdate($subject->id)->locked()->one()->resolve();
 
         if (! $session->isDeparting()) {
             return;

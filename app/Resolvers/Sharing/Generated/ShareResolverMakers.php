@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Sharing\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Sharing\ShareResolver;
+use App\Sharing\Models\Share;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of ShareResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type ShareRecordResult ShareResolver<Share>&RecordResolver<Share>
+ * @phpstan-type ShareOptionResult ShareResolver<Option<Share>>&OptionResolver<Share>
+ * @phpstan-type ShareCollectionResult ShareResolver<Collection<int, Share>>&CollectionResolver<Share>
+ * @phpstan-type SharePaginatorResult ShareResolver<LengthAwarePaginator<int, Share>>&PaginatorResolver<Share>
+ */
+trait ShareResolverMakers
+{
+    /**
+     * @use ResolvesRecords<Share, ShareRecordResult, ShareOptionResult, ShareCollectionResult, SharePaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return ShareResolver<Share> & RecordResolver<Share>
+     */
+    public static function oneById(string $id): ShareResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return ShareResolver<Option<Share>> & OptionResolver<Share>
+     */
+    public static function optionalById(string $id): ShareResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return ShareResolver<Collection<int, Share>> & CollectionResolver<Share>
+     */
+    public static function manyById(string ...$ids): ShareResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): ShareResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Share>): mixed) | RecordScope<Share>  $scope
+     * @return ShareResolver<Share> & RecordResolver<Share>
+     */
+    public static function oneInScope(callable|RecordScope $scope): ShareResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Share>): mixed) | RecordScope<Share>  $scope
+     * @return ShareResolver<Option<Share>> & OptionResolver<Share>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): ShareResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Share>): mixed) | RecordScope<Share>  $scope
+     * @return ShareResolver<Collection<int, Share>> & CollectionResolver<Share>
+     */
+    public static function manyInScope(callable|RecordScope $scope): ShareResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Share>): mixed) | RecordScope<Share>  $scope
+     * @return ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): ShareResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the Share records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<Share>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<Share>
+     */
+    public static function modelClass(): string
+    {
+        return Share::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(Share::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(Share::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Share>): Share  $read
+     * @return ShareResolver<Share>&RecordResolver<Share>
+     */
+    protected static function makeRecord(Closure $read): ShareResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends ShareResolver<Share>
+             *
+             * @implements RecordResolver<Share>
+             */
+            class($read) extends ShareResolver implements RecordResolver
+            {
+                final public function resolve(): Share
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Share>): Option<Share>  $read
+     * @return ShareResolver<Option<Share>>&OptionResolver<Share>
+     */
+    protected static function makeOption(Closure $read): ShareResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends ShareResolver<Option<Share>>
+             *
+             * @implements OptionResolver<Share>
+             */
+            class($read) extends ShareResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Share>): Collection<int, Share>  $read
+     * @return ShareResolver<Collection<int, Share>>&CollectionResolver<Share>
+     */
+    protected static function makeCollection(Closure $read): ShareResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends ShareResolver<Collection<int, Share>>
+             *
+             * @implements CollectionResolver<Share>
+             */
+            class($read) extends ShareResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Share>): LengthAwarePaginator<int, Share>  $read
+     * @return ShareResolver<LengthAwarePaginator<int, Share>>&PaginatorResolver<Share>
+     */
+    protected static function makePaginator(Closure $read): ShareResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends ShareResolver<LengthAwarePaginator<int, Share>>
+             *
+             * @implements PaginatorResolver<Share>
+             */
+            class($read) extends ShareResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(Share::query());
+    }
+}

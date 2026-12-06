@@ -12,6 +12,7 @@ use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Projects\Dtos\ProjectOwner;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\States\Exceptions\StackTargetRefused;
 use Domain\Chat\Contracts\Docking\DockableProvider;
 use Domain\Chat\Contracts\Docking\DockRegistry;
@@ -115,7 +116,7 @@ final readonly class DockRequests
      */
     public function lockedInbox(string|null $chat): Inbox
     {
-        return Inbox::findLockedById($this->chosenInbox($chat)->id);
+        return InboxResolver::byId($this->chosenInbox($chat)->id)->locked()->one()->resolve();
     }
 
     /**

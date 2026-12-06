@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Projects\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Projects\Models\ProjectWorktree;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Projects\ProjectWorktreeResolver;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of ProjectWorktreeResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type ProjectWorktreeRecordResult ProjectWorktreeResolver<ProjectWorktree>&RecordResolver<ProjectWorktree>
+ * @phpstan-type ProjectWorktreeOptionResult ProjectWorktreeResolver<Option<ProjectWorktree>>&OptionResolver<ProjectWorktree>
+ * @phpstan-type ProjectWorktreeCollectionResult ProjectWorktreeResolver<Collection<int, ProjectWorktree>>&CollectionResolver<ProjectWorktree>
+ * @phpstan-type ProjectWorktreePaginatorResult ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>>&PaginatorResolver<ProjectWorktree>
+ */
+trait ProjectWorktreeResolverMakers
+{
+    /**
+     * @use ResolvesRecords<ProjectWorktree, ProjectWorktreeRecordResult, ProjectWorktreeOptionResult, ProjectWorktreeCollectionResult, ProjectWorktreePaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree>
+     */
+    public static function oneById(string $id): ProjectWorktreeResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree>
+     */
+    public static function optionalById(string $id): ProjectWorktreeResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return ProjectWorktreeResolver<Collection<int, ProjectWorktree>> & CollectionResolver<ProjectWorktree>
+     */
+    public static function manyById(string ...$ids): ProjectWorktreeResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> & PaginatorResolver<ProjectWorktree>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): ProjectWorktreeResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProjectWorktree>): mixed) | RecordScope<ProjectWorktree>  $scope
+     * @return ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree>
+     */
+    public static function oneInScope(callable|RecordScope $scope): ProjectWorktreeResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProjectWorktree>): mixed) | RecordScope<ProjectWorktree>  $scope
+     * @return ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): ProjectWorktreeResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProjectWorktree>): mixed) | RecordScope<ProjectWorktree>  $scope
+     * @return ProjectWorktreeResolver<Collection<int, ProjectWorktree>> & CollectionResolver<ProjectWorktree>
+     */
+    public static function manyInScope(callable|RecordScope $scope): ProjectWorktreeResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProjectWorktree>): mixed) | RecordScope<ProjectWorktree>  $scope
+     * @return ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> & PaginatorResolver<ProjectWorktree>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): ProjectWorktreeResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the ProjectWorktree records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<ProjectWorktree>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<ProjectWorktree>
+     */
+    public static function modelClass(): string
+    {
+        return ProjectWorktree::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(ProjectWorktree::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(ProjectWorktree::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProjectWorktree>): ProjectWorktree  $read
+     * @return ProjectWorktreeResolver<ProjectWorktree>&RecordResolver<ProjectWorktree>
+     */
+    protected static function makeRecord(Closure $read): ProjectWorktreeResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends ProjectWorktreeResolver<ProjectWorktree>
+             *
+             * @implements RecordResolver<ProjectWorktree>
+             */
+            class($read) extends ProjectWorktreeResolver implements RecordResolver
+            {
+                final public function resolve(): ProjectWorktree
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProjectWorktree>): Option<ProjectWorktree>  $read
+     * @return ProjectWorktreeResolver<Option<ProjectWorktree>>&OptionResolver<ProjectWorktree>
+     */
+    protected static function makeOption(Closure $read): ProjectWorktreeResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends ProjectWorktreeResolver<Option<ProjectWorktree>>
+             *
+             * @implements OptionResolver<ProjectWorktree>
+             */
+            class($read) extends ProjectWorktreeResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProjectWorktree>): Collection<int, ProjectWorktree>  $read
+     * @return ProjectWorktreeResolver<Collection<int, ProjectWorktree>>&CollectionResolver<ProjectWorktree>
+     */
+    protected static function makeCollection(Closure $read): ProjectWorktreeResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends ProjectWorktreeResolver<Collection<int, ProjectWorktree>>
+             *
+             * @implements CollectionResolver<ProjectWorktree>
+             */
+            class($read) extends ProjectWorktreeResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProjectWorktree>): LengthAwarePaginator<int, ProjectWorktree>  $read
+     * @return ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>>&PaginatorResolver<ProjectWorktree>
+     */
+    protected static function makePaginator(Closure $read): ProjectWorktreeResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>>
+             *
+             * @implements PaginatorResolver<ProjectWorktree>
+             */
+            class($read) extends ProjectWorktreeResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(ProjectWorktree::query());
+    }
+}

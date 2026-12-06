@@ -10,6 +10,7 @@ use App\Agents\Enums\RestartSetting;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Agents\AgentResolver;
 use Generator;
 
 /**
@@ -28,7 +29,7 @@ final readonly class GiveProjectToAgentHandler implements CommandHandler
      */
     public function handle(GiveProjectToAgentCommand $command): Generator
     {
-        $agent = Agent::findLockedForFolderChange($command->agentId);
+        $agent = AgentResolver::forFolderChange($command->agentId)->locked()->one()->resolve();
 
         if ($this->assignment->give($agent, $command->projectId, $command->mode)) {
             yield new RestartAgentCommand($agent->id, [RestartSetting::Projects]);

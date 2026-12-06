@@ -74,7 +74,7 @@ final class CodexAdapterPostToolUseTest extends TestCase
         $this->journal->agentCall('Lead', 'POST', $target, $payload)->assertOk();
 
         $sessionReads = new NewestSessionReadsScope($session->id, 5);
-        $reads = SkillReadEntryResolver::withScope($sessionReads)->many()->resolve()->all();
+        $reads = array_values(SkillReadEntryResolver::withScope($sessionReads)->many()->resolve()->all());
         $this->assertSame(['journal'], array_column($reads, 'skill_key'));
     }
 }

@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
+use App\Resolvers\Sessions\StopCheckResolver;
 use App\Scripts\Dtos\StopCheckReference;
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Dtos\StopIdentity;
@@ -26,7 +27,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use PhpOption\Option;
 
 /**
  * @property string $id
@@ -87,7 +87,7 @@ final class StopCheck extends JournalModel
             $attempt->raise(new StopCheckOpened($attempt->id, $attempt->session_id));
         }
 
-        return self::findOfStop($stop);
+        return StopCheckResolver::ofStop($stop)->one()->resolve();
     }
 
     // ----------[ Mutations ]----------
@@ -202,45 +202,6 @@ final class StopCheck extends JournalModel
             ->session_id;
 
         return ActorReference::ofClass(Agent::class, AgentSession::findById($sessionId)->agent_id);
-    }
-
-    /**
-     * Attempts whose final checks passed and whose work is not yet certified, oldest first: their stop was answered
-     * before the host reported, or never came back.
-     *
-     * @return list<self>
-     */
-    public static function findPassedUncertified(int $limit): array
-    {
-        $checks = self::query()
-            ->withoutGlobalScope(AgentSessionScope::class)
-            ->inState(StopCheckStatus::Passed)
-            ->uncertified()
-            ->oldestFirst()
-            ->limit($limit)
-            ->get();
-
-        return array_values($checks->all());
-    }
-
-    /**
-     * The check of this stop once it was opened, whichever session's.
-     *
-     * @return Option<self>
-     */
-    public static function findOpenedFor(StopIdentity $stop): Option
-    {
-        $check = self::query()->withoutGlobalScope(AgentSessionScope::class)->ofStop($stop)->first();
-
-        return Option::fromValue($check);
-    }
-
-    /**
-     * The check of this stop, whichever session's.
-     */
-    public static function findOfStop(StopIdentity $stop): self
-    {
-        return self::query()->withoutGlobalScope(AgentSessionScope::class)->ofStop($stop)->sole();
     }
 
     // ----------[ Scopes ]----------

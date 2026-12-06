@@ -182,30 +182,6 @@ final class Project extends JournalModel
     }
 
     /**
-     * Every connected project, by label, without those whose folder the owner removed; an installation connects a
-     * handful.
-     *
-     * @return list<self>
-     */
-    public static function findListed(): array
-    {
-        return array_values(
-            self::query()->withoutRemovedFolder()->inLabelOrder()->get()->all(),
-        );
-    }
-
-    /**
-     * A page of the installation owner's projects in id order, after this id: the catalogue every agent may list,
-     * whatever its own project.
-     *
-     * @return list<self>
-     */
-    public static function findCataloguePage(string|null $afterId, int $limit): array
-    {
-        return array_values(self::query()->inIdOrder()->afterId($afterId)->limit($limit)->get()->all());
-    }
-
-    /**
      * The label of each of these projects, by project id.
      *
      * @param  list<string>  $ids

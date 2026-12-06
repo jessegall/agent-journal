@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Sharing\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Sharing\SharePreviewResolver;
+use App\Sharing\Models\SharePreview;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of SharePreviewResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type SharePreviewRecordResult SharePreviewResolver<SharePreview>&RecordResolver<SharePreview>
+ * @phpstan-type SharePreviewOptionResult SharePreviewResolver<Option<SharePreview>>&OptionResolver<SharePreview>
+ * @phpstan-type SharePreviewCollectionResult SharePreviewResolver<Collection<int, SharePreview>>&CollectionResolver<SharePreview>
+ * @phpstan-type SharePreviewPaginatorResult SharePreviewResolver<LengthAwarePaginator<int, SharePreview>>&PaginatorResolver<SharePreview>
+ */
+trait SharePreviewResolverMakers
+{
+    /**
+     * @use ResolvesRecords<SharePreview, SharePreviewRecordResult, SharePreviewOptionResult, SharePreviewCollectionResult, SharePreviewPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return SharePreviewResolver<SharePreview> & RecordResolver<SharePreview>
+     */
+    public static function oneById(string $id): SharePreviewResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return SharePreviewResolver<Option<SharePreview>> & OptionResolver<SharePreview>
+     */
+    public static function optionalById(string $id): SharePreviewResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return SharePreviewResolver<Collection<int, SharePreview>> & CollectionResolver<SharePreview>
+     */
+    public static function manyById(string ...$ids): SharePreviewResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return SharePreviewResolver<LengthAwarePaginator<int, SharePreview>> & PaginatorResolver<SharePreview>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): SharePreviewResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<SharePreview>): mixed) | RecordScope<SharePreview>  $scope
+     * @return SharePreviewResolver<SharePreview> & RecordResolver<SharePreview>
+     */
+    public static function oneInScope(callable|RecordScope $scope): SharePreviewResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<SharePreview>): mixed) | RecordScope<SharePreview>  $scope
+     * @return SharePreviewResolver<Option<SharePreview>> & OptionResolver<SharePreview>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): SharePreviewResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<SharePreview>): mixed) | RecordScope<SharePreview>  $scope
+     * @return SharePreviewResolver<Collection<int, SharePreview>> & CollectionResolver<SharePreview>
+     */
+    public static function manyInScope(callable|RecordScope $scope): SharePreviewResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<SharePreview>): mixed) | RecordScope<SharePreview>  $scope
+     * @return SharePreviewResolver<LengthAwarePaginator<int, SharePreview>> & PaginatorResolver<SharePreview>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): SharePreviewResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the SharePreview records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<SharePreview>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<SharePreview>
+     */
+    public static function modelClass(): string
+    {
+        return SharePreview::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(SharePreview::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(SharePreview::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<SharePreview>): SharePreview  $read
+     * @return SharePreviewResolver<SharePreview>&RecordResolver<SharePreview>
+     */
+    protected static function makeRecord(Closure $read): SharePreviewResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends SharePreviewResolver<SharePreview>
+             *
+             * @implements RecordResolver<SharePreview>
+             */
+            class($read) extends SharePreviewResolver implements RecordResolver
+            {
+                final public function resolve(): SharePreview
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<SharePreview>): Option<SharePreview>  $read
+     * @return SharePreviewResolver<Option<SharePreview>>&OptionResolver<SharePreview>
+     */
+    protected static function makeOption(Closure $read): SharePreviewResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends SharePreviewResolver<Option<SharePreview>>
+             *
+             * @implements OptionResolver<SharePreview>
+             */
+            class($read) extends SharePreviewResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<SharePreview>): Collection<int, SharePreview>  $read
+     * @return SharePreviewResolver<Collection<int, SharePreview>>&CollectionResolver<SharePreview>
+     */
+    protected static function makeCollection(Closure $read): SharePreviewResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends SharePreviewResolver<Collection<int, SharePreview>>
+             *
+             * @implements CollectionResolver<SharePreview>
+             */
+            class($read) extends SharePreviewResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<SharePreview>): LengthAwarePaginator<int, SharePreview>  $read
+     * @return SharePreviewResolver<LengthAwarePaginator<int, SharePreview>>&PaginatorResolver<SharePreview>
+     */
+    protected static function makePaginator(Closure $read): SharePreviewResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends SharePreviewResolver<LengthAwarePaginator<int, SharePreview>>
+             *
+             * @implements PaginatorResolver<SharePreview>
+             */
+            class($read) extends SharePreviewResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(SharePreview::query());
+    }
+}

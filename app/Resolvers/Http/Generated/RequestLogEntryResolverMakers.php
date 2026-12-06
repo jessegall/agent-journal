@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Http\Generated;
+
+use App\Http\Models\RequestLogEntry;
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Http\RequestLogEntryResolver;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of RequestLogEntryResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type RequestLogEntryRecordResult RequestLogEntryResolver<RequestLogEntry>&RecordResolver<RequestLogEntry>
+ * @phpstan-type RequestLogEntryOptionResult RequestLogEntryResolver<Option<RequestLogEntry>>&OptionResolver<RequestLogEntry>
+ * @phpstan-type RequestLogEntryCollectionResult RequestLogEntryResolver<Collection<int, RequestLogEntry>>&CollectionResolver<RequestLogEntry>
+ * @phpstan-type RequestLogEntryPaginatorResult RequestLogEntryResolver<LengthAwarePaginator<int, RequestLogEntry>>&PaginatorResolver<RequestLogEntry>
+ */
+trait RequestLogEntryResolverMakers
+{
+    /**
+     * @use ResolvesRecords<RequestLogEntry, RequestLogEntryRecordResult, RequestLogEntryOptionResult, RequestLogEntryCollectionResult, RequestLogEntryPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return RequestLogEntryResolver<RequestLogEntry> & RecordResolver<RequestLogEntry>
+     */
+    public static function oneById(string $id): RequestLogEntryResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return RequestLogEntryResolver<Option<RequestLogEntry>> & OptionResolver<RequestLogEntry>
+     */
+    public static function optionalById(string $id): RequestLogEntryResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return RequestLogEntryResolver<Collection<int, RequestLogEntry>> & CollectionResolver<RequestLogEntry>
+     */
+    public static function manyById(string ...$ids): RequestLogEntryResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return RequestLogEntryResolver<LengthAwarePaginator<int, RequestLogEntry>> & PaginatorResolver<RequestLogEntry>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): RequestLogEntryResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<RequestLogEntry>): mixed) | RecordScope<RequestLogEntry>  $scope
+     * @return RequestLogEntryResolver<RequestLogEntry> & RecordResolver<RequestLogEntry>
+     */
+    public static function oneInScope(callable|RecordScope $scope): RequestLogEntryResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<RequestLogEntry>): mixed) | RecordScope<RequestLogEntry>  $scope
+     * @return RequestLogEntryResolver<Option<RequestLogEntry>> & OptionResolver<RequestLogEntry>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): RequestLogEntryResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<RequestLogEntry>): mixed) | RecordScope<RequestLogEntry>  $scope
+     * @return RequestLogEntryResolver<Collection<int, RequestLogEntry>> & CollectionResolver<RequestLogEntry>
+     */
+    public static function manyInScope(callable|RecordScope $scope): RequestLogEntryResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<RequestLogEntry>): mixed) | RecordScope<RequestLogEntry>  $scope
+     * @return RequestLogEntryResolver<LengthAwarePaginator<int, RequestLogEntry>> & PaginatorResolver<RequestLogEntry>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): RequestLogEntryResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the RequestLogEntry records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<RequestLogEntry>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<RequestLogEntry>
+     */
+    public static function modelClass(): string
+    {
+        return RequestLogEntry::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(RequestLogEntry::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(RequestLogEntry::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<RequestLogEntry>): RequestLogEntry  $read
+     * @return RequestLogEntryResolver<RequestLogEntry>&RecordResolver<RequestLogEntry>
+     */
+    protected static function makeRecord(Closure $read): RequestLogEntryResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends RequestLogEntryResolver<RequestLogEntry>
+             *
+             * @implements RecordResolver<RequestLogEntry>
+             */
+            class($read) extends RequestLogEntryResolver implements RecordResolver
+            {
+                final public function resolve(): RequestLogEntry
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<RequestLogEntry>): Option<RequestLogEntry>  $read
+     * @return RequestLogEntryResolver<Option<RequestLogEntry>>&OptionResolver<RequestLogEntry>
+     */
+    protected static function makeOption(Closure $read): RequestLogEntryResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends RequestLogEntryResolver<Option<RequestLogEntry>>
+             *
+             * @implements OptionResolver<RequestLogEntry>
+             */
+            class($read) extends RequestLogEntryResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<RequestLogEntry>): Collection<int, RequestLogEntry>  $read
+     * @return RequestLogEntryResolver<Collection<int, RequestLogEntry>>&CollectionResolver<RequestLogEntry>
+     */
+    protected static function makeCollection(Closure $read): RequestLogEntryResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends RequestLogEntryResolver<Collection<int, RequestLogEntry>>
+             *
+             * @implements CollectionResolver<RequestLogEntry>
+             */
+            class($read) extends RequestLogEntryResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<RequestLogEntry>): LengthAwarePaginator<int, RequestLogEntry>  $read
+     * @return RequestLogEntryResolver<LengthAwarePaginator<int, RequestLogEntry>>&PaginatorResolver<RequestLogEntry>
+     */
+    protected static function makePaginator(Closure $read): RequestLogEntryResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends RequestLogEntryResolver<LengthAwarePaginator<int, RequestLogEntry>>
+             *
+             * @implements PaginatorResolver<RequestLogEntry>
+             */
+            class($read) extends RequestLogEntryResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(RequestLogEntry::query());
+    }
+}

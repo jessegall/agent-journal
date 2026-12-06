@@ -16,6 +16,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\DriverService;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\AgentSessionService;
 use App\Sessions\Models\SessionSwitch;
 use App\Support\Lifecycle\AgentLockService;
@@ -99,7 +100,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
         $effort = $session->effort ?? $driver->defaultEffort();
 
         if ($session !== null) {
-            $departing = AgentSession::findLockedForUpdate($session->id);
+            $departing = AgentSessionResolver::forUpdate($session->id)->locked()->one()->resolve();
             SessionSwitch::remember($departing, $driver->key(), $account->id, $command->model, $effort);
             $this->stops->stop($departing);
 

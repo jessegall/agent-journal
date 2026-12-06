@@ -11,6 +11,7 @@ use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Inboxes\Models\InboxMemberSet;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Time\Contracts\ServerClock;
 use Closure;
 
@@ -36,7 +37,7 @@ final readonly class InboxMembershipService
         $address = InboxMemberSet::findLocked($key);
 
         if ($address !== null) {
-            return Inbox::findLockedById($address->inbox_id);
+            return InboxResolver::byId($address->inbox_id)->locked()->one()->resolve();
         }
 
         $existing = $this->inboxes->oldestWithExactly($members);
@@ -58,7 +59,7 @@ final readonly class InboxMembershipService
      */
     public function changeMembers(string $inboxId, Closure $change): void
     {
-        $inbox = Inbox::findLockedById($inboxId);
+        $inbox = InboxResolver::byId($inboxId)->locked()->one()->resolve();
         InboxMemberSet::detach($inbox);
 
         $change();

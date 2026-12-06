@@ -19,6 +19,7 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Inboxes\Commands\EndActorInboxParticipation\EndActorInboxParticipationCommand;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\AgentSessionService;
 use App\Sessions\Models\SessionSwitch;
 use App\Support\Assign\AssigneeIdentity;
@@ -90,7 +91,7 @@ final readonly class RetireAgentHandler implements CommandHandler
         foreach ($sessions->filter(fn (AgentSession $session) => $session->isActive()) as $session) {
             $switch = SessionSwitch::findFor($session);
             $switch?->delete();
-            $locked = AgentSession::findLockedForUpdate($session->id);
+            $locked = AgentSessionResolver::forUpdate($session->id)->locked()->one()->resolve();
             $this->stops->stop($locked);
         }
     }

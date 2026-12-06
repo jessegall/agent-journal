@@ -12,6 +12,7 @@ use App\Support\Data\RecordIdentity;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Tasks\Contracts\TaskAssignmentRepository;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -35,7 +36,7 @@ final readonly class PlanAssignmentGroup
 
     private function forPlan(RecordIdentity $root): AssignmentGroup
     {
-        $plan = Plan::findLockedStructure($root->id);
+        $plan = PlanResolver::structure($root->id)->locked()->one()->resolve();
         self::assertWithinLimit(1 + $plan->phases()->count() + $plan->total_tasks);
 
         $phases = Phase::query()->ofPlan($plan->id)->byNumber()->get();
@@ -49,7 +50,7 @@ final readonly class PlanAssignmentGroup
     private function forPhase(RecordIdentity $root): AssignmentGroup
     {
         $phase = Phase::query()->findOr($root->id, RecordUnavailable::throwing()->for($root));
-        Plan::findLockedStructure($phase->plan_id);
+        PlanResolver::structure($phase->plan_id)->locked()->one()->resolve();
         self::assertWithinLimit(1 + $phase->total_tasks);
 
         return $this->group($root, $phase->plan_id, $this->tasks->records($this->taskIdsOf(new Collection([$phase]))));

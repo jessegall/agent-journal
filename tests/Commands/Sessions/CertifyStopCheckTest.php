@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sessions;
 
+use App\Resolvers\Sessions\StopCheckResolver;
 use App\Sessions\Commands\CertifyStopCheck\CertifyStopCheckCommand;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Dtos\StopIdentity;
@@ -38,12 +39,12 @@ final class CertifyStopCheckTest extends TestCase
         $this->passedCheck(self::STOP);
         $this->travelTo(CarbonImmutable::parse('2026-12-05 10:00:00'));
         $this->journal->asOwner($this->certifyCommand(self::STOP));
-        $first = StopCheck::findOfStop($this->stop(self::STOP))->certified_at;
+        $first = StopCheckResolver::ofStop($this->stop(self::STOP))->one()->resolve()->certified_at;
 
         $this->travel(5)->minutes();
         $this->journal->asOwner($this->certifyCommand(self::STOP));
 
-        $this->assertEquals($first, StopCheck::findOfStop($this->stop(self::STOP))->certified_at);
+        $this->assertEquals($first, StopCheckResolver::ofStop($this->stop(self::STOP))->one()->resolve()->certified_at);
         $this->assertEquals(CarbonImmutable::parse('2026-12-05 10:00:00'), $first);
     }
 

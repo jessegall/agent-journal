@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Sequences\Resolvers\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Domain\Sequences\Models\Sequence;
+use Domain\Sequences\Resolvers\SequenceResolver;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of SequenceResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type SequenceRecordResult SequenceResolver<Sequence>&RecordResolver<Sequence>
+ * @phpstan-type SequenceOptionResult SequenceResolver<Option<Sequence>>&OptionResolver<Sequence>
+ * @phpstan-type SequenceCollectionResult SequenceResolver<Collection<int, Sequence>>&CollectionResolver<Sequence>
+ * @phpstan-type SequencePaginatorResult SequenceResolver<LengthAwarePaginator<int, Sequence>>&PaginatorResolver<Sequence>
+ */
+trait SequenceResolverMakers
+{
+    /**
+     * @use ResolvesRecords<Sequence, SequenceRecordResult, SequenceOptionResult, SequenceCollectionResult, SequencePaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return SequenceResolver<Sequence> & RecordResolver<Sequence>
+     */
+    public static function oneById(string $id): SequenceResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return SequenceResolver<Option<Sequence>> & OptionResolver<Sequence>
+     */
+    public static function optionalById(string $id): SequenceResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return SequenceResolver<Collection<int, Sequence>> & CollectionResolver<Sequence>
+     */
+    public static function manyById(string ...$ids): SequenceResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return SequenceResolver<LengthAwarePaginator<int, Sequence>> & PaginatorResolver<Sequence>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): SequenceResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Sequence>): mixed) | RecordScope<Sequence>  $scope
+     * @return SequenceResolver<Sequence> & RecordResolver<Sequence>
+     */
+    public static function oneInScope(callable|RecordScope $scope): SequenceResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Sequence>): mixed) | RecordScope<Sequence>  $scope
+     * @return SequenceResolver<Option<Sequence>> & OptionResolver<Sequence>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): SequenceResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Sequence>): mixed) | RecordScope<Sequence>  $scope
+     * @return SequenceResolver<Collection<int, Sequence>> & CollectionResolver<Sequence>
+     */
+    public static function manyInScope(callable|RecordScope $scope): SequenceResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Sequence>): mixed) | RecordScope<Sequence>  $scope
+     * @return SequenceResolver<LengthAwarePaginator<int, Sequence>> & PaginatorResolver<Sequence>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): SequenceResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the Sequence records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<Sequence>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<Sequence>
+     */
+    public static function modelClass(): string
+    {
+        return Sequence::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(Sequence::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(Sequence::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Sequence>): Sequence  $read
+     * @return SequenceResolver<Sequence>&RecordResolver<Sequence>
+     */
+    protected static function makeRecord(Closure $read): SequenceResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends SequenceResolver<Sequence>
+             *
+             * @implements RecordResolver<Sequence>
+             */
+            class($read) extends SequenceResolver implements RecordResolver
+            {
+                final public function resolve(): Sequence
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Sequence>): Option<Sequence>  $read
+     * @return SequenceResolver<Option<Sequence>>&OptionResolver<Sequence>
+     */
+    protected static function makeOption(Closure $read): SequenceResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends SequenceResolver<Option<Sequence>>
+             *
+             * @implements OptionResolver<Sequence>
+             */
+            class($read) extends SequenceResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Sequence>): Collection<int, Sequence>  $read
+     * @return SequenceResolver<Collection<int, Sequence>>&CollectionResolver<Sequence>
+     */
+    protected static function makeCollection(Closure $read): SequenceResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends SequenceResolver<Collection<int, Sequence>>
+             *
+             * @implements CollectionResolver<Sequence>
+             */
+            class($read) extends SequenceResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Sequence>): LengthAwarePaginator<int, Sequence>  $read
+     * @return SequenceResolver<LengthAwarePaginator<int, Sequence>>&PaginatorResolver<Sequence>
+     */
+    protected static function makePaginator(Closure $read): SequenceResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends SequenceResolver<LengthAwarePaginator<int, Sequence>>
+             *
+             * @implements PaginatorResolver<Sequence>
+             */
+            class($read) extends SequenceResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(Sequence::query());
+    }
+}

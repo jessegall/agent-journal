@@ -14,6 +14,8 @@ use App\Agents\Models\AgentSession;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\ProjectFolder;
+use App\Resolvers\Agents\AgentProjectResolver;
+use App\Resolvers\Agents\AgentResolver;
 
 /**
  * The one way an agent's projects change: the agent works in exactly the set given from its next start, each project
@@ -82,7 +84,7 @@ final readonly class AgentProjectAssignment
 
     public function restore(string $agentId, AgentProjectChangeData $change): bool
     {
-        $agent = Agent::findLockedForFolderChange($agentId);
+        $agent = AgentResolver::forFolderChange($agentId)->locked()->one()->resolve();
 
         if ($agent->project_revision !== $change->revision) {
             return false;
@@ -120,7 +122,7 @@ final readonly class AgentProjectAssignment
      */
     private function writeRecords(Agent $agent, AgentProjectSetData $projects): void
     {
-        $records = AgentProject::findOfAgent($agent->id);
+        $records = array_values(AgentProjectResolver::ofAgent($agent->id)->many()->resolve()->all());
         $kept = [];
 
         foreach ($records as $record) {

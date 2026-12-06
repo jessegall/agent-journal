@@ -16,6 +16,7 @@ use App\Processes\Contracts\StopEvidence;
 use App\Processes\Contracts\StopPlanner;
 use App\Processes\Dtos\StopPreparation;
 use App\Processes\Dtos\StopPreparationRequest;
+use App\Resolvers\Sessions\StopCheckResolver;
 use App\Scripts\ScriptMomentExecution;
 use App\Scripts\States\ProfileScriptState;
 use App\Sessions\Commands\CertifyStopCheck\CertifyStopCheckCommand;
@@ -251,7 +252,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
             return [$open];
         }
 
-        return StopCheck::findOpenedFor(StopIdentity::ofHook($stop))
+        return StopCheckResolver::openedFor(StopIdentity::ofHook($stop))->optional()->resolve()
             ->map(fn (StopCheck $attempt) => $this->checkedReplies($attempt, $stop))
             ->getOrElse([$open, new MessageLine('core.stop.checks_running')]);
     }

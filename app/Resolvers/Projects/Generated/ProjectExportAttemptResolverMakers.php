@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Projects\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Projects\Models\ProjectExportAttempt;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Projects\ProjectExportAttemptResolver;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of ProjectExportAttemptResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type ProjectExportAttemptRecordResult ProjectExportAttemptResolver<ProjectExportAttempt>&RecordResolver<ProjectExportAttempt>
+ * @phpstan-type ProjectExportAttemptOptionResult ProjectExportAttemptResolver<Option<ProjectExportAttempt>>&OptionResolver<ProjectExportAttempt>
+ * @phpstan-type ProjectExportAttemptCollectionResult ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>>&CollectionResolver<ProjectExportAttempt>
+ * @phpstan-type ProjectExportAttemptPaginatorResult ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>>&PaginatorResolver<ProjectExportAttempt>
+ */
+trait ProjectExportAttemptResolverMakers
+{
+    /**
+     * @use ResolvesRecords<ProjectExportAttempt, ProjectExportAttemptRecordResult, ProjectExportAttemptOptionResult, ProjectExportAttemptCollectionResult, ProjectExportAttemptPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return ProjectExportAttemptResolver<ProjectExportAttempt> & RecordResolver<ProjectExportAttempt>
+     */
+    public static function oneById(string $id): ProjectExportAttemptResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt>
+     */
+    public static function optionalById(string $id): ProjectExportAttemptResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> & CollectionResolver<ProjectExportAttempt>
+     */
+    public static function manyById(string ...$ids): ProjectExportAttemptResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>> & PaginatorResolver<ProjectExportAttempt>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): ProjectExportAttemptResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProjectExportAttempt>): mixed) | RecordScope<ProjectExportAttempt>  $scope
+     * @return ProjectExportAttemptResolver<ProjectExportAttempt> & RecordResolver<ProjectExportAttempt>
+     */
+    public static function oneInScope(callable|RecordScope $scope): ProjectExportAttemptResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProjectExportAttempt>): mixed) | RecordScope<ProjectExportAttempt>  $scope
+     * @return ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): ProjectExportAttemptResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProjectExportAttempt>): mixed) | RecordScope<ProjectExportAttempt>  $scope
+     * @return ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> & CollectionResolver<ProjectExportAttempt>
+     */
+    public static function manyInScope(callable|RecordScope $scope): ProjectExportAttemptResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProjectExportAttempt>): mixed) | RecordScope<ProjectExportAttempt>  $scope
+     * @return ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>> & PaginatorResolver<ProjectExportAttempt>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): ProjectExportAttemptResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the ProjectExportAttempt records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<ProjectExportAttempt>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<ProjectExportAttempt>
+     */
+    public static function modelClass(): string
+    {
+        return ProjectExportAttempt::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(ProjectExportAttempt::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(ProjectExportAttempt::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProjectExportAttempt>): ProjectExportAttempt  $read
+     * @return ProjectExportAttemptResolver<ProjectExportAttempt>&RecordResolver<ProjectExportAttempt>
+     */
+    protected static function makeRecord(Closure $read): ProjectExportAttemptResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends ProjectExportAttemptResolver<ProjectExportAttempt>
+             *
+             * @implements RecordResolver<ProjectExportAttempt>
+             */
+            class($read) extends ProjectExportAttemptResolver implements RecordResolver
+            {
+                final public function resolve(): ProjectExportAttempt
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProjectExportAttempt>): Option<ProjectExportAttempt>  $read
+     * @return ProjectExportAttemptResolver<Option<ProjectExportAttempt>>&OptionResolver<ProjectExportAttempt>
+     */
+    protected static function makeOption(Closure $read): ProjectExportAttemptResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends ProjectExportAttemptResolver<Option<ProjectExportAttempt>>
+             *
+             * @implements OptionResolver<ProjectExportAttempt>
+             */
+            class($read) extends ProjectExportAttemptResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProjectExportAttempt>): Collection<int, ProjectExportAttempt>  $read
+     * @return ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>>&CollectionResolver<ProjectExportAttempt>
+     */
+    protected static function makeCollection(Closure $read): ProjectExportAttemptResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>>
+             *
+             * @implements CollectionResolver<ProjectExportAttempt>
+             */
+            class($read) extends ProjectExportAttemptResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProjectExportAttempt>): LengthAwarePaginator<int, ProjectExportAttempt>  $read
+     * @return ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>>&PaginatorResolver<ProjectExportAttempt>
+     */
+    protected static function makePaginator(Closure $read): ProjectExportAttemptResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>>
+             *
+             * @implements PaginatorResolver<ProjectExportAttempt>
+             */
+            class($read) extends ProjectExportAttemptResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(ProjectExportAttempt::query());
+    }
+}

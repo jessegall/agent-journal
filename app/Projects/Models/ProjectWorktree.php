@@ -11,6 +11,7 @@ use App\Projects\Enums\ProjectWorktreeStatus;
 use App\Projects\Events\ProjectWorktreeChanged;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Resources\ProjectWorktreeResource;
+use App\Resolvers\Projects\ProjectWorktreeResolver;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Files\Dtos\RelativeWorkspacePath;
@@ -77,7 +78,7 @@ final class ProjectWorktree extends JournalModel
         $tree->prepare($folder, $agentId, $projectId);
         $tree->insertIfAbsent();
 
-        return self::findOfAgentIn($projectId, $agentId);
+        return ProjectWorktreeResolver::ofAgentIn($projectId, $agentId)->one()->resolve();
     }
 
     // ----------[ Mutations ]----------
@@ -242,14 +243,6 @@ final class ProjectWorktree extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * The worktree under its id, locked for the change.
-     */
-    public static function findLocked(string $id): self
-    {
-        return self::locked()->whereKey($id)->sole();
-    }
-
-    /**
      * One page of the project's worktrees, newest first, with their agents loaded.
      *
      * @return LengthAwarePaginator<int, self>
@@ -269,14 +262,6 @@ final class ProjectWorktree extends JournalModel
     public static function hasRetainedIn(string $projectId): bool
     {
         return self::query()->inProject($projectId)->retained()->exists();
-    }
-
-    /**
-     * The agent's worktree of the project, once it is reserved.
-     */
-    public static function findOfAgentIn(string $projectId, string $agentId): self
-    {
-        return self::query()->ofAgentIn($projectId, $agentId)->sole();
     }
 
     /**

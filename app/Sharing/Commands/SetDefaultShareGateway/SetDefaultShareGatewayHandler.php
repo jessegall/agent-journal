@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\SetDefaultShareGateway;
 
 use App\Access\Contracts\SharePolicy;
+use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Exceptions\GatewayNotSetUp;
-use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareInstallation;
 use App\Sharing\Support\ShareGatewayRegistry;
 
@@ -23,7 +23,7 @@ final readonly class SetDefaultShareGatewayHandler extends SharingCommandHandler
     {
         $this->policy->assertEditor($command->dispatchedBy());
         ShareInstallation::create();
-        $configuration = ShareGatewayConfiguration::findLockedUsable($command->configurationId);
+        $configuration = ShareGatewayConfigurationResolver::usable($command->configurationId)->locked()->one()->resolve();
         $setupCheck = $this->gateways->setupCheckOf($configuration);
 
         if (! $setupCheck->isComplete()) {
@@ -34,7 +34,7 @@ final readonly class SetDefaultShareGatewayHandler extends SharingCommandHandler
             return;
         }
 
-        foreach (ShareGatewayConfiguration::findLockedDefaultsOtherThan($configuration->id) as $previousDefault) {
+        foreach (array_values(ShareGatewayConfigurationResolver::defaultsOtherThan($configuration->id)->locked()->many()->resolve()->all()) as $previousDefault) {
             $previousDefault->loseDefault();
         }
 

@@ -12,6 +12,7 @@ use App\Agents\Models\AgentSession;
 use App\Http\Navigation\Enums\Icon;
 use App\Processes\Enums\Tone;
 use App\Projects\Models\Project;
+use App\Resolvers\Agents\AgentProjectResolver;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Dtos\DockDefinition;
@@ -88,7 +89,7 @@ final readonly class DockedRestart implements Dockable
             return 'The agent could not restart';
         }
 
-        $projects = AgentProject::findOfAgent($this->restart->agent_id);
+        $projects = array_values(AgentProjectResolver::ofAgent($this->restart->agent_id)->many()->resolve()->all());
         $labels = Project::resolveLabelsOf(array_map(fn (AgentProject $project) => $project->project_id, $projects));
 
         $projectLines = array_map(

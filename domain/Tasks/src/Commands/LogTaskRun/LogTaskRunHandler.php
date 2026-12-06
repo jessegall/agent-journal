@@ -9,7 +9,7 @@ use Domain\Tasks\Exceptions\TaskRunMissing;
 use Domain\Tasks\Exceptions\TaskRunOfAnotherActor;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLogEntry;
-use Domain\Tasks\Models\TaskRun;
+use Domain\Tasks\Resolvers\TaskRunResolver;
 
 final readonly class LogTaskRunHandler extends TaskCommandHandler
 {
@@ -22,7 +22,7 @@ final readonly class LogTaskRunHandler extends TaskCommandHandler
     public function handle(LogTaskRunCommand $command, Task $task): string
     {
         $this->assertCurrentTaskRun($task, $command->runNumber);
-        $run = TaskRun::findNumberedOf($task, $command->runNumber);
+        $run = TaskRunResolver::numberedOf($task, $command->runNumber)->one()->resolve();
 
         return TaskLogEntry::create($task, $run, $command->dispatchedBy(), $command->text)->getKey();
     }

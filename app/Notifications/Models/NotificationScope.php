@@ -183,18 +183,6 @@ final class NotificationScope extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * The recipient's scope, when it has ever received a notification.
-     *
-     * @return Option<self>
-     */
-    public static function findFor(string $key, ActorReference $recipient): Option
-    {
-        $notificationScope = self::query()->ofRecipient($key, $recipient)->first();
-
-        return Option::fromValue($notificationScope);
-    }
-
-    /**
      * The user a scope belongs to, when its recipient is a user; an agent's scope has no browser to notify.
      *
      * @return Option<string>

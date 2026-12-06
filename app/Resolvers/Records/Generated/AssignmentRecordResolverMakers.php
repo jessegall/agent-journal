@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Records\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Records\Models\AssignmentRecord;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Records\AssignmentRecordResolver;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of AssignmentRecordResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type AssignmentRecordRecordResult AssignmentRecordResolver<AssignmentRecord>&RecordResolver<AssignmentRecord>
+ * @phpstan-type AssignmentRecordOptionResult AssignmentRecordResolver<Option<AssignmentRecord>>&OptionResolver<AssignmentRecord>
+ * @phpstan-type AssignmentRecordCollectionResult AssignmentRecordResolver<Collection<int, AssignmentRecord>>&CollectionResolver<AssignmentRecord>
+ * @phpstan-type AssignmentRecordPaginatorResult AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>>&PaginatorResolver<AssignmentRecord>
+ */
+trait AssignmentRecordResolverMakers
+{
+    /**
+     * @use ResolvesRecords<AssignmentRecord, AssignmentRecordRecordResult, AssignmentRecordOptionResult, AssignmentRecordCollectionResult, AssignmentRecordPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>
+     */
+    public static function oneById(string $id): AssignmentRecordResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>
+     */
+    public static function optionalById(string $id): AssignmentRecordResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>
+     */
+    public static function manyById(string ...$ids): AssignmentRecordResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): AssignmentRecordResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<AssignmentRecord>): mixed) | RecordScope<AssignmentRecord>  $scope
+     * @return AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>
+     */
+    public static function oneInScope(callable|RecordScope $scope): AssignmentRecordResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<AssignmentRecord>): mixed) | RecordScope<AssignmentRecord>  $scope
+     * @return AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): AssignmentRecordResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<AssignmentRecord>): mixed) | RecordScope<AssignmentRecord>  $scope
+     * @return AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>
+     */
+    public static function manyInScope(callable|RecordScope $scope): AssignmentRecordResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<AssignmentRecord>): mixed) | RecordScope<AssignmentRecord>  $scope
+     * @return AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): AssignmentRecordResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the AssignmentRecord records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<AssignmentRecord>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<AssignmentRecord>
+     */
+    public static function modelClass(): string
+    {
+        return AssignmentRecord::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(AssignmentRecord::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(AssignmentRecord::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<AssignmentRecord>): AssignmentRecord  $read
+     * @return AssignmentRecordResolver<AssignmentRecord>&RecordResolver<AssignmentRecord>
+     */
+    protected static function makeRecord(Closure $read): AssignmentRecordResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends AssignmentRecordResolver<AssignmentRecord>
+             *
+             * @implements RecordResolver<AssignmentRecord>
+             */
+            class($read) extends AssignmentRecordResolver implements RecordResolver
+            {
+                final public function resolve(): AssignmentRecord
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<AssignmentRecord>): Option<AssignmentRecord>  $read
+     * @return AssignmentRecordResolver<Option<AssignmentRecord>>&OptionResolver<AssignmentRecord>
+     */
+    protected static function makeOption(Closure $read): AssignmentRecordResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends AssignmentRecordResolver<Option<AssignmentRecord>>
+             *
+             * @implements OptionResolver<AssignmentRecord>
+             */
+            class($read) extends AssignmentRecordResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<AssignmentRecord>): Collection<int, AssignmentRecord>  $read
+     * @return AssignmentRecordResolver<Collection<int, AssignmentRecord>>&CollectionResolver<AssignmentRecord>
+     */
+    protected static function makeCollection(Closure $read): AssignmentRecordResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends AssignmentRecordResolver<Collection<int, AssignmentRecord>>
+             *
+             * @implements CollectionResolver<AssignmentRecord>
+             */
+            class($read) extends AssignmentRecordResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<AssignmentRecord>): LengthAwarePaginator<int, AssignmentRecord>  $read
+     * @return AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>>&PaginatorResolver<AssignmentRecord>
+     */
+    protected static function makePaginator(Closure $read): AssignmentRecordResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>>
+             *
+             * @implements PaginatorResolver<AssignmentRecord>
+             */
+            class($read) extends AssignmentRecordResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(AssignmentRecord::query());
+    }
+}

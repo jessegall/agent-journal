@@ -6,6 +6,7 @@ namespace App\Http\Requests\Sharing;
 
 use App\Http\Requests\Concerns\ReadsOptionalInput;
 use App\Http\Requests\Sharing\Concerns\ReadsShareId;
+use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Exceptions\ShareUnavailable;
 use App\Sharing\Models\Share;
 use Illuminate\Container\Attributes\Scoped;
@@ -50,7 +51,7 @@ final class ShareRequest extends FormRequest
             throw new NotFoundHttpException();
         }
 
-        return Share::findById(strtolower($id))->getOrThrow(ShareUnavailable::for($id));
+        return ShareResolver::byId(strtolower($id))->optional()->resolve()->getOrThrow(ShareUnavailable::for($id));
     }
 
     /**

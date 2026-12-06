@@ -8,6 +8,7 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Models\Message;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Sessions\Jobs\StopDepartingSession;
 use Domain\Chat\Commands\RemoveChat\RemoveChatCommand;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
@@ -38,7 +39,7 @@ final class RemoveChatTest extends TestCase
         Queue::fake([StopDepartingSession::class, FinishChatRemoval::class]);
         $this->journal->asOwner(new RemoveChatCommand($chat));
 
-        $this->assertTrue(Inbox::findById($chat)->is_removing);
+        $this->assertTrue(InboxResolver::byId($chat)->one()->resolve()->is_removing);
         Queue::assertPushed(StopDepartingSession::class, 3);
 
         foreach (['Lead', 'Reader', 'Scout'] as $name) {

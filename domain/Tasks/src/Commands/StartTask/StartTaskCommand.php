@@ -10,6 +10,7 @@ use App\Bus\Command;
 use App\Bus\Contracts\RecordCommand;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
+use Domain\Tasks\Resolvers\TaskResolver;
 
 /**
  * Starts a task for the agent of a session and answers its run number; the start and the push of its state commit
@@ -26,6 +27,6 @@ final readonly class StartTaskCommand extends Command implements RecordCommand
 
     public function subject(): Task
     {
-        return Task::findForId($this->taskId);
+        return TaskResolver::forId($this->taskId)->one()->resolve();
     }
 }

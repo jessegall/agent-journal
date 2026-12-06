@@ -15,6 +15,7 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\RunUpdates;
 use App\Processes\Support\Reads\Contracts\OutputRecorder;
+use App\Resolvers\Processes\ProcessRunResolver;
 use Generator;
 
 #[AtomicChildren('An ended segment is assessed in the transaction that records its end.')]
@@ -30,7 +31,7 @@ final readonly class RecordRunEventsHandler implements CommandHandler
      */
     public function handle(RecordRunEventsCommand $command): Generator
     {
-        $processRun = ProcessRun::findForAnyActor($command->processRunId);
+        $processRun = ProcessRunResolver::forAnyActor($command->processRunId)->one()->resolve();
         $events = new RunEvents($processRun, $this->recorder);
         $batch = RunEventBatch::from(json_decode($command->events, true, flags: JSON_THROW_ON_ERROR))->events;
 

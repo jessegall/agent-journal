@@ -8,7 +8,6 @@ use App\Mcp\Concerns\Linkable;
 use App\Sharing\Enums\GatewayEndpointStatus;
 use App\Sharing\Events\ShareGatewayEndpointFoundHealthy;
 use App\Sharing\Events\ShareGatewayEndpointMoved;
-use App\Sharing\Exceptions\GatewayLeaseRefused;
 use App\Sharing\Resources\ShareGatewayEndpointResource;
 use App\Sharing\Support\Gateways\GatewayEndpoint;
 use App\Support\Concerns\OrdersById;
@@ -18,7 +17,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use PhpOption\Option;
 
 /**
  * @property string $id
@@ -166,74 +164,11 @@ final class ShareGatewayEndpoint extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * The run's running endpoint of the configuration, newest version first and locked, if it has one.
-     *
-     * @return Option<self>
-     */
-    public static function findLockedRunningOf(ShareGatewayConfiguration $configuration, string $runId): Option
-    {
-        $endpoint = self::locked()->ofConfiguration($configuration->id)->ofRun($runId)->stillRunning()
-            ->newestVersionFirst()->first();
-
-        return Option::fromValue($endpoint);
-    }
-
-    /**
-     * The newest opening or open endpoint version of the configuration, under any run, if it has one.
-     *
-     * @return Option<self>
-     */
-    public static function findNewestRunningOf(ShareGatewayConfiguration $configuration): Option
-    {
-        $endpoint = self::query()->ofConfiguration($configuration->id)->stillRunning()->newestVersionFirst()->first();
-
-        return Option::fromValue($endpoint);
-    }
-
-    /**
-     * The endpoints other runs opened that still count as running, locked for a change.
-     *
-     * @return list<self>
-     */
-    public static function findLockedRunningOfOtherRuns(string $runId): array
-    {
-        $endpoints = self::locked()->notOfRun($runId)->stillRunning()->get();
-
-        return array_values($endpoints->all());
-    }
-
-    /**
-     * The run's open endpoints, whose health its supervisor checks.
-     *
-     * @return list<self>
-     */
-    public static function findOpenOfRun(string $runId): array
-    {
-        return array_values(
-            self::query()->ofRun($runId)->open()->oldestFirst()->limit(Share::LIVE_LIMIT)->get()->all(),
-        );
-    }
-
-    /**
      * Whether any endpoint version of the configuration is opening or open, under any run.
      */
     public static function hasAnyRunningOf(ShareGatewayConfiguration $configuration): bool
     {
         return self::query()->ofConfiguration($configuration->id)->stillRunning()->exists();
-    }
-
-    /**
-     * The endpoint version of the configuration, locked, while the run holds it.
-     *
-     * @throws GatewayLeaseRefused
-     */
-    public static function findLockedHeldBy(string $configurationId, int $version, string $runId): self
-    {
-        return self::locked()
-            ->ofConfiguration($configurationId)
-            ->atVersion($version)
-            ->ofRun($runId)
-            ->firstOr(GatewayLeaseRefused::throwing()->forEndpoint($configurationId, $version));
     }
 
     /**

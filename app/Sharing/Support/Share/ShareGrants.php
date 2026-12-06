@@ -7,6 +7,9 @@ namespace App\Sharing\Support\Share;
 use App\Access\Contracts\SharePolicy;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
+use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
+use App\Resolvers\Sharing\SharePreviewResolver;
+use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Exceptions\ShareProposalUnavailable;
@@ -14,11 +17,9 @@ use App\Sharing\Exceptions\ShareQuotaReached;
 use App\Sharing\Exceptions\ShareRefreshRefused;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareAudit;
-use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Models\ShareInstallation;
 use App\Sharing\Models\ShareMember;
-use App\Sharing\Models\SharePreview;
 use App\Support\Reads\Contracts\ReadMeter;
 use Carbon\CarbonImmutable;
 
@@ -75,7 +76,7 @@ final readonly class ShareGrants
     ): Share {
         $consumed = $this->consume($owner, $previewId, $previewDigest);
         $this->assertLiveSlotFree();
-        $proposal = Share::findLockedProposal($proposalId);
+        $proposal = ShareResolver::proposal($proposalId)->locked()->one()->resolve();
 
         if (! $proposal->root->isSameAs($consumed->root)) {
             throw ShareProposalUnavailable::forOtherRoot($proposalId);
@@ -123,11 +124,11 @@ final readonly class ShareGrants
     private function consume(Actor $owner, string $previewId, string $previewDigest): ConsumedPreview
     {
         $this->policy->assertEditor($owner);
-        $configurationId = SharePreview::findOf($previewId)->share_gateway_configuration_id;
+        $configurationId = SharePreviewResolver::of($previewId)->one()->resolve()->share_gateway_configuration_id;
 
         ShareInstallation::create();
-        $configuration = ShareGatewayConfiguration::findLockedUsable($configurationId);
-        $preview = SharePreview::findLockedFor($previewId);
+        $configuration = ShareGatewayConfigurationResolver::usable($configurationId)->locked()->one()->resolve();
+        $preview = SharePreviewResolver::for($previewId)->locked()->one()->resolve();
         $candidates = $this->scope->discover($preview->root, ShareBudget::forPreview($this->meter));
         $selection = $preview->consumeFor($owner->actorId(), $previewDigest, $candidates);
 

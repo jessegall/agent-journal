@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Projects;
 
-use App\Agents\Models\AgentProject;
 use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
 use App\Projects\Commands\RemoveProject\RemoveProjectCommand;
 use App\Projects\Enums\ProjectFolderStatus;
@@ -12,6 +11,8 @@ use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectInUse;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
+use App\Resolvers\Agents\AgentProjectResolver;
+use App\Resolvers\Projects\ProjectResolver;
 use App\States\Data\StackTarget;
 use App\States\ProjectState;
 use App\States\StartPayloads\ProjectStart;
@@ -56,7 +57,7 @@ final class RemoveProjectTest extends TestCase
 
         $this->assertSame(ProjectFolderStatus::Removed, $this->folder->refresh()->status);
         $this->assertNull($reader->refresh()->project_id);
-        $this->assertSame([], AgentProject::findOfAgent($reader->id));
+        $this->assertSame([], array_values(AgentProjectResolver::ofAgent($reader->id)->many()->resolve()->all()));
         $this->assertTrue(Project::query()->whereKey($projectId)->exists());
     }
 
@@ -82,7 +83,7 @@ final class RemoveProjectTest extends TestCase
         $this->journal->asOwner(new RemoveProjectCommand($linked->project_id));
 
         $this->assertNotNull($linked->refresh()->removed_at);
-        $listed = array_map(fn (Project $project) => $project->id, Project::findListed());
+        $listed = array_map(fn (Project $project) => $project->id, array_values(ProjectResolver::listed()->many()->resolve()->all()));
         $this->assertNotContains($linked->project_id, $listed);
     }
 }

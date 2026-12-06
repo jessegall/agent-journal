@@ -38,9 +38,9 @@ final class ClearAgentSkillReadsTest extends TestCase
         $this->boundary($writer, ContextStartType::Start);
 
         $writerReads = new NewestSessionReadsScope($writer->id, 10);
-        $this->assertSame([], SkillReadEntryResolver::withScope($writerReads)->many()->resolve()->all());
+        $this->assertSame([], array_values(SkillReadEntryResolver::withScope($writerReads)->many()->resolve()->all()));
         $readerReads = new NewestSessionReadsScope($reader->id, 10);
-        $this->assertCount(1, SkillReadEntryResolver::withScope($readerReads)->many()->resolve()->all());
+        $this->assertCount(1, array_values(SkillReadEntryResolver::withScope($readerReads)->many()->resolve()->all()));
     }
 
     /**
@@ -65,7 +65,7 @@ final class ClearAgentSkillReadsTest extends TestCase
         $this->boundary($session, $type);
 
         $sessionReads = new NewestSessionReadsScope($session->id, 10);
-        $this->assertCount(1, SkillReadEntryResolver::withScope($sessionReads)->many()->resolve()->all());
+        $this->assertCount(1, array_values(SkillReadEntryResolver::withScope($sessionReads)->many()->resolve()->all()));
     }
 
     private function boundary(AgentSession $session, ContextStartType $type): void

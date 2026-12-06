@@ -11,6 +11,7 @@ use App\Resolvers\Contracts\ResolvesPageInScope;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Exceptions\RecordSelectionRefused;
 use Closure;
+use Exception;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -61,6 +62,21 @@ final readonly class ScopedRecords
 
         // @phpstan-ignore argument.type (a scope names its own model, and accepts() has just checked the query's model)
         $scope->apply($query);
+    }
+
+    /**
+     * The same records, with the refusal one() throws when the scope picks out none.
+     *
+     * @return self<M, RecordResult, OptionResult, CollectionResult, PaginatorResult>
+     */
+    public function refusing(Exception $missing): self
+    {
+        /**
+         * @var RefusingRecordScope<M> $refusing the scope keeps the subject's model, which stays M
+         */
+        $refusing = new RefusingRecordScope($this->scope, $missing);
+
+        return new self($this->subject, $refusing);
     }
 
     /**

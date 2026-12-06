@@ -14,7 +14,6 @@ use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Dtos\SequenceStep;
 use Domain\Sequences\Events\SequenceChanged;
 use Domain\Sequences\Events\SequenceDefined;
-use Domain\Sequences\Exceptions\SequenceMissing;
 use Domain\Sequences\Resources\SequenceResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -125,24 +124,6 @@ final class Sequence extends JournalModel implements ProjectOwned
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * @throws SequenceMissing
-     */
-    public static function findById(string $id): self
-    {
-        return self::query()->whereKey($id)->firstOr(SequenceMissing::throwing()->forId($id));
-    }
-
-    /**
-     * The sequence read under its row lock, for a change that must not cross another.
-     *
-     * @throws SequenceMissing
-     */
-    public static function findLockedById(string $id): self
-    {
-        return self::locked()->whereKey($id)->firstOr(SequenceMissing::throwing()->forId($id));
-    }
 
     /**
      * @return HasMany<SequenceRun, $this>

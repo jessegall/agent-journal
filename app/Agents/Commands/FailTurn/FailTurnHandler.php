@@ -8,6 +8,7 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Commands\FailDeliveries\FailDeliveriesCommand;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Models\SessionTurn;
 use Generator;
 
@@ -25,7 +26,7 @@ final readonly class FailTurnHandler implements CommandHandler
             return;
         }
 
-        $session = AgentSession::findLockedForUpdate($turn->session_id);
+        $session = AgentSessionResolver::forUpdate($turn->session_id)->locked()->one()->resolve();
         $locked = SessionTurn::findLockedReservation($turn->id);
 
         if ($locked === null || $session->isDeparting()) {

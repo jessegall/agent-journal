@@ -15,6 +15,7 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ReaderPosition;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\Models\SegmentRun;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\ActiveRules;
 
 /**
@@ -61,7 +62,7 @@ final readonly class SegmentAssessments
         $replayed = $this->replays->replay($pair->reader, $pair->contract, $segment);
         $this->rewindReader($segment, $pair, $replayed->consumed);
         $validation = $this->validator->validate($segment, $replayed->result, $replayed->consumed, $pair->contract);
-        $run = ProcessRun::findForAnyActor($segment->process_run_id);
+        $run = ProcessRunResolver::forAnyActor($segment->process_run_id)->one()->resolve();
         $result = OutputAssessment::create($run, $segment, $pair->declaration, $pair->reader, $replayed, $validation);
         $this->updates->settled($segment);
 

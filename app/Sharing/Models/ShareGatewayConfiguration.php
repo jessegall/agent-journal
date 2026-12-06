@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Sharing\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Resolvers\Sharing\ShareGatewayEndpointResolver;
 use App\Sharing\Events\ShareGatewayChanged;
 use App\Sharing\Events\ShareGatewayDefaultLost;
 use App\Sharing\Events\ShareGatewayMadeDefault;
-use App\Sharing\Exceptions\ShareGatewayUnavailable;
 use App\Sharing\Resources\ShareGatewayConfigurationResource;
 use App\Sharing\Support\Gateways\Data\GatewaySettings;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
@@ -129,7 +129,7 @@ final class ShareGatewayConfiguration extends JournalModel
      */
     public function endpointHealth(): bool|null
     {
-        return ShareGatewayEndpoint::findNewestRunningOf($this)
+        return ShareGatewayEndpointResolver::newestRunningOf($this)->optional()->resolve()
             ->map(fn (ShareGatewayEndpoint $endpoint) => $endpoint->isHealthy())
             ->getOrElse(null);
     }
@@ -180,60 +180,6 @@ final class ShareGatewayConfiguration extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * The enabled configuration of this id.
-     *
-     * @throws ShareGatewayUnavailable
-     */
-    public static function findUsable(string $configurationId): self
-    {
-        return self::query()
-            ->enabled()
-            ->whereKey($configurationId)
-            ->firstOr(ShareGatewayUnavailable::throwing()->forConfiguration($configurationId));
-    }
-
-    /**
-     * The configurations marked default other than the one given, locked for a change.
-     *
-     * @return list<self>
-     */
-    public static function findLockedDefaultsOtherThan(string $configurationId): array
-    {
-        $defaults = self::locked()->markedDefault()->whereKeyNot($configurationId)->get();
-
-        return array_values($defaults->all());
-    }
-
-    /**
-     * The enabled configuration of this id, locked until the transaction ends.
-     *
-     * @throws ShareGatewayUnavailable
-     */
-    public static function findLockedUsable(string $configurationId): self
-    {
-        return self::locked()
-            ->enabled()
-            ->whereKey($configurationId)
-            ->firstOr(ShareGatewayUnavailable::throwing()->forConfiguration($configurationId));
-    }
-
-    /**
-     * The configurations of these ids, locked together in id order, so two runs take their locks in the same order.
-     *
-     * @param  list<string>  $ids
-     * @return list<self>
-     */
-    public static function findLockedAllById(array $ids): array
-    {
-        $configurations = self::locked()
-            ->whereKey($ids)
-            ->oldestFirst()
-            ->get();
-
-        return array_values($configurations->all());
-    }
-
-    /**
      * Every gateway revision, newest first, for the owner's gateway settings.
      *
      * @return list<self>
@@ -258,16 +204,6 @@ final class ShareGatewayConfiguration extends JournalModel
         $gatewayKeys = self::query()->whereKey($ids)->pluck('gateway_key', 'id')->all();
 
         return array_map(strval(...), $gatewayKeys);
-    }
-
-    /**
-     * The enabled configuration the owner made the default.
-     *
-     * @throws ShareGatewayUnavailable
-     */
-    public static function findUsableDefault(): self
-    {
-        return self::query()->enabled()->markedDefault()->firstOr(ShareGatewayUnavailable::throwing()->noDefault());
     }
 
     /**

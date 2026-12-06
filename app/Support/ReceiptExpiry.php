@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Shell\Models\ShellReceipt;
+use App\Resolvers\Shell\ShellReceiptResolver;
 use Carbon\CarbonImmutable;
 
 /**
@@ -22,7 +22,7 @@ final readonly class ReceiptExpiry
         $expired = 0;
 
         do {
-            $receipts = ShellReceipt::findLockedPastRetention($now, self::BATCH_LIMIT);
+            $receipts = ShellReceiptResolver::pastRetention($now, self::BATCH_LIMIT)->locked()->many()->resolve();
             $receipts->each->expire();
             $expired += $receipts->count();
         } while ($receipts->count() === self::BATCH_LIMIT);

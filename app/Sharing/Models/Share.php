@@ -9,6 +9,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\Numbered;
+use App\Resolvers\Sharing\ShareGatewayEndpointResolver;
 use App\Sharing\Concerns\BelongsToOneRoot;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Events\ShareActivated;
@@ -22,7 +23,6 @@ use App\Sharing\Events\ShareRevoked;
 use App\Sharing\Events\ShareScopeChanged;
 use App\Sharing\Exceptions\ShareEndInvalid;
 use App\Sharing\Exceptions\ShareGatewayUnavailable;
-use App\Sharing\Exceptions\ShareProposalUnavailable;
 use App\Sharing\Exceptions\ShareRetryRefused;
 use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\Resources\ShareResource;
@@ -321,9 +321,9 @@ final class Share extends JournalModel implements Numbered, ProjectOwned
             $this->share_gateway_configuration_id,
         );
 
-        return ShareGatewayEndpoint::findNewestRunningOf(
+        return ShareGatewayEndpointResolver::newestRunningOf(
             $shareGatewayConfiguration,
-        );
+        )->optional()->resolve();
     }
 
     /**
@@ -498,19 +498,6 @@ final class Share extends JournalModel implements Numbered, ProjectOwned
     // ----------[ Queries ]----------
 
     /**
-     * The proposals and live shares whose deadline has passed but whose state has not caught up, oldest first and
-     * locked, at most the given number.
-     *
-     * @return list<self>
-     */
-    public static function findLockedPastDeadline(int $most): array
-    {
-        return array_values(
-            self::locked()->pastDeadline()->oldestFirst()->limit($most)->get()->all(),
-        );
-    }
-
-    /**
      * The configuration's unexpired shares waiting for their gateway or failed on it, by id and locked.
      *
      * @return list<self>
@@ -612,19 +599,6 @@ final class Share extends JournalModel implements Numbered, ProjectOwned
     }
 
     /**
-     * The unexpired proposal of this id, locked until the transaction ends.
-     *
-     * @throws ShareProposalUnavailable
-     */
-    public static function findLockedProposal(string $id): self
-    {
-        return self::locked()
-            ->whereKey($id)
-            ->proposedNow()
-            ->firstOr(ShareProposalUnavailable::throwing()->for($id));
-    }
-
-    /**
      * The actor's newest proposals, whatever became of them.
      *
      * @return list<self>
@@ -634,18 +608,6 @@ final class Share extends JournalModel implements Numbered, ProjectOwned
         return array_values(
             self::query()->requestedBy($requester)->newestFirst()->limit(self::PROPOSED_LIMIT)->get()->all(),
         );
-    }
-
-    /**
-     * The newest live, unexpired share of the root, if it has one.
-     *
-     * @return Option<self>
-     */
-    public static function findLiveFor(RecordIdentity $root): Option
-    {
-        $share = self::query()->ofRoot($root)->liveNow()->newestFirst()->first();
-
-        return Option::fromValue($share);
     }
 
     /**
@@ -671,31 +633,6 @@ final class Share extends JournalModel implements Numbered, ProjectOwned
     }
 
     /**
-     * One page of shares and proposals, newest first, narrowed by the owner's filters; one more row than the page
-     * holds is read so the caller knows whether another page follows.
-     *
-     * @return list<self>
-     */
-    public static function findListPage(ShareListFilters $filters, int $records): array
-    {
-        $shares = self::query()->newestFirst()->filteredBy($filters)->limit($records + 1)->get();
-
-        return array_values($shares->all());
-    }
-
-    /**
-     * The share of this id, if there is one.
-     *
-     * @return Option<self>
-     */
-    public static function findById(string $id): Option
-    {
-        $share = self::query()->whereKey($id)->first();
-
-        return Option::fromValue($share);
-    }
-
-    /**
      * The open proposals of the root, newest first.
      *
      * @return list<self>
@@ -705,18 +642,6 @@ final class Share extends JournalModel implements Numbered, ProjectOwned
         $shares = self::query()->ofRoot($root)->proposedNow()->newestFirst()->limit(self::PROPOSED_LIMIT)->get();
 
         return array_values($shares->all());
-    }
-
-    /**
-     * The share of this id granted by the owner, if there is one.
-     *
-     * @return Option<self>
-     */
-    public static function findGrantedBy(string $ownerUserId, string $id): Option
-    {
-        $share = self::query()->whereKey($id)->grantedByOwner($ownerUserId)->first();
-
-        return Option::fromValue($share);
     }
 
     /**

@@ -7,7 +7,7 @@ namespace App\Http\Pages\Share\Resolvers;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Pages\Resolvers\ShareResolver;
 use App\Http\View\Sharing\ShareDetailsView;
-use App\Sharing\Models\ShareMember;
+use App\Resolvers\Sharing\ShareMemberResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -29,7 +29,7 @@ final class ShareDetailsResolver extends PageDataResolver
             'recordType' => $share->root_type,
             'gateway' => $share->gatewayKey(),
             'expires' => $share->expires_at,
-            'members' => ShareMember::findCurrentOf($share),
+            'members' => array_values(ShareMemberResolver::currentOf($share)->many()->resolve()->all()),
         ]);
     }
 }

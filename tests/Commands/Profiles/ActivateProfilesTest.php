@@ -11,6 +11,8 @@ use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;
 use App\Profiles\ProfileKey;
 use App\Profiles\ProfileProposal;
+use App\Resolvers\Profiles\ProfileResolver;
+use App\Resolvers\Profiles\ProfileRevisionResolver;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -36,9 +38,9 @@ final class ActivateProfilesTest extends TestCase
         $proposal = $this->proposal(['can_dispatch_subagents' => false]);
         $activation = $this->journal->asOwner(new ActivateProfilesCommand($proposal));
 
-        $scribe = Profile::findByKey(ProfileKey::fromString('scribe'));
+        $scribe = ProfileResolver::byKey(ProfileKey::fromString('scribe'))->one()->resolve();
         $this->assertNotSame('', $activation->configurationDigest);
-        $this->assertSame(1, ProfileRevision::findCurrentOf($scribe)->revision);
+        $this->assertSame(1, ProfileRevisionResolver::currentOf($scribe)->one()->resolve()->revision);
     }
 
     public function test_a_proposal_with_a_refused_profile_changes_nothing(): void

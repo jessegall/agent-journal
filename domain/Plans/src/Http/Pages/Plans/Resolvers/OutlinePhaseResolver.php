@@ -7,6 +7,7 @@ namespace Domain\Plans\Http\Pages\Plans\Resolvers;
 use App\Support\Resolver\AbstractResolver;
 use Domain\Plans\Http\Requests\PlanRequest;
 use Domain\Plans\Models\Phase;
+use Domain\Plans\Resolvers\PhaseResolver;
 use Illuminate\Container\Attributes\Scoped;
 use PhpOption\None;
 use PhpOption\Option;
@@ -33,7 +34,7 @@ final class OutlinePhaseResolver extends AbstractResolver
             return None::create();
         }
 
-        $phase = Phase::findNumberedInPlanId($this->request->targetId(), $number);
+        $phase = PhaseResolver::numberedInPlanId($this->request->targetId(), $number)->one()->resolve();
 
         return new Some($phase);
     }

@@ -6,7 +6,7 @@ namespace Tests\Machinery\Seeding;
 
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\ProfileKey;
-use App\Records\Models\SettingsRecord;
+use App\Resolvers\Records\SettingsRecordResolver;
 use App\Scripts\Data\ScriptSource;
 use App\Settings\CoreSettings;
 use App\Settings\Exceptions\SettingsDocumentInvalid;
@@ -74,7 +74,7 @@ final class TestJournalProfilesTest extends TestCase
 
         $this->journal->malformedStoredSetting('Library', '{"settings":"not a list"}');
         $this->assertThrows(
-            fn () => SettingsRecord::findSharedRuntimeForOwner('Library')->get()->document,
+            fn () => SettingsRecordResolver::sharedRuntimeForOwner('Library')->optional()->resolve()->get()->document,
             SettingsDocumentInvalid::class,
         );
     }

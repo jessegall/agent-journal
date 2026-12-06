@@ -9,8 +9,9 @@ use App\Http\Pages\Profiles\Contracts\ProfileRules;
 use App\Http\Requests\Profiles\ProfilesRequest;
 use App\Http\View\Profiles\ProfilePageTargetData;
 use App\Profiles\Models\Profile;
-use App\Profiles\Models\ProfileRevision;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Profiles\ProfileResolver;
+use App\Resolvers\Profiles\ProfileRevisionResolver;
 use App\Sessions\Contracts\ProfileRepository;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -31,7 +32,7 @@ final class ProfilePageTargetResolver extends PageDataResolver
     protected function resolveValue(): ProfilePageTargetData
     {
         $key = $this->request->targetProfileKey();
-        $profile = Profile::findByKey($key);
+        $profile = ProfileResolver::byKey($key)->one()->resolve();
 
         if ($profile->isRetired()) {
             $resource = $profile->asResource();
@@ -45,7 +46,7 @@ final class ProfilePageTargetResolver extends PageDataResolver
     private function activeTarget(Profile $profile, ProfileKey $key): ProfilePageTargetData
     {
         $snapshot = $this->profiles->snapshotFor($key);
-        $script = ProfileRevision::findCurrentOf($profile)->script_source;
+        $script = ProfileRevisionResolver::currentOf($profile)->one()->resolve()->script_source;
 
         $tier = $snapshot->preferredTier->label();
         $tierDescription = $snapshot->preferredTier->description();

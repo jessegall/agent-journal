@@ -37,6 +37,7 @@ use App\Projects\Dtos\ProjectSelection;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Sessions\AgentSessionService;
 use App\Sessions\SessionTokenService;
 use App\Setups\Commands\ChooseSetupAction\ChooseSetupActionCommand;
@@ -292,7 +293,7 @@ final class TestJournal
      */
     public function assignMainAgent(Agent $agent): self
     {
-        InboxMember::create(Inbox::findNamed(Inbox::MAIN)->get()->id, ActorReference::of($agent), CarbonImmutable::now());
+        InboxMember::create(InboxResolver::named(Inbox::MAIN)->optional()->resolve()->get()->id, ActorReference::of($agent), CarbonImmutable::now());
 
         return $this;
     }

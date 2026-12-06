@@ -6,12 +6,12 @@ namespace App\Shell\Commands\StartSample;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\EvidenceRuns;
+use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Enums\RequestStatus;
 use App\Shell\Exceptions\EvidencePermitRefused;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\SampleRefused;
 use App\Shell\Models\EvidencePermit;
-use App\Shell\Models\ShellRequest;
 
 /**
  * Starts the request's approved sample as an evidence-only run and records that the request is capturing it. Before
@@ -28,7 +28,7 @@ final readonly class StartSampleHandler implements CommandHandler
      */
     public function handle(StartSampleCommand $command): string
     {
-        $request = ShellRequest::findLockedForChange($command->shellRequestId);
+        $request = ShellRequestResolver::forChange($command->shellRequestId)->locked()->one()->resolve();
 
         $permit = EvidencePermit::locked()
             ->whereKey($command->permitId)

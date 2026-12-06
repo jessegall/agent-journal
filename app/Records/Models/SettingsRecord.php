@@ -14,7 +14,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
-use PhpOption\Option;
 
 /**
  * @property string $id
@@ -90,19 +89,6 @@ final class SettingsRecord extends JournalModel
         $model = self::query()->getModel();
 
         return $model->getConnection()->getSchemaBuilder()->hasTable($model->getTable());
-    }
-
-    /**
-     * The owner's record, read for the runtime of the whole installation and not for any one actor; none while the
-     * owner has never stored an override.
-     *
-     * @return Option<self>
-     */
-    public static function findSharedRuntimeForOwner(string $owner): Option
-    {
-        $settingsRecord = self::query()->ownedBy($owner)->first();
-
-        return Option::fromValue($settingsRecord);
     }
 
     /**

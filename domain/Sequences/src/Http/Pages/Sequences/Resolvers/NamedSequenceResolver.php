@@ -8,6 +8,7 @@ use App\Http\Pages\PageDataResolver;
 use Domain\Sequences\Exceptions\SequenceMissing;
 use Domain\Sequences\Http\Requests\NewSequenceRequest;
 use Domain\Sequences\Models\Sequence;
+use Domain\Sequences\Resolvers\SequenceResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -33,7 +34,7 @@ final class NamedSequenceResolver extends PageDataResolver
         }
 
         try {
-            return $this->sequence ??= Sequence::findById($id);
+            return $this->sequence ??= SequenceResolver::byId($id)->one()->resolve();
         } catch (SequenceMissing $missing) {
             throw new NotFoundHttpException(previous: $missing);
         }

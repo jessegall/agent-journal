@@ -6,6 +6,7 @@ namespace App\Console\Commands;
 
 use App\Bus\ConsoleOwner;
 use App\Console\Concerns\ReadsOptionalOption;
+use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Models\Share;
 use App\Sharing\Support\ShareListFilters;
@@ -43,7 +44,7 @@ final class ShareListCommand extends Command
     {
         $state = $this->state();
         $after = $this->optionalOption('after');
-        $found = Share::findListPage(new ShareListFilters($state, null, null, null, $after), self::RECORDS);
+        $found = array_values(ShareResolver::listPage(new ShareListFilters($state, null, null, null, $after), self::RECORDS)->many()->resolve()->all());
         $records = array_slice($found, 0, self::RECORDS);
 
         $tableRecords = array_map(

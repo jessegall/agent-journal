@@ -6,6 +6,7 @@ namespace App\Shell\Commands\SettleSample;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ProcessRun;
+use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Data\ExitBranch;
 use App\Shell\Data\SampleOutcome;
 use App\Shell\Enums\RequestStatus;
@@ -22,7 +23,7 @@ final readonly class SettleSampleHandler implements CommandHandler
      */
     public function handle(SettleSampleCommand $command): SampleOutcome
     {
-        $request = ShellRequest::findLockedForChange($command->shellRequestId);
+        $request = ShellRequestResolver::forChange($command->shellRequestId)->locked()->one()->resolve();
 
         if ($request->status !== RequestStatus::CapturingSample) {
             throw SampleRefused::notReady($request->nextStep->command);

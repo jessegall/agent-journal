@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sessions;
 
+use App\Resolvers\Sessions\StopCheckResolver;
 use App\Sessions\Commands\OpenStopCheck\OpenStopCheckCommand;
 use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\Enums\StopCheckStatus;
@@ -34,7 +35,7 @@ final class OpenStopCheckTest extends TestCase
     {
         $this->journal->asOwner($this->openCommand());
 
-        $check = StopCheck::findOfStop($this->stop());
+        $check = StopCheckResolver::ofStop($this->stop())->one()->resolve();
         $this->assertSame(StopCheckStatus::Passed, $check->status);
         $this->assertTrue($check->isCertified());
     }

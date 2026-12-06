@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\PruneShareAudit;
 
 use App\Actors\ActorReference;
+use App\Resolvers\Sharing\ShareAuditResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Models\Share;
@@ -24,7 +25,7 @@ final readonly class PruneShareAuditHandler extends SharingCommandHandler
     public function handle(PruneShareAuditCommand $command): AuditPruning
     {
         $now = CarbonImmutable::now();
-        $due = ShareAudit::findLockedPastRetention($now, self::MOST_PER_RUN + 1);
+        $due = array_values(ShareAuditResolver::pastRetention($now, self::MOST_PER_RUN + 1)->locked()->many()->resolve()->all());
         $batch = array_slice($due, 0, self::MOST_PER_RUN);
 
         if ($batch === []) {

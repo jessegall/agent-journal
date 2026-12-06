@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Support;
 
-use App\Agents\Models\AgentRestart;
+use App\Resolvers\Agents\AgentRestartResolver;
 use App\States\Contracts\Work\WorkOccurrenceGuard as WorkOccurrenceGuardContract;
 use App\States\Engine\References\Exceptions\WorkOccurrenceStale;
 use App\Support\References\WorkOccurrence;
@@ -17,7 +17,7 @@ final readonly class WorkOccurrenceGuard implements WorkOccurrenceGuardContract
 {
     public function lockAndRequireLive(WorkOccurrence $occurrence): void
     {
-        $restart = AgentRestart::findLocked($occurrence->subjectId());
+        $restart = AgentRestartResolver::all($occurrence->subjectId())->locked()->one()->resolve();
 
         if (! $restart->stage->isOpen()) {
             throw WorkOccurrenceStale::for($occurrence);

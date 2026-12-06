@@ -7,6 +7,7 @@ namespace App\Projects;
 use App\Agents\Models\Agent;
 use App\Projects\Dtos\CataloguePage;
 use App\Projects\Models\Project;
+use App\Resolvers\Projects\ProjectResolver;
 
 /**
  * The installation owner's projects as an agent sees them: every project in id order, with the agent's access to
@@ -16,7 +17,7 @@ final readonly class ProjectCatalogue
 {
     public function pageFor(string $agentId, string|null $afterId, int $limit): CataloguePage
     {
-        $projects = Project::findCataloguePage($afterId, $limit + 1);
+        $projects = array_values(ProjectResolver::cataloguePage($afterId, $limit + 1)->many()->resolve()->all());
         $page = array_slice($projects, 0, $limit);
         $agent = Agent::query()->findOrFail($agentId);
 

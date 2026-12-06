@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\Commands\ConfirmTurnStart;
 
 use App\Agents\Jobs\WatchTurn;
-use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Models\SessionTurn;
 use Illuminate\Contracts\Bus\Dispatcher;
 
@@ -22,7 +22,7 @@ final readonly class ConfirmTurnStartHandler implements CommandHandler
             return;
         }
 
-        $session = AgentSession::findLockedForUpdate($reserved->session_id);
+        $session = AgentSessionResolver::forUpdate($reserved->session_id)->locked()->one()->resolve();
         $turn = SessionTurn::findLockedReservation($reserved->id);
 
         if ($turn === null || ! $session->isTakingTurns()) {

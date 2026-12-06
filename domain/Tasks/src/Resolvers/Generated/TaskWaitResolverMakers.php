@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Resolvers\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Domain\Tasks\Models\TaskWait;
+use Domain\Tasks\Resolvers\TaskWaitResolver;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of TaskWaitResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type TaskWaitRecordResult TaskWaitResolver<TaskWait>&RecordResolver<TaskWait>
+ * @phpstan-type TaskWaitOptionResult TaskWaitResolver<Option<TaskWait>>&OptionResolver<TaskWait>
+ * @phpstan-type TaskWaitCollectionResult TaskWaitResolver<Collection<int, TaskWait>>&CollectionResolver<TaskWait>
+ * @phpstan-type TaskWaitPaginatorResult TaskWaitResolver<LengthAwarePaginator<int, TaskWait>>&PaginatorResolver<TaskWait>
+ */
+trait TaskWaitResolverMakers
+{
+    /**
+     * @use ResolvesRecords<TaskWait, TaskWaitRecordResult, TaskWaitOptionResult, TaskWaitCollectionResult, TaskWaitPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>
+     */
+    public static function oneById(string $id): TaskWaitResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>
+     */
+    public static function optionalById(string $id): TaskWaitResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>
+     */
+    public static function manyById(string ...$ids): TaskWaitResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): TaskWaitResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<TaskWait>): mixed) | RecordScope<TaskWait>  $scope
+     * @return TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>
+     */
+    public static function oneInScope(callable|RecordScope $scope): TaskWaitResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<TaskWait>): mixed) | RecordScope<TaskWait>  $scope
+     * @return TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): TaskWaitResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<TaskWait>): mixed) | RecordScope<TaskWait>  $scope
+     * @return TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>
+     */
+    public static function manyInScope(callable|RecordScope $scope): TaskWaitResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<TaskWait>): mixed) | RecordScope<TaskWait>  $scope
+     * @return TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): TaskWaitResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the TaskWait records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<TaskWait>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<TaskWait>
+     */
+    public static function modelClass(): string
+    {
+        return TaskWait::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(TaskWait::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(TaskWait::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<TaskWait>): TaskWait  $read
+     * @return TaskWaitResolver<TaskWait>&RecordResolver<TaskWait>
+     */
+    protected static function makeRecord(Closure $read): TaskWaitResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends TaskWaitResolver<TaskWait>
+             *
+             * @implements RecordResolver<TaskWait>
+             */
+            class($read) extends TaskWaitResolver implements RecordResolver
+            {
+                final public function resolve(): TaskWait
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<TaskWait>): Option<TaskWait>  $read
+     * @return TaskWaitResolver<Option<TaskWait>>&OptionResolver<TaskWait>
+     */
+    protected static function makeOption(Closure $read): TaskWaitResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends TaskWaitResolver<Option<TaskWait>>
+             *
+             * @implements OptionResolver<TaskWait>
+             */
+            class($read) extends TaskWaitResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<TaskWait>): Collection<int, TaskWait>  $read
+     * @return TaskWaitResolver<Collection<int, TaskWait>>&CollectionResolver<TaskWait>
+     */
+    protected static function makeCollection(Closure $read): TaskWaitResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends TaskWaitResolver<Collection<int, TaskWait>>
+             *
+             * @implements CollectionResolver<TaskWait>
+             */
+            class($read) extends TaskWaitResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<TaskWait>): LengthAwarePaginator<int, TaskWait>  $read
+     * @return TaskWaitResolver<LengthAwarePaginator<int, TaskWait>>&PaginatorResolver<TaskWait>
+     */
+    protected static function makePaginator(Closure $read): TaskWaitResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends TaskWaitResolver<LengthAwarePaginator<int, TaskWait>>
+             *
+             * @implements PaginatorResolver<TaskWait>
+             */
+            class($read) extends TaskWaitResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(TaskWait::query());
+    }
+}

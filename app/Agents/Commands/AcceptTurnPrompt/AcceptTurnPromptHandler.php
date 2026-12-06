@@ -13,6 +13,7 @@ use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Models\Message;
 use App\Messages\ShownMessage;
 use App\Profiles\Models\ScriptEditorBinding;
+use App\Resolvers\Messages\MessageResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnOriginReceipt;
 use Generator;
@@ -55,7 +56,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         }
 
         $reader = Agent::findExisting($actor->id);
-        $messages = Message::findUnreadIn($binding->inbox_id, $reader, self::EDITOR_MESSAGE_LIMIT);
+        $messages = MessageResolver::unreadIn($binding->inbox_id, $reader, self::EDITOR_MESSAGE_LIMIT)->many()->resolve();
         $origins = $messages->mapWithKeys(fn (Message $message) => [AttentionOrigin::message($message->id)->keyFor($actor) => $message->id]);
         $accepted = TurnOriginReceipt::resolveMatchingKeys($turn, array_values($origins->keys()->all()));
 

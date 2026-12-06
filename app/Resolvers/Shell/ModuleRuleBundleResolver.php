@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Shell;
+
+use App\Projects\Models\Project;
+use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Shell\Generated\ModuleRuleBundleResolverMakers;
+use App\Shell\Dtos\RuleBundle;
+use App\Shell\Models\ModuleRuleBundle;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The ModuleRuleBundle records a caller may read: every method reads within them. Its own makers go here; the standard
+ * ones are in ModuleRuleBundleResolverMakers, which make:resolver rewrites.
+ *
+ * @template T
+ *
+ * @extends ModelResolver<T>
+ *
+ * @implements ResolvesRecordsContract<ModuleRuleBundle>
+ */
+class ModuleRuleBundleResolver extends ModelResolver implements ResolvesRecordsContract
+{
+    /**
+     * @use ModuleRuleBundleResolverMakers<T>
+     */
+    use ModuleRuleBundleResolverMakers;
+
+    /**
+     * The project's approval of this bundle.
+     *
+     * @return ScopedRecords<ModuleRuleBundle, ModuleRuleBundleResolver<ModuleRuleBundle> & RecordResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<Option<ModuleRuleBundle>> & OptionResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<Collection<int, ModuleRuleBundle>> & CollectionResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<LengthAwarePaginator<int, ModuleRuleBundle>> & PaginatorResolver<ModuleRuleBundle>>
+     */
+    public static function ofBundle(Project $project, RuleBundle $bundle): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->inProject($project->id)->ofBundle($bundle));
+    }
+}

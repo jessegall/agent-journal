@@ -123,34 +123,6 @@ final class ShareAudit extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * One page of the share's audit rows, newest first, starting after the given id; one more row than the page holds
-     * is read so the caller knows whether another follows.
-     *
-     * @return list<self>
-     */
-    public static function findPageOf(Share $share, string|null $after, int $records): array
-    {
-        $audits = self::query()->ofShare($share)->newestFirst()->olderThanWhenNamed($after)
-            ->limit($records + 1)
-            ->get();
-
-        return array_values($audits->all());
-    }
-
-    /**
-     * The audit rows past their retention, oldest first and locked, at most the given number: a public read after 30
-     * days, a step of a share's life 365 days after the share ended. The installation's own rows are kept.
-     *
-     * @return list<self>
-     */
-    public static function findLockedPastRetention(CarbonImmutable $now, int $most): array
-    {
-        $audits = self::locked()->pastRetentionAt($now)->oldestFirst()->limit($most)->get();
-
-        return array_values($audits->all());
-    }
-
     // ----------[ Scopes ]----------
 
     /**

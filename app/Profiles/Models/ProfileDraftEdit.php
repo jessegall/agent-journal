@@ -13,7 +13,6 @@ use App\Support\Eloquent\JournalModel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Collection;
 
 /**
  * @property string $id
@@ -87,14 +86,6 @@ final class ProfileDraftEdit extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * @return Collection<int, self>
-     */
-    public static function findAfter(ProfileDraft $draft, int $version, int $limit): Collection
-    {
-        return self::query()->afterVersion($draft, $version)->limit($limit)->get();
-    }
 
     // ----------[ Scopes ]----------
 

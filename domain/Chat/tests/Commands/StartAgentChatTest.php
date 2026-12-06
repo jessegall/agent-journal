@@ -9,13 +9,13 @@ use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Dtos\AgentStart;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentProject;
 use App\Drivers\DriverKey;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\ProfileKey;
 use App\Projects\Enums\WorkspaceMode;
+use App\Resolvers\Agents\AgentProjectResolver;
 use Domain\Chat\Commands\StartAgentChat\StartAgentChatCommand;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Str;
@@ -66,7 +66,7 @@ final class StartAgentChatTest extends TestCase
         $this->journal->asOwner($command);
 
         $agent = Agent::query()->where('name', 'Writer')->sole();
-        $records = AgentProject::findOfAgent($agent->id);
+        $records = array_values(AgentProjectResolver::ofAgent($agent->id)->many()->resolve()->all());
         $this->assertSame([$main->project_id, $other->project_id], array_column($records, 'project_id'));
         $this->assertSame([WorkspaceMode::Direct, WorkspaceMode::Worktree], array_column($records, 'mode'));
     }

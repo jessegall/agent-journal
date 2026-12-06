@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Settings;
 
 use App\Records\Models\SettingsRecord;
+use App\Resolvers\Records\SettingsRecordResolver;
 use App\Settings\Storage\EncodedEntry;
 use App\Settings\Storage\EncodedValue;
 
@@ -16,7 +17,7 @@ trait SwitchesDomainsOff
     private function switchDomainOff(string $domainKey): void
     {
         SettingsRecord::create('Core');
-        $record = SettingsRecord::findSharedRuntimeForOwner('Core')->get();
+        $record = SettingsRecordResolver::sharedRuntimeForOwner('Core')->optional()->resolve()->get();
         $switch = new EncodedEntry("domain_{$domainKey}", EncodedValue::of(false));
         $record->revise($record->document->withToggle($switch));
         $this->app->forgetScopedInstances();

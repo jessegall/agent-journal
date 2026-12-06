@@ -8,6 +8,7 @@ use App\Http\Contracts\ScrollPages;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Sharing\ShareListRequest;
 use App\Http\View\Sharing\ShareList;
+use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Data\ShareListItemData;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareGatewayConfiguration;
@@ -31,7 +32,7 @@ final class SharesResolver extends PageDataResolver implements ScrollPages
 
     protected function resolveValue(): ShareList
     {
-        $found = Share::findListPage($this->request->toData()->toFilters(), self::ITEMS);
+        $found = array_values(ShareResolver::listPage($this->request->toData()->toFilters(), self::ITEMS)->many()->resolve()->all());
         $items = array_slice($found, 0, self::ITEMS);
 
         $ids = $this->gatewayIds($items);

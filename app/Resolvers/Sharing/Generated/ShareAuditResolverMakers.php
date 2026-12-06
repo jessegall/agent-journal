@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Sharing\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Sharing\ShareAuditResolver;
+use App\Sharing\Models\ShareAudit;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of ShareAuditResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type ShareAuditRecordResult ShareAuditResolver<ShareAudit>&RecordResolver<ShareAudit>
+ * @phpstan-type ShareAuditOptionResult ShareAuditResolver<Option<ShareAudit>>&OptionResolver<ShareAudit>
+ * @phpstan-type ShareAuditCollectionResult ShareAuditResolver<Collection<int, ShareAudit>>&CollectionResolver<ShareAudit>
+ * @phpstan-type ShareAuditPaginatorResult ShareAuditResolver<LengthAwarePaginator<int, ShareAudit>>&PaginatorResolver<ShareAudit>
+ */
+trait ShareAuditResolverMakers
+{
+    /**
+     * @use ResolvesRecords<ShareAudit, ShareAuditRecordResult, ShareAuditOptionResult, ShareAuditCollectionResult, ShareAuditPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return ShareAuditResolver<ShareAudit> & RecordResolver<ShareAudit>
+     */
+    public static function oneById(string $id): ShareAuditResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return ShareAuditResolver<Option<ShareAudit>> & OptionResolver<ShareAudit>
+     */
+    public static function optionalById(string $id): ShareAuditResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return ShareAuditResolver<Collection<int, ShareAudit>> & CollectionResolver<ShareAudit>
+     */
+    public static function manyById(string ...$ids): ShareAuditResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return ShareAuditResolver<LengthAwarePaginator<int, ShareAudit>> & PaginatorResolver<ShareAudit>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): ShareAuditResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ShareAudit>): mixed) | RecordScope<ShareAudit>  $scope
+     * @return ShareAuditResolver<ShareAudit> & RecordResolver<ShareAudit>
+     */
+    public static function oneInScope(callable|RecordScope $scope): ShareAuditResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ShareAudit>): mixed) | RecordScope<ShareAudit>  $scope
+     * @return ShareAuditResolver<Option<ShareAudit>> & OptionResolver<ShareAudit>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): ShareAuditResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ShareAudit>): mixed) | RecordScope<ShareAudit>  $scope
+     * @return ShareAuditResolver<Collection<int, ShareAudit>> & CollectionResolver<ShareAudit>
+     */
+    public static function manyInScope(callable|RecordScope $scope): ShareAuditResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ShareAudit>): mixed) | RecordScope<ShareAudit>  $scope
+     * @return ShareAuditResolver<LengthAwarePaginator<int, ShareAudit>> & PaginatorResolver<ShareAudit>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): ShareAuditResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the ShareAudit records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<ShareAudit>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<ShareAudit>
+     */
+    public static function modelClass(): string
+    {
+        return ShareAudit::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(ShareAudit::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(ShareAudit::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ShareAudit>): ShareAudit  $read
+     * @return ShareAuditResolver<ShareAudit>&RecordResolver<ShareAudit>
+     */
+    protected static function makeRecord(Closure $read): ShareAuditResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends ShareAuditResolver<ShareAudit>
+             *
+             * @implements RecordResolver<ShareAudit>
+             */
+            class($read) extends ShareAuditResolver implements RecordResolver
+            {
+                final public function resolve(): ShareAudit
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ShareAudit>): Option<ShareAudit>  $read
+     * @return ShareAuditResolver<Option<ShareAudit>>&OptionResolver<ShareAudit>
+     */
+    protected static function makeOption(Closure $read): ShareAuditResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends ShareAuditResolver<Option<ShareAudit>>
+             *
+             * @implements OptionResolver<ShareAudit>
+             */
+            class($read) extends ShareAuditResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ShareAudit>): Collection<int, ShareAudit>  $read
+     * @return ShareAuditResolver<Collection<int, ShareAudit>>&CollectionResolver<ShareAudit>
+     */
+    protected static function makeCollection(Closure $read): ShareAuditResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends ShareAuditResolver<Collection<int, ShareAudit>>
+             *
+             * @implements CollectionResolver<ShareAudit>
+             */
+            class($read) extends ShareAuditResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ShareAudit>): LengthAwarePaginator<int, ShareAudit>  $read
+     * @return ShareAuditResolver<LengthAwarePaginator<int, ShareAudit>>&PaginatorResolver<ShareAudit>
+     */
+    protected static function makePaginator(Closure $read): ShareAuditResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends ShareAuditResolver<LengthAwarePaginator<int, ShareAudit>>
+             *
+             * @implements PaginatorResolver<ShareAudit>
+             */
+            class($read) extends ShareAuditResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(ShareAudit::query());
+    }
+}

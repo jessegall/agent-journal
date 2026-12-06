@@ -7,7 +7,16 @@ namespace App\Resolvers\Skills;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Resolvers\Skills\Generated\SkillResolverMakers;
 use App\Skills\Models\Skill;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The Skill records a caller may read: every method reads within them.
@@ -24,4 +33,14 @@ class SkillResolver extends ModelResolver implements ResolvesRecordsContract
      * @use SkillResolverMakers<T>
      */
     use SkillResolverMakers;
+
+    /**
+     * Every unretired skill visible in the environment, by key.
+     *
+     * @return ScopedRecords<Skill, SkillResolver<Skill> & RecordResolver<Skill>, SkillResolver<Option<Skill>> & OptionResolver<Skill>, SkillResolver<Collection<int, Skill>> & CollectionResolver<Skill>, SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill>>
+     */
+    public static function activeIn(string $environment, int $limit): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->visibleIn($environment)->unretired()->inKeyOrder()->limit($limit));
+    }
 }

@@ -14,6 +14,7 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\ProcessAdministration;
 use App\Processes\SegmentAssessments;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\Models\RuleRevision;
 
 /**
@@ -33,7 +34,7 @@ final readonly class ReplayResultHandler implements CommandHandler
     public function handle(ReplayResultCommand $command): string
     {
         $segment = SegmentRun::ownedForUpdate($command->segmentRunId);
-        $run = ProcessRun::findForAnyActor($segment->process_run_id);
+        $run = ProcessRunResolver::forAnyActor($segment->process_run_id)->one()->resolve();
         $this->assertReplayable($command, $segment, $run);
 
         $pairs = $this->assessments->pairOf($segment);

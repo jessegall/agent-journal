@@ -223,16 +223,6 @@ final class SignInAttempt extends JournalModel implements EventSource
     }
 
     /**
-     * The sign-ins the Accounts page shows: the live ones and those that ended in the last minutes, newest first.
-     *
-     * @return list<self>
-     */
-    public static function findShown(): array
-    {
-        return array_values(self::query()->shown(CarbonImmutable::now())->newestFirst()->limit(50)->get()->all());
-    }
-
-    /**
      * The sign-in of the driver by the method, for the account or a new one, that still runs; none when there is none.
      */
     public static function findLiveFor(DriverKey $driver, SignInMethod $method, string|null $accountId): self|null

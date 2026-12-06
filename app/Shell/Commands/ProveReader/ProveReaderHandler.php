@@ -9,6 +9,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ReaderProof;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\ReaderProofCheck;
+use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\ActiveRules;
 use App\Shell\Commands\ApproveProvenReader\ApproveProvenReaderCommand;
 use App\Shell\Data\ReaderApproval;
@@ -45,7 +46,7 @@ final readonly class ProveReaderHandler implements CommandHandler
      */
     public function handle(ProveReaderCommand $command): Generator
     {
-        $request = ShellRequest::findLockedForChange($command->shellRequestId);
+        $request = ShellRequestResolver::forChange($command->shellRequestId)->locked()->one()->resolve();
 
         $reader = $this->readerForProof($request, $command->readerRevisionId);
 

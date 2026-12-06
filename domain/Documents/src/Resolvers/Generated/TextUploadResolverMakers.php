@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Documents\Resolvers\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Domain\Documents\Models\TextUpload;
+use Domain\Documents\Resolvers\TextUploadResolver;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of TextUploadResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type TextUploadRecordResult TextUploadResolver<TextUpload>&RecordResolver<TextUpload>
+ * @phpstan-type TextUploadOptionResult TextUploadResolver<Option<TextUpload>>&OptionResolver<TextUpload>
+ * @phpstan-type TextUploadCollectionResult TextUploadResolver<Collection<int, TextUpload>>&CollectionResolver<TextUpload>
+ * @phpstan-type TextUploadPaginatorResult TextUploadResolver<LengthAwarePaginator<int, TextUpload>>&PaginatorResolver<TextUpload>
+ */
+trait TextUploadResolverMakers
+{
+    /**
+     * @use ResolvesRecords<TextUpload, TextUploadRecordResult, TextUploadOptionResult, TextUploadCollectionResult, TextUploadPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return TextUploadResolver<TextUpload> & RecordResolver<TextUpload>
+     */
+    public static function oneById(string $id): TextUploadResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return TextUploadResolver<Option<TextUpload>> & OptionResolver<TextUpload>
+     */
+    public static function optionalById(string $id): TextUploadResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return TextUploadResolver<Collection<int, TextUpload>> & CollectionResolver<TextUpload>
+     */
+    public static function manyById(string ...$ids): TextUploadResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return TextUploadResolver<LengthAwarePaginator<int, TextUpload>> & PaginatorResolver<TextUpload>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): TextUploadResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<TextUpload>): mixed) | RecordScope<TextUpload>  $scope
+     * @return TextUploadResolver<TextUpload> & RecordResolver<TextUpload>
+     */
+    public static function oneInScope(callable|RecordScope $scope): TextUploadResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<TextUpload>): mixed) | RecordScope<TextUpload>  $scope
+     * @return TextUploadResolver<Option<TextUpload>> & OptionResolver<TextUpload>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): TextUploadResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<TextUpload>): mixed) | RecordScope<TextUpload>  $scope
+     * @return TextUploadResolver<Collection<int, TextUpload>> & CollectionResolver<TextUpload>
+     */
+    public static function manyInScope(callable|RecordScope $scope): TextUploadResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<TextUpload>): mixed) | RecordScope<TextUpload>  $scope
+     * @return TextUploadResolver<LengthAwarePaginator<int, TextUpload>> & PaginatorResolver<TextUpload>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): TextUploadResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the TextUpload records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<TextUpload>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<TextUpload>
+     */
+    public static function modelClass(): string
+    {
+        return TextUpload::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(TextUpload::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(TextUpload::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<TextUpload>): TextUpload  $read
+     * @return TextUploadResolver<TextUpload>&RecordResolver<TextUpload>
+     */
+    protected static function makeRecord(Closure $read): TextUploadResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends TextUploadResolver<TextUpload>
+             *
+             * @implements RecordResolver<TextUpload>
+             */
+            class($read) extends TextUploadResolver implements RecordResolver
+            {
+                final public function resolve(): TextUpload
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<TextUpload>): Option<TextUpload>  $read
+     * @return TextUploadResolver<Option<TextUpload>>&OptionResolver<TextUpload>
+     */
+    protected static function makeOption(Closure $read): TextUploadResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends TextUploadResolver<Option<TextUpload>>
+             *
+             * @implements OptionResolver<TextUpload>
+             */
+            class($read) extends TextUploadResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<TextUpload>): Collection<int, TextUpload>  $read
+     * @return TextUploadResolver<Collection<int, TextUpload>>&CollectionResolver<TextUpload>
+     */
+    protected static function makeCollection(Closure $read): TextUploadResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends TextUploadResolver<Collection<int, TextUpload>>
+             *
+             * @implements CollectionResolver<TextUpload>
+             */
+            class($read) extends TextUploadResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<TextUpload>): LengthAwarePaginator<int, TextUpload>  $read
+     * @return TextUploadResolver<LengthAwarePaginator<int, TextUpload>>&PaginatorResolver<TextUpload>
+     */
+    protected static function makePaginator(Closure $read): TextUploadResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends TextUploadResolver<LengthAwarePaginator<int, TextUpload>>
+             *
+             * @implements PaginatorResolver<TextUpload>
+             */
+            class($read) extends TextUploadResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(TextUpload::query());
+    }
+}

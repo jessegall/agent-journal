@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\CloseTerminalTurn;
 
-use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Models\SessionTurn;
 
 final readonly class CloseTerminalTurnHandler implements CommandHandler
@@ -21,7 +21,7 @@ final readonly class CloseTerminalTurnHandler implements CommandHandler
             return;
         }
 
-        $session = AgentSession::findLockedForUpdate($command->sessionId);
+        $session = AgentSessionResolver::forUpdate($command->sessionId)->locked()->one()->resolve();
         $turn->exit();
         $session->endTurn(true);
     }

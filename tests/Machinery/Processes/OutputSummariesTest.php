@@ -11,6 +11,7 @@ use App\Processes\Enums\SegmentResultType;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\OutputSummaries;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Enums\RequestPauseReason;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -63,7 +64,7 @@ final class OutputSummariesTest extends TestCase
     public function test_a_segment_whose_reader_has_not_given_its_result_yet_is_still_being_read(): void
     {
         $segment = $this->normalRun(0, self::PASSED_OUTPUT);
-        $run = ProcessRun::findForAnyActor($segment->process_run_id);
+        $run = ProcessRunResolver::forAnyActor($segment->process_run_id)->one()->resolve();
         $this->journal->actAsAgentIds($this->start->agent->id, $this->start->session->id);
 
         $segments = $this->segmentsOf($run);

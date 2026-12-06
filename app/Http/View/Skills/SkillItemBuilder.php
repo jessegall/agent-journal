@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\View\Skills;
 
 use App\Profiles\Models\Profile;
+use App\Resolvers\Profiles\ProfileResolver;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillEntry;
 use App\Skills\Enums\SkillOrigin;
@@ -30,7 +31,7 @@ final readonly class SkillItemBuilder
     {
         $disabled = DisabledSkill::resolveKeys();
         $refused = ProfileSkill::resolveNoAccessCounts();
-        $profiles = count(Profile::findListed(self::PROFILES));
+        $profiles = count(array_values(ProfileResolver::listed(self::PROFILES)->many()->resolve()->all()));
 
         return array_map(
             fn (SkillEntry $entry) => $this->itemOf($entry, $disabled, $profiles - (Option::fromArraysValue($refused, $entry->key->key)->getOrElse(0))),

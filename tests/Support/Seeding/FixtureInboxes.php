@@ -14,6 +14,7 @@ use App\Messages\Contracts\MessageSender;
 use App\Messages\Enums\MessagePurpose;
 use App\Messages\Models\Message;
 use App\Resolvers\Actors\DefaultInboxHolderResolver;
+use App\Resolvers\Inboxes\InboxResolver;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\ConnectionInterface;
 
@@ -37,7 +38,7 @@ final readonly class FixtureInboxes
         $this->app->make(ConnectionInterface::class)->transaction(fn () => $this->app
             ->make(DefaultInboxProvisioner::class)->provision($holder, 'Own'));
 
-        return Inbox::findById($holder->defaultInboxId());
+        return InboxResolver::byId($holder->defaultInboxId())->one()->resolve();
     }
 
     /**
@@ -62,7 +63,7 @@ final readonly class FixtureInboxes
      */
     public function postMessage(Inbox $inbox, MessageSender $sender, string $body): Message
     {
-        $locked = Inbox::findLockedById($inbox->id);
+        $locked = InboxResolver::byId($inbox->id)->locked()->one()->resolve();
         $number = $locked->takeMessageNumber();
 
         return Message::create($locked, $number, ActorReference::of($sender), $body, null, MessagePurpose::Message);

@@ -7,7 +7,6 @@ namespace App\Profiles\Models;
 use App\Accounts\Events\ProfileRetired;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileBase;
-use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\Policies\ProfilePolicy;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileResource;
@@ -17,7 +16,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
 
 /**
  * @property string $id
@@ -112,60 +110,9 @@ final class Profile extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * The profile with this key, retired or not, locked until the transaction ends.
-     *
-     * @throws ProfileMissing
-     */
-    public static function findLockedByKey(ProfileKey $key): self
-    {
-        return self::locked()->withKey($key)->firstOr(ProfileMissing::throwing()->for($key));
-    }
-
-    /**
-     * The profile with this key, retired or not.
-     *
-     * @throws ProfileMissing
-     */
-    public static function findByKey(ProfileKey $key): self
-    {
-        return self::query()->withKey($key)->firstOr(ProfileMissing::throwing()->for($key));
-    }
-
     public static function hasCurrent(ProfileKey $key): bool
     {
         return self::query()->withKey($key)->unretired()->exists();
-    }
-
-    /**
-     * Every current profile the user picks, by key: the system profiles only the journal runs are left out.
-     *
-     * @return Collection<int, self>
-     */
-    public static function findCurrent(): Collection
-    {
-        return self::query()->listed()->unretired()->inKeyOrder()->get();
-    }
-
-    /**
-     * The current profiles among these keys, by key; a retired or unknown key is left out.
-     *
-     * @param  list<string>  $keys
-     * @return list<self>
-     */
-    public static function findCurrentWithKeys(array $keys): array
-    {
-        return array_values(self::query()->withKeys($keys)->unretired()->inKeyOrder()->get()->all());
-    }
-
-    /**
-     * Every profile the user sees, current ones and retired ones, by key; the system profiles are left out.
-     *
-     * @return list<self>
-     */
-    public static function findListed(int $limit): array
-    {
-        return array_values(self::query()->listed()->inKeyOrder()->limit($limit)->get()->all());
     }
 
     // ----------[ Scopes ]----------

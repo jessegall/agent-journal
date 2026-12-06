@@ -13,6 +13,8 @@ use App\Profiles\Events\ScriptEditorBindingChanged;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ScriptEditorBindingResource;
+use App\Resolvers\Profiles\ProfileResolver;
+use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnOriginReceipt;
 use App\Support\Eloquent\Casts\StringValueCast;
@@ -167,10 +169,10 @@ final class ScriptEditorBinding extends JournalModel
 
     public static function assertAccessTo(ProfileKey $profile, ActorReference $actor): void
     {
-        Profile::findLockedByKey($profile);
+        ProfileResolver::byKey($profile)->locked()->one()->resolve();
 
         if (ActorAbility::EditsScriptsThroughBinding->isHeldBy($actor)) {
-            self::findLockedForAgent($profile, $actor);
+            ScriptEditorBindingResolver::forAgent($profile, $actor)->locked()->one()->resolve();
         }
     }
 
@@ -202,13 +204,6 @@ final class ScriptEditorBinding extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    public static function findLockedForAgent(ProfileKey $profile, ActorReference $actor): self
-    {
-        return self::locked()->current()->forProfile($profile)->ofAgent($actor->id)->firstOr(
-            ProfileDraftRefused::throwing()->scriptEditorNotBound(),
-        );
-    }
 
     public static function findCurrentFor(ProfileKey $profile, string $owner): self|null
     {

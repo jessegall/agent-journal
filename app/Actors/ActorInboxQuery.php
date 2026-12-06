@@ -10,6 +10,7 @@ use App\Actors\Contracts\DefaultInboxHolder;
 use App\Inboxes\Contracts\LabelledInbox;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Exceptions\InboxUnavailable;
+use App\Resolvers\Inboxes\InboxResolver;
 
 /**
  * An actor's own inbox is the default inbox it names; an actor that names none has no inbox of its own.
@@ -22,6 +23,6 @@ final readonly class ActorInboxQuery implements ActorInboxResolverContract
             throw InboxUnavailable::forActor($actor->actorId());
         }
 
-        return Inbox::findById($actor->defaultInboxId());
+        return InboxResolver::byId($actor->defaultInboxId())->one()->resolve();
     }
 }

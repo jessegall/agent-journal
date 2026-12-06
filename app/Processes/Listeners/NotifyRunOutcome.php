@@ -10,8 +10,8 @@ use App\Notifications\Contracts\NotificationService as NotificationServiceContra
 use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
 use App\Processes\Events\RunOutcomeRecorded;
-use App\Processes\Models\ProcessRun;
 use App\Processes\Queries\RunNotificationTargetQuery;
+use App\Resolvers\Processes\ProcessRunResolver;
 
 /**
  * Notifies the actor responsible for a run of its attempt's logical result, in the transaction that recorded it: one
@@ -25,7 +25,7 @@ final readonly class NotifyRunOutcome implements Listener
 
     public function handle(RunOutcomeRecorded $fact): void
     {
-        $processRun = ProcessRun::findForAnyActor($fact->runId);
+        $processRun = ProcessRunResolver::forAnyActor($fact->runId)->one()->resolve();
         $recipients = $processRun->outcomeRecipients($fact->result);
 
         if ($recipients === []) {

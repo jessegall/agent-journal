@@ -15,6 +15,7 @@ use App\Projects\Exceptions\ProjectInUse;
 use App\Projects\Exceptions\ProjectOccupancyUncertain;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
+use App\Resolvers\Sessions\SessionProjectResolver;
 use App\Sessions\Models\SessionProject;
 use App\Sessions\Models\SessionTurn;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -44,7 +45,7 @@ final readonly class ProjectService
      */
     public function mountsOf(AgentSession $session): array
     {
-        $records = SessionProject::findOfSession($session->id);
+        $records = array_values(SessionProjectResolver::ofSession($session->id)->many()->resolve()->all());
 
         return array_map(fn (SessionProject $record) => $this->mountsOfRecord($session, $record), $records);
     }
@@ -99,7 +100,7 @@ final readonly class ProjectService
      */
     public function admit(AgentSession $session): void
     {
-        foreach (SessionProject::findOfSession($session->id) as $record) {
+        foreach (array_values(SessionProjectResolver::ofSession($session->id)->many()->resolve()->all()) as $record) {
             $record->admit();
         }
     }
@@ -113,7 +114,7 @@ final readonly class ProjectService
     public function reconcile(AgentSession $session): void
     {
         $workspaces = Agent::resolveDesiredWorkspacesOf($session->agent_id);
-        $records = array_column(SessionProject::findOfSession($session->id), null, 'project_id');
+        $records = array_column(array_values(SessionProjectResolver::ofSession($session->id)->many()->resolve()->all()), null, 'project_id');
         $hasTaken = SessionTurn::hasTurnsOf($session->id);
 
         foreach ($workspaces as $index => $workspace) {
@@ -140,7 +141,7 @@ final readonly class ProjectService
             return;
         }
 
-        foreach (SessionProject::findOfSession($session->id) as $record) {
+        foreach (array_values(SessionProjectResolver::ofSession($session->id)->many()->resolve()->all()) as $record) {
             $record->release();
         }
     }

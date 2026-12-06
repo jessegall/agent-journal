@@ -14,6 +14,7 @@ use Domain\Tasks\Exceptions\TaskWaitRefused;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskWait;
 use Domain\Tasks\Models\TaskWaitHistory;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Support\TaskGraphLock;
 use Domain\Tasks\Support\TaskWaitGuard;
 
@@ -36,7 +37,7 @@ final readonly class AddTaskWaitHandler extends TaskCommandHandler
     public function handle(AddTaskWaitCommand $command): string
     {
         if ($command->dependentTaskId === $command->prerequisiteTaskId) {
-            throw TaskWaitRefused::onItself(Task::findForId($command->dependentTaskId)->number);
+            throw TaskWaitRefused::onItself(TaskResolver::forId($command->dependentTaskId)->one()->resolve()->number);
         }
 
         $this->tasks->requireVisible($command->prerequisiteTaskId);

@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Resolvers;
+
+use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
+use Domain\Tasks\Exceptions\TaskRunMissing;
+use Domain\Tasks\Models\Task;
+use Domain\Tasks\Models\TaskRun;
+use Domain\Tasks\Resolvers\Generated\TaskRunResolverMakers;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The TaskRun records a caller may read: every method reads within them. Its own makers go here; the standard
+ * ones are in TaskRunResolverMakers, which make:resolver rewrites.
+ *
+ * @template T
+ *
+ * @extends ModelResolver<T>
+ *
+ * @implements ResolvesRecordsContract<TaskRun>
+ */
+class TaskRunResolver extends ModelResolver implements ResolvesRecordsContract
+{
+    /**
+     * @use TaskRunResolverMakers<T>
+     */
+    use TaskRunResolverMakers;
+
+    /**
+     * The task's run of that number, which must exist.
+     *
+     * @return ScopedRecords<TaskRun, TaskRunResolver<TaskRun> & RecordResolver<TaskRun>, TaskRunResolver<Option<TaskRun>> & OptionResolver<TaskRun>, TaskRunResolver<Collection<int, TaskRun>> & CollectionResolver<TaskRun>, TaskRunResolver<LengthAwarePaginator<int, TaskRun>> & PaginatorResolver<TaskRun>>
+     */
+    public static function numberedOf(Task $task, int $number): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofRun($task->id, $number))
+            ->refusing(TaskRunMissing::forRun($task->number, $number));
+    }
+}

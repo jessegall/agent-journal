@@ -7,8 +7,8 @@ namespace App\Console\Commands;
 use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
 use App\Console\Concerns\ReadsOptionalOption;
+use App\Resolvers\Sharing\SharePreviewResolver;
 use App\Sharing\Commands\CreateShare\CreateShareCommand;
-use App\Sharing\Models\SharePreview;
 use App\Sharing\Support\Share\ShareDuration;
 use Illuminate\Console\Command;
 
@@ -28,7 +28,7 @@ final class ShareCreateCommand extends Command
     {
         return $owner->withinKeyed($this->optionalOption('request-key'), function (string $key) use ($commands): int {
 
-            $preview = SharePreview::findOf((string) $this->argument('preview'));
+            $preview = SharePreviewResolver::of((string) $this->argument('preview'))->one()->resolve();
             $minutes = $this->minutes();
             $summary = $commands->run(new CreateShareCommand($preview->id, $preview->checksum, $minutes, $key));
 

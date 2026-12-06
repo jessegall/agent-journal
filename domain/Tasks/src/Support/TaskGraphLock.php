@@ -6,6 +6,7 @@ namespace Domain\Tasks\Support;
 
 use App\Bus\AdvisoryLock;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resolvers\TaskResolver;
 
 /**
  * Serialises every change of the graph of waits: first the lock of each environment the two tasks belong to, in
@@ -25,7 +26,7 @@ final readonly class TaskGraphLock
         $locked = $this->lockAll([$dependentId, $prerequisiteId]);
 
         return [
-            $locked[$dependentId] ?? Task::findLockedById($dependentId),
+            $locked[$dependentId] ?? TaskResolver::byId($dependentId)->locked()->one()->resolve(),
             $locked[$prerequisiteId] ?? null,
         ];
     }
@@ -62,7 +63,7 @@ final readonly class TaskGraphLock
             $locked = [];
 
             foreach ($sorted as $id) {
-                $locked[$id] = Task::findLockedById($id);
+                $locked[$id] = TaskResolver::byId($id)->locked()->one()->resolve();
             }
 
             return $locked;

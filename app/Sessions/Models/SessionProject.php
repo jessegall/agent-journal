@@ -201,16 +201,6 @@ final class SessionProject extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * The session's projects, the one it starts in first.
-     *
-     * @return list<self>
-     */
-    public static function findOfSession(string $sessionId): array
-    {
-        return array_values(self::query()->ofSession($sessionId)->mainFirst()->get()->all());
-    }
-
-    /**
      * The sessions whose container took the project and has not given it back.
      *
      * @return list<string>

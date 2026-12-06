@@ -9,6 +9,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\ProcessAdministration;
 use App\Records\Enums\RecordRole;
+use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Exceptions\ReaderDefinitionInvalid;
 use App\Shell\Exceptions\ReaderProposalRefused;
 use App\Shell\Models\RuleProposalRevision;
@@ -29,7 +30,7 @@ final readonly class ProposeReaderHandler implements CommandHandler
     public function handle(ProposeReaderCommand $command): string
     {
         $actor = $command->dispatchedBy();
-        $request = ShellRequest::findLockedForChange($command->shellRequestId);
+        $request = ShellRequestResolver::forChange($command->shellRequestId)->locked()->one()->resolve();
 
         $this->assertCanPropose($request, $actor);
 

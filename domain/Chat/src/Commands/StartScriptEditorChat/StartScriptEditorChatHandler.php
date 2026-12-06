@@ -13,9 +13,9 @@ use App\Drivers\DriverService;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Jobs\StopIdleScriptEditor;
-use App\Profiles\Models\Profile;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Profiles\ProfileResolver;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
@@ -80,7 +80,7 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
 
     private function assertProfileActive(ProfileKey $key): void
     {
-        $profile = Profile::findLockedByKey($key);
+        $profile = ProfileResolver::byKey($key)->locked()->one()->resolve();
 
         if ($profile->isRetired()) {
             throw ProfileDraftRefused::scriptEditorNotBound();

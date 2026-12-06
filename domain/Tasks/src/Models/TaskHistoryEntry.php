@@ -16,7 +16,6 @@ use Domain\Tasks\Models\Concerns\TaskSequence;
 use Domain\Tasks\Resources\TaskHistoryEntryResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Collection;
 
 /**
  * @property string $id
@@ -146,18 +145,4 @@ final class TaskHistoryEntry extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * At most limit of the task's entries before the sequence, newest first, ordered by (sequence, id).
-     *
-     * @return Collection<int, self>
-     */
-    public static function findPageOf(string $taskId, int|null $beforeSequence, int $limit): Collection
-    {
-        return self::query()->ofTask($taskId)
-            ->before($beforeSequence)
-            ->newestSequenceFirst()
-            ->newestFirst()
-            ->limit($limit)
-            ->get();
-    }
 }

@@ -17,8 +17,8 @@ use App\Processes\Dtos\WatchedLine;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\StartProcessRefused;
 use App\Processes\Models\ProcessOutput;
-use App\Processes\Models\ProcessRun;
 use App\Processes\ShellCommandParser;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\Sessions\Contracts\CurrentSession;
 use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
 use App\Shell\Commands\WriteShellCommandReader\WriteShellCommandReaderCommand;
@@ -118,7 +118,7 @@ final readonly class StartProcessHandler implements CommandHandler
             return $outcome;
         }
 
-        $run = ProcessRun::findForAnyActor($outcome->runId);
+        $run = ProcessRunResolver::forAnyActor($outcome->runId)->one()->resolve();
         $run->watchIn($session->id, CarbonImmutable::now(), $command->name);
         $output = ProcessOutput::create($run);
         $output->moveOn(0);

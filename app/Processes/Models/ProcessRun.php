@@ -679,14 +679,6 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
 
     // ----------[ Queries ]----------
 
-    /**
-     * The run of this id locked for a change, whoever started it; the system stops and moves any actor's runs.
-     */
-    public static function findLockedAcrossActors(string $runId): self
-    {
-        return self::locked()->acrossActors()->acrossProjects()->whereKey($runId)->sole();
-    }
-
     protected static function showsGlobalRecords(): bool
     {
         return true;
@@ -700,15 +692,6 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     public static function findIdsOfActor(string $actorId): Builder
     {
         return self::query()->acrossActors()->ofActorId($actorId)->select('id');
-    }
-
-    /**
-     * The run with that id whichever actor owns it and in whichever project, for the journal's own work on a run it was
-     * handed, such as its supervisor, which runs with no project chosen.
-     */
-    public static function findForAnyActor(string $id): self
-    {
-        return self::query()->acrossActors()->acrossProjects()->findOrFail($id);
     }
 
     /**
@@ -730,22 +713,6 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     protected function withAllSegments(Builder $query): void
     {
         $query->with('segments');
-    }
-
-    /**
-     * The actor's newest runs, with their segments, newest first.
-     *
-     * @return Collection<int, self>
-     */
-    public static function findNewestOfActor(string $actorId, int $limit): Collection
-    {
-        return self::query()
-            ->acrossActors()
-            ->ofActorId($actorId)
-            ->newestFirst()
-            ->withAllSegments()
-            ->limit($limit)
-            ->get();
     }
 
     /**

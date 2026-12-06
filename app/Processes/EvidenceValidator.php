@@ -19,6 +19,7 @@ use App\Processes\Exceptions\EvidenceRefused;
 use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\Enums\Outcome;
 use App\Shell\Models\RuleRevision;
 
@@ -37,7 +38,7 @@ final readonly class EvidenceValidator
         ReaderCheckpoint $consumed,
         VerificationContract $contract,
     ): OutputValidation {
-        $run = ProcessRun::findForAnyActor($segment->process_run_id);
+        $run = ProcessRunResolver::forAnyActor($segment->process_run_id)->one()->resolve();
 
         $problems = [
             ...$this->runProblems($run, $segment),
@@ -63,7 +64,7 @@ final readonly class EvidenceValidator
     public function verify(OutputAssessment $result): VerifiedOutput
     {
         $segment = SegmentRun::query()->findOrFail($result->segment_run_id);
-        $run = ProcessRun::findForAnyActor($segment->process_run_id);
+        $run = ProcessRunResolver::forAnyActor($segment->process_run_id)->one()->resolve();
 
         if (! $result->isValid() || $this->runProblems($run, $segment) !== []) {
             throw EvidenceRefused::notValid($result->id);

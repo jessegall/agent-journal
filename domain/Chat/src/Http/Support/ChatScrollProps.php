@@ -9,7 +9,7 @@ use App\Http\Contracts\LivePageProps;
 use App\Http\LiveEvents;
 use App\Http\Requests\Scripts\ProfileScriptRequest;
 use App\Http\Responses\ScrolledList;
-use App\Inboxes\Models\Inbox;
+use App\Resolvers\Inboxes\InboxResolver;
 use Domain\Chat\Data\ChatItemsPageData;
 use Domain\Chat\Data\ChatScrollScopeData;
 use Domain\Chat\Data\ChatScrollScopesData;
@@ -202,7 +202,7 @@ final readonly class ChatScrollProps
     /** @return ScrollReadFailureData|ScrollProp<DockPageData> */
     private function dockCards(ChatScrollScopeData $scope): ScrollReadFailureData|ScrollProp
     {
-        $inbox = Inbox::findById($scope->inboxId);
+        $inbox = InboxResolver::byId($scope->inboxId)->one()->resolve();
         $token = $this->request->cursor($scope->dockAfter);
 
         if ($token !== null && ! $this->dock->accepts($inbox, $token)) {

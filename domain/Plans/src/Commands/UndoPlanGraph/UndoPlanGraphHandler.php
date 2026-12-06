@@ -7,7 +7,7 @@ namespace Domain\Plans\Commands\UndoPlanGraph;
 use App\Bus\Attributes\AtomicChildren;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PlanGraphChangeMissing;
-use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Support\Plan\PlanGraphCache;
 use Domain\Tasks\Commands\ApplyTaskWaits\ApplyTaskWaitsCommand;
 use Generator;
@@ -28,7 +28,7 @@ final readonly class UndoPlanGraphHandler extends PlanCommandHandler
      */
     public function handle(UndoPlanGraphCommand $command): Generator
     {
-        $plan = Plan::findLockedStructure($command->planId);
+        $plan = PlanResolver::structure($command->planId)->locked()->one()->resolve();
         $actorId = $command->dispatchedBy()->id;
         $undo = $this->changes->undo($plan->id, $actorId)->getOrThrow(PlanGraphChangeMissing::undo());
 

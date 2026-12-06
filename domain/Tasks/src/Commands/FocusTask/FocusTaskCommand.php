@@ -10,6 +10,7 @@ use App\Bus\Command;
 use App\Bus\Contracts\RecordCommand;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
+use Domain\Tasks\Resolvers\TaskResolver;
 
 /**
  * Puts one of the caller's started tasks in its focus, the task it works on now, taking the focus from any other, and
@@ -24,6 +25,6 @@ final readonly class FocusTaskCommand extends Command implements RecordCommand
 
     public function subject(): Task
     {
-        return Task::findLockedById($this->taskId);
+        return TaskResolver::byId($this->taskId)->locked()->one()->resolve();
     }
 }

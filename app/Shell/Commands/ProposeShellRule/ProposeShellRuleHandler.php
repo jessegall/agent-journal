@@ -6,10 +6,10 @@ namespace App\Shell\Commands\ProposeShellRule;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\ProcessAdministration;
+use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Data\ProposalReceipt;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\RuleProposalRefused;
-use App\Shell\Models\ShellRequest;
 use App\Shell\ProposalChecks;
 use App\Shell\ShellRuleProposalService;
 
@@ -33,7 +33,7 @@ final readonly class ProposeShellRuleHandler implements CommandHandler
     public function handle(ProposeShellRuleCommand $command): ProposalReceipt
     {
         $actor = $command->dispatchedBy();
-        $request = ShellRequest::findLockedForChange($command->shellRequestId);
+        $request = ShellRequestResolver::forChange($command->shellRequestId)->locked()->one()->resolve();
 
         if (! $request->acceptsProposalFrom($actor, $this->administration->isGrantedToCaller())) {
             throw RuleProposalRefused::notTheRequester($request->id);

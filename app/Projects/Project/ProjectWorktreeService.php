@@ -11,6 +11,8 @@ use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Jobs\RemoveProjectCheckout;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Models\ProjectWorktree;
+use App\Resolvers\Projects\ProjectFolderResolver;
+use App\Resolvers\Projects\ProjectWorktreeResolver;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
@@ -58,7 +60,7 @@ final readonly class ProjectWorktreeService
      */
     public function remove(string $treeId): ProjectWorktree
     {
-        $tree = ProjectWorktree::findLocked($treeId);
+        $tree = ProjectWorktreeResolver::all($treeId)->locked()->one()->resolve();
 
         if (AgentSession::findLiveOf($tree->agent_id) !== null) {
             throw ProjectFolderRefused::worktreeInUse($tree->id);
@@ -75,7 +77,7 @@ final readonly class ProjectWorktreeService
 
     public function removalReceipt(ProjectWorktree $tree): WorktreeReceiptData
     {
-        $folder = ProjectFolder::findOfProject($tree->project_id);
+        $folder = ProjectFolderResolver::ofProject($tree->project_id)->one()->resolve();
 
         return $this->receiptOf($folder, $tree, 'remove');
     }

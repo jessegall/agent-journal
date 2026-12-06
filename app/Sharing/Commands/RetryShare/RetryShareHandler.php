@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\RetryShare;
 
 use App\Access\Contracts\SharePolicy;
+use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareAudit;
-use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Support\ShareSummary;
 
@@ -40,7 +40,7 @@ final readonly class RetryShareHandler extends SharingCommandHandler
     private function queueOpen(Share $share): void
     {
         $configurationId = $share->gatewayConfigurationId();
-        $configuration = ShareGatewayConfiguration::findUsable($configurationId);
+        $configuration = ShareGatewayConfigurationResolver::usable($configurationId)->one()->resolve();
 
         ShareGatewayOperation::create($configuration, GatewayOperationType::Open);
     }

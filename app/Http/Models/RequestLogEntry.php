@@ -109,18 +109,6 @@ final class RequestLogEntry extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * A page of the requests the filter keeps, newest first, older than the request of this id when one is given.
-     *
-     * @return list<self>
-     */
-    public static function findPage(RequestLogFilter $filter, string|null $beforeId, int $limit): array
-    {
-        $entries = self::query()->tap($filter->filter(...))->olderThan($beforeId)->newestFirst()->limit($limit)->get();
-
-        return array_values($entries->all());
-    }
-
     public static function findWithId(string $id): self
     {
         return self::query()->whereKey($id)->firstOrFail();

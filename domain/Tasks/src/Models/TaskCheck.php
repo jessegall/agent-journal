@@ -17,7 +17,6 @@ use Domain\Tasks\Resources\TaskCheckResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Collection;
 
 /**
  * @property string $id
@@ -160,16 +159,6 @@ final class TaskCheck extends JournalModel
     public static function findForProcessRun(string $runId): self|null
     {
         return self::query()->ofRun($runId)->first();
-    }
-
-    /**
-     * At most limit of the task's checks after the check id, newest first.
-     *
-     * @return Collection<int, self>
-     */
-    public static function findPageOf(string $taskId, string|null $afterId, int $limit): Collection
-    {
-        return self::query()->ofTask($taskId)->olderThan($afterId)->newestFirst()->limit($limit)->get();
     }
 
     // ----------[ Scopes ]----------

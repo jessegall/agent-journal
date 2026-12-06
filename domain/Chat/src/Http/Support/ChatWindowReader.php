@@ -20,6 +20,7 @@ use App\Messages\Contracts\MessageParticipants;
 use App\Messages\Enums\InboxPermission;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageReadEntry;
+use App\Resolvers\Agents\AgentRunningToolResolver;
 use App\Support\MarkdownText;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\ChatCapabilitiesData;
@@ -91,7 +92,7 @@ final readonly class ChatWindowReader
      */
     private function runningCommandOf(ChatAgent $agent): RunningCommandData|Optional
     {
-        return AgentRunningTool::findShownOf($agent->agentId)
+        return AgentRunningToolResolver::shownOf($agent->agentId)->optional()->resolve()
             ->map(function (AgentRunningTool $tool) {
                 $toolResource = $tool->asResource();
 

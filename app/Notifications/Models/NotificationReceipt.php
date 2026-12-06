@@ -15,7 +15,6 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use PhpOption\Option;
 
 /**
  * @property string $id
@@ -160,26 +159,6 @@ final class NotificationReceipt extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * The scope's visible receipts newest first by sequence, older than the given sequence when one is given, with
-     * their occurrences; at most the given number.
-     *
-     * @return list<self>
-     */
-    public static function findVisibleInScope(string $scopeId, int|null $beforeSequence, int $limit): array
-    {
-        $receipts = self::query()
-            ->inScope($scopeId)
-            ->visible()
-            ->beforeSequence($beforeSequence)
-            ->newestSequenceFirst()
-            ->with('occurrence')
-            ->limit($limit)
-            ->get();
-
-        return array_values($receipts->all());
-    }
-
-    /**
      * The scope's visible receipts of one target type whose target id the query lists, at most the given number.
      *
      * @param  Builder<*>  $ids
@@ -202,26 +181,6 @@ final class NotificationReceipt extends JournalModel
     }
 
     /**
-     * The scope's unread visible receipts after one sequence up to the watermark, oldest first, at most the limit:
-     * a seek on the scope's unread index that never reads read or hidden history.
-     *
-     * @return list<self>
-     */
-    public static function findUnreadThrough(string $scopeId, int $afterSequence, int $through, int $limit): array
-    {
-        $receipts = self::query()
-            ->inScope($scopeId)
-            ->unread()
-            ->visible()
-            ->inSequenceRange($afterSequence, $through)
-            ->inSequenceOrder()
-            ->limit($limit)
-            ->get();
-
-        return array_values($receipts->all());
-    }
-
-    /**
      * The receipts of these ids with their occurrences, by id.
      *
      * @param  list<string>  $ids
@@ -234,49 +193,6 @@ final class NotificationReceipt extends JournalModel
         }
 
         return self::query()->whereKey($ids)->with('occurrence')->get()->keyBy('id')->all();
-    }
-
-    /**
-     * The receipt of this id, only when it belongs to the scope.
-     *
-     * @return Option<self>
-     */
-    public static function findInScope(string $scopeId, string $id): Option
-    {
-        $receipt = self::query()->inScope($scopeId)->whereKey($id)->first();
-
-        return Option::fromValue($receipt);
-    }
-
-    /**
-     * The scope's receipts that lead to this target, at most the given number.
-     *
-     * @return list<self>
-     */
-    public static function findAllForTarget(string $scopeId, string $targetKey, string $targetId, int $limit): array
-    {
-        $receipts = self::query()
-            ->inScope($scopeId)
-            ->ofOccurrences(NotificationOccurrence::query()->subjectTarget($targetKey, $targetId))
-            ->limit($limit)
-            ->get();
-
-        return array_values($receipts->all());
-    }
-
-    /**
-     * The scope's receipt of the occurrence that leads to this target, when the scope holds one.
-     *
-     * @return Option<self>
-     */
-    public static function findForTarget(string $scopeId, string $targetKey, string $targetId): Option
-    {
-        $receipt = self::query()
-            ->inScope($scopeId)
-            ->ofOccurrences(NotificationOccurrence::query()->subjectTarget($targetKey, $targetId))
-            ->first();
-
-        return Option::fromValue($receipt);
     }
 
     // ----------[ Scopes ]----------

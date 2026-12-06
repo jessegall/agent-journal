@@ -102,18 +102,6 @@ final class ShareMember extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * The members the share's current scope still approves.
-     *
-     * @return list<self>
-     */
-    public static function findCurrentOf(Share $share): array
-    {
-        $members = self::query()->ofScope($share)->stillApproved()->oldestFirst()->get();
-
-        return array_values($members->all());
-    }
-
-    /**
      * The links the share's current scope still approves.
      *
      * @return list<string>

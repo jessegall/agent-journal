@@ -14,7 +14,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
-use PhpOption\Option;
 
 /**
  * @property string $id
@@ -141,30 +140,6 @@ final class RunOutcome extends JournalModel
         }
 
         return CarbonImmutable::parse((string) $newest);
-    }
-
-    /**
-     * The result of the run's current attempt, when one was recorded.
-     *
-     * @return Option<self>
-     */
-    public static function findForRun(ProcessRun $run): Option
-    {
-        $runOutcome = self::query()->ofAttempt($run->attempt_id)->first();
-
-        return Option::fromValue($runOutcome);
-    }
-
-    /**
-     * The attempt's result under its row lock, when one was recorded.
-     *
-     * @return Option<self>
-     */
-    public static function findLockedForAttempt(string $attemptId): Option
-    {
-        $runOutcome = self::locked()->ofAttempt($attemptId)->first();
-
-        return Option::fromValue($runOutcome);
     }
 
     // ----------[ Scopes ]----------

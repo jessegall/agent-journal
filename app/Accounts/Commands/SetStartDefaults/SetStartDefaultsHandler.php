@@ -6,6 +6,7 @@ namespace App\Accounts\Commands\SetStartDefaults;
 
 use App\Accounts\Models\Account;
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Accounts\AccountResolver;
 
 final readonly class SetStartDefaultsHandler implements CommandHandler
 {
@@ -17,7 +18,7 @@ final readonly class SetStartDefaultsHandler implements CommandHandler
         $account = Account::query()->findOrFail($command->accountId);
 
         if ($command->isDefault) {
-            foreach (Account::findDefaultsOf($account->driver) as $default) {
+            foreach (array_values(AccountResolver::defaultsOf($account->driver)->many()->resolve()->all()) as $default) {
                 if ($default->id !== $account->id) {
                     $default->setStartDefaults($default->start_model, $default->start_effort, false);
                 }

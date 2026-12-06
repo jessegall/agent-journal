@@ -11,6 +11,8 @@ use App\Notifications\Jobs\ContinueNotificationReads;
 use App\Notifications\Models\NotificationChange;
 use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
+use App\Resolvers\Notifications\NotificationReceiptResolver;
+use App\Resolvers\Notifications\NotificationScopeResolver;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -39,7 +41,7 @@ final readonly class NotificationReceiptService
      */
     public function ownedBy(ActorReference $actor, Closure $find): NotificationReceipt
     {
-        return NotificationScope::findFor($this->scopes->keyFor($actor), $actor)
+        return NotificationScopeResolver::for($this->scopes->keyFor($actor), $actor)->optional()->resolve()
             ->flatMap(fn (NotificationScope $scope) => $find($scope->id))
             ->getOrThrow(NotificationUnavailable::create());
     }
@@ -61,7 +63,7 @@ final readonly class NotificationReceiptService
      */
     public function markAllThrough(ActorReference $actor, int $through, CarbonImmutable $at): bool
     {
-        $scope = NotificationScope::findFor($this->scopes->keyFor($actor), $actor)
+        $scope = NotificationScopeResolver::for($this->scopes->keyFor($actor), $actor)->optional()->resolve()
             ->map(fn (NotificationScope $found) => NotificationScope::locked()->findOrFail($found->id))
             ->getOrThrow(NotificationUnavailable::create());
 
@@ -92,12 +94,12 @@ final readonly class NotificationReceiptService
             return true;
         }
 
-        $batch = NotificationReceipt::findUnreadThrough(
+        $batch = array_values(NotificationReceiptResolver::unreadThrough(
             $scope->id,
             $scope->mark_all_after,
             $through,
             self::MARK_ALL_BATCH,
-        );
+        )->many()->resolve()->all());
 
         foreach ($batch as $receipt) {
             if (! $receipt->markRead($at)) {

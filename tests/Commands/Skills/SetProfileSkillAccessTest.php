@@ -7,6 +7,7 @@ namespace Tests\Commands\Skills;
 use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\Models\Profile;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Profiles\ProfileResolver;
 use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Exceptions\SkillAlwaysOn;
@@ -76,6 +77,6 @@ final class SetProfileSkillAccessTest extends TestCase
      */
     private function accessesOfMainAgent(): array
     {
-        return ProfileSkill::resolveAccessesOf(Profile::findByKey(ProfileKey::fromString('agent'))->id);
+        return ProfileSkill::resolveAccessesOf(ProfileResolver::byKey(ProfileKey::fromString('agent'))->one()->resolve()->id);
     }
 }

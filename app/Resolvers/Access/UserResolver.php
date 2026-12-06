@@ -8,10 +8,16 @@ use App\Access\Models\User;
 use App\Resolvers\Access\Generated\UserResolverMakers;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
 use Closure;
 use Illuminate\Contracts\Auth\Guard;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
@@ -71,5 +77,15 @@ class UserResolver extends ModelResolver implements ResolvesRecordsContract
         }
 
         return ($this->read)(User::query()->whereKey($signedIn->id), $signedIn);
+    }
+
+    /**
+     * The user with this email; a missing one fails the read.
+     *
+     * @return ScopedRecords<User, UserResolver<User> & RecordResolver<User>, UserResolver<Option<User>> & OptionResolver<User>, UserResolver<Collection<int, User>> & CollectionResolver<User>, UserResolver<LengthAwarePaginator<int, User>> & PaginatorResolver<User>>
+     */
+    public static function withEmail(string $email): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->withEmail($email));
     }
 }

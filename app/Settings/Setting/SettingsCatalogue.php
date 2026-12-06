@@ -6,6 +6,7 @@ namespace App\Settings\Setting;
 
 use App\Http\Navigation\Contracts\GroupDeclaration;
 use App\Records\Models\SettingsRecord;
+use App\Resolvers\Records\SettingsRecordResolver;
 use App\Settings\Contracts\CatalogueValue;
 use App\Settings\Contracts\Setting;
 use App\Settings\Contracts\SettingsCatalogue as SettingsCatalogueContract;
@@ -49,7 +50,7 @@ final readonly class SettingsCatalogue implements SettingsCatalogueContract
             throw SettingsOwnerUnknown::for($owner);
         }
 
-        return $this->catalogueOf($owner, SettingsRecord::findSharedRuntimeForOwner($owner));
+        return $this->catalogueOf($owner, SettingsRecordResolver::sharedRuntimeForOwner($owner)->optional()->resolve());
     }
 
     public function everyOwner(): array

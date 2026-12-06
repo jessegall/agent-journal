@@ -39,7 +39,6 @@ use Domain\Tasks\Events\TaskDescribed;
 use Domain\Tasks\Events\TaskFinished;
 use Domain\Tasks\Events\TaskStarted;
 use Domain\Tasks\Exceptions\TaskChangedSinceRead;
-use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Exceptions\TaskRestartRefused;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\Resources\TaskResource;
@@ -424,16 +423,6 @@ final class Task extends JournalModel implements
     }
 
     /**
-     * The task with this id, unlocked; none is refused as missing.
-     *
-     * @throws TaskMissing
-     */
-    public static function findForId(string $id): self
-    {
-        return self::query()->whereKey($id)->firstOr(TaskMissing::throwing()->forId($id));
-    }
-
-    /**
      * The tasks with these ids, each with the columns a list of waits shows, by id; an id with no task is left out.
      *
      * @param  list<string>  $ids
@@ -450,14 +439,6 @@ final class Task extends JournalModel implements
 
         // Whole rows, as each one is read through its Resource.
         return self::query()->whereKey($unique)->get()->keyBy('id')->all();
-    }
-
-    /**
-     * The task read under its row lock, for a change that must happen once.
-     */
-    public static function findLockedById(string $id): self
-    {
-        return self::locked()->whereKey($id)->firstOr(TaskMissing::throwing()->forId($id));
     }
 
     /**

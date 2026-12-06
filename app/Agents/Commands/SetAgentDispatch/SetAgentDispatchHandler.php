@@ -10,6 +10,7 @@ use App\Agents\Exceptions\DispatchSettingRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Support\AgentProfiles;
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Agents\AgentResolver;
 
 final readonly class SetAgentDispatchHandler implements CommandHandler
 {
@@ -27,7 +28,7 @@ final readonly class SetAgentDispatchHandler implements CommandHandler
             throw ActorNotAllowed::asNonOwner();
         }
 
-        $agent = Agent::findLockedForSettings($command->agentId);
+        $agent = AgentResolver::forSettings($command->agentId)->locked()->one()->resolve();
         $agent->setDispatch($command->setting, $command->isEnabled, $this->profiles->profileAuthorizationOf($agent));
     }
 }

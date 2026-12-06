@@ -13,7 +13,6 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
-use PhpOption\Option;
 
 /**
  * A folder on another machine that its owner linked to the journal by running the folder line there: the project it
@@ -90,33 +89,11 @@ final class HostMachineFolder extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * The folders linked from other machines that are not removed, newest first.
-     *
-     * @return list<self>
-     */
-    public static function findLinked(): array
-    {
-        return array_values(self::query()->linked()->newestFirst()->limit(100)->get()->all());
-    }
-
-    /**
      * The project's linked folder on another machine, locked for its removal; none for a project with no such folder.
      */
     public static function findLockedLinkedOfProject(string $projectId): self|null
     {
         return self::locked()->acrossActors()->linked()->ofProject($projectId)->first();
-    }
-
-    /**
-     * The linked folder with the id; none for a removed one.
-     *
-     * @return Option<self>
-     */
-    public static function findLinkedWithId(string $id): Option
-    {
-        $folder = self::query()->acrossActors()->linked()->whereKey($id)->first();
-
-        return Option::fromValue($folder);
     }
 
     /**

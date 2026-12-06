@@ -8,6 +8,7 @@ use App\Inboxes\Models\Inbox;
 use App\Records\AssignmentDestination;
 use App\Records\Contracts\AssignmentDestination as AssignmentDestinationContract;
 use App\Records\Contracts\DestinationProvider;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Assign\AssigneeIdentity;
 
 /**
@@ -17,7 +18,7 @@ final readonly class InboxDestinationProvider implements DestinationProvider
 {
     public function destinationsFor(AssigneeIdentity $requested): AssignmentDestinationContract
     {
-        $inbox = Inbox::findLockedAssignee($requested);
+        $inbox = InboxResolver::assignee($requested)->locked()->one()->resolve();
 
         return AssignmentDestination::resolved($inbox, $inbox);
     }

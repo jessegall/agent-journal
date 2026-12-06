@@ -200,16 +200,6 @@ final class SkillRevision extends JournalModel
     }
 
     /**
-     * The skill's revisions, newest first.
-     *
-     * @return list<self>
-     */
-    public static function findHistoryOf(Skill $skill, int $limit): array
-    {
-        return array_values(self::query()->ofSkill($skill)->newestRevisionFirst()->limit($limit)->get()->all());
-    }
-
-    /**
      * The revision the skill's next draft takes: one past its newest.
      */
     public static function resolveNextRevision(Skill $skill): int

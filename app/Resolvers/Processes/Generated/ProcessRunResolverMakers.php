@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Processes\Generated;
+
+use App\Processes\Models\ProcessRun;
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Processes\ProcessRunResolver;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of ProcessRunResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type ProcessRunRecordResult ProcessRunResolver<ProcessRun>&RecordResolver<ProcessRun>
+ * @phpstan-type ProcessRunOptionResult ProcessRunResolver<Option<ProcessRun>>&OptionResolver<ProcessRun>
+ * @phpstan-type ProcessRunCollectionResult ProcessRunResolver<Collection<int, ProcessRun>>&CollectionResolver<ProcessRun>
+ * @phpstan-type ProcessRunPaginatorResult ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>>&PaginatorResolver<ProcessRun>
+ */
+trait ProcessRunResolverMakers
+{
+    /**
+     * @use ResolvesRecords<ProcessRun, ProcessRunRecordResult, ProcessRunOptionResult, ProcessRunCollectionResult, ProcessRunPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>
+     */
+    public static function oneById(string $id): ProcessRunResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>
+     */
+    public static function optionalById(string $id): ProcessRunResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>
+     */
+    public static function manyById(string ...$ids): ProcessRunResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): ProcessRunResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProcessRun>): mixed) | RecordScope<ProcessRun>  $scope
+     * @return ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>
+     */
+    public static function oneInScope(callable|RecordScope $scope): ProcessRunResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProcessRun>): mixed) | RecordScope<ProcessRun>  $scope
+     * @return ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): ProcessRunResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProcessRun>): mixed) | RecordScope<ProcessRun>  $scope
+     * @return ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>
+     */
+    public static function manyInScope(callable|RecordScope $scope): ProcessRunResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ProcessRun>): mixed) | RecordScope<ProcessRun>  $scope
+     * @return ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): ProcessRunResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the ProcessRun records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<ProcessRun>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<ProcessRun>
+     */
+    public static function modelClass(): string
+    {
+        return ProcessRun::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(ProcessRun::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(ProcessRun::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProcessRun>): ProcessRun  $read
+     * @return ProcessRunResolver<ProcessRun>&RecordResolver<ProcessRun>
+     */
+    protected static function makeRecord(Closure $read): ProcessRunResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends ProcessRunResolver<ProcessRun>
+             *
+             * @implements RecordResolver<ProcessRun>
+             */
+            class($read) extends ProcessRunResolver implements RecordResolver
+            {
+                final public function resolve(): ProcessRun
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProcessRun>): Option<ProcessRun>  $read
+     * @return ProcessRunResolver<Option<ProcessRun>>&OptionResolver<ProcessRun>
+     */
+    protected static function makeOption(Closure $read): ProcessRunResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends ProcessRunResolver<Option<ProcessRun>>
+             *
+             * @implements OptionResolver<ProcessRun>
+             */
+            class($read) extends ProcessRunResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProcessRun>): Collection<int, ProcessRun>  $read
+     * @return ProcessRunResolver<Collection<int, ProcessRun>>&CollectionResolver<ProcessRun>
+     */
+    protected static function makeCollection(Closure $read): ProcessRunResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends ProcessRunResolver<Collection<int, ProcessRun>>
+             *
+             * @implements CollectionResolver<ProcessRun>
+             */
+            class($read) extends ProcessRunResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ProcessRun>): LengthAwarePaginator<int, ProcessRun>  $read
+     * @return ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>>&PaginatorResolver<ProcessRun>
+     */
+    protected static function makePaginator(Closure $read): ProcessRunResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>>
+             *
+             * @implements PaginatorResolver<ProcessRun>
+             */
+            class($read) extends ProcessRunResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(ProcessRun::query());
+    }
+}

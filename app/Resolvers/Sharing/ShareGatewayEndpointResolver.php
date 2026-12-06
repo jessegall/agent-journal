@@ -1,0 +1,95 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Sharing;
+
+use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Sharing\Generated\ShareGatewayEndpointResolverMakers;
+use App\Sharing\Exceptions\GatewayLeaseRefused;
+use App\Sharing\Models\Share;
+use App\Sharing\Models\ShareGatewayConfiguration;
+use App\Sharing\Models\ShareGatewayEndpoint;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The ShareGatewayEndpoint records a caller may read: every method reads within them. Its own makers go here; the standard
+ * ones are in ShareGatewayEndpointResolverMakers, which make:resolver rewrites.
+ *
+ * @template T
+ *
+ * @extends ModelResolver<T>
+ *
+ * @implements ResolvesRecordsContract<ShareGatewayEndpoint>
+ */
+class ShareGatewayEndpointResolver extends ModelResolver implements ResolvesRecordsContract
+{
+    /**
+     * @use ShareGatewayEndpointResolverMakers<T>
+     */
+    use ShareGatewayEndpointResolverMakers;
+
+    /**
+     * The run's running endpoint of the configuration, newest version first and locked, if it has one.
+     *
+     * @return ScopedRecords<ShareGatewayEndpoint, ShareGatewayEndpointResolver<ShareGatewayEndpoint> & RecordResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Option<ShareGatewayEndpoint>> & OptionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Collection<int, ShareGatewayEndpoint>> & CollectionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<LengthAwarePaginator<int, ShareGatewayEndpoint>> & PaginatorResolver<ShareGatewayEndpoint>>
+     */
+    public static function runningOf(ShareGatewayConfiguration $configuration, string $runId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofConfiguration($configuration->id)->ofRun($runId)->stillRunning()
+            ->newestVersionFirst());
+    }
+
+    /**
+     * The newest opening or open endpoint version of the configuration, under any run, if it has one.
+     *
+     * @return ScopedRecords<ShareGatewayEndpoint, ShareGatewayEndpointResolver<ShareGatewayEndpoint> & RecordResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Option<ShareGatewayEndpoint>> & OptionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Collection<int, ShareGatewayEndpoint>> & CollectionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<LengthAwarePaginator<int, ShareGatewayEndpoint>> & PaginatorResolver<ShareGatewayEndpoint>>
+     */
+    public static function newestRunningOf(ShareGatewayConfiguration $configuration): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofConfiguration($configuration->id)->stillRunning()->newestVersionFirst());
+    }
+
+    /**
+     * The endpoints other runs opened that still count as running, locked for a change.
+     *
+     * @return ScopedRecords<ShareGatewayEndpoint, ShareGatewayEndpointResolver<ShareGatewayEndpoint> & RecordResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Option<ShareGatewayEndpoint>> & OptionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Collection<int, ShareGatewayEndpoint>> & CollectionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<LengthAwarePaginator<int, ShareGatewayEndpoint>> & PaginatorResolver<ShareGatewayEndpoint>>
+     */
+    public static function runningOfOtherRuns(string $runId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->notOfRun($runId)->stillRunning());
+    }
+
+    /**
+     * The run's open endpoints, whose health its supervisor checks.
+     *
+     * @return ScopedRecords<ShareGatewayEndpoint, ShareGatewayEndpointResolver<ShareGatewayEndpoint> & RecordResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Option<ShareGatewayEndpoint>> & OptionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Collection<int, ShareGatewayEndpoint>> & CollectionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<LengthAwarePaginator<int, ShareGatewayEndpoint>> & PaginatorResolver<ShareGatewayEndpoint>>
+     */
+    public static function openOfRun(string $runId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofRun($runId)->open()->oldestFirst()->limit(Share::LIVE_LIMIT));
+    }
+
+    /**
+     * The endpoint version of the configuration, locked, while the run holds it.
+     *
+     * @return ScopedRecords<ShareGatewayEndpoint, ShareGatewayEndpointResolver<ShareGatewayEndpoint> & RecordResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Option<ShareGatewayEndpoint>> & OptionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Collection<int, ShareGatewayEndpoint>> & CollectionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<LengthAwarePaginator<int, ShareGatewayEndpoint>> & PaginatorResolver<ShareGatewayEndpoint>>
+     */
+    public static function heldBy(string $configurationId, int $version, string $runId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->ofConfiguration($configurationId)
+            ->atVersion($version)
+            ->ofRun($runId))
+            ->refusing(GatewayLeaseRefused::forEndpoint($configurationId, $version));
+    }
+}

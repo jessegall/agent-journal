@@ -7,6 +7,7 @@ namespace Tests\Support\Settings;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Records\Models\SettingsRecord;
+use App\Resolvers\Records\SettingsRecordResolver;
 use App\Settings\Data\SettingsChange;
 use Closure;
 use Throwable;
@@ -42,7 +43,7 @@ trait ChangesReviewsSettings
     private function storeDirectly(Closure $change): void
     {
         SettingsRecord::create('Reviews');
-        $record = SettingsRecord::findSharedRuntimeForOwner('Reviews')->get();
+        $record = SettingsRecordResolver::sharedRuntimeForOwner('Reviews')->optional()->resolve()->get();
         $record->revise($change($record->document));
     }
 }

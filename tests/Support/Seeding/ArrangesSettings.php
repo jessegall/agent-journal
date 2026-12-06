@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Seeding;
 
 use App\Records\Models\SettingsRecord;
+use App\Resolvers\Records\SettingsRecordResolver;
 use App\Settings\Contracts\Setting;
 use App\Settings\Contracts\SettingCommands;
 use App\Settings\Contracts\SettingsRepository;
@@ -80,7 +81,7 @@ trait ArrangesSettings
      */
     public function settingsRevision(string $owner): int
     {
-        return SettingsRecord::findSharedRuntimeForOwner($owner)->map(
+        return SettingsRecordResolver::sharedRuntimeForOwner($owner)->optional()->resolve()->map(
             fn (SettingsRecord $record) => $record->revision,
         )->getOrElse(0);
     }

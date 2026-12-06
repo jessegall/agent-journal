@@ -179,11 +179,6 @@ final class ShellRequest extends JournalModel implements ProjectOwned
         return self::query()->withOperation($operation)->stillOpen()->newestFirst()->first();
     }
 
-    public static function findLockedForChange(string $id): self
-    {
-        return self::locked()->with('project')->whereKey($id)->sole();
-    }
-
     /**
      * @param  Builder<self>  $query
      */

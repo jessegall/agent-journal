@@ -19,6 +19,7 @@ use App\Processes\Exceptions\WatchedStartFailed;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Support\Docker\Dtos\ExecFrame;
 use App\Processes\Support\Docker\ExecFrames;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\States\StackTransaction;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Process\Factory as ProcessFactory;
@@ -97,7 +98,7 @@ final readonly class WatchedProcessService
             return;
         }
 
-        $run = ProcessRun::findForAnyActor($runId);
+        $run = ProcessRunResolver::forAnyActor($runId)->one()->resolve();
 
         $command = $run->plan->watchedCommand();
         $report = $this->queueReport($run, $command);

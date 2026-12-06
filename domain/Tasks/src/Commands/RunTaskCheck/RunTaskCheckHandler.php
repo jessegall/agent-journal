@@ -13,7 +13,7 @@ use Domain\Tasks\Exceptions\TaskRunMissing;
 use Domain\Tasks\Exceptions\TaskRunOfAnotherActor;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskCheck;
-use Domain\Tasks\Models\TaskRun;
+use Domain\Tasks\Resolvers\TaskRunResolver;
 
 final readonly class RunTaskCheckHandler extends TaskCommandHandler
 {
@@ -31,7 +31,7 @@ final readonly class RunTaskCheckHandler extends TaskCommandHandler
     public function handle(RunTaskCheckCommand $command, Task $task): string
     {
         $this->assertCurrentTaskRun($task, $command->runNumber);
-        $run = TaskRun::findNumberedOf($task, $command->runNumber);
+        $run = TaskRunResolver::numberedOf($task, $command->runNumber)->one()->resolve();
         $caller = $command->dispatchedBy();
 
         $this->processRuns->actorOf($command->processRunId)
