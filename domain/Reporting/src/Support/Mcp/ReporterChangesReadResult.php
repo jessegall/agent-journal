@@ -38,11 +38,7 @@ final readonly class ReporterChangesReadResult
     public function read(ToolArguments $arguments): ToolResult
     {
         $reporter = $this->actor->actor();
-        $run = $this->reporterRunResolver->runningOf($reporter)->optional()->resolve()->getOrElse(null);
-
-        if ($run === null) {
-            throw ReporterRunMissing::forActor($reporter);
-        }
+        $run = $this->reporterRunResolver->runningOf($reporter)->optional()->resolve()->getOrThrow(ReporterRunMissing::forActor($reporter));
 
         return $this->pages->reply(
             self::TOOL,

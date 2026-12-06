@@ -61,11 +61,11 @@ trait ArrangesProfiles
 
     public function profileDraftOf(ProfileKey $key): ProfileDraft
     {
-        return ProfileDraftResolver::ofProfile($key)->optional()->resolve()->getOrElse(null) ?? throw FixtureRefused::missingAlias(
+        return ProfileDraftResolver::ofProfile($key)->optional()->resolve()->getOrThrow(FixtureRefused::missingAlias(
             'profile draft',
             $key->key,
             self::OWNER,
-        );
+        ));
     }
 
     public function assertProfileActive(ProfileKey $key): self

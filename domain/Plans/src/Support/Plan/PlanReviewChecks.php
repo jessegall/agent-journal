@@ -34,11 +34,7 @@ final readonly class PlanReviewChecks
     public function certified(string $planId, int $editionNumber): array
     {
         $plan = $this->planResolver->structure($planId)->one()->resolve();
-        $edition = $this->planReviewEditionResolver->numberedIn($plan->id, $editionNumber)->optional()->resolve()->getOrElse(null);
-
-        if ($edition === null) {
-            throw PlanReviewRefused::notReviewing($plan->number, $plan->status->value);
-        }
+        $edition = $this->planReviewEditionResolver->numberedIn($plan->id, $editionNumber)->optional()->resolve()->getOrThrow(PlanReviewRefused::notReviewing($plan->number, $plan->status->value));
 
         if ($edition->status !== PlanReviewStatus::Requested) {
             throw PlanReviewRefused::alreadyDecided($plan->number, $edition->number, $edition->status->value);

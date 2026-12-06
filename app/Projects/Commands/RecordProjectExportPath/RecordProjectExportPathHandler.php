@@ -21,11 +21,7 @@ final readonly class RecordProjectExportPathHandler implements CommandHandler
      */
     public function handle(RecordProjectExportPathCommand $command): void
     {
-        $attempt = $this->projectExportAttemptResolver->waitingByDigest($command->codeDigest)->optional()->resolve()->getOrElse(null);
-
-        if ($attempt === null) {
-            throw FolderReportRefused::codeUnknown();
-        }
+        $attempt = $this->projectExportAttemptResolver->waitingByDigest($command->codeDigest)->optional()->resolve()->getOrThrow(FolderReportRefused::codeUnknown());
 
         $attempt->recordPath($command->path, $command->hostMachineName, $command->folderKeyDigest);
     }

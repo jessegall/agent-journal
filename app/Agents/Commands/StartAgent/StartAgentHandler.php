@@ -74,7 +74,7 @@ final readonly class StartAgentHandler implements CommandHandler
         }
 
         $starter = $this->actors->actor();
-        $session = $this->agentSessionResolver->liveOf($starter->id)->optional()->resolve()->getOrElse(null) ?? throw StartRefused::notRunning($starter->id);
+        $session = $this->agentSessionResolver->liveOf($starter->id)->optional()->resolve()->getOrThrow(StartRefused::notRunning($starter->id));
 
         if ($session->account_id !== $start->accountId || ! $session->driver_key->equals($driver->key())) {
             throw StartRefused::accountOfAnotherOwner($start->accountId);
