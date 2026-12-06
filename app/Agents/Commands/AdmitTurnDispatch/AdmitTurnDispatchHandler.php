@@ -11,6 +11,7 @@ use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnAdmission;
+use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnDispatch;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
@@ -44,13 +45,14 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
 
         $dispatch = $found->get();
 
-        $turn = $this->sessionTurnResolver->ofRequest($dispatch->id)->optional()->resolve()->getOrElse(null);
+        $turn = $this->sessionTurnResolver->ofRequest($dispatch->id)->optional()->resolve();
+        $reserved = $turn->filter(static fn (SessionTurn $started) => $started->status === SessionTurnStatus::Reserved);
 
-        if ($turn?->status === SessionTurnStatus::Reserved) {
+        if ($reserved->isDefined()) {
             return true;
         }
 
-        if ($turn !== null || $dispatch->request === null) {
+        if ($turn->isDefined() || $dispatch->request === null) {
             $dispatch->finish();
 
             return false;

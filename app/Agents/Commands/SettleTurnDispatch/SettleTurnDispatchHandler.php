@@ -8,6 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Enums\SessionTurnStatus;
+use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 
@@ -35,9 +36,10 @@ final readonly class SettleTurnDispatchHandler implements CommandHandler
 
         $dispatch = $found->get();
 
-        $turn = $this->sessionTurnResolver->ofRequest($dispatch->id)->optional()->resolve()->getOrElse(null);
+        $turn = $this->sessionTurnResolver->ofRequest($dispatch->id)->optional()->resolve();
+        $reserved = $turn->filter(static fn (SessionTurn $started) => $started->status === SessionTurnStatus::Reserved);
 
-        if ($turn?->status === SessionTurnStatus::Reserved) {
+        if ($reserved->isDefined()) {
             $dispatch->waitUntil(CarbonImmutable::now()->addSeconds(self::SECONDS_BEFORE_RETRY));
 
             return;
