@@ -20,7 +20,7 @@ final readonly class ChangeAgentProjectsCommand extends ProjectCommand
 {
     public function __construct(
         public string $agentId,
-        public int $readAtRevision,
         public AgentProjectSetData $projects,
+        public int $readAtRevision,
     ) {}
 }

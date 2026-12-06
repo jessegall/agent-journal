@@ -151,9 +151,9 @@ final class PostCommentRequest extends RecordTargetRequest
 
         return new PostTextCommentCommand(
             $target,
-            $this->body(),
-            $range,
-            $this->submissionKey(),
+            body: $this->body(),
+            range: $range,
+            submissionKey: $this->submissionKey(),
         );
     }
 

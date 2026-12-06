@@ -15,6 +15,7 @@ use Domain\Chat\Data\MarkSnapshot;
 use Domain\Chat\Dtos\MarkChange;
 use Domain\Chat\Enums\ActivityMarkType;
 use Domain\Chat\Events\ActivityMarkShown;
+use Domain\Chat\Models\Concerns\BelongsToChat;
 use Domain\Chat\Resources\ActivityMarkResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -30,7 +31,6 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property string $actor_id
  * @property ActivityMarkType|null $type
  * @property string|null $subject
- * @property string|null $chat_id
  * @property string|null $source_type
  * @property string|null $source_id
  * @property int|null $version
@@ -46,6 +46,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  */
 final class ActivityMark extends JournalModel implements AuthoredModel
 {
+    use BelongsToChat;
     use Linkable;
 
     protected $table = 'chat_activity_marks';
@@ -88,7 +89,7 @@ final class ActivityMark extends JournalModel implements AuthoredModel
     public static function createForChange(MarkChange $change): self
     {
         $mark = new self();
-        $mark->chat_id = $change->chatId();
+        $mark->assignToChat($change->chatId());
         $mark->source_type = $change->source->type;
         $mark->source_id = $change->source->id;
         $mark->actor_type = $change->origin->actor->actorType();
@@ -166,15 +167,6 @@ final class ActivityMark extends JournalModel implements AuthoredModel
     }
 
     // ----------[ Scopes ]----------
-
-    /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function inChat(Builder $query, string $chatId): void
-    {
-        $query->where('chat_id', $chatId);
-    }
 
     /**
      * The marks that stand for the source.

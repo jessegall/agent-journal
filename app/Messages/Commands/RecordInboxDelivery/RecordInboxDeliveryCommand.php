@@ -19,7 +19,7 @@ final readonly class RecordInboxDeliveryCommand extends MessageCommand
      */
     public function __construct(
         public string $inboxId,
-        public ActorReference $reader,
         public array $messageIds,
+        public ActorReference $reader,
     ) {}
 }

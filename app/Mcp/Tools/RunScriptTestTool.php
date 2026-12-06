@@ -35,6 +35,6 @@ final class RunScriptTestTool extends ScriptTool
         $version = $arguments->wholeNumber('working_version');
         $scenario = $arguments->data('scenario', ScriptScenario::class);
 
-        return new RunScriptTestCommand($profile, $version, $scenario);
+        return new RunScriptTestCommand($profile, workingVersion: $version, scenario: $scenario);
     }
 }

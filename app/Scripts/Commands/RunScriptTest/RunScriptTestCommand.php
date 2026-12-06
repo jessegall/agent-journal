@@ -22,7 +22,7 @@ final readonly class RunScriptTestCommand extends ScriptCommand
 {
     public function __construct(
         public ProfileKey $profile,
-        public int $workingVersion,
         public ScriptScenario $scenario,
+        public int $workingVersion,
     ) {}
 }

@@ -40,11 +40,19 @@ final class LinkRecordsTest extends TestCase
     {
         $this->journal->owner();
         $localId = TestProjectFactory::local()->id;
-        $document = $this->journal->run(new CreateDocumentCommand('Design', 'What we build', "Text\n", $localId))->get();
+        $document = $this->journal->run(
+            new CreateDocumentCommand('Design', 'What we build', "Text\n", $localId),
+        )->get();
         $target = new RecordIdentity(Document::linkType(), $document->id);
 
         $report = $this->journal->run(
-            new CreateReportCommand('Check', 'What we found', "All good\n", $localId, [$target]),
+            new CreateReportCommand(
+                title: 'Check',
+                abstract: 'What we found',
+                body: "All good\n",
+                projectId: $localId,
+                relatedRecords: [$target],
+            ),
         )->get();
 
         $this->assertTrue(Link::query()->withSourceKey(Report::linkType(), $report->id)->exists());
@@ -54,8 +62,12 @@ final class LinkRecordsTest extends TestCase
     {
         $this->journal->owner();
         $localId = TestProjectFactory::local()->id;
-        $document = $this->journal->run(new CreateDocumentCommand('Design', 'What we build', "Text\n", $localId))->get();
-        $report = $this->journal->run(new CreateReportCommand('Check', 'What we found', "All good\n", $localId))->get();
+        $document = $this->journal->run(
+            new CreateDocumentCommand('Design', 'What we build', "Text\n", $localId),
+        )->get();
+        $report = $this->journal->run(
+            new CreateReportCommand(title: 'Check', abstract: 'What we found', body: "All good\n", projectId: $localId),
+        )->get();
         $source = new RecordIdentity(Report::linkType(), $report->id);
         $target = new RecordIdentity(Document::linkType(), $document->id);
 

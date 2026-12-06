@@ -45,9 +45,15 @@ final class RestoreSkillTest extends TestCase
 
     public function test_restore_appends_the_old_content_as_a_new_revision(): void
     {
-        $created = $this->runCommand(new CreateSkillCommand('user-review-notes', 'create-1', $this->draft('First.')));
-        $this->runCommand(new ReviseSkillCommand($created->skillId, 1, 'revise-1', $this->draft('Second.')));
-        $restored = $this->runCommand(new RestoreSkillCommand($created->skillId, 1, 2, 'restore-1'));
+        $created = $this->runCommand(
+            new CreateSkillCommand(key: 'user-review-notes', requestId: 'create-1', draft: $this->draft('First.')),
+        );
+        $this->runCommand(
+            new ReviseSkillCommand(skill: $created->skillId, expectedRevision: 1, requestId: 'revise-1', draft: $this->draft('Second.')),
+        );
+        $restored = $this->runCommand(
+            new RestoreSkillCommand(skill: $created->skillId, revision: 1, expectedRevision: 2, requestId: 'restore-1'),
+        );
         $skill = Skill::query()->whereKey($created->skillId)->firstOrFail();
 
         $this->assertSame(3, $restored->revision);

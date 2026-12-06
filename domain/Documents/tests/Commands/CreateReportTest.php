@@ -56,13 +56,15 @@ final class CreateReportTest extends TestCase
 
     public function test_a_report_is_filed_and_a_document_number_never_selects_it(): void
     {
-        $this->bus()->run(new CreateDocumentCommand('Design', 'What we build', "Text\n", TestProjectFactory::local()->id));
+        $this->bus()->run(
+            new CreateDocumentCommand('Design', 'What we build', "Text\n", TestProjectFactory::local()->id),
+        );
 
         $report = $this->bus()->run(new CreateReportCommand(
-            'Check',
-            'What we found',
-            self::GOOD_REPORT,
-            TestProjectFactory::local()->id,
+            title: 'Check',
+            abstract: 'What we found',
+            body: self::GOOD_REPORT,
+            projectId: TestProjectFactory::local()->id,
         ))->get();
 
         $this->assertSame(self::FIRST_REPORT, $report->label());
@@ -79,11 +81,11 @@ final class CreateReportTest extends TestCase
         $target = new RecordIdentity(Document::linkType(), $document->id);
 
         $report = $this->bus()->run(new CreateReportCommand(
-            'Check',
-            'What we found',
-            self::GOOD_REPORT,
-            TestProjectFactory::local()->id,
-            [$target, $target],
+            title: 'Check',
+            abstract: 'What we found',
+            body: self::GOOD_REPORT,
+            projectId: TestProjectFactory::local()->id,
+            relatedRecords: [$target, $target],
         ))->get();
 
         $source = Report::query()->findOrFail($report->id);
@@ -95,11 +97,11 @@ final class CreateReportTest extends TestCase
         $missing = new RecordIdentity(Document::linkType(), strtolower((string) Str::ulid()));
 
         $this->assertThrows(fn () => $this->bus()->run(new CreateReportCommand(
-            'Check',
-            'What we found',
-            self::GOOD_REPORT,
-            TestProjectFactory::local()->id,
-            [$missing],
+            title: 'Check',
+            abstract: 'What we found',
+            body: self::GOOD_REPORT,
+            projectId: TestProjectFactory::local()->id,
+            relatedRecords: [$missing],
         )), RecordUnavailable::class);
 
         $this->assertSame(0, Report::query()->count());
@@ -108,7 +110,9 @@ final class CreateReportTest extends TestCase
     public function test_markdown_that_cannot_be_published_is_refused(): void
     {
         $this->assertThrows(
-            fn () => $this->bus()->run(new CreateReportCommand('Check', 'What we found', "## Found\n", TestProjectFactory::local()->id)),
+            fn () => $this->bus()->run(
+                new CreateReportCommand(title: 'Check', abstract: 'What we found', body: "## Found\n", projectId: TestProjectFactory::local()->id),
+            ),
             DraftMarkdownInvalid::class,
         );
     }

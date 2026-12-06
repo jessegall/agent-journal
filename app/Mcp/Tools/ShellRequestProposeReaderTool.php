@@ -46,8 +46,8 @@ final class ShellRequestProposeReaderTool extends JournalWriteTool
 
         return new ProposeReaderCommand(
             $shellRequestId,
-            $declarationRevision,
-            $definition,
+            declarationRevision: $declarationRevision,
+            definition: $definition,
         );
     }
 

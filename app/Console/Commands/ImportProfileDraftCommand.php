@@ -77,8 +77,8 @@ final class ImportProfileDraftCommand extends Command
 
         $revision = $commands->run(new SaveProfileDraftCommand(
             $profile,
-            $expectedRevision,
-            $scriptSource,
+            expectedRevision: $expectedRevision,
+            source: $scriptSource,
         ))->get();
 
         $this->line("{$profile}: draft revision {$revision}");

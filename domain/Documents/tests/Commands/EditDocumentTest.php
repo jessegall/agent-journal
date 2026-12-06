@@ -64,10 +64,10 @@ final class EditDocumentTest extends TestCase
         $replacement = str_repeat('a', 1024 * 1024);
 
         $id = $bus->run(new BeginUploadCommand(
-            UploadType::EditReplacement,
-            strlen($replacement),
-            hash('sha256', $replacement),
-            TestProjectFactory::local()->id,
+            type: UploadType::EditReplacement,
+            bytes: strlen($replacement),
+            digest: hash('sha256', $replacement),
+            projectId: TestProjectFactory::local()->id,
         ))->get();
 
         foreach (str_split($replacement, AppendUploadCommand::CHUNK_BYTE_LIMIT) as $index => $chunk) {

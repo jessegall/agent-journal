@@ -75,7 +75,7 @@ final readonly class ApplyProfileSettingsHandler implements CommandHandler
         yield new ActivateProfilesCommand($proposal);
 
         foreach ($this->orderedSkillChanges($settings) as $change) {
-            yield new SetProfileSkillAccessCommand($command->profile, $change->skill, $change->access);
+            yield new SetProfileSkillAccessCommand($command->profile, skill: $change->skill, access: $change->access);
         }
 
         return $draft->finishSettings();

@@ -84,15 +84,21 @@ final class BindTaskCheckTest extends TestCase
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
         $this->runCommand(new StartTaskCommand($task->id));
 
-        $this->runCommand(new RunTaskCheckCommand($task->id, 1, $ownerCheckId, $command));
+        $this->runCommand(
+            new RunTaskCheckCommand($task->id, runNumber: 1, processRunId: $ownerCheckId, operation: $command),
+        );
 
         $this->assertThrows(
-            fn () => $this->runCommand(new RunTaskCheckCommand($task->id, 1, $other, $command)),
+            fn () => $this->runCommand(
+                new RunTaskCheckCommand($task->id, runNumber: 1, processRunId: $other, operation: $command),
+            ),
             ProcessRunOfAnotherActor::class,
         );
 
         $this->assertThrows(
-            fn () => $this->runCommand(new RunTaskCheckCommand($task->id, 1, $ownerCheckId, $command)),
+            fn () => $this->runCommand(
+                new RunTaskCheckCommand($task->id, runNumber: 1, processRunId: $ownerCheckId, operation: $command),
+            ),
             TaskCheckRefused::class,
         );
 

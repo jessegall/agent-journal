@@ -10,7 +10,7 @@ declare(strict_types=1);
  *   php tools/refactoring/guideline-code.php --apply
  *       writes each such block from its file.
  *
- * A block names its file on the line above its fence: <!-- code: app/Path/To/Class.php -->
+ * A block names its file on the line above the code block: <!-- code: app/Path/To/Class.php -->
  */
 main(array_slice($argv, 1));
 

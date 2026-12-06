@@ -6,9 +6,11 @@ namespace Domain\Chat\Commands\ProjectChatMark;
 
 use App\Bus\Attributes\Atomic;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\DockProjectedSource\DockProjectedSourceCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
@@ -20,8 +22,6 @@ use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Resolvers\ChatMessageResolver;
 use Domain\Chat\Resolvers\ChatResolver;
-use Domain\Chat\Resolvers\Scopes\MemberScope;
-use Domain\Chat\Resolvers\Scopes\SourceEntryScope;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Generator;
 use PhpOption\None;
@@ -30,9 +30,9 @@ use PhpOption\Some;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(ChatMessage::class, SourceEntryScope::class)]
+#[Scoped(Chat::class, new PredicateScope('attachedTo', new Bind('change.address.recipient')))]
 
-#[Scoped(Chat::class, new MemberScope('change.address.recipient'))]
+#[Scoped(ChatMessage::class, new PredicateScope('forSourceKey', new Bind('source.type'), new Bind('source.id')))]
 
 /**
  * Keeps the newer view of a mark in the chat its fact named and shows it there: a new line of its own, or the record

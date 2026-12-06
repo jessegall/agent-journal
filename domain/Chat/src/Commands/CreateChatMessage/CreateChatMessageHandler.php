@@ -5,20 +5,20 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\CreateChatMessage;
 
 use App\Messages\Exceptions\InboxUnavailable;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use App\Support\ServerClock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Resolvers\ChatMessageResolver;
-use Domain\Chat\Resolvers\Scopes\LatestEntryScope;
-use Domain\Chat\Resolvers\Scopes\SourceEntryScope;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(ChatMessage::class, SourceEntryScope::class)]
+#[Scoped(ChatMessage::class, new PredicateScope('forSourceKey', new Bind('source.type'), new Bind('source.id')))]
 
 /**
  * Records a record in the inbox's chat once: the entry it has already is answered, and a new one goes after the
@@ -37,7 +37,7 @@ final readonly class CreateChatMessageHandler extends ChatCommandHandler
         #[Optional]
         private ChatMessageResolver $message,
 
-        #[Optional, Lock, Scoped([LatestEntryScope::class])]
+        #[Optional, Lock, Scoped([new PredicateScope('newestInInbox', new Bind('inboxId'))])]
         private ChatMessageResolver $latestMessage,
 
         // ----------[ Dependencies ]----------

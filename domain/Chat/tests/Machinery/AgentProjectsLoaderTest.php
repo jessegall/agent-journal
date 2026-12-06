@@ -32,13 +32,21 @@ final class AgentProjectsLoaderTest extends TestCase
         $this->journal->owner()->idleAgent('Writer')->exportFolders(['manual' => '/srv/manual']);
         $writer = $this->journal->agentCalled('Writer');
         $folder = $this->journal->readyFolder('manual', 'Manual');
-        $given = new AgentProjectSetData([new AgentProjectChoiceData($folder->project_id, WorkspaceMode::Direct)], $folder->project_id);
-        $this->journal->asOwner(new ChangeAgentProjectsCommand($writer->id, $writer->project_revision, $given));
+        $given = new AgentProjectSetData(
+            [new AgentProjectChoiceData($folder->project_id, WorkspaceMode::Direct)],
+            $folder->project_id,
+        );
+        $this->journal->asOwner(
+            new ChangeAgentProjectsCommand($writer->id, readAtRevision: $writer->project_revision, projects: $given),
+        );
         $this->journal->actAs('Owner');
 
         $projects = $this->read('Writer');
 
-        $this->assertSame([$folder->project_id], array_map(fn (AgentProjectResource $project) => $project->projectId, $projects->assigned));
+        $this->assertSame(
+            [$folder->project_id],
+            array_map(fn (AgentProjectResource $project) => $project->projectId, $projects->assigned),
+        );
         $this->assertSame(AgentResolver::one($writer->id)->resolve()->project_revision, $projects->revision);
         $this->assertFalse($projects->isTerminal);
     }

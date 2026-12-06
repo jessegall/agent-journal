@@ -187,7 +187,7 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
         $this->unreadIds = [...$unread->map(fn (Message $message) => $message->id)];
         $reader = ActorReference::of($agent);
 
-        return new RecordInboxDeliveryCommand($this->inboxId, $reader, $this->unreadIds);
+        return new RecordInboxDeliveryCommand($this->inboxId, reader: $reader, messageIds: $this->unreadIds);
     }
 
     private function replyFor(string $messageId): ReplyMessageState|null

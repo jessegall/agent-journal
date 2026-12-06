@@ -42,9 +42,9 @@ trait AddressesWorkInbox
 
         yield new RecordSkillReadCommand(
             $input->hook->sessionId,
-            $input->skillKey,
-            $input->evidence,
-            $address,
+            skillKey: $input->skillKey,
+            evidence: $input->evidence,
+            address: $address,
         );
         yield StateReplyDecision::allow();
     }

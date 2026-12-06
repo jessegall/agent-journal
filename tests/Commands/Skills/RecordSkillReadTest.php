@@ -46,7 +46,12 @@ final class RecordSkillReadTest extends TestCase
         $session = $this->journal->sessionOf('Writer');
 
         $isRecorded = $this->journal->asOwner(
-            new RecordSkillReadCommand($session->id, self::HANDED, ReadEvidence::FullFileRead, null),
+            new RecordSkillReadCommand(
+                $session->id,
+                skillKey: self::HANDED,
+                evidence: ReadEvidence::FullFileRead,
+                address: null,
+            ),
         )->get();
 
         $this->assertTrue($isRecorded);
@@ -58,7 +63,12 @@ final class RecordSkillReadTest extends TestCase
         $session = $this->journal->sessionOf('Writer');
 
         $isRecorded = $this->journal->asOwner(
-            new RecordSkillReadCommand($session->id, 'journal-plans', ReadEvidence::FullFileRead, null),
+            new RecordSkillReadCommand(
+                $session->id,
+                skillKey: 'journal-plans',
+                evidence: ReadEvidence::FullFileRead,
+                address: null,
+            ),
         )->get();
 
         $this->assertFalse($isRecorded);
@@ -72,7 +82,9 @@ final class RecordSkillReadTest extends TestCase
     {
         return array_map(
             fn (SkillReadEntry $entry) => $entry->skill_key,
-            array_values(SkillReadEntryResolver::withScope(new NewestSessionReadsScope($sessionId, 10))->many()->resolve()->all()),
+            array_values(
+                SkillReadEntryResolver::withScope(new NewestSessionReadsScope($sessionId, 10))->many()->resolve()->all(),
+            ),
         );
     }
 }

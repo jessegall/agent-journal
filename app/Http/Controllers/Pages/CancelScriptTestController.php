@@ -20,7 +20,7 @@ final readonly class CancelScriptTestController
         CommandBus $commands,
         PageActionResponder $responses,
     ): RedirectResponse {
-        $commands->run(new CancelScriptTestCommand(ProfileKey::fromString($profile), $run));
+        $commands->run(new CancelScriptTestCommand(profile: ProfileKey::fromString($profile), runId: $run));
 
         return $responses->back();
     }

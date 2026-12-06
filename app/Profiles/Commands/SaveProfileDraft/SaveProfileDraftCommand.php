@@ -19,8 +19,8 @@ final readonly class SaveProfileDraftCommand extends ProfileCommand
 {
     public function __construct(
         public ProfileKey $profile,
-        public int $expectedRevision,
         public ScriptSource $source,
+        public int $expectedRevision,
         public int|null $expectedWorkingVersion = null,
     ) {}
 }

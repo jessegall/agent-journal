@@ -18,5 +18,5 @@ use App\Scripts\ScriptCommand;
 #[Authorize(ProfilePolicy::class, AccessType::AdministerProfiles)]
 final readonly class CancelScriptTestCommand extends ScriptCommand
 {
-    public function __construct(public ProfileKey $profile, public string $runId) {}
+    public function __construct(public string $runId, public ProfileKey $profile) {}
 }

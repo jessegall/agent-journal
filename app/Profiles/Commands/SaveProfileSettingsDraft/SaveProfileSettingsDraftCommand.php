@@ -21,8 +21,8 @@ final readonly class SaveProfileSettingsDraftCommand extends ProfileCommand
 {
     public function __construct(
         public ProfileKey $profile,
+        public ProfileSettingsData $settings,
         public int $settingsVersion,
         public int $activeRevision,
-        public ProfileSettingsData $settings,
     ) {}
 }

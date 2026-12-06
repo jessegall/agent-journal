@@ -7,8 +7,8 @@ namespace Domain\Comments\Dtos;
 use App\Support\Data\RecordIdentity;
 
 /**
- * What one submission of a comment says: the record, the place in it and the exact body. Its digest tells a retry of
- * the same comment from a second comment sent under the same submission key.
+ * What one submission of a comment says: the record, the place in it and the exact body. Its digest sets a retry
+ * of the same comment apart from a second comment sent under the same submission key.
  */
 final readonly class CommentSubmission
 {

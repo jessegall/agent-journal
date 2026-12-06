@@ -21,8 +21,8 @@ final readonly class RestoreShellRuleCommand extends ShellCommand
 {
     public function __construct(
         public string $classificationRuleId,
+        public string $requestId,
         public int $fromRevision,
         public int $expectedRevision,
-        public string $requestId,
     ) {}
 }

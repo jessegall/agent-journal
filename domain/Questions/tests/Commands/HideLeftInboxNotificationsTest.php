@@ -59,10 +59,10 @@ final class HideLeftInboxNotificationsTest extends TestCase
     {
         $this->journal->actAs($agent)->run(new PostQuestionCommand(
             $this->journal->sharedInboxOf('Owner', $agent)->id,
-            $this->journal->actorCalled('Owner'),
-            'Which database?',
-            QuestionType::Open,
-            TestProjectFactory::local()->id,
+            target: $this->journal->actorCalled('Owner'),
+            text: 'Which database?',
+            type: QuestionType::Open,
+            projectId: TestProjectFactory::local()->id,
         ));
     }
 }

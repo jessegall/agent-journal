@@ -46,10 +46,10 @@ final class CreatePlanTool extends PlanWriteTool
         $type = $arguments->enum('type', PlanType::class);
 
         return new CreatePlanCommand(
-            $title,
-            $brief,
-            $type,
-            $this->selectedProject(),
+            title: $title,
+            brief: $brief,
+            type: $type,
+            projectId: $this->selectedProject(),
         );
     }
 

@@ -31,11 +31,11 @@ final class RecordShippedSampleTest extends TestCase
         $this->journal->owner();
         $this->localProject();
         $requestId = $this->journal->asOwner(new OpenShellRequestCommand(
-            $reader->invocation,
-            $digest,
-            $reader->invocation,
-            base_path(),
-            RequestPauseReason::ReaderRequired,
+            operation: $reader->invocation,
+            bindingDigest: $digest,
+            line: $reader->invocation,
+            workingFolder: base_path(),
+            reason: RequestPauseReason::ReaderRequired,
         ))->get();
         $this->journal->asOwner(new ProposeShellRuleCommand($requestId, 'shipped', $reader->proposalReplacing($core)));
         $sample = $reader->samples()[0];

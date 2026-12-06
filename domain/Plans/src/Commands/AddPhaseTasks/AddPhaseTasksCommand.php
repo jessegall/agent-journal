@@ -26,9 +26,9 @@ final readonly class AddPhaseTasksCommand extends PlanCommand
      */
     public function __construct(
         public string $phaseId,
-        public int $expectedRevision,
         #[Min(1)]
         #[Max(self::MAX_TASKS)]
         public array $taskIds,
+        public int $expectedRevision,
     ) {}
 }

@@ -57,9 +57,9 @@ final readonly class SaveScriptRevisionHandler implements CommandHandler
 
         return yield from Child::result(new SaveProfileDraftCommand(
             $command->profile,
-            $command->savedRevision,
-            $draft->workingSource(),
-            $command->workingVersion,
+            expectedRevision: $command->savedRevision,
+            source: $draft->workingSource(),
+            expectedWorkingVersion: $command->workingVersion,
         ));
     }
 }

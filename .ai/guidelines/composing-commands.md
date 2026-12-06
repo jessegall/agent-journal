@@ -119,6 +119,12 @@ What makes it a good handler:
   private method never yields a command.
 - **Values that always travel together are one value.** The driver, account, model and effort of a session are a
   `SessionOptions`. The record that holds them hands them out (`$switch->options()`), so no call lists the four.
+- **A value read twice is a local variable.** `$source = $command->source;` once, then `$source` after it. The same
+  holds for `$command->actor()` and for anything read from a held record.
+- **What a constructor makes is named before it is used.** `$entry = DockEntry::create(...);` and then
+  `return $entry->id;` on its own line, never `return DockEntry::create(...)->id;`.
+- **A default belongs to the method that takes it.** A caller that wants the usual value passes nothing: the named
+  constructor declares the default itself, as its last optional parameter.
 - **A step is a command of its own only when that helps.** A step that only this action runs, and that reads as part
   of it, stays in this handler. It becomes a child command when a second action needs it, or when it belongs to
   another part of the code: releasing the session's projects is a command of Projects, closing its stack a command of
@@ -215,6 +221,9 @@ final readonly class ReleaseSessionProjectsHandler implements CommandHandler
 
 ## What a command holds and gives back
 
+- Group promoted constructor parameters in this order: required ids, required value objects and enums, required plain
+  values, then optional parameters. Keep the order within each group. Run
+  `php tools/refactoring/command-parameters.php --write` to order the declarations and update affected calls.
 - A command holds ids, small value classes and lists of them. It never holds a database model and never an array used
   as a map. Pass the id, and let the handler read and lock its own row.
 - A command says what its handler gives back in its doc comment: `@extends SessionCommand<string>`. Run

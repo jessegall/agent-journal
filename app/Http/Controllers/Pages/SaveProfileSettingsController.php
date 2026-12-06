@@ -27,9 +27,9 @@ final readonly class SaveProfileSettingsController
 
         $command = new SaveProfileSettingsDraftCommand(
             $key,
-            $version->settingsVersion,
-            $version->activeRevision,
-            $input->settings,
+            settingsVersion: $version->settingsVersion,
+            activeRevision: $version->activeRevision,
+            settings: $input->settings,
         );
 
         $next = $commands->run($command)->get();

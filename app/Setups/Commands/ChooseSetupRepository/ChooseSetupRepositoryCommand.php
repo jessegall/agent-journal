@@ -22,8 +22,8 @@ final readonly class ChooseSetupRepositoryCommand extends SetupCommand
 
     public function __construct(
         public string $runId,
-        public int $revision,
         public string $repositoryId,
+        public int $revision,
         public string $fullName,
     ) {}
 }

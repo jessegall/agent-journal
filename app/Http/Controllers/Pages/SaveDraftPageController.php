@@ -32,8 +32,8 @@ final readonly class SaveDraftPageController
     ): RedirectResponse {
         $revision = $commands->run(new SaveProfileDraftCommand(
             $call->profile,
-            $call->expectedRevision,
-            $call->scriptSource(),
+            expectedRevision: $call->expectedRevision,
+            source: $call->scriptSource(),
         ))->get();
 
         $checked = $drafts->checked($call->profile, $revision, $call->scriptSource());

@@ -18,8 +18,8 @@ use App\Processes\ProcessCommand;
 final readonly class RecordProcessRunCommand extends ProcessCommand
 {
     public function __construct(
-        public string $line,
         public ShellDialect $dialect,
+        public string $line,
         public string $folder,
         public string $requestKey,
     ) {}

@@ -44,7 +44,12 @@ final class AppendUploadTest extends TestCase
         $bus = $this->app->make(CommandBus::class);
         $digest = hash('sha256', $text);
         $projectId = TestProjectFactory::local()->id;
-        $begin = new BeginUploadCommand(UploadType::DocumentBody, strlen($text), $digest, $projectId);
+        $begin = new BeginUploadCommand(
+            type: UploadType::DocumentBody,
+            bytes: strlen($text),
+            digest: $digest,
+            projectId: $projectId,
+        );
         $id = $bus->run($begin)->get();
         $append = new AppendUploadCommand($id, 0, $piece, hash('sha256', $piece));
 

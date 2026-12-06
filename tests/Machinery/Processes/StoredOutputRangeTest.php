@@ -35,7 +35,15 @@ final class StoredOutputRangeTest extends TestCase
 
         foreach ($chunks as $from => $text) {
             $bus->run(
-                new RecordRunChunkCommand($run->id, 1, 1, 'cat', OutputStream::Stdout, $from, base64_encode($text)),
+                new RecordRunChunkCommand(
+                    $run->id,
+                    node: 1,
+                    attempt: 1,
+                    operation: 'cat',
+                    stream: OutputStream::Stdout,
+                    offset: $from,
+                    bytes: base64_encode($text),
+                ),
             );
         }
 
@@ -61,7 +69,15 @@ final class StoredOutputRangeTest extends TestCase
         $line = str_repeat('y', 99)."\n";
         $text = str_repeat($line, 200).'open';
         $this->app->make(CommandBus::class)->run(
-            new RecordRunChunkCommand($run->id, 1, 1, 'yes', OutputStream::Stdout, 0, base64_encode($text)),
+            new RecordRunChunkCommand(
+                $run->id,
+                node: 1,
+                attempt: 1,
+                operation: 'yes',
+                stream: OutputStream::Stdout,
+                offset: 0,
+                bytes: base64_encode($text),
+            ),
         );
         $segment = SegmentRunResolver::latestAttemptAt($run->id, 1)->one()->resolve();
         $output = $this->app->make(StoredOutput::class);
@@ -69,6 +85,9 @@ final class StoredOutputRangeTest extends TestCase
         $back = $output->linesBefore($segment, OutputStream::Stdout, 200 * 100, 1_000);
 
         $this->assertSame(0, $back['before'] % 100);
-        $this->assertSame(StoredOutput::TAIL_BYTE_LIMIT - StoredOutput::TAIL_BYTE_LIMIT % 100, 200 * 100 - $back['before']);
+        $this->assertSame(
+            StoredOutput::TAIL_BYTE_LIMIT - StoredOutput::TAIL_BYTE_LIMIT % 100,
+            200 * 100 - $back['before'],
+        );
     }
 }

@@ -36,11 +36,17 @@ final class SetProfileSkillAccessTest extends TestCase
     {
         $this->journal->installProfiles();
 
-        $this->journal->asOwner(new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), 'journal-shell', SkillAccess::Mandatory));
+        $this->journal->asOwner(
+            new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), skill: 'journal-shell', access: SkillAccess::Mandatory),
+        );
         $mandatory = $this->accessesOfMainAgent();
-        $this->journal->asOwner(new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), 'journal-shell', SkillAccess::None));
+        $this->journal->asOwner(
+            new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), skill: 'journal-shell', access: SkillAccess::None),
+        );
         $none = $this->accessesOfMainAgent();
-        $this->journal->asOwner(new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), 'journal-shell', SkillAccess::Access));
+        $this->journal->asOwner(
+            new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), skill: 'journal-shell', access: SkillAccess::Access),
+        );
 
         $this->assertSame(
             [['journal-shell' => SkillAccess::Mandatory], ['journal-shell' => SkillAccess::None], []],
@@ -52,7 +58,9 @@ final class SetProfileSkillAccessTest extends TestCase
     {
         $this->journal->installProfiles();
 
-        $this->journal->asOwner(new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), 'journal-shell', SkillAccess::Access));
+        $this->journal->asOwner(
+            new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), skill: 'journal-shell', access: SkillAccess::Access),
+        );
 
         $this->assertSame([], $this->accessesOfMainAgent());
     }
@@ -62,14 +70,18 @@ final class SetProfileSkillAccessTest extends TestCase
         $this->journal->installProfiles();
         $this->expectException(SkillAlwaysOn::class);
 
-        $this->journal->asOwner(new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), 'journal', SkillAccess::None));
+        $this->journal->asOwner(
+            new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), skill: 'journal', access: SkillAccess::None),
+        );
     }
 
     public function test_an_unknown_profile_is_refused(): void
     {
         $this->expectException(ProfileMissing::class);
 
-        $this->journal->asOwner(new SetProfileSkillAccessCommand(ProfileKey::fromString('no-such-profile'), 'journal-shell', SkillAccess::None));
+        $this->journal->asOwner(
+            new SetProfileSkillAccessCommand(ProfileKey::fromString('no-such-profile'), skill: 'journal-shell', access: SkillAccess::None),
+        );
     }
 
     /**
@@ -77,6 +89,8 @@ final class SetProfileSkillAccessTest extends TestCase
      */
     private function accessesOfMainAgent(): array
     {
-        return ProfileSkillResolver::accessesFor(ProfileResolver::byKey(ProfileKey::fromString('agent'))->one()->resolve()->id)->resolve();
+        return ProfileSkillResolver::accessesFor(
+            ProfileResolver::byKey(ProfileKey::fromString('agent'))->one()->resolve()->id,
+        )->resolve();
     }
 }

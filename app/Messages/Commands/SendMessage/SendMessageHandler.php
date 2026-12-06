@@ -143,7 +143,7 @@ final readonly class SendMessageHandler implements CommandHandler
 
         foreach ($recipients as $agent) {
             if (! $sender->isSameAs($agent) && ! in_array($agent->id, $running, true)) {
-                yield new RequestMessageAttentionCommand($agent, $messageId)->afterCommit();
+                yield new RequestMessageAttentionCommand(agent: $agent, messageId: $messageId)->afterCommit();
             }
         }
     }

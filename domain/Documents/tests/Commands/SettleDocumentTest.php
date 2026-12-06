@@ -86,7 +86,9 @@ final class SettleDocumentTest extends TestCase
         $this->assertSame(['Shipped.'], array_map(fn ($settlement) => $settlement->reason, $inspection->settlements));
 
         $draft = $this->bus()->run(new OpenDocumentCommand('1'))->get();
-        $draft = $this->bus()->run(new ReplaceDocumentTextCommand($draft->target(), 'Ship it.', 'Ship it again.'))->get();
+        $draft = $this->bus()->run(
+            new ReplaceDocumentTextCommand($draft->target(), 'Ship it.', 'Ship it again.'),
+        )->get();
         $this->bus()->run(new CloseDocumentCommand($draft->target()));
 
         $this->assertSame(AttentionStatus::Active, $this->documents()->inspect(1)->attention);
@@ -112,7 +114,9 @@ final class SettleDocumentTest extends TestCase
 
     public function test_a_reason_over_its_limit_is_refused_and_the_record_stays_unsettled(): void
     {
-        $this->bus()->run(new CreateReportCommand('Check', 'What we found', "All good\n", TestProjectFactory::local()->id));
+        $this->bus()->run(
+            new CreateReportCommand(title: 'Check', abstract: 'What we found', body: "All good\n", projectId: TestProjectFactory::local()->id),
+        );
         $tooLong = str_repeat('a', Document::SETTLEMENT_REASON_CHARACTER_LIMIT + 1);
 
         $this->assertThrows(
@@ -171,7 +175,9 @@ final class SettleDocumentTest extends TestCase
 
         $this->bus()->run(new SettleDocumentCommand(1, 1, 'Shipped.'));
         $this->bus()->run(new SettleDocumentCommand(1, 1, 'Shipped.'));
-        $this->bus()->run(new CreateReportCommand('Check', 'What we found', "All good\n", TestProjectFactory::local()->id));
+        $this->bus()->run(
+            new CreateReportCommand(title: 'Check', abstract: 'What we found', body: "All good\n", projectId: TestProjectFactory::local()->id),
+        );
         $this->bus()->run(new CloseReportCommand('1', 'Read.'));
 
         $this->assertSame(

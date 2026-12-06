@@ -47,12 +47,12 @@ final class CreateReportTool extends JournalWriteTool
         $uploadId = $arguments->optionalUlid('upload_id');
 
         return new CreateReportCommand(
-            $title,
-            $abstract,
-            $body,
-            $projectId,
-            $relatedRecords,
-            $uploadId,
+            title: $title,
+            abstract: $abstract,
+            body: $body,
+            projectId: $projectId,
+            relatedRecords: $relatedRecords,
+            uploadId: $uploadId,
         );
     }
 

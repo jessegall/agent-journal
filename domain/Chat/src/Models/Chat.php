@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Models;
 
+use App\Access\Models\User;
 use App\Actors\ActorReference;
+use App\Agents\Models\Agent;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Models\Message;
 use App\Profiles\Models\ScriptEditorBinding;
@@ -27,6 +29,7 @@ use PhpOption\Option;
  * @property-read Collection<int, ActivityMark> $marks
  * @property-read Collection<int, DockEntry> $dockEntries
  * @property-read ScriptEditorBinding|null $scriptEditor
+ * @property-read Inbox $inbox
  */
 final class Chat extends Inbox implements RootModel
 {
@@ -35,6 +38,14 @@ final class Chat extends Inbox implements RootModel
     protected $table = 'inboxes';
 
     // ----------[ Getters ]----------
+
+    /**
+     * The inbox's own relationships, such as its members, keep naming it as the inbox it is.
+     */
+    public function getForeignKey(): string
+    {
+        return 'inbox_id';
+    }
 
     /**
      * The entry that docks the source in this chat, none when it is not docked here.
@@ -87,6 +98,16 @@ final class Chat extends Inbox implements RootModel
     }
 
     // ----------[ Relations ]----------
+
+    /**
+     * The inbox this chat is, as the record that may be changed.
+     *
+     * @return HasOne<Inbox, $this>
+     */
+    public function inbox(): HasOne
+    {
+        return $this->hasOne(Inbox::class, 'id', 'id');
+    }
 
     /**
      * @return HasMany<Message, $this>
@@ -169,14 +190,43 @@ final class Chat extends Inbox implements RootModel
     // ----------[ Scopes ]----------
 
     /**
-     * The chats that dock the source.
+     * The chats that dock the record of that type and id.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function docking(Builder $query, DockIdentity $source): void
+    protected function dockingRecord(Builder $query, string $type, string $id): void
     {
+        $source = new DockIdentity($type, $id);
+
         $query->whereHas('dockEntries', static fn (Builder $entries) => $entries->ofSource($source));
+    }
+
+    /**
+     * The chats the conversation list shows: not being removed, unnamed, no script editor's inbox and no actor's own
+     * mail inbox.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function conversations(Builder $query): void
+    {
+        $query->notRemoving()
+            ->unnamed()
+            ->whereDoesntHave('scriptEditor')
+            ->withoutIds(Agent::query()->defaultInboxIds())
+            ->withoutIds(User::query()->defaultInboxIds());
+    }
+
+    /**
+     * The oldest chats, at most the number given, oldest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oldestUpTo(Builder $query, int $limit): void
+    {
+        $query->oldestFirst()->limit($limit);
     }
 
     /**

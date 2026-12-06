@@ -108,11 +108,11 @@ final class ProveReaderTest extends TestCase
         $this->approvePair();
         $this->requestId = $this->journal->actAsAgentIds($this->start->agent->id, $this->start->session->id)
             ->runUnkeyed(new OpenShellRequestCommand(
-                'acme verify',
-                str_repeat('b', 64),
-                'acme verify',
-                sys_get_temp_dir(),
-                RequestPauseReason::ReaderRequired,
+                operation: 'acme verify',
+                bindingDigest: str_repeat('b', 64),
+                line: 'acme verify',
+                workingFolder: sys_get_temp_dir(),
+                reason: RequestPauseReason::ReaderRequired,
             ))->get();
         $this->journal->runAsStart(
             $this->start,
@@ -128,7 +128,10 @@ final class ProveReaderTest extends TestCase
 
         $this->assertSame(
             [2, ProposalStatus::Approved],
-            [ClassificationRule::query()->sole()->active_revision, RuleProposal::query()->latest('id')->firstOrFail()->status],
+            [
+                ClassificationRule::query()->sole()->active_revision,
+                RuleProposal::query()->latest('id')->firstOrFail()->status,
+            ],
         );
     }
 
@@ -156,8 +159,14 @@ final class ProveReaderTest extends TestCase
     {
         $piece = $this->normalRun($status, $output);
         $runId = $piece->process_run_id;
-        $this->journal->runAsStart($this->start, new RecordEvidenceReadsCommand($runId, [EvidenceRange::message($piece->id)], 0));
-        $this->journal->runAsStart($this->start, new ReadOutputTailCommand($runId, 1, OutputStream::Stdout, 50));
+        $this->journal->runAsStart(
+            $this->start,
+            new RecordEvidenceReadsCommand($runId, [EvidenceRange::message($piece->id)], 0),
+        );
+        $this->journal->runAsStart(
+            $this->start,
+            new ReadOutputTailCommand($runId, segment: 1, stream: OutputStream::Stdout, lines: 50),
+        );
 
         return $runId;
     }

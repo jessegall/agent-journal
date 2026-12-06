@@ -77,12 +77,12 @@ final class WatchedRunReport
             self::ENTRY,
             new RecordRunChunkCommand(
                 $this->runId,
-                $this->segment->node,
-                $this->segment->attempt,
-                $this->segment->operation,
-                $stream,
-                $offset,
-                $chunk,
+                node: $this->segment->node,
+                attempt: $this->segment->attempt,
+                operation: $this->segment->operation,
+                stream: $stream,
+                offset: $offset,
+                bytes: $chunk,
             ),
         )->get();
     }

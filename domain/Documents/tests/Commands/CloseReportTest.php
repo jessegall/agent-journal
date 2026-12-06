@@ -78,12 +78,16 @@ final class CloseReportTest extends TestCase
     public function test_an_agent_settles_only_the_reports_it_created(): void
     {
         $this->journal->actAsAgentIds(TestId::of(9), TestId::of(90));
-        $this->bus()->run(new CreateReportCommand('Check', 'What we found', "All good\n", TestProjectFactory::local()->id));
+        $this->bus()->run(
+            new CreateReportCommand(title: 'Check', abstract: 'What we found', body: "All good\n", projectId: TestProjectFactory::local()->id),
+        );
         $this->bus()->run(new CloseReportCommand('1', 'Checked.'));
         $this->assertSame(AttentionStatus::Settled, Report::query()->sole()->attention);
 
         $this->journal->actAsUserId(TestId::of(1));
-        $this->bus()->run(new CreateReportCommand('Other', 'By a user', "Text\n", TestProjectFactory::local()->id));
+        $this->bus()->run(
+            new CreateReportCommand(title: 'Other', abstract: 'By a user', body: "Text\n", projectId: TestProjectFactory::local()->id),
+        );
         $this->journal->actAsAgentIds(TestId::of(8), TestId::of(80));
         $this->expectException(ActorNotAllowed::class);
 
@@ -109,10 +113,10 @@ final class CloseReportTest extends TestCase
 
         $upload = $bus->run(
             new BeginUploadCommand(
-                UploadType::ReportBody,
-                strlen($results),
-                hash('sha256', $results),
-                TestProjectFactory::local()->id,
+                type: UploadType::ReportBody,
+                bytes: strlen($results),
+                digest: hash('sha256', $results),
+                projectId: TestProjectFactory::local()->id,
             ),
         )->get();
 
@@ -123,12 +127,12 @@ final class CloseReportTest extends TestCase
         $bus->run(new CommitUploadCommand($upload));
 
         $filed = $this->journal->runAsStart($reviewer, new CreateReportCommand(
-            'Review',
-            'Evidence and observations.',
-            null,
-            TestProjectFactory::local()->id,
-            [new RecordIdentity(Document::linkType(), $source->id)],
-            $upload,
+            title: 'Review',
+            abstract: 'Evidence and observations.',
+            body: null,
+            projectId: TestProjectFactory::local()->id,
+            relatedRecords: [new RecordIdentity(Document::linkType(), $source->id)],
+            uploadId: $upload,
         ))->get();
 
         $id = $filed->id;

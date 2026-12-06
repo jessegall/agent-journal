@@ -20,7 +20,12 @@ final readonly class SaveScriptTemplateController
         PageActionResponder $responses,
     ): RedirectResponse {
         $input = $request->toData();
-        $commands->run(new SaveScriptTemplateCommand($input->name, $input->description, $input->scriptSource()));
+
+        $commands->run(new SaveScriptTemplateCommand(
+            name: $input->name,
+            description: $input->description,
+            source: $input->scriptSource(),
+        ));
 
         return $responses->backWithNotice('Template saved.');
     }

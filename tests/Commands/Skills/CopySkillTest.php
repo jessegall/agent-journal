@@ -50,7 +50,10 @@ final class CopySkillTest extends TestCase
     public function test_copying_journal_plans_snapshots_its_text_and_source_digest(): void
     {
         $source = $this->app->make(SkillRepository::class)->find(SkillKey::fromString('journal-plans'));
-        $copied = $this->as(7, new CopySkillCommand('journal-plans', 'user-plans', 'copy-1'));
+        $copied = $this->as(
+            7,
+            new CopySkillCommand(sourceKey: 'journal-plans', key: 'user-plans', requestId: 'copy-1'),
+        );
         $revision = Skill::query()->whereKey($copied->skillId)->firstOrFail()->currentRevision()->firstOrFail();
 
         $this->assertSame(1, $copied->revision);

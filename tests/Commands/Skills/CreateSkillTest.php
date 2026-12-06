@@ -70,15 +70,19 @@ final class CreateSkillTest extends TestCase
 
     public function test_a_repeated_request_id_returns_the_same_result_and_other_content_under_it_is_refused(): void
     {
-        $first = $this->runCommand(new CreateSkillCommand('user-review-notes', 'create-1', $this->draft('First.')));
-        $again = $this->runCommand(new CreateSkillCommand('user-review-notes', 'create-1', $this->draft('First.')));
+        $first = $this->runCommand(
+            new CreateSkillCommand(key: 'user-review-notes', requestId: 'create-1', draft: $this->draft('First.')),
+        );
+        $again = $this->runCommand(
+            new CreateSkillCommand(key: 'user-review-notes', requestId: 'create-1', draft: $this->draft('First.')),
+        );
 
         $this->assertEquals($first, $again);
         $this->assertSame(1, Skill::query()->count());
         $this->assertSame(1, SkillRevision::query()->count());
         $this->assertRefused(
             SkillRequestReused::class,
-            new CreateSkillCommand('user-review-notes', 'create-1', $this->draft('Other.')),
+            new CreateSkillCommand(key: 'user-review-notes', requestId: 'create-1', draft: $this->draft('Other.')),
             SkillRequestReused::for('create-1')->getMessage(),
         );
     }
@@ -92,7 +96,7 @@ final class CreateSkillTest extends TestCase
 
         $this->assertRefused(
             ActorNotAllowed::class,
-            new CreateSkillCommand('user-review-notes', 'create-1', $this->draft('First.')),
+            new CreateSkillCommand(key: 'user-review-notes', requestId: 'create-1', draft: $this->draft('First.')),
         );
         $this->assertSame(0, Skill::query()->count());
     }
@@ -101,15 +105,15 @@ final class CreateSkillTest extends TestCase
     {
         $this->assertRefused(
             SkillDeclarationInvalid::class,
-            new CreateSkillCommand('journal-mine', 'create-1', $this->draft('First.')),
+            new CreateSkillCommand(key: 'journal-mine', requestId: 'create-1', draft: $this->draft('First.')),
             self::RESERVED_PREFIX,
         );
         $this->assertRefused(
             SkillConditionInvalid::class,
             new CreateSkillCommand(
-                'user-notes',
-                'create-2',
-                new SkillDraft(
+                key: 'user-notes',
+                requestId: 'create-2',
+                draft: new SkillDraft(
                     'Notes',
                     'Read.',
                     [new SectionDraft('a', 'A', 'Text.')],
@@ -120,7 +124,11 @@ final class CreateSkillTest extends TestCase
         );
         $this->assertRefused(
             SkillDeclarationInvalid::class,
-            new CreateSkillCommand('user-notes', 'create-3', new SkillDraft('Notes', 'Read.', [], '')),
+            new CreateSkillCommand(
+                key: 'user-notes',
+                requestId: 'create-3',
+                draft: new SkillDraft('Notes', 'Read.', [], ''),
+            ),
             self::NO_SECTIONS,
         );
         $this->assertSame(0, Skill::query()->count());
@@ -128,8 +136,12 @@ final class CreateSkillTest extends TestCase
 
     public function test_a_save_records_one_publication_and_a_replay_adds_none(): void
     {
-        $this->runCommand(new CreateSkillCommand('user-review-notes', 'create-1', $this->draft('First.')));
-        $this->runCommand(new CreateSkillCommand('user-review-notes', 'create-1', $this->draft('First.')));
+        $this->runCommand(
+            new CreateSkillCommand(key: 'user-review-notes', requestId: 'create-1', draft: $this->draft('First.')),
+        );
+        $this->runCommand(
+            new CreateSkillCommand(key: 'user-review-notes', requestId: 'create-1', draft: $this->draft('First.')),
+        );
 
         $pending = SkillRefreshRequestResolver::withScope(fn (JournalBuilder $query) => $query->pending())
             ->many()

@@ -35,10 +35,10 @@ final class ReportPanelControllerReportPanelGetTest extends RouteEntryTestCase
     protected function arrange(TestJournal $journal): RouteCall
     {
         $record = $journal->owner()->asOwner(new CreateReportCommand(
-            'Published',
-            'Description',
-            '# Body',
-            TestProjectFactory::local()->id,
+            title: 'Published',
+            abstract: 'Description',
+            body: '# Body',
+            projectId: TestProjectFactory::local()->id,
         ))->get();
 
         return RouteCall::as(Caller::User)->parameters(['recordKey' => $record->number]);

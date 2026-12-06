@@ -19,5 +19,5 @@ use Domain\Integrations\IntegrationCommand;
 #[CommandEntryAttribute(CommandEntry::GithubHandover)]
 final readonly class HandOverGithubLoginCommand extends IntegrationCommand
 {
-    public function __construct(public string $codeDigest, public VerifiedCredential $credential) {}
+    public function __construct(public VerifiedCredential $credential, public string $codeDigest) {}
 }

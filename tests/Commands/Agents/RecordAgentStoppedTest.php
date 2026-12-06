@@ -85,7 +85,7 @@ final class RecordAgentStoppedTest extends TestCase
         $seed = "{$agentId}-{$turn}";
         $turnId = substr(md5($seed), 0, 26);
 
-        return new RecordAgentStoppedCommand(new StackTarget($agentId, $session->id), $turnId);
+        return new RecordAgentStoppedCommand(stack: new StackTarget($agentId, $session->id), turnId: $turnId);
     }
 
     /**

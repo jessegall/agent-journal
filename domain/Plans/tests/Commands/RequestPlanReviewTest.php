@@ -81,8 +81,8 @@ final class RequestPlanReviewTest extends TestCase
 
             $test->runCommand(new AddPhaseTasksCommand(
                 $phase->id,
-                $phase->revision,
-                [Task::factory()->create()->id],
+                expectedRevision: $phase->revision,
+                taskIds: [Task::factory()->create()->id],
             ));
         }];
 

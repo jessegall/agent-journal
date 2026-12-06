@@ -38,10 +38,10 @@ final class SkillRestoreCommand extends Command
 
         $revision = $commands->run(
             new RestoreSkillCommand(
-                $skill->id,
-                (int) $this->option('revision'),
-                (int) $this->option('expected-revision'),
-                $requestId,
+                skill: $skill->id,
+                revision: (int) $this->option('revision'),
+                expectedRevision: (int) $this->option('expected-revision'),
+                requestId: $requestId,
             ),
         )->get();
 

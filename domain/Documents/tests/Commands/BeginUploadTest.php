@@ -28,10 +28,10 @@ final class BeginUploadTest extends TestCase
         $text = "# Goal\nShip it.\n";
 
         $uploadId = $this->journal->run(new BeginUploadCommand(
-            UploadType::DocumentBody,
-            strlen($text),
-            hash('sha256', $text),
-            TestProjectFactory::local()->id,
+            type: UploadType::DocumentBody,
+            bytes: strlen($text),
+            digest: hash('sha256', $text),
+            projectId: TestProjectFactory::local()->id,
         ))->get();
 
         $upload = TextUpload::query()->findOrFail($uploadId);
@@ -54,10 +54,10 @@ final class BeginUploadTest extends TestCase
         $this->assertThrows(
             fn () => $this->journal->run(
                 new BeginUploadCommand(
-                    UploadType::DocumentBody,
-                    BeginUploadCommand::BYTE_LIMIT + 1,
-                    hash('sha256', ''),
-                    TestProjectFactory::local()->id,
+                    type: UploadType::DocumentBody,
+                    bytes: BeginUploadCommand::BYTE_LIMIT + 1,
+                    digest: hash('sha256', ''),
+                    projectId: TestProjectFactory::local()->id,
                 ),
             ),
             UploadInvalid::class,

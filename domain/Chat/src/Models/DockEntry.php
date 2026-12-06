@@ -15,6 +15,7 @@ use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Events\DockChanged;
+use Domain\Chat\Models\Concerns\BelongsToChat;
 use Domain\Chat\Resources\DockEntryResource;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -24,7 +25,6 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 /**
  * @property string $id
  * @property string|null $project_id
- * @property string $chat_id
  * @property string $dockable_type
  * @property string $dockable_id
  * @property string $presentation
@@ -39,6 +39,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  */
 final class DockEntry extends JournalModel implements ProjectOwned
 {
+    use BelongsToChat;
     use Linkable;
     use ProjectOrGlobalMembership;
 
@@ -64,8 +65,8 @@ final class DockEntry extends JournalModel implements ProjectOwned
         Inbox $inbox,
         DockIdentity $source,
         ProjectOwner $sourceOwner,
-        string $presentation,
         ActorReference $assignedBy,
+        string $presentation = DockDefinition::DEFAULT_PRESENTATION,
     ): self {
         $entry = new self();
         $entry->setDock($inbox, $source, $sourceOwner, $presentation, $assignedBy);
@@ -129,7 +130,7 @@ final class DockEntry extends JournalModel implements ProjectOwned
         ActorReference $assignedBy,
     ): void {
         $this->assignOwner($sourceOwner);
-        $this->chat_id = $inbox->id;
+        $this->assignToChat($inbox->id);
         $this->dockable_type = $source->type;
         $this->dockable_id = $source->id;
         $this->presentation = $presentation;
@@ -139,15 +140,6 @@ final class DockEntry extends JournalModel implements ProjectOwned
     }
 
     // ----------[ Scopes ]----------
-
-    /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function inInbox(Builder $query, Inbox $inbox): void
-    {
-        $query->where('chat_id', $inbox->id);
-    }
 
     /**
      * Entries after the given one in newest-first order; all of them when none is given.

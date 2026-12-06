@@ -29,7 +29,9 @@ final class AdvanceScriptTestStepTest extends TestCase
         Queue::fake([AdvanceScriptTest::class]);
         $this->journal->owner()->installProfiles();
         $scenario = new ScriptScenario('claude-code', [new ScriptScenarioStep('stop')]);
-        $run = $this->journal->asOwner(new RunScriptTestCommand(ProfileKey::fromString('agent'), 0, $scenario))->get();
+        $run = $this->journal->asOwner(
+            new RunScriptTestCommand(ProfileKey::fromString('agent'), workingVersion: 0, scenario: $scenario),
+        )->get();
         $pending = ScriptTestRun::locked()->findOrFail($run->id);
         $target = $pending->frame->target();
         $journal = $this->app->make(JournalCommandDispatcher::class);
@@ -70,7 +72,9 @@ final class AdvanceScriptTestStepTest extends TestCase
             'messageId' => 'message', 'inboxId' => 'inbox', 'reader' => ['type' => 'agent', 'id' => 'other'],
         ]);
         $scenario = new ScriptScenario('claude-code', [$first, $second]);
-        $run = $this->journal->asOwner(new RunScriptTestCommand($profile, 1, $scenario))->get();
+        $run = $this->journal->asOwner(
+            new RunScriptTestCommand($profile, workingVersion: 1, scenario: $scenario),
+        )->get();
         $journal = $this->app->make(JournalCommandDispatcher::class);
         $step = new AdvanceScriptTestStepCommand($run->id);
 

@@ -18,5 +18,5 @@ use App\Shell\ShellCommand;
 #[Authorize(ProcessPolicy::class, AccessType::Create)]
 final readonly class WriteShellCommandReaderCommand extends ShellCommand
 {
-    public function __construct(public string $program, public ReaderDefinition $reader) {}
+    public function __construct(public ReaderDefinition $reader, public string $program) {}
 }

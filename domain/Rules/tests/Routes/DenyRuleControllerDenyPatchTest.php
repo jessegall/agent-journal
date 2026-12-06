@@ -34,9 +34,9 @@ final class DenyRuleControllerDenyPatchTest extends GuardedRouteEntryTestCase
         $ruleId = $journal->runAsStart(
             $start,
             new ProposeRuleCommand(
-                'No phase waits on the user.',
-                'Agents keep forgetting it.',
-                TestProjectFactory::local()->id,
+                text: 'No phase waits on the user.',
+                reason: 'Agents keep forgetting it.',
+                projectId: TestProjectFactory::local()->id,
             ),
         )->get();
 

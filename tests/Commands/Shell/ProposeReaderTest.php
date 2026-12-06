@@ -48,11 +48,11 @@ final class ProposeReaderTest extends TestCase
 
         ProcessOutputDisk::fake();
         $requestId = $this->journal->actAs('Test agent')->run(new OpenShellRequestCommand(
-            self::OPERATION,
-            str_repeat('a', 64),
-            self::OPERATION,
-            '/projects/acme',
-            RequestPauseReason::UnknownCommand,
+            operation: self::OPERATION,
+            bindingDigest: str_repeat('a', 64),
+            line: self::OPERATION,
+            workingFolder: '/projects/acme',
+            reason: RequestPauseReason::UnknownCommand,
         ))->get();
         $this->journal->actAs('Test agent')->run(
             new ProposeShellRuleCommand($requestId, 'request-1', AcmeDeclaration::proposedVerify()),
@@ -95,8 +95,8 @@ final class ProposeReaderTest extends TestCase
     {
         return $this->journal->runAsStart($this->start, new ProposeReaderCommand(
             $this->request->id,
-            $declarationRevision,
-            ReaderDefinition::from($definition),
+            declarationRevision: $declarationRevision,
+            definition: ReaderDefinition::from($definition),
         ))->get();
     }
 

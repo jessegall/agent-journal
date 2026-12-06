@@ -78,7 +78,9 @@ final class AddPhaseTasksTest extends TestCase
             $this->tasks->taskCalled('Second'),
         ];
 
-        $this->journal->run(new AddPhaseTasksCommand($this->phaseId(), 1, [$second->id, $first->id]));
+        $this->journal->run(
+            new AddPhaseTasksCommand($this->phaseId(), expectedRevision: 1, taskIds: [$second->id, $first->id]),
+        );
 
         $this->plans->withPhase('Read', fn (TestPhase $phase) => $phase
             ->assertTask($second->assignmentIdentity(), 1)->assertTask($first->assignmentIdentity(), 2));
@@ -90,7 +92,9 @@ final class AddPhaseTasksTest extends TestCase
 
         $this->journal->assertRefused(
             TaskMissing::class,
-            fn () => $this->journal->run(new AddPhaseTasksCommand($this->phaseId(), 1, [$real, TestId::of(999999)])),
+            fn () => $this->journal->run(
+                new AddPhaseTasksCommand($this->phaseId(), expectedRevision: 1, taskIds: [$real, TestId::of(999999)]),
+            ),
         );
 
         $this->assertSame([], $this->plans->phaseCalled('Read')->taskIds());
@@ -109,11 +113,15 @@ final class AddPhaseTasksTest extends TestCase
 
         $this->journal->assertRefused(
             CrossProjectEdge::class,
-            fn () => $this->journal->run(new AddPhaseTasksCommand($this->phaseId(), 1, [$elsewhere->id])),
+            fn () => $this->journal->run(
+                new AddPhaseTasksCommand($this->phaseId(), expectedRevision: 1, taskIds: [$elsewhere->id]),
+            ),
         );
 
         $this->assertSame([], $this->plans->phaseCalled('Read')->taskIds());
-        $this->journal->run(new AddPhaseTasksCommand($this->phaseId(), 1, [$this->tasks->taskCalled('First')->id]));
+        $this->journal->run(
+            new AddPhaseTasksCommand($this->phaseId(), expectedRevision: 1, taskIds: [$this->tasks->taskCalled('First')->id]),
+        );
     }
 
     public function test_a_task_named_twice_is_refused_before_anything_is_written(): void
@@ -122,7 +130,9 @@ final class AddPhaseTasksTest extends TestCase
 
         $this->journal->assertRefused(
             TaskAlreadyInAPhase::class,
-            fn () => $this->journal->run(new AddPhaseTasksCommand($this->phaseId(), 1, [$task, $task])),
+            fn () => $this->journal->run(
+                new AddPhaseTasksCommand($this->phaseId(), expectedRevision: 1, taskIds: [$task, $task]),
+            ),
             fn (TaskAlreadyInAPhase $refusal) => $this->assertEquals(TaskAlreadyInAPhase::forTask($task), $refusal),
         );
 

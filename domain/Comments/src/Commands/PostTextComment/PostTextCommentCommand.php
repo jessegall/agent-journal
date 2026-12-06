@@ -22,8 +22,8 @@ final readonly class PostTextCommentCommand extends CommentCommand
 {
     public function __construct(
         public RecordIdentity $target,
-        public string $body,
         public TextRange $range,
+        public string $body,
         public string $submissionKey,
     ) {}
 }

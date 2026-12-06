@@ -25,10 +25,14 @@ final class SkillsControllerSkillGetTest extends GuardedRouteEntryTestCase
     public function test_the_skill_named_is_read_with_each_profile_s_access(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $journal->asOwner(new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), 'journal-shell', SkillAccess::Mandatory));
+        $journal->asOwner(
+            new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), skill: 'journal-shell', access: SkillAccess::Mandatory),
+        );
         $journal->asOwner(new DisableSkillCommand('journal-shell'));
 
-        $this->actingAs($journal->ownerUser())->get(route('accounts.skill', ['skill' => 'journal-shell']))->assertInertia(
+        $this->actingAs($journal->ownerUser())->get(
+            route('accounts.skill', ['skill' => 'journal-shell']),
+        )->assertInertia(
             fn (AssertableInertia $page) => $page->component(SkillsPageLayout::COMPONENT)
                 ->where('target.skill.key', 'journal-shell')
                 ->where('target.skill.isOn', false)

@@ -70,11 +70,11 @@ trait RunsAcmeRequests
             $this->start->agent->id,
             $this->start->session->id,
         )->runUnkeyed(new OpenShellRequestCommand(
-            'acme verify',
-            str_repeat('a', 64),
-            'acme verify',
-            sys_get_temp_dir(),
-            RequestPauseReason::UnknownCommand,
+            operation: 'acme verify',
+            bindingDigest: str_repeat('a', 64),
+            line: 'acme verify',
+            workingFolder: sys_get_temp_dir(),
+            reason: RequestPauseReason::UnknownCommand,
         ))->get();
         $this->journal->runAsStart(
             $this->start,
@@ -95,7 +95,7 @@ trait RunsAcmeRequests
 
         return $this->journal->runAsStart(
             $this->start,
-            new ProposeReaderCommand($this->requestId, 1, $definition),
+            new ProposeReaderCommand($this->requestId, declarationRevision: 1, definition: $definition),
         )->get();
     }
 
@@ -104,7 +104,9 @@ trait RunsAcmeRequests
      */
     private function sample(int $status, string $output, bool $isRead): string
     {
-        $permit = $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new ApproveSampleCommand($this->requestId, 1, $this->request()->source_digest))->get();
+        $permit = $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(
+            new ApproveSampleCommand($this->requestId, 1, $this->request()->source_digest),
+        )->get();
         $runId = $this->journal->runAsStart(
             $this->start,
             new StartSampleCommand($this->requestId, $permit, "sample-{$status}"),
@@ -142,7 +144,10 @@ trait RunsAcmeRequests
         $envelopes = array_values($segments->map(EvidenceRange::message(...))->all());
         $shown = RunOutcomeResolver::versionFor($runId)->resolve();
         $this->journal->runAsStart($this->start, new RecordEvidenceReadsCommand($runId, $envelopes, $shown));
-        $this->journal->runAsStart($this->start, new ReadOutputTailCommand($runId, 1, OutputStream::Stdout, 50));
+        $this->journal->runAsStart(
+            $this->start,
+            new ReadOutputTailCommand($runId, segment: 1, stream: OutputStream::Stdout, lines: 50),
+        );
     }
 
     private function request(): ShellRequest
@@ -161,7 +166,9 @@ trait RunsAcmeRequests
         )->get();
         $approval = new OwnerApproval(1, 0, [new ReaderApproval($reader, $proof)], 'proven');
 
-        $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new ApproveRuleProposalCommand(RuleProposal::query()->sole()->id, $approval));
+        $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(
+            new ApproveRuleProposalCommand(RuleProposal::query()->sole()->id, $approval),
+        );
     }
 
     private function normalRun(int $status, string $output, RunMode $mode = RunMode::Normal): SegmentRun

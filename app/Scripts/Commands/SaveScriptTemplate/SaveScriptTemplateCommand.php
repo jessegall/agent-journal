@@ -20,8 +20,8 @@ use App\Support\Data\RecordIdentity;
 final readonly class SaveScriptTemplateCommand extends ScriptCommand
 {
     public function __construct(
+        public ScriptSource $source,
         public string $name,
         public string $description,
-        public ScriptSource $source,
     ) {}
 }

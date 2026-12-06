@@ -38,7 +38,7 @@ final class CreatePlanTest extends TestCase
     {
         $brief = 'Ship version 6.';
         $planId = $this->journal->run(
-            new CreatePlanCommand('Release', $brief, PlanType::Build, $this->localId()),
+            new CreatePlanCommand(title: 'Release', brief: $brief, type: PlanType::Build, projectId: $this->localId()),
         )->get();
 
         $plan = Plan::query()->findOrFail($planId);
@@ -59,7 +59,9 @@ final class CreatePlanTest extends TestCase
         $title = str_repeat('é', Plan::TITLE_CHARACTER_LIMIT);
         $brief = str_repeat('é', Plan::BRIEF_CHARACTER_LIMIT);
 
-        $planId = $this->journal->run(new CreatePlanCommand($title, $brief, PlanType::Build, $this->localId()))->get();
+        $planId = $this->journal->run(
+            new CreatePlanCommand(title: $title, brief: $brief, type: PlanType::Build, projectId: $this->localId()),
+        )->get();
 
         $this->assertSame($title, Plan::query()->findOrFail($planId)->title);
     }
@@ -101,7 +103,9 @@ final class CreatePlanTest extends TestCase
         string $field,
     ): void {
         $this->assertThrows(
-            fn () => $this->journal->run(new CreatePlanCommand($title, $brief, PlanType::Build, $this->localId())),
+            fn () => $this->journal->run(
+                new CreatePlanCommand(title: $title, brief: $brief, type: PlanType::Build, projectId: $this->localId()),
+            ),
             CommandInputInvalid::class,
             "{$field}:",
         );
@@ -116,7 +120,9 @@ final class CreatePlanTest extends TestCase
         $shop = $this->journal->projectCalled('Shop')->id;
 
         $plan = Plan::query()->findOrFail(
-            $this->journal->run(new CreatePlanCommand('Stock', 'Fill the shelves.', PlanType::Build, $shop))->get(),
+            $this->journal->run(
+                new CreatePlanCommand(title: 'Stock', brief: 'Fill the shelves.', type: PlanType::Build, projectId: $shop),
+            )->get(),
         );
 
         $phase = Phase::create($plan, 'First');

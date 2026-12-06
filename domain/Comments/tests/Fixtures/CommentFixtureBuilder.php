@@ -45,7 +45,10 @@ final class CommentFixtureBuilder
         TextRange $range,
     ): self {
         $this->aliases->claim($name);
-        $id = $this->journal->runAs($author, new PostTextCommentCommand($target, $body, $range, (string) Str::uuid()))->get();
+        $id = $this->journal->runAs(
+            $author,
+            new PostTextCommentCommand($target, body: $body, range: $range, submissionKey: (string) Str::uuid()),
+        )->get();
         $this->aliases->rememberResult($name, $id, Comment::class);
 
         return $this;

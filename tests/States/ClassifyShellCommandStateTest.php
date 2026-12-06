@@ -69,7 +69,12 @@ final class ClassifyShellCommandStateTest extends TestCase
      */
     private function ranUnknown(string $line): void
     {
-        $command = new RecordProcessRunCommand($line, ShellDialect::Bash, '.', 'unknown-run');
+        $command = new RecordProcessRunCommand(
+            line: $line,
+            dialect: ShellDialect::Bash,
+            folder: '.',
+            requestKey: 'unknown-run',
+        );
 
         $this->journal->runAs('Builder', $command);
     }

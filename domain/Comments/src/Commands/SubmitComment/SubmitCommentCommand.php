@@ -17,8 +17,8 @@ final readonly class SubmitCommentCommand extends CommentCommand
 {
     public function __construct(
         public RecordIdentity $target,
-        public string $body,
         public CommentPlace $place,
+        public string $body,
         public string $submissionKey,
     ) {}
 }

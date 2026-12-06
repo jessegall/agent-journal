@@ -152,18 +152,18 @@ final class CommentOnDocumentTest extends TestCase
         $section = $this->bus()->run(
             new PostTextCommentCommand(
                 $this->documentNumbered(2),
-                'About the third part.',
-                TextRange::section('1', 3),
-                (string) Str::uuid(),
+                body: 'About the third part.',
+                range: TextRange::section('1', 3),
+                submissionKey: (string) Str::uuid(),
             ),
         )->get();
 
         $lines = $this->bus()->run(
             new PostTextCommentCommand(
                 $this->documentNumbered(2),
-                'About these lines.',
-                TextRange::lines('1', 2, 5),
-                (string) Str::uuid(),
+                body: 'About these lines.',
+                range: TextRange::lines('1', 2, 5),
+                submissionKey: (string) Str::uuid(),
             ),
         )->get();
 
@@ -264,9 +264,9 @@ final class CommentOnDocumentTest extends TestCase
         $this->bus()->run(
             $subject instanceof TextRange ? new PostTextCommentCommand(
                 $this->document(),
-                $body,
-                $subject,
-                (string) Str::uuid(),
+                body: $body,
+                range: $subject,
+                submissionKey: (string) Str::uuid(),
             ) : new PostCommentCommand($this->document(), $body, (string) Str::uuid()),
         );
     }

@@ -20,10 +20,10 @@ use App\Shell\ShellCommand;
 final readonly class OpenShellRequestCommand extends ShellCommand
 {
     public function __construct(
+        public RequestPauseReason $reason,
         public string $operation,
         public string $bindingDigest,
         public string $line,
         public string $workingFolder,
-        public RequestPauseReason $reason,
     ) {}
 }
