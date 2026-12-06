@@ -12,10 +12,10 @@ use App\Processes\Data\RunEventBatch;
 use App\Processes\Enums\RunEventType;
 use App\Processes\Execution\RunEvents;
 use App\Processes\Models\ProcessRun;
-use App\Processes\Models\SegmentRun;
 use App\Processes\RunUpdates;
 use App\Processes\Support\Reads\Contracts\OutputRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Resolvers\Processes\SegmentRunResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
@@ -27,6 +27,8 @@ final readonly class RecordRunEventsHandler implements CommandHandler
         private RunUpdates $updates,
         #[Resolver]
         private ProcessRunResolver $processRunResolver,
+        #[Resolver]
+        private SegmentRunResolver $segmentRunResolver,
     ) {}
 
     /**
@@ -48,7 +50,7 @@ final readonly class RecordRunEventsHandler implements CommandHandler
             $event->applyTo($events->at($event->sequence));
         }
 
-        foreach (SegmentRun::query()->endedUnassessedOf($processRun)->limit(100)->get() as $ended) {
+        foreach ($this->segmentRunResolver->endedUnassessedOf($processRun, 100)->many()->resolve() as $ended) {
             yield new AssessSegmentOutputCommand($ended->id);
         }
 

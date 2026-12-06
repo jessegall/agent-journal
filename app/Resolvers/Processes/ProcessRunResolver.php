@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Processes;
 
+use App\Actors\ActorReference;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Resolvers\Processes\Generated\ProcessRunResolverMakers;
@@ -35,6 +36,7 @@ use PhpOption\Option;
  * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> unfinishedInProject(string $projectId, int $limit)
  * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> silentSince(CarbonImmutable $moment, int $limit)
  * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> silentSinceWithId(CarbonImmutable $moment, string $runId)
+ * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> ownedAmong(ActorReference $actor, list<string> $runIds, int $limit)
  */
 class ProcessRunResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -142,5 +144,16 @@ class ProcessRunResolver extends ModelResolver implements ResolvesRecordsContrac
     protected static function scopeSilentSinceWithId(CarbonImmutable $moment, string $runId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->silentSince($moment)->whereKey($runId));
+    }
+
+    /**
+     * The actor's own runs among these, at most the limit.
+     *
+     * @param  list<string>  $runIds
+     * @return ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>>
+     */
+    protected static function scopeOwnedAmong(ActorReference $actor, array $runIds, int $limit): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($actor)->whereKey($runIds)->limit($limit));
     }
 }

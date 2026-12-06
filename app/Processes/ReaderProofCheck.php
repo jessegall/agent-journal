@@ -10,9 +10,11 @@ use App\Processes\Declarations\Data\VerificationContract;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\Models\SegmentRun;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\Data\ExitBranch;
 use App\Shell\Exceptions\ReaderProofFailed;
 use App\Shell\Models\ShellRequest;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * The journal's own proof of a draft reader: every run is a complete run of the request's actor, a permitted sample or
@@ -21,7 +23,12 @@ use App\Shell\Models\ShellRequest;
  */
 final readonly class ReaderProofCheck
 {
-    public function __construct(private ReaderReplay $replays, private ManifestCheck $manifests) {}
+    public function __construct(
+        private ReaderReplay $replays,
+        private ManifestCheck $manifests,
+        #[Resolver]
+        private ProcessRunResolver $processRunResolver,
+    ) {}
 
     /**
      * @param  list<string>  $runIds
@@ -37,7 +44,7 @@ final readonly class ReaderProofCheck
     ): array {
         // A sample is a run of the request's actor: one an owner's permit allowed, or one of its own ordinary runs of
         // the command, which runs with no reader; the checks below hold either to the same proof.
-        $runs = ProcessRun::query()->ownedBy($request->actor())->whereKey($runIds)->limit(100)->get()->keyBy('id');
+        $runs = $this->processRunResolver->ownedAmong($request->actor(), $runIds, 100)->many()->resolve()->keyBy('id');
         $failures = [];
         $proven = [];
 

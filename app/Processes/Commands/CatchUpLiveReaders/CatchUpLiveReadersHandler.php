@@ -6,7 +6,8 @@ namespace App\Processes\Commands\CatchUpLiveReaders;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\LiveReader;
-use App\Processes\Models\SegmentRun;
+use App\Resolvers\Processes\SegmentRunResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 
 final readonly class CatchUpLiveReadersHandler implements CommandHandler
@@ -21,7 +22,11 @@ final readonly class CatchUpLiveReadersHandler implements CommandHandler
      */
     public const int LOOKBACK_MINUTES = 10;
 
-    public function __construct(private LiveReader $reader) {}
+    public function __construct(
+        private LiveReader $reader,
+        #[Resolver(lock: true)]
+        private SegmentRunResolver $segmentRunResolver,
+    ) {}
 
     /**
      * Reads on each segment written within the lookback, the newest first and each locked; a segment already read to its
@@ -29,10 +34,8 @@ final readonly class CatchUpLiveReadersHandler implements CommandHandler
      */
     public function handle(CatchUpLiveReadersCommand $command): int
     {
-        $segments = SegmentRun::locked()
-            ->withOutputSince(CarbonImmutable::now()->subMinutes(self::LOOKBACK_MINUTES))
-            ->limit(self::SEGMENT_LIMIT)
-            ->get();
+        $since = CarbonImmutable::now()->subMinutes(self::LOOKBACK_MINUTES);
+        $segments = $this->segmentRunResolver->withOutputSince($since, self::SEGMENT_LIMIT)->many()->resolve();
 
         foreach ($segments as $segment) {
             $this->reader->read($segment);
