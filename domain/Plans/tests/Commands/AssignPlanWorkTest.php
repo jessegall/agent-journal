@@ -151,8 +151,8 @@ final class AssignPlanWorkTest extends TestCase
         $this->assignWork($this->plan->assignmentIdentity(), $this->builder);
         $late = Task::factory()->create(['title' => 'Added later']);
 
-        $this->planStructure()->addTasks($this->working, [$late->id]);
-        $this->planStructure()->addPhase($this->plan, 'Added later');
+        $this->planStructure()->addTasksAtRevision($this->working, $this->working->revision, [$late->id]);
+        Phase::create($this->plan, 'Added later');
 
         $assignmentRecord2 = AssignmentRecord::query()->count();
         $this->assertSame(4, $assignmentRecord2);

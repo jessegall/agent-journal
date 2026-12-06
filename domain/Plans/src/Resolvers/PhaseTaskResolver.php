@@ -24,14 +24,10 @@ use PhpOption\Option;
  * @method PhaseTaskResolver option(string $id)
  * @method PhaseTaskResolver collection(string ...$ids)
  * @method PhaseTaskResolver paginator(RecordPage $page, string ...$ids)
- * @method PhaseTaskResolver phaseNumbersInPlan(string $planId)
  * @method PhaseTaskResolver taskIdsByPhase(list $ids)
  * @method PhaseTaskResolver pageFor(string $phaseId, int $afterPosition, int $limit)
- * @method PhaseTaskResolver countInPhase(string $phaseId)
  * @method ScopedRecordSelection forTasks(list $ids)
  * @method PhaseTaskResolver taskIdsForPhases(list $ids)
- * @method PhaseTaskResolver taskIdsForPlan(string $planId)
- * @method PhaseTaskResolver taskIdsForPhase(string $phaseId)
  * @method ScopedRecordSelection forPhasesByPosition(list $ids)
  */
 class PhaseTaskResolver extends ModelResolver
@@ -42,27 +38,6 @@ class PhaseTaskResolver extends ModelResolver
     public static function modelClass(): string
     {
         return PhaseTask::class;
-    }
-
-    /**
-     * The number of the phase each task of the plan is in, by task id, read once for the whole plan.
-     *
-     * @return PhaseTaskResolver<array<string, int>>
-     */
-    protected static function scopePhaseNumbersInPlan(string $planId): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readPhaseNumbersInPlan($query, $planId));
-    }
-
-    /**
-     * @param  JournalBuilder<PhaseTask>  $query
-     * @return array<string, int>
-     */
-    private static function readPhaseNumbersInPlan(JournalBuilder $query, string $planId): array
-    {
-        $numbers = $query->inPlanOrder($planId)->pluck('phases.number', 'phase_tasks.task_id')->all();
-
-        return array_map(intval(...), $numbers);
     }
 
     /**
@@ -123,24 +98,6 @@ class PhaseTaskResolver extends ModelResolver
     }
 
     /**
-     * How many tasks the phase holds.
-     *
-     * @return PhaseTaskResolver<int>
-     */
-    protected static function scopeCountInPhase(string $phaseId): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readCountInPhase($query, $phaseId));
-    }
-
-    /**
-     * @param  JournalBuilder<PhaseTask>  $query
-     */
-    private static function readCountInPhase(JournalBuilder $query, string $phaseId): int
-    {
-        return $query->ofPhase($phaseId)->count();
-    }
-
-    /**
      * The placements of these tasks in any phase.
      *
      * @param  list<string>  $ids
@@ -172,48 +129,6 @@ class PhaseTaskResolver extends ModelResolver
         $taskIds = $query->ofPhases($phaseIds)->byPhaseIdThenPosition()->pluck('task_id')->all();
 
         return array_map(strval(...), array_values($taskIds));
-    }
-
-    /**
-     * Every task of the plan, phase by phase, in order.
-     *
-     * @return PhaseTaskResolver<list<string>>
-     */
-    protected static function scopeTaskIdsForPlan(string $planId): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readTaskIdsForPlan($query, $planId));
-    }
-
-    /**
-     * @param  JournalBuilder<PhaseTask>  $query
-     * @return list<string>
-     */
-    private static function readTaskIdsForPlan(JournalBuilder $query, string $planId): array
-    {
-        $taskIds = $query->inPlanOrder($planId)->pluck('phase_tasks.task_id')->all();
-
-        return self::idsOf($taskIds);
-    }
-
-    /**
-     * Every task of the phase, in its order.
-     *
-     * @return PhaseTaskResolver<list<string>>
-     */
-    protected static function scopeTaskIdsForPhase(string $phaseId): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readTaskIdsForPhase($query, $phaseId));
-    }
-
-    /**
-     * @param  JournalBuilder<PhaseTask>  $query
-     * @return list<string>
-     */
-    private static function readTaskIdsForPhase(JournalBuilder $query, string $phaseId): array
-    {
-        $taskIds = $query->ofPhase($phaseId)->inPositionOrder()->pluck('task_id')->all();
-
-        return self::idsOf($taskIds);
     }
 
     /**

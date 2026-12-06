@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support\Plan;
 
-use App\Support\Resolver\Attributes\Resolver;
-use Domain\Plans\Resolvers\PhaseTaskResolver;
+use Domain\Plans\Models\Plan;
 use Domain\Tasks\Data\TaskGraph;
 use Domain\Tasks\Data\TaskGraphEdge;
 use Domain\Tasks\Data\TaskGraphSuggestion;
@@ -16,18 +15,9 @@ use Domain\Tasks\Data\TaskGraphSuggestion;
  */
 final readonly class PlanWaitSuggester
 {
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private PhaseTaskResolver $task,
-
-    ) {}
-
-    public function suggestionFor(TaskGraph $graph): TaskGraphSuggestion
+    public function suggestionFor(Plan $plan, TaskGraph $graph): TaskGraphSuggestion
     {
-        $phaseOf = $this->task->phaseNumbersInPlan($graph->planId)->resolve();
+        $phaseOf = $plan->phaseNumbersByTask();
 
         $edges = collect($graph->edges)->reject(fn (TaskGraphEdge $edge) => $this->isKeptBackByPhase($edge, $phaseOf))->all();
 

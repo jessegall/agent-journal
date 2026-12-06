@@ -27,8 +27,11 @@ use Domain\Plans\Resources\PhaseResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use PhpOption\Option;
 
 /**
  * @property string $id
@@ -46,6 +49,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Plan $plan
+ * @property-read Collection<int, PhaseTask> $phaseTasks
  * @property-read mixed $progress
  *
  * @mixin \Eloquent
@@ -182,6 +186,27 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
         );
     }
 
+    /**
+     * @return list<string>
+     */
+    public function taskIds(): array
+    {
+        return array_values($this->phaseTasks->map(static fn (PhaseTask $phaseTask) => $phaseTask->task_id)->all());
+    }
+
+    public function nextTaskPosition(): int
+    {
+        return $this->phaseTasks()->count() + 1;
+    }
+
+    /**
+     * @return Option<PhaseCheck>
+     */
+    public function checkFromReceipt(string $receiptId): Option
+    {
+        return $this->checks()->ofReceipt($receiptId)->option();
+    }
+
     // ----------[ Accessors ]----------
 
     /**
@@ -210,6 +235,22 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
         return $this->belongsTo(Plan::class);
     }
 
+    /**
+     * @return HasMany<PhaseTask, $this>
+     */
+    public function phaseTasks(): HasMany
+    {
+        return $this->hasMany(PhaseTask::class)->inPositionOrder();
+    }
+
+    /**
+     * @return HasMany<PhaseCheck, $this>
+     */
+    public function checks(): HasMany
+    {
+        return $this->hasMany(PhaseCheck::class);
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -225,17 +266,6 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
     }
 
     // ----------[ Scopes ]----------
-
-    /**
-     * The phases of a plan with their numbers, for ordering what they hold.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function numbersOfPlan(Builder $query, string $planId): void
-    {
-        $query->ofPlan($planId)->select(['id', 'number']);
-    }
 
     /**
      * The phase that holds the task, if any.
@@ -313,17 +343,6 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
     protected function perPlan(Builder $query): void
     {
         $query->groupBy('plan_id');
-    }
-
-    /**
-     * The rows by number.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function byNumber(Builder $query): void
-    {
-        $query->orderBy('number');
     }
 
     /**

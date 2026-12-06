@@ -54,7 +54,7 @@ final class UndoPlanGraphTest extends TestCase
         $this->journal->asOwnerReading(fn () => $this->app->make(PlanGraphEditor::class)->suggest($this->plan));
     }
 
-    public function test_the_earlier_waits_come_back_once(): void
+    public function test_undo_restores_the_original_waits_once(): void
     {
         $this->asOwnerKeyed(new ApplyPlanGraphCommand($this->plan->id));
 

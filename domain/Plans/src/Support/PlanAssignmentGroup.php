@@ -9,7 +9,6 @@ use App\Assignments\Exceptions\AssignmentGroupTooLarge;
 use App\Processes\Data\RecoveryCall;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
@@ -26,18 +25,9 @@ use Illuminate\Support\Collection;
  */
 final readonly class PlanAssignmentGroup
 {
-    /**
-     * @param  PlanResolver<Plan>  $plan
-     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
-        #[Lock]
-        private PlanResolver $plan,
-
-        #[Resolver]
-        private PhaseResolver $phase,
 
         #[Resolver]
         private PhaseTaskResolver $task,
@@ -59,10 +49,10 @@ final readonly class PlanAssignmentGroup
 
     private function forPlan(RecordIdentity $root): AssignmentGroup
     {
-        $plan = $this->plan->one($root->id)->resolve();
+        $plan = PlanResolver::locking()->one($root->id)->resolve();
         self::assertWithinLimit(1 + $plan->phases()->count() + $plan->total_tasks);
 
-        $phases = $this->phase->forPlanByNumber($plan->id)->many()->resolve();
+        $phases = $plan->phases()->get();
 
         return $this->group($root, $plan->id, [
             ...[...$phases->map(fn (Phase $phase) => $phase->assignmentIdentity())],
@@ -72,11 +62,11 @@ final readonly class PlanAssignmentGroup
 
     private function forPhase(RecordIdentity $root): AssignmentGroup
     {
-        $phase = $this->phase->ofId($root->id)->refusing(RecordUnavailable::for($root))->one()->resolve();
-        $this->plan->one($phase->plan_id)->resolve();
+        $phase = PhaseResolver::option($root->id)->resolve()->getOrThrow(RecordUnavailable::for($root));
+        PlanResolver::locking()->one($phase->plan_id)->resolve();
         self::assertWithinLimit(1 + $phase->total_tasks);
 
-        return $this->group($root, $phase->plan_id, $this->tasks->records($this->taskIdsOf(new Collection([$phase]))));
+        return $this->group($root, $phase->plan_id, $this->tasks->records($phase->taskIds()));
     }
 
     /**

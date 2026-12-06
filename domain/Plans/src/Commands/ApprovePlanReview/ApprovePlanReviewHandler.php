@@ -4,14 +4,27 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\ApprovePlanReview;
 
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Exceptions\PlanReviewRefused;
-use Domain\Plans\Support\Plan\PlanReviewCheck;
+use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\PlanResolver;
 
 final readonly class ApprovePlanReviewHandler extends PlanCommandHandler
 {
-    public function __construct(private PlanReviewCheck $decision) {}
+    /**
+     * @param  PlanResolver<Plan>  $plan
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Bind, Lock]
+        private PlanResolver $plan,
+
+    ) {}
 
     /**
      * The approved edition's id, its decider, time and fingerprint being the receipt.
@@ -20,7 +33,12 @@ final readonly class ApprovePlanReviewHandler extends PlanCommandHandler
      */
     public function handle(ApprovePlanReviewCommand $command): string
     {
-        [$plan, $edition] = $this->decision->certified($command->planId, $command->editionNumber);
+        $plan = $this->plan->resolve();
+
+        $edition = $plan->numberedReview($command->editionNumber)
+            ->getOrThrow(PlanReviewRefused::notReviewing($plan->number, $plan->status->value));
+
+        $edition->assertRequestedFor($plan);
         $edition->approve($command->actor(), $command->requestKey);
         $plan->settleReview($edition->id, PlanReviewStatus::Approved);
 

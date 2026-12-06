@@ -287,7 +287,7 @@ final class JournalCommandDispatcherBaselineTimelinesTest extends TestCase
         $this->app->make(StackTransaction::class)->run(function () use ($task, $other): void {
             $this->finish($task);
             PhaseTask::query()->where('task_id', $task->id)->delete();
-            $this->planStructure()->addTasks($other, [$task->id]);
+            $this->planStructure()->addTasksAtRevision($other, $other->revision, [$task->id]);
         });
 
         $this->assertSame([$finishedIn, $other->plan_id], $progress());
@@ -369,7 +369,7 @@ final class JournalCommandDispatcherBaselineTimelinesTest extends TestCase
     private function taskIn(Phase $phase): Task
     {
         $task = Task::factory()->create();
-        $this->planStructure()->addTasks($phase, [$task->id]);
+        $this->planStructure()->addTasksAtRevision($phase, $phase->revision, [$task->id]);
         $this->session ??= $this->startedSession();
         $this->timeline = [];
 
@@ -378,7 +378,7 @@ final class JournalCommandDispatcherBaselineTimelinesTest extends TestCase
 
     private function phase(): Phase
     {
-        return $this->planStructure()->addPhase(Plan::factory()->create(), 'Work');
+        return Phase::create(Plan::factory()->create(), 'Work');
     }
 
     /**

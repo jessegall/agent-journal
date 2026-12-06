@@ -7,8 +7,7 @@ namespace Domain\Plans\Http\Pages\Plans\Resolvers;
 use App\Http\Pages\PageDataResolver;
 use Domain\Plans\Http\Pages\Plans\PlanGraphPage;
 use Domain\Plans\Http\Requests\PlanRequest;
-use Domain\Plans\Models\Plan;
-use Domain\Plans\Resolvers\PhaseTaskResolver;
+use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Support\Plan\PlanGraphEditor;
 use Domain\Tasks\Contracts\TaskGraphQuery;
 use Domain\Tasks\Data\TaskGraph;
@@ -30,10 +29,10 @@ final class PlanGraphResolver extends PageDataResolver
 
     protected function resolveValue(): TaskGraph
     {
-        $plan = Plan::query()->findOrFail($this->request->targetId());
+        $plan = PlanResolver::one($this->request->targetId())->resolve();
         $number = (string) $plan->number;
         $address = route(PlanGraphPage::ROUTE, ['plan' => $number], false);
-        $taskIds = PhaseTaskResolver::taskIdsForPlan($plan->id)->resolve();
+        $taskIds = $plan->taskIds();
         $graph = $this->graphs->graphOf($plan->id, $taskIds, $this->request->selectedNode(), $address);
 
         return $this->editing->offered($graph, $number);

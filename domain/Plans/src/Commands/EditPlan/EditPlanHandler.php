@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\EditPlan;
 
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PlanRevisionChanged;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
-use Domain\Plans\Support\Plan\PlanReviewCheck;
 
 final readonly class EditPlanHandler extends PlanCommandHandler
 {
@@ -20,12 +20,8 @@ final readonly class EditPlanHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private PlanResolver $plan,
-
-        // ----------[ Dependencies ]----------
-
-        private PlanReviewCheck $approvals,
 
     ) {}
 
@@ -37,7 +33,8 @@ final readonly class EditPlanHandler extends PlanCommandHandler
      */
     public function handle(EditPlanCommand $command): int
     {
-        $plan = $this->lockPlanAtRevision($this->plan, $command->planId, $command->expectedRevision);
+        $plan = $this->plan->resolve();
+        $plan->assertEditableAtRevision($command->expectedRevision);
 
         $plan->describe(
             $command->title ?? $plan->title,
@@ -45,7 +42,7 @@ final readonly class EditPlanHandler extends PlanCommandHandler
             $command->type ?? $plan->type,
         );
 
-        $this->approvals->retireCurrentOf($plan);
+        $plan->currentApproval?->markHistorical();
 
         return $plan->revision;
     }

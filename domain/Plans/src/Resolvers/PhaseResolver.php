@@ -31,7 +31,6 @@ use PhpOption\Option;
  * @method PhaseResolver currentNumbersFor(list $planIds)
  * @method PhaseResolver headingsIn(string $planId, int $after, int $limit)
  * @method ScopedRecordSelection holdingTask(string $taskId)
- * @method ScopedRecordSelection forPlanByNumber(string $planId)
  * @method PhaseResolver existingIdsAmong(list $ids)
  * @method ScopedRecordSelection forPlans(list $ids)
  */
@@ -118,16 +117,6 @@ class PhaseResolver extends ModelResolver
     protected static function scopeHoldingTask(string $taskId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->holdingTask($taskId)->withPlan());
-    }
-
-    /**
-     * The plan's phases in their order.
-     *
-     * @return ScopedRecordSelection<Phase>
-     */
-    protected static function scopeForPlanByNumber(string $planId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofPlan($planId)->byNumber());
     }
 
     /**

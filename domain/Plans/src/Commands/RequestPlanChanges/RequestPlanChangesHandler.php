@@ -4,14 +4,27 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\RequestPlanChanges;
 
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Exceptions\PlanReviewRefused;
-use Domain\Plans\Support\Plan\PlanReviewCheck;
+use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\PlanResolver;
 
 final readonly class RequestPlanChangesHandler extends PlanCommandHandler
 {
-    public function __construct(private PlanReviewCheck $decision) {}
+    /**
+     * @param  PlanResolver<Plan>  $plan
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Bind, Lock]
+        private PlanResolver $plan,
+
+    ) {}
 
     /**
      * The edition's id, sent back with the reason as the plan's visible changes-requested note.
@@ -20,7 +33,12 @@ final readonly class RequestPlanChangesHandler extends PlanCommandHandler
      */
     public function handle(RequestPlanChangesCommand $command): string
     {
-        [$plan, $edition] = $this->decision->certified($command->planId, $command->editionNumber);
+        $plan = $this->plan->resolve();
+
+        $edition = $plan->numberedReview($command->editionNumber)
+            ->getOrThrow(PlanReviewRefused::notReviewing($plan->number, $plan->status->value));
+
+        $edition->assertRequestedFor($plan);
         $edition->requestChanges($command->actor(), $command->requestKey, $command->reason);
         $plan->settleReview($edition->id, PlanReviewStatus::ChangesRequested);
 
