@@ -6,13 +6,12 @@ Class, interface, enum and trait names are short names, never sentences with a c
 
 ## The ladder for a name
 
-Before you write a name for a class, method, variable, file or column, check these questions in order and stop at the first yes.
+Load the `plain-english` skill (`.claude/skills/plain-english/SKILL.md`) before you write or rename a name: it holds the shape of each kind of name, the ladder and the checks before you write. In short, for every new name answer these in order and stop at the first yes:
 
-1. **Does the codebase already name this thing?** Search for it (`grep`, `php tools/refactoring/name-words.php`). Use that word and its spelling everywhere: a task is a `task`, never a `job` in one file and a `workItem` in the next.
-2. **Does the codebase already have a settled word for something that does the same job?** Use that word. A class that makes things is a `Factory` with `make()`, one that refuses bad input is a `Validator` with `validate()`, one that keeps things by name is a `Registry`, one that reads a model's records is a `Resolver` with `resolve()`.
-3. **Does the word you want already mean something else here?** Then it is taken: choose another. A `target` is the record a command acts on, a `process` is a watched shell command, a `sequence` is a list of steps an agent follows. One word never means two things.
-4. **Is there a common programming term for what it is or does?** Use it: `Pipeline`, `Middleware`, `Scope`, `Lock`, `Cache`, `Queue`, `Listener`.
-5. **Does one ordinary noun say what it is, or one ordinary verb say what it does?** Use it. A value is named for what it holds (`deadline`, `openTasks`), an action starts with its verb (`close`, `send`), a yes or no reads as a question (`isOpen`, `hasTests`), and a method that gives something back is named for what it gives (`validate()` returns the validated values; `checked()` says nothing).
-6. **Otherwise** you are about to invent a word or a picture (`fence`, `catalogue`, `whisper`). Stop: say in one plain sentence what the thing is, take its name from the nouns and verbs of that sentence, and run `php tools/refactoring/name-faults.php` on it before you write it into a file.
+1. Does the codebase already name this thing? Use that word.
+2. Does the codebase have a settled word for something that does the same job? Reuse its noun and method name (`Validator` with `validate()`).
+3. Is there a common programming term for it? Use it (`Pipeline`, `Middleware`, `Scope`, `Lock`).
+4. Does one ordinary noun say what it is, or one ordinary verb what it does? Use it.
+5. None of the above: write one plain sentence saying what the thing is, build the name from its nouns and verbs, and run `php tools/refactoring/name-faults.php` on it.
 
-Then read the call aloud as a sentence, `$scopes = ScopeValidator::validate($target, $declared)`. When a reader new to the code cannot say what comes back, the name is wrong.
+Then check the word is free (one word, one meaning) and read the call aloud: when a reader new to the code cannot tell what it does and what comes back, the name is wrong. When the codebase disagrees with itself, use the word the surrounding code uses and tell the user where the conflict is.

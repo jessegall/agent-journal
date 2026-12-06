@@ -12,6 +12,7 @@ use App\Projects\ReadsProjectTarget;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Policies\RulePolicy;
 use Domain\Rules\RuleCommand;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Required;
 
@@ -37,5 +38,15 @@ final readonly class ProposeRuleCommand extends RuleCommand implements ProjectTa
     public function owner(): ProjectOwner
     {
         return ProjectOwner::ofProject($this->projectId);
+    }
+
+    /**
+     * The id of the rule this one would replace, none when it replaces no rule.
+     *
+     * @return Option<string>
+     */
+    public function replacedRuleId(): Option
+    {
+        return Option::fromValue($this->replacesRuleId);
     }
 }

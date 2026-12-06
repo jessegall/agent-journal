@@ -79,3 +79,15 @@ Entity
 - Used: a class calls only the resolver's own narrowings that take nothing (`removed()`), `resolve()` and `exists()`. It calls no maker (`oneById`, `forProject(...)`, `locked()`, `refusing()`, `optional()`), no static read on a resolver, no `withScope(fn ...)` and no `withoutScope(...)`, and lowers no id before a read. A property that needs other scopes states its own `#[Scoped([...])]` list.
 - Defined: a resolver has no method that takes a context a scope gives (a project, agent, session or actor id, an `ActorReference`, `User`, `Agent`, `Project` or `AgentSession`), no narrowing with an argument, no name with a lock or purpose word (`locked`, `forUpdate`, `keyShared`) or `of`, and no `restrictTo...` method.
 
+## Moving a read onto a shaped property
+
+A class that still calls a maker on a resolver is moved one read at a time. Check these questions in order and stop at the first yes.
+
+1. **Is it one record by an id the command, event or route carries?** Declare `#[Scoped([new IdScope(new EntryValue('command.accountId'))])] private AccountResolver & RecordResolver $account` and read `$this->account->resolve()`; a missing record is refused as the resolver's `missing($id)`. For an id that may be absent, give the command a getter that returns an `Option` (`replacedRuleId()`), name it in the path, take the `OptionResolver` shape and ask `exists()`.
+2. **Is it the records of the signed-in actor, the targeted project, or an agent or session the entry names?** Put that scope on the class with `#[Scoped(Model::class, [...])]` and inject the shape the caller needs.
+3. **Is it a status or type of those records?** Give the resolver a narrowing that takes nothing, made with `within(new StatusScope(...))`, and call it before `resolve()`.
+4. **Is it a read no scope of the folder expresses, such as a search with an order?** Write a scope class for it beside the resolver, with the model's own predicates, and name it in `#[Scoped]`.
+5. **Does the value come from a method argument of a service or repository?** The read belongs to the caller that holds the value as an entry value: move it there, and the service keeps only what it does with the records.
+
+After each batch run `php tools/refactoring/resolver-shapes.php --write`: the baseline must have shrunk.
+

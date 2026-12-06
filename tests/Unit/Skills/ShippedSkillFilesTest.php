@@ -8,6 +8,7 @@ use App\Skills\Contracts\Skill;
 use App\Skills\Shipped\AccessSkill;
 use App\Skills\Shipped\InboxesSkill;
 use App\Skills\Shipped\JournalSkill;
+use App\Skills\Shipped\PlainEnglishSkill;
 use App\Skills\Shipped\ProcessesSkill;
 use App\Skills\Shipped\ProfilesSkill;
 use App\Skills\Shipped\ScriptEditorSkill;
@@ -47,6 +48,8 @@ final class ShippedSkillFilesTest extends TestCase
         ];
 
         yield 'Skills' => [SkillsSkill::class, 'resources/skills/core/skills.md'];
+
+        yield 'Plain English' => [PlainEnglishSkill::class, 'resources/skills/core/plain-english.md'];
 
         yield 'Inboxes' => [InboxesSkill::class, 'resources/skills/core/inboxes.md'];
 
