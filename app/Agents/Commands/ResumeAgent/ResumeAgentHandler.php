@@ -5,12 +5,33 @@ declare(strict_types=1);
 namespace App\Agents\Commands\ResumeAgent;
 
 use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\AgentSessionService;
 use App\Sessions\Data\TurnRequest;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\ResolvesAs;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\Scopes\AgentScope;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
+use App\Support\Resolver\Scopes\PredicateScope;
+use PhpOption\Option;
+
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(AgentSession::class, [
+    new AgentScope(new EntryValue('command.request.agentId')),
+    new PredicateScope('newestFirst'),
+])]
+
+#[Scoped(Agent::class, [
+    new IdScope(new EntryValue('command.request.agentId')),
+])]
+
+// ----------[ Class ]----------
 
 /**
  * Keeps the request on the agent's running session, or starts the agent's next session like its last one when none
@@ -18,14 +39,18 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class ResumeAgentHandler implements CommandHandler
 {
+    /**
+     * @param  AgentSessionResolver<Option<AgentSession>>  $session
+     * @param  AgentResolver<Agent>  $agent
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
+        #[ResolvesAs(ModelResolver::OPTION)]
         private AgentSessionResolver $session,
 
-        #[Resolver]
+        #[ResolvesAs(ModelResolver::ONE)]
         private AgentResolver $agent,
 
         // ----------[ Dependencies ]----------
@@ -37,7 +62,7 @@ final readonly class ResumeAgentHandler implements CommandHandler
     public function handle(ResumeAgentCommand $command): TurnRequest
     {
         $request = $command->request;
-        $found = $this->session->liveFor($request->agentId)->optional()->resolve();
+        $found = $this->session->running()->resolve();
 
         if ($found->isDefined()) {
             $live = $found->get();
@@ -45,8 +70,8 @@ final readonly class ResumeAgentHandler implements CommandHandler
             return $request->inSession($live);
         }
 
-        $found = $this->session->latestFor($request->agentId)->optional()->resolve();
-        $agent = $this->agent->one($request->agentId)->resolve();
+        $found = $this->session->resolve();
+        $agent = $this->agent->resolve();
 
         if ($found->isEmpty() || $agent->isRetired()) {
             return $request;
