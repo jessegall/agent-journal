@@ -66,6 +66,32 @@ final readonly class MockHostSupervisor
         $this->writePrivate($this->instance().'/state/stage', $stage);
     }
 
+    /** @param array<string, string> $services */
+    public function admitRuntime(array $services): void
+    {
+        $state = $this->instance().'/state';
+        File::makeDirectory($state.'/services', 0700);
+        $this->writePrivate($this->generation.'/runtime.env', '');
+        $this->writePrivate($state.'/runtime-ready', 'ready');
+        $config = json_encode(['services' => array_fill_keys(array_keys($services), [])], JSON_THROW_ON_ERROR);
+        $this->writePrivate($state.'/runtime-config', $config);
+        $this->setMockFile('runtime-config', $config);
+        $this->setMockFile('runtime-services', implode("\n", array_keys($services)));
+
+        foreach ($services as $service => $spec) {
+            $this->writePrivate($state.'/services/'.$service, $spec);
+        }
+    }
+
+    public function candidate(string $id, string $spec): void
+    {
+        $state = $this->instance().'/state';
+        $folder = $state.'/candidates';
+        File::ensureDirectoryExists($folder, 0700);
+        $this->writePrivate($state.'/retained-containers', '');
+        $this->writePrivate($folder.'/'.$id, $spec);
+    }
+
     public function reading(string $name): string
     {
         return trim(File::get($this->instance().'/state/'.$name));

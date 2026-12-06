@@ -4,11 +4,60 @@ set -eu
 
 main() {
     local folder
-    [ "$#" -eq 5 ] && [ "$1" = --host ] && [ "$3" = info ] && [ "$4" = --format ] && [ "$5" = '{{.ID}}' ] || return 1
+    [ "$#" -ge 3 ] && [ "$1" = --host ] && [ "$2" = unix:///run/mock/docker.sock ] || return 1
     folder=$(cat "$DOCKER_CONFIG/mock-folder")
     printf '%s\n' "$*" >> "$folder/calls.log"
     [ ! -f "$folder/engine-down" ] || return 1
-    cat "$folder/engine-id"
+    shift 2
+    case "$1" in
+        info)
+            [ "$*" = "info --format {{.ID}}" ] || return 1
+            cat "$folder/engine-id"
+            ;;
+        compose)
+            shift
+            compose "$@"
+            ;;
+        inspect)
+            [ "$2" = --type ] && [ "$3" = container ] && [ "$4" = --format ] || return 1
+            case "$5" in
+                *State.Health*) cat "$folder/container-$6-status" ;;
+                *) cat "$folder/container-$6-spec" ;;
+            esac
+            ;;
+        start | restart)
+            [ -f "$folder/container-$2-spec" ] || return 1
+            [ ! -f "$folder/container-$2-unhealthy" ] || return 1
+            printf '%s\n' healthy > "$folder/container-$2-status"
+            ;;
+        rm)
+            [ "$#" -eq 2 ] || return 1
+            rm "$folder/container-$2-spec" "$folder/container-$2-status"
+            ;;
+        *) return 1 ;;
+    esac
+}
+
+compose() {
+    local service id
+    [ "$1" = --project-name ] && [ "$2" = orchard ] && [ "$3" = --project-directory ] || return 1
+    [ "$5" = --env-file ] && [ "$7" = -f ] || return 1
+    shift 8
+    case "$*" in
+        'config --format json') cat "$folder/runtime-config" ;;
+        'config --services') cat "$folder/runtime-services" ;;
+        'ps --all -q') ;;
+        'ps --all -q '*)
+            service=$4
+            [ ! -f "$folder/service-$service-id" ] || cat "$folder/service-$service-id"
+            ;;
+        'up -d --no-deps --wait '*)
+            service=$6
+            id=$(cat "$folder/service-$service-new-id") || return
+            printf '%s\n' "$id" > "$folder/service-$service-id"
+            ;;
+        *) return 1 ;;
+    esac
 }
 
 main "$@"

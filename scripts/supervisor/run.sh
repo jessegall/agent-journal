@@ -10,6 +10,8 @@ main() {
     CDPATH=
     base=$(cd -P "$(dirname "$0")" && pwd)
     . "$base/lib/actions.sh"
+    . "$base/lib/runtime.sh"
+    . "$base/lib/release.sh"
     writer=$1/writer
     open_reservation "$1" run_supervisor
 }
@@ -23,7 +25,11 @@ run_supervisor() {
     require_ready_generation
 
     while :; do
-        record_progress
+        if [ -e "$state/runtime-ready" ] || [ -L "$state/runtime-ready" ]; then
+            run_runtime
+        else
+            record_progress
+        fi
         sleep 10 &
         sleeper=$!
         wait "$sleeper"
