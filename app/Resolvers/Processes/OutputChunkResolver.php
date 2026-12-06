@@ -80,6 +80,8 @@ class OutputChunkResolver extends ModelResolver implements ResolvesRecordsContra
      */
     protected static function scopeOfSegmentRunsAtMost(array $segmentRunIds, int $limit): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofSegmentRuns($segmentRunIds)->limit($limit));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->ofSegmentRuns($segmentRunIds)
+            ->limit($limit));
     }
 }

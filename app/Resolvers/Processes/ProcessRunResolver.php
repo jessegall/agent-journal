@@ -252,6 +252,9 @@ class ProcessRunResolver extends ModelResolver implements ResolvesRecordsContrac
      */
     protected static function scopeAnyActorAmong(array $ids, int $limit): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->whereKey($ids)->limit($limit));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->acrossActors()
+            ->whereKey($ids)
+            ->limit($limit));
     }
 }
