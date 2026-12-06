@@ -56,10 +56,10 @@ final readonly class RecoverDraftHandler extends DocumentCommandHandler
             throw DraftHeld::byOther($open->get()->holderLabel);
         }
 
-        $opened = (yield from Child::run(new OpenDocumentCommand($document->id, $command->expectedRevision)))->get();
+        $opened = yield from Child::result(new OpenDocumentCommand($document->id, $command->expectedRevision));
 
         $target = new DraftTarget($document->id, $opened->token, $opened->version);
 
-        return (yield from Child::run(new WriteDraftTextCommand($target, $draft->workingText)))->get();
+        return yield from Child::result(new WriteDraftTextCommand($target, $draft->workingText));
     }
 }

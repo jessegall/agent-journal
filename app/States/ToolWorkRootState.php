@@ -36,7 +36,12 @@ final class ToolWorkRootState extends SessionRootState
      */
     public function onSkillLoaded(SkillLoaded $input): Generator
     {
-        yield new RecordSkillReadCommand($this->target->sessionId, $input->skillKey, $input->evidence, null);
+        yield new RecordSkillReadCommand(
+            $this->target->sessionId,
+            $input->skillKey,
+            $input->evidence,
+            null,
+        );
 
         yield StateReplyDecision::delegate();
     }

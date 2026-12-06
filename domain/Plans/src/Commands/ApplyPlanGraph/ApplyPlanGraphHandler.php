@@ -71,7 +71,12 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
         $added = $this->editor->pairsOnlyIn($suggestion->edges, $now);
         $removed = $this->editor->pairsOnlyIn($now, $suggestion->edges);
 
-        $version = (yield from Child::run(new ApplyTaskWaitsCommand($ids, $suggestion->baseVersion, $added, $removed)))->get();
+        $version = yield from Child::result(new ApplyTaskWaitsCommand(
+            $ids,
+            $suggestion->baseVersion,
+            $added,
+            $removed,
+        ));
 
         $this->changes->keepUndo($plan->id, $actorId, new PlanGraphUndo($version, $removed, $added));
 

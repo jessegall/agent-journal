@@ -67,7 +67,12 @@ final class ProfileScriptState extends AgentState implements PassiveState, Scrip
         if ($guidance !== null) {
             $notice = 'script:'.Str::ulid();
 
-            yield new TurnWorkArrived($this->target->agentId, $this->target->sessionId, $notice, $guidance);
+            yield new TurnWorkArrived(
+                $this->target->agentId,
+                $this->target->sessionId,
+                $notice,
+                $guidance,
+            );
         }
     }
 }

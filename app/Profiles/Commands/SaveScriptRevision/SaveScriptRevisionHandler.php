@@ -42,11 +42,11 @@ final readonly class SaveScriptRevisionHandler implements CommandHandler
         $draft = $this->profileDrafts->lockedDraftOf($command->profile);
         $draft->assertWorkingVersion($command->workingVersion);
 
-        return (yield from Child::run(new SaveProfileDraftCommand(
+        return yield from Child::result(new SaveProfileDraftCommand(
             $command->profile,
             $command->savedRevision,
             $draft->workingSource(),
             $command->workingVersion,
-        )))->get();
+        ));
     }
 }

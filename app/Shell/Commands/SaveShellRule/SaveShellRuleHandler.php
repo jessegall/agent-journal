@@ -64,7 +64,7 @@ final readonly class SaveShellRuleHandler implements CommandHandler
             return ApprovalReceipt::of($approved);
         }
 
-        return (yield from Child::run($this->approvalFor($proposal, $command)))->get();
+        return yield from Child::result($this->approvalFor($proposal, $command));
     }
 
     private function approvalFor(RuleProposal $proposal, SaveShellRuleCommand $command): ApproveRuleProposalCommand

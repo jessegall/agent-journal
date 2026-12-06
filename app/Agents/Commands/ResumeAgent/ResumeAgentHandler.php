@@ -6,10 +6,12 @@ namespace App\Agents\Commands\ResumeAgent;
 
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
+use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Sessions\AgentSessionService;
+use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\Data\TurnRequest;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolve;
@@ -31,6 +33,8 @@ use PhpOption\Option;
  * Keeps the request on the agent's running session, or starts the agent's next session like its last one when none
  * runs; an agent that never ran, or a retired one, keeps the request as it is, and its admission closes it.
  */
+
+#[AtomicChildren('The steps lifted out of AgentSessionService belong to this action.')]
 final readonly class ResumeAgentHandler implements CommandHandler
 {
     /**
@@ -47,13 +51,12 @@ final readonly class ResumeAgentHandler implements CommandHandler
         #[Bind('request.agentId')]
         private AgentResolver $agent,
 
-        // ----------[ Dependencies ]----------
-
-        private AgentSessionService $sessions,
-
     ) {}
 
-    public function handle(ResumeAgentCommand $command): TurnRequest
+    /**
+     * @return \Generator<int, mixed, mixed, TurnRequest>
+     */
+    public function handle(ResumeAgentCommand $command): \Generator
     {
         $request = $command->request;
         $found = $this->session->running()->resolve();
@@ -74,7 +77,7 @@ final readonly class ResumeAgentHandler implements CommandHandler
         $latest = $found->get();
 
         return $request->inSession(
-            $this->sessions->start($agent, $latest->driver_key, $latest->account_id, $latest->model, $latest->effort),
+            AgentSessionResolver::one(yield from Child::result(new OpenSessionCommand($agent->id, $latest->driver_key, $latest->account_id, $latest->model, $latest->effort)))->resolve(),
         );
     }
 }

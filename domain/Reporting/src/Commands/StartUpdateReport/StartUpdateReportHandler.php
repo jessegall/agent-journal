@@ -35,14 +35,14 @@ final readonly class StartUpdateReportHandler extends ReportingCommandHandler
     {
         $window = $this->start->window();
 
-        $agentId = (yield from Child::run(new StartAgentCommand($this->start->agent())))->get();
+        $agentId = yield from Child::result(new StartAgentCommand($this->start->agent()));
 
         $reporter = ActorReference::forAgent($agentId);
         $run = ReporterRun::create($reporter, $window->from, $window->until);
 
         $job = $this->jobFor($window);
 
-        $inboxId = (yield from Child::run(new OpenInboxCommand([$this->actor->actor(), $reporter])))->get();
+        $inboxId = yield from Child::result(new OpenInboxCommand([$this->actor->actor(), $reporter]));
 
         yield new SendMessageCommand($inboxId, $job);
 

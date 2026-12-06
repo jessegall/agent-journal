@@ -70,6 +70,6 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
 
         $name = 'clone-'.basename($command->fullName);
 
-        return (yield from Child::run(new RequestManagedProjectExportCommand($name)))->get();
+        return yield from Child::result(new RequestManagedProjectExportCommand($name));
     }
 }

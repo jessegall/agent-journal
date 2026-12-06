@@ -56,7 +56,12 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
             $this->events->dispatch(new TaskRunResumeRequested($target, $task->id));
         }
 
-        yield new TaskHeld($task->id, $run->run_number, $actor, $assignment->reference->id)->afterCommit();
+        yield new TaskHeld(
+            $task->id,
+            $run->run_number,
+            $actor,
+            $assignment->reference->id,
+        )->afterCommit();
 
         return $run->run_number;
     }

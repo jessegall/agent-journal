@@ -42,11 +42,11 @@ final readonly class ReactHandler extends ChatCommandHandler
 
         $message = $this->message->resolve();
 
-        return (yield from Child::run(new SendMessageCommand(
+        return yield from Child::result(new SendMessageCommand(
             $message->inbox_id,
             $command->emoji,
             $message->number,
             MessagePurpose::Reaction,
-        )))->get();
+        ));
     }
 }

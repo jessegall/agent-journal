@@ -13,6 +13,7 @@ declare(strict_types=1);
  */
 
 use Tests\Architecture\Support\ResolverConstructorFormat;
+use Tests\Architecture\Support\YieldedCommandLayout;
 use Tests\Architecture\Support\YieldSpacing;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -32,7 +33,8 @@ function main(array $arguments): void
 
     foreach ([...phpFiles($root.'app'), ...array_merge(...array_map(phpFiles(...), glob($root.'domain/*/src') ?: []))] as $file) {
         $parsed = ParsedFile::fromPath($file);
-        $formatted = YieldSpacing::spaced(ResolverConstructorFormat::formatted($parsed));
+        $laidOut = YieldedCommandLayout::wrapped(ResolverConstructorFormat::formatted($parsed));
+        $formatted = YieldSpacing::spaced($laidOut);
 
         if ($formatted === $parsed->code) {
             continue;

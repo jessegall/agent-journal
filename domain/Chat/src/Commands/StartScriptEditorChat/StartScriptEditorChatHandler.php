@@ -68,8 +68,8 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
             return $current->id;
         }
 
-        $agent = (yield from Child::run(new StartAgentCommand($this->startFor($command->profile))))->get();
-        $inbox = (yield from Child::run(new StartChatCommand([$owner, ActorReference::forAgent($agent)])))->get();
+        $agent = yield from Child::result(new StartAgentCommand($this->startFor($command->profile)));
+        $inbox = yield from Child::result(new StartChatCommand([$owner, ActorReference::forAgent($agent)]));
 
         return $this->bindEditor($command->profile, $owner, $agent, $inbox);
     }

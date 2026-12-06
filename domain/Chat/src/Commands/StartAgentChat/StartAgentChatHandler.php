@@ -21,13 +21,13 @@ final readonly class StartAgentChatHandler extends ChatCommandHandler
      */
     public function handle(StartAgentChatCommand $command): Generator
     {
-        $agentId = (yield from Child::run(new StartAgentCommand($command->start)))->get();
+        $agentId = yield from Child::result(new StartAgentCommand($command->start));
 
         $members = [
             $command->dispatchedBy(),
             ActorReference::forAgent($agentId),
         ];
 
-        return (yield from Child::run(new StartChatCommand($members)))->get();
+        return yield from Child::result(new StartChatCommand($members));
     }
 }

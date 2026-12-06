@@ -81,12 +81,12 @@ final readonly class StartProcessHandler implements CommandHandler
             yield new WriteShellCommandReaderCommand($program, $command->reader);
         }
 
-        $result = (yield from Child::run(new RecordProcessRunCommand(
+        $result = yield from Child::result(new RecordProcessRunCommand(
             $watched->line,
             ShellDialect::Bash,
             $command->folder ?? '.',
             $requestKey,
-        )))->get();
+        ));
 
         return $this->presentStart($result, $session, $command, $watched);
     }

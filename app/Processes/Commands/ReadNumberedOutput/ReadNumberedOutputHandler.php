@@ -61,7 +61,12 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
         if ($this->run->hasAnyFor($run->id)->resolve()) {
             $newestNode = $this->run->newestNodeFor($run->id)->resolve();
 
-            $tail = (yield from Child::run(new ReadOutputTailCommand($run->id, $newestNode, $command->stream, $command->lines)))->get();
+            $tail = yield from Child::result(new ReadOutputTailCommand(
+                $run->id,
+                $newestNode,
+                $command->stream,
+                $command->lines,
+            ));
         }
 
         $segments = $run->segments()->bySyntaxNodeThenAttempt()->limit(ProcessRun::SEGMENT_LIMIT)->get();

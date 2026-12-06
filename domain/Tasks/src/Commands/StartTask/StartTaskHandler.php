@@ -141,6 +141,11 @@ final readonly class StartTaskHandler extends TaskCommandHandler
         $run = $this->currentRunOf($task, $actor);
         $assignment = $this->holders->take($task, $actor);
 
-        yield new TaskHeld($task->id, $run->run_number, $actor, $assignment->reference->id)->afterCommit();
+        yield new TaskHeld(
+            $task->id,
+            $run->run_number,
+            $actor,
+            $assignment->reference->id,
+        )->afterCommit();
     }
 }

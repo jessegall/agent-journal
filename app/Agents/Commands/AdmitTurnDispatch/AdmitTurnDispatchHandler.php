@@ -77,7 +77,7 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
             return false;
         }
 
-        $admission = (yield from Child::run(new PrepareAgentTurnCommand($dispatch->request)))->get();
+        $admission = yield from Child::result(new PrepareAgentTurnCommand($dispatch->request));
 
         return $this->applyAdmission($dispatch, $admission);
     }

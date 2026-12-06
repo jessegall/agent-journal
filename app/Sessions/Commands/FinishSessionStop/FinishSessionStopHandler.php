@@ -12,8 +12,8 @@ use App\Projects\Project\ProjectService;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionSwitchResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
-use App\Sessions\AgentSessionService;
 use App\Sessions\Commands\EndAgentSession\EndAgentSessionCommand;
+use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\Contracts\SessionRecord;
 use App\Sessions\Models\SessionSwitch;
 use App\Sessions\Models\SessionTurn;
@@ -55,14 +55,13 @@ final readonly class FinishSessionStopHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private AgentSessionService $sessions,
         private ProjectService $projects,
         private SessionTokenService $tokens,
 
     ) {}
 
     /**
-     * @return Generator<int, EndAgentSessionCommand, mixed, void>
+     * @return Generator<int, EndAgentSessionCommand|OpenSessionCommand, mixed, void>
      */
     public function handle(FinishSessionStopCommand $command): Generator
     {
@@ -78,7 +77,16 @@ final readonly class FinishSessionStopHandler implements CommandHandler
         yield new EndAgentSessionCommand($session->id);
 
         $this->revokeToken($session);
-        $this->startReplacement($agent, $session);
+
+        foreach ($this->takenSwitchOf($agent) as $switch) {
+            yield new OpenSessionCommand(
+                $agent->id,
+                $switch->driver,
+                $switch->account_id,
+                $switch->model,
+                $switch->effort,
+            );
+        }
     }
 
     /**
@@ -98,20 +106,16 @@ final readonly class FinishSessionStopHandler implements CommandHandler
         }
     }
 
-    private function startReplacement(Agent $agent, AgentSession $session): void
+    /**
+     * The switch that waited on the session, taken away; none when none waited or the agent is retired.
+     *
+     * @return Option<SessionSwitch>
+     */
+    private function takenSwitchOf(Agent $agent): Option
     {
         $found = $this->switch->resolve();
+        $found->forAll(static fn (SessionSwitch $switch) => $switch->delete());
 
-        if ($found->isEmpty()) {
-            return;
-        }
-
-        $switch = $found->get();
-
-        $switch->delete();
-
-        if (! $agent->isRetired()) {
-            $this->sessions->start($agent, $switch->driver, $switch->account_id, $switch->model, $switch->effort);
-        }
+        return $found->filter(static fn () => ! $agent->isRetired());
     }
 }

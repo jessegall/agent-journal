@@ -20,6 +20,6 @@ final readonly class ActivateProfilesHandler implements CommandHandler
      */
     public function handle(ActivateProfilesCommand $command): Generator
     {
-        return (yield from Child::run(new ApplyProfileProposalCommand($command->proposal, $command->drafts)))->get();
+        return yield from Child::result(new ApplyProfileProposalCommand($command->proposal, $command->drafts));
     }
 }

@@ -288,7 +288,12 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         if ($event->turnId !== null) {
             $target = new StackTarget($this->agentId, $this->sessionId);
 
-            yield new RestartState(new RestartStart($target, $event->restartId, $event->turnId, $event->killDueAt));
+            yield new RestartState(new RestartStart(
+                $target,
+                $event->restartId,
+                $event->turnId,
+                $event->killDueAt,
+            ));
         }
     }
 

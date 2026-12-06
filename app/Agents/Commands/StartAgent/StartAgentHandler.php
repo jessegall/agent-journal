@@ -22,7 +22,7 @@ use App\Profiles\ProfileKey;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Sessions\AgentSessionService;
+use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\Contracts\ProfileRepository;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
@@ -49,7 +49,6 @@ final readonly class StartAgentHandler implements CommandHandler
         // ----------[ Dependencies ]----------
 
         private DriverService $drivers,
-        private AgentSessionService $sessions,
         private ProfileRepository $profiles,
         private AgentProfileProvider $agentProfiles,
         private AgentProjectAssignment $projects,
@@ -58,7 +57,7 @@ final readonly class StartAgentHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, ProvisionActorInboxCommand, null, string>
+     * @return Generator<int, ProvisionActorInboxCommand|OpenSessionCommand, mixed, string>
      *
      * @throws StartRefused
      * @throws CommandRefusal when the driver's agents start only in their own terminal
@@ -74,7 +73,13 @@ final readonly class StartAgentHandler implements CommandHandler
 
         yield new ProvisionActorInboxCommand(ActorReference::of($agent), $agent->name);
 
-        $this->sessions->start($agent, $driver->key(), $start->accountId, $start->model, $start->effort);
+        yield new OpenSessionCommand(
+            $agent->id,
+            $driver->key(),
+            $start->accountId,
+            $start->model,
+            $start->effort,
+        );
 
         return $agent->id;
     }

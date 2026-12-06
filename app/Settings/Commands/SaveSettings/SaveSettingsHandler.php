@@ -42,7 +42,7 @@ final readonly class SaveSettingsHandler implements CommandHandler
         foreach ($this->changedSettings($command->owner, $sent) as $setting) {
             $text = $sent[$setting->identity->key];
 
-            $change = (yield from Child::run($this->commandFor($setting, $text, $revision)))->get();
+            $change = yield from Child::result($this->commandFor($setting, $text, $revision));
 
             $revision = $change->revision;
         }

@@ -40,7 +40,12 @@ trait AddressesWorkInbox
     {
         $address = $this->inboxAddress();
 
-        yield new RecordSkillReadCommand($input->hook->sessionId, $input->skillKey, $input->evidence, $address);
+        yield new RecordSkillReadCommand(
+            $input->hook->sessionId,
+            $input->skillKey,
+            $input->evidence,
+            $address,
+        );
 
         yield StateReplyDecision::allow();
     }
