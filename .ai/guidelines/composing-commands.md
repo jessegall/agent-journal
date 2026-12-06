@@ -18,6 +18,80 @@
 - Values that travel together are one value (`SessionOptions`), made by the record that holds them (`$switch->options()`), so no call lists them one by one.
 - One action is one command. A step that only one action runs, and that reads as part of it, stays in that action's handler; it becomes a child command when a second action needs it or it stands for a subject of another part of the code (`ReleaseSessionProjectsCommand`, `CloseSessionStackCommand`).
 
+The whole class, without its imports:
+
+```php
+/**
+ * Ends a session whose driver has stopped: its live turn exits, its projects are released, its states close and its
+ * token is revoked; the session a switch waited for then opens.
+ */
+
+#[AtomicChildren('Releasing the projects and opening the next session belong to the ending.')]
+final readonly class EndAgentSessionHandler implements CommandHandler
+{
+    /**
+     * @param  AgentSessionResolver<AgentSession>  $session
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Bind, Lock, Load('agent')]
+        private AgentSessionResolver $session,
+
+    ) {}
+
+    /**
+     * @return Generator<int, ReleaseSessionProjectsCommand|CloseSessionStackCommand|OpenSessionCommand, mixed, void>
+     */
+    public function handle(EndAgentSessionCommand $command): Generator
+    {
+        $session = $this->session->resolve();
+
+        if (! $session->isDeparting()) {
+            return;
+        }
+
+        $successor = $this->successorOptions($session);
+        $session->switch?->delete();
+        $session->liveTurn?->exit();
+
+        yield new ReleaseSessionProjectsCommand($session->id);
+        yield new CloseSessionStackCommand($session->id);
+
+        $this->end($session);
+
+        if ($successor->isDefined()) {
+            yield new OpenSessionCommand($session->agent_id, $successor->get());
+        }
+    }
+
+    /**
+     * Marks the session ended now and revokes its token.
+     */
+    private function end(AgentSession $session): void
+    {
+        $session->endAt(CarbonImmutable::now());
+        $session->sessionToken?->revokeAt(CarbonImmutable::now());
+    }
+
+    /**
+     * What the session that follows runs on: what the waiting switch asked for, none when no switch waited or the
+     * agent is retired.
+     *
+     * @return Option<SessionOptions>
+     */
+    private function successorOptions(AgentSession $session): Option
+    {
+        if ($session->agent->isRetired()) {
+            return None::create();
+        }
+
+        return Option::fromValue($session->switch?->options());
+    }
+}
+```
+
 ## How a composing handler is written
 
 - The handler returns a `Generator`. `yield new XCommand(...)` runs a child whose result it does not need, inside the parent's transaction. A child whose result it uses runs through `Child::result`, which gives the result itself, typed by the child command: `$agentId = yield from Child::result(new StartAgentCommand($start));`, and `return yield from Child::result(new XCommand(...));` hands it on. `Child::run` gives the result as an `Option`, for the rare child whose result may be missing. Type the handler `@return Generator<int, Child|Other, mixed, Result>`.
