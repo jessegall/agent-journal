@@ -6,8 +6,10 @@ namespace App\Messages\Commands\SendMessage;
 
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
+use App\Drivers\DriverKey;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\RequestMessageAttention\RequestMessageAttentionCommand;
 use App\Messages\Contracts\MessageSender;
@@ -23,6 +25,7 @@ use App\Resolvers\Inboxes\InboxResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
+use PhpOption\Option;
 
 /**
  * Sends the message as the actor in hand, who must be attached to the inbox unless it is the journal itself; a target
@@ -60,7 +63,9 @@ final readonly class SendMessageHandler implements CommandHandler
 
         $number = $inbox->takeMessageNumber();
 
-        $messageId = Message::create($inbox, $number, $sender, $command->body, $target, $command->purpose)->getKey();
+        $driverKey = $this->senderDriverKey($sender);
+        $message = Message::create($inbox, $number, $sender, $command->body, $target, $command->purpose, $driverKey);
+        $messageId = $message->getKey();
 
         if (! $command->purpose->wakesReaders()) {
             return $messageId;
@@ -125,5 +130,17 @@ final readonly class SendMessageHandler implements CommandHandler
                 yield new RequestMessageAttentionCommand($agent, $messageId)->afterCommit();
             }
         }
+    }
+
+    /**
+     * The driver the sender's running session is on, for its message to keep; only an agent has a session.
+     *
+     * @return Option<DriverKey>
+     */
+    private function senderDriverKey(ActorReference $sender): Option
+    {
+        $session = $this->agentSessionResolver->newestRunningFor($sender->id)->optional()->resolve();
+
+        return $session->map(static fn (AgentSession $running) => $running->driver_key);
     }
 }

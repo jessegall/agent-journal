@@ -6,6 +6,7 @@ namespace Tests\Support\Seeding;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\DefaultInboxProvisioner;
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
@@ -14,6 +15,7 @@ use App\Messages\Contracts\MessageSender;
 use App\Messages\Enums\MessagePurpose;
 use App\Messages\Models\Message;
 use App\Resolvers\Actors\DefaultInboxHolderResolver;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\ConnectionInterface;
@@ -66,6 +68,10 @@ final readonly class FixtureInboxes
         $locked = InboxResolver::byId($inbox->id)->locked()->one()->resolve();
         $number = $locked->takeMessageNumber();
 
-        return Message::create($locked, $number, ActorReference::of($sender), $body, null, MessagePurpose::Message);
+        $from = ActorReference::of($sender);
+        $session = AgentSessionResolver::newestRunningFor($from->id)->optional()->resolve();
+        $driverKey = $session->map(static fn (AgentSession $running) => $running->driver_key);
+
+        return Message::create($locked, $number, $from, $body, null, MessagePurpose::Message, $driverKey);
     }
 }

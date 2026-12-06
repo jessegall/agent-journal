@@ -6,7 +6,6 @@ namespace App\Messages\Models;
 
 use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
-use App\Agents\Models\AgentSession;
 use App\Drivers\DriverKey;
 use App\Inboxes\Models\Inbox;
 use App\Mcp\Concerns\Linkable;
@@ -31,6 +30,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use PhpOption\Option;
 
 /**
  * @property string $id
@@ -82,6 +82,8 @@ final class Message extends JournalModel implements AuthoredModel
     /**
      * Sends a message into the inbox, stored under the number the sender took from the locked inbox, as
      * a reply to the target when one is given.
+     *
+     * @param  Option<DriverKey>  $driverKey  the driver the sender's running session is on; only an agent has one
      */
     public static function create(
         Inbox $inbox,
@@ -90,9 +92,10 @@ final class Message extends JournalModel implements AuthoredModel
         string $body,
         self|null $target,
         MessagePurpose $purpose,
+        Option $driverKey,
     ): self {
         $message = new self();
-        $message->prepare($inbox, $number, $from, $body, $target, $purpose);
+        $message->prepare($inbox, $number, $from, $body, $target, $purpose, $driverKey);
         $message->saveAndAssert();
 
         $message->raise(
@@ -249,6 +252,9 @@ final class Message extends JournalModel implements AuthoredModel
 
     // ----------[ Internals ]----------
 
+    /**
+     * @param  Option<DriverKey>  $driverKey
+     */
     private function prepare(
         Inbox $inbox,
         int $number,
@@ -256,12 +262,13 @@ final class Message extends JournalModel implements AuthoredModel
         string $body,
         self|null $target,
         MessagePurpose $purpose,
+        Option $driverKey,
     ): void {
         $this->inbox_id = $inbox->id;
         $this->number = $number;
         $this->sender_type = $from->type;
         $this->sender_id = $from->id;
-        $this->driver_key = self::driverKeyOf($from);
+        $this->driver_key = $driverKey->getOrElse(null);
         $this->body = $body;
         $this->target_message_id = $target?->id;
         $this->purpose = $purpose;
@@ -595,13 +602,5 @@ final class Message extends JournalModel implements AuthoredModel
     protected function countUnreadPerInbox(Builder $query): void
     {
         $query->reorder()->groupBy('inbox_id')->selectRaw('inbox_id, count(*) as unread_count');
-    }
-
-    /**
-     * The driver the sender's running session is on, for its message to keep; only an agent has a session.
-     */
-    private static function driverKeyOf(ActorReference $from): DriverKey|null
-    {
-        return AgentSession::query()->runningFor($from->id)->newestFirst()->first()?->driver_key;
     }
 }
