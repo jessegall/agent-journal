@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Support\Resolver\AbstractResolver;
+
 
 /**
  * A resolver of one label from nothing: the resolver classes test passes it.
  *
- * @extends Resolver<string>
+ * @extends AbstractResolver<string>
  */
-final class LabelResolver extends Resolver
+final class LabelResolver extends AbstractResolver
 {
     protected function resolveValue(): string
     {

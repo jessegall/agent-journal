@@ -8,7 +8,7 @@ use App\Accounts\Data\SignInReceiptData;
 use App\Accounts\Data\SignInReceiptInput;
 use App\Http\Accounts\SignInReceiptQuery;
 use App\Http\Contracts\LiveSubject;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Accounts\SignInReceiptRequest;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -16,10 +16,10 @@ use Illuminate\Container\Attributes\Scoped;
  * What became of the sign-in start the address follows, read for the owner's own start only; none while it follows
  * none. It is read again only when that start's receipt changes.
  *
- * @extends Resolver<SignInReceiptData|null>
+ * @extends PageDataResolver<SignInReceiptData|null>
  */
 #[Scoped]
-final class SignInReceiptResolver extends Resolver implements LiveSubject
+final class SignInReceiptResolver extends PageDataResolver implements LiveSubject
 {
     public function __construct(
         private readonly SignInReceiptRequest $request,

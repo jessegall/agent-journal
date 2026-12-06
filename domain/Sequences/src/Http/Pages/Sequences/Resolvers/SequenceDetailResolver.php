@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\Sequences\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Domain\Sequences\Http\Requests\NewSequenceRequest;
 use Domain\Sequences\Http\View\SequenceDetail;
 use Illuminate\Container\Attributes\Scoped;
@@ -13,10 +13,10 @@ use Spatie\LaravelData\Optional;
 /**
  * The sequence the Sequences page shows beside the list; none while an editor is open or none is named.
  *
- * @extends Resolver<SequenceDetail|Optional>
+ * @extends PageDataResolver<SequenceDetail|Optional>
  */
 #[Scoped]
-final class SequenceDetailResolver extends Resolver
+final class SequenceDetailResolver extends PageDataResolver
 {
     public function __construct(
         private readonly NamedSequenceResolver $named,

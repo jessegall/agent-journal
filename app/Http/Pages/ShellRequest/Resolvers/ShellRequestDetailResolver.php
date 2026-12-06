@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\ShellRequest\Resolvers;
 
 use App\Http\Pages\Data\RequestWindowData;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Data\ReaderProofData;
 use App\Processes\Data\RequestListItemData;
@@ -26,10 +26,10 @@ use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * @extends Resolver<RequestWindowData>
+ * @extends PageDataResolver<RequestWindowData>
  */
 #[Scoped]
-final class ShellRequestDetailResolver extends Resolver
+final class ShellRequestDetailResolver extends PageDataResolver
 {
     private const int PROPOSALS = 20;
 

@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Resolvers\CredentialService;
 
-use App\Http\Pages\Resolver;
+use App\Support\Resolver\AbstractResolver;
 use Domain\Integrations\Support\CredentialService\GithubCredentialOperations;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\JsonResponse;
 
 /**
- * @extends Resolver<JsonResponse>
+ * @extends AbstractResolver<JsonResponse>
  */
 #[Scoped]
-final class EraseCredentialResolver extends Resolver
+final class EraseCredentialResolver extends AbstractResolver
 {
     public function __construct(
         private readonly HeldCredentialResolver $held,

@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\ShellRequests\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Processes\ShellRequestsRequest;
 use App\Processes\Enums\RequestSort;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * @extends Resolver<RequestSort>
+ * @extends PageDataResolver<RequestSort>
  */
 #[Scoped]
-final class ShellRequestSortResolver extends Resolver
+final class ShellRequestSortResolver extends PageDataResolver
 {
     public function __construct(private readonly ShellRequestsRequest $request) {}
 

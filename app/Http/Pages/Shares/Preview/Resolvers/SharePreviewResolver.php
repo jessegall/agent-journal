@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Shares\Preview\Resolvers;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Sharing\SharePreviewPageRequest;
 use App\Records\Contracts\RecordRepository;
 use App\Sharing\Data\RootShareData;
@@ -26,10 +26,10 @@ use Illuminate\Container\Attributes\Scoped;
  * The owner's preview of sharing the record the page names: its linked candidates found now, each marked shared when
  * the record's live share approves its link, the owner's last open preview of it, its live share and open proposals.
  *
- * @extends Resolver<SharePreviewData>
+ * @extends PageDataResolver<SharePreviewData>
  */
 #[Scoped]
-final class SharePreviewResolver extends Resolver
+final class SharePreviewResolver extends PageDataResolver
 {
     public function __construct(
         private readonly SharePreviewPageRequest $request,

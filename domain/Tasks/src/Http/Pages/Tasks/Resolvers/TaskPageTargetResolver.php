@@ -9,7 +9,7 @@ use App\Actors\Contracts\ActorLabels;
 use App\Agents\Enums\AccessType;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Contracts\RecordHolderLabel;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Shell\Enums\ReadView;
 use App\Support\Data\RecordIdentity;
 use Domain\Tasks\Contracts\TaskRepository;
@@ -29,10 +29,10 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * The task a task's page is about: its texts, holder and run, its plan, its waits both ways, the start, block and
  * cancel the caller may use, and its tabs; a task that is gone is not found.
  *
- * @extends Resolver<TaskPageTargetData>
+ * @extends PageDataResolver<TaskPageTargetData>
  */
 #[Scoped]
-final class TaskPageTargetResolver extends Resolver
+final class TaskPageTargetResolver extends PageDataResolver
 {
     public function __construct(
         private readonly ChildPageRegistry $children,

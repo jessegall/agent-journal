@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ResolverProps;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
+
 
 /**
  * Resolves a note's title, counting each time it is made.
  *
- * @extends Resolver<string>
+ * @extends PageDataResolver<string>
  */
-final class NoteTitleResolver extends Resolver
+final class NoteTitleResolver extends PageDataResolver
 {
     public function __construct(ResolverCalls $calls)
     {

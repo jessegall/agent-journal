@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Resolvers\CredentialService;
 
-use App\Http\Pages\Resolver;
+use App\Support\Resolver\AbstractResolver;
 use Domain\Integrations\Data\HeldCredentialData;
 use Domain\Integrations\Http\Requests\CredentialServiceRequest;
 use Illuminate\Container\Attributes\Scoped;
@@ -12,10 +12,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The held credential a credential service operation reads: its sealed reference and its owner, from the request.
  *
- * @extends Resolver<HeldCredentialData>
+ * @extends AbstractResolver<HeldCredentialData>
  */
 #[Scoped]
-final class HeldCredentialResolver extends Resolver
+final class HeldCredentialResolver extends AbstractResolver
 {
     public function __construct(private readonly CredentialServiceRequest $request) {}
 

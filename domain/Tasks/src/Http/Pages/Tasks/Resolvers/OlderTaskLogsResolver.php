@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http\Pages\Tasks\Resolvers;
 
 use App\Http\Contracts\ScrollPages;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Domain\Tasks\Data\TaskStreamPageData;
 use Domain\Tasks\Http\Requests\TaskRequest;
 use Domain\Tasks\Http\Support\TaskLogStream;
@@ -13,12 +13,12 @@ use Illuminate\Container\Attributes\Scoped;
 use Inertia\ScrollMetadata;
 
 /**
- * @extends Resolver<TaskStreamPageData>
+ * @extends PageDataResolver<TaskStreamPageData>
  *
  * @implements ScrollPages<TaskStreamPageData>
  */
 #[Scoped]
-final class OlderTaskLogsResolver extends Resolver implements ScrollPages
+final class OlderTaskLogsResolver extends PageDataResolver implements ScrollPages
 {
     public function __construct(
         private readonly TaskRequest $request,

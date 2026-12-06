@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Services\Enums\ServiceGroup;
 use App\Http\Requests\Settings\SettingsRequest;
 use Illuminate\Container\Attributes\Scoped;
@@ -12,10 +12,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The group of services the address opens in the services section, the engine's when it names none.
  *
- * @extends Resolver<ServiceGroup>
+ * @extends PageDataResolver<ServiceGroup>
  */
 #[Scoped]
-final class SettingsServiceGroupResolver extends Resolver
+final class SettingsServiceGroupResolver extends PageDataResolver
 {
     public function __construct(private readonly SettingsRequest $request) {}
 

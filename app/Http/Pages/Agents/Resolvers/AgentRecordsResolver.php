@@ -10,7 +10,7 @@ use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Contracts\ScrollPages;
 use App\Http\Layouts\Agents\AgentRecordsPageLayout;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Agents\AgentsRequest;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use Illuminate\Container\Attributes\Scoped;
@@ -21,12 +21,12 @@ use Inertia\ScrollMetadata;
  * The page of the record list the address's tab shows, such as the agent's tasks, searched for its words; Inertia's
  * infinite scroll adds each next page.
  *
- * @extends Resolver<AgentItemPageData>
+ * @extends PageDataResolver<AgentItemPageData>
  *
  * @implements ScrollPages<AgentItemPageData>
  */
 #[Scoped]
-final class AgentRecordsResolver extends Resolver implements ScrollPages
+final class AgentRecordsResolver extends PageDataResolver implements ScrollPages
 {
     public function __construct(
         private readonly ChildPageRegistry $children,

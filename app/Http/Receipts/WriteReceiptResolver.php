@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Receipts;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Shell\Enums\ReceiptStatus;
 use App\Shell\Models\ShellReceipt;
 
-/** @extends Resolver<ReceiptStatus|null> */
-final class WriteReceiptResolver extends Resolver
+/** @extends PageDataResolver<ReceiptStatus|null> */
+final class WriteReceiptResolver extends PageDataResolver
 {
     private function __construct(private readonly string $key) {}
 

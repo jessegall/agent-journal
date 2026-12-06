@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Skills\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Skills\SkillsRequest;
 use App\Http\View\Skills\SkillItems;
 use App\Http\View\Skills\SkillPageTargetData;
@@ -22,10 +22,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The skill a skill's page is about, read with what each profile gets of it.
  *
- * @extends Resolver<SkillPageTargetData>
+ * @extends PageDataResolver<SkillPageTargetData>
  */
 #[Scoped]
-final class SkillPageTargetResolver extends Resolver
+final class SkillPageTargetResolver extends PageDataResolver
 {
     public function __construct(
         private readonly SkillsRequest $request,

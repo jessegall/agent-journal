@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace Domain\Reporting\Http\Pages\Resolvers;
 
 use App\Http\Pages\ListPage\Data\ListPageItemData;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The update reports switch as a list item, its line saying whether the reporter is on.
  *
- * @extends Resolver<ListPageItemData>
+ * @extends PageDataResolver<ListPageItemData>
  */
 #[Scoped]
-final class SwitchItemResolver extends Resolver
+final class SwitchItemResolver extends PageDataResolver
 {
     public function __construct(private readonly ReporterSwitchResolver $reporter) {}
 

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Resolvers;
 
-use App\Http\Pages\Resolver;
 use App\Http\Resolvers\Text\TextRepository;
 use App\Support\Data\RecordIdentity;
 use App\Support\Data\TextSelection;
+use App\Support\Resolver\AbstractResolver;
 use Domain\Comments\Contracts\CommentRepository;
 use Domain\Comments\Data\RecordReadsData;
 use Domain\Documents\Http\Requests\RecordPageRequest;
@@ -16,9 +16,9 @@ use Domain\Documents\Http\Requests\RecordPageRequest;
  * The extra reads a record's page asked for in its request: a comment's place, a version's sections or a part of its
  * text. Each record type names its own record.
  *
- * @extends Resolver<RecordReadsData>
+ * @extends AbstractResolver<RecordReadsData>
  */
-abstract class RecordReadsResolver extends Resolver
+abstract class RecordReadsResolver extends AbstractResolver
 {
     /**
      * Takes the request that names the reads, and the stores that answer them.

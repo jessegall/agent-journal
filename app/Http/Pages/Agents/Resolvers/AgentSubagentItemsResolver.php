@@ -7,7 +7,7 @@ namespace App\Http\Pages\Agents\Resolvers;
 use App\Agents\Models\Agent;
 use App\Drivers\DriverService;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Agents\AgentsRequest;
 use App\Http\View\Agents\AgentListItemData;
 use Illuminate\Container\Attributes\Scoped;
@@ -15,10 +15,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The subagents the agent the address names started, each a row that opens its own page.
  *
- * @extends Resolver<list<ListPageItemData>>
+ * @extends PageDataResolver<list<ListPageItemData>>
  */
 #[Scoped]
-final class AgentSubagentItemsResolver extends Resolver
+final class AgentSubagentItemsResolver extends PageDataResolver
 {
     public function __construct(
         private readonly AgentsRequest $request,

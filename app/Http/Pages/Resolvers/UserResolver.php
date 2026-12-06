@@ -6,7 +6,7 @@ namespace App\Http\Pages\Resolvers;
 
 use App\Access\Models\User;
 use App\Http\Actors\CurrentUser;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Auth\Guard;
 use PhpOption\None;
@@ -14,10 +14,10 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * @extends Resolver<Option<CurrentUser>>
+ * @extends PageDataResolver<Option<CurrentUser>>
  */
 #[Scoped]
-final class UserResolver extends Resolver
+final class UserResolver extends PageDataResolver
 {
     public function __construct(private readonly Guard $auth) {}
 

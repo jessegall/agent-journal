@@ -40,11 +40,10 @@ final class Mount extends Dto
      */
     public function isReportedAs(array $reported): bool
     {
-        $source = $this->type->sourceIn($reported);
-
-        return ($reported['Type'] ?? null) === $this->type->value
+        $isSameMount = ($reported['Type'] ?? null) === $this->type->value
             && ($reported['Destination'] ?? null) === $this->target
-            && ($reported['RW'] ?? null) === ! $this->isReadOnly
-            && ($this->type === MountType::Tmpfs || $source === $this->source);
+            && ($reported['RW'] ?? null) === ! $this->isReadOnly;
+
+        return $isSameMount && $this->type->sourceIn($reported) === $this->source;
     }
 }

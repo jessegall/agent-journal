@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace Tests\Fixtures\ResolverProps;
 
 use App\Http\Contracts\ScrollPages;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Inertia\ScrollMetadata;
 
 /**
  * Resolves the first page of a note's lines, with the line the next page starts after.
  *
- * @extends Resolver<array{lines: list<string>, next: string}>
+ * @extends PageDataResolver<array{lines: list<string>, next: string}>
  *
  * @implements ScrollPages<array{lines: list<string>, next: string}>
  */
-final class NoteLinesResolver extends Resolver implements ScrollPages
+final class NoteLinesResolver extends PageDataResolver implements ScrollPages
 {
     public const string PAGE_NAME = 'linesAfter';
 

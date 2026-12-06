@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Documents\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Sharing\ShareStatusQuery;
 use App\Records\Contracts\RecordRepository;
 use App\Support\Data\RecordIdentity;
@@ -25,10 +25,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * A document's Text tab: its lines with their comments, the record's comments, and whether it is shared publicly.
  *
- * @extends Resolver<DocumentTextTabData>
+ * @extends PageDataResolver<DocumentTextTabData>
  */
 #[Scoped]
-final class DocumentTextTabResolver extends Resolver
+final class DocumentTextTabResolver extends PageDataResolver
 {
     public function __construct(
         private readonly DocumentPageRequest $request,

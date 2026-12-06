@@ -9,17 +9,17 @@ use App\Agents\Models\AgentSession;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\Agents\Data\AgentPageTargetData;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Agents\AgentsRequest;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The agent the address names, as the header of its page: its name, its live session, its actions and its tabs.
  *
- * @extends Resolver<AgentPageTargetData>
+ * @extends PageDataResolver<AgentPageTargetData>
  */
 #[Scoped]
-final class AgentPageTargetResolver extends Resolver
+final class AgentPageTargetResolver extends PageDataResolver
 {
     public function __construct(
         private readonly AgentsRequest $request,

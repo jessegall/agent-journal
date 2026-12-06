@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\ShellRequests\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Processes\ShellRequestsRequest;
 use App\Shell\Enums\RequestStatus;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * @extends Resolver<RequestStatus|null>
+ * @extends PageDataResolver<RequestStatus|null>
  */
 #[Scoped]
-final class ShellRequestStatusResolver extends Resolver
+final class ShellRequestStatusResolver extends PageDataResolver
 {
     public function __construct(private readonly ShellRequestsRequest $request) {}
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Pages\Documents\Resolvers;
 
 use App\Http\Contracts\ScrollPages;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Records\Contracts\RecordRepository;
 use App\Support\Data\RecordIdentity;
 use App\Support\IdListPage;
@@ -20,12 +20,12 @@ use Inertia\ScrollMetadata;
 /**
  * A page of the comments on a report's Text tab, the first with the tab and each later one added below it.
  *
- * @extends Resolver<CommentList>
+ * @extends PageDataResolver<CommentList>
  *
  * @implements ScrollPages<CommentList>
  */
 #[Scoped]
-final class ReportCommentsResolver extends Resolver implements ScrollPages
+final class ReportCommentsResolver extends PageDataResolver implements ScrollPages
 {
     public function __construct(
         private readonly ReportPageRequest $request,

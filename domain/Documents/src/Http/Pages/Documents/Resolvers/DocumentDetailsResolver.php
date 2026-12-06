@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Documents\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Data\RecordInspection;
 use Domain\Documents\Http\Requests\DocumentPageRequest;
@@ -13,10 +13,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * A document's Details tab: what needs attention and how it was settled.
  *
- * @extends Resolver<RecordInspection>
+ * @extends PageDataResolver<RecordInspection>
  */
 #[Scoped]
-final class DocumentDetailsResolver extends Resolver
+final class DocumentDetailsResolver extends PageDataResolver
 {
     public function __construct(
         private readonly DocumentPageRequest $request,

@@ -106,8 +106,10 @@ final class ReporterSettings implements SettingsDefinition
     }
 
     /**
-     * @param  array<int|string, string>  $labels
-     * @return list<Choice>
+     * @template TKey of int|string
+     *
+     * @param  array<TKey, string>  $labels
+     * @return list<Choice<TKey>>
      */
     private static function choicesFor(array $labels): array
     {

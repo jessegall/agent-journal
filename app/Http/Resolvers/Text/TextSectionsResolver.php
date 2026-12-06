@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\Resolvers\Text;
 
-use App\Http\Pages\Resolver;
 use App\Http\Requests\Text\TextSectionsRequest;
 use App\Records\Contracts\RecordRepository;
 use App\Records\Data\TextSections;
+use App\Support\Resolver\AbstractResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The page of sections of the requested record's text, after the section the request names.
  *
- * @extends Resolver<TextSections>
+ * @extends AbstractResolver<TextSections>
  */
 #[Scoped]
-final class TextSectionsResolver extends Resolver
+final class TextSectionsResolver extends AbstractResolver
 {
     public function __construct(
         private readonly TextSectionsRequest $request,

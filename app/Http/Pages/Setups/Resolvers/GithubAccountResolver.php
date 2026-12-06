@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups\Resolvers;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Projects\Contracts\RepositoryAccounts;
 use App\Projects\Data\RepositoryAccountData;
 use Illuminate\Container\Attributes\Scoped;
@@ -14,10 +14,10 @@ use Illuminate\Container\Attributes\Scoped;
  * The owner's GitHub account as a setup step shows it: connected as a login, or the ways to connect it, with no link
  * out of the setup.
  *
- * @extends Resolver<RepositoryAccountData>
+ * @extends PageDataResolver<RepositoryAccountData>
  */
 #[Scoped]
-final class GithubAccountResolver extends Resolver
+final class GithubAccountResolver extends PageDataResolver
 {
     public function __construct(private readonly RepositoryAccounts $accounts, private readonly CurrentActor $actors) {}
 

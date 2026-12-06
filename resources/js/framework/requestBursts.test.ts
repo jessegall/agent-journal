@@ -16,18 +16,18 @@ describe("RequestBursts", () => {
         }
     });
 
-    it("stops every request that makes a burst within the window and reports it once, naming each", () => {
+    it("counts every request that makes a burst within the window and reports it once, naming each", () => {
         const reported: RequestBurst[] = [];
         const bursts = new RequestBursts((burst) => reported.push(burst));
 
-        const stopped = [
+        const isBurst = [
             bursts.isBurst("GET /agents/1 agent", 0),
             bursts.isBurst("GET /agents/1 web.agent-tool-call", 100),
             bursts.isBurst("GET /agents/1 agent.subagents", 200),
             bursts.isBurst("GET /agents/1 shell.notifications", 210),
         ];
 
-        expect(stopped).toEqual([false, false, true, true]);
+        expect(isBurst).toEqual([false, false, true, true]);
         expect(reported).toHaveLength(1);
         expect(reported[0].requests).toEqual([
             "GET /agents/1 agent",
@@ -36,17 +36,17 @@ describe("RequestBursts", () => {
         ]);
     });
 
-    it("stops and reports nothing for requests spread over more than the window", () => {
+    it("counts and reports nothing for requests spread over more than the window", () => {
         const reported: RequestBurst[] = [];
         const bursts = new RequestBursts((burst) => reported.push(burst));
 
-        const stopped = [
+        const isBurst = [
             bursts.isBurst("GET /agents/1 toolCall", 0),
             bursts.isBurst("GET /agents/1 toolCall", 300),
             bursts.isBurst("GET /agents/1 toolCall", 600),
         ];
 
-        expect(stopped).toEqual([false, false, false]);
+        expect(isBurst).toEqual([false, false, false]);
         expect(reported).toEqual([]);
     });
 });

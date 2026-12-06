@@ -4,17 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Pages\Tasks\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Domain\Tasks\Data\TaskLogsData;
 use Domain\Tasks\Http\Requests\TaskRequest;
 use Domain\Tasks\Http\Support\TaskLogStream;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * @extends Resolver<TaskLogsData>
+ * The latest logs shown on the task's Logs tab.
+ *
+ * @extends PageDataResolver<TaskLogsData>
  */
 #[Scoped]
-final class TaskLogsResolver extends Resolver
+final class TaskLogsResolver extends PageDataResolver
 {
     public function __construct(
         private readonly TaskRequest $request,

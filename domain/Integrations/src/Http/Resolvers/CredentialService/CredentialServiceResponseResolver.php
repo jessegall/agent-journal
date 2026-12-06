@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Resolvers\CredentialService;
 
-use App\Http\Pages\Resolver;
+use App\Support\Resolver\AbstractResolver;
+use App\Support\Resolver\Resolver;
 use Domain\Integrations\Enums\CredentialServiceOperation;
 use Domain\Integrations\Enums\CredentialServiceRefusal;
 use Domain\Integrations\Exceptions\CredentialUnreadable;
@@ -17,10 +18,10 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * The credential service's answer: the response of the operation the path names, or a refusal as its fixed code alone.
  *
- * @extends Resolver<Response>
+ * @extends AbstractResolver<Response>
  */
 #[Scoped]
-final class CredentialServiceResponseResolver extends Resolver
+final class CredentialServiceResponseResolver extends AbstractResolver
 {
     public function __construct(
         private readonly CredentialServiceRequest $request,

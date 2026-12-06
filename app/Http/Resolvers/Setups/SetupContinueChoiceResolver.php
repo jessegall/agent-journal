@@ -6,17 +6,17 @@ namespace App\Http\Resolvers\Setups;
 
 use App\Http\Navigation\Declarations\NamedMenuRoute;
 use App\Http\Navigation\Declarations\RecordMenuChoice;
-use App\Http\Pages\Resolver;
 use App\Setups\Enums\SetupStatus;
+use App\Support\Resolver\AbstractResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Continue shows the step an open run is at; a run that is not open has no step to continue.
  *
- * @extends Resolver<RecordMenuChoice|null>
+ * @extends AbstractResolver<RecordMenuChoice|null>
  */
 #[Scoped]
-final class SetupContinueChoiceResolver extends Resolver
+final class SetupContinueChoiceResolver extends AbstractResolver
 {
     public function __construct(private readonly SetupMenuSubject $subject) {}
 

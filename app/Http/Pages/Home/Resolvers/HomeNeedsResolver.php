@@ -7,16 +7,16 @@ namespace App\Http\Pages\Home\Resolvers;
 use App\Http\Home\HomeSources;
 use App\Http\Pages\Home\Contracts\HomeSource;
 use App\Http\Pages\Home\Data\HomeNeedData;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
  * What needs the owner across the journal, at most five, in the order the sources give them.
  *
- * @extends Resolver<list<HomeNeedData>>
+ * @extends PageDataResolver<list<HomeNeedData>>
  */
 #[Scoped]
-final class HomeNeedsResolver extends Resolver
+final class HomeNeedsResolver extends PageDataResolver
 {
     public const int NEEDS_SHOWN_LIMIT = 5;
 

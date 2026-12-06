@@ -6,16 +6,16 @@ namespace App\Http\Resolvers\Setups;
 
 use App\Http\Navigation\Declarations\NamedMenuRoute;
 use App\Http\Navigation\Declarations\RecordMenuChoice;
-use App\Http\Pages\Resolver;
+use App\Support\Resolver\AbstractResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Restart starts any run over from its first step.
  *
- * @extends Resolver<RecordMenuChoice>
+ * @extends AbstractResolver<RecordMenuChoice>
  */
 #[Scoped]
-final class SetupRestartChoiceResolver extends Resolver
+final class SetupRestartChoiceResolver extends AbstractResolver
 {
     public function __construct(private readonly SetupMenuSubject $subject) {}
 

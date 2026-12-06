@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace App\Http\Pages\Profiles\Script\Resolvers;
 
 use App\Drivers\ScriptTest\ScriptRecordings;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Scripts\ProfileScriptRequest;
 use App\Scripts\Data\ScriptTestPanelData;
 use App\Scripts\Models\ScriptTestRun;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * @extends Resolver<ScriptTestPanelData>
+ * @extends PageDataResolver<ScriptTestPanelData>
  */
 #[Scoped]
-final class ScriptTestPanelResolver extends Resolver
+final class ScriptTestPanelResolver extends PageDataResolver
 {
     private const int RUN_LIMIT = 12;
 

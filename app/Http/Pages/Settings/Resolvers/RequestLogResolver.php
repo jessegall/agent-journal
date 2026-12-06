@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Log\Data\RequestLogPageData;
 use App\Http\Requests\Log\RequestLogPages;
 use App\Http\Requests\Log\RequestLogReading;
@@ -15,10 +15,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The newest page of the request log under the filters the address names, while its section is open.
  *
- * @extends Resolver<RequestLogPageData|null>
+ * @extends PageDataResolver<RequestLogPageData|null>
  */
 #[Scoped]
-final class RequestLogResolver extends Resolver
+final class RequestLogResolver extends PageDataResolver
 {
     public const string SECTION = 'request-log';
 

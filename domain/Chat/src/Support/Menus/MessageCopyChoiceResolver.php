@@ -6,16 +6,16 @@ namespace Domain\Chat\Support\Menus;
 
 use App\Http\Navigation\Declarations\RecordMenuChoice;
 use App\Http\Navigation\Layout\Data\MenuCopyData;
-use App\Http\Pages\Resolver;
+use App\Support\Resolver\AbstractResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Copy copies the message's text as shown.
  *
- * @extends Resolver<RecordMenuChoice>
+ * @extends AbstractResolver<RecordMenuChoice>
  */
 #[Scoped]
-final class MessageCopyChoiceResolver extends Resolver
+final class MessageCopyChoiceResolver extends AbstractResolver
 {
     protected function resolveValue(): RecordMenuChoice
     {

@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Resolvers;
 
 use App\Http\Handover\OneTimeCode;
-use App\Http\Pages\Resolver;
+use App\Support\Resolver\AbstractResolver;
 use Domain\Integrations\Http\Requests\HandOverGithubLoginRequest;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The keyed digest of the one-time code a GitHub login handover sends: the code itself is never kept.
  *
- * @extends Resolver<string>
+ * @extends AbstractResolver<string>
  */
 #[Scoped]
-final class HandoverCodeDigestResolver extends Resolver
+final class HandoverCodeDigestResolver extends AbstractResolver
 {
     public function __construct(
         private readonly HandOverGithubLoginRequest $request,

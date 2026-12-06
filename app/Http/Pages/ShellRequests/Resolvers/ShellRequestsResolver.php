@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\ShellRequests\Resolvers;
 
 use App\Http\Pages\ListPage\Data\ListPagePagerData;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Processes\ShellRequestsRequest;
 use App\Http\View\Processes\RequestList;
 use App\Processes\Data\RequestListItemData;
@@ -15,10 +15,10 @@ use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * @extends Resolver<RequestList>
+ * @extends PageDataResolver<RequestList>
  */
 #[Scoped]
-final class ShellRequestsResolver extends Resolver
+final class ShellRequestsResolver extends PageDataResolver
 {
     private const int PAGE_SIZE = 25;
 

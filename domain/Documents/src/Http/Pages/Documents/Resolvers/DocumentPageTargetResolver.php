@@ -7,8 +7,8 @@ namespace Domain\Documents\Http\Pages\Documents\Resolvers;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Navigation\Contracts\RecordMenus;
 use App\Http\Pages\ChildPages\Data\ChildPageTabData;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Pages\ReaderPage\ReaderPage;
-use App\Http\Pages\Resolver;
 use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Contracts\Drafts\DraftRepository;
 use Domain\Documents\DocumentsDomain;
@@ -21,10 +21,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The document the page's address names, with who edits it, its actions, its feedback offer and its tabs.
  *
- * @extends Resolver<DocumentPageTargetData>
+ * @extends PageDataResolver<DocumentPageTargetData>
  */
 #[Scoped]
-final class DocumentPageTargetResolver extends Resolver
+final class DocumentPageTargetResolver extends PageDataResolver
 {
     public function __construct(
         private readonly ChildPageRegistry $children,

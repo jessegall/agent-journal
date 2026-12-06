@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Scripts\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Scripts\ProfileScriptRequest;
 use Domain\Chat\Data\ScriptEditorChatData;
 use Domain\Chat\Http\Support\ScriptEditorChat;
 use Illuminate\Container\Attributes\Scoped;
 
-/** @extends Resolver<ScriptEditorChatData> */
+/** @extends PageDataResolver<ScriptEditorChatData> */
 #[Scoped]
-final class ScriptEditorChatResolver extends Resolver
+final class ScriptEditorChatResolver extends PageDataResolver
 {
     public function __construct(
         private readonly ScriptEditorChat $editor,

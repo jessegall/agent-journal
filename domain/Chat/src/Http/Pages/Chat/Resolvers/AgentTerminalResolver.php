@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Processes\Models\ProcessRun;
 use Domain\Chat\Data\AgentTerminalData;
 use Domain\Chat\Data\TerminalCommandData;
@@ -15,10 +15,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The terminal of the agent the chat's terminal page is about: the newest commands it ran, oldest first.
  *
- * @extends Resolver<AgentTerminalData>
+ * @extends PageDataResolver<AgentTerminalData>
  */
 #[Scoped]
-final class AgentTerminalResolver extends Resolver
+final class AgentTerminalResolver extends PageDataResolver
 {
     /**
      * The most commands the terminal lists.

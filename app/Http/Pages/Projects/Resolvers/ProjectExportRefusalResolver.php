@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Projects\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
@@ -14,10 +14,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * Why the updater last refused the folders the owner asked for, or nothing while it binds every one.
  *
- * @extends Resolver<string|null>
+ * @extends PageDataResolver<string|null>
  */
 #[Scoped]
-final class ProjectExportRefusalResolver extends Resolver
+final class ProjectExportRefusalResolver extends PageDataResolver
 {
     public function __construct(
         private readonly Files $files,

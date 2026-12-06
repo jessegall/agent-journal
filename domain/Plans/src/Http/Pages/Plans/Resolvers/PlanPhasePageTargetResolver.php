@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Pages\Plans\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Support\Time\Contracts\VerificationTiming;
 use Domain\Plans\Data\PhaseCheckData;
 use Domain\Plans\Data\PlanPhasePageTargetData;
@@ -17,10 +17,10 @@ use Spatie\LaravelData\Optional;
 /**
  * The phase a phase page is about: its tallies, the page of its tasks the address asks for and its latest check.
  *
- * @extends Resolver<PlanPhasePageTargetData>
+ * @extends PageDataResolver<PlanPhasePageTargetData>
  */
 #[Scoped]
-final class PlanPhasePageTargetResolver extends Resolver
+final class PlanPhasePageTargetResolver extends PageDataResolver
 {
     public function __construct(
         private readonly PhaseRequest $request,

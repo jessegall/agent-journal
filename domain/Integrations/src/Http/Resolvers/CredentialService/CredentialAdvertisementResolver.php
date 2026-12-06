@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Resolvers\CredentialService;
 
-use App\Http\Pages\Resolver;
+use App\Support\Resolver\AbstractResolver;
 use Domain\Integrations\Http\Requests\CredentialServiceRequest;
 use Domain\Integrations\Support\CredentialService\GithubCredentialOperations;
 use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * @extends Resolver<StreamedResponse>
+ * @extends AbstractResolver<StreamedResponse>
  */
 #[Scoped]
-final class CredentialAdvertisementResolver extends Resolver
+final class CredentialAdvertisementResolver extends AbstractResolver
 {
     public function __construct(
         private readonly HeldCredentialResolver $held,

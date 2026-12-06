@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\RunList\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Processes\Data\RunListItemData;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
@@ -14,10 +14,10 @@ use Illuminate\Support\Collection;
 /**
  * The caller's newest fifty process runs, each with the operations its segments ran.
  *
- * @extends Resolver<list<RunListItemData>>
+ * @extends PageDataResolver<list<RunListItemData>>
  */
 #[Scoped]
-final class RunListItemsResolver extends Resolver
+final class RunListItemsResolver extends PageDataResolver
 {
     private const int RUNS = 50;
 

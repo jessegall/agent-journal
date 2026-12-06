@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\ShellRequests\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Processes\ShellRequestsRequest;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * @extends Resolver<string|null>
+ * @extends PageDataResolver<string|null>
  */
 #[Scoped]
-final class ShellRequestSearchResolver extends Resolver
+final class ShellRequestSearchResolver extends PageDataResolver
 {
     public function __construct(private readonly ShellRequestsRequest $request) {}
 

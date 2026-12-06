@@ -92,7 +92,7 @@ final readonly class HttpServiceQueryScan implements FileScan
 
     private static function isResolver(Class_ $class): bool
     {
-        return $class->extends?->getLast() === 'Resolver' || str_ends_with((string) $class->name, 'Resolver');
+        return str_ends_with((string) $class->extends?->getLast(), 'Resolver') || str_ends_with((string) $class->name, 'Resolver');
     }
 
     /**

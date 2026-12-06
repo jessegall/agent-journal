@@ -6,16 +6,16 @@ namespace Domain\Chat\Support\Menus;
 
 use App\Http\Navigation\Declarations\RecordMenuChoice;
 use App\Http\Navigation\Layout\Data\MenuDialogData;
-use App\Http\Pages\Resolver;
+use App\Support\Resolver\AbstractResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reply opens the chat's reply to the message.
  *
- * @extends Resolver<RecordMenuChoice>
+ * @extends AbstractResolver<RecordMenuChoice>
  */
 #[Scoped]
-final class MessageReplyChoiceResolver extends Resolver
+final class MessageReplyChoiceResolver extends AbstractResolver
 {
     protected function resolveValue(): RecordMenuChoice
     {

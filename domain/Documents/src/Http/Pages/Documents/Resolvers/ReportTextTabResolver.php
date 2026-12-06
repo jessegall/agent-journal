@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Documents\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Sharing\ShareStatusQuery;
 use App\Records\Contracts\RecordRepository;
 use App\Support\RecordReference;
@@ -17,10 +17,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * A report's Text tab: whether it is shared publicly, and the details its comments are drawn with.
  *
- * @extends Resolver<ReportTextTabData>
+ * @extends PageDataResolver<ReportTextTabData>
  */
 #[Scoped]
-final class ReportTextTabResolver extends Resolver
+final class ReportTextTabResolver extends PageDataResolver
 {
     /**
      * A report is never revised, so its comments are all on its one version.

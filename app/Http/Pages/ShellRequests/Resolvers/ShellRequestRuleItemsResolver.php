@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\ShellRequests\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Processes\Data\ClassificationRuleListItemData;
 use App\Shell\Models\ClassificationRule;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * @extends Resolver<list<ClassificationRuleListItemData>>
+ * @extends PageDataResolver<list<ClassificationRuleListItemData>>
  */
 #[Scoped]
-final class ShellRequestRuleItemsResolver extends Resolver
+final class ShellRequestRuleItemsResolver extends PageDataResolver
 {
     private const int RULE_LIMIT = 200;
 

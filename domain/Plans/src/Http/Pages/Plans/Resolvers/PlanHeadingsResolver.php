@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Http\Pages\Plans\Resolvers;
 
 use App\Http\Contracts\ScrollPages;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Domain\Plans\Data\PlanOutlineData;
 use Domain\Plans\Http\Requests\PlanRequest;
 use Domain\Plans\Http\Support\PlanOutline;
@@ -14,12 +14,12 @@ use Illuminate\Container\Attributes\Scoped;
 use Inertia\ScrollMetadata;
 
 /**
- * @extends Resolver<PlanOutlineData>
+ * @extends PageDataResolver<PlanOutlineData>
  *
  * @implements ScrollPages<PlanOutlineData>
  */
 #[Scoped]
-final class PlanHeadingsResolver extends Resolver implements ScrollPages
+final class PlanHeadingsResolver extends PageDataResolver implements ScrollPages
 {
     public function __construct(
         private readonly PlanRequest $request,

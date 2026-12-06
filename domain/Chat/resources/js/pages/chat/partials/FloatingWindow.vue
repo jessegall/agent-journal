@@ -87,7 +87,7 @@ function keptInView(wanted: WindowFrame): WindowFrame {
     <Teleport to="body">
         <section
             ref="root"
-            role="dialog"
+            role="region"
             :aria-label="label"
             class="fixed z-(--z-window) flex flex-col overflow-hidden rounded-card border border-border-2 bg-raised shadow-(--shadow-window)"
             :class="{ 'select-none': gesture !== null }"

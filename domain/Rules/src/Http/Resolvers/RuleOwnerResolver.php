@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Http\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Support\Resolver\AbstractResolver;
 use Domain\Rules\Http\Requests\ReviewRuleRequest;
 use Domain\Rules\Models\Rule;
 use Illuminate\Container\Attributes\Scoped;
@@ -12,10 +12,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The owner a reviewed rule is approved for: the project the viewer chose, or else the rule's own owner.
  *
- * @extends Resolver<string>
+ * @extends AbstractResolver<string>
  */
 #[Scoped]
-final class RuleOwnerResolver extends Resolver
+final class RuleOwnerResolver extends AbstractResolver
 {
     public function __construct(private readonly ReviewRuleRequest $request) {}
 

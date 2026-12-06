@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings, System, resources and factory reset</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font:inherit;margin:0;cursor:pointer}
+input{font:inherit;margin:0}
+input[type=number]::-webkit-inner-spin-button{opacity:.5}
+@keyframes frspin{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<div style="position: relative; width: 100%; height: 760px; display: flex; background: {{c.bg}}; font-family: 'Geist', -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.45; color: {{c.text2}}; overflow: hidden; -webkit-font-smoothing: antialiased">
+
+  <nav aria-label="Main" style="width: 216px; flex-shrink: 0; background: {{c.side}}; border-right: 1px solid {{c.line}}; padding: 10px 8px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+    <div style="height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 8px; font-weight: 600; color: {{c.text}}"><span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 6px; background: {{c.brand}}; color: {{c.onBrand}}; font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center">J</span>Journal</div>
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="7">
+      <div style="height: 28px; display: flex; align-items: center; padding: 0 8px; border-radius: 6px; background: {{n.fill}}; color: {{n.color}}">{{n.label}}</div>
+    </sc-for>
+  </nav>
+
+  <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+    <div style="height: 40px; flex-shrink: 0; border-bottom: 1px solid {{c.line}}"></div>
+    <div style="flex: 1; min-height: 0; display: flex">
+
+      <section aria-label="Settings" style="width: 360px; flex-shrink: 0; border-right: 1px solid {{c.line}}; display: flex; flex-direction: column">
+        <div style="height: 52px; box-sizing: border-box; display: flex; align-items: center; padding: 0 16px; border-bottom: 1px solid {{c.line}}">
+          <h1 style="margin: 0; font-size: 16px; font-weight: 600; color: {{c.text}}">Settings</h1>
+        </div>
+        <sc-for list="{{items}}" as="it" hint-placeholder-count="7">
+          <div style="height: 52px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; border-bottom: 1px solid {{c.line}}; background: {{it.fill}}">
+            <span style="font-size: 12.5px; color: {{c.text}}">{{it.label}}</span>
+            <span style="font-size: 12px; color: {{c.text3}}">{{it.line}}</span>
+          </div>
+        </sc-for>
+      </section>
+
+      <section aria-label="System" style="flex: 1; min-width: 0; overflow: auto">
+        <div style="max-width: 760px; padding: 20px 24px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+          <header>
+            <h2 style="margin: 0; font-size: 16px; font-weight: 600; color: {{c.text}}">System</h2>
+            <p style="margin: 2px 0 0; font-size: 12px; color: {{c.text2}}">How this journal runs on this computer</p>
+          </header>
+
+          <div style="border: 1px solid {{c.line}}; border-radius: 12px; background: {{c.bg}}; overflow: hidden">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 16px">
+              <span style="width: 32px; height: 32px; flex-shrink: 0; box-sizing: border-box; border-radius: 8px; border: 1px solid {{c.line}}; background: {{c.chip}}; color: {{c.text2}}; display: flex; align-items: center; justify-content: center">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 8h3l1.5-4 3 8 1.5-4h4"/></svg>
+              </span>
+              <div style="flex: 1; min-width: 0">
+                <h3 style="margin: 0; font-size: 13.5px; font-weight: 600; color: {{c.text}}">Resource allocation</h3>
+                <p style="margin: 0; font-size: 12px; color: {{c.text3}}">How much of this computer Docker may give the journal</p>
+              </div>
+              <div style="display: flex; gap: 6px; flex-shrink: 0">
+                <span style="height: 22px; display: inline-flex; align-items: center; gap: 5px; padding: 0 8px; border-radius: 5px; background: {{c.chip}}; font-size: 11.5px; color: {{c.text2}}">
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.5 6.5h3v3h-3zM6 1.8V4M10 1.8V4M6 12v2.2M10 12v2.2M1.8 6H4M1.8 10H4M12 6h2.2M12 10h2.2"/></svg>10 cores
+                </span>
+                <span style="height: 22px; display: inline-flex; align-items: center; gap: 5px; padding: 0 8px; border-radius: 5px; background: {{c.chip}}; font-size: 11.5px; color: {{c.text2}}">
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.8" y="4.5" width="12.4" height="6" rx="1"/><path d="M4.5 6.6v1.8M7 6.6v1.8M9.5 6.6v1.8M12 6.6v1.8M4 10.5v1.8M8 10.5v1.8M12 10.5v1.8"/></svg>32 GB
+                </span>
+              </div>
+            </div>
+
+            <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+              <div style="border-top: 1px solid {{c.line}}">
+                <div style="display: flex; align-items: center; gap: 6px; padding: 8px 16px; background: {{c.bg2}}; border-bottom: 1px solid {{c.line}}; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: {{c.text3}}">
+                  <sc-if value="{{g.isAgents}}" hint-placeholder-val="{{ true }}">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5.5" r="2"/><path d="M2.5 13a3.5 3.5 0 0 1 7 0"/><path d="M10.5 3.8a2 2 0 0 1 0 3.4"/><path d="M11.5 9.8a3.5 3.5 0 0 1 2 3.2"/></svg>
+                  </sc-if>
+                  <sc-if value="{{g.isJournal}}" hint-placeholder-val="{{ false }}">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="1.8" width="9.5" height="12.4" rx="1.2"/><path d="M6 1.8v12.4M8.3 5h2.4M8.3 7.5h2.4"/></svg>
+                  </sc-if>
+                  <span>{{g.label}}</span>
+                  <span style="font-weight: 400; letter-spacing: 0; text-transform: none; color: {{c.text4}}">{{g.note}}</span>
+                </div>
+                <sc-for list="{{g.rows}}" as="l" hint-placeholder-count="2">
+                  <div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: {{l.divider}}">
+                    <span style="color: {{c.text3}}; display: flex; flex-shrink: 0">
+                      <sc-if value="{{l.isCpu}}" hint-placeholder-val="{{ true }}">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.5 6.5h3v3h-3zM6 1.8V4M10 1.8V4M6 12v2.2M10 12v2.2M1.8 6H4M1.8 10H4M12 6h2.2M12 10h2.2"/></svg>
+                      </sc-if>
+                      <sc-if value="{{l.isMemory}}" hint-placeholder-val="{{ false }}">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.8" y="4.5" width="12.4" height="6" rx="1"/><path d="M4.5 6.6v1.8M7 6.6v1.8M9.5 6.6v1.8M12 6.6v1.8M4 10.5v1.8M8 10.5v1.8M12 10.5v1.8"/></svg>
+                      </sc-if>
+                    </span>
+                    <div style="flex: 1; min-width: 0">
+                      <label for="{{l.id}}" style="display: block; font-size: 12.5px; color: {{c.text}}">{{l.title}}</label>
+                      <p style="margin: 0; font-size: 12px; color: {{l.hintColor}}">{{l.hint}}</p>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0">
+                      <span role="meter" aria-label="{{l.meterLabel}}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{l.share}}" style="width: 88px; height: 5px; border-radius: 3px; background: {{c.sel}}; overflow: hidden; display: block">
+                        <span style="display: block; height: 100%; width: {{l.fill}}; background: {{l.fillColor}}; border-radius: 3px"></span>
+                      </span>
+                      <span style="width: 34px; text-align: right; font-size: 11px; font-variant-numeric: tabular-nums; color: {{l.shareColor}}">{{l.shareText}}</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0">
+                      <input id="{{l.id}}" type="number" min="{{l.min}}" step="{{l.step}}" value="{{l.value}}" onInput="{{l.change}}" aria-invalid="{{l.invalid}}" style="width: 64px; height: 30px; box-sizing: border-box; padding: 0 8px; border-radius: 8px; border: 1px solid {{l.line}}; background: {{c.bg}}; color: {{c.text}}; font-size: 12.5px; text-align: right; font-variant-numeric: tabular-nums">
+                      <span style="width: 34px; font-size: 12px; color: {{c.text3}}">{{l.unit}}</span>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-for>
+
+            <div style="display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid {{c.line}}; background: {{c.bg2}}; font-size: 12px; color: {{c.text3}}">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.75"/><path d="M8 7.2v3.6M8 5v.1"/></svg>
+              Agents get new limits when they next start, the journal when it next restarts
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <div style="font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: {{c.danger}}; padding-left: 2px">Danger zone</div>
+            <div style="border: 1px solid {{c.dangerLine}}; border-radius: 12px; background: {{c.bg}}; overflow: hidden">
+              <div style="display: flex; align-items: center; gap: 12px; padding: 16px">
+                <span style="width: 32px; height: 32px; flex-shrink: 0; box-sizing: border-box; border-radius: 8px; border: 1px solid {{c.dangerLine}}; background: {{c.dangerSoft}}; color: {{c.danger}}; display: flex; align-items: center; justify-content: center">
+                  <sc-if value="{{isRequested}}" hint-placeholder-val="{{ false }}">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="animation: frspin 0.9s linear infinite"><path d="M8 2a6 6 0 1 1-6 6"/></svg>
+                  </sc-if>
+                  <sc-if value="{{isOffered}}" hint-placeholder-val="{{ true }}">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 7a5.6 5.6 0 0 0-9.6-2.8L2.5 6M2.5 2.5V6H6M2.5 9a5.6 5.6 0 0 0 9.6 2.8l1.4-1.8M13.5 13.5V10H10"/></svg>
+                  </sc-if>
+                </span>
+                <div role="status" style="flex: 1; min-width: 0">
+                  <h3 style="margin: 0; font-size: 13.5px; font-weight: 600; color: {{c.text}}">{{resetTitle}}</h3>
+                  <p style="margin: 0; font-size: 12px; color: {{c.text2}}">{{resetLine}}</p>
+                </div>
+                <sc-if value="{{isOffered}}" hint-placeholder-val="{{ true }}">
+                  <button type="button" onClick="{{ask}}" style="height: 28px; flex-shrink: 0; padding: 0 12px; border-radius: 7px; border: 1px solid {{c.dangerButtonLine}}; background: {{c.bg}}; color: {{c.danger}}; font-size: 12.5px; font-weight: 500; display: flex; align-items: center; gap: 6px">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 7a5.6 5.6 0 0 0-9.6-2.8L2.5 6M2.5 2.5V6H6M2.5 9a5.6 5.6 0 0 0 9.6 2.8l1.4-1.8M13.5 13.5V10H10"/></svg>
+                    Reset
+                  </button>
+                </sc-if>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <sc-if value="{{isAsking}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: {{c.scrim}}; display: flex; align-items: flex-start; justify-content: center; padding-top: 180px; box-sizing: border-box">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="fr-title" aria-describedby="fr-line" style="width: 400px; max-width: calc(100% - 32px); box-sizing: border-box; background: {{c.raised}}; border: 1px solid {{c.border2}}; border-radius: 12px; box-shadow: {{c.shadow}}; overflow: hidden">
+        <div style="display: flex; gap: 14px; align-items: flex-start; padding: 20px">
+          <span style="width: 36px; height: 36px; flex-shrink: 0; box-sizing: border-box; border-radius: 50%; border: 1px solid {{c.dangerLine}}; background: {{c.dangerSoft}}; color: {{c.danger}}; display: flex; align-items: center; justify-content: center">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.6 14 13H2zM8 6.6v3.2M8 11.6v.1"/></svg>
+          </span>
+          <div>
+            <h2 id="fr-title" style="margin: 0 0 4px; font-size: 16px; font-weight: 600; color: {{c.text}}">Reset the journal?</h2>
+            <p id="fr-line" style="margin: 0; font-size: 12.5px; color: {{c.text2}}">All data is wiped for good and the journal starts fresh</p>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid {{c.line}}; background: {{c.bg2}}">
+          <button type="button" onClick="{{cancel}}" disabled="{{isSending}}" style="height: 28px; padding: 0 12px; border-radius: 7px; border: 1px solid {{c.border2}}; background: {{c.bg}}; color: {{c.text2}}; font-size: 12.5px">Cancel</button>
+          <button type="button" onClick="{{confirm}}" disabled="{{isSending}}" style="height: 28px; padding: 0 14px; border-radius: 7px; border: 1px solid {{c.danger}}; background: {{c.danger}}; color: {{c.onDanger}}; font-size: 12.5px; font-weight: 500; display: flex; align-items: center; gap: 6px">
+            <sc-if value="{{isSending}}" hint-placeholder-val="{{ false }}">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="animation: frspin 0.9s linear infinite"><path d="M8 2a6 6 0 1 1-6 6"/></svg>
+            </sc-if>
+            Reset the journal
+          </button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"stage":{"editor":"enum","options":["rest","toomuch","asking","sending","requested"],"default":"rest"},"dark":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":760}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { stage: null, values: null };
+  }
+  renderVals() {
+    const dark = this.props.dark ?? false;
+    const c = dark ? {
+      bg: '#141312', bg2: '#11100f', side: '#0e0d0c', raised: '#1a1817', sel: '#252220', chip: '#282523', line: '#252220',
+      border2: '#33302d', border3: '#3f3b37', text: '#e9e6e2', text2: '#b0aaa3', text3: '#a09a93', text4: '#9a948d',
+      brand: '#e8e6e3', onBrand: '#100f0e', warn: '#d8a94a',
+      danger: '#df8b7e', onDanger: '#17181b', dangerSoft: '#261a17', dangerLine: '#48302b', dangerButtonLine: '#7a4d45',
+      scrim: 'rgba(0,0,0,0.45)', shadow: '0 14px 36px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.4)'
+    } : {
+      bg: '#ffffff', bg2: '#fbfaf9', side: '#f6f5f3', raised: '#f7f6f4', sel: '#e8e5e1', chip: '#edeae6', line: '#e9e6e2',
+      border2: '#dcd8d3', border3: '#ccc7c1', text: '#1c1a18', text2: '#4a4540', text3: '#625c56', text4: '#6f6962',
+      brand: '#262422', onBrand: '#ffffff', warn: '#a4731a',
+      danger: '#bf4f3d', onDanger: '#ffffff', dangerSoft: '#fbf1ef', dangerLine: '#f0d3cc', dangerButtonLine: '#dfa497',
+      scrim: 'rgba(28,26,24,0.28)', shadow: '0 14px 36px rgba(28,26,24,0.16), 0 1px 3px rgba(28,26,24,0.08)'
+    };
+    const stage = this.state.stage ?? this.props.stage ?? 'rest';
+    const nav = ['Home', 'Chat', 'Tasks', 'Agents', 'Projects', 'Documents', 'Settings'].map((label) => ({
+      label, fill: label === 'Settings' ? c.sel : 'transparent', color: label === 'Settings' ? c.text : c.text2
+    }));
+    const items = [
+      ['General', 'Name and language of the journal'],
+      ['Sharing', 'Links that open the journal from elsewhere'],
+      ['Notifications', 'What reaches you and where'],
+      ['Request log', 'The newest requests the journal served'],
+      ['Services', 'Engine services and agent containers'],
+      ['Setups', 'Steps you set aside for later'],
+      ['System', 'Resources and factory reset']
+    ].map(([label, line]) => ({ label, line, fill: label === 'System' ? c.sel : 'transparent' }));
+    const machine = { cpu: 10, memory: 32 };
+    const preset = stage === 'toomuch' ? { agentMemory: '48' } : {};
+    const values = Object.assign({ agentCpu: '2', agentMemory: '4', journalCpu: '4', journalMemory: '8' }, preset, this.state.values ?? {});
+    const rowOf = ([key, kind, title, hint, unit, min, step], index, all) => {
+      const amount = Number(values[key]) || 0;
+      const whole = machine[kind];
+      const share = Math.round((amount / whole) * 100);
+      const isTooMuch = amount > whole;
+      return {
+        id: 'limit-' + key, title, unit, min, step, value: values[key],
+        isCpu: kind === 'cpu', isMemory: kind === 'memory',
+        hint: isTooMuch ? 'More than this computer has' : hint,
+        hintColor: isTooMuch ? c.danger : c.text3,
+        invalid: isTooMuch ? 'true' : 'false',
+        line: isTooMuch ? c.danger : c.border3,
+        share: Math.min(share, 100),
+        fill: Math.min(share, 100) + '%',
+        fillColor: isTooMuch ? c.danger : (share > 75 ? c.warn : c.brand),
+        shareText: share + '%',
+        shareColor: isTooMuch ? c.danger : c.text3,
+        meterLabel: title + ', share of this computer',
+        divider: index === all.length - 1 ? '0' : '1px solid ' + c.line,
+        change: (e) => this.setState({ values: Object.assign({}, this.state.values ?? {}, { [key]: e.target.value }) })
+      };
+    };
+    const groups = [
+      { label: 'Agents', note: 'each container', isAgents: true, isJournal: false, rows: [
+        ['agentCpu', 'cpu', 'CPU', 'Cores one agent may use at most', 'cores', '1', '0.5'],
+        ['agentMemory', 'memory', 'Memory', 'Memory one agent may use at most', 'GB', '1', '1']
+      ].map(rowOf) },
+      { label: 'The journal', note: 'all its services together', isAgents: false, isJournal: true, rows: [
+        ['journalCpu', 'cpu', 'CPU', 'Cores the app, database and queue share', 'cores', '1', '0.5'],
+        ['journalMemory', 'memory', 'Memory', 'Memory the app, database and queue share', 'GB', '2', '1']
+      ].map(rowOf) }
+    ];
+    const isRequested = stage === 'requested';
+    return {
+      c, nav, items, groups, isRequested,
+      isOffered: !isRequested,
+      resetTitle: isRequested ? 'Resetting the journal' : 'Factory reset',
+      resetLine: isRequested ? 'This page opens the first setup when it is done' : 'Wipes all data and starts the journal fresh',
+      isAsking: stage === 'asking' || stage === 'sending',
+      isSending: stage === 'sending',
+      ask: () => this.setState({ stage: 'asking' }),
+      cancel: () => this.setState({ stage: 'rest' }),
+      confirm: () => {
+        this.setState({ stage: 'sending' });
+        setTimeout(() => this.setState({ stage: 'requested' }), 1400);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

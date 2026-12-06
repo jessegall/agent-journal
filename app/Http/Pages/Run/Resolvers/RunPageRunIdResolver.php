@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Run\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Processes\RunPageRequest;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The id of the run the run page names.
  *
- * @extends Resolver<string>
+ * @extends PageDataResolver<string>
  */
 #[Scoped]
-final class RunPageRunIdResolver extends Resolver
+final class RunPageRunIdResolver extends PageDataResolver
 {
     public function __construct(private readonly RunPageRequest $request) {}
 

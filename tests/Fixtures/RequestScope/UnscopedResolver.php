@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\RequestScope;
 
-use App\Http\Pages\Resolver;
+use App\Support\Resolver\AbstractResolver;
+
 
 /**
- * @extends Resolver<string>
+ * @extends AbstractResolver<string>
  */
-final class UnscopedResolver extends Resolver
+final class UnscopedResolver extends AbstractResolver
 {
     protected function resolveValue(): string
     {

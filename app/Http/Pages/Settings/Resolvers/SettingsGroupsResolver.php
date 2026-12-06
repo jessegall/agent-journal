@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\View\Settings\SettingsGroupView;
 use App\Settings\Contracts\SettingsCatalogue;
 use App\Settings\Data\SettingGroupData;
@@ -15,10 +15,10 @@ use App\Settings\Setting\SettingRegistry;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * @extends Resolver<list<SettingsGroupView>>
+ * @extends PageDataResolver<list<SettingsGroupView>>
  */
 #[Scoped]
-final class SettingsGroupsResolver extends Resolver
+final class SettingsGroupsResolver extends PageDataResolver
 {
     private const array ORDER = [
         'general',

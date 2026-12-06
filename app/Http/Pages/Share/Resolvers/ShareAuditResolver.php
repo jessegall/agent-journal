@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Share\Resolvers;
 
 use App\Http\Contracts\ScrollPages;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Pages\Resolvers\ShareResolver;
 use App\Http\Requests\Sharing\ShareRequest;
 use App\Http\Sharing\ShareAuditPage;
@@ -18,12 +18,12 @@ use Inertia\ScrollMetadata;
 /**
  * A page of the share's audit while the page is at its audit tab; none at another tab.
  *
- * @extends Resolver<ShareAuditData>
+ * @extends PageDataResolver<ShareAuditData>
  *
  * @implements ScrollPages<ShareAuditData>
  */
 #[Scoped]
-final class ShareAuditResolver extends Resolver implements ScrollPages
+final class ShareAuditResolver extends PageDataResolver implements ScrollPages
 {
     private const int ITEMS = 50;
 

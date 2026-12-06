@@ -136,7 +136,7 @@ final readonly class ChildPageScan implements FileScan
 
     private static function isMisnamedPageResolver(Node $node): bool
     {
-        if (! $node instanceof Class_ || $node->name === null || $node->extends?->getLast() !== 'Resolver') {
+        if (! $node instanceof Class_ || $node->name === null || ! str_ends_with((string) $node->extends?->getLast(), 'Resolver')) {
             return false;
         }
 

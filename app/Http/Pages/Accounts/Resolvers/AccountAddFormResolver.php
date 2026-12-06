@@ -6,16 +6,16 @@ namespace App\Http\Pages\Accounts\Resolvers;
 
 use App\Accounts\AccountList;
 use App\Accounts\Data\AccountListData;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
  * What the add-account sign-in offers: each driver's ways in and the accounts already there.
  *
- * @extends Resolver<AccountListData>
+ * @extends PageDataResolver<AccountListData>
  */
 #[Scoped]
-final class AccountAddFormResolver extends Resolver
+final class AccountAddFormResolver extends PageDataResolver
 {
     public function __construct(private readonly AccountList $accounts) {}
 

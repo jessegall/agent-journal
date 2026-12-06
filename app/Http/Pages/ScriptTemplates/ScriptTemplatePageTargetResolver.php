@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\ScriptTemplates;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Scripts\ScriptTemplatePageRequest;
 use App\Scripts\Models\ScriptTemplate;
 use Illuminate\Container\Attributes\Scoped;
@@ -12,10 +12,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The saved template a template's page is about; one that is gone is not found.
  *
- * @extends Resolver<ScriptTemplatePageTargetData>
+ * @extends PageDataResolver<ScriptTemplatePageTargetData>
  */
 #[Scoped]
-final class ScriptTemplatePageTargetResolver extends Resolver
+final class ScriptTemplatePageTargetResolver extends PageDataResolver
 {
     public function __construct(private readonly ScriptTemplatePageRequest $request) {}
 

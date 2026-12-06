@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Pages\Integrations\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Domain\Integrations\Data\GithubConnectionData;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Requests\IntegrationsRequest;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * @extends Resolver<GithubConnectionData|null>
+ * @extends PageDataResolver<GithubConnectionData|null>
  */
 #[Scoped]
-final class GithubResolver extends Resolver
+final class GithubResolver extends PageDataResolver
 {
     public function __construct(
         private readonly IntegrationsRequest $request,

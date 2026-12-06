@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Pages\Tasks\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Shell\Enums\ReadView;
 use Domain\Tasks\Contracts\TaskRepository;
 use Domain\Tasks\Data\TaskText;
@@ -17,10 +17,10 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * The part of a task's brief at the place the page's address names, read from the task's current brief.
  *
- * @extends Resolver<TaskBriefExcerpt>
+ * @extends PageDataResolver<TaskBriefExcerpt>
  */
 #[Scoped]
-final class TaskBriefExcerptResolver extends Resolver
+final class TaskBriefExcerptResolver extends PageDataResolver
 {
     public function __construct(
         private readonly TaskRequest $request,

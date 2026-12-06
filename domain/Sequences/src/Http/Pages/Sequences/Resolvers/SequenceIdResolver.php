@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\Sequences\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Domain\Sequences\Http\Requests\NewSequenceRequest;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The id of the sequence the Sequences page's address names, or none.
  *
- * @extends Resolver<string|null>
+ * @extends PageDataResolver<string|null>
  */
 #[Scoped]
-final class SequenceIdResolver extends Resolver
+final class SequenceIdResolver extends PageDataResolver
 {
     public function __construct(private readonly NewSequenceRequest $request) {}
 

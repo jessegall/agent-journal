@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\Sequences\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Domain\Sequences\Exceptions\SequenceMissing;
 use Domain\Sequences\Http\Requests\NewSequenceRequest;
 use Domain\Sequences\Models\Sequence;
@@ -15,10 +15,10 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * The sequence the Sequences page's address names, read once for the request; none on the list or a new sequence's
  * editor, and one that is not there is not found.
  *
- * @extends Resolver<Sequence|null>
+ * @extends PageDataResolver<Sequence|null>
  */
 #[Scoped]
-final class NamedSequenceResolver extends Resolver
+final class NamedSequenceResolver extends PageDataResolver
 {
     private Sequence|null $sequence = null;
 

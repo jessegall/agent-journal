@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Pages\Documents\Resolvers;
 
 use App\Http\ChildPages\ChildPageRegistry;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Pages\ReaderPage\ReaderPage;
-use App\Http\Pages\Resolver;
 use App\Support\MarkdownText;
 use Domain\Documents\Contracts\Reports\ReportRepository;
 use Domain\Documents\Http\Layouts\Documents\ReportShowPageLayout;
@@ -17,10 +17,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The report the page's address names, its text as safe HTML, and its tabs.
  *
- * @extends Resolver<ReportPageTargetData>
+ * @extends PageDataResolver<ReportPageTargetData>
  */
 #[Scoped]
-final class ReportPageTargetResolver extends Resolver
+final class ReportPageTargetResolver extends PageDataResolver
 {
     public function __construct(
         private readonly ChildPageRegistry $children,

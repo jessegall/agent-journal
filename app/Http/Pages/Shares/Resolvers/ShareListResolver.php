@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Shares\Resolvers;
 
 use App\Http\Contracts\ScrollPages;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Sharing\ShareListRequest;
 use App\Http\View\Sharing\ShareList;
 use App\Sharing\Data\ShareListItemData;
@@ -18,12 +18,12 @@ use Inertia\ScrollMetadata;
  * The owner's shares and proposals the Shares page's filters find, newest first, a page at a time, with their
  * gateways; no address is ever read for the list.
  *
- * @extends Resolver<ShareList>
+ * @extends PageDataResolver<ShareList>
  *
  * @implements ScrollPages<ShareList>
  */
 #[Scoped]
-final class ShareListResolver extends Resolver implements ScrollPages
+final class ShareListResolver extends PageDataResolver implements ScrollPages
 {
     private const int ITEMS = 25;
 

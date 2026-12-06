@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Http\Pages\Rules\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Domain\Rules\Data\RuleView;
 use Domain\Rules\Http\Requests\RulesRequest;
 use Domain\Rules\Repositories\RuleRepository;
@@ -12,10 +12,10 @@ use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
 
 /**
- * @extends Resolver<RuleView|Optional>
+ * @extends PageDataResolver<RuleView|Optional>
  */
 #[Scoped]
-final class RuleViewResolver extends Resolver
+final class RuleViewResolver extends PageDataResolver
 {
     public function __construct(private readonly RulesRequest $request, private readonly RuleRepository $rules) {}
 

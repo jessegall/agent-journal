@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Pages\Plans\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Domain\Plans\Data\PlanTasksTabData;
 use Domain\Plans\Http\Requests\PlanRequest;
 use Domain\Plans\Http\Support\PlanReviewView;
@@ -15,10 +15,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The plan's Tasks tab: its brief, the page of its outline the address asks for, and its review.
  *
- * @extends Resolver<PlanTasksTabData>
+ * @extends PageDataResolver<PlanTasksTabData>
  */
 #[Scoped]
-final class PlanTasksTabResolver extends Resolver
+final class PlanTasksTabResolver extends PageDataResolver
 {
     public function __construct(
         private readonly PlanRequest $request,

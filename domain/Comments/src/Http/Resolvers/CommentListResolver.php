@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http\Resolvers;
 
-use App\Http\Pages\Resolver;
 use App\Records\Contracts\RecordRepository;
+use App\Support\Resolver\AbstractResolver;
 use Domain\Comments\Contracts\CommentRepository;
 use Domain\Comments\Data\CommentList;
 use Domain\Comments\Http\Requests\ListCommentsRequest;
@@ -14,10 +14,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The requested page of comments on the requested record.
  *
- * @extends Resolver<CommentList>
+ * @extends AbstractResolver<CommentList>
  */
 #[Scoped]
-final class CommentListResolver extends Resolver
+final class CommentListResolver extends AbstractResolver
 {
     public function __construct(
         private readonly ListCommentsRequest $request,

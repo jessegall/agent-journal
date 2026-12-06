@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Pages\Tasks\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Domain\Tasks\Data\SelectedTaskLogData;
 use Domain\Tasks\Data\TaskStreamEntryData;
 use Domain\Tasks\Http\Requests\TaskRequest;
@@ -12,10 +12,10 @@ use Domain\Tasks\Models\TaskLogEntry;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * @extends Resolver<SelectedTaskLogData|null>
+ * @extends PageDataResolver<SelectedTaskLogData|null>
  */
 #[Scoped]
-final class SelectedTaskLogResolver extends Resolver
+final class SelectedTaskLogResolver extends PageDataResolver
 {
     public function __construct(private readonly TaskRequest $request) {}
 

@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Home\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Home's one sentence: a greeting for the time of day and how many items need the owner.
  *
- * @extends Resolver<string>
+ * @extends PageDataResolver<string>
  */
 #[Scoped]
-final class HomeHeadlineResolver extends Resolver
+final class HomeHeadlineResolver extends PageDataResolver
 {
     private const array COUNT_PHRASES = [
         'Nothing',

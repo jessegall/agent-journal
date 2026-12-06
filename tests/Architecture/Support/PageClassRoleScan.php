@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Http\Pages\PageObject;
-use App\Http\Pages\Resolver;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Resolver;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\NodeFinder;
 use Spatie\LaravelData\Data;
