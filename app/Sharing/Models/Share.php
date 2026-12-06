@@ -501,23 +501,6 @@ final class Share extends JournalModel implements Numbered, ProjectOwned
     // ----------[ Queries ]----------
 
     /**
-     * The configuration's unexpired shares waiting for their gateway or failed on it, by id and locked.
-     *
-     * @return list<self>
-     */
-    public static function findLockedAwaitingGatewayOf(string $configurationId): array
-    {
-        $shares = self::locked()
-            ->servedBy($configurationId)
-            ->awaitingGateway()
-            ->oldestFirst()
-            ->limit(self::LIVE_LIMIT)
-            ->get();
-
-        return array_values($shares->all());
-    }
-
-    /**
      * Every share the configuration's gateway serves that has not ended, whatever its deadline, by id: what disabling
      * the gateway would revoke.
      *
@@ -528,53 +511,6 @@ final class Share extends JournalModel implements Numbered, ProjectOwned
         $shares = self::query()->servedBy($configurationId)->stillOpen()->oldestFirst()->limit(self::LIVE_LIMIT)->get();
 
         return array_values($shares->all());
-    }
-
-    /**
-     * Every share the configuration's gateway serves that has not ended, whatever its deadline, by id and locked.
-     *
-     * @return list<self>
-     */
-    public static function findLockedOpenOf(string $configurationId): array
-    {
-        $shares = self::locked()
-            ->servedBy($configurationId)
-            ->stillOpen()
-            ->oldestFirst()
-            ->limit(self::LIVE_LIMIT)
-            ->get();
-
-        return array_values($shares->all());
-    }
-
-    /**
-     * The configuration's pending shares, by id and locked.
-     *
-     * @return list<self>
-     */
-    public static function findLockedPendingOf(string $configurationId): array
-    {
-        $shares = self::locked()
-            ->servedBy($configurationId)
-            ->inState(ShareStatus::Pending)
-            ->oldestFirst()
-            ->limit(self::LIVE_LIMIT)
-            ->get();
-
-        return array_values($shares->all());
-    }
-
-    /**
-     * The current scope version of each of these shares that is live and unexpired, by share id.
-     *
-     * @param  list<string>  $ids
-     * @return array<string, int>
-     */
-    public static function resolveLiveScopeVersions(array $ids): array
-    {
-        return self::query()->whereKey($ids)->liveNow()->pluck('scope_version', 'id')->map(
-            fn (mixed $version) => (int) $version,
-        )->all();
     }
 
     // ----------[ Scopes ]----------

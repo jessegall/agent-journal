@@ -81,14 +81,6 @@ final class SettingsRecord extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * The owner's record, locked until the transaction ends; insertIfAbsent runs first, so the record exists.
-     */
-    public static function findLockedForOwner(string $owner): self
-    {
-        return self::locked()->ownedBy($owner)->firstOrFail();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

@@ -217,11 +217,6 @@ final class SignInAttempt extends JournalModel implements EventSource
 
     // ----------[ Queries ]----------
 
-    public static function findLocked(string $attemptId): self
-    {
-        return self::locked()->whereKey($attemptId)->firstOrFail();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

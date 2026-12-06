@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\RecoverDraft;
 
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Commands\WriteDraftText\WriteDraftTextCommand;
@@ -13,6 +14,7 @@ use Domain\Documents\Exceptions\DraftHeld;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Repositories\Support\DraftReader;
+use Domain\Documents\Resolvers\DocumentResolver;
 use Generator;
 
 /**
@@ -20,7 +22,7 @@ use Generator;
  */
 final readonly class RecoverDraftHandler extends DocumentCommandHandler
 {
-    public function __construct(private DraftReader $drafts) {}
+    public function __construct(private DraftReader $drafts, #[Resolver] private DocumentResolver $documentResolver) {}
 
     /**
      * @return Generator<int, OpenDocumentCommand|WriteDraftTextCommand, mixed, DraftReference>
@@ -28,7 +30,7 @@ final readonly class RecoverDraftHandler extends DocumentCommandHandler
     public function handle(RecoverDraftCommand $command): Generator
     {
         $draft = $this->drafts->requireReadable($command->draftId);
-        $document = Document::findLockedForEditing($draft->document_id);
+        $document = $this->documentResolver->lockedForEditing($draft->document_id)->resolve();
         $open = DocumentDraft::query()->ofDocument($document->id)->first();
 
         if ($open !== null) {

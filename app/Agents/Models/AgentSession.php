@@ -421,29 +421,6 @@ final class AgentSession extends JournalModel
         return self::query()->whereKey($sessionId)->firstOrFail();
     }
 
-    /**
-     * Locks the session's row, with its start token and agent, so a heartbeat waits for an end or a retirement.
-     */
-    public static function findLockedForHeartbeat(string $sessionId): self
-    {
-        return self::locked()->whereKey($sessionId)->with(['sessionToken', 'agent'])->firstOrFail();
-    }
-
-    /**
-     * Holds the session's row shared for this transaction, so it cannot end while a change to its stack goes on.
-     */
-    public static function findSharedLockFor(string $sessionId): self
-    {
-        return self::locked()->whereKey($sessionId)->firstOrFail();
-    }
-
-    public static function hasLockedRunningTarget(StackTarget $target): bool
-    {
-        $running = self::locked()->runningFor($target->agentId)->whereKey($target->sessionId)->first();
-
-        return $running !== null;
-    }
-
     // ----------[ Scopes ]----------
 
     /**

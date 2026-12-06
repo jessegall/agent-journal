@@ -6,6 +6,7 @@ namespace App\Resolvers\Skills;
 
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Resolvers\Skills\Generated\SkillResolverMakers;
+use App\Skills\Data\SkillRecipient;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\Skill;
 use App\Support\Eloquent\JournalBuilder;
@@ -63,5 +64,26 @@ class SkillResolver extends ModelResolver implements ResolvesRecordsContract
     private static function readIsKeyTaken(JournalBuilder $query, SkillKey $key): bool
     {
         return $query->withKey($key)->exists();
+    }
+
+    /**
+     * The skill with this id visible in the skills' own environment, locked until the transaction ends.
+     *
+     * @return SkillResolver<Skill>
+     */
+    public static function lockedVisible(string $skillId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLockedVisible($query, $skillId));
+    }
+
+    /**
+     * @param  JournalBuilder<Skill>  $query
+     */
+    private static function readLockedVisible(JournalBuilder $query, string $skillId): Skill
+    {
+        return $query->locked()
+            ->visibleIn(SkillRecipient::ENVIRONMENT)
+            ->whereKey($skillId)
+            ->firstOrFail();
     }
 }

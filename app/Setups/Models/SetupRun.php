@@ -272,14 +272,6 @@ final class SetupRun extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * The acting owner's run, locked for its change.
-     */
-    public static function findOfOwnerLocked(string $id): self
-    {
-        return self::locked()->whereKey($id)->firstOrFail();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

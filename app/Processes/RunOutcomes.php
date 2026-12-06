@@ -9,6 +9,7 @@ use App\Processes\Enums\RunResultSource;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\RunOutcome;
 use App\Processes\Models\RunResultConflict;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Processes\RunOutcomeResolver;
 
 /**
@@ -20,7 +21,7 @@ final readonly class RunOutcomes
 {
     public function record(ProcessRun $run, RunLogicalResult $result, RunResultSource $source): void
     {
-        $locked = ProcessRun::findLockedForAnyActor($run->id);
+        $locked = ProcessRunResolver::lockedForAnyActor($run->id)->resolve();
         $attemptId = $locked->attempt_id;
 
         RunOutcomeResolver::forAttempt($attemptId)->locked()->optional()->resolve()

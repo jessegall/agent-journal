@@ -8,6 +8,7 @@ use App\Bus\Contracts\CommandTransaction;
 use App\Bus\Exceptions\CommandTransactionMissing;
 use App\Bus\Results\ResultFrames;
 use App\Records\Models\SettingsRecord;
+use App\Resolvers\Records\SettingsRecordResolver;
 use App\Settings\Contracts\Setting;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Declarations\ToggleGroup;
@@ -159,7 +160,7 @@ final readonly class SettingsWriter
     {
         $this->transaction->assertRunning(new SettingsRecord()->getConnection());
         SettingsRecord::create($owner);
-        $record = SettingsRecord::findLockedForOwner($owner);
+        $record = SettingsRecordResolver::lockedForOwner($owner)->resolve();
 
         if ($record->revision !== $expectedRevision) {
             throw SettingsConflict::for($owner, $key, $expectedRevision, $record->revision);

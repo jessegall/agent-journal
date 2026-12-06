@@ -153,4 +153,22 @@ class SignInAttemptResolver extends ModelResolver implements ResolvesRecordsCont
 
         return array_values($attempts->all());
     }
+
+    /**
+     * The sign-in attempt with this id, locked.
+     *
+     * @return SignInAttemptResolver<SignInAttempt>
+     */
+    public static function lockedById(string $attemptId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLockedById($query, $attemptId));
+    }
+
+    /**
+     * @param  JournalBuilder<SignInAttempt>  $query
+     */
+    private static function readLockedById(JournalBuilder $query, string $attemptId): SignInAttempt
+    {
+        return $query->locked()->whereKey($attemptId)->firstOrFail();
+    }
 }

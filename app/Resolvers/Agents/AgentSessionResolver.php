@@ -9,6 +9,7 @@ use App\Agents\Resources\AgentSessionResource;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Agents\Generated\AgentSessionResolverMakers;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\States\Data\StackTarget;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CollectionResolver;
 use App\Support\Resolver\ModelResolver;
@@ -368,5 +369,61 @@ class AgentSessionResolver extends ModelResolver implements ResolvesRecordsContr
         $sessionIds = array_map(strval(...), $ids->all());
 
         return array_values($sessionIds);
+    }
+
+    /**
+     * Locks the session's row, with its start token and agent, so a heartbeat waits for an end or a retirement.
+     *
+     * @return AgentSessionResolver<AgentSession>
+     */
+    public static function lockedForHeartbeat(string $sessionId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLockedForHeartbeat($query, $sessionId));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentSession>  $query
+     */
+    private static function readLockedForHeartbeat(JournalBuilder $query, string $sessionId): AgentSession
+    {
+        return $query->locked()->whereKey($sessionId)->with(['sessionToken', 'agent'])->firstOrFail();
+    }
+
+    /**
+     * Holds the session's row shared for this transaction, so it cannot end while a change to its stack goes on.
+     *
+     * @return AgentSessionResolver<AgentSession>
+     */
+    public static function sharedLockFor(string $sessionId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readSharedLockFor($query, $sessionId));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentSession>  $query
+     */
+    private static function readSharedLockFor(JournalBuilder $query, string $sessionId): AgentSession
+    {
+        return $query->locked()->whereKey($sessionId)->firstOrFail();
+    }
+
+    /**
+     * Whether the target's session still runs, read under a lock.
+     *
+     * @return AgentSessionResolver<bool>
+     */
+    public static function hasLockedRunningTarget(StackTarget $target): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readHasLockedRunningTarget($query, $target));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentSession>  $query
+     */
+    private static function readHasLockedRunningTarget(JournalBuilder $query, StackTarget $target): bool
+    {
+        $running = $query->locked()->runningFor($target->agentId)->whereKey($target->sessionId)->first();
+
+        return $running !== null;
     }
 }

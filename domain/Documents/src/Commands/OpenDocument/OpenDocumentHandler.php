@@ -7,12 +7,14 @@ namespace Domain\Documents\Commands\OpenDocument;
 use App\Actors\ActorReference;
 use App\Sessions\Contracts\SessionProvenance;
 use App\Support\RecordReference;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Exceptions\DraftHeld;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Models\DocumentRevision;
+use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Support\RequestEditor;
 
 /**
@@ -24,11 +26,13 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
     public function __construct(
         private RequestEditor $editors,
         private SessionProvenance $provenance,
+        #[Resolver]
+        private DocumentResolver $documentResolver,
     ) {}
 
     public function handle(OpenDocumentCommand $command): DraftReference
     {
-        $document = Document::findLockedForEditing(RecordReference::idOrNumber($command->documentNumber));
+        $document = $this->documentResolver->lockedForEditing(RecordReference::idOrNumber($command->documentNumber))->resolve();
 
         if ($command->expectedRevision !== null) {
             $this->assertDocumentRevision($document, $command->expectedRevision);

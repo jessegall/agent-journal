@@ -31,7 +31,6 @@ use Domain\Documents\Data\ReportView;
 use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Events\ReportFiled;
 use Domain\Documents\Exceptions\RecordImmutable;
-use Domain\Documents\Exceptions\ReportMissing;
 use Domain\Documents\Models\Concerns\CreatedWithAttention;
 use Domain\Documents\Models\Concerns\MeasuresBody;
 use Domain\Documents\Models\Concerns\SearchesText;
@@ -199,17 +198,6 @@ final class Report extends JournalModel implements
     }
 
     // ----------[ Queries ]----------
-
-    public static function findLockedForClosing(int|string $reference): self
-    {
-        $reports = self::locked();
-
-        if (is_int($reference)) {
-            return $reports->numberedInJournal($reference)->firstOr(ReportMissing::throwing()->numbered($reference));
-        }
-
-        return $reports->whereKey($reference)->firstOr(ReportMissing::throwing()->identified($reference));
-    }
 
     /**
      * The report as a search found it: its card with an excerpt around the words.

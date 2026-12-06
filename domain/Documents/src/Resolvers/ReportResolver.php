@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Documents\Resolvers;
 
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
+use Domain\Documents\Exceptions\ReportMissing;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Resolvers\Generated\ReportResolverMakers;
 
@@ -25,4 +27,28 @@ class ReportResolver extends ModelResolver implements ResolvesRecordsContract
      * @use ReportResolverMakers<T>
      */
     use ReportResolverMakers;
+
+    /**
+     * The report with this number or id, locked for closing.
+     *
+     * @return ReportResolver<Report>
+     */
+    public static function lockedForClosing(int|string $reference): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLockedForClosing($query, $reference));
+    }
+
+    /**
+     * @param  JournalBuilder<Report>  $query
+     */
+    private static function readLockedForClosing(JournalBuilder $query, int|string $reference): Report
+    {
+        $reports = $query->locked();
+
+        if (is_int($reference)) {
+            return $reports->numberedInJournal($reference)->firstOr(ReportMissing::throwing()->numbered($reference));
+        }
+
+        return $reports->whereKey($reference)->firstOr(ReportMissing::throwing()->identified($reference));
+    }
 }

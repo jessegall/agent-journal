@@ -115,7 +115,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
             return [];
         }
 
-        return Share::findLockedAwaitingGatewayOf($configuration->id);
+        return $this->shareResolver->lockedAwaitingGatewayOf($configuration->id)->resolve();
     }
 
     /** @param list<Share> $shares */

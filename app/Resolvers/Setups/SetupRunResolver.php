@@ -84,4 +84,22 @@ class SetupRunResolver extends ModelResolver implements ResolvesRecordsContract
 
         return array_values($runs->pluck('id')->all());
     }
+
+    /**
+     * The acting owner's run, locked for its change.
+     *
+     * @return SetupRunResolver<SetupRun>
+     */
+    public static function ofOwnerLocked(string $id): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readOfOwnerLocked($query, $id));
+    }
+
+    /**
+     * @param  JournalBuilder<SetupRun>  $query
+     */
+    private static function readOfOwnerLocked(JournalBuilder $query, string $id): SetupRun
+    {
+        return $query->locked()->whereKey($id)->firstOrFail();
+    }
 }

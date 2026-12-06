@@ -5,13 +5,18 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\RefreshTaskWait;
 
 use App\Projects\Exceptions\ModelMissing;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
-use Domain\Tasks\Models\TaskStartWait;
+use Domain\Tasks\Resolvers\TaskStartWaitResolver;
 use Domain\Tasks\Support\TaskStartWaitService;
 
 final readonly class RefreshTaskWaitHandler extends TaskCommandHandler
 {
-    public function __construct(private TaskStartWaitService $waits) {}
+    public function __construct(
+        private TaskStartWaitService $waits,
+        #[Resolver]
+        private TaskStartWaitResolver $taskStartWaitResolver,
+    ) {}
 
     /**
      * Reviews the wait under the graph lock, whoever's change asked for it: it ends once its task is started or ended, and otherwise names
@@ -21,6 +26,6 @@ final readonly class RefreshTaskWaitHandler extends TaskCommandHandler
      */
     public function handle(RefreshTaskWaitCommand $command): void
     {
-        $this->waits->review(TaskStartWait::findLockedForReview($command->waitId));
+        $this->waits->review($this->taskStartWaitResolver->lockedForReview($command->waitId)->resolve());
     }
 }

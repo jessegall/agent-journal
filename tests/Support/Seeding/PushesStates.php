@@ -6,10 +6,10 @@ namespace Tests\Support\Seeding;
 
 use App\Agents\Contracts\HookInput;
 use App\Agents\Models\AgentSession;
-use App\Agents\Models\AgentStackRecord;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Projects\Contracts\Work\StackTransaction;
+use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\States\AgentState;
 use App\States\Contracts\FrameFactory;
 use App\States\Data\StackTarget;
@@ -48,7 +48,7 @@ trait PushesStates
     private function putFixtureStateOn(StackTarget $target, AgentState $state): void
     {
         $this->app->make(StackAccess::class)->assertTargetGranted($target);
-        $record = AgentStackRecord::findLockedFor($target);
+        $record = AgentStackRecordResolver::lockedFor($target)->resolve();
         $this->app->make(StatePush::class)->push($target, $record, $state);
     }
 

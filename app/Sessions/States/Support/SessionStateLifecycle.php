@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Sessions\States\Support;
 
 use App\Agents\Models\AgentStackRecord;
+use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\States\Data\StackTarget;
 use App\States\Mutations\StatePush;
 use App\States\StackTransaction;
@@ -36,7 +37,7 @@ final readonly class SessionStateLifecycle
         $states = $this->baseStates->statesFor($target);
         $frames = $this->baseStates->framesFor($states);
         $created = AgentStackRecord::create($target, $frames, $this->types->ticking());
-        $record = AgentStackRecord::findLockedAuthorizedFor($target);
+        $record = AgentStackRecordResolver::lockedAuthorizedFor($target)->resolve();
         $record->frames->assertBottom();
 
         if ($created) {

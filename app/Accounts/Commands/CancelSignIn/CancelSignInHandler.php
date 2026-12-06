@@ -5,17 +5,22 @@ declare(strict_types=1);
 namespace App\Accounts\Commands\CancelSignIn;
 
 use App\Accounts\AccountSignInService;
-use App\Accounts\Models\SignInAttempt;
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Accounts\SignInAttemptResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class CancelSignInHandler implements CommandHandler
 {
-    public function __construct(private AccountSignInService $signIns) {}
+    public function __construct(
+        private AccountSignInService $signIns,
+        #[Resolver]
+        private SignInAttemptResolver $signInAttemptResolver,
+    ) {}
 
     public function handle(CancelSignInCommand $command): void
     {
         $this->signIns->withinAttempt($command->attemptId, function () use ($command): void {
-            $attempt = SignInAttempt::findLocked($command->attemptId);
+            $attempt = $this->signInAttemptResolver->lockedById($command->attemptId)->resolve();
 
             if ($attempt->isLive()) {
                 $this->signIns->cancel($attempt);

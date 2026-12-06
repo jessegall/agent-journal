@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace App\Setups\Commands\DismissSetup;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Setups\Models\SetupRun;
+use App\Resolvers\Setups\SetupRunResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class DismissSetupHandler implements CommandHandler
 {
+    public function __construct(#[Resolver] private SetupRunResolver $setupRunResolver) {}
+
     public function handle(DismissSetupCommand $command): void
     {
-        $run = SetupRun::findOfOwnerLocked($command->runId);
+        $run = $this->setupRunResolver->ofOwnerLocked($command->runId)->resolve();
         $run->assertRevision($command->revision);
         $run->dismiss();
     }

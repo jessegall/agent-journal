@@ -181,7 +181,7 @@ final class AgentStackRecord extends JournalModel
      *
      * @throws StackAlreadyClosed
      */
-    private function assertOpen(StackTarget $target): void
+    public function assertOpen(StackTarget $target): void
     {
         if (! $this->isActive()) {
             throw StackAlreadyClosed::forTarget($target->description());
@@ -237,20 +237,6 @@ final class AgentStackRecord extends JournalModel
     }
 
     /**
-     * The active stack of the target, locked for this transaction.
-     */
-    public static function findLockedFor(StackTarget $target): self
-    {
-        $record = self::locked()
-            ->forTarget($target)
-            ->firstOr(StackMissing::throwing()->forTarget($target->description()));
-
-        $record->assertOpen($target);
-
-        return $record;
-    }
-
-    /**
      * The target's stack as the given query finds it, open or closed, locked for this transaction: a closed stack is
      * history, kept as it is, while a missing one is refused.
      *
@@ -259,38 +245,6 @@ final class AgentStackRecord extends JournalModel
     public static function findLockedKeptFor(JournalBuilder $query, StackTarget $target): self
     {
         return $query->locked()->firstOr(StackMissing::throwing()->forTarget($target->description()));
-    }
-
-    /**
-     * The active stack of a target the caller was authorized for (its start, or a user acting on it), read through
-     * the explicit authorized query and locked.
-     */
-    public static function findLockedAuthorizedFor(StackTarget $target): self
-    {
-        $record = self::locked()
-            ->authorizedFor($target)
-            ->firstOr(StackMissing::throwing()->forTarget($target->description()));
-
-        $record->assertOpen($target);
-
-        return $record;
-    }
-
-    /**
-     * @param  list<string>  $sessions
-     * @return list<self>
-     */
-    public static function findLockedActiveOf(ActorReference $actor, array $sessions): array
-    {
-        if ($sessions === []) {
-            return [];
-        }
-
-        $stacks = self::locked()->historyOf($actor)->ofSessions($sessions)
-            ->inStatus(StackStatus::Active)
-            ->inSessionOrder()->get();
-
-        return array_values($stacks->all());
     }
 
     // ----------[ Scopes ]----------

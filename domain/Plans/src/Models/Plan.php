@@ -488,7 +488,7 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
      *
      * @throws PlanUnderReview
      */
-    private function assertNotUnderReview(): void
+    public function assertNotUnderReview(): void
     {
         if ($this->status === PlanStatus::Reviewing) {
             throw PlanUnderReview::forPlan($this->number);
@@ -508,20 +508,6 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * Locks the plan as lockStructure does for a change of its content, its phases or its tasks, which a plan under
-     * review refuses.
-     *
-     * @throws PlanUnderReview
-     */
-    public static function findLockedForChange(string $planId): self
-    {
-        $plan = self::locked()->findOrFail($planId);
-        $plan->assertNotUnderReview();
-
-        return $plan;
-    }
 
     /**
      * A plan is shared as a summary root; the documents and reports linked to it are the owner's to select.

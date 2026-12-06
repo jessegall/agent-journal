@@ -12,6 +12,7 @@ use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
+use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\Generated\PlanResolverMakers;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -45,5 +46,31 @@ class PlanResolver extends ModelResolver implements ResolvesRecordsContract
     protected static function scopeStructure(string $planId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($planId));
+    }
+
+    /**
+     * Locks the plan as lockStructure does for a change of its content, its phases or its tasks, which a plan under
+     * review refuses.
+     *
+     * @return PlanResolver<Plan>
+     *
+     * @throws PlanUnderReview
+     */
+    public static function lockedForChange(string $planId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLockedForChange($query, $planId));
+    }
+
+    /**
+     * @param  JournalBuilder<Plan>  $query
+     *
+     * @throws PlanUnderReview
+     */
+    private static function readLockedForChange(JournalBuilder $query, string $planId): Plan
+    {
+        $plan = $query->locked()->findOrFail($planId);
+        $plan->assertNotUnderReview();
+
+        return $plan;
     }
 }

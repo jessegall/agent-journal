@@ -290,18 +290,6 @@ final class Message extends JournalModel implements AuthoredModel
         return self::locked()->whereKey($messages->modelKeys())->inIdOrder()->get(['id']);
     }
 
-    /**
-     * @return Collection<int, self>
-     */
-    public static function findAwaitingFor(
-        MessageParticipant $reader,
-        string $turnId,
-        int $limit,
-    ): Collection {
-        return self::locked()->unreadBy($reader)->awaitingDelivery()
-            ->ofTurnOrigins($reader, $turnId)->limit($limit)->get();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

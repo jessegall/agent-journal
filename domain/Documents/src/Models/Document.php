@@ -308,22 +308,6 @@ final class Document extends JournalModel implements
 
     // ----------[ Queries ]----------
 
-    /**
-     * The document of this number, locked for the transaction: the one lock every writer of a document takes first.
-     *
-     * @throws DocumentMissing
-     */
-    public static function findLockedForEditing(int|string $number): self
-    {
-        $query = self::locked()->with('currentRevision');
-
-        if (is_int($number)) {
-            return $query->numberedInJournal($number)->firstOr(DocumentMissing::throwing()->numbered($number));
-        }
-
-        return $query->whereKey($number)->firstOr(DocumentMissing::throwing()->identified($number));
-    }
-
     // ----------[ Scopes ]----------
 
     /**

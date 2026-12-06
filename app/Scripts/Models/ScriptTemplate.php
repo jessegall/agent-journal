@@ -100,11 +100,6 @@ final class ScriptTemplate extends JournalModel
 
     // ----------[ Queries ]----------
 
-    public static function findLockedForChange(RecordIdentity $template): self
-    {
-        return self::locked()->whereKey($template->id)->firstOrFail();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

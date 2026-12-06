@@ -7,7 +7,6 @@ namespace App\Skills\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\Numbered;
-use App\Skills\Data\SkillRecipient;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Events\SkillsChanged;
 use App\Skills\Exceptions\SkillOwnerRequired;
@@ -164,17 +163,6 @@ final class Skill extends JournalModel implements Numbered
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The skill with this id visible in the skills' own environment, locked until the transaction ends.
-     */
-    public static function findLockedVisible(string $skillId): self
-    {
-        return self::locked()
-            ->visibleIn(SkillRecipient::ENVIRONMENT)
-            ->whereKey($skillId)
-            ->firstOrFail();
-    }
 
     // ----------[ Scopes ]----------
 

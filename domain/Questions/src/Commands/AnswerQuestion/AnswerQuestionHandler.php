@@ -7,11 +7,13 @@ namespace Domain\Questions\Commands\AnswerQuestion;
 use App\Bus\Attributes\AtomicChildren;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Exceptions\InboxUnavailable;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Questions\Commands\RecordQuestionAnswerNotice\RecordQuestionAnswerNoticeCommand;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Models\Question;
+use Domain\Questions\Resolvers\QuestionResolver;
 use Generator;
 
 /**
@@ -21,7 +23,7 @@ use Generator;
 #[AtomicChildren('The notice and work of the asker must agree with the answer.')]
 final readonly class AnswerQuestionHandler extends QuestionCommandHandler
 {
-    public function __construct(private ServerClock $clock) {}
+    public function __construct(private ServerClock $clock, #[Resolver] private QuestionResolver $questionResolver) {}
 
     /**
      * @return Generator<int, RecordQuestionAnswerNoticeCommand, null, null>
@@ -32,7 +34,7 @@ final readonly class AnswerQuestionHandler extends QuestionCommandHandler
     public function handle(AnswerQuestionCommand $command): Generator
     {
         $answeredBy = $command->dispatchedBy();
-        $question = Question::findLockedById($command->questionId);
+        $question = $this->questionResolver->lockedById($command->questionId)->resolve();
 
         if (! InboxMember::isAttached($question->inbox_id, $answeredBy)) {
             throw InboxUnavailable::forActor($question->inbox_id);

@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Access\Contracts\EngineTargetAccess;
-use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStackRecord;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\States\Data\StackTarget;
 use App\States\Exceptions\StackTargetRefused;
 use App\States\Mutations\StatePush;
@@ -30,13 +31,13 @@ final readonly class EngineStacks
         $this->transaction->assertOpen($target);
         $this->access->assertTargetGranted($target);
 
-        $agentSession = AgentSession::findSharedLockFor($target->sessionId);
+        $agentSession = AgentSessionResolver::sharedLockFor($target->sessionId)->resolve();
 
         if (! $agentSession->isActive()) {
             throw StackTargetRefused::forTarget($target->description());
         }
 
-        $record = AgentStackRecord::findLockedAuthorizedFor($target);
+        $record = AgentStackRecordResolver::lockedAuthorizedFor($target)->resolve();
         $this->statePush->push($target, $record, $state);
     }
 

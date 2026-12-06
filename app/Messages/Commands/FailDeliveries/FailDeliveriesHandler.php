@@ -7,7 +7,9 @@ namespace App\Messages\Commands\FailDeliveries;
 use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Models\Message;
+use App\Resolvers\Messages\MessageResolver;
 use App\Sessions\Enums\StartRefusalType;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 
 final readonly class FailDeliveriesHandler implements CommandHandler
@@ -17,13 +19,15 @@ final readonly class FailDeliveriesHandler implements CommandHandler
      */
     public const int MESSAGE_LIMIT = 100;
 
+    public function __construct(#[Resolver] private MessageResolver $messageResolver) {}
+
     public function handle(FailDeliveriesCommand $command): void
     {
         $agent = Agent::query()->findOrFail($command->agentId);
         $reason = StartRefusalType::ContainerUnavailable->explanation();
         $at = CarbonImmutable::now();
 
-        $messages = Message::findAwaitingFor($agent, $command->turnId, self::MESSAGE_LIMIT);
+        $messages = $this->messageResolver->awaitingFor($agent, $command->turnId, self::MESSAGE_LIMIT)->resolve();
         $messages->each(fn (Message $message) => $message->failDelivery($reason, $at));
     }
 }

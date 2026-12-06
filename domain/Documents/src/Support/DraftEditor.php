@@ -11,6 +11,7 @@ use Domain\Documents\Exceptions\DraftConflict;
 use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
+use Domain\Documents\Resolvers\DocumentResolver;
 
 /**
  * The one flow every draft edit follows: lock the document, find this editor's draft by its token, check the
@@ -31,7 +32,7 @@ final readonly class DraftEditor
             throw DraftConflict::withoutVersion();
         }
 
-        $document = Document::findLockedForEditing($target->documentKey());
+        $document = DocumentResolver::lockedForEditing($target->documentKey())->resolve();
 
         $draft = DocumentDraft::query()->ofDocument($document->id)->withToken($target->token)->firstOr(
             DraftMissing::throwing()->forDocument($document->number),

@@ -694,14 +694,6 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         return self::query()->acrossActors()->ofActorId($actorId)->select('id');
     }
 
-    /**
-     * The run under its row lock, whichever actor owns it, so its result and its output are each recorded once.
-     */
-    public static function findLockedForAnyActor(string $id): self
-    {
-        return self::locked()->acrossActors()->acrossProjects()->whereKey($id)->firstOrFail();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

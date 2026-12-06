@@ -96,7 +96,7 @@ class ShareMemberResolver extends ModelResolver implements ResolvesRecordsContra
         $shareIds = $members->pluck('share_id')->all();
         $unique = array_unique($shareIds);
         $ids = array_values($unique);
-        $scopeOfShare = Share::resolveLiveScopeVersions($ids);
+        $scopeOfShare = ShareResolver::liveScopeVersions($ids)->resolve();
 
         return $members->contains(
             fn (ShareMember $member) => ($scopeOfShare[$member->share_id] ?? null) === $member->scope_version,

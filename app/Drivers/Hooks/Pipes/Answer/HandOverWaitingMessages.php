@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks\Pipes\Answer;
 
-use App\Agents\Models\PendingAgentMessage;
 use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\WalkedCall;
+use App\Resolvers\Agents\PendingAgentMessageResolver;
 use App\States\Dtos\ContextReceipt;
 
 /**
@@ -20,7 +20,7 @@ final readonly class HandOverWaitingMessages implements Pipe
         $lines = [];
         $receipts = [];
 
-        foreach (PendingAgentMessage::findLockedWaitingFor($walked->agent()) as $message) {
+        foreach (PendingAgentMessageResolver::lockedWaitingFor($walked->agent())->resolve() as $message) {
             foreach ($message->lines as $line) {
                 $lines[] = $line;
                 $receipts[] = new ContextReceipt($line, $message->receipt_key);

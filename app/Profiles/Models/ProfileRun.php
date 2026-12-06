@@ -243,11 +243,6 @@ final class ProfileRun extends JournalModel
 
     // ----------[ Queries ]----------
 
-    public static function findLockedForStep(string $runId): self
-    {
-        return self::locked()->acrossActors()->whereKey($runId)->firstOrFail();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

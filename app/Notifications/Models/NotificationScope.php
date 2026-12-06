@@ -179,14 +179,6 @@ final class NotificationScope extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * The recipient's scope under its row lock, for a change of its receipts or its count.
-     */
-    public static function findLockedFor(string $key, ActorReference $recipient): self
-    {
-        return self::locked()->ofRecipient($key, $recipient)->firstOrFail();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

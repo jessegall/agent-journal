@@ -46,7 +46,7 @@ final class PendingAgentMessage extends JournalModel
     /**
      * How a waiting message's lines are named as context lines with a receipt: this, then the row's id.
      */
-    private const string RECEIPT_PREFIX = 'pending-message:';
+    public const string RECEIPT_PREFIX = 'pending-message:';
 
     /**
      * @return array<string, string>
@@ -121,34 +121,4 @@ final class PendingAgentMessage extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * The messages waiting for the agent, oldest first and locked, as many as one hook hands over.
-     *
-     * @return list<self>
-     */
-    public static function findLockedWaitingFor(ActorReference $agent): array
-    {
-        $messages = self::locked()
-            ->ownedBy($agent)
-            ->byCreatedAt()
-            ->limit(self::DELIVERY_LIMIT)
-            ->get();
-
-        return array_values($messages->all());
-    }
-
-    /**
-     * The waiting message a receipt key names, locked; none for a key of anything else or a message already consumed.
-     */
-    public static function findLockedOfReceipt(string $receiptKey): self|null
-    {
-        if (! str_starts_with($receiptKey, self::RECEIPT_PREFIX)) {
-            return null;
-        }
-
-        $prefixLength = strlen(self::RECEIPT_PREFIX);
-        $id = substr($receiptKey, $prefixLength);
-
-        return self::locked()->whereKey($id)->first();
-    }
 }

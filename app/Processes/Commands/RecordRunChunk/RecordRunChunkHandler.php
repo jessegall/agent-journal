@@ -10,10 +10,16 @@ use App\Processes\Exceptions\ChunkRefused;
 use App\Processes\Execution\RunEvents;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Support\Reads\Contracts\OutputRecorder;
+use App\Resolvers\Processes\ProcessRunResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class RecordRunChunkHandler implements CommandHandler
 {
-    public function __construct(private OutputRecorder $recorder) {}
+    public function __construct(
+        private OutputRecorder $recorder,
+        #[Resolver]
+        private ProcessRunResolver $processRunResolver,
+    ) {}
 
     /**
      * Appends what the chunk adds past the bytes already held and answers the offset the journal now holds, never one
@@ -24,7 +30,7 @@ final readonly class RecordRunChunkHandler implements CommandHandler
     public function handle(RecordRunChunkCommand $command): int
     {
         // The run's lock holds every chunk of it in turn, so one offset is published once.
-        $processRun = ProcessRun::findLockedForAnyActor($command->processRunId);
+        $processRun = $this->processRunResolver->lockedForAnyActor($command->processRunId)->resolve();
 
         $events = new RunEvents($processRun, $this->recorder);
         $segment = new SegmentKey($command->node, $command->attempt, $command->operation);

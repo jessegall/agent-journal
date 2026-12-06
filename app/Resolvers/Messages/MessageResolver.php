@@ -227,4 +227,24 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
     {
         return $query->inInbox($inboxId)->unreadBy($reader)->count();
     }
+
+    /**
+     * The messages waiting for the reader.
+     *
+     * @return MessageResolver<\Illuminate\Database\Eloquent\Collection<int, Message>>
+     */
+    public static function awaitingFor(MessageParticipant $reader, string $turnId, int $limit): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readAwaitingFor($query, $reader, $turnId, $limit));
+    }
+
+    /**
+     * @param  JournalBuilder<Message>  $query
+     * @return \Illuminate\Database\Eloquent\Collection<int, Message>
+     */
+    private static function readAwaitingFor(JournalBuilder $query, MessageParticipant $reader, string $turnId, int $limit): \Illuminate\Database\Eloquent\Collection
+    {
+        return $query->locked()->unreadBy($reader)->awaitingDelivery()
+            ->ofTurnOrigins($reader, $turnId)->limit($limit)->get();
+    }
 }

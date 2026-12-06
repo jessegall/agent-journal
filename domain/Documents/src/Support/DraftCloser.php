@@ -17,6 +17,7 @@ use Domain\Documents\Models\DocumentClose;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Models\RetainedDraft;
+use Domain\Documents\Resolvers\DocumentResolver;
 
 /**
  * Closes a draft under its document's lock, the one way every close goes: a close already recorded for the token
@@ -59,7 +60,7 @@ final readonly class DraftCloser
      */
     public function closeEnded(DocumentDraft $draft): void
     {
-        $document = Document::findLockedForEditing($draft->document->number);
+        $document = DocumentResolver::lockedForEditing($draft->document->number)->resolve();
         $held = DocumentDraft::query()->find($draft->id);
 
         if ($held === null) {
@@ -85,7 +86,7 @@ final readonly class DraftCloser
         Actor|null $closer,
         string|null $reason,
     ): CloseResult {
-        $document = Document::findLockedForEditing($target->documentKey());
+        $document = DocumentResolver::lockedForEditing($target->documentKey())->resolve();
         $closed = $document->closeOf($target->token);
 
         if ($closed !== null) {

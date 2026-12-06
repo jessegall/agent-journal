@@ -88,4 +88,22 @@ class SettingsRecordResolver extends ModelResolver implements ResolvesRecordsCon
     {
         return $query->ofOwners($owners)->limit(count($owners))->get()->keyBy('owner')->all();
     }
+
+    /**
+     * The owner's record, locked until the transaction ends; insertIfAbsent runs first, so the record exists.
+     *
+     * @return SettingsRecordResolver<SettingsRecord>
+     */
+    public static function lockedForOwner(string $owner): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLockedForOwner($query, $owner));
+    }
+
+    /**
+     * @param  JournalBuilder<SettingsRecord>  $query
+     */
+    private static function readLockedForOwner(JournalBuilder $query, string $owner): SettingsRecord
+    {
+        return $query->locked()->ownedBy($owner)->firstOrFail();
+    }
 }

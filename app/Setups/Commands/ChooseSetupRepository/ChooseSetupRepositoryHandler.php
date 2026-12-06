@@ -8,21 +8,27 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Command;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Contracts\RepositoryAccounts;
-use App\Setups\Models\SetupRun;
+use App\Resolvers\Setups\SetupRunResolver;
 use App\Setups\SetupCatalogue;
+use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
 #[AtomicChildren('The clone starts in the transaction that moves the run on.')]
 final readonly class ChooseSetupRepositoryHandler implements CommandHandler
 {
-    public function __construct(private SetupCatalogue $setups, private RepositoryAccounts $repositories) {}
+    public function __construct(
+        private SetupCatalogue $setups,
+        private RepositoryAccounts $repositories,
+        #[Resolver]
+        private SetupRunResolver $setupRunResolver,
+    ) {}
 
     /**
      * @return Generator<int, Command<mixed>, mixed, void>
      */
     public function handle(ChooseSetupRepositoryCommand $command): Generator
     {
-        $run = SetupRun::findOfOwnerLocked($command->runId);
+        $run = $this->setupRunResolver->ofOwnerLocked($command->runId)->resolve();
         $run->assertRevision($command->revision);
         $step = $this->setups->find($run->setup_key)->step($run->step_key);
         $destination = $step->destinationAfter(ChooseSetupRepositoryCommand::CHOSEN);

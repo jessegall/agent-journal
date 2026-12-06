@@ -6,7 +6,6 @@ namespace Domain\Tasks\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
-use App\Projects\Exceptions\ModelMissing;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\Concerns\FindsForUpdate;
 use App\Support\Eloquent\JournalModel;
@@ -117,17 +116,6 @@ final class TaskStartWait extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The wait locked for a review, whichever agent keeps it: a review reads the truth again and decides nothing for
-     * the agent, so the change that set it off may come from anyone.
-     */
-    public static function findLockedForReview(string $id): self
-    {
-        return self::locked()->acrossActors()->whereKey($id)->firstOr(
-            ModelMissing::throwing()->for(self::class, $id),
-        );
-    }
 
     // ----------[ Scopes ]----------
 

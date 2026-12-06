@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Questions\Resolvers;
 
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Resolvers\Generated\QuestionResolverMakers;
@@ -25,4 +26,22 @@ class QuestionResolver extends ModelResolver implements ResolvesRecordsContract
      * @use QuestionResolverMakers<T>
      */
     use QuestionResolverMakers;
+
+    /**
+     * The question with this id, locked.
+     *
+     * @return QuestionResolver<Question>
+     */
+    public static function lockedById(string $id): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLockedById($query, $id));
+    }
+
+    /**
+     * @param  JournalBuilder<Question>  $query
+     */
+    private static function readLockedById(JournalBuilder $query, string $id): Question
+    {
+        return $query->locked()->whereKey($id)->firstOrFail();
+    }
 }

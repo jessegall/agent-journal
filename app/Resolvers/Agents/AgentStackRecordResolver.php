@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Agents;
 
+use App\Actors\ActorReference;
 use App\Agents\Enums\StackStatus;
+use App\Agents\Exceptions\StackMissing;
 use App\Agents\Models\AgentStackRecord;
 use App\Resolvers\Agents\Generated\AgentStackRecordResolverMakers;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
@@ -119,5 +121,83 @@ class AgentStackRecordResolver extends ModelResolver implements ResolvesRecordsC
         });
 
         return $targets;
+    }
+
+    /**
+     * The active stack of the target, locked for this transaction.
+     *
+     * @return AgentStackRecordResolver<AgentStackRecord>
+     */
+    public static function lockedFor(StackTarget $target): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLockedFor($query, $target));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentStackRecord>  $query
+     */
+    private static function readLockedFor(JournalBuilder $query, StackTarget $target): AgentStackRecord
+    {
+        $record = $query->locked()
+            ->forTarget($target)
+            ->firstOr(StackMissing::throwing()->forTarget($target->description()));
+
+        $record->assertOpen($target);
+
+        return $record;
+    }
+
+    /**
+     * The active stack of a target the caller was authorized for (its start, or a user acting on it), read through
+     * the explicit authorized query and locked.
+     *
+     * @return AgentStackRecordResolver<AgentStackRecord>
+     */
+    public static function lockedAuthorizedFor(StackTarget $target): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLockedAuthorizedFor($query, $target));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentStackRecord>  $query
+     */
+    private static function readLockedAuthorizedFor(JournalBuilder $query, StackTarget $target): AgentStackRecord
+    {
+        $record = $query->locked()
+            ->authorizedFor($target)
+            ->firstOr(StackMissing::throwing()->forTarget($target->description()));
+
+        $record->assertOpen($target);
+
+        return $record;
+    }
+
+    /**
+     * The actor's active stacks in these sessions, locked, in session order.
+     *
+     * @param  list<string>  $sessions
+     * @return AgentStackRecordResolver<list<AgentStackRecord>>
+     */
+    public static function lockedActiveOf(ActorReference $actor, array $sessions): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLockedActiveOf($query, $actor, $sessions));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentStackRecord>  $query
+     * @param  list<string>  $sessions
+     * @return list<AgentStackRecord>
+     */
+    private static function readLockedActiveOf(JournalBuilder $query, ActorReference $actor, array $sessions): array
+    {
+        if ($sessions === []) {
+            return [];
+        }
+
+        $stacks = $query->locked()->historyOf($actor)->ofSessions($sessions)
+            ->inStatus(StackStatus::Active)
+            ->inSessionOrder()->get();
+
+        return array_values($stacks->all());
     }
 }

@@ -130,7 +130,7 @@ final readonly class WatchedProcessService
      */
     private function claim(string $runId): string|null
     {
-        $run = ProcessRun::findLockedForAnyActor($runId);
+        $run = ProcessRunResolver::lockedForAnyActor($runId)->resolve();
 
         if ($run->isStale()) {
             return null;

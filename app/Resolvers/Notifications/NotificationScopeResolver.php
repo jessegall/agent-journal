@@ -95,4 +95,22 @@ class NotificationScopeResolver extends ModelResolver implements ResolvesRecords
 
         return array_values($ids->all());
     }
+
+    /**
+     * The recipient's scope under its row lock, for a change of its receipts or its count.
+     *
+     * @return NotificationScopeResolver<NotificationScope>
+     */
+    public static function lockedFor(string $key, ActorReference $recipient): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLockedFor($query, $key, $recipient));
+    }
+
+    /**
+     * @param  JournalBuilder<NotificationScope>  $query
+     */
+    private static function readLockedFor(JournalBuilder $query, string $key, ActorReference $recipient): NotificationScope
+    {
+        return $query->locked()->ofRecipient($key, $recipient)->firstOrFail();
+    }
 }

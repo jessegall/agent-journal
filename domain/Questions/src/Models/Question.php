@@ -238,11 +238,6 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
 
     // ----------[ Queries ]----------
 
-    public static function findLockedById(string $id): self
-    {
-        return self::locked()->whereKey($id)->firstOrFail();
-    }
-
     /**
      * The rows of the given target.
      *

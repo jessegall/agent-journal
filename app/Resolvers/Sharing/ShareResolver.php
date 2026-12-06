@@ -7,6 +7,7 @@ namespace App\Resolvers\Sharing;
 use App\Actors\ActorReference;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Resolvers\Sharing\Generated\ShareResolverMakers;
+use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Exceptions\ShareProposalUnavailable;
 use App\Sharing\Models\Share;
 use App\Sharing\Support\ShareListFilters;
@@ -264,5 +265,106 @@ class ShareResolver extends ModelResolver implements ResolvesRecordsContract
         return Option::fromValue(
             $share,
         );
+    }
+
+    /**
+     * The configuration's unexpired shares waiting for their gateway or failed on it, by id and locked.
+     *
+     * @return ShareResolver<list<Share>>
+     */
+    public static function lockedAwaitingGatewayOf(string $configurationId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLockedAwaitingGatewayOf($query, $configurationId));
+    }
+
+    /**
+     * @param  JournalBuilder<Share>  $query
+     * @return list<Share>
+     */
+    private static function readLockedAwaitingGatewayOf(JournalBuilder $query, string $configurationId): array
+    {
+        $shares = $query->locked()
+            ->servedBy($configurationId)
+            ->awaitingGateway()
+            ->oldestFirst()
+            ->limit(Share::LIVE_LIMIT)
+            ->get();
+
+        return array_values($shares->all());
+    }
+
+    /**
+     * Every share the configuration's gateway serves that has not ended, whatever its deadline, by id and locked.
+     *
+     * @return ShareResolver<list<Share>>
+     */
+    public static function lockedOpenOf(string $configurationId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLockedOpenOf($query, $configurationId));
+    }
+
+    /**
+     * @param  JournalBuilder<Share>  $query
+     * @return list<Share>
+     */
+    private static function readLockedOpenOf(JournalBuilder $query, string $configurationId): array
+    {
+        $shares = $query->locked()
+            ->servedBy($configurationId)
+            ->stillOpen()
+            ->oldestFirst()
+            ->limit(Share::LIVE_LIMIT)
+            ->get();
+
+        return array_values($shares->all());
+    }
+
+    /**
+     * The configuration's pending shares, by id and locked.
+     *
+     * @return ShareResolver<list<Share>>
+     */
+    public static function lockedPendingOf(string $configurationId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLockedPendingOf($query, $configurationId));
+    }
+
+    /**
+     * @param  JournalBuilder<Share>  $query
+     * @return list<Share>
+     */
+    private static function readLockedPendingOf(JournalBuilder $query, string $configurationId): array
+    {
+        $shares = $query->locked()
+            ->servedBy($configurationId)
+            ->inState(ShareStatus::Pending)
+            ->oldestFirst()
+            ->limit(Share::LIVE_LIMIT)
+            ->get();
+
+        return array_values($shares->all());
+    }
+
+    /**
+     * The current scope version of each of these shares that is live and unexpired, by share id.
+     *
+     * @param  list<string>  $ids
+     * @return ShareResolver<array<string, int>>
+     */
+    public static function liveScopeVersions(array $ids): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLiveScopeVersions($query, $ids));
+    }
+
+    /**
+     * @param  JournalBuilder<Share>  $query
+     * @param  list<string>  $ids
+     * @return array<string, int>
+     */
+    private static function readLiveScopeVersions(JournalBuilder $query, array $ids): array
+    {
+        return $query->whereKey($ids)->liveNow()->pluck('scope_version', 'id')->map(
+            fn (mixed $version) => (int) $version,
+        )->all();
     }
 }

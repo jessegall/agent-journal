@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Agents\Commands\RecordHeartbeat;
 
 use App\Agents\Concerns\RefusesUnusableSessions;
-use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 
 /**
@@ -16,11 +17,15 @@ final readonly class RecordHeartbeatHandler implements CommandHandler
 {
     use RefusesUnusableSessions;
 
-    public function __construct(private ServerClock $clock) {}
+    public function __construct(
+        private ServerClock $clock,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
+    ) {}
 
     public function handle(RecordHeartbeatCommand $command): void
     {
-        $session = AgentSession::findLockedForHeartbeat($command->sessionId);
+        $session = $this->agentSessionResolver->lockedForHeartbeat($command->sessionId)->resolve();
         $this->assertUsableSession($session);
 
         $session->recordHeartbeatAt($this->clock->now());

@@ -10,6 +10,7 @@ use Domain\Plans\Exceptions\TaskAlreadyInAPhase;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Tasks\Contracts\TaskProgressCounter;
 
 /**
@@ -25,7 +26,7 @@ final readonly class PlanStructureEditor
 
     public function addPhase(Plan $plan, string $title): Phase
     {
-        Plan::findLockedForChange($plan->id);
+        PlanResolver::lockedForChange($plan->id)->resolve();
         $this->approvals->retireCurrentOf($plan);
 
         return Phase::create($plan, $title);
@@ -43,7 +44,7 @@ final readonly class PlanStructureEditor
      */
     public function addTasks(Phase $phase, array $ids): void
     {
-        $plan = Plan::findLockedForChange($phase->plan_id);
+        $plan = PlanResolver::lockedForChange($phase->plan_id)->resolve();
         $phase->refresh();
         $this->assertTasksUnassigned($ids);
 
@@ -68,7 +69,7 @@ final readonly class PlanStructureEditor
      */
     public function addTasksAtRevision(Phase $phase, int $expectedRevision, array $ids): void
     {
-        Plan::findLockedForChange($phase->plan_id);
+        PlanResolver::lockedForChange($phase->plan_id)->resolve();
         $phase->refresh();
         $phase->assertAtRevision($expectedRevision);
         $this->addTasks($phase, $ids);

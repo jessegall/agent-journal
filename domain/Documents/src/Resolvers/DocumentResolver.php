@@ -49,4 +49,32 @@ class DocumentResolver extends ModelResolver implements ResolvesRecordsContract
     {
         return $query->whereKey($id)->firstOr(DocumentMissing::throwing()->identified($id))->number;
     }
+
+    /**
+     * The document of this number, locked for the transaction: the one lock every writer of a document takes first.
+     *
+     * @return DocumentResolver<Document>
+     *
+     * @throws DocumentMissing
+     */
+    public static function lockedForEditing(int|string $number): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLockedForEditing($query, $number));
+    }
+
+    /**
+     * @param  JournalBuilder<Document>  $query
+     *
+     * @throws DocumentMissing
+     */
+    private static function readLockedForEditing(JournalBuilder $query, int|string $number): Document
+    {
+        $query = $query->locked()->with('currentRevision');
+
+        if (is_int($number)) {
+            return $query->numberedInJournal($number)->firstOr(DocumentMissing::throwing()->numbered($number));
+        }
+
+        return $query->whereKey($number)->firstOr(DocumentMissing::throwing()->identified($number));
+    }
 }

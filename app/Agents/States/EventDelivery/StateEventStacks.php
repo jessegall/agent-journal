@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\States\EventDelivery;
 
 use App\Access\StateEvents\StateEventDispatch;
-use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStackRecord;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\Scripts\States\ProfileScriptState;
 use App\States\AgentStack;
@@ -63,7 +63,7 @@ final readonly class StateEventStacks
 
     public function assertOpen(StackTarget $target): void
     {
-        AgentStackRecord::findLockedAuthorizedFor($target);
+        AgentStackRecordResolver::lockedAuthorizedFor($target)->resolve();
     }
 
     public function holdsScript(StackTarget $target): bool
@@ -82,7 +82,7 @@ final readonly class StateEventStacks
     {
         $dispatch->assertTargetGranted($target);
 
-        if (! AgentSession::hasLockedRunningTarget($target)) {
+        if (! AgentSessionResolver::hasLockedRunningTarget($target)->resolve()) {
             return None::create();
         }
 

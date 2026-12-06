@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Agents\Models\AgentStackRecord;
 use App\Bus\Contracts\StatePushes;
+use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\States\Data\StackTarget;
 use App\States\Mutations\StatePush;
 use Illuminate\Container\Attributes\Scoped;
@@ -59,7 +59,7 @@ final class StackStatePushService implements StatePushes
 
     private function open(StackTarget $target): WorkingStack
     {
-        $record = AgentStackRecord::findLockedAuthorizedFor($target);
+        $record = AgentStackRecordResolver::lockedAuthorizedFor($target)->resolve();
         $saved = $this->restorer->restore($record->frames, $record->target);
 
         return new WorkingStack($target, $record, $saved, $saved);

@@ -9,6 +9,7 @@ use App\Bus\Contracts\Events\Listener;
 use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Tasks\Events\TaskDescribed;
 
 /**
@@ -29,6 +30,6 @@ final readonly class RefuseTaskChangeUnderReview implements Listener
             return;
         }
 
-        Plan::findLockedForChange((string) $planId);
+        PlanResolver::lockedForChange((string) $planId)->resolve();
     }
 }

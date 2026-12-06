@@ -91,4 +91,22 @@ class ProcessRunResolver extends ModelResolver implements ResolvesRecordsContrac
     {
         return $query->acrossActors()->ofActorId($actorId)->unfinished()->exists();
     }
+
+    /**
+     * The run under its row lock, whichever actor owns it, so its result and its output are each recorded once.
+     *
+     * @return ProcessRunResolver<ProcessRun>
+     */
+    public static function lockedForAnyActor(string $id): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLockedForAnyActor($query, $id));
+    }
+
+    /**
+     * @param  JournalBuilder<ProcessRun>  $query
+     */
+    private static function readLockedForAnyActor(JournalBuilder $query, string $id): ProcessRun
+    {
+        return $query->locked()->acrossActors()->acrossProjects()->whereKey($id)->firstOrFail();
+    }
 }
