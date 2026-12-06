@@ -37,9 +37,17 @@ final class CreateReaderStateTest extends TestCase
         parent::setUp();
 
         $this->journal->owner()->agent('Builder');
-        $line = new RecordProcessRunCommand('acme-check --all', ShellDialect::Bash, '.', 'unknown-run');
+        $line = new RecordProcessRunCommand(
+            line: 'acme-check --all',
+            dialect: ShellDialect::Bash,
+            folder: '.',
+            requestKey: 'unknown-run',
+        );
         $this->journal->runAs('Builder', $line);
-        $this->journal->runAs('Builder', new ClassifyShellCommandCommand('acme-check', ShellCommandGroup::Check));
+        $this->journal->runAs(
+            'Builder',
+            new ClassifyShellCommandCommand(program: 'acme-check', group: ShellCommandGroup::Check),
+        );
     }
 
     public function test_every_tenth_tool_reminds_the_agent_without_holding_it_until_the_reader_is_written(): void

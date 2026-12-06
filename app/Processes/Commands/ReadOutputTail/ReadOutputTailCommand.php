@@ -21,8 +21,8 @@ final readonly class ReadOutputTailCommand extends ProcessCommand
 {
     public function __construct(
         public string $processRunId,
-        public int $segment,
         public OutputStream $stream,
+        public int $segment,
         public int $lines,
     ) {}
 }

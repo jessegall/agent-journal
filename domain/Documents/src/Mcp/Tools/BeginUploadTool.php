@@ -46,10 +46,10 @@ final class BeginUploadTool extends JournalWriteTool
         $digest = $arguments->text('digest');
 
         return new BeginUploadCommand(
-            $type,
-            $bytes,
-            $digest,
-            $this->selectedProject(),
+            type: $type,
+            bytes: $bytes,
+            digest: $digest,
+            projectId: $this->selectedProject(),
         );
     }
 

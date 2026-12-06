@@ -18,10 +18,17 @@ abstract class ScriptTemplateTestCase extends TestCase
 
     use CommitsHookRecords;
 
-    protected const array TABLES = ['script_templates', 'profile_draft_edits', 'profile_drafts', 'profile_draft_revisions'];
+    protected const array TABLES = [
+        'script_templates',
+        'profile_draft_edits',
+        'profile_drafts',
+        'profile_draft_revisions',
+    ];
 
     protected function saveTemplate(ScriptSource $source): RecordIdentity
     {
-        return $this->journal->run(new SaveScriptTemplateCommand(self::TEMPLATE_NAME, self::TEMPLATE_DESCRIPTION, $source))->get();
+        return $this->journal->run(
+            new SaveScriptTemplateCommand(name: self::TEMPLATE_NAME, description: self::TEMPLATE_DESCRIPTION, source: $source),
+        )->get();
     }
 }

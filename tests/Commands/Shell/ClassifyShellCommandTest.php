@@ -29,10 +29,19 @@ final class ClassifyShellCommandTest extends TestCase
 
     public function test_the_program_is_classified_in_the_project_and_a_second_classification_moves_it(): void
     {
-        $this->journal->runAsAgentId('agent-1', new ClassifyShellCommandCommand('acme-counter', ShellCommandGroup::Tool));
-        $this->journal->runAsAgentId('agent-1', new ClassifyShellCommandCommand('acme-counter', ShellCommandGroup::Script));
+        $this->journal->runAsAgentId(
+            'agent-1',
+            new ClassifyShellCommandCommand(program: 'acme-counter', group: ShellCommandGroup::Tool),
+        );
+        $this->journal->runAsAgentId(
+            'agent-1',
+            new ClassifyShellCommandCommand(program: 'acme-counter', group: ShellCommandGroup::Script),
+        );
 
-        $classification = ShellCommandClassification::query()->acrossProjects()->where('program', 'acme-counter')->sole();
+        $classification = ShellCommandClassification::query()->acrossProjects()->where(
+            'program',
+            'acme-counter',
+        )->sole();
         $this->assertSame(ShellCommandGroup::Script, $classification->group);
     }
 
@@ -40,10 +49,13 @@ final class ClassifyShellCommandTest extends TestCase
     {
         $this->journal->scratchStart('Scratch');
 
-        $this->journal->run(new ClassifyShellCommandCommand('acme-counter', ShellCommandGroup::Tool));
-        $this->journal->run(new ClassifyShellCommandCommand('acme-counter', ShellCommandGroup::Script));
+        $this->journal->run(new ClassifyShellCommandCommand(program: 'acme-counter', group: ShellCommandGroup::Tool));
+        $this->journal->run(new ClassifyShellCommandCommand(program: 'acme-counter', group: ShellCommandGroup::Script));
 
-        $classification = ShellCommandClassification::query()->acrossProjects()->where('program', 'acme-counter')->sole();
+        $classification = ShellCommandClassification::query()->acrossProjects()->where(
+            'program',
+            'acme-counter',
+        )->sole();
         $this->assertNull($classification->project_id);
         $this->assertSame(ShellCommandGroup::Script, $classification->group);
     }

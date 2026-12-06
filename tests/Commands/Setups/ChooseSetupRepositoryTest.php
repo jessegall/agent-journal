@@ -21,7 +21,9 @@ final class ChooseSetupRepositoryTest extends TestCase
         $run = $this->journal->welcomeRunAtRepository();
 
         try {
-            $this->journal->asOwner(new ChooseSetupRepositoryCommand($run->id, 3, '9000', 'octo-owner/shop'));
+            $this->journal->asOwner(
+                new ChooseSetupRepositoryCommand($run->id, revision: 3, repositoryId: '9000', fullName: 'octo-owner/shop'),
+            );
             $this->fail('The choice went through without a repository service.');
         } catch (ProjectFolderRefused $refusal) {
             $this->assertEquals(ProjectFolderRefused::repositoriesUnavailable(), $refusal);
@@ -36,6 +38,8 @@ final class ChooseSetupRepositoryTest extends TestCase
 
         $this->expectExceptionObject(SetupRefused::changedMeanwhile());
 
-        $this->journal->asOwner(new ChooseSetupRepositoryCommand($run->id, 2, '9000', 'octo-owner/shop'));
+        $this->journal->asOwner(
+            new ChooseSetupRepositoryCommand($run->id, revision: 2, repositoryId: '9000', fullName: 'octo-owner/shop'),
+        );
     }
 }

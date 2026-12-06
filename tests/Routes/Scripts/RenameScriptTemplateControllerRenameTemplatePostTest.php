@@ -35,7 +35,9 @@ final class RenameScriptTemplateControllerRenameTemplatePostTest extends TestCas
     private function savedTemplate(): ScriptTemplate
     {
         $source = new ScriptSource('# Review the branch');
-        $saved = $this->journal->run(new SaveScriptTemplateCommand('Branch review', 'Ask for the diff.', $source))->get();
+        $saved = $this->journal->run(
+            new SaveScriptTemplateCommand(name: 'Branch review', description: 'Ask for the diff.', source: $source),
+        )->get();
 
         return ScriptTemplate::query()->findOrFail($saved->id);
     }

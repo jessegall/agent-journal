@@ -91,7 +91,7 @@ final class ProcessMarkTest extends TestCase
         $this->journal->pushState('Builder', $reading);
         $this->journal->sessionOf('Builder')->runIn('container-1');
 
-        $start = new StartProcessCommand('sleep 60', 'start the server', ShellCommandGroup::Tool);
+        $start = new StartProcessCommand(line: 'sleep 60', name: 'start the server', group: ShellCommandGroup::Tool);
         $number = $this->journal->runAs('Builder', $start)->get()->output;
         $run = $this->journal->assertSupervisorStarted($number)->runOfOutput($number);
         $starting = ActivityMark::query()->sole()->shown;

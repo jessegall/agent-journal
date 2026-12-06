@@ -48,14 +48,20 @@ final class RestoreShellRuleTest extends TestCase
         $this->saveOrdinary('save-1', 0);
         $rule = ClassificationRule::query()->sole();
 
-        $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new RetireShellRuleCommand($rule->id, 1, 'replaced by a script'));
+        $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(
+            new RetireShellRuleCommand($rule->id, 1, 'replaced by a script'),
+        );
         $this->assertSame(ClassificationStatus::Retired, $rule->refresh()->status);
 
-        $restored = $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new RestoreShellRuleCommand($rule->id, 1, 1, 'restore-1'))->get();
+        $restored = $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(
+            new RestoreShellRuleCommand($rule->id, fromRevision: 1, expectedRevision: 1, requestId: 'restore-1'),
+        )->get();
         $this->assertSame(ProposalStatus::Pending, $restored->status);
         $this->assertSame(ClassificationStatus::Retired, $rule->refresh()->status);
 
-        $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new ApproveRuleProposalCommand($restored->proposalId, new OwnerApproval(1, 1, [], 'back again')));
+        $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(
+            new ApproveRuleProposalCommand($restored->proposalId, new OwnerApproval(1, 1, [], 'back again')),
+        );
         $this->assertSame(ClassificationStatus::Active, $rule->refresh()->status);
         $this->assertSame(2, $rule->active_revision);
     }

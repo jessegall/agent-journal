@@ -53,12 +53,12 @@ final class RetireSkillTest extends TestCase
         $created = $this->as(
             7,
             new CreateSkillCommand(
-                'user-review-notes',
-                'create-1',
-                new SkillDraft('Review notes', 'Read.', [new SectionDraft('notes', 'Notes', 'Text.')], ''),
+                key: 'user-review-notes',
+                requestId: 'create-1',
+                draft: new SkillDraft('Review notes', 'Read.', [new SectionDraft('notes', 'Notes', 'Text.')], ''),
             ),
         );
-        $this->as(7, new RetireSkillCommand($created->skillId, 1, 'retire-1'));
+        $this->as(7, new RetireSkillCommand(skill: $created->skillId, expectedRevision: 1, requestId: 'retire-1'));
 
         Artisan::call('skill:list', ['--json' => true]);
         $this->assertNotContains(
@@ -73,15 +73,15 @@ final class RetireSkillTest extends TestCase
         $created = $this->as(
             7,
             new CreateSkillCommand(
-                'user-review-notes',
-                'create-1',
-                new SkillDraft('Review notes', 'Read.', [new SectionDraft('notes', 'Notes', 'Text.')], ''),
+                key: 'user-review-notes',
+                requestId: 'create-1',
+                draft: new SkillDraft('Review notes', 'Read.', [new SectionDraft('notes', 'Notes', 'Text.')], ''),
             ),
         );
 
         $this->expectException(SkillOwnerRequired::class);
 
-        $this->as(8, new RetireSkillCommand($created->skillId, 1, 'retire-1'));
+        $this->as(8, new RetireSkillCommand(skill: $created->skillId, expectedRevision: 1, requestId: 'retire-1'));
     }
 
     /**

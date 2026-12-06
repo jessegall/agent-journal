@@ -36,7 +36,12 @@ final class DocumentsControllerLibraryGetTest extends GuardedRouteEntryTestCase
             ->documentCalled('Design');
         $report = $journal->runAs(
             'Owner',
-            new CreateReportCommand('Trace', 'The cause.', "# Trace\nFound it.", TestProjectFactory::local()->id),
+            new CreateReportCommand(
+                title: 'Trace',
+                abstract: 'The cause.',
+                body: "# Trace\nFound it.",
+                projectId: TestProjectFactory::local()->id,
+            ),
         )->get();
 
         $this->actingAs($journal->ownerUser())->get(route('documents.library'))->assertInertia(
@@ -56,7 +61,12 @@ final class DocumentsControllerLibraryGetTest extends GuardedRouteEntryTestCase
         $journal->fixtures(DocumentFixtureBuilder::class)->publishedDocument('Design', 'Owner', 'The text');
         $report = $journal->runAs(
             'Owner',
-            new CreateReportCommand('Trace', 'The cause.', "# Trace\nFound it.", TestProjectFactory::local()->id),
+            new CreateReportCommand(
+                title: 'Trace',
+                abstract: 'The cause.',
+                body: "# Trace\nFound it.",
+                projectId: TestProjectFactory::local()->id,
+            ),
         )->get();
 
         $this->actingAs($journal->ownerUser())->get(route('documents.library', ['q' => 'Found']))->assertInertia(

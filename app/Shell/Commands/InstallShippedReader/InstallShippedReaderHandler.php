@@ -70,11 +70,11 @@ final readonly class InstallShippedReaderHandler implements CommandHandler
         $bindingDigest = hash('sha256', $reader->invocation);
 
         $requestId = yield from Child::result(new OpenShellRequestCommand(
-            $reader->invocation,
-            $bindingDigest,
-            $reader->invocation,
-            $command->folder,
-            RequestPauseReason::ReaderRequired,
+            operation: $reader->invocation,
+            bindingDigest: $bindingDigest,
+            line: $reader->invocation,
+            workingFolder: $command->folder,
+            reason: RequestPauseReason::ReaderRequired,
         ));
 
         $draftKey = "shipped-{$reader->tool}-{$reader->version}";
@@ -89,7 +89,9 @@ final readonly class InstallShippedReaderHandler implements CommandHandler
             }
         }
 
-        $readerId = yield from Child::result(new ProposeReaderCommand($requestId, 1, $reader->reader));
+        $readerId = yield from Child::result(
+            new ProposeReaderCommand($requestId, declarationRevision: 1, definition: $reader->reader),
+        );
         $proofId = yield from Child::result(new ProveReaderCommand($requestId, $readerId, $runs));
 
         $proposal = $this->proposal->forShellRequest($requestId)->one()->resolve();

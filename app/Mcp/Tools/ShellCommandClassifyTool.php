@@ -41,7 +41,7 @@ final class ShellCommandClassifyTool extends JournalWriteTool
         $program = $arguments->text('program');
         $group = $arguments->enum('group', ShellCommandGroup::class);
 
-        return new ClassifyShellCommandCommand($program, $group);
+        return new ClassifyShellCommandCommand(program: $program, group: $group);
     }
 
     /**

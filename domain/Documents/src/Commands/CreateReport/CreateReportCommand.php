@@ -36,12 +36,12 @@ final readonly class CreateReportCommand extends DocumentCommand implements Proj
      * @param  list<RecordIdentity>  $relatedRecords  the records it is about, linked with it or not created at all
      */
     public function __construct(
+        public string $projectId,
         #[Required, OneLine, Max(Document::TITLE_CHARACTER_LIMIT)]
         public string $title,
         #[Required, OneLine, Max(Document::ABSTRACT_CHARACTER_LIMIT)]
         public string $abstract,
         public string|null $body,
-        public string $projectId,
         #[Max(self::MOST_LINKS)]
         public array $relatedRecords = [],
         public string|null $uploadId = null,

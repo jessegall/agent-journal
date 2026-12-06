@@ -28,7 +28,7 @@ final class RecordInboxDeliveryTest extends TestCase
         $listed = $this->journal->postMessage('Owner', $inbox, 'Plan the release.');
         $later = $this->journal->postMessage('Owner', $inbox, 'Share the notes.');
         $other = $this->journal->postMessage('Guest', $otherInbox, 'Review the draft.');
-        $page = new RecordInboxDeliveryCommand($inbox->id, $reader, [$listed->id, $other->id]);
+        $page = new RecordInboxDeliveryCommand($inbox->id, reader: $reader, messageIds: [$listed->id, $other->id]);
         $this->journal->observeEvents(MessageDeliveryChanged::class);
 
         $this->journal->run($page);

@@ -44,11 +44,11 @@ final class OutputSummaryWriterTest extends TestCase
         $run = ProcessRun::create($this->journal->actorCalled('Kim'), TestRunAdmissionFactory::of());
         // Admission opens the request of a check that no reader reads, as the run's actor.
         $this->journal->asOwner(new OpenShellRequestCommand(
-            'phpstan analyse',
-            hash('sha256', 'phpstan analyse'),
-            'vendor/bin/phpstan analyse',
-            base_path(),
-            RequestPauseReason::ReaderRequired,
+            operation: 'phpstan analyse',
+            bindingDigest: hash('sha256', 'phpstan analyse'),
+            line: 'vendor/bin/phpstan analyse',
+            workingFolder: base_path(),
+            reason: RequestPauseReason::ReaderRequired,
         ));
         $this->endedSegment($run, 1, 'phpstan analyse');
         $this->endedSegment($run, 2, 'echo');

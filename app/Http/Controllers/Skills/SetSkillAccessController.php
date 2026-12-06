@@ -26,7 +26,7 @@ final readonly class SetSkillAccessController
         PageActionResponder $responses,
     ): RedirectResponse {
         $profileKey = ProfileKey::fromString($profile);
-        $commands->run(new SetProfileSkillAccessCommand($profileKey, $skill, $request->access()));
+        $commands->run(new SetProfileSkillAccessCommand($profileKey, skill: $skill, access: $request->access()));
 
         return $responses->back();
     }

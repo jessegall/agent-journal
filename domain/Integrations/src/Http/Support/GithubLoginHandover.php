@@ -18,7 +18,7 @@ final readonly class GithubLoginHandover
 
     public function __invoke(VerifiedCredential $credential): void
     {
-        $handOver = new HandOverGithubLoginCommand($this->codeDigest, $credential);
+        $handOver = new HandOverGithubLoginCommand(codeDigest: $this->codeDigest, credential: $credential);
 
         $this->dispatchers->runAsJournal(CommandEntry::GithubHandover, 'github handover', $handOver);
     }

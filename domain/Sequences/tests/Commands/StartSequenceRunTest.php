@@ -30,10 +30,10 @@ final class StartSequenceRunTest extends TestCase
     {
         $this->journal->owner()->agent('Writer');
         $inbox = $this->journal->inboxCalled('Writer');
-        $condition = $this->journal->run(new SaveScriptTemplateCommand('Skip the first step', '', ScriptSource::from([
+        $condition = $this->journal->run(new SaveScriptTemplateCommand(name: 'Skip the first step', description: '', source: ScriptSource::from([
             'text' => "ON EVENT Sequences.Events.SequenceStepReached\nCHECK event.step != 1\nEND",
         ])))->get();
-        $action = $this->journal->run(new SaveScriptTemplateCommand('Post a message', '', ScriptSource::from([
+        $action = $this->journal->run(new SaveScriptTemplateCommand(name: 'Post a message', description: '', source: ScriptSource::from([
             'text' => <<<SCRIPT
                 ON EVENT Sequences.Events.SequenceStepReached
                     DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: "{$inbox->id}", body: "The scripted step ran.")
@@ -57,7 +57,10 @@ final class StartSequenceRunTest extends TestCase
             ]),
         ], TestProjectFactory::localOwner()->key()))->get();
 
-        $id = $this->journal->runAs('Writer', new StartSequenceRunCommand($sequence, $this->journal->sessionOf('Writer')->id))->get();
+        $id = $this->journal->runAs(
+            'Writer',
+            new StartSequenceRunCommand($sequence, $this->journal->sessionOf('Writer')->id),
+        )->get();
         $this->journal->actAs('Writer');
         $run = SequenceRunResolver::one($id)->resolve();
 

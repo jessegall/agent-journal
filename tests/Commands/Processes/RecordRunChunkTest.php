@@ -40,7 +40,15 @@ final class RecordRunChunkTest extends TestCase
         File::put($folder.'/'.str_pad('6', 20, '0', STR_PAD_LEFT).'.chunk', 'other');
         $bus = $this->app->make(CommandBus::class);
         $chunk = fn (int $offset, string $text) => $bus->run(
-            new RecordRunChunkCommand($run->id, 1, 1, 'cat', OutputStream::Stdout, $offset, base64_encode($text)),
+            new RecordRunChunkCommand(
+                $run->id,
+                node: 1,
+                attempt: 1,
+                operation: 'cat',
+                stream: OutputStream::Stdout,
+                offset: $offset,
+                bytes: base64_encode($text),
+            ),
         )->get();
 
         $this->assertSame(6, $chunk(0, 'hello '));
@@ -56,7 +64,15 @@ final class RecordRunChunkTest extends TestCase
             ->processRunCalled('Read');
         $bus = $this->app->make(CommandBus::class);
         $chunk = fn (int $offset, string $text) => $bus->run(
-            new RecordRunChunkCommand($run->id, 1, 1, 'cat', OutputStream::Stdout, $offset, base64_encode($text)),
+            new RecordRunChunkCommand(
+                $run->id,
+                node: 1,
+                attempt: 1,
+                operation: 'cat',
+                stream: OutputStream::Stdout,
+                offset: $offset,
+                bytes: base64_encode($text),
+            ),
         )->get();
 
         $this->assertSame(6, $chunk(0, 'hello '));
@@ -98,12 +114,12 @@ final class RecordRunChunkTest extends TestCase
 
         return fn (int $offset, string|null $text) => $bus->run(new RecordRunChunkCommand(
             $run->id,
-            1,
-            1,
-            'cat',
-            OutputStream::Stdout,
-            $offset,
-            $text === null ? '%%%' : base64_encode($text),
+            node: 1,
+            attempt: 1,
+            operation: 'cat',
+            stream: OutputStream::Stdout,
+            offset: $offset,
+            bytes: $text === null ? '%%%' : base64_encode($text),
         ))->get();
     }
 }

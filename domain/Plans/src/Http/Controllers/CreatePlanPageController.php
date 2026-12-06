@@ -29,10 +29,10 @@ final readonly class CreatePlanPageController
         $projectId = $project->resolve();
 
         $id = $commands->run(new CreatePlanCommand(
-            $request->title(),
-            $request->brief(),
-            $request->type(),
-            $projectId,
+            title: $request->title(),
+            brief: $request->brief(),
+            type: $request->type(),
+            projectId: $projectId,
         ))->get();
 
         return $redirect->to(route('plans.plan', ['plan' => PlanResolver::one($id)->resolve()->number], false), 303);

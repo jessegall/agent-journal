@@ -41,9 +41,9 @@ final class RunTaskCheckTool extends TaskWriteTool
 
         return new RunTaskCheckCommand(
             $taskId,
-            $runNumber,
-            $processRunId,
-            $operation,
+            runNumber: $runNumber,
+            processRunId: $processRunId,
+            operation: $operation,
         );
     }
 

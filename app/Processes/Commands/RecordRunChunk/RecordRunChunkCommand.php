@@ -21,10 +21,10 @@ final readonly class RecordRunChunkCommand extends ProcessCommand
 {
     public function __construct(
         public string $processRunId,
+        public OutputStream $stream,
         public int $node,
         public int $attempt,
         public string $operation,
-        public OutputStream $stream,
         public int $offset,
         public string $bytes,
     ) {}

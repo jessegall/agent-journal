@@ -105,10 +105,10 @@ final class PostQuestionTest extends TestCase
         $this->assertThrows(
             fn () => $this->journal->run(new PostQuestionCommand(
                 $this->chatId,
-                $this->journal->actorCalled('Stranger'),
-                'Which?',
-                QuestionType::Open,
-                TestProjectFactory::local()->id,
+                target: $this->journal->actorCalled('Stranger'),
+                text: 'Which?',
+                type: QuestionType::Open,
+                projectId: TestProjectFactory::local()->id,
             )),
             QuestionRefused::class,
             QuestionRefused::targetNotInInbox($this->journal->actorCalled('Stranger'))->getMessage(),
@@ -132,10 +132,10 @@ final class PostQuestionTest extends TestCase
 
         $questionId = $this->journal->actAs('Shopper')->run(new PostQuestionCommand(
             $this->journal->sharedInboxOf('Owner', 'Shopper')->id,
-            $this->journal->actorCalled('Owner'),
-            'Which database?',
-            QuestionType::Open,
-            $projectA->id,
+            target: $this->journal->actorCalled('Owner'),
+            text: 'Which database?',
+            type: QuestionType::Open,
+            projectId: $projectA->id,
         ))->get();
 
         $this->journal->actAs('Owner')->selectProject('B');
@@ -152,11 +152,11 @@ final class PostQuestionTest extends TestCase
     {
         return new PostQuestionCommand(
             $this->chatId,
-            $this->journal->actorCalled('Owner'),
-            $text,
-            $type,
-            TestProjectFactory::local()->id,
-            $options,
+            target: $this->journal->actorCalled('Owner'),
+            text: $text,
+            type: $type,
+            projectId: TestProjectFactory::local()->id,
+            options: $options,
         );
     }
 }

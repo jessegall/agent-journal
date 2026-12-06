@@ -21,8 +21,8 @@ final readonly class RecordSkillReadCommand extends SkillCommand
 {
     public function __construct(
         public string $sessionId,
-        public string $skillKey,
         public ReadEvidence $evidence,
         public FactAddress|null $address,
+        public string $skillKey,
     ) {}
 }

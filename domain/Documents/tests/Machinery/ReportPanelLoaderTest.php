@@ -27,7 +27,12 @@ final class ReportPanelLoaderTest extends TestCase
     {
         $this->journal->owner();
         $created = $this->journal->asOwner(
-            new CreateReportCommand('Update', 'What changed', "# Update\n\nAll good.", TestProjectFactory::local()->id),
+            new CreateReportCommand(
+                title: 'Update',
+                abstract: 'What changed',
+                body: "# Update\n\nAll good.",
+                projectId: TestProjectFactory::local()->id,
+            ),
         )->get();
         $loader = $this->app->make(ReportPanelLoader::class);
 
@@ -43,7 +48,10 @@ final class ReportPanelLoaderTest extends TestCase
     {
         $loader = $this->app->make(ReportPanelLoader::class);
 
-        $this->assertThrows(fn () => $loader(ReportPanelInput::validateAndCreate(['recordKey' => '999'])), ReportMissing::class);
+        $this->assertThrows(
+            fn () => $loader(ReportPanelInput::validateAndCreate(['recordKey' => '999'])),
+            ReportMissing::class,
+        );
         $this->assertThrows(
             fn () => ReportPanelInput::validateAndCreate(['recordKey' => '../7']),
             ValidationException::class,

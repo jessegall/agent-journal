@@ -34,7 +34,12 @@ final class ReadAttachmentToolTest extends McpToolEntryTestCase
 
         $upload = $journal->runAs(
             'Writer',
-            new BeginUploadCommand(UploadType::DocumentBody, 5, hash('sha256', 'notes'), TestProjectFactory::local()->id),
+            new BeginUploadCommand(
+                type: UploadType::DocumentBody,
+                bytes: 5,
+                digest: hash('sha256', 'notes'),
+                projectId: TestProjectFactory::local()->id,
+            ),
         )->get();
 
         $journal->runAs('Writer', new AppendUploadCommand($upload, 0, 'notes', hash('sha256', 'notes')));

@@ -35,9 +35,9 @@ final class SkillCopyCommand extends Command
     {
         $revision = $commands->run(
             new CopySkillCommand(
-                (string) $this->argument('key'),
-                (string) $this->argument('new-key'),
-                $requestId,
+                sourceKey: (string) $this->argument('key'),
+                key: (string) $this->argument('new-key'),
+                requestId: $requestId,
             ),
         )->get();
 

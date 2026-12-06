@@ -79,7 +79,7 @@ final class HandOverGithubLoginTest extends TestCase
     private function handOver(string $digest): void
     {
         $credential = $this->integrations->sealed('Owner', 'octo-owner', '4242424', CredentialSource::CliHandover);
-        $command = new HandOverGithubLoginCommand($digest, $credential);
+        $command = new HandOverGithubLoginCommand(codeDigest: $digest, credential: $credential);
         $this->journal->runAsJournal(CommandEntry::GithubHandover, 'github handover', $command);
     }
 }

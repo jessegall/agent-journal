@@ -20,5 +20,5 @@ use App\Processes\ProcessCommand;
 #[Authorize(ProcessPolicy::class, AccessType::Read)]
 final readonly class ReadNumberedOutputCommand extends ProcessCommand
 {
-    public function __construct(public int $number, public OutputStream $stream, public int $lines) {}
+    public function __construct(public OutputStream $stream, public int $number, public int $lines) {}
 }

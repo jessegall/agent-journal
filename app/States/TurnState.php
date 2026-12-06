@@ -265,7 +265,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         if ($queued !== null) {
             yield $queued;
         } elseif ($event->status === SessionTurnStatus::Exited && ! $this->isHeldForRestart) {
-            yield new RecordAgentStoppedCommand($stack, $event->turnId);
+            yield new RecordAgentStoppedCommand(stack: $stack, turnId: $event->turnId);
         }
     }
 

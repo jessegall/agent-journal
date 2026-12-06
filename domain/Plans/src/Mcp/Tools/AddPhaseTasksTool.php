@@ -43,8 +43,8 @@ final class AddPhaseTasksTool extends PlanWriteTool
 
         return new AddPhaseTasksCommand(
             $phaseId,
-            $expectedRevision,
-            $taskIds,
+            expectedRevision: $expectedRevision,
+            taskIds: $taskIds,
         );
     }
 

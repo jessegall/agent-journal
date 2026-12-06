@@ -215,6 +215,9 @@ final readonly class ReleaseSessionProjectsHandler implements CommandHandler
 
 ## What a command holds and gives back
 
+- Group promoted constructor parameters in this order: required ids, required value objects and enums, required plain
+  values, then optional parameters. Keep the order within each group. Run
+  `php tools/refactoring/command-parameters.php --write` to order the declarations and update affected calls.
 - A command holds ids, small value classes and lists of them. It never holds a database model and never an array used
   as a map. Pass the id, and let the handler read and lock its own row.
 - A command says what its handler gives back in its doc comment: `@extends SessionCommand<string>`. Run

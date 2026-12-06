@@ -27,11 +27,11 @@ final readonly class ProposeRuleCommand extends RuleCommand implements ProjectTa
     use ReadsProjectTarget;
 
     public function __construct(
+        public string $projectId,
         #[Required, Max(Rule::TEXT_CHARACTER_LIMIT)]
         public string $text,
         #[Required, Max(Rule::REASON_CHARACTER_LIMIT)]
         public string $reason,
-        public string $projectId,
         public string|null $replacesRuleId = null,
     ) {}
 

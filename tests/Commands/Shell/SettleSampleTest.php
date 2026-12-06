@@ -54,11 +54,11 @@ final class SettleSampleTest extends TestCase
             $this->start->agent->id,
             $this->start->session->id,
         )->runUnkeyed(new OpenShellRequestCommand(
-            'acme verify',
-            str_repeat('a', 64),
-            'acme verify',
-            sys_get_temp_dir(),
-            RequestPauseReason::UnknownCommand,
+            operation: 'acme verify',
+            bindingDigest: str_repeat('a', 64),
+            line: 'acme verify',
+            workingFolder: sys_get_temp_dir(),
+            reason: RequestPauseReason::UnknownCommand,
         ))->get();
         $this->journal->runAsStart(
             $this->start,

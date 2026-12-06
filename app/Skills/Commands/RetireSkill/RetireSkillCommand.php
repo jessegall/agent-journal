@@ -19,8 +19,8 @@ use App\Skills\SkillCommand;
 final readonly class RetireSkillCommand extends SkillCommand
 {
     public function __construct(
+        public string $requestId,
         public string $skill,
         public int $expectedRevision,
-        public string $requestId,
     ) {}
 }

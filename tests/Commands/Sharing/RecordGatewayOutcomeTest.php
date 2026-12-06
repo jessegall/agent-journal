@@ -172,9 +172,9 @@ final class RecordGatewayOutcomeTest extends SharingTestCase
         $outcome = new RecordGatewayOutcomeCommand(
             self::RUN,
             $claim->operation->operationId,
-            $claim->operation->endpointVersion,
-            $claim->operation->leaseToken,
-            GatewayOutcome::Succeeded,
+            endpointVersion: $claim->operation->endpointVersion,
+            leaseToken: $claim->operation->leaseToken,
+            outcome: GatewayOutcome::Succeeded,
         );
 
         $this->journal->asSystem($outcome);
@@ -208,9 +208,9 @@ final class RecordGatewayOutcomeTest extends SharingTestCase
         $this->journal->asSystem(new RecordGatewayOutcomeCommand(
             self::RUN,
             $claim->operation->operationId,
-            $claim->operation->endpointVersion,
-            $claim->operation->leaseToken,
-            GatewayOutcome::Succeeded,
+            endpointVersion: $claim->operation->endpointVersion,
+            leaseToken: $claim->operation->leaseToken,
+            outcome: GatewayOutcome::Succeeded,
         ));
 
         Event::assertDispatched(
@@ -233,9 +233,9 @@ final class RecordGatewayOutcomeTest extends SharingTestCase
         $this->journal->asSystem(new RecordGatewayOutcomeCommand(
             $runId,
             $claim->operation->operationId,
-            $claim->operation->endpointVersion,
-            $claim->operation->leaseToken,
-            $outcome,
+            endpointVersion: $claim->operation->endpointVersion,
+            leaseToken: $claim->operation->leaseToken,
+            outcome: $outcome,
         ));
     }
 

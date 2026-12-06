@@ -21,8 +21,8 @@ use App\Skills\SkillCommand;
 final readonly class CreateSkillCommand extends SkillCommand
 {
     public function __construct(
-        public string $key,
         public string $requestId,
         public SkillDraft $draft,
+        public string $key,
     ) {}
 }

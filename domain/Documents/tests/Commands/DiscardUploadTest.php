@@ -72,10 +72,10 @@ final class DiscardUploadTest extends TestCase
     {
         return $this->app->make(CommandBus::class)->run(
             new BeginUploadCommand(
-                UploadType::DocumentBody,
-                strlen($text),
-                hash('sha256', $text),
-                TestProjectFactory::local()->id,
+                type: UploadType::DocumentBody,
+                bytes: strlen($text),
+                digest: hash('sha256', $text),
+                projectId: TestProjectFactory::local()->id,
             ),
         )->get();
     }
@@ -89,7 +89,9 @@ final class DiscardUploadTest extends TestCase
         $projectId = TestProjectFactory::local()->id;
 
         if ($type === UploadType::ReportBody) {
-            $created = $bus->run(new CreateReportCommand('Findings', 'What was found', null, $projectId, [], $id))->get();
+            $created = $bus->run(
+                new CreateReportCommand(title: 'Findings', abstract: 'What was found', body: null, projectId: $projectId, relatedRecords: [], uploadId: $id),
+            )->get();
 
             return $this->app->make(ReportRepository::class)->show($created->number)->body;
         }

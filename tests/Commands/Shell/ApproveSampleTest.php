@@ -44,11 +44,11 @@ final class ApproveSampleTest extends TestCase
             $this->start->agent->id,
             $this->start->session->id,
         )->runUnkeyed(new OpenShellRequestCommand(
-            'acme verify',
-            str_repeat('a', 64),
-            'acme verify',
-            sys_get_temp_dir(),
-            RequestPauseReason::UnknownCommand,
+            operation: 'acme verify',
+            bindingDigest: str_repeat('a', 64),
+            line: 'acme verify',
+            workingFolder: sys_get_temp_dir(),
+            reason: RequestPauseReason::UnknownCommand,
         ))->get();
         $this->journal->runAsStart(
             $this->start,
@@ -71,11 +71,11 @@ final class ApproveSampleTest extends TestCase
             $this->start->agent->id,
             $this->start->session->id,
         )->runUnkeyed(new OpenShellRequestCommand(
-            'acme verify',
-            str_repeat('c', 64),
-            'acme verify --all',
-            sys_get_temp_dir(),
-            RequestPauseReason::UnknownCommand,
+            operation: 'acme verify',
+            bindingDigest: str_repeat('c', 64),
+            line: 'acme verify --all',
+            workingFolder: sys_get_temp_dir(),
+            reason: RequestPauseReason::UnknownCommand,
         ))->get();
         $rule = AcmeDeclaration::verify()->toArray();
         $rule['classes'] = ['classes' => []];

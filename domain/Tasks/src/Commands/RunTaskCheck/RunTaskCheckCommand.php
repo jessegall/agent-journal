@@ -25,8 +25,8 @@ final readonly class RunTaskCheckCommand extends TaskCommand implements TaskTarg
 
     public function __construct(
         public string $taskId,
-        public int $runNumber,
         public string $processRunId,
+        public int $runNumber,
         #[Max(200)]
         public string $operation,
     ) {}

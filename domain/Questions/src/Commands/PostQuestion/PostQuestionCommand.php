@@ -35,11 +35,11 @@ final readonly class PostQuestionCommand extends QuestionCommand implements Proj
      */
     public function __construct(
         public string $inboxId,
+        public string $projectId,
         public ActorReference $target,
+        public QuestionType $type,
         #[Required]
         public string $text,
-        public QuestionType $type,
-        public string $projectId,
         public array $options = [],
     ) {}
 

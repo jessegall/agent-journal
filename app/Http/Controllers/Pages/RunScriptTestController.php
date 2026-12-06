@@ -23,7 +23,7 @@ final readonly class RunScriptTestController
     ): RedirectResponse {
         $input = $request->toData();
         $key = ProfileKey::fromString($profile);
-        $command = new RunScriptTestCommand($key, $input->workingVersion, $input->scenario);
+        $command = new RunScriptTestCommand($key, workingVersion: $input->workingVersion, scenario: $input->scenario);
         $run = $commands->run($command)->get();
 
         return $responses->backWith('scriptTestRun', $run->id);

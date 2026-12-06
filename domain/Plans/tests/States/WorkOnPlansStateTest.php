@@ -138,7 +138,7 @@ final class WorkOnPlansStateTest extends TestCase
         $task = $this->journal->fixtures(TaskFixtureBuilder::class)->createTask('Write it');
         $this->journal->observeEvents(PlanProgressChanged::class);
 
-        $this->journal->actAs('Owner')->run(new AddPhaseTasksCommand($phase->id, $phase->revision, [$task->id]));
+        $this->journal->actAs('Owner')->run(new AddPhaseTasksCommand($phase->id, expectedRevision: $phase->revision, taskIds: [$task->id]));
 
         $this->journal->assertEventCount(PlanProgressChanged::class, 1)->assertEvent(
             PlanProgressChanged::class,

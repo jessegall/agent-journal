@@ -30,7 +30,9 @@ final class GithubRepositoryAccountSourceTest extends TestCase
         $run = $this->journal->welcomeRunAtRepository();
         $this->journal->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner');
 
-        $this->journal->asOwner(new ChooseSetupRepositoryCommand($run->id, 3, '9000', 'octo-owner/shop'));
+        $this->journal->asOwner(
+            new ChooseSetupRepositoryCommand($run->id, revision: 3, repositoryId: '9000', fullName: 'octo-owner/shop'),
+        );
 
         $import = GithubImport::query()->acrossActors()->sole();
         $this->assertSame(['projects-connected', 4], [$run->refresh()->step_key, $run->revision]);
@@ -45,7 +47,10 @@ final class GithubRepositoryAccountSourceTest extends TestCase
 
         $page = $this->read(1, '');
 
-        $this->assertSame(['octo-owner/shop', 'octo-owner/notes', 'octo-org/handbook'], $this->namesOf($page->repositories));
+        $this->assertSame(
+            ['octo-owner/shop', 'octo-owner/notes', 'octo-org/handbook'],
+            $this->namesOf($page->repositories),
+        );
         $this->assertTrue($page->hasNextPage);
     }
 

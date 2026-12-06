@@ -33,7 +33,7 @@ final class SkillAccessCommand extends Command
         $skill = (string) $this->argument('skill');
         $profile = ProfileKey::fromString((string) $this->argument('profile'));
         $access = SkillAccess::from((string) $this->argument('access'));
-        $commands->run(new SetProfileSkillAccessCommand($profile, $skill, $access));
+        $commands->run(new SetProfileSkillAccessCommand($profile, skill: $skill, access: $access));
 
         return ["Profile {$profile} has {$access->value} to skill {$skill}."];
     }

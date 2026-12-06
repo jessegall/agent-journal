@@ -20,8 +20,8 @@ use App\Skills\SkillCommand;
 final readonly class CopySkillCommand extends SkillCommand
 {
     public function __construct(
+        public string $requestId,
         public string $sourceKey,
         public string $key,
-        public string $requestId,
     ) {}
 }

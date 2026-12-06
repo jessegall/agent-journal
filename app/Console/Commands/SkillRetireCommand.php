@@ -39,9 +39,9 @@ final class SkillRetireCommand extends Command
         $skill = $console->storedSkill($this->skillNumber());
 
         $retiredSkill = $commands->run(new RetireSkillCommand(
-            $skill->id,
-            (int) $this->option('expected-revision'),
-            $requestId,
+            skill: $skill->id,
+            expectedRevision: (int) $this->option('expected-revision'),
+            requestId: $requestId,
         ))->get();
 
         $retired = SkillResolver::one($skill->id)->resolve();

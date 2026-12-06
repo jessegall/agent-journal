@@ -41,7 +41,7 @@ final class ShellCommandWriteReaderTool extends JournalWriteTool
         $program = $arguments->text('program');
         $reader = $arguments->data('definition', ReaderDefinition::class);
 
-        return new WriteShellCommandReaderCommand($program, $reader);
+        return new WriteShellCommandReaderCommand(program: $program, reader: $reader);
     }
 
     /**

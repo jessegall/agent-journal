@@ -49,7 +49,9 @@ trait ArrangesProfiles
      */
     public function savedProfileDraft(ProfileKey $key, ScriptSource $source): self
     {
-        $this->run(new SaveProfileDraftCommand($key, ProfileDraftResolver::forProfileOrNew($key)->resolve()->revision, $source));
+        $this->run(
+            new SaveProfileDraftCommand($key, expectedRevision: ProfileDraftResolver::forProfileOrNew($key)->resolve()->revision, source: $source),
+        );
 
         return $this;
     }
@@ -70,7 +72,10 @@ trait ArrangesProfiles
 
     public function assertProfileActive(ProfileKey $key): self
     {
-        Assert::assertTrue(ProfileResolver::hasCurrent($key)->resolve(), "The profile {$key->key} has no active revision.");
+        Assert::assertTrue(
+            ProfileResolver::hasCurrent($key)->resolve(),
+            "The profile {$key->key} has no active revision.",
+        );
 
         return $this;
     }

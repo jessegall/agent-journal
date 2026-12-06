@@ -21,7 +21,7 @@ final readonly class ReviseRuleProposalCommand extends ShellCommand
 {
     public function __construct(
         public string $proposalId,
-        public int $expectedRevision,
         public ProposedRule $proposed,
+        public int $expectedRevision,
     ) {}
 }

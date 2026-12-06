@@ -62,7 +62,7 @@ final class MessageRootState extends SessionRootState
 
         $reader = $this->states->make(new InboxReading($inboxId, $agent->id));
         $recipient = ActorReference::of($agent);
-        $attention = new RequestMessageAttentionCommand($recipient, $messageId);
+        $attention = new RequestMessageAttentionCommand(agent: $recipient, messageId: $messageId);
 
         yield new RecoveryOffer($reader, $attention);
     }

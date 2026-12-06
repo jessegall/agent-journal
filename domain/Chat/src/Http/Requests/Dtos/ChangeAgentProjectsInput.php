@@ -36,6 +36,6 @@ final class ChangeAgentProjectsInput extends Dto
     {
         $set = new AgentProjectSetData($this->projects, $this->mainProjectId);
 
-        return new ChangeAgentProjectsCommand($agentId, $this->readAtRevision, $set);
+        return new ChangeAgentProjectsCommand($agentId, readAtRevision: $this->readAtRevision, projects: $set);
     }
 }

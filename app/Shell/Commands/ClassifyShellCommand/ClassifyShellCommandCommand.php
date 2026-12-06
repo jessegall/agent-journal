@@ -18,5 +18,5 @@ use App\Shell\ShellCommand;
 #[Authorize(ProcessPolicy::class, AccessType::Create)]
 final readonly class ClassifyShellCommandCommand extends ShellCommand
 {
-    public function __construct(public string $program, public ShellCommandGroup $group) {}
+    public function __construct(public ShellCommandGroup $group, public string $program) {}
 }

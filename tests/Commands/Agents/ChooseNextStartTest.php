@@ -30,13 +30,21 @@ final class ChooseNextStartTest extends TestCase
     {
         $agentId = $this->journal->owner()->idleAgent('Main', 'agent')->agentCalled('Main')->id;
 
-        $this->journal->asOwner(new ChooseNextStartCommand($agentId, DriverKey::fromString('claude-code-headless'), 'opus', new ChosenAccount(self::FIRST_ACCOUNT, 1)));
+        $this->journal->asOwner(
+            new ChooseNextStartCommand($agentId, DriverKey::fromString('claude-code-headless'), model: 'opus', account: new ChosenAccount(self::FIRST_ACCOUNT, 1)),
+        );
         $first = AgentStartChoiceResolver::for($agentId)->optional()->resolve()->getOrElse(null);
-        $this->journal->asOwner(new ChooseNextStartCommand($agentId, DriverKey::fromString('codex-headless'), 'gpt-6-luna', new ChosenAccount(self::LATER_ACCOUNT, 2)));
+        $this->journal->asOwner(
+            new ChooseNextStartCommand($agentId, DriverKey::fromString('codex-headless'), model: 'gpt-6-luna', account: new ChosenAccount(self::LATER_ACCOUNT, 2)),
+        );
         $later = AgentStartChoiceResolver::for($agentId)->optional()->resolve()->getOrElse(null);
 
         $this->journal->assertResult(
-            [['claude-code-headless', 'opus', self::FIRST_ACCOUNT], ['codex-headless', 'gpt-6-luna', self::LATER_ACCOUNT], 1],
+            [
+                ['claude-code-headless', 'opus', self::FIRST_ACCOUNT],
+                ['codex-headless', 'gpt-6-luna', self::LATER_ACCOUNT],
+                1,
+            ],
             [
                 [$first?->driver->key, $first?->model, $first?->account_id],
                 [$later?->driver->key, $later?->model, $later?->account_id],
@@ -54,12 +62,15 @@ final class ChooseNextStartTest extends TestCase
         $switch = new ChooseNextStartCommand(
             $agentId,
             DriverKey::fromString('claude-code-headless'),
-            'opus',
-            new ChosenAccount(self::FIRST_ACCOUNT, 1),
+            model: 'opus',
+            account: new ChosenAccount(self::FIRST_ACCOUNT, 1),
         );
 
         $this->journal->asOwner($switch);
 
-        $this->journal->assertResult('medium', AgentStartChoiceResolver::for($agentId)->optional()->resolve()->getOrElse(null)?->effort);
+        $this->journal->assertResult(
+            'medium',
+            AgentStartChoiceResolver::for($agentId)->optional()->resolve()->getOrElse(null)?->effort,
+        );
     }
 }

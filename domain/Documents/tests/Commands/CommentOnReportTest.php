@@ -37,10 +37,10 @@ final class CommentOnReportTest extends TestCase
         $this->journal->owner();
 
         $this->journal->run(new CreateReportCommand(
-            'Design',
-            'What we build',
-            "# Goal\nShip it.\n",
-            TestProjectFactory::local()->id,
+            title: 'Design',
+            abstract: 'What we build',
+            body: "# Goal\nShip it.\n",
+            projectId: TestProjectFactory::local()->id,
         ));
     }
 
