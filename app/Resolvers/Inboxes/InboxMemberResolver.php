@@ -63,7 +63,7 @@ class InboxMemberResolver extends ModelResolver
      */
     protected static function scopeActiveFor(string $inboxId, ActorReference $actor): ScopedRecordSelection
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->active()->ofInbox($inboxId)->ownedBy($actor));
+        return self::withScope(static fn (JournalBuilder $query) => $query->active()->forInbox($inboxId)->ownedBy($actor));
     }
 
     /**
@@ -113,7 +113,7 @@ class InboxMemberResolver extends ModelResolver
             return [];
         }
 
-        return array_values($query->active()->ownedBy($actor)->ofInboxes($ids)->pluck('inbox_id')->all());
+        return array_values($query->active()->ownedBy($actor)->forInboxes($ids)->pluck('inbox_id')->all());
     }
 
     /**
@@ -132,7 +132,7 @@ class InboxMemberResolver extends ModelResolver
      */
     private static function readActiveActorsFor(JournalBuilder $query, string $inboxId): array
     {
-        $members = $query->active()->ofInbox($inboxId)->oldestFirst()->get();
+        $members = $query->active()->forInbox($inboxId)->oldestFirst()->get();
 
         $actors = $members->map(
             fn (InboxMember $member) => ActorReference::fromStored($member->actor_type, $member->actor_id),
@@ -165,7 +165,7 @@ class InboxMemberResolver extends ModelResolver
 
         $actorIds = $query
             ->active()
-            ->ofInboxes($inboxIds)
+            ->forInboxes($inboxIds)
             ->ofActorType($type)
             ->inJoinOrder()
             ->pluck('actor_id')
@@ -192,7 +192,7 @@ class InboxMemberResolver extends ModelResolver
      */
     private static function readIsAttached(JournalBuilder $query, string $inboxId, ActorReference $actor): bool
     {
-        return $query->active()->ownedBy($actor)->ofInbox($inboxId)->exists();
+        return $query->active()->ownedBy($actor)->forInbox($inboxId)->exists();
     }
 
     /**
@@ -210,7 +210,7 @@ class InboxMemberResolver extends ModelResolver
      */
     private static function readHasActiveUserIn(JournalBuilder $query, string $inboxId): bool
     {
-        return $query->ofInbox($inboxId)->active()->ofActorType(User::storedType())->exists();
+        return $query->forInbox($inboxId)->active()->ofActorType(User::storedType())->exists();
     }
 
     /**
@@ -255,7 +255,7 @@ class InboxMemberResolver extends ModelResolver
         ActorReference $actor,
         array $ids,
     ): array {
-        $memberships = $query->active()->ownedBy($actor)->ofInboxes($ids);
+        $memberships = $query->active()->ownedBy($actor)->forInboxes($ids);
 
         return self::idsOf($memberships->pluck('inbox_id')->all());
     }

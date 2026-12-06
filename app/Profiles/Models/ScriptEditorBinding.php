@@ -228,7 +228,7 @@ final class ScriptEditorBinding extends JournalModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofInbox(Builder $query, string $inbox): void
+    protected function forInbox(Builder $query, string $inbox): void
     {
         $query->where('chat_id', $inbox);
     }

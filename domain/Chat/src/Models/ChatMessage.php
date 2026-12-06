@@ -314,7 +314,7 @@ final class ChatMessage extends JournalModel implements RootModel
     #[Scope]
     protected function pageAfter(Builder $query, self $cursor): void
     {
-        $query->ofInbox($cursor->inbox_id)
+        $query->forInbox($cursor->inbox_id)
             ->where(fn (Builder $after) => $after->createdAfter($cursor))
             ->orderBy('created_at')
             ->orderBy('id');
@@ -326,7 +326,7 @@ final class ChatMessage extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofInbox(Builder $query, string $inboxId): void
+    protected function forInbox(Builder $query, string $inboxId): void
     {
         $query->where('inbox_id', $inboxId);
     }
@@ -338,7 +338,7 @@ final class ChatMessage extends JournalModel implements RootModel
      * @param  list<string>  $ids
      */
     #[Scope]
-    protected function ofInboxes(Builder $query, array $ids): void
+    protected function forInboxes(Builder $query, array $ids): void
     {
         $query->whereIn('inbox_id', $ids);
     }

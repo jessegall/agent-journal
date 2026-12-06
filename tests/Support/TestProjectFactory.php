@@ -26,7 +26,7 @@ final class TestProjectFactory
      */
     public static function localOwner(): ProjectOwner
     {
-        return ProjectOwner::ofProject(self::local()->id);
+        return ProjectOwner::forProject(self::local()->id);
     }
 
     /**

@@ -26,7 +26,7 @@ trait HasProjectColumn
             return ProjectOwner::global();
         }
 
-        return ProjectOwner::ofProject((string) $projectId);
+        return ProjectOwner::forProject((string) $projectId);
     }
 
     /**

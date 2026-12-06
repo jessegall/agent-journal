@@ -95,7 +95,7 @@ final class ProjectSelection extends Dto
      */
     public function owner(): Option
     {
-        return $this->project->map(ProjectOwner::ofProject(...));
+        return $this->project->map(ProjectOwner::forProject(...));
     }
 
     /**

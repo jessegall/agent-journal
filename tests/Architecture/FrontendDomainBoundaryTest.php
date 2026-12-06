@@ -16,7 +16,7 @@ final class FrontendDomainBoundaryTest extends TestCase
     #[TimeLimit(seconds: 10, reason: 'It reads every script file of the shell and the domains.')]
     public function test_every_import_of_the_project_keeps_the_domain_boundary(): void
     {
-        $this->assertNoResults(FrontendDomainBoundary::ofProject(base_path())->faults(), 'Import it through an export: ');
+        $this->assertNoResults(FrontendDomainBoundary::forProject(base_path())->faults(), 'Import it through an export: ');
     }
 
     public function test_reaching_into_a_domain_and_reading_its_output_are_refused(): void

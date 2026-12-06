@@ -18,6 +18,6 @@ final readonly class LeftInboxQuestionQuery
      */
     public function keysFor(string $inboxId, ActorReference $recipient): JournalBuilder
     {
-        return Question::query()->ofInbox($inboxId)->withTargetType($recipient->type)->ofTarget($recipient->id)->keys();
+        return Question::query()->forInbox($inboxId)->withTargetType($recipient->type)->ofTarget($recipient->id)->keys();
     }
 }

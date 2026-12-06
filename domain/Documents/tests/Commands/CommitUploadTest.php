@@ -74,7 +74,7 @@ final class CommitUploadTest extends TestCase
     {
         $this->journal->project('Shop');
         $this->journal->signedStart('Test agent')->startRequest($this->app);
-        $shop = ProjectOwner::ofProject($this->journal->projectCalled('Shop')->id);
+        $shop = ProjectOwner::forProject($this->journal->projectCalled('Shop')->id);
         $elsewhere = TextUpload::create(UploadType::DocumentBody, 4, hash('sha256', 'text'), $shop);
 
         $this->assertThrows(

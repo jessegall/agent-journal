@@ -161,7 +161,7 @@ final class HostMachineFolder extends JournalModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofProject(Builder $query, string $projectId): void
+    protected function forProject(Builder $query, string $projectId): void
     {
         $query->where('project_id', $projectId);
     }

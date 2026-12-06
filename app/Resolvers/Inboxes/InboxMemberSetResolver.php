@@ -44,7 +44,7 @@ class InboxMemberSetResolver extends ModelResolver
      */
     protected static function scopeForInbox(string $inboxId): ScopedRecordSelection
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofInbox($inboxId));
+        return self::withScope(static fn (JournalBuilder $query) => $query->forInbox($inboxId));
     }
 
     /**

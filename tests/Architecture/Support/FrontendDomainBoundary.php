@@ -24,7 +24,7 @@ final readonly class FrontendDomainBoundary
     /**
      * The boundary of the project, its owners read from the roots file the client manifest writes.
      */
-    public static function ofProject(string $project): self
+    public static function forProject(string $project): self
     {
         /** @var array{owners: array<string, string>} $written */
         $written = json_decode(

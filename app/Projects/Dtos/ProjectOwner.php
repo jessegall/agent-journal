@@ -25,7 +25,7 @@ final class ProjectOwner extends Dto
      */
     private function __construct(private readonly Option $project) {}
 
-    public static function ofProject(string $projectId): self
+    public static function forProject(string $projectId): self
     {
         return new self(new Some($projectId));
     }
@@ -44,7 +44,7 @@ final class ProjectOwner extends Dto
             return self::global();
         }
 
-        return self::ofProject($key);
+        return self::forProject($key);
     }
 
     public function isGlobal(): bool

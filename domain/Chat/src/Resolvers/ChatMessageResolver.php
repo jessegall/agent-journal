@@ -107,7 +107,7 @@ class ChatMessageResolver extends ModelResolver
      */
     private static function readIsInInbox(JournalBuilder $query, string $inboxId, string $entryId): bool
     {
-        return $query->ofInbox($inboxId)->whereKey($entryId)->exists();
+        return $query->forInbox($inboxId)->whereKey($entryId)->exists();
     }
 
     /**
@@ -117,7 +117,7 @@ class ChatMessageResolver extends ModelResolver
      */
     protected static function scopeInInboxWithId(string $inboxId, string $entryId): ScopedRecordSelection
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofInbox($inboxId)->whereKey($entryId));
+        return self::withScope(static fn (JournalBuilder $query) => $query->forInbox($inboxId)->whereKey($entryId));
     }
 
     /**
@@ -128,7 +128,7 @@ class ChatMessageResolver extends ModelResolver
     protected static function scopeInInboxWithIdAndSource(string $inboxId, string $entryId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
-            ->ofInbox($inboxId)
+            ->forInbox($inboxId)
             ->withSource()
             ->whereKey($entryId));
     }
@@ -175,7 +175,7 @@ class ChatMessageResolver extends ModelResolver
         array $messageIds,
     ): ScopedRecordSelection {
         return self::withScope(static fn (JournalBuilder $query) => $query
-            ->ofInbox($inboxId)
+            ->forInbox($inboxId)
             ->entriesOrMessages($entryIds, $messageIds)
             ->withSource()
             ->limit(count($entryIds) + count($messageIds)));
@@ -201,7 +201,7 @@ class ChatMessageResolver extends ModelResolver
      */
     private static function readNewestQuestionSourceIds(JournalBuilder $query, array $inboxIds, int $limit): array
     {
-        $questions = $query->ofInboxes($inboxIds)->ofType(ChatMessageType::Question)->newestCreatedFirst();
+        $questions = $query->forInboxes($inboxIds)->ofType(ChatMessageType::Question)->newestCreatedFirst();
         $newest = $questions->limit($limit);
 
         return self::idsOf($newest->pluck('source_id')->all());

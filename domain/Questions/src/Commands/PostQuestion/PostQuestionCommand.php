@@ -45,6 +45,6 @@ final readonly class PostQuestionCommand extends QuestionCommand implements Proj
 
     public function owner(): ProjectOwner
     {
-        return ProjectOwner::ofProject($this->projectId);
+        return ProjectOwner::forProject($this->projectId);
     }
 }

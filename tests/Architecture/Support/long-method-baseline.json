@@ -197,7 +197,7 @@
     "app/Shell/Data/ArgumentGrammar.php check": 1,
     "app/Shell/Dtos/Classification.php waitDecision": 1,
     "app/Shell/Dtos/ProposedRule.php missingFields": 1,
-    "app/Shell/Dtos/ToolVersionReader.php ofProject": 1,
+    "app/Shell/Dtos/ToolVersionReader.php forProject": 1,
     "app/Shell/Models/EvidenceRead.php createMany": 1,
     "app/Shell/PackageScriptFinder.php scriptOf": 1,
     "app/Shell/Rules/BuiltIn/PackageShellRuleSet.php rules": 1,

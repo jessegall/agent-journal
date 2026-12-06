@@ -29,7 +29,7 @@ final class ProjectDestinationTest extends TestCase
 
         $this->assertSame(self::PROJECT, $destination->projectFor(None::create()));
         $this->assertSame(self::PROJECT, $destination->selectedProject());
-        $this->assertEquals(ProjectOwner::ofProject(self::PROJECT), $destination->ownerFor(None::create()));
+        $this->assertEquals(ProjectOwner::forProject(self::PROJECT), $destination->ownerFor(None::create()));
     }
 
     public function test_a_choice_names_the_destination_under_all_projects(): void

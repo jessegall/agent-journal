@@ -83,7 +83,7 @@ final class BroadcastRunningCommandTest extends TestCase
         $alex = $this->journal->actorCalled('Alex');
         InboxMember::query()
             ->active()
-            ->ofInbox($this->journal->sharedInboxOf('Alex', 'Planner')->id)
+            ->forInbox($this->journal->sharedInboxOf('Alex', 'Planner')->id)
             ->ownedBy($alex)
             ->sole()
             ->leave(CarbonImmutable::now());

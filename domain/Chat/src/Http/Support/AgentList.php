@@ -248,11 +248,11 @@ final readonly class AgentList
      */
     private function ranked(array $pairIds): Builder
     {
-        $members = InboxMember::query()->ofInboxes($pairIds)->ofActorType(Agent::storedType())->active()
+        $members = InboxMember::query()->forInboxes($pairIds)->ofActorType(Agent::storedType())->active()
             ->actorInboxIds()
             ->limit(InboxMember::ATTACHED_LIMIT);
 
-        $activity = ChatMessage::query()->ofInboxes($pairIds)
+        $activity = ChatMessage::query()->forInboxes($pairIds)
             ->latestActivityPerInbox()
             ->limit(count($pairIds));
 

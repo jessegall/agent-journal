@@ -170,7 +170,7 @@ final class InboxMember extends JournalModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofInbox(Builder $query, string $inboxId): void
+    protected function forInbox(Builder $query, string $inboxId): void
     {
         $query->where('inbox_id', $inboxId);
     }
@@ -182,7 +182,7 @@ final class InboxMember extends JournalModel
      * @param  list<string>  $ids
      */
     #[Scope]
-    protected function ofInboxes(Builder $query, array $ids): void
+    protected function forInboxes(Builder $query, array $ids): void
     {
         $query->whereIn('inbox_id', $ids);
     }

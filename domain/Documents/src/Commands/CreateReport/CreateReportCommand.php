@@ -49,6 +49,6 @@ final readonly class CreateReportCommand extends DocumentCommand implements Proj
 
     public function owner(): ProjectOwner
     {
-        return ProjectOwner::ofProject($this->projectId);
+        return ProjectOwner::forProject($this->projectId);
     }
 }

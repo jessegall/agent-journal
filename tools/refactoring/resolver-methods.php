@@ -30,10 +30,10 @@ const CONTEXT_CALLS = [
         'acrossEveryAgent',
     ],
     'project' => [
-        'ofProject',
+        'forProject',
         'inProject',
         'forProject',
-        'ofProjects',
+        'forProjects',
         'acrossProjects',
         'listedWithProject',
         'outsideProject',
