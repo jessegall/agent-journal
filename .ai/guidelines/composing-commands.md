@@ -1,24 +1,28 @@
-# One action, one command that reads as the whole story
+# One action is one command, and its handler reads as the whole action
 
-- What a user or an agent does is one command. Its handler yields the small commands that each do one thing, in order, in one transaction, so the whole action reads top to bottom in one file and rolls back as a whole. `DispatchSubagentHandler` yields `StartAgentCommand`, `OpenInboxCommand` and `SendMessageCommand`, and that is all a dispatch is; `EndAgentSessionHandler` is the model for how a handler is written.
-- Reuse what exists. A step that an existing command already does is that command, yielded; a new small command is written only for a step nothing does yet, and it stays small enough to be reused.
-- Never scatter one action over listeners, jobs, services and states that a reader has to hunt down. A listener or a state is for something that reacts to a fact later, not for the next step of the same action.
-- Build the bare bones first. Leave out permissions, grants, limits, reservations, reuse switches and other policy until they are asked for: each can be added later as one more yielded command or one more check, and building them in up front makes the design messy before it works. Giving an agent a project is mounting a folder into its container; anything more waits until it is needed.
-- When a simpler composing command replaces a scattered path, the scattered path is removed in the same change, with everything that only existed to serve it.
+A command is one thing a user or an agent does: start an agent, end a session, remove a project. Its handler is the one
+place that says, from top to bottom, what that action consists of.
 
-## The model handler
+## The idea
 
-`App\Sessions\Commands\EndAgentSession\EndAgentSessionHandler` is the handler to write like. Read it before you write or change one.
+- One action is one command with one handler. A reader opens that handler and sees every step of the action in order.
+- A handler may run other commands as steps of its own action. It does so by yielding them: `yield new XCommand(...)`.
+  A command run this way is called a child here, and the handler that yields it its parent.
+- A parent and its children run in one database transaction. When any step fails, everything the action did is undone.
+- Use what exists. When a command already does a step, yield that command. Write a new command only for a step that
+  nothing does yet.
+- Keep an action in one place. Do not spread its steps over listeners, queued jobs, services and states, where a reader
+  has to search for them. A listener or a state is for something that happens later, in answer to a fact, such as
+  stopping a container after a session was asked to leave. It is not for the next step of the same action.
+- Build the plain version first. Leave out permissions, limits and switches until someone asks for them. Each can be
+  added later as one more step or one more check.
+- When a command replaces code that was spread out, delete that code in the same change, with everything that existed
+  only to serve it.
 
-- It injects one thing: the record its command names, `#[Bind, Lock, Load('agent')] private AgentSessionResolver $session`. No service, no repository, no second resolver for what belongs to that record.
-- `handle` reads top to bottom as the whole action, in at most eight statements: read the record, leave early when there is nothing to do, read what is needed later before it is changed, tell the record's own rows what happens (`$session->switch?->delete()`, `$session->liveTurn?->exit()`), then yield the steps other commands own.
-- What belongs to the record is reached through it: a loaded relationship (`$session->agent`), a named relationship for one row under a condition (`$session->liveTurn`, `$session->switch`). The handler passes the record around, never a related record beside it.
-- A row that may be missing and needs one call takes `?->`; a value that may be missing and is handed on is `Option::fromValue(...)`. An option holds one value or none, so it is asked `isDefined()` and read with `get()`; never loop over one, which reads like a list.
-- A private method does one small piece of work of the handler and is named for it (`end`, `successorOptions`); one that reads never also changes. It never yields.
-- Values that travel together are one value (`SessionOptions`), made by the record that holds them (`$switch->options()`), so no call lists them one by one.
-- One action is one command. A step that only one action runs, and that reads as part of it, stays in that action's handler; it becomes a child command when a second action needs it or it stands for a subject of another part of the code (`ReleaseSessionProjectsCommand`, `CloseSessionStackCommand`).
+## The handler to copy
 
-The whole class, without its imports:
+`App\Sessions\Commands\EndAgentSession\EndAgentSessionHandler` ends a session. Write handlers the way it is written,
+and read it before you write or change one.
 
 ```php
 /**
@@ -92,16 +96,74 @@ final readonly class EndAgentSessionHandler implements CommandHandler
 }
 ```
 
-## How a composing handler is written
+What makes it a good handler:
 
-- The handler returns a `Generator`. `yield new XCommand(...)` runs a child whose result it does not need, inside the parent's transaction. A child whose result it uses runs through `Child::result`, which gives the result itself, typed by the child command: `$agentId = yield from Child::result(new StartAgentCommand($start));`, and `return yield from Child::result(new XCommand(...));` hands it on. `Child::run` gives the result as an `Option`, for the rare child whose result may be missing. Type the handler `@return Generator<int, Child|Other, mixed, Result>`.
-- The bus gives every caller an `Option`: `Some` of a handler's value, `None` when the handler returns nothing, and an `Option` a handler returns itself passed on as it is. A caller reads it with `->get()` when the command always has a value, and handles the empty case otherwise. A handler never returns `null`: one whose value can be missing returns an `Option` of its command's result type. Each command declares its result in `@extends <Base>Command<TResult>`; `php artisan commands:types` writes it from the handler, and `CommandResultTypesTest` fails on a command without one or a result that holds `null`.
-- A child is yielded only in `handle`, never in a private method of the handler: `handle` reads as the list of steps, and a private method only does work of its own. A step that needs a child is lifted into `handle`. A statement that yields a child directly is a step of the story and does not count toward a public method's statement limit; a `yield from` a method of the class does.
-- A yield has a blank line above and below it; yields that follow each other stand together. A yielded command with more than three arguments has each argument on a line of its own. `php tools/refactoring/resolver-constructors.php --apply` writes it.
-- Mark the handler `#[AtomicChildren('<why the children belong to this action>')]`, so its children commit or roll back with it.
-- A child uses its parent's transaction. A child marked `#[ReadsOneSnapshot]` requires the parent to open a snapshot. A child with no snapshot requirement can run in either isolation.
-- A command that only another action runs is child-only: it carries no `#[Authorize]` and no `#[Entry]`, and its doc comment says which action runs it ("only the move that numbered the output runs it"). `EndActorInboxParticipationCommand` and `ApproveProvenReaderCommand` are examples.
-- A command carries ids, value classes and `list<...>` of them, never a map and never an Eloquent model: pass `ActorReference`, `RecordIdentity` or a Dto, and let the child load and lock its own row.
-- A handler never injects another handler or calls one through the bus: the step is a yielded child. A service that ran several commands in a row becomes the handler that yields them.
-- A fact that must wait for the commit defers itself: `yield new TaskRunClaimed(...)->afterCommit()`.
-- Every new child command has its own test under `tests/Commands`, and the composing command's test proves the whole action, its children's effects included.
+- **It is handed one thing.** Its constructor takes the session its command names, read through a resolver:
+  `#[Bind, Lock, Load('agent')] private AgentSessionResolver $session`. `Bind` reads the session by the command's
+  `sessionId`, `Lock` locks its row for the change, and `Load` reads its agent in the same go. It takes no service and
+  no repository, and no second resolver for something that belongs to the session.
+- **`handle` is the action, in order.** It reads the session, returns early when there is nothing to do, reads what it
+  will need later before changing anything, changes the session's own rows, and then yields the steps that other
+  commands do. It has at most eight statements; a line that yields a command is not counted.
+- **What belongs to the session is reached through the session.** Its agent is `$session->agent`. A row that exists
+  only under a condition has a relationship with a name of its own: `$session->liveTurn` is the turn that is running,
+  `$session->switch` is the change of driver that waits for the session to stop. The handler passes the session to its
+  private methods, never the agent or the switch beside it.
+- **Something that may be missing is written plainly.** A row that may not exist and needs one call takes `?->`:
+  `$session->switch?->delete()`. A value that may not exist and is handed on is an option, made with
+  `Option::fromValue(...)`. An option holds one value or none: ask it `isDefined()` and read it with `get()`. Do not
+  loop over an option; a loop reads as if there were a list.
+- **A private method does one small thing and is named for it.** `end` marks the session ended and revokes its token.
+  `successorOptions` answers what the next session runs on. A method that answers a question changes nothing, and a
+  private method never yields a command.
+- **Values that always travel together are one value.** The driver, account, model and effort of a session are a
+  `SessionOptions`. The record that holds them hands them out (`$switch->options()`), so no call lists the four.
+- **A step is a command of its own only when that helps.** A step that only this action runs, and that reads as part
+  of it, stays in this handler. It becomes a child command when a second action needs it, or when it belongs to
+  another part of the code: releasing the session's projects is a command of Projects, closing its stack a command of
+  the session's states.
+
+## Running a child
+
+- A handler that yields returns a `Generator`. Say what it yields and what it returns in its doc comment:
+  `@return Generator<int, ReleaseSessionProjectsCommand|OpenSessionCommand, mixed, void>`, with the handler's result
+  in the last place.
+- `yield new XCommand(...)` runs a child whose result the handler does not use.
+- `$id = yield from Child::result(new XCommand(...));` runs a child and gives its result, typed by that command. Write
+  `return yield from Child::result(new XCommand(...));` to hand the result on.
+- `Child::run` gives the result as an option. Use it only for a child whose result may be missing.
+- Yield a child only in `handle`, never in a private method. When a step in a private method needs a child, move that
+  step into `handle`.
+- Never inject another handler, and never run a command through the bus from inside a handler. The step is a yielded
+  child.
+- Mark a handler that yields with `#[AtomicChildren('<why the children belong to this action>')]`. It says in words
+  why its children are committed or undone together with it.
+- A child runs in its parent's transaction. A child marked `#[ReadsOneSnapshot]` needs its parent to have opened a
+  snapshot; any other child runs either way.
+- A fact that others may only hear once the change is saved is yielded with `->afterCommit()`:
+  `yield BundleActivated::forApproval($approval)->afterCommit();`.
+
+## How it is laid out
+
+- A yield has a blank line above and below it. Yields that follow each other stand together, with no blank line
+  between them.
+- A yielded command with more than three arguments has each argument on a line of its own.
+- `composer lint` writes both, so there is nothing to lay out by hand.
+
+## What a command holds and gives back
+
+- A command holds ids, small value classes and lists of them. It never holds a database model and never an array used
+  as a map. Pass the id, and let the handler read and lock its own row.
+- A command says what its handler gives back in its doc comment: `@extends SessionCommand<string>`. Run
+  `php artisan commands:types` to write that line from the handler.
+- Whoever runs a command gets an option: the handler's value, or none when the handler returns nothing. Read it with
+  `->get()` when the command always has a value.
+- A handler never returns `null`. When its value may be missing, it returns an option.
+- A command that only other handlers yield is not open to users or agents: it has no `#[Authorize]` and no
+  `#[CommandEntryAttribute]`, and its doc comment says which action runs it, such as "only the ending of a session
+  runs it".
+
+## Tests
+
+- Every command has a test file of its own under `tests/Commands`, a child command too.
+- The test of a parent command proves the whole action, including what its children did.
