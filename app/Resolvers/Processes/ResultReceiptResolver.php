@@ -53,8 +53,8 @@ class ResultReceiptResolver extends ModelResolver implements ResolvesRecordsCont
      *
      * @return ScopedRecords<ResultReceipt, ResultReceiptResolver<ResultReceipt> & RecordResolver<ResultReceipt>, ResultReceiptResolver<Option<ResultReceipt>> & OptionResolver<ResultReceipt>, ResultReceiptResolver<Collection<int, ResultReceipt>> & CollectionResolver<ResultReceipt>, ResultReceiptResolver<LengthAwarePaginator<int, ResultReceipt>> & PaginatorResolver<ResultReceipt>>
      */
-    protected static function scopeCurrentOfSegment(string $segmentRunId): ScopedRecords
+    protected static function scopeCurrentOfSegment(string $runId): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->current()->ofSegmentRun($segmentRunId));
+        return self::withScope(static fn (JournalBuilder $query) => $query->current()->ofSegmentRun($runId));
     }
 }

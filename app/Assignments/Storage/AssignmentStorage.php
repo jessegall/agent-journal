@@ -47,7 +47,7 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
         $this->assertInTransaction();
         $assignment = $this->assignmentRecordResolver->forRecord($record)->optional()->resolve();
 
-        return $assignment->map(static fn (AssignmentRecord $held) => $held->toAssignment);
+        return $assignment->map(static fn (AssignmentRecord $held) => $held->to_assignment);
     }
 
     /**
@@ -76,7 +76,7 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
         $this->assertInTransaction();
         AssignmentRecord::createForFreeRecord($record, $holder);
 
-        return $this->assignmentRecordResolver->forRecord($record)->one()->resolve()->toAssignment;
+        return $this->assignmentRecordResolver->forRecord($record)->one()->resolve()->to_assignment;
     }
 
     /**
@@ -88,7 +88,7 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
         AssignmentRecord::query()->forRecord($current->record)->whereKey($current->reference->id)->delete();
         $this->replies->afterCommit(new AssignmentsEnded([$current->reference->id]));
 
-        return AssignmentRecord::create($current->record, $holder)->toAssignment;
+        return AssignmentRecord::create($current->record, $holder)->to_assignment;
     }
 
     public function remove(Assignment $current): void

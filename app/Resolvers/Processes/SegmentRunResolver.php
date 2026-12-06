@@ -111,17 +111,17 @@ class SegmentRunResolver extends ModelResolver implements ResolvesRecordsContrac
      *
      * @return SegmentRunResolver<string>
      */
-    public static function operationOf(string $segmentRunId): self
+    public static function operationOf(string $runId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readOperationOf($query, $segmentRunId));
+        return new self(static fn (JournalBuilder $query) => self::readOperationOf($query, $runId));
     }
 
     /**
      * @param  JournalBuilder<SegmentRun>  $query
      */
-    private static function readOperationOf(JournalBuilder $query, string $segmentRunId): string
+    private static function readOperationOf(JournalBuilder $query, string $runId): string
     {
-        return (string) $query->whereKey($segmentRunId)->value('operation');
+        return (string) $query->whereKey($runId)->value('operation');
     }
 
     /**
@@ -178,12 +178,12 @@ class SegmentRunResolver extends ModelResolver implements ResolvesRecordsContrac
     /**
      * The segments of these runs, at most this many.
      *
-     * @param  list<string>  $runIds
+     * @param  list<string>  $ids
      * @return ScopedRecords<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>>
      */
-    protected static function scopeOfRunsAtMost(array $runIds, int $limit): ScopedRecords
+    protected static function scopeOfRunsAtMost(array $ids, int $limit): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofRuns($runIds)->limit($limit));
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofRuns($ids)->limit($limit));
     }
 
     /**

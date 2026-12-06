@@ -42,8 +42,8 @@ class ReaderProofResolver extends ModelResolver implements ResolvesRecordsContra
      *
      * @return ScopedRecords<ReaderProof, ReaderProofResolver<ReaderProof> & RecordResolver<ReaderProof>, ReaderProofResolver<Option<ReaderProof>> & OptionResolver<ReaderProof>, ReaderProofResolver<Collection<int, ReaderProof>> & CollectionResolver<ReaderProof>, ReaderProofResolver<LengthAwarePaginator<int, ReaderProof>> & PaginatorResolver<ReaderProof>>
      */
-    protected static function scopeOfReaderRevisionWithId(string $readerRevisionId, string $proofId): ScopedRecords
+    protected static function scopeOfReaderRevisionWithId(string $revisionId, string $proofId): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofReaderRevision($readerRevisionId)->whereKey($proofId));
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofReaderRevision($revisionId)->whereKey($proofId));
     }
 }

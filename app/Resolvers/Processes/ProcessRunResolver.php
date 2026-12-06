@@ -171,14 +171,14 @@ class ProcessRunResolver extends ModelResolver implements ResolvesRecordsContrac
     /**
      * The actor's own runs among these, at most the limit.
      *
-     * @param  list<string>  $runIds
+     * @param  list<string>  $ids
      * @return ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>>
      */
-    protected static function scopeOwnedAmong(ActorReference $actor, array $runIds, int $limit): ScopedRecords
+    protected static function scopeOwnedAmong(ActorReference $actor, array $ids, int $limit): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->ownedBy($actor)
-            ->whereKey($runIds)
+            ->whereKey($ids)
             ->limit($limit));
     }
 

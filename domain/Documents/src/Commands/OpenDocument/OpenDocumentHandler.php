@@ -74,7 +74,7 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
     private function rejoined(DocumentDraft $held, Document $document): DraftReference
     {
         if (! $this->editors->isEditing($held)) {
-            throw DraftHeld::byOther($held->holderLabel);
+            throw DraftHeld::byOther($held->holder_label);
         }
 
         return $held->reference($document);

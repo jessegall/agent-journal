@@ -62,12 +62,12 @@ class PhaseTaskResolver extends ModelResolver implements ResolvesRecordsContract
     /**
      * The task ids of each of the phases, each phase's in its order, read in one query and keyed by phase id.
      *
-     * @param  list<string>  $phaseIds
+     * @param  list<string>  $ids
      * @return PhaseTaskResolver<array<string, list<string>>>
      */
-    public static function taskIdsByPhase(array $phaseIds): self
+    public static function taskIdsByPhase(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readTaskIdsByPhase($query, $phaseIds));
+        return new self(static fn (JournalBuilder $query) => self::readTaskIdsByPhase($query, $ids));
     }
 
     /**
@@ -137,23 +137,23 @@ class PhaseTaskResolver extends ModelResolver implements ResolvesRecordsContract
     /**
      * The placements of these tasks in any phase.
      *
-     * @param  list<string>  $taskIds
+     * @param  list<string>  $ids
      * @return ScopedRecords<PhaseTask, PhaseTaskResolver<PhaseTask> & RecordResolver<PhaseTask>, PhaseTaskResolver<Option<PhaseTask>> & OptionResolver<PhaseTask>, PhaseTaskResolver<Collection<int, PhaseTask>> & CollectionResolver<PhaseTask>, PhaseTaskResolver<LengthAwarePaginator<int, PhaseTask>> & PaginatorResolver<PhaseTask>>
      */
-    protected static function scopeOfTasks(array $taskIds): ScopedRecords
+    protected static function scopeOfTasks(array $ids): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofTasks($taskIds));
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofTasks($ids));
     }
 
     /**
      * The ids of the tasks these phases hold, by phase and then by place.
      *
-     * @param  list<string>  $phaseIds
+     * @param  list<string>  $ids
      * @return PhaseTaskResolver<list<string>>
      */
-    public static function taskIdsOfPhases(array $phaseIds): self
+    public static function taskIdsOfPhases(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readTaskIdsOfPhases($query, $phaseIds));
+        return new self(static fn (JournalBuilder $query) => self::readTaskIdsOfPhases($query, $ids));
     }
 
     /**
@@ -213,11 +213,11 @@ class PhaseTaskResolver extends ModelResolver implements ResolvesRecordsContract
     /**
      * The tasks placed in these phases, by position.
      *
-     * @param  list<string>  $phaseIds
+     * @param  list<string>  $ids
      * @return ScopedRecords<PhaseTask, PhaseTaskResolver<PhaseTask> & RecordResolver<PhaseTask>, PhaseTaskResolver<Option<PhaseTask>> & OptionResolver<PhaseTask>, PhaseTaskResolver<Collection<int, PhaseTask>> & CollectionResolver<PhaseTask>, PhaseTaskResolver<LengthAwarePaginator<int, PhaseTask>> & PaginatorResolver<PhaseTask>>
      */
-    protected static function scopeOfPhasesByPosition(array $phaseIds): ScopedRecords
+    protected static function scopeOfPhasesByPosition(array $ids): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofPhases($phaseIds)->byPosition());
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofPhases($ids)->byPosition());
     }
 }

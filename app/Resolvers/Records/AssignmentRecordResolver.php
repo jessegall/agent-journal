@@ -80,7 +80,7 @@ class AssignmentRecordResolver extends ModelResolver implements ResolvesRecordsC
             ->withoutGlobalScope(SignedInScope::class)
             ->whereKey($ids)
             ->get()
-            ->mapWithKeys(fn (AssignmentRecord $assignment) => [$assignment->id => $assignment->toAssignment->holder()])
+            ->mapWithKeys(fn (AssignmentRecord $assignment) => [$assignment->id => $assignment->to_assignment->holder()])
             ->all();
     }
 
@@ -106,7 +106,7 @@ class AssignmentRecordResolver extends ModelResolver implements ResolvesRecordsC
             ->withoutGlobalScope(SignedInScope::class)
             ->whereKey($ids)
             ->get()
-            ->mapWithKeys(fn (AssignmentRecord $assignment) => [$assignment->id => $assignment->toAssignment])
+            ->mapWithKeys(fn (AssignmentRecord $assignment) => [$assignment->id => $assignment->to_assignment])
             ->all();
     }
 

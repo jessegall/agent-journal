@@ -2,18 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Tests\Machinery\Domains;
+namespace Domain\Questions\Tests\Machinery;
 
 use App\Domains\DependedDomains;
-use Domain\Questions\QuestionsDomain;
-use Tests\Fixtures\DependedDomains\MailListener;
-use Tests\Fixtures\DependedDomains\PlainListener;
-use Tests\Fixtures\DependedDomains\QuestionsListener;
-use Tests\Support\DomainBoot;
+use Domain\Questions\Tests\Fixtures\DependedDomains\MailListener;
+use Domain\Questions\Tests\Fixtures\DependedDomains\PlainListener;
+use Domain\Questions\Tests\Fixtures\DependedDomains\QuestionsListener;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Settings\SwitchesDomainsOff;
-use Tests\TestCase;
+use Domain\Questions\Tests\TestCase;
 
 /**
  * A handler or listener marked #[DependsOn] runs only while every domain it names is installed and on.
@@ -23,11 +21,6 @@ final class DependedDomainsTest extends TestCase
 {
     use RefreshHookDatabase;
     use SwitchesDomainsOff;
-
-    protected static function bootedDomains(): array
-    {
-        return DomainBoot::withRequirements(QuestionsDomain::class);
-    }
 
     public function test_an_unmarked_class_always_runs(): void
     {

@@ -56,10 +56,10 @@ class ReaderPositionResolver extends ModelResolver implements ResolvesRecordsCon
      *
      * @return ScopedRecords<ReaderPosition, ReaderPositionResolver<ReaderPosition> & RecordResolver<ReaderPosition>, ReaderPositionResolver<Option<ReaderPosition>> & OptionResolver<ReaderPosition>, ReaderPositionResolver<Collection<int, ReaderPosition>> & CollectionResolver<ReaderPosition>, ReaderPositionResolver<LengthAwarePaginator<int, ReaderPosition>> & PaginatorResolver<ReaderPosition>>
      */
-    protected static function scopeNewestOfSegment(string $segmentRunId): ScopedRecords
+    protected static function scopeNewestOfSegment(string $runId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
-            ->ofSegmentRun($segmentRunId)
+            ->ofSegmentRun($runId)
             ->newestUpdatedFirst());
     }
 
@@ -68,10 +68,10 @@ class ReaderPositionResolver extends ModelResolver implements ResolvesRecordsCon
      *
      * @return ScopedRecords<ReaderPosition, ReaderPositionResolver<ReaderPosition> & RecordResolver<ReaderPosition>, ReaderPositionResolver<Option<ReaderPosition>> & OptionResolver<ReaderPosition>, ReaderPositionResolver<Collection<int, ReaderPosition>> & CollectionResolver<ReaderPosition>, ReaderPositionResolver<LengthAwarePaginator<int, ReaderPosition>> & PaginatorResolver<ReaderPosition>>
      */
-    protected static function scopeLiveOfSegment(string $segmentRunId): ScopedRecords
+    protected static function scopeLiveOfSegment(string $runId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
-            ->ofSegmentRun($segmentRunId)
+            ->ofSegmentRun($runId)
             ->withPurpose(PositionPurpose::Live));
     }
 }

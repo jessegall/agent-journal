@@ -57,12 +57,12 @@ class MessageReadEntryResolver extends ModelResolver implements ResolvesRecordsC
     /**
      * Which of these messages the reader read.
      *
-     * @param  list<string>  $messageIds
+     * @param  list<string>  $ids
      * @return MessageReadEntryResolver<list<string>>
      */
-    public static function messageIdsReadBy(MessageParticipant $reader, array $messageIds): self
+    public static function messageIdsReadBy(MessageParticipant $reader, array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readMessageIdsReadBy($query, $reader, $messageIds));
+        return new self(static fn (JournalBuilder $query) => self::readMessageIdsReadBy($query, $reader, $ids));
     }
 
     /**
@@ -83,13 +83,13 @@ class MessageReadEntryResolver extends ModelResolver implements ResolvesRecordsC
     /**
      * Which of these messages another member read.
      *
-     * @param  list<string>  $messageIds
+     * @param  list<string>  $ids
      * @return MessageReadEntryResolver<list<string>>
      */
-    public static function messageIdsReadByOthers(MessageParticipant $reader, array $messageIds): self
+    public static function messageIdsReadByOthers(MessageParticipant $reader, array $ids): self
     {
         return new self(
-            static fn (JournalBuilder $query) => self::readMessageIdsReadByOthers($query, $reader, $messageIds),
+            static fn (JournalBuilder $query) => self::readMessageIdsReadByOthers($query, $reader, $ids),
         );
     }
 
@@ -111,13 +111,13 @@ class MessageReadEntryResolver extends ModelResolver implements ResolvesRecordsC
     /**
      * Who read these messages, with only the message and the reader.
      *
-     * @param  list<string>  $messageIds
+     * @param  list<string>  $ids
      * @return ScopedRecords<MessageReadEntry, MessageReadEntryResolver<MessageReadEntry> & RecordResolver<MessageReadEntry>, MessageReadEntryResolver<Option<MessageReadEntry>> & OptionResolver<MessageReadEntry>, MessageReadEntryResolver<Collection<int, MessageReadEntry>> & CollectionResolver<MessageReadEntry>, MessageReadEntryResolver<LengthAwarePaginator<int, MessageReadEntry>> & PaginatorResolver<MessageReadEntry>>
      */
-    protected static function scopeReadersOfMessages(array $messageIds): ScopedRecords
+    protected static function scopeReadersOfMessages(array $ids): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
-            ->ofMessages($messageIds)
+            ->ofMessages($ids)
             ->select(['message_id', 'reader_type', 'reader_id']));
     }
 }

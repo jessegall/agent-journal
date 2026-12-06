@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Support\Reflection\Reflector;
 use App\Support\Resolver\ModelResolver;
 use PhpParser\Node;
 use PhpParser\Node\Expr\StaticCall;
@@ -48,6 +49,6 @@ final readonly class StaticResolverCallScan implements FileScan
 
         $class = $node->class->toString();
 
-        return class_exists($class) && is_subclass_of($class, ModelResolver::class);
+        return Reflector::isExistingClass($class) && Reflector::extendsType($class, ModelResolver::class);
     }
 }

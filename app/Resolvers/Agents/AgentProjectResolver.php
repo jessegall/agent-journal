@@ -79,14 +79,14 @@ class AgentProjectResolver extends ModelResolver implements ResolvesRecordsContr
     }
 
     /**
-     * @param  list<string>  $projectIds
+     * @param  list<string>  $ids
      * @param  array<string, ProjectFolder>  $folders
      *
      * @throws ProjectFolderRefused naming the first project whose folder is not ready
      */
-    private static function assertFoldersReady(array $projectIds, array $folders): void
+    private static function assertFoldersReady(array $ids, array $folders): void
     {
-        foreach ($projectIds as $projectId) {
+        foreach ($ids as $projectId) {
             if (! isset($folders[$projectId])) {
                 throw ProjectFolderRefused::notReady($projectId);
             }

@@ -475,32 +475,32 @@ class AgentSessionResolver extends ModelResolver implements ResolvesRecordsContr
     /**
      * The running sessions of these agents.
      *
-     * @param  list<string>  $agentIds
+     * @param  list<string>  $ids
      * @return ScopedRecords<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>>
      */
-    protected static function scopeRunningOfAgents(array $agentIds): ScopedRecords
+    protected static function scopeRunningOfAgents(array $ids): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofAgents($agentIds)->running());
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofAgents($ids)->running());
     }
 
     /**
      * Whether any of these agents still has a running session.
      *
-     * @param  list<string>  $agentIds
+     * @param  list<string>  $ids
      * @return AgentSessionResolver<bool>
      */
-    public static function isAnyRunningOf(array $agentIds): self
+    public static function isAnyRunningOf(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsAnyRunningOf($query, $agentIds));
+        return new self(static fn (JournalBuilder $query) => self::readIsAnyRunningOf($query, $ids));
     }
 
     /**
      * @param  JournalBuilder<AgentSession>  $query
-     * @param  list<string>  $agentIds
+     * @param  list<string>  $ids
      */
-    private static function readIsAnyRunningOf(JournalBuilder $query, array $agentIds): bool
+    private static function readIsAnyRunningOf(JournalBuilder $query, array $ids): bool
     {
-        return $query->ofAgents($agentIds)->running()->exists();
+        return $query->ofAgents($ids)->running()->exists();
     }
 
     /**

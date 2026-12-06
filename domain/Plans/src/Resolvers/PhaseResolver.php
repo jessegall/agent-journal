@@ -165,13 +165,13 @@ class PhaseResolver extends ModelResolver implements ResolvesRecordsContract
     /**
      * The phases of these plans with only their plan, number and title.
      *
-     * @param  list<string>  $planIds
+     * @param  list<string>  $ids
      * @return ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>>
      */
-    protected static function scopeTitlesOfPlans(array $planIds): ScopedRecords
+    protected static function scopeTitlesOfPlans(array $ids): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
-            ->ofPlans($planIds)
+            ->ofPlans($ids)
             ->select(['plan_id', 'number', 'title']));
     }
 }

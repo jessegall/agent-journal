@@ -139,13 +139,13 @@ class InboxMemberResolver extends ModelResolver implements ResolvesRecordsContra
     /**
      * The actors of one class attached to any of the inboxes now, each once.
      *
-     * @param  list<string>  $inboxIds
+     * @param  list<string>  $ids
      * @param  class-string<StoredActor>  $actorClass
      * @return InboxMemberResolver<list<ActorReference>>
      */
-    public static function attachedTo(array $inboxIds, string $actorClass): self
+    public static function attachedTo(array $ids, string $actorClass): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readAttachedTo($query, $inboxIds, $actorClass));
+        return new self(static fn (JournalBuilder $query) => self::readAttachedTo($query, $ids, $actorClass));
     }
 
     /**
@@ -231,25 +231,25 @@ class InboxMemberResolver extends ModelResolver implements ResolvesRecordsContra
     /**
      * Which of these inboxes the actor is an active member of.
      *
-     * @param  list<string>  $inboxIds
+     * @param  list<string>  $ids
      * @return InboxMemberResolver<list<string>>
      */
-    public static function activeInboxIdsAmong(ActorReference $actor, array $inboxIds): self
+    public static function activeInboxIdsAmong(ActorReference $actor, array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readActiveInboxIdsAmong($query, $actor, $inboxIds));
+        return new self(static fn (JournalBuilder $query) => self::readActiveInboxIdsAmong($query, $actor, $ids));
     }
 
     /**
      * @param  JournalBuilder<InboxMember>  $query
-     * @param  list<string>  $inboxIds
+     * @param  list<string>  $ids
      * @return list<string>
      */
     private static function readActiveInboxIdsAmong(
         JournalBuilder $query,
         ActorReference $actor,
-        array $inboxIds,
+        array $ids,
     ): array {
-        $memberships = $query->active()->ofActor($actor)->ofInboxes($inboxIds);
+        $memberships = $query->active()->ofActor($actor)->ofInboxes($ids);
 
         return self::idsOf($memberships->pluck('inbox_id')->all());
     }

@@ -21,9 +21,9 @@ abstract readonly class PlanCommandHandler implements CommandHandler
      * @throws PlanRevisionChanged
      * @throws PlanUnderReview
      */
-    final protected function lockPlanAtRevision(PlanResolver $planResolver, string $planId, int $expectedRevision): Plan
+    final protected function lockPlanAtRevision(PlanResolver $resolver, string $planId, int $expectedRevision): Plan
     {
-        $plan = $planResolver->lockedForChange($planId)->resolve();
+        $plan = $resolver->lockedForChange($planId)->resolve();
 
         if ($plan->revision !== $expectedRevision) {
             throw PlanRevisionChanged::for($plan->number, $expectedRevision, $plan->revision);

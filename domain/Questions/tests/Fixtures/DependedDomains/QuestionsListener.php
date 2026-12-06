@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\DependedDomains;
+namespace Domain\Questions\Tests\Fixtures\DependedDomains;
 
 use App\Domains\Attributes\DependsOn;
 use Domain\Questions\QuestionsDomain;

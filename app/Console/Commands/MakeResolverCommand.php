@@ -64,9 +64,9 @@ final class MakeResolverCommand extends Command
      *
      * @param  class-string  $model
      */
-    private function fromStub(FileService $files, string $stubPath, string $model): string
+    private function fromStub(FileService $files, string $path, string $model): string
     {
-        $stub = $files->read(FilePath::in(RootFolder::Project, $stubPath));
+        $stub = $files->read(FilePath::in(RootFolder::Project, $path));
 
         $names = [
             '{{ namespace }}' => $this->namespaceOf($model),
