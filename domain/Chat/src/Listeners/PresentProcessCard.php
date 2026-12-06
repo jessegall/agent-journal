@@ -47,9 +47,15 @@ final readonly class PresentProcessCard implements Listener
 
     public function handleHeartbeat(ProcessRunHeartbeatRecorded $event): void
     {
-        $card = $this->processCardResolver->forRun($event->runId)->optional()->resolve()->getOrElse(null);
+        $foundCard = $this->processCardResolver->forRun($event->runId)->optional()->resolve();
 
-        if ($card === null || $card->hasShown()) {
+        if ($foundCard->isEmpty()) {
+            return;
+        }
+
+        $card = $foundCard->get();
+
+        if ($card->hasShown()) {
             return;
         }
 

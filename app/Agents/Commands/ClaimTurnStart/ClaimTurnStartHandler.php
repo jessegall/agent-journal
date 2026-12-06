@@ -43,9 +43,15 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
 
         $session = $this->agentSessionResolver->forUpdate($turn->session_id)->one()->resolve();
 
-        $locked = $this->sessionTurnResolver->reservation($turn->id)->locked()->optional()->resolve()->getOrElse(null);
+        $foundLocked = $this->sessionTurnResolver->reservation($turn->id)->locked()->optional()->resolve();
 
-        if ($locked === null || ! $session->isTakingTurns()) {
+        if ($foundLocked->isEmpty()) {
+            return false;
+        }
+
+        $locked = $foundLocked->get();
+
+        if (! $session->isTakingTurns()) {
             return false;
         }
 

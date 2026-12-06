@@ -36,9 +36,15 @@ final readonly class FailTurnHandler implements CommandHandler
         $turn = $found->get();
 
         $session = $this->agentSessionResolver->forUpdate($turn->session_id)->one()->resolve();
-        $locked = $this->sessionTurnResolver->reservation($turn->id)->locked()->optional()->resolve()->getOrElse(null);
+        $foundLocked = $this->sessionTurnResolver->reservation($turn->id)->locked()->optional()->resolve();
 
-        if ($locked === null || $session->isDeparting()) {
+        if ($foundLocked->isEmpty()) {
+            return;
+        }
+
+        $locked = $foundLocked->get();
+
+        if ($session->isDeparting()) {
             return;
         }
 

@@ -32,9 +32,15 @@ final readonly class BindTaskCheckResults implements Listener
 
     public function handle(RunChanged $event): void
     {
-        $check = $this->taskCheckResolver->forProcessRun($event->runId)->optional()->resolve()->getOrElse(null);
+        $foundCheck = $this->taskCheckResolver->forProcessRun($event->runId)->optional()->resolve();
 
-        if ($check === null || $check->isBound()) {
+        if ($foundCheck->isEmpty()) {
+            return;
+        }
+
+        $check = $foundCheck->get();
+
+        if ($check->isBound()) {
             return;
         }
 

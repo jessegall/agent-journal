@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
+use Domain\Chat\Models\ChatMessage;
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
 use App\Messages\Events\MessageRead;
@@ -20,7 +21,7 @@ final readonly class ReloadMessageRead implements Listener
 
     public function handle(MessageRead $event): void
     {
-        $entry = $this->chatMessageResolver->forMessage($event->messageId)->optional()->resolve()->getOrElse(null);
-        $entry?->reload();
+        $entry = $this->chatMessageResolver->forMessage($event->messageId)->optional()->resolve();
+        $entry->forAll(static fn (ChatMessage $held) => $held->reload());
     }
 }

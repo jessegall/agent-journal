@@ -32,9 +32,15 @@ final readonly class ConfirmTurnStartHandler implements CommandHandler
         $reserved = $found->get();
 
         $session = $this->agentSessionResolver->forUpdate($reserved->session_id)->one()->resolve();
-        $turn = $this->sessionTurnResolver->reservation($reserved->id)->locked()->optional()->resolve()->getOrElse(null);
+        $foundTurn = $this->sessionTurnResolver->reservation($reserved->id)->locked()->optional()->resolve();
 
-        if ($turn === null || ! $session->isTakingTurns()) {
+        if ($foundTurn->isEmpty()) {
+            return;
+        }
+
+        $turn = $foundTurn->get();
+
+        if (! $session->isTakingTurns()) {
             return;
         }
 

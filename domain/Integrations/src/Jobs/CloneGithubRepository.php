@@ -133,9 +133,15 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
 
     private function observe(JournalCommands $commands, string $output): bool
     {
-        $import = GithubImportResolver::ofAnyone($this->importId)->optional()->resolve()->getOrElse(null);
+        $foundImport = GithubImportResolver::ofAnyone($this->importId)->optional()->resolve();
 
-        if ($import === null || $import->status !== GithubImportStatus::Cloning) {
+        if ($foundImport->isEmpty()) {
+            return false;
+        }
+
+        $import = $foundImport->get();
+
+        if ($import->status !== GithubImportStatus::Cloning) {
             return false;
         }
 
