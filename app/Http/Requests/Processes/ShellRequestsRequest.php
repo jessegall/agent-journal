@@ -64,6 +64,16 @@ final class ShellRequestsRequest extends FormRequest
         return $this->enum('sort', RequestSort::class, RequestSort::Newest);
     }
 
+    /** @return array<string, string|null> */
+    public function pagerQuery(): array
+    {
+        return [
+            'search' => $this->search(),
+            'status' => $this->status()?->value,
+            'sort' => $this->sort()->value,
+        ];
+    }
+
     public function page(): int
     {
         return $this->integer('page', 1);

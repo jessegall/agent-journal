@@ -30,15 +30,14 @@ final class ScriptTemplateChoicesResolver extends Resolver
         $search = $this->request->templateSearch();
         $query = ScriptTemplate::query()->matchingName($search)->byName();
         $page = $this->request->templatePage();
-        $saved = $query->simplePaginate(self::PAGE_SIZE, ['id', 'name', 'description'], 'template_page', $page);
+        $saved = $query->simplePaginate(self::PAGE_SIZE, ['id', 'name', 'description'], 'template_page', $page)
+            ->appends(['template_search' => $search]);
         $examples = array_map(ScriptTemplateChoice::ofExample(...), $this->examples->all());
         $matching = array_filter($examples, fn (ScriptTemplateChoice $example) => $this->matches($example, $search));
 
         return ScriptTemplateChoices::from([
-            'saved' => $saved->items(),
+            'saved' => ScriptTemplateChoice::collect($saved),
             'examples' => array_values($matching),
-            'page' => $saved->currentPage(),
-            'hasMore' => $saved->hasMorePages(),
         ]);
     }
 

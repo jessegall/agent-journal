@@ -257,9 +257,10 @@ final class ProjectWorktree extends JournalModel
     public static function findPageOfProject(string $projectId, int $page): LengthAwarePaginator
     {
         $query = self::query()->inProject($projectId)->with('agent')->newestFirst();
-        $last = max(1, (int) ceil($query->count() / self::PAGE_SIZE_LIMIT));
+        $total = $query->count();
+        $last = max(1, (int) ceil($total / self::PAGE_SIZE_LIMIT));
 
-        return $query->paginate(self::PAGE_SIZE_LIMIT, page: min($page, $last));
+        return $query->paginate(self::PAGE_SIZE_LIMIT, page: min($page, $last), total: $total);
     }
 
     /**

@@ -31,8 +31,11 @@ final class LoadScriptTemplateControllerLoadTemplatePostTest extends TestCase
                 ->missing('templates')
                 ->reloadOnly('templates', fn (AssertableInertia $picker) => $picker
                     ->where('templates.examples.0.key', 'review-a-working-tree')
-                    ->where('templates.saved.0.key', $saved->id)
-                    ->missing('templates.saved.0.source')));
+                    ->where('templates.saved.data.0.key', $saved->id)
+                    ->missing('templates.saved.data.0.source')
+                    ->where('templates.saved.meta.prev_page_url', null)
+                    ->where('templates.saved.meta.next_page_url', null)
+                    ->has('templates.saved.links')));
 
         $journal->post('scripts.load-template', $profile, payload: [
             'template' => 'review-a-working-tree',

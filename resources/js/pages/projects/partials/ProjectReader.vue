@@ -87,7 +87,7 @@ function removeProject(): void {
                     />
                 </template>
             </SettingGroup>
-            <ListPager :page="assigned.page" :last-page="assigned.lastPage" parameter="assignedPage" />
+            <ListPager v-bind="assigned.pager" />
         </TitledSection>
         <template v-if="target.hasReadyFolder">
             <TitledSection title="Other agents" :level="3" compact data-project-others>
@@ -102,7 +102,7 @@ function removeProject(): void {
                         />
                     </template>
                 </SettingGroup>
-                <ListPager :page="others.page" :last-page="others.lastPage" parameter="otherPage" />
+                <ListPager v-bind="others.pager" />
             </TitledSection>
         </template>
         <template v-if="worktrees.worktrees.length > 0">
@@ -128,7 +128,7 @@ function removeProject(): void {
                         </SettingItem>
                     </template>
                 </SettingGroup>
-                <ListPager :page="worktrees.page" :last-page="worktrees.lastPage" parameter="worktreePage" />
+                <ListPager v-bind="worktrees.pager" />
             </TitledSection>
         </template>
     </article>

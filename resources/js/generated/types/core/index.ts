@@ -550,7 +550,10 @@ readonly forms: FormData[],
 export type ListPagePagerData = {
 readonly page: number,
 readonly lastPage: number,
-readonly parameter: string,
+readonly first_page_url: string | null,
+readonly prev_page_url: string | null,
+readonly next_page_url: string | null,
+readonly last_page_url: string | null,
 };
 export type ListPageSearchData = {
 readonly label: string | null,
@@ -1070,8 +1073,7 @@ readonly isMain: boolean,
 };
 export type ProjectAgentList = {
 readonly agents: ProjectAgentItem[],
-readonly page: number,
-readonly lastPage: number,
+readonly pager: ListPagePagerData,
 };
 export type ProjectChoiceData = {
 readonly id: string,
@@ -1175,8 +1177,7 @@ readonly diagnostic: string | null,
 };
 export type ProjectWorktreeList = {
 readonly worktrees: ProjectWorktreeItem[],
-readonly page: number,
-readonly lastPage: number,
+readonly pager: ListPagePagerData,
 };
 export type ProjectWorktreeResource = {
 readonly id: string,
@@ -1448,10 +1449,8 @@ readonly name: string,
 readonly description: string,
 };
 export type ScriptTemplateChoices = {
-readonly saved: ScriptTemplateChoice[],
+readonly saved: { data: ScriptTemplateChoice[]; meta: { prev_page_url: string | null; next_page_url: string | null }; links: unknown[] },
 readonly examples: ScriptTemplateChoice[],
-readonly page: number,
-readonly hasMore: boolean,
 };
 export type ScriptTemplatePageTargetData = {
 readonly key: string,

@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\ListPage\Data;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Spatie\LaravelData\Attributes\MapOutputName;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * Where a paged list stands, and the address parameter that names its page.
+ * Where a paged list stands and the addresses its paginator gives it.
  */
 #[TypeScript]
 final class ListPagePagerData extends Data
@@ -16,6 +18,29 @@ final class ListPagePagerData extends Data
     public function __construct(
         public readonly int $page,
         public readonly int $lastPage,
-        public readonly string $parameter = 'page',
+        #[MapOutputName('first_page_url')]
+        public readonly string|null $firstPageUrl,
+        #[MapOutputName('prev_page_url')]
+        public readonly string|null $previousPageUrl,
+        #[MapOutputName('next_page_url')]
+        public readonly string|null $nextPageUrl,
+        #[MapOutputName('last_page_url')]
+        public readonly string|null $lastPageUrl,
     ) {}
+
+    /** @param LengthAwarePaginator<int, mixed> $pages */
+    public static function fromPaginator(LengthAwarePaginator $pages): self
+    {
+        $current = $pages->currentPage();
+        $last = $pages->lastPage();
+
+        return self::from([
+            'page' => $current,
+            'lastPage' => $last,
+            'firstPageUrl' => $current > 1 ? $pages->url(1) : null,
+            'previousPageUrl' => $pages->previousPageUrl(),
+            'nextPageUrl' => $pages->nextPageUrl(),
+            'lastPageUrl' => $current < $last ? $pages->url($last) : null,
+        ]);
+    }
 }

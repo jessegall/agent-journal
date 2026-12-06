@@ -6,7 +6,7 @@ import Dialog from "@components/dialog/Dialog.vue";
 import ChoiceList from "./ChoiceList.vue";
 import type { ScriptTemplateChoice, ScriptTemplateChoices } from "@generated/types/core";
 import type { TemplateInsertion } from "@generated/types/core";
-import { router } from "@inertiajs/vue3";
+import { Link, router } from "@inertiajs/vue3";
 import { computed, onMounted, ref } from "vue";
 
 const props = defineProps<{
@@ -20,7 +20,7 @@ const search = ref("");
 const selected = ref<string | null>(null);
 const loading = ref(false);
 const sections = computed(() => [
-    { label: props.texts.savedTemplates, options: (props.choices?.saved ?? []).map(optionOf) },
+    { label: props.texts.savedTemplates, options: (props.choices?.saved.data ?? []).map(optionOf) },
     { label: props.texts.builtInTemplates, options: (props.choices?.examples ?? []).map(optionOf) },
 ]);
 
@@ -28,12 +28,12 @@ function optionOf(entry: ScriptTemplateChoice) {
     return { value: entry.key, label: entry.name, detail: entry.description };
 }
 
-function read(page = 1): void {
+function read(): void {
     loading.value = true;
     selected.value = null;
     router.reload({
         only: ["templates"],
-        data: { template_search: search.value, template_page: page },
+        data: { template_search: search.value, template_page: 1 },
         preserveErrors: true,
         onFinish: () => {
             loading.value = false;
@@ -70,22 +70,24 @@ onMounted(() => read());
                     @search="searchFor"
                 />
             </template>
-            <template v-if="choices && (choices.page > 1 || choices.hasMore)">
-                <div class="flex justify-between">
-                    <Button
-                        variant="bordered"
-                        :disabled="loading || choices.page === 1"
-                        @click="read(choices.page - 1)"
-                        >{{ texts.previousTemplates }}</Button
-                    >
-                    <Button
-                        variant="bordered"
-                        :disabled="loading || !choices.hasMore"
-                        @click="read(choices.page + 1)"
-                        >{{ texts.nextTemplates }}</Button
-                    >
-                </div>
-            </template>
+            <div v-if="choices" class="flex justify-between">
+                <Link
+                    v-if="choices.saved.meta.prev_page_url"
+                    :href="choices.saved.meta.prev_page_url"
+                    :only="['templates']"
+                    preserve-scroll
+                    preserve-state
+                    @click="selected = null"
+                >{{ texts.previousTemplates }}</Link>
+                <Link
+                    v-if="choices.saved.meta.next_page_url"
+                    :href="choices.saved.meta.next_page_url"
+                    :only="['templates']"
+                    preserve-scroll
+                    preserve-state
+                    @click="selected = null"
+                >{{ texts.nextTemplates }}</Link>
+            </div>
         </div>
         <template #footer>
             <Button

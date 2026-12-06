@@ -99,7 +99,7 @@ function sortBy(sort: RequestSort): void {
             </div>
         </template>
         <HintText>{{ list.total }} requests</HintText>
-        <ListPager :page="list.page" :last-page="list.lastPage" />
+        <ListPager v-bind="list.pager" />
         <template v-if="errors.page">
             <p role="alert">{{ errors.page }}</p>
         </template>

@@ -43,23 +43,27 @@ final class ProjectPageTargetResolver extends Resolver
             throw new NotFoundHttpException();
         }
 
-        $assigned = Agent::findListedInProject($project->id, $this->request->assignedPage());
+        $query = $this->request->pagerQuery();
+        $assigned = Agent::findListedInProject($project->id, $this->request->assignedPage())
+            ->setPageName(ProjectsRequest::ASSIGNED_PAGE)->appends($query);
+        $others = Agent::findListedOutsideProject($project->id, $this->request->otherPage())
+            ->setPageName(ProjectsRequest::OTHER_PAGE)->appends($query);
+        $worktrees = ProjectWorktree::findPageOfProject($project->id, $this->request->worktreePage())
+            ->setPageName(ProjectsRequest::WORKTREE_PAGE)->appends($query);
         $folder = ProjectFolder::findReadyOfProject($project->id);
         $linked = HostMachineFolder::findLinkedOfProject($project->id);
 
         return ProjectPageTargetData::from([
             'project' => $project,
             'assigned' => ProjectAgentList::inProject($assigned, $project->id),
-            'others' => $this->othersOf($project),
+            'others' => ProjectAgentList::outsideProject($others),
             'hasReadyFolder' => $folder !== null,
             'isDisconnectable' => $folder !== null || $linked !== null,
             'linkedFolder' => $this->linkedFolderOf($linked),
             'isWritable' => $folder !== null && $folder->allows_direct_write,
             'allowsWorktrees' => $folder !== null && $folder->allows_worktrees,
             'worktreeDiagnostic' => ProjectFolderDiagnostic::sentenceFor($folder?->worktree_diagnostic),
-            'worktrees' => ProjectWorktreeList::of(
-                ProjectWorktree::findPageOfProject($project->id, $this->request->worktreePage()),
-            ),
+            'worktrees' => ProjectWorktreeList::of($worktrees),
         ]);
     }
 
@@ -70,12 +74,5 @@ final class ProjectPageTargetResolver extends Resolver
         }
 
         return LinkedFolderSection::fromHostMachineFolder($linked);
-    }
-
-    private function othersOf(ProjectData $project): ProjectAgentList
-    {
-        $others = Agent::findListedOutsideProject($project->id, $this->request->otherPage());
-
-        return ProjectAgentList::outsideProject($others);
     }
 }
