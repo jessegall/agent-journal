@@ -123,7 +123,7 @@ final class RequestProblemHelpTest extends TestCase
     {
         $agent = $this->app->make(ChatAgentReader::class)->visibleAgent($this->agentId());
 
-        return new ProblemHelpRecipient($agent->agentId, $agent->sessionId);
+        return new ProblemHelpRecipient($agent->agentId, $agent->sessionDetails->sessionId);
     }
 
     private function agentId(): string
