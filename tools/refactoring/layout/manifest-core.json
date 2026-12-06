@@ -42259,10 +42259,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "defa8aea5b8ff8a910c51f08c88a616836a02c59",
-        "old_path": "app/Skills/Exceptions/SkillContextUnavailable.php",
-        "old_class": "App\\Skills\\Exceptions\\SkillContextUnavailable",
-        "final_path": "app/Skills/Exceptions/SkillContextUnavailable.php",
-        "final_class": "App\\Skills\\Exceptions\\SkillContextUnavailable",
+        "old_path": "app/Skills/Exceptions/SkillRecipientUnavailable.php",
+        "old_class": "App\\Skills\\Exceptions\\SkillRecipientUnavailable",
+        "final_path": "app/Skills/Exceptions/SkillRecipientUnavailable.php",
+        "final_class": "App\\Skills\\Exceptions\\SkillRecipientUnavailable",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -101315,10 +101315,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "d4d0791bf82b77e70c1fbd39c3f1bdbc943f29a1",
-        "old_path": "app/Skills/Data/SkillContext.php",
-        "old_class": "App\\Skills\\Data\\SkillContext",
-        "final_path": "app/Skills/Data/SkillContext.php",
-        "final_class": "App\\Skills\\Data\\SkillContext",
+        "old_path": "app/Skills/Data/SkillRecipient.php",
+        "old_class": "App\\Skills\\Data\\SkillRecipient",
+        "final_path": "app/Skills/Data/SkillRecipient.php",
+        "final_class": "App\\Skills\\Data\\SkillRecipient",
         "status": "stay",
         "kind": "class",
         "generator": {

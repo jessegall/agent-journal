@@ -1404,7 +1404,7 @@
     "App\\Processes\\Data\\ShellTree",
     "App\\Accounts\\Data\\SignInStarted",
     "App\\Skills\\Dtos\\SkillConditionDefinition",
-    "App\\Skills\\Data\\SkillContext",
+    "App\\Skills\\Data\\SkillRecipient",
     "App\\Skills\\Dtos\\SkillDraft",
     "App\\Skills\\Dtos\\SkillEntry",
     "App\\Skills\\Dtos\\SkillKey",
