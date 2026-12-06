@@ -8,10 +8,10 @@ use App\Agents\Models\AgentSession;
 use App\Drivers\DriverService;
 use App\Resolvers\Skills\Scopes\ReadyGenerationScope;
 use App\Resolvers\Skills\SkillGenerationResolver;
+use App\Resolvers\Skills\SkillRecipientResolver;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillEntry;
 use App\Skills\Models\SkillGeneration;
-use App\Skills\Repositories\Support\SkillContextReader;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
@@ -29,7 +29,6 @@ final readonly class SessionSkillService
         private Files $files,
         private SkillRepository $skills,
         private SkillSelection $selection,
-        private SkillContextReader $contexts,
         private DriverService $drivers,
     ) {}
 
@@ -91,7 +90,8 @@ final readonly class SessionSkillService
      */
     private function selectedKeys(AgentSession $session, SkillGeneration $generation): array
     {
-        $selected = $this->selection->select($this->skills->all(), $this->contexts->forSession($session));
+        $recipient = SkillRecipientResolver::forSession($session)->resolve();
+        $selected = $this->selection->select($this->skills->all(), $recipient);
 
         $selectedKeys = array_filter(
             $selected->selectedKeys(),

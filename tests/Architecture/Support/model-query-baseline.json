@@ -452,9 +452,6 @@
         "declares App\\Agents\\Models\\PendingAgentMessage::findLockedOfReceipt": 1,
         "declares App\\Agents\\Models\\PendingAgentMessage::findLockedWaitingFor": 1
     },
-    "Agents/Repositories/AgentRepository.php": {
-        "App\\Agents\\Repositories\\AgentRepository::labelsFor starts Agent::query": 1
-    },
     "Agents/RunningTools.php": {
         "App\\Agents\\RunningTools::cleared starts AgentRunningTool::findLockedFor": 1,
         "App\\Agents\\RunningTools::finished starts AgentRunningTool::findLockedFor": 1,

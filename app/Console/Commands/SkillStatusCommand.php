@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Bus\Exceptions\ConsoleOwnerMissing;
+use App\Resolvers\Skills\AuthenticatedSkillStatusResolver;
+use App\Resolvers\Skills\SessionSkillsResolver;
+use App\Resolvers\Skills\SessionSkillStatusResolver;
 use App\Skills\Data\GenerationReport;
 use App\Skills\Data\HandedSkillsReport;
 use App\Skills\Data\SkillStatus;
 use App\Skills\Dtos\SessionSkillStatus;
 use App\Skills\Exceptions\SkillSessionHidden;
-use App\Skills\Repositories\Support\SessionSkillStatusReader;
 use App\Skills\SkillAuthoringService;
 use Illuminate\Console\Command;
 
@@ -26,10 +28,10 @@ final class SkillStatusCommand extends Command
 
     protected $description = 'Show the skill generation and the skills each session was handed';
 
-    public function handle(SkillAuthoringService $authoring, SessionSkillStatusReader $statuses): int
+    public function handle(SkillAuthoringService $authoring): int
     {
         try {
-            return $authoring->within(fn () => $this->printStatusOf($statuses));
+            return $authoring->within($this->printRequested(...));
         } catch (ConsoleOwnerMissing $refusal) {
             $this->error($refusal->getMessage());
 
@@ -37,14 +39,13 @@ final class SkillStatusCommand extends Command
         }
     }
 
-    private function printStatusOf(SessionSkillStatusReader $statuses): int
+    private function printRequested(): int
     {
-        $resolver = $statuses;
         $session = $this->option('session');
 
         try {
-            $status = $this->status($session, $resolver);
-            $skills = $this->skills($session, $resolver);
+            $status = $this->status($session);
+            $skills = $this->skills($session);
         } catch (SkillSessionHidden $hidden) {
             $this->error($hidden->getMessage());
 
@@ -138,25 +139,25 @@ final class SkillStatusCommand extends Command
         $this->line("Catalogue digest: {$generation->catalogueDigest}");
     }
 
-    private function status(string|null $session, SessionSkillStatusReader $resolver): SkillStatus
+    private function status(string|null $session): SkillStatus
     {
         if (! is_string($session)) {
-            return $resolver->status();
+            return new AuthenticatedSkillStatusResolver()->resolve();
         }
 
-        return $resolver->statusOfSession($session);
+        return SessionSkillStatusResolver::forSession($session)->resolve();
     }
 
     /**
      * @return list<SessionSkillStatus>
      */
-    private function skills(string|null $session, SessionSkillStatusReader $resolver): array
+    private function skills(string|null $session): array
     {
         if (! is_string($session)) {
             return [];
         }
 
-        return $resolver->skillsOfSession($session);
+        return SessionSkillsResolver::forSession($session)->resolve();
     }
 
     private static function digestText(string|null $digest): string

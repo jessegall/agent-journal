@@ -6,7 +6,7 @@ namespace App\Skills\Conditions;
 
 use App\Drivers\Data\DriverKey;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Data\SkillContext;
+use App\Skills\Data\SkillRecipient;
 use App\Skills\Dtos\ConditionResult;
 
 /**
@@ -25,14 +25,14 @@ final readonly class Drivers implements SkillCondition
         public array $keys,
     ) {}
 
-    public function evaluate(SkillContext $context): ConditionResult
+    public function evaluate(SkillRecipient $recipient): ConditionResult
     {
-        if ($context->driver === null) {
+        if ($recipient->driver === null) {
             return ConditionResult::unavailable('driver-unavailable');
         }
 
         if (in_array(
-            $context->driver->key,
+            $recipient->driver->key,
             $this->keyTexts(),
             true,
         )) {

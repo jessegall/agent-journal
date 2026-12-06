@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Skills\Conditions;
 
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Data\SkillContext;
+use App\Skills\Data\SkillRecipient;
 use App\Skills\Dtos\AccessRequirement;
 use App\Skills\Dtos\ConditionResult;
 
@@ -25,10 +25,10 @@ final readonly class Grants implements SkillCondition
         public array $requirements,
     ) {}
 
-    public function evaluate(SkillContext $context): ConditionResult
+    public function evaluate(SkillRecipient $recipient): ConditionResult
     {
         foreach ($this->requirements as $requirement) {
-            if (! $context->profile->grants($requirement)) {
+            if (! $recipient->profile->grants($requirement)) {
                 return ConditionResult::noMatch('grant-not-held');
             }
         }

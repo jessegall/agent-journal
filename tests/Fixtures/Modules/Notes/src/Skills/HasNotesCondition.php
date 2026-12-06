@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Modules\Notes\Skills;
 
 use App\Skills\Contracts\SkillConditionEvaluator;
 use App\Skills\Dtos\ConditionResult;
-use App\Skills\Data\SkillContext;
+use App\Skills\Data\SkillRecipient;
 use Spatie\LaravelData\Data;
 use Tests\Fixtures\Modules\Notes\Models\Note;
 
@@ -19,9 +19,9 @@ final readonly class HasNotesCondition implements SkillConditionEvaluator
     /**
      * @param  HasNotesParameters  $parameters
      */
-    public function evaluate(SkillContext $context, Data $parameters): ConditionResult
+    public function evaluate(SkillRecipient $recipient, Data $parameters): ConditionResult
     {
-        $written = Note::query()->ownedBy($context->actor)->count();
+        $written = Note::query()->ownedBy($recipient->actor)->count();
 
         return $written >= $parameters->atLeast
             ? ConditionResult::match('notes-written')

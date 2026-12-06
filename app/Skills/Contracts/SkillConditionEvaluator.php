@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Contracts;
 
-use App\Skills\Data\SkillContext;
+use App\Skills\Data\SkillRecipient;
 use App\Skills\Dtos\ConditionResult;
 use Spatie\LaravelData\Data;
 
@@ -17,5 +17,5 @@ interface SkillConditionEvaluator
     /**
      * Whether a condition of this type, with its parameters, holds for the context.
      */
-    public function evaluate(SkillContext $context, Data $parameters): ConditionResult;
+    public function evaluate(SkillRecipient $recipient, Data $parameters): ConditionResult;
 }

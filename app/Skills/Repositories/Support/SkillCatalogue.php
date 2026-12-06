@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Repositories\Support;
 
+use App\Resolvers\Skills\StoredSkillsResolver;
 use App\Skills\CanonicalRenderer;
 use App\Skills\ConditionTree;
 use App\Skills\Contracts\MandatorySkill;
@@ -19,7 +20,6 @@ use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillMissing;
 use App\Skills\Exceptions\SkillSourceInvalid;
 use App\Skills\SkillRegistry;
-use App\Skills\StoredSkillSource;
 use Illuminate\Contracts\Container\Container;
 
 /**
@@ -45,7 +45,7 @@ final readonly class SkillCatalogue implements SkillRepository
         Container $container,
         CanonicalRenderer $renderer,
         ConditionTree $conditions,
-        StoredSkillSource $stored,
+        StoredSkillsResolver $stored,
     ): self {
         $skillsByKey = [];
 
@@ -85,7 +85,7 @@ final readonly class SkillCatalogue implements SkillRepository
 
         $storedOwner = SkillOwner::stored();
 
-        foreach ($stored->skills() as $storedSkill) {
+        foreach ($stored->resolve() as $storedSkill) {
             $key = SkillKey::fromString($storedSkill->key());
 
             if (array_key_exists($key->key, $skillsByKey)) {

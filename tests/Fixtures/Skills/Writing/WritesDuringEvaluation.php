@@ -9,7 +9,7 @@ use App\Bus\JournalCommands;
 use App\Records\Commands\InstallNumbers\InstallNumbersCommand;
 use App\Skills\Contracts\SkillConditionEvaluator;
 use App\Skills\Dtos\ConditionResult;
-use App\Skills\Data\SkillContext;
+use App\Skills\Data\SkillRecipient;
 use Spatie\LaravelData\Data;
 
 /**
@@ -21,7 +21,7 @@ final readonly class WritesDuringEvaluation implements SkillConditionEvaluator
         private JournalCommands $dispatchers,
     ) {}
 
-    public function evaluate(SkillContext $context, Data $parameters): ConditionResult
+    public function evaluate(SkillRecipient $recipient, Data $parameters): ConditionResult
     {
         $this->dispatchers->runAsJournal(CommandEntry::HostControl, 'number install', new InstallNumbersCommand());
 

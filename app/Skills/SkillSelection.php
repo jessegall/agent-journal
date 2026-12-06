@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Skills;
 
 use App\Skills\Data\SkillAvailability;
-use App\Skills\Data\SkillContext;
+use App\Skills\Data\SkillRecipient;
 use App\Skills\Dtos\ConditionResult;
 use App\Skills\Dtos\ExcludedSkill;
 use App\Skills\Dtos\SelectedSkills;
@@ -21,14 +21,14 @@ final readonly class SkillSelection
     /**
      * @param  list<SkillEntry>  $skills
      */
-    public function select(array $skills, SkillContext $context): SelectedSkills
+    public function select(array $skills, SkillRecipient $recipient): SelectedSkills
     {
-        $availability = $context->profile->availability;
+        $availability = $recipient->profile->availability;
         $selected = [];
         $excluded = [];
 
         foreach ($skills as $skill) {
-            $evaluation = $skill->condition->evaluate($context);
+            $evaluation = $skill->condition->evaluate($recipient);
 
             $reason = $this->reason($evaluation, $availability, $skill);
 
@@ -39,20 +39,20 @@ final readonly class SkillSelection
             }
         }
 
-        return new SelectedSkills($selected, array_values($excluded), $this->digestOf($selected, $context));
+        return new SelectedSkills($selected, array_values($excluded), $this->digestOf($selected, $recipient));
     }
 
     /**
      * @param  list<SkillEntry>  $selected
      */
-    private function digestOf(array $selected, SkillContext $context): string
+    private function digestOf(array $selected, SkillRecipient $recipient): string
     {
         $encodedSelection = (string) json_encode([
-            'session' => $context->sessionId,
-            'environment' => $context->environment,
-            'profile' => $context->profile->revisionText(),
-            'driver' => $context->driver?->key,
-            'provider' => $context->provider?->key,
+            'session' => $recipient->sessionId,
+            'environment' => $recipient->environment,
+            'profile' => $recipient->profile->revisionText(),
+            'driver' => $recipient->driver?->key,
+            'provider' => $recipient->provider?->key,
             'skills' => array_map(fn (SkillEntry $skill) => [
                 $skill->key->key,
                 $skill->rendered->digest,

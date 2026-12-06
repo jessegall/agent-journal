@@ -14,8 +14,13 @@ use Spatie\LaravelData\Data;
  * it grants, driver and provider. A driver or provider the start does not resolve is null, and the
  * conditions that need it answer unavailable. It holds no token or secret.
  */
-final class SkillContext extends Data
+final class SkillRecipient extends Data
 {
+    /**
+     * The one environment an installation of version 6 runs.
+     */
+    public const string ENVIRONMENT = 'main';
+
     public function __construct(
         public readonly ActorReference $actor,
         #[Ulid]

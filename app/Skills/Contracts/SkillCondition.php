@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Contracts;
 
-use App\Skills\Data\SkillContext;
+use App\Skills\Data\SkillRecipient;
 use App\Skills\Dtos\ConditionResult;
 
 /**
@@ -16,7 +16,7 @@ interface SkillCondition
     /**
      * Whether the condition holds for the agent and place the context describes.
      */
-    public function evaluate(SkillContext $context): ConditionResult;
+    public function evaluate(SkillRecipient $recipient): ConditionResult;
 
     /**
      * The condition in the wire format: type, version and its children, keys or parameters.

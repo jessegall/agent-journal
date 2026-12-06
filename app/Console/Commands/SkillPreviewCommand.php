@@ -11,10 +11,10 @@ use App\Skills\Dtos\SkillKey;
 use App\Skills\Exceptions\SkillAgentHidden;
 use App\Skills\Exceptions\SkillConditionInvalid;
 use App\Skills\Exceptions\SkillConflict;
-use App\Skills\Exceptions\SkillContextUnavailable;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillKeyInvalid;
 use App\Skills\Exceptions\SkillMissing;
+use App\Skills\Exceptions\SkillRecipientUnavailable;
 use App\Skills\Exceptions\SkillSourceInvalid;
 use App\Skills\SkillAuthoringService;
 use App\Skills\SkillPreview;
@@ -57,7 +57,7 @@ final class SkillPreviewCommand extends Command
             |SkillDeclarationInvalid
             |SkillConditionInvalid
             |SkillAgentHidden
-            |SkillContextUnavailable $failure
+            |SkillRecipientUnavailable $failure
         ) {
             $this->error($failure->getMessage());
 

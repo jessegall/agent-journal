@@ -11,8 +11,6 @@
     "App\\Sessions\\SessionPolicyReader",
     "App\\Sharing\\Support\\ShareLinkReader",
     "App\\Sharing\\Support\\Share\\ShareScopeFinder",
-    "App\\Skills\\Repositories\\Support\\SessionSkillStatusReader",
-    "App\\Skills\\Repositories\\Support\\SkillContextReader",
     "App\\States\\StackInspectionQuery",
     "Domain\\Chat\\Http\\Support\\ChatWindowReader",
     "Domain\\Chat\\Queries\\QuestionNotificationTargetQuery",

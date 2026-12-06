@@ -5,15 +5,20 @@ declare(strict_types=1);
 namespace App\Skills;
 
 use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Resolvers\Agents\AgentResolver;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Agents\VisibleAgentsResolver;
+use App\Resolvers\Skills\SkillRecipientResolver;
 use App\Skills\Conditions\Everyone;
 use App\Skills\Data\SkillAgentSelection;
+use App\Skills\Data\SkillRecipient;
 use App\Skills\Dtos\ExcludedSkill;
 use App\Skills\Dtos\SkillEntry;
 use App\Skills\Exceptions\SkillAgentHidden;
-use App\Skills\Exceptions\SkillContextUnavailable;
-use App\Skills\Repositories\Support\SkillContextReader;
+use App\Skills\Exceptions\SkillRecipientUnavailable;
 use App\Support\Eloquent\JournalBuilder;
+use Illuminate\Support\Collection;
 
 /**
  * Explains who a skill reaches, for the actor of this request: every agent it may see with its answer and safe reason,
@@ -24,7 +29,6 @@ final readonly class SkillPreview
     private const int MOST_AGENTS = 200;
 
     public function __construct(
-        private SkillContextReader $contexts,
         private SkillSelection $selection,
     ) {}
 
@@ -35,7 +39,7 @@ final readonly class SkillPreview
     public function audience(SkillEntry $skill): array
     {
         $named = AgentResolver::withScope($this->firstByName(...))->many()->resolve();
-        $agents = $this->contexts->visible($named);
+        $agents = VisibleAgentsResolver::forAgents($named)->resolve();
         $records = $agents->map(fn (Agent $agent) => $this->recordFor($skill, $agent))->values()->all();
 
         return [
@@ -64,11 +68,11 @@ final readonly class SkillPreview
      * @param  list<SkillEntry>  $skills  the whole catalogue
      *
      * @throws SkillAgentHidden
-     * @throws SkillContextUnavailable
+     * @throws SkillRecipientUnavailable
      */
     public function forAgent(SkillEntry $skill, array $skills, Agent $agent): SkillAgentSelection
     {
-        $selected = $this->selection->select($skills, $this->contexts->forAgent($agent));
+        $selected = $this->selection->select($skills, $this->recipientOf($agent));
 
         $reasons = array_map(
             fn (ExcludedSkill $excluded) => [
@@ -91,6 +95,37 @@ final readonly class SkillPreview
     }
 
     /**
+     * The skill recipient of the agent's latest session; an agent the actor may not see, or one never started, is refused.
+     *
+     * @throws SkillAgentHidden
+     * @throws SkillRecipientUnavailable
+     */
+    private function recipientOf(Agent $agent): SkillRecipient
+    {
+        $visible = VisibleAgentsResolver::forAgents(new Collection([$agent]))->resolve();
+
+        if ($visible->isEmpty()) {
+            throw SkillAgentHidden::for();
+        }
+
+        $agentId = $agent->id;
+        $session = AgentSessionResolver::withScope(fn (JournalBuilder $query) => $this->latestOf($query, $agentId))
+            ->optional()
+            ->resolve()
+            ->getOrThrow(SkillRecipientUnavailable::neverStarted($agentId));
+
+        return SkillRecipientResolver::forSession($session)->resolve();
+    }
+
+    /**
+     * @param  JournalBuilder<AgentSession>  $query
+     */
+    private function latestOf(JournalBuilder $query, string $agentId): void
+    {
+        $query->ofAgents([$agentId])->newestFirst();
+    }
+
+    /**
      * One visible agent's answer.
      *
      * @return array{agent: string, name: string, outcome: string, reason: string}
@@ -98,8 +133,8 @@ final readonly class SkillPreview
     private function recordFor(SkillEntry $skill, Agent $agent): array
     {
         try {
-            $evaluation = $skill->condition->evaluate($this->contexts->forAgent($agent));
-        } catch (SkillContextUnavailable $unavailable) {
+            $evaluation = $skill->condition->evaluate($this->recipientOf($agent));
+        } catch (SkillRecipientUnavailable $unavailable) {
             return [
                 'agent' => $agent->id,
                 'name' => $agent->name,

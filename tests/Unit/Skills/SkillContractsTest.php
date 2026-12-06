@@ -8,7 +8,7 @@ use App\Drivers\Data\DriverKey;
 use App\Skills\Conditions\Conditions;
 use App\Skills\Data\ProviderKey;
 use App\Skills\Data\SkillAvailability;
-use App\Skills\Data\SkillContext;
+use App\Skills\Data\SkillRecipient;
 use App\Skills\Data\SkillSection;
 use App\Skills\Data\StartProfile;
 use App\Skills\Dtos\SkillKey;
@@ -45,7 +45,7 @@ final class SkillContractsTest extends TestCase
     {
         $piece = MarkdownExcerpt::heading('plans.md', ['Failure', 'Retry']);
         $section = SkillSection::markdown('phases', 'Working a phase', $piece);
-        $context = new SkillContext(
+        $context = new SkillRecipient(
             TestActors::agentIdentity(3),
             TestIds::of(4),
             'main',

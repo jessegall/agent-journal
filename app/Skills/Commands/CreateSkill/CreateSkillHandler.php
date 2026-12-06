@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Skills\Commands\CreateSkill;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Skills\Data\SkillRecipient;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Dtos\SkillOwner;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillKeyTaken;
 use App\Skills\Models\Skill;
-use App\Skills\Repositories\Support\SkillContextReader;
 use App\Skills\StoredSkillWrites;
 
 final readonly class CreateSkillHandler implements CommandHandler
@@ -37,7 +37,7 @@ final readonly class CreateSkillHandler implements CommandHandler
             $condition = $this->writes->checkedCondition($key->key, $draft);
             $author = $this->writes->author();
 
-            $skill = Skill::create($key, $author, SkillContextReader::ENVIRONMENT);
+            $skill = Skill::create($key, $author, SkillRecipient::ENVIRONMENT);
 
             return $this->writes->appendRevision(
                 $skill,

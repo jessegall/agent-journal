@@ -6,7 +6,7 @@ namespace App\Skills\Conditions;
 
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Data\ProviderKey;
-use App\Skills\Data\SkillContext;
+use App\Skills\Data\SkillRecipient;
 use App\Skills\Dtos\ConditionResult;
 
 /**
@@ -26,14 +26,14 @@ final readonly class Providers implements SkillCondition
         public array $keys,
     ) {}
 
-    public function evaluate(SkillContext $context): ConditionResult
+    public function evaluate(SkillRecipient $recipient): ConditionResult
     {
-        if ($context->provider === null) {
+        if ($recipient->provider === null) {
             return ConditionResult::unavailable('provider-unavailable');
         }
 
         if (in_array(
-            $context->provider->key,
+            $recipient->provider->key,
             $this->keyTexts(),
             true,
         )) {

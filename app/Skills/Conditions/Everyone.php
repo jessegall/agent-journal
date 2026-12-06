@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Skills\Conditions;
 
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Data\SkillContext;
+use App\Skills\Data\SkillRecipient;
 use App\Skills\Dtos\ConditionResult;
 
 /**
@@ -17,7 +17,7 @@ final readonly class Everyone implements SkillCondition
 
     public const int VERSION = 1;
 
-    public function evaluate(SkillContext $context): ConditionResult
+    public function evaluate(SkillRecipient $recipient): ConditionResult
     {
         return ConditionResult::match('everyone');
     }

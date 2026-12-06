@@ -9,6 +9,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Skills\Scopes\ReadyGenerationScope;
 use App\Resolvers\Skills\SkillGenerationResolver;
 use App\Resolvers\Skills\SkillRefreshRequestResolver;
+use App\Resolvers\Skills\StoredSkillsResolver;
 use App\Skills\CanonicalRenderer;
 use App\Skills\ConditionTree;
 use App\Skills\Data\GeneratedSkillData;
@@ -21,7 +22,6 @@ use App\Skills\Models\SkillGeneration;
 use App\Skills\Models\SkillRefreshRequest;
 use App\Skills\Repositories\Support\SkillCatalogue;
 use App\Skills\SkillRegistry;
-use App\Skills\StoredSkillSource;
 use App\Support\Eloquent\JournalBuilder;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Container\Container;
@@ -36,7 +36,7 @@ final readonly class RefreshSkillsHandler implements CommandHandler
         private Container $container,
         private CanonicalRenderer $renderer,
         private ConditionTree $conditions,
-        private StoredSkillSource $stored,
+        private StoredSkillsResolver $stored,
         private AdvisoryLock $lock,
     ) {}
 

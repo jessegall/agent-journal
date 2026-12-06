@@ -6,7 +6,7 @@ namespace App\Skills\Conditions;
 
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Contracts\SkillConditionEvaluator;
-use App\Skills\Data\SkillContext;
+use App\Skills\Data\SkillRecipient;
 use App\Skills\Dtos\ConditionResult;
 use App\Support\Reads\ReadOnlyRange;
 use Illuminate\Contracts\Debug\ExceptionHandler;
@@ -32,12 +32,12 @@ final readonly class RegisteredCondition implements SkillCondition
         private ExceptionHandler $failures,
     ) {}
 
-    public function evaluate(SkillContext $context): ConditionResult
+    public function evaluate(SkillRecipient $recipient): ConditionResult
     {
         try {
             return $this->range->during(
                 'a skill condition',
-                fn () => $this->evaluator->evaluate($context, $this->parameters),
+                fn () => $this->evaluator->evaluate($recipient, $this->parameters),
             );
         } catch (Throwable $failure) {
             $this->failures->report($failure);

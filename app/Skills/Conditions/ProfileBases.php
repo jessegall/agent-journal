@@ -6,7 +6,7 @@ namespace App\Skills\Conditions;
 
 use App\Profiles\Data\ProfileBase;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Data\SkillContext;
+use App\Skills\Data\SkillRecipient;
 use App\Skills\Dtos\ConditionResult;
 
 /**
@@ -26,13 +26,13 @@ final readonly class ProfileBases implements SkillCondition
         public array $bases,
     ) {}
 
-    public function evaluate(SkillContext $context): ConditionResult
+    public function evaluate(SkillRecipient $recipient): ConditionResult
     {
-        if ($context->profile->isProfileFree()) {
+        if ($recipient->profile->isProfileFree()) {
             return ConditionResult::noMatch('profile-free');
         }
 
-        if ($context->profile->startsFromAnyOf($this->bases)) {
+        if ($recipient->profile->startsFromAnyOf($this->bases)) {
             return ConditionResult::match('profile-base-listed');
         }
 

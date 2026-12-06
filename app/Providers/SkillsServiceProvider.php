@@ -9,20 +9,21 @@ use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Bus\FactCodecs;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Skills\SkillRecipientResolver;
+use App\Resolvers\Skills\StoredSkillsResolver;
+use App\Sessions\Contracts\CurrentSession;
 use App\Skills\CanonicalRenderer;
 use App\Skills\ConditionTree;
 use App\Skills\Contracts\SkillRepository as SkillRepositoryContract;
-use App\Skills\Data\SkillContext;
+use App\Skills\Data\SkillRecipient;
 use App\Skills\FileAccessPolicy;
 use App\Skills\FileMarkdownExcerptReader;
 use App\Skills\Policies\SkillPolicy;
 use App\Skills\Repositories\SkillRepository;
-use App\Skills\Repositories\Support\SessionSkillStatusReader;
 use App\Skills\Repositories\Support\SkillCatalogue;
-use App\Skills\Repositories\Support\SkillContextReader;
 use App\Skills\SkillRegistry;
 use App\Skills\SkillTables;
-use App\Skills\StoredSkillSource;
 use App\Skills\Support\Reads\Contracts\MarkdownExcerptReader;
 use App\Skills\Support\SkillReadCodec;
 use App\Support\Reads\ReadOnlyRange;
@@ -42,12 +43,10 @@ final class SkillsServiceProvider extends ServiceProvider
         $this->app->bind(FileAccessPolicyContract::class, FileAccessPolicy::class);
         $this->app->bind(MarkdownExcerptReader::class, FileMarkdownExcerptReader::class);
         $this->app->scoped(ReadOnlyRange::class);
-        $this->app->scoped(SkillContextReader::class);
-        $this->app->scoped(SessionSkillStatusReader::class);
 
         $this->app->scoped(
-            SkillContext::class,
-            fn (Application $app) => $app->make(SkillContextReader::class)->current(),
+            SkillRecipient::class,
+            $this->authenticatedSkillRecipient(...),
         );
 
         $this->app->bind(SkillTables::class, $this->skillTables(...));
@@ -83,9 +82,20 @@ final class SkillsServiceProvider extends ServiceProvider
         $registry = $app->make(SkillRegistry::class);
         $renderer = $app->make(CanonicalRenderer::class);
         $conditions = $app->make(ConditionTree::class);
-        $stored = $app->make(StoredSkillSource::class);
+        $stored = $app->make(StoredSkillsResolver::class);
 
         return SkillCatalogue::build($registry, $app, $renderer, $conditions, $stored);
+    }
+
+    /**
+     * The skill recipient of the agent session that made this request.
+     */
+    private function authenticatedSkillRecipient(Application $app): SkillRecipient
+    {
+        $sessionId = $app->make(CurrentSession::class)->sessionId();
+        $session = AgentSessionResolver::oneById($sessionId)->resolve();
+
+        return SkillRecipientResolver::forSession($session)->resolve();
     }
 
     private function skillTables(Application $app): SkillTables

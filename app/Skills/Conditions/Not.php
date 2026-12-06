@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Skills\Conditions;
 
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Data\SkillContext;
+use App\Skills\Data\SkillRecipient;
 use App\Skills\Dtos\ConditionResult;
 use App\Skills\Enums\ConditionOutcome;
 
@@ -22,9 +22,9 @@ final readonly class Not implements SkillCondition
         public SkillCondition $child,
     ) {}
 
-    public function evaluate(SkillContext $context): ConditionResult
+    public function evaluate(SkillRecipient $recipient): ConditionResult
     {
-        $evaluation = $this->child->evaluate($context);
+        $evaluation = $this->child->evaluate($recipient);
 
         return match ($evaluation->outcome) {
             ConditionOutcome::Match => ConditionResult::noMatch('not:'.$evaluation->reason),

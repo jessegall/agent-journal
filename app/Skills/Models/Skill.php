@@ -7,13 +7,13 @@ namespace App\Skills\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\Numbered;
+use App\Skills\Data\SkillRecipient;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Events\SkillsChanged;
 use App\Skills\Exceptions\SkillOwnerRequired;
 use App\Skills\Exceptions\SkillRetired;
 use App\Skills\Exceptions\SkillRevisionConflict;
 use App\Skills\Policies\SkillPolicy;
-use App\Skills\Repositories\Support\SkillContextReader;
 use App\Skills\Resources\SkillResource;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\HasNumber;
@@ -171,7 +171,7 @@ final class Skill extends JournalModel implements Numbered
     public static function findLockedVisible(string $skillId): self
     {
         return self::locked()
-            ->visibleIn(SkillContextReader::ENVIRONMENT)
+            ->visibleIn(SkillRecipient::ENVIRONMENT)
             ->whereKey($skillId)
             ->firstOrFail();
     }
